@@ -1,0 +1,136 @@
+src/config.ts:8: [slurm_ident] export interface SlurmConfig {
+src/config.ts:18: [slurm_ident] export function getSlurmConfig(): SlurmConfig {
+src/config.ts:19: [slurm_ident] const requiredVars = ['SLURM_HOST', 'SLURM_USERNAME'];
+src/config.ts:26: [slurm_ident] if (!process.env.SLURM_PASSWORD && !process.env.SLURM_SSH_KEY_PATH) {
+src/config.ts:27: [slurm_ident] throw new Error('Either SLURM_PASSWORD or SLURM_SSH_KEY_PATH must be provided');
+src/config.ts:30: [slurm_ident] const slurmConfig: SlurmConfig = {
+src/config.ts:31: [slurm_ident] host: process.env.SLURM_HOST!,
+src/config.ts:32: [slurm_ident] username: process.env.SLURM_USERNAME!,
+src/config.ts:33: [slurm_ident] port: parseInt(process.env.SLURM_PORT || '22'),
+src/config.ts:34: [slurm_ident] defaultPartition: process.env.SLURM_DEFAULT_PARTITION,
+src/config.ts:35: [slurm_ident] defaultAccount: process.env.SLURM_DEFAULT_ACCOUNT,
+src/config.ts:38: [slurm_ident] if (process.env.SLURM_PASSWORD) {
+src/config.ts:39: [slurm_ident] slurmConfig.password = process.env.SLURM_PASSWORD;
+src/config.ts:42: [slurm_ident] if (process.env.SLURM_SSH_KEY_PATH) {
+src/config.ts:43: [slurm_ident] slurmConfig.privateKeyPath = process.env.SLURM_SSH_KEY_PATH;
+src/config.ts:46: [slurm_ident] return slurmConfig;
+src/index.ts:1: [MCP] import { MCPServer } from "mcp-framework";
+src/index.ts:3: [MCP] const server = new MCPServer({
+src/index.ts:9: [slurm_ident] console.error("Starting SLURM MCP Server...");
+src/index.ts:11: [slurm_ident] console.error("- SLURM_HOST: Your cluster login node hostname");
+src/index.ts:12: [slurm_ident] console.error("- SLURM_USERNAME: Your username");
+src/index.ts:13: [slurm_ident] console.error("- SLURM_PASSWORD or SLURM_SSH_KEY_PATH: Authentication method");
+src/index.ts:14: [slurm_ident] console.error("- SLURM_DEFAULT_PARTITION (optional): Default partition");
+src/index.ts:15: [slurm_ident] console.error("- SLURM_DEFAULT_ACCOUNT (optional): Default account");
+src/ssh-client.ts:3: [slurm_ident] import { getSlurmConfig, SlurmConfig } from './config.js';
+src/ssh-client.ts:5: [slurm_ident] export class SlurmSSHClient {
+src/ssh-client.ts:7: [slurm_ident] private config: SlurmConfig;
+src/ssh-client.ts:12: [slurm_ident] this.config = getSlurmConfig();
+src/ssh-client.ts:37: [slurm_ident] console.error(`Connected to SLURM cluster at ${this.config.host}`);
+src/ssh-client.ts:39: [slurm_ident] throw new Error(`Failed to connect to SLURM cluster: ${error}`);
+src/ssh-client.ts:67: [slurm_ident] async executeSlurmCommand(command: string): Promise<{ stdout: string; stderr: string; code: number }> {
+src/ssh-client.ts:71: [slurm_ident] getConfig(): SlurmConfig {
+src/tools/SlurmFilesTool.ts:1: [MCP] import { MCPTool } from "mcp-framework";
+src/tools/SlurmFilesTool.ts:3: [slurm_ident] import { SlurmSSHClient } from "../ssh-client.js";
+src/tools/SlurmFilesTool.ts:5: [slurm_ident] interface SlurmFilesInput {
+src/tools/SlurmFilesTool.ts:13: [MCP,slurm_ident] class SlurmFilesTool extends MCPTool<SlurmFilesInput> {
+src/tools/SlurmFilesTool.ts:14: [slurm_ident] name = "slurm_files";
+src/tools/SlurmFilesTool.ts:40: [slurm_ident] async execute(input: SlurmFilesInput): Promise<string> {
+src/tools/SlurmFilesTool.ts:41: [slurm_ident] const sshClient = new SlurmSSHClient();
+src/tools/SlurmFilesTool.ts:89: [slurm_ident] // Look for common SLURM output file patterns
+src/tools/SlurmFilesTool.ts:121: [slurm_ident] export default SlurmFilesTool;
+src/tools/SlurmInfoTool.ts:1: [MCP] import { MCPTool } from "mcp-framework";
+src/tools/SlurmInfoTool.ts:3: [slurm_ident] import { SlurmSSHClient } from "../ssh-client.js";
+src/tools/SlurmInfoTool.ts:5: [slurm_ident] interface SlurmInfoInput {
+src/tools/SlurmInfoTool.ts:6: [SLURM] command_type: "sinfo" | "squeue" | "sacct" | "scontrol";
+src/tools/SlurmInfoTool.ts:12: [MCP,slurm_ident] class SlurmInfoTool extends MCPTool<SlurmInfoInput> {
+src/tools/SlurmInfoTool.ts:13: [slurm_ident] name = "slurm_info";
+src/tools/SlurmInfoTool.ts:14: [slurm_ident] description = "Get SLURM cluster information including nodes, partitions, queues, and job accounting";
+src/tools/SlurmInfoTool.ts:18: [SLURM] type: z.enum(["sinfo", "squeue", "sacct", "scontrol"]),
+src/tools/SlurmInfoTool.ts:19: [slurm_ident] description: "Type of SLURM information command to run",
+src/tools/SlurmInfoTool.ts:31: [SLURM] description: "Specific node to query (for scontrol)",
+src/tools/SlurmInfoTool.ts:35: [slurm_ident] async execute(input: SlurmInfoInput): Promise<string> {
+src/tools/SlurmInfoTool.ts:36: [slurm_ident] const sshClient = new SlurmSSHClient();
+src/tools/SlurmInfoTool.ts:42: [SLURM] case "sinfo":
+src/tools/SlurmInfoTool.ts:43: [SLURM] command = "sinfo";
+src/tools/SlurmInfoTool.ts:53: [SLURM] case "squeue":
+src/tools/SlurmInfoTool.ts:54: [SLURM] command = "squeue";
+src/tools/SlurmInfoTool.ts:63: [SLURM] case "sacct":
+src/tools/SlurmInfoTool.ts:64: [SLURM] command = "sacct";
+src/tools/SlurmInfoTool.ts:71: [SLURM] case "scontrol":
+src/tools/SlurmInfoTool.ts:73: [SLURM] command = `scontrol show node ${input.node}`;
+src/tools/SlurmInfoTool.ts:75: [SLURM] command = `scontrol show partition ${input.partition}`;
+src/tools/SlurmInfoTool.ts:77: [SLURM] command = "scontrol show node";
+src/tools/SlurmInfoTool.ts:82: [slurm_ident] const result = await sshClient.executeSlurmCommand(command);
+src/tools/SlurmInfoTool.ts:88: [slurm_ident] return `SLURM ${input.command_type} output:\n\n${result.stdout}`;
+src/tools/SlurmInfoTool.ts:98: [slurm_ident] export default SlurmInfoTool;
+src/tools/SlurmJobControlTool.ts:1: [MCP] import { MCPTool } from "mcp-framework";
+src/tools/SlurmJobControlTool.ts:3: [slurm_ident] import { SlurmSSHClient } from "../ssh-client.js";
+src/tools/SlurmJobControlTool.ts:5: [slurm_ident] interface SlurmJobControlInput {
+src/tools/SlurmJobControlTool.ts:13: [MCP,slurm_ident] class SlurmJobControlTool extends MCPTool<SlurmJobControlInput> {
+src/tools/SlurmJobControlTool.ts:14: [slurm_ident] name = "slurm_job_control";
+src/tools/SlurmJobControlTool.ts:15: [slurm_ident] description = "Control SLURM jobs: cancel, hold, release, suspend, resume, requeue, or modify job parameters";
+src/tools/SlurmJobControlTool.ts:40: [slurm_ident] async execute(input: SlurmJobControlInput): Promise<string> {
+src/tools/SlurmJobControlTool.ts:41: [slurm_ident] const sshClient = new SlurmSSHClient();
+src/tools/SlurmJobControlTool.ts:48: [SLURM] command = `scancel ${input.job_id}`;
+src/tools/SlurmJobControlTool.ts:55: [SLURM] command = `scontrol hold ${input.job_id}`;
+src/tools/SlurmJobControlTool.ts:62: [SLURM] command = `scontrol release ${input.job_id}`;
+src/tools/SlurmJobControlTool.ts:66: [SLURM] command = `scontrol requeue ${input.job_id}`;
+src/tools/SlurmJobControlTool.ts:70: [SLURM] command = `scontrol suspend ${input.job_id}`;
+src/tools/SlurmJobControlTool.ts:74: [SLURM] command = `scontrol resume ${input.job_id}`;
+src/tools/SlurmJobControlTool.ts:81: [SLURM] command = `scontrol update JobId=${input.job_id} ${input.modify_parameter}=${input.modify_value}`;
+src/tools/SlurmJobControlTool.ts:85: [slurm_ident] const result = await sshClient.executeSlurmCommand(command);
+src/tools/SlurmJobControlTool.ts:106: [slurm_ident] export default SlurmJobControlTool;
+src/tools/SlurmScriptTool.ts:1: [MCP] import { MCPTool } from "mcp-framework";
+src/tools/SlurmScriptTool.ts:3: [slurm_ident] import { SlurmSSHClient } from "../ssh-client.js";
+src/tools/SlurmScriptTool.ts:5: [slurm_ident] interface SlurmScriptInput {
+src/tools/SlurmScriptTool.ts:13: [MCP,slurm_ident] class SlurmScriptTool extends MCPTool<SlurmScriptInput> {
+src/tools/SlurmScriptTool.ts:14: [slurm_ident] name = "slurm_script";
+src/tools/SlurmScriptTool.ts:15: [slurm_ident] description = "Upload a job script to the cluster and optionally submit it to SLURM";
+src/tools/SlurmScriptTool.ts:20: [slurm_ident] description: "Name for the script file (should end with .sh or .slurm)",
+src/tools/SlurmScriptTool.ts:24: [slurm_ident] description: "Content of the job script including SLURM directives",
+src/tools/SlurmScriptTool.ts:36: [SLURM] description: "Additional arguments to pass to sbatch when submitting",
+src/tools/SlurmScriptTool.ts:40: [slurm_ident] async execute(input: SlurmScriptInput): Promise<string> {
+src/tools/SlurmScriptTool.ts:41: [slurm_ident] const sshClient = new SlurmSSHClient();
+src/tools/SlurmScriptTool.ts:73: [SLURM] const submitCommand = `sbatch ${additionalArgs} ${fullRemotePath}`;
+src/tools/SlurmScriptTool.ts:75: [slurm_ident] const submitResult = await sshClient.executeSlurmCommand(submitCommand);
+src/tools/SlurmScriptTool.ts:94: [slurm_ident] export default SlurmScriptTool;
+src/tools/SlurmSubmitTool.ts:1: [MCP] import { MCPTool } from "mcp-framework";
+src/tools/SlurmSubmitTool.ts:3: [slurm_ident] import { SlurmSSHClient } from "../ssh-client.js";
+src/tools/SlurmSubmitTool.ts:5: [slurm_ident] interface SlurmSubmitInput {
+src/tools/SlurmSubmitTool.ts:24: [MCP,slurm_ident] class SlurmSubmitTool extends MCPTool<SlurmSubmitInput> {
+src/tools/SlurmSubmitTool.ts:25: [slurm_ident] name = "slurm_submit";
+src/tools/SlurmSubmitTool.ts:26: [slurm_ident] description = "Submit a job to the SLURM scheduler with customizable parameters";
+src/tools/SlurmSubmitTool.ts:63: [slurm_ident] description: "File to write stdout to (default: slurm-%j.out)",
+src/tools/SlurmSubmitTool.ts:67: [slurm_ident] description: "File to write stderr to (default: slurm-%j.err)",
+src/tools/SlurmSubmitTool.ts:95: [slurm_ident] async execute(input: SlurmSubmitInput): Promise<string> {
+src/tools/SlurmSubmitTool.ts:96: [slurm_ident] const sshClient = new SlurmSSHClient();
+src/tools/SlurmSubmitTool.ts:101: [SLURM] // Build sbatch command
+src/tools/SlurmSubmitTool.ts:162: [SLURM] const sbatchCommand = `sbatch ${sbatchArgs.join(' ')} --wrap="${input.command}"`;
+src/tools/SlurmSubmitTool.ts:164: [slurm_ident] const result = await sshClient.executeSlurmCommand(sbatchCommand);
+src/tools/SlurmSubmitTool.ts:180: [slurm_ident] export default SlurmSubmitTool;
+test-config.js:3: [slurm_ident] // Test script to verify SLURM MCP configuration
+test-config.js:6: [slurm_ident] import { getSlurmConfig } from './dist/config.js';
+test-config.js:11: [slurm_ident] console.log('Testing SLURM MCP Configuration...\n');
+test-config.js:16: [slurm_ident] const slurmConfig = getSlurmConfig();
+test-config.js:17: [slurm_ident] console.log(`   ✓ Host: ${slurmConfig.host}`);
+test-config.js:18: [slurm_ident] console.log(`   ✓ Username: ${slurmConfig.username}`);
+test-config.js:19: [slurm_ident] console.log(`   ✓ Port: ${slurmConfig.port}`);
+test-config.js:20: [slurm_ident] if (slurmConfig.defaultPartition) {
+test-config.js:21: [slurm_ident] console.log(`   ✓ Default Partition: ${slurmConfig.defaultPartition}`);
+test-config.js:23: [slurm_ident] if (slurmConfig.defaultAccount) {
+test-config.js:24: [slurm_ident] console.log(`   ✓ Default Account: ${slurmConfig.defaultAccount}`);
+test-config.js:32: [slurm_ident] host: slurmConfig.host,
+test-config.js:33: [slurm_ident] username: slurmConfig.username,
+test-config.js:34: [slurm_ident] port: slurmConfig.port,
+test-config.js:37: [slurm_ident] if (slurmConfig.password) {
+test-config.js:38: [slurm_ident] connectionConfig.password = slurmConfig.password;
+test-config.js:42: [slurm_ident] if (slurmConfig.privateKeyPath) {
+test-config.js:43: [slurm_ident] connectionConfig.privateKey = require('fs').readFileSync(slurmConfig.privateKeyPath, 'utf8');
+test-config.js:44: [slurm_ident] console.log(`   Using SSH key: ${slurmConfig.privateKeyPath}`);
+test-config.js:50: [slurm_ident] // Test basic SLURM command
+test-config.js:51: [slurm_ident] console.log('\n3. Testing SLURM commands...');
+test-config.js:52: [SLURM] const result = await ssh.execCommand('which sinfo');
+test-config.js:54: [slurm_ident] console.log('   ✓ SLURM commands available');
+test-config.js:57: [SLURM] const sinfoResult = await ssh.execCommand('sinfo -h --format="%P %a %l %N"');
+test-config.js:70: [slurm_ident] console.log('   ⚠ SLURM commands not found in PATH');

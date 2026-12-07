@@ -1,0 +1,600 @@
+bin/slurmx.sh:2: [slurm_ident] # slurmx — unified CLI. Dispatches subcommands via cli/slurmx.py (real
+bin/slurmx.sh:8: [slurm_ident] exec "$REPO/.venv/bin/python" -m cli.slurmx "$@"
+cli/cancel.py:2: [slurm_ident] """Backing module for `slurmx cancel` — cancel jobs by ID or all.
+cli/cancel.py:4: [slurm_ident] slurmx cancel 12345 12346        # cancel specific jobs
+cli/cancel.py:5: [slurm_ident] slurmx cancel --all              # cancel all your jobs
+cli/cancel.py:6: [slurm_ident] slurmx cancel --all --pending-only
+cli/cancel.py:15: [slurm_ident] import slurm_mcp
+cli/cancel.py:32: [slurm_ident] count = slurm_mcp.cancel_jobs(
+cli/cancel.py:41: [slurm_ident] p = argparse.ArgumentParser(description="Cancel SLURM jobs.")
+cli/config_cmd.py:2: [slurm_ident] """Backing module for `slurmx config` — edit config.py from the terminal.
+cli/config_cmd.py:4: [slurm_ident] slurmx config           # curses form (interactive terminal)
+cli/config_cmd.py:5: [slurm_ident] slurmx config --show    # resolved values as text, no form
+cli/config_cmd.py:6: [slurm_ident] slurmx config | cat     # same as --show (non-TTY routes to text)
+cli/config_cmd.py:8: [slurm_ident] Imports nothing from slurm_mcp and nothing from `config`: this subcommand has
+cli/config_cmd.py:122: [slurm_ident,hint_b] # TERM unset/dumb or no usable terminal — same fallback as slurmx status.
+cli/config_cmd.py:127: [slurm_ident] p = argparse.ArgumentParser(description="Edit slurmx's config.py.")
+cli/config_form.py:2: [slurm_ident] """Curses form for `slurmx config`.
+cli/config_form.py:47: [hint_c] confirm: str | None = None    # "delete" | "quit" | None
+cli/config_form.py:281: [hint_c] if key != ord("d") and state.confirm == "delete":
+cli/config_form.py:282: [hint_c] state.confirm = None
+cli/config_form.py:284: [hint_c] if key not in QUIT_KEYS and state.confirm == "quit":
+cli/config_form.py:285: [hint_c] state.confirm = None
+cli/config_form.py:291: [hint_c] if state.doc.dirty and state.confirm != "quit":
+cli/config_form.py:292: [hint_c] state.confirm = "quit"
+cli/config_form.py:325: [hint_c] if state.confirm == "delete":
+cli/config_form.py:327: [hint_c] state.confirm = None
+cli/config_form.py:330: [hint_c] state.confirm = "delete"
+cli/config_form.py:331: [hint_c] state.status = f"delete {row.qos} card {row.index + 1}? d again to confirm"
+cli/config_form.py:404: [slurm_ident] _addbar(stdscr, 0, f" slurmx config · {state.path}", maxx, bar)
+cli/config_form.py:445: [slurm_ident] cli/config_cmd.run falls back to the text dump, same as slurmx status.
+cli/config_model.py:4: [hint_b] fallbacks, and one derived line. So an edit here replaces the exact source span
+cli/config_model.py:8: [slurm_ident] Imports nothing from slurm_mcp and nothing from `config` itself — `slurmx
+cli/config_model.py:31: [slurm_ident] from maintenance import _parse_slurm_time  # stdlib-only module; safe to import
+cli/config_model.py:142: [slurm_ident] return "must be a SLURM size like 16G or 4096"
+cli/config_model.py:147: [slurm_ident] _parse_slurm_time(raw.strip())
+cli/config_model.py:153: [SLURM] # `sbatch --mail-type` vocabulary, in the order the form lists them. Empty or
+cli/config_model.py:199: [slurm_ident] return f"'{t}' is not a SLURM mail event ({', '.join(MAIL_EVENTS[:6])}, ...)"
+cli/config_model.py:224: [slurm_ident] Field("MAIL_USER", "str", "address for SLURM mail notifications", _v_email),
+cli/config_model.py:225: [slurm_ident] Field("MAIL_TYPE", "list", "SLURM mail events; empty or NONE = no mail",
+cli/config_model.py:298: [SLURM] # sbatch only accepts the events upper-case, so store them that way
+cli/config_model.py:348: [slurm_ident] """('SLURM_X', <default node>) when node is os.environ.get("SLURM_X", ...)."""
+cli/config_model.py:477: [slurm_ident] text += "\n# --- Added by `slurmx config` ---\n" + "".join(self._appends)
+cli/config_model.py:666: [slurm_ident] "every slurmx command would fail"
+cli/config_model.py:680: [SLURM] # sbatch keeps a --mail-type list as long as ONE token is recognised and
+cli/config_model.py:686: [SLURM] f"MAIL_TYPE has {', '.join(repr(e) for e in bogus)}, which sbatch "
+cli/config_model.py:704: [slurm_ident] f"{fixed!r} in {RETIRED_SOURCE}. Set SLURM_{name}={stale} to "
+cli/diagnose.py:2: [slurm_ident] """Backing module for `slurmx diagnose` — classify a job failure.
+cli/diagnose.py:4: [slurm_ident] slurmx diagnose 12345
+cli/diagnose.py:5: [slurm_ident] slurmx diagnose 12345 --log-lines 100
+cli/diagnose.py:14: [slurm_ident] import slurm_mcp
+cli/diagnose.py:18: [slurm_ident] parser.add_argument("job_id", type=int, help="SLURM job ID.")
+cli/diagnose.py:26: [slurm_ident] print(slurm_mcp.diagnose_job(args.job_id, output_dir=args.output_dir,
+cli/diagnose.py:31: [slurm_ident] p = argparse.ArgumentParser(description="Diagnose a SLURM job failure.")
+cli/history.py:2: [SLURM] """Backing module for `slurmx history` — recent finished jobs from sacct.
+cli/history.py:4: [slurm_ident] slurmx history                       # last 3 days
+cli/history.py:5: [slurm_ident] slurmx history --days 7 --state OOM  # last week, out-of-memory only
+cli/history.py:14: [slurm_ident] import slurm_mcp
+cli/history.py:27: [slurm_ident] print(slurm_mcp.job_history(days=args.days, state=args.state, limit=args.limit))
+cli/history.py:31: [slurm_ident] p = argparse.ArgumentParser(description="Recent finished jobs from SLURM accounting.")
+cli/job_status.py:2: [slurm_ident] """Backing module for `slurmx job-status` (alias `job`) — status of one job.
+cli/job_status.py:4: [slurm_ident] slurmx job-status 12345
+cli/job_status.py:5: [slurm_ident] slurmx job 12345 --json
+cli/job_status.py:15: [slurm_ident] import slurm_mcp
+cli/job_status.py:20: [slurm_ident] parser.add_argument("job_id", type=int, help="SLURM job ID.")
+cli/job_status.py:26: [slurm_ident] status = slurm_mcp.get_job_status(args.job_id)
+cli/job_status.py:45: [slurm_ident] p = argparse.ArgumentParser(description="Status of a specific SLURM job.")
+cli/log.py:2: [slurm_ident] """Backing module for `slurmx log` — read a job's SLURM log file.
+cli/log.py:4: [slurm_ident] slurmx log 12345               # last 100 lines
+cli/log.py:5: [slurm_ident] slurmx log 12345 --tail 0      # whole log
+cli/log.py:14: [slurm_ident] import slurm_mcp
+cli/log.py:19: [slurm_ident] parser.add_argument("job_id", type=int, help="SLURM job ID.")
+cli/log.py:27: [slurm_ident] content = slurm_mcp.read_job_log(args.job_id, output_dir=args.output_dir, tail=args.tail)
+cli/log.py:36: [slurm_ident] p = argparse.ArgumentParser(description="Read a SLURM job's log file.")
+cli/preemption.py:2: [slurm_ident] """Backing command for read-only SLURM preemption inspection."""
+cli/preemption.py:8: [slurm_ident] import slurm_mcp
+cli/preemption.py:16: [slurm_ident] print(slurm_mcp.preemption_info())
+cli/render.py:2: [slurm_ident] `slurmx status` CLI. Pure formatting — no SLURM calls."""
+cli/render.py:8: [slurm_ident] import slurm_mcp
+cli/render.py:35: [slurm_ident] def render_golden_all(avail: slurm_mcp.Availability,
+cli/render.py:43: [slurm_ident] carries that QoS's ordered waiting queue (from slurm_mcp.golden_queues, fetched
+cli/render.py:107: [slurm_ident] def _offline_note(c: slurm_mcp.GPUAvailability) -> str:
+cli/render.py:121: [slurm_ident] def render_cluster_wide(avail: slurm_mcp.Availability) -> str:
+cli/render.py:131: [slurm_ident] """Formatted table from slurm_mcp.my_jobs() output."""
+cli/select_gpu.py:2: [slurm_ident] """Backing module for `slurmx select-gpu` — recommend a GPU for a VRAM need.
+cli/select_gpu.py:4: [slurm_ident] slurmx select-gpu --vram 48              # golden-only recommendation (default)
+cli/select_gpu.py:5: [slurm_ident] slurmx select-gpu --vram 24 --allow-main # also consider the main pool
+cli/select_gpu.py:14: [slurm_ident] import slurm_mcp
+cli/select_gpu.py:27: [slurm_ident] return "CPU-only work requires an executable script with total_vram_gb=0 and supports_gpu_sharding=false in its slurmx header."
+cli/select_gpu.py:29: [slurm_ident] selection = slurm_mcp.select_gpu(vram_gb, golden_only=golden_only)
+cli/select_gpu.py:30: [slurm_ident] avail = slurm_mcp.check_availability()
+cli/select_gpu.py:33: [slurm_ident] capable = [g for g in slurm_mcp.GPU_TYPES if g.vram_gb >= vram_gb]
+cli/select_gpu.py:35: [slurm_ident] max_gpu = max(slurm_mcp.GPU_TYPES, key=lambda g: g.vram_gb)
+cli/select_gpu.py:47: [slurm_ident] gpu_info = slurm_mcp.GPU_BY_NAME[gpu_type]
+cli/slurmx.py:2: [slurm_ident] """slurmx — umbrella CLI for this project.
+cli/slurmx.py:6: [slurm_ident] and slurmx wires them as argparse subparsers. `slurmx <cmd> --help` shows
+cli/slurmx.py:20: [slurm_ident] # Every other subcommand reaches slurm_mcp, which does `from config import ...`
+cli/slurmx.py:22: [slurm_ident] # ModuleNotFoundError before argparse ever runs, so `slurmx --help` died too.
+cli/slurmx.py:24: [slurm_ident] # `slurmx config` among them so the file can actually be created.
+cli/slurmx.py:26: [slurm_ident] "config.py is missing, so only `slurmx config`, `slurmx setup`, and "
+cli/slurmx.py:27: [slurm_ident] "`slurmx update` are available. Run `slurmx config` to create it."
+cli/slurmx.py:76: [slurm_ident] prog="slurmx",
+cli/slurmx.py:78: [slurm_ident] "Cluster CLI: submit, monitor, and manage SLURM jobs. "
+cli/slurmx.py:79: [slurm_ident] "Use `slurmx <subcommand> --help` for per-command options."
+cli/slurmx.py:92: [slurm_ident] help="Live SLURM dashboard (scrollable; one-shot text when piped or --once).",
+cli/slurmx.py:104: [SLURM] help="Show recent finished jobs from SLURM accounting (sacct).",
+cli/slurmx.py:117: [slurm_ident] help="Read a job's SLURM log file.",
+cli/status.py:2: [slurm_ident] """Backing module for `slurmx status` (also runnable as `python -m cli.status`).
+cli/status.py:4: [slurm_ident] In an interactive terminal, `slurmx status` opens a live, scrollable dashboard
+cli/status.py:10: [slurm_ident] slurmx status                # live dashboard (in a terminal)
+cli/status.py:11: [slurm_ident] slurmx status --once         # one-shot text snapshot
+cli/status.py:12: [slurm_ident] slurmx status -n 2           # live dashboard, refresh every 2 seconds
+cli/status.py:13: [slurm_ident] slurmx status | grep 42      # one-shot text (non-TTY)
+cli/status.py:24: [slurm_ident] import slurm_mcp
+cli/status.py:29: [SLURM] """Raw `squeue --me` text — unmodified, for users familiar with the CLI."""
+cli/status.py:30: [slurm_ident] return slurm_mcp.squeue_me()
+cli/status.py:35: [slurm_ident] avail = slurm_mcp.check_availability()
+cli/status.py:36: [slurm_ident] queues = slurm_mcp.golden_queues(avail, qos_filter=qos)
+cli/status.py:40: [slurm_ident] f"slurmx status — {ts}",
+cli/status.py:42: [SLURM] "=== squeue --me ===",
+cli/status.py:68: [hint_b] # TERM unset/dumb or no usable terminal — fall back to one-shot text.
+cli/status.py:75: [slurm_ident] description="Live SLURM dashboard (one-shot text when piped or with --once).",
+cli/submit.py:2: [slurm_ident] """Backing module for ``slurmx submit``.
+cli/submit.py:4: [slurm_ident] Usage: slurmx submit [options] -- SCRIPT [ARG ...]
+cli/submit.py:11: [slurm_ident] from slurm_mcp import submit_job
+cli/submit.py:17: [slurm_ident] parser.add_argument("-o", "--output-dir", default="logs", help="SLURM log directory (default: logs)")
+cli/submit.py:21: [hint_c] parser.add_argument("--dry-run", action="store_true", help="Print the generated script without submitting")
+cli/submit.py:31: [slurm_ident] raise SystemExit("Error: No executable script specified. Usage: slurmx submit [options] -- SCRIPT [ARG ...]")
+cli/submit.py:38: [hint_c] wait_until_running=not args.no_wait, dry_run=args.dry_run,
+cli/submit.py:46: [hint_c] if args.dry_run:
+cli/submit.py:50: [hint_c] if args.dry_run:
+cli/theme.py:1: [slurm_ident] """Color layer for the live `slurmx status` TUI (muted cyan/teal accent).
+cli/theme.py:7: [SLURM] column, `squeue_role` per squeue line) so a side-by-side row's golden-left and
+cli/theme.py:35: [slurm_ident] # `slurmx config` form (cli/config_form.py) — not emitted by classify either.
+cli/theme.py:49: [SLURM] """Role for one raw `squeue --me` line, by its ST column token."""
+cli/theme.py:104: [hint_b] fall back to the basic colors softened with A_DIM where it helps.
+cli/theme.py:131: [hint_d] soften = 0 if hi else curses.A_DIM  # 8-color needs A_DIM to calm down
+cli/wait.py:2: [slurm_ident] """Backing module for `slurmx wait` — block until a job finishes.
+cli/wait.py:4: [slurm_ident] slurmx wait 12345
+cli/wait.py:5: [slurm_ident] slurmx wait 12345 --poll 15 --timeout 3600
+cli/wait.py:15: [slurm_ident] import slurm_mcp
+cli/wait.py:20: [slurm_ident] parser.add_argument("job_id", type=int, help="SLURM job ID.")
+cli/wait.py:30: [slurm_ident] status = slurm_mcp.wait_for_job(args.job_id, poll_interval=args.poll, timeout=args.timeout)
+cli/wait.py:40: [slurm_ident] p = argparse.ArgumentParser(description="Block until a SLURM job finishes.")
+cli/watch.py:2: [slurm_ident] """Live, scrollable, auto-refreshing dashboard for `slurmx status`.
+cli/watch.py:4: [slurm_ident] `slurmx status` in an interactive terminal opens this TUI: your jobs (compact,
+cli/watch.py:14: [SLURM] stays smooth while `squeue`/`sinfo` run; only the main thread touches curses.
+cli/watch.py:26: [slurm_ident] import slurm_mcp
+cli/watch.py:81: [SLURM] """Full TUI buffer as rows of (text, Role) spans: raw `squeue --me` (full
+cli/watch.py:85: [SLURM] rows: list[list[tuple]] = [[("=== squeue --me ===", theme_mod.Role.HEADER)]]
+cli/watch.py:131: [hint_d] self.version = 0
+cli/watch.py:143: [slurm_ident] avail = slurm_mcp.check_availability()
+cli/watch.py:144: [slurm_ident] queues = slurm_mcp.golden_queues(avail, qos_filter=qos)
+cli/watch.py:145: [slurm_ident] squeue_text = slurm_mcp.squeue_me()
+cli/watch.py:189: [hint_b] # Cyan/teal color map (empty on a color-less terminal → plain fallback).
+cli/watch.py:248: [hint_b] # under color (plain fallback stays glyph-free).
+cli/watch.py:269: [slurm_ident] f" slurmx status {spin} · data {stamp} · every {interval:g}s{qos_note}",
+cli/watch.py:314: [hint_b] caller is expected to fall back to the one-shot text dashboard.
+cli/watch.py:330: [slurm_ident] p = argparse.ArgumentParser(description="Live slurmx status dashboard.")
+config-examples/default.py:5: [slurm_ident] export SLURM_MAIL_USER="your@email.com"
+config-examples/default.py:6: [slurm_ident] export SLURM_GOLDEN_QOS="yisroel"  # or "yisroel,shared" for multiple QoS
+config-examples/default.py:15: [slurm_ident] # Defaults to $USER@post.bgu.ac.il; override per-shell with SLURM_MAIL_USER.
+config-examples/default.py:16: [slurm_ident] MAIL_USER = os.environ.get("SLURM_MAIL_USER", f"{USERNAME}@post.bgu.ac.il")
+config-examples/default.py:17: [SLURM] # SLURM mail events, passed to `sbatch --mail-type`. Valid: NONE, BEGIN, END,
+config-examples/default.py:24: [slurm_ident] # submission. Set SLURM_GOLDEN_QOS="a,b" to include multiple.
+config-examples/default.py:27: [slurm_ident] for q in os.environ.get("SLURM_GOLDEN_QOS", "yisroel").split(",")
+config-examples/default.py:31: [slurm_ident] # Submit scripts declare their policy in their required slurmx metadata header.
+config-examples/default.py:35: [SLURM] # Nodes to exclude from job placement (sbatch --exclude). Override via
+config-examples/default.py:36: [slurm_ident] # SLURM_EXCLUDE_NODES="nodeA,nodeB" env var.
+config-examples/default.py:40: [slurm_ident] for n in os.environ.get("SLURM_EXCLUDE_NODES", _EXCLUDE_NODES_DEFAULT).split(",")
+config-examples/yisroel.py:13: [slurm_ident] # Defaults to $USER@post.bgu.ac.il; override per-shell with SLURM_MAIL_USER.
+config-examples/yisroel.py:14: [slurm_ident] MAIL_USER = os.environ.get("SLURM_MAIL_USER", f"{USERNAME}@post.bgu.ac.il")
+config-examples/yisroel.py:15: [SLURM] # SLURM mail events, passed to `sbatch --mail-type`. Valid: NONE, BEGIN, END,
+config-examples/yisroel.py:24: [slurm_ident] # Submit scripts declare their policy in their required slurmx metadata header.
+config-examples/yisroel.py:28: [SLURM] # Nodes to exclude from job placement (sbatch --exclude). Override via
+config-examples/yisroel.py:29: [slurm_ident] # SLURM_EXCLUDE_NODES="nodeA,nodeB" env var if needed.
+config-examples/yisroel.py:33: [slurm_ident] for n in os.environ.get("SLURM_EXCLUDE_NODES", _EXCLUDE_NODES_DEFAULT).split(",")
+config_defaults.py:4: [slurm_ident] gitignored, so it is never updated by `slurmx update` and holds whatever
+config_defaults.py:14: [slurm_ident] `from config import NEW_KEY` turns the next `slurmx update` into an
+config_defaults.py:19: [slurm_ident] tests/test_slurm_mcp.py::TestConfigDefaults holds that line.
+config_defaults.py:29: [slurm_ident] # A fresh clone has no config.py yet, and `slurmx config` has to run to
+config_defaults.py:41: [slurm_ident] CPU_PARTITION = os.environ.get("SLURM_CPU_PARTITION", "cpu")
+config_defaults.py:42: [slurm_ident] CPU_QOS = os.environ.get("SLURM_CPU_QOS", "normal")
+config_defaults.py:46: [slurm_ident] MAIN_PARTITION = os.environ.get("SLURM_MAIN_PARTITION", "main")
+config_defaults.py:51: [SLURM] # SLURM mail events, passed through to `#SBATCH --mail-type`. An empty list or
+config_defaults.py:54: [slurm_ident] # MAIL_TYPE_DEFAULT is exported separately so `slurmx config` can show a
+config_defaults.py:59: [slurm_ident] _mail_type_env = os.environ.get("SLURM_MAIL_TYPE")
+config_defaults.py:70: [slurm_ident] _golden_policy = (os.environ.get("SLURM_GOLDEN_POLICY")
+config_defaults.py:72: [slurm_ident] # A hand-edited typo falls back to the default. `slurmx config` warns when that happens.
+maintenance.py:27: [slurm_ident] def _parse_slurm_time(s: str) -> timedelta:
+maintenance.py:34: [slurm_ident] def _format_slurm_time(td: timedelta) -> str:
+maintenance.py:43: [slurm_ident] """Query SLURM for the latest expected end time among parent jobs.
+maintenance.py:56: [SLURM] ["squeue", "-j", jid, "-h", "-o", "%e"],
+maintenance.py:74: [slurm_ident] """Cap a SLURM time-limit string to fit before the next maintenance window.
+maintenance.py:77: [slurm_ident] requested: SLURM time string in D-HH:MM:SS format.
+maintenance.py:78: [slurm_ident] dependency: SLURM dependency string (e.g. 'afterok:12345'). If set,
+maintenance.py:83: [slurm_ident] Possibly shortened SLURM time string.
+maintenance.py:93: [slurm_ident] limit = _parse_slurm_time(requested)
+maintenance.py:120: [slurm_ident] return _format_slurm_time(available)
+scripts/preemption_probe.py:33: [SLURM] for row in rows("squeue", "-h", "-j", str(job_id), "-o", "%i|%u|%q"):
+scripts/preemption_probe.py:41: [SLURM] command("scancel", str(job_id))
+scripts/preemption_probe.py:48: [SLURM] output = command("sbatch", "--parsable", str(path))
+scripts/preemption_probe.py:51: [SLURM] raise RuntimeError(f"unrecognized sbatch response: {output!r}")
+scripts/preemption_probe.py:63: [slurm_ident] # slurmx: {{"total_vram_gb": 48, "supports_gpu_sharding": false, "preemption_safe": true}}
+scripts/preemption_probe.py:64: [SLURM] #SBATCH --job-name=preemption-victim
+scripts/preemption_probe.py:65: [SLURM] #SBATCH --partition=main
+scripts/preemption_probe.py:66: [SLURM] #SBATCH --qos=normal
+scripts/preemption_probe.py:67: [SLURM] #SBATCH --gres=gpu:rtx_6000:1
+scripts/preemption_probe.py:68: [SLURM] #SBATCH --exclusive
+scripts/preemption_probe.py:69: [SLURM] #SBATCH --requeue
+scripts/preemption_probe.py:70: [SLURM] #SBATCH --time=00:15:00
+scripts/preemption_probe.py:71: [SLURM] #SBATCH --output={run_dir}/victim-%j.out
+scripts/preemption_probe.py:73: [slurm_ident] printf 'start %s %s\\n' "${{SLURM_RESTART_COUNT:-0}}" "$(date +%s.%N)" >> "$events"
+scripts/preemption_probe.py:74: [slurm_ident] if (( ${{SLURM_RESTART_COUNT:-0}} > 0 )); then exit 0; fi
+scripts/preemption_probe.py:86: [slurm_ident] # slurmx: {{"total_vram_gb": 48, "supports_gpu_sharding": false, "preemption_safe": false}}
+scripts/preemption_probe.py:87: [SLURM] #SBATCH --job-name=preemption-golden
+scripts/preemption_probe.py:88: [SLURM] #SBATCH --partition=rtx6000
+scripts/preemption_probe.py:89: [SLURM] #SBATCH --qos=yisroel
+scripts/preemption_probe.py:90: [SLURM] #SBATCH --nodelist={node}
+scripts/preemption_probe.py:91: [SLURM] #SBATCH --gres=gpu:rtx_6000:1
+scripts/preemption_probe.py:92: [SLURM] #SBATCH --time=00:05:00
+scripts/preemption_probe.py:93: [SLURM] #SBATCH --output={run_dir}/golden-%j.out
+scripts/preemption_probe.py:100: [SLURM] snapshot = rows("squeue", "-h", "-j", str(job_id), "-o", "%i|%u|%q|%T|%N")
+scripts/preemption_probe.py:117: [SLURM] partition = command("scontrol", "show", "node", node, "-o")
+scripts/preemption_probe.py:120: [SLURM] jobs = rows("squeue", "--all", "-h", "-w", node, "-t", "RUNNING", "-o", "%i|%u|%q|%T|%N")
+scripts/preemption_probe.py:192: [hint_c] print("Preview only: normal exclusive RTX 6000 victim on main; then a node-pinned yisroel RTX 6000 job on rtx6000. No jobs submitted.")
+server.py:2: [slurm_ident] MCP server exposing slurm_mcp tools to Claude Code.
+server.py:4: [slurm_ident] Run: uv run --with "mcp[cli]" python ~/.claude/mcp-servers/slurmx/server.py
+server.py:14: [slurm_ident] # Ensure slurm_mcp, cli, config, maintenance are importable from same directory
+server.py:17: [slurm_ident] import slurm_mcp
+server.py:20: [MCP] from mcp.server.fastmcp import FastMCP
+server.py:28: [slurm_ident] ## SLURM Job Submission Rules
+server.py:30: [slurm_ident] When the user says "job" or "a job running", they mean a SLURM job — not a local process.
+server.py:31: [SLURM] Check with MCP cluster_summary or squeue, not ps aux.
+server.py:34: [SLURM,hint_c] - Always use dry_run=true first to preview the sbatch script before submitting.
+server.py:36: [slurm_ident] must put a strict `# slurmx: {...}` JSON header immediately after its shebang.
+server.py:44: [SLURM] - Do NOT write raw sbatch scripts or Python code that imports slurm_mcp — always use MCP tools.
+server.py:57: [MCP,slurm_ident] mcp = FastMCP("slurmx", instructions=build_instructions())
+server.py:60: [MCP] @mcp.tool()
+server.py:72: [hint_c] in a golden partition even when no card is free. To preview the resources
+server.py:73: [hint_c] for a specific script, call submit_job with its path and dry_run=true.
+server.py:101: [slurm_ident] return "CPU-only work requires an executable script with total_vram_gb=0 and supports_gpu_sharding=false in its slurmx header."
+server.py:103: [slurm_ident] selection = slurm_mcp.select_gpu(vram_gb)
+server.py:104: [slurm_ident] avail = slurm_mcp.check_availability()
+server.py:107: [slurm_ident] capable = [g for g in slurm_mcp.GPU_TYPES if g.vram_gb >= vram_gb]
+server.py:109: [slurm_ident] max_gpu = max(slurm_mcp.GPU_TYPES, key=lambda g: g.vram_gb)
+server.py:121: [slurm_ident] gpu_info = slurm_mcp.GPU_BY_NAME[gpu_type]
+server.py:134: [MCP] @mcp.tool()
+server.py:145: [SLURM] Jobs come from `squeue -u $USER` (yours only); other people appear only as
+server.py:151: [SLURM] so this can't say why a job is stuck, and finished jobs are out of squeue
+server.py:152: [SLURM] entirely. The GPU column is squeue's tres-per-node, so a CPU job and a job
+server.py:174: [SLURM] Every squeue/sinfo call here swallows a non-zero exit, a 30s timeout, or a
+server.py:175: [slurm_ident] missing binary and returns empty, so a broken SLURM never raises. It
+server.py:194: [slurm_ident] jobs = slurm_mcp.my_jobs(qos=qos)
+server.py:201: [slurm_ident] avail = slurm_mcp.check_availability()
+server.py:202: [slurm_ident] queues = slurm_mcp.golden_queues(avail, qos_filter=qos)
+server.py:211: [MCP] @mcp.tool()
+server.py:213: [slurm_ident] """Show SLURM controller and QoS preemption settings without changing jobs.
+server.py:215: [slurm_ident] Reports SLURM version, controller PreemptType/PreemptMode/Parameters,
+server.py:217: [SLURM] relationships. A failed scontrol or sacctmgr query is marked unavailable,
+server.py:220: [slurm_ident] return slurm_mcp.preemption_info()
+server.py:223: [MCP] @mcp.tool()
+server.py:225: [SLURM,hint_b] """Get one SLURM job's status as JSON, from squeue with an sacct fallback.
+server.py:227: [SLURM] squeue is tried first (PENDING/RUNNING); if the job isn't there, sacct is
+server.py:234: [SLURM] - Branch on `state`, not `finished`. On the squeue path `finished` is
+server.py:235: [SLURM] hardcoded false whatever the state; only the sacct path sets it, and only
+server.py:238: [SLURM] - `exit_code` defaults to 0 and is filled only from sacct, so it's 0 for
+server.py:239: [SLURM] every pending or running job, and it's the exit half of sacct's
+server.py:242: [SLURM] - `reason` is squeue's pending reason ("Resources", "Priority",
+server.py:244: [SLURM] sacct path. A quota reason on a golden-only job means it's queued for a
+server.py:246: [SLURM] - `node` is squeue's NodeList, empty while the job is pending. `elapsed` is
+server.py:247: [SLURM] TimeUsed while queued or running, sacct Elapsed afterwards.
+server.py:250: [SLURM] squeue and no matching sacct row. That covers a wrong ID, a job aged out of
+server.py:251: [SLURM] accounting, and a squeue/sacct call that failed or timed out (the shell
+server.py:254: [SLURM] array tasks land here too: the sacct parser takes only a JobID that is
+server.py:263: [SLURM] job_id: SLURM job ID. For an array job this reports whatever squeue
+server.py:266: [slurm_ident] status = slurm_mcp.get_job_status(job_id)
+server.py:270: [MCP] @mcp.tool()
+server.py:272: [slurm_ident] """Read a job's SLURM log file.
+server.py:274: [slurm_ident] Globs output_dir for `slurm-*-<job_id>.out`, then `slurm-<job_id>.out`,
+server.py:278: [SLURM] pattern finds logs from hand-written sbatch scripts as long as the filename
+server.py:301: [slurm_ident] job_id: The SLURM job ID.
+server.py:308: [slurm_ident] content = slurm_mcp.read_job_log(job_id, output_dir=output_dir, tail=tail)
+server.py:314: [MCP] @mcp.tool()
+server.py:316: [slurm_ident] """Classify why a finished SLURM job failed: state, GPU, log tail, fix.
+server.py:319: [SLURM] State (with exit code), Classification, GPU (only while sacct still reports
+server.py:337: [SLURM] 48 -> 96 GB) up from whatever card sacct reports, and prints "Already on
+server.py:347: [SLURM] job_id: SLURM job ID, resolved via squeue then sacct.
+server.py:356: [slurm_ident] return slurm_mcp.diagnose_job(job_id, output_dir=output_dir, log_lines=log_lines)
+server.py:359: [MCP] @mcp.tool()
+server.py:368: [hint_c] dry_run: bool = False,
+server.py:372: [hint_c] Preview with dry_run=true before submitting. The script must be a regular
+server.py:375: [slurm_ident] # slurmx: {"total_vram_gb": 48, "supports_gpu_sharding": false, "preemption_safe": false}
+server.py:411: [hint_c] message, and the generated script on dry runs. Validation, unavailable
+server.py:412: [SLURM] resources, sbatch rejection, and polling failures return success: false.
+server.py:426: [slurm_ident] {output_dir}/slurm-{job_name}-%J.out. A relative path is relative
+server.py:428: [slurm_ident] SLURM opens the log before the batch's mkdir runs. Use the same
+server.py:434: [SLURM] wait_until_running: Default true. False returns after sbatch.
+server.py:435: [hint_c] dry_run: Return the generated batch without submitting or waiting.
+server.py:436: [hint_c] Safe GPU dry runs still inspect live availability and can fail
+server.py:439: [slurm_ident] result = slurm_mcp.submit_job(
+server.py:446: [hint_c] wait_until_running=wait_until_running and not dry_run,
+server.py:447: [hint_c] dry_run=dry_run,
+server.py:458: [hint_c] if dry_run and result.sbatch_script:
+server.py:459: [SLURM] parts.append(f"\n--- sbatch script ---\n{result.sbatch_script}")
+server.py:463: [MCP] @mcp.tool()
+server.py:465: [slurm_ident] """Cancel SLURM jobs, by explicit ID or every job $USER owns.
+server.py:469: [SLURM] too. With job_ids it's one `scancel <id>` per ID; with all_jobs it's a
+server.py:470: [SLURM] single `scancel -u $USER` with no partition, name, or state filter beyond
+server.py:479: [SLURM] *requested* — len(job_ids), or for all_jobs the `squeue -u $USER` line
+server.py:480: [SLURM,hint_c] count taken just before the scancel — not how many were confirmed. scancel's
+server.py:483: [hint_c] confirm with get_job_status, or cluster_summary view="jobs", which is also
+server.py:491: [SLURM] count and the scancel (default false, which takes running jobs
+server.py:494: [slurm_ident] count = slurm_mcp.cancel_jobs(
+server.py:502: [MCP] @mcp.tool()
+server.py:504: [slurm_ident] """Block until a SLURM job reaches a terminal state, then return JSON.
+server.py:516: [SLURM] A job id in neither squeue nor sacct (typo, or accounting purged it) comes
+server.py:528: [slurm_ident] job_id: SLURM job ID.
+server.py:536: [slurm_ident] status = slurm_mcp.wait_for_job(job_id, poll_interval=poll_interval, timeout=timeout)
+server.py:540: [MCP] @mcp.tool()
+server.py:542: [SLURM] """List your recent SLURM jobs from accounting (sacct), finished included.
+server.py:547: [SLURM] column — sacct's Start field is queried but never printed — so this can't
+server.py:551: [SLURM] jobs. Rows arrive in sacct's own order and are reversed before `limit`
+server.py:552: [SLURM] truncates the tail, so the table is newest-first by whatever sacct sorted
+server.py:562: [SLURM] "sacct query failed: ...", and no matching rows returns "No jobs found in
+server.py:571: [SLURM] state: sacct state filter, default None = every state in the window.
+server.py:573: [SLURM] everything else passes straight through, so any name sacct accepts
+server.py:578: [slurm_ident] return slurm_mcp.job_history(days=days, state=state, limit=limit)
+setup.sh:2: [slurm_ident] # Bootstrap the slurmx environment.
+setup.sh:6: [slurm_ident] #     CLI (slurmx) is callable from any shell, and puts that directory on PATH
+setup.sh:87: [slurm_ident] # Linking `slurmx` somewhere the user's shell never looks is a setup that
+setup.sh:96: [slurm_ident] elif [ -n "${SLURMX_NO_PATH_EDIT:-}" ]; then
+setup.sh:101: [slurm_ident] echo '# added by slurmx setup'
+setup.sh:105: [slurm_ident] NOTES+=("Run 'source $RC' (or open a new shell) so 'slurmx' is on PATH.")
+setup.sh:110: [slurm_ident] # when slurmx is already registered, so re-running never duplicates it.
+setup.sh:114: [slurm_ident] if claude mcp get slurmx 2>/dev/null | grep -q '^slurmx:'; then
+setup.sh:116: [slurm_ident] elif claude mcp add slurmx "$REPO/.venv/bin/python" "$REPO/server.py" >/dev/null 2>&1; then
+setup.sh:120: [slurm_ident] NOTES+=("Register the MCP server: claude mcp add slurmx $REPO/.venv/bin/python $REPO/server.py")
+setup.sh:128: [slurm_ident] NOTES+=("Run 'slurmx config' to create config.py — nothing else works until you do.")
+setup.sh:135: [slurm_ident] echo "Done. Try: slurmx --help"
+slurm_mcp/__init__.py:1: [slurm_ident] """slurm_mcp — smart SLURM job submission for GPU clusters.
+slurm_mcp/__init__.py:4: [slurm_ident] from slurm_mcp import submit_job, check_availability, select_gpu
+slurm_mcp/availability.py:1: [SLURM] """GPU availability scanning — squeue per golden-QoS + sinfo for cluster-wide."""
+slurm_mcp/availability.py:18: [SLURM] `fields` is a ((sinfo/squeue field name, width), ...) spec; the last field
+slurm_mcp/availability.py:65: [slurm_ident] # slurm_job_state_reason_string() (libslurm 25.11, reason codes 2/8/9/16/39/71).
+slurm_mcp/availability.py:74: [SLURM] "JobHeldUser",               # scontrol hold
+slurm_mcp/availability.py:87: [SLURM] """Build {gpu_type -> GPUAvailability} for one QoS by parsing squeue."""
+slurm_mcp/availability.py:99: [SLURM] "squeue", "--qos", qos, "-h", "-O", _fmt(_GOLDEN_FIELDS),
+slurm_mcp/availability.py:152: [SLURM] # `sinfo -N` prints one fixed-width row per (node, partition). The widths are
+slurm_mcp/availability.py:154: [hint_a] # the two can't drift apart. Gres/GresUsed need real room — a dual-card node
+slurm_mcp/availability.py:155: [SLURM] # prints "gpu:rtx_3090:0(IDX:N/A),gpu:gtx_1080:1(IDX:1)" (45 chars) and sinfo
+slurm_mcp/availability.py:160: [hint_a] ("GresUsed", 72),
+slurm_mcp/availability.py:170: [SLURM] # `sinfo -r` drops non-responding nodes, then it greps out inval|drain|down|reboot.
+slurm_mcp/availability.py:172: [slurm_ident] # Slurm renders the same condition as a word or as a flag character depending on
+slurm_mcp/availability.py:174: [slurm_ident] # "mixed$" (verified against node_state_string() in libslurm 25.11). So the two
+slurm_mcp/availability.py:177: [slurm_ident] #   *  NOT_RESPONDING  — slurmctld can't reach slurmd, so nothing schedules
+slurm_mcp/availability.py:189: [slurm_ident] "inval",   # INVALID_REG — registered with a config slurmctld rejects
+slurm_mcp/availability.py:190: [slurm_ident] "unk",     # UNKNOWN — hasn't checked in since slurmctld started
+slurm_mcp/availability.py:208: [slurm_ident] (slurm-bridge, another group's private partition) isn't our capacity, so its
+slurm_mcp/availability.py:216: [hint_a] """{gpu_type -> count} for one Gres/GresUsed string. Dual-card nodes list
+slurm_mcp/availability.py:234: [SLURM] raw = shell._run_quiet(["sinfo", "-N", "-h", "-O", _fmt(_SINFO_FIELDS)])
+slurm_mcp/availability.py:241: [hint_a] node, gres, gres_used, partition, state = _parse_row(line, _SINFO_FIELDS)
+slurm_mcp/availability.py:245: [hint_a] node, {"gres": gres, "gres_used": gres_used, "state": state,
+slurm_mcp/availability.py:248: [SLURM] # sinfo marks the cluster default partition with a trailing '*'.
+slurm_mcp/availability.py:261: [hint_a] used = _count_gpus(e["gres_used"])
+slurm_mcp/availability.py:334: [slurm_ident] Order matches SLURM's dispatch order: higher priority first, then lower
+slurm_mcp/availability.py:345: [SLURM] "squeue", "--qos", qos, "-t", "PENDING", "-h", "-O", _fmt(_QUEUE_FIELDS),
+slurm_mcp/availability.py:385: [SLURM] card (free==0). Returns {} when nothing is full, so no squeue call is made
+slurm_mcp/diagnostics.py:3: [slurm_ident] Shared by the `diagnose_job` MCP tool (server.py) and the `slurmx diagnose` CLI
+slurm_mcp/diagnostics.py:26: [slurm_ident] """Diagnose a SLURM job failure: status, log tail, error classification.
+slurm_mcp/diagnostics.py:39: [SLURM] # Fetch GPU type from sacct AllocTRES
+slurm_mcp/diagnostics.py:43: [SLURM] ["sacct", "-j", str(job_id), "--format=JobID,AllocTRES%60", "-n", "-P", "--noconvert"],
+slurm_mcp/history.py:1: [SLURM] """Recent-job history from SLURM accounting (sacct).
+slurm_mcp/history.py:3: [slurm_ident] Shared by the `job_history` MCP tool (server.py) and the `slurmx history` CLI.
+slurm_mcp/history.py:16: [SLURM] """Return a formatted table of recent completed/failed jobs from sacct.
+slurm_mcp/history.py:26: [SLURM] "sacct",
+slurm_mcp/history.py:39: [SLURM] return f"sacct query failed: {result.stderr.strip()}"
+slurm_mcp/history.py:42: [SLURM] return f"sacct query failed: {e}"
+slurm_mcp/history.py:53: [SLURM,hint_a] # sacct writes AllocTRES with '=' (gres/gpu:rtx_6000=1) where squeue's
+slurm_mcp/jobs.py:13: [SLURM] """Raw `squeue --me` text (default columns), rstripped.
+slurm_mcp/jobs.py:16: [slurm_ident] verbatim. Shared by the one-shot `slurmx status` and the live TUI.
+slurm_mcp/jobs.py:19: [SLURM] r = subprocess.run(["squeue", "--me"], capture_output=True, text=True, timeout=10)
+slurm_mcp/jobs.py:21: [SLURM] return f"squeue failed: {r.stderr.strip()}"
+slurm_mcp/jobs.py:24: [SLURM] return f"squeue error: {e}"
+slurm_mcp/jobs.py:36: [SLURM] cmd = ["squeue", "-u", user, "-h", "-O",
+slurm_mcp/jobs.py:67: [slurm_ident] Cancel SLURM jobs.
+slurm_mcp/jobs.py:81: [SLURM] shell._run_quiet(["scancel", str(jid)])
+slurm_mcp/jobs.py:85: [SLURM] cmd = ["squeue", "-u", user, "-h"]
+slurm_mcp/jobs.py:91: [SLURM] cancel_cmd = ["scancel", "-u", user]
+slurm_mcp/monitoring.py:1: [SLURM] """Job monitoring — squeue/sacct status, log reading, polling for completion."""
+slurm_mcp/monitoring.py:47: [slurm_ident] Get the current status of a SLURM job.
+slurm_mcp/monitoring.py:49: [SLURM] Checks squeue first (fast, for running/pending jobs), then falls back
+slurm_mcp/monitoring.py:50: [SLURM] to sacct (for completed/failed jobs).
+slurm_mcp/monitoring.py:53: [SLURM] "squeue", "-j", str(job_id), "-h", "-O",
+slurm_mcp/monitoring.py:75: [SLURM] "sacct", "-j", str(job_id), "--format=JobID,State,ExitCode,NodeList,Elapsed",
+slurm_mcp/monitoring.py:106: [slurm_ident] Read the SLURM log file for a job.
+slurm_mcp/monitoring.py:108: [slurm_ident] Searches for files matching slurm-*-{job_id}.out or slurm-{job_id}.out
+slurm_mcp/monitoring.py:112: [slurm_ident] os.path.join(output_dir, f"slurm-*-{job_id}.out"),
+slurm_mcp/monitoring.py:113: [slurm_ident] os.path.join(output_dir, f"slurm-{job_id}.out"),
+slurm_mcp/monitoring.py:115: [slurm_ident] # --output template isn't slurm-prefixed. The trailing `.out` anchor
+slurm_mcp/monitoring.py:120: [slurm_ident] patterns.insert(0, os.path.join(output_dir, f"slurm-{job_name}-{job_id}.out"))
+slurm_mcp/monitoring.py:141: [slurm_ident] """Block until a SLURM job finishes."""
+slurm_mcp/preemption.py:26: [SLURM] _LIST_JOBS = ("squeue", "--all", "-h", "-t", "RUNNING", "-o", "%A|%u|%q|%T|%N")
+slurm_mcp/preemption.py:28: [slurm_ident] ("SLURM version", "SLURM_VERSION"), ("PreemptType", "PreemptType"),
+slurm_mcp/preemption.py:130: [SLURM] config = _config_values(_required(("scontrol", "show", "config")))
+slurm_mcp/preemption.py:243: [SLURM] detail = _node_fields(_required(("scontrol", "show", "job", "-o", listed[0]), budget))
+slurm_mcp/preemption.py:264: [SLURM] command = ["squeue", "-h", "-j", str(job_id), "-o", "%A|%u|%q|%T|%N"]
+slurm_mcp/preemption.py:286: [SLURM] return [_node_fields(line) for line in _required(("scontrol", "show", "node", "-d", "-o"), budget).splitlines() if line.strip()]
+slurm_mcp/preemption.py:300: [SLURM] nodes = {line.strip() for line in _required(("scontrol", "show", "hostnames", value), budget).splitlines() if line.strip()}
+slurm_mcp/preemption.py:334: [hint_a] used = _gpu_counts(fields.get("GresUsed", ""))
+slurm_mcp/preemption.py:354: [SLURM] config = _config_values(_required(("scontrol", "show", "config"), budget))
+slurm_mcp/preemption.py:377: [slurm_ident] root = f"{expected}/.slurmx/probes"
+slurm_mcp/preemption.py:445: [SLURM] #SBATCH --job-name=slurmx-preemption-victim
+slurm_mcp/preemption.py:446: [SLURM] #SBATCH --partition={MAIN_PARTITION}
+slurm_mcp/preemption.py:447: [SLURM] #SBATCH --qos={victim_qos}
+slurm_mcp/preemption.py:448: [SLURM] #SBATCH --nodelist={candidate.node}
+slurm_mcp/preemption.py:449: [SLURM] #SBATCH --gres=gpu:{candidate.gpu_type}:1
+slurm_mcp/preemption.py:450: [SLURM] #SBATCH --time={_time_limit(max_seconds)}
+slurm_mcp/preemption.py:451: [SLURM] #SBATCH --requeue
+slurm_mcp/preemption.py:452: [SLURM] #SBATCH --exclusive
+slurm_mcp/preemption.py:453: [SLURM] #SBATCH --output={output_dir}/victim-%j.out
+slurm_mcp/preemption.py:457: [slurm_ident] if test "${{SLURM_RESTART_COUNT:-0}}" -gt 0; then printf 'restart %s\\n' "$(date +%s)" >> "$event_log"; exit 0; fi
+slurm_mcp/preemption.py:463: [SLURM] #SBATCH --job-name=slurmx-preemption-preemptor
+slurm_mcp/preemption.py:464: [SLURM] #SBATCH --partition={candidate.golden_partition}
+slurm_mcp/preemption.py:465: [SLURM] #SBATCH --qos={PRIMARY_QOS}
+slurm_mcp/preemption.py:466: [SLURM] #SBATCH --nodelist={candidate.node}
+slurm_mcp/preemption.py:467: [SLURM] #SBATCH --gres=gpu:{candidate.gpu_type}:1
+slurm_mcp/preemption.py:468: [SLURM] #SBATCH --time={_time_limit(max_seconds)}
+slurm_mcp/preemption.py:469: [SLURM] #SBATCH --output={output_dir}/preemptor-%j.out
+slurm_mcp/preemption.py:479: [SLURM] output = _required(("sbatch", "--parsable", str(path)), budget).strip()
+slurm_mcp/preemption.py:482: [SLURM] raise _QueryFailure(f"sbatch returned an unrecognized job ID: {output!r}")
+slurm_mcp/preemption.py:543: [SLURM] raw = _required(("squeue", "-h", "-j", str(job_id), "-o", "%i|%u|%q"), budget)
+slurm_mcp/preemption.py:549: [SLURM] _required(("scancel", str(job_id)), budget)
+slurm_mcp/preemption.py:556: [hint_c] def probe_preemption(dry_run: bool = True, max_seconds: int = 600) -> str:
+slurm_mcp/preemption.py:557: [hint_c] """Preview or run a disposable, internally pinned preemption diagnostic."""
+slurm_mcp/preemption.py:573: [hint_c] preview_dir = Path(root) / "DRY_RUN"
+slurm_mcp/preemption.py:574: [hint_c] victim_script, preemptor_script = _probe_scripts(candidate, preview_dir, max_seconds=max_seconds, victim_qos=policy.victim_qos)
+slurm_mcp/preemption.py:577: [hint_c] if dry_run:
+slurm_mcp/preemption.py:578: [hint_c] return "\n".join(("dry run: no jobs submitted.", f"candidate: node={candidate.node} gpu={candidate.gpu_type} golden_partition={candidate.golden_partition}", "safety evidence: one free GPU; no running jobs of any QoS on t
+slurm_mcp/preemption_scan_runtime.py:1: [slurm_ident] """Read-only scheduler scans deployed to ~/.slurmx/preemption_scan.py."""
+slurm_mcp/preemption_scan_runtime.py:10: [slurm_ident] from slurm_mcp.gpu_catalog import GPU_TYPES
+slurm_mcp/preemption_scan_runtime.py:11: [slurm_ident] from slurm_mcp.preemption import (
+slurm_mcp/preemption_scan_runtime.py:39: [hint_a] if len(fields) != 1 or not _node_is_usable(fields[0].get("State", "")) or "GresUsed" not in fields[0]:
+slurm_mcp/shell.py:1: [slurm_ident] """Subprocess helpers used by every module that shells out to SLURM commands."""
+slurm_mcp/shell.py:9: [SLURM] # sbatch option aliases from https://slurm.schedmd.com/sbatch.html#SECTION_INPUT-ENVIRONMENT-VARIABLES
+slurm_mcp/shell.py:10: [slurm_ident] _SBATCH_ENV_ALIASES = {"SLURM_CLUSTERS", "SLURM_HINT"}
+slurm_mcp/shell.py:16: [SLURM] if os.path.basename(cmd[0]) == "sbatch":
+slurm_mcp/shell.py:17: [SLURM] # Environment options override #SBATCH directives; preserve only other variables.
+slurm_mcp/submission.py:1: [SLURM] """Metadata-aware SLURM job submission and sbatch script generation."""
+slurm_mcp/submission.py:47: [slurm_ident] """Read and validate the mandatory SLURMx header in an executable script."""
+slurm_mcp/submission.py:60: [slurm_ident] prefix = "# slurmx: "
+slurm_mcp/submission.py:62: [slurm_ident] return None, "Script must put its slurmx metadata immediately after the shebang."
+slurm_mcp/submission.py:66: [slurm_ident] return None, "slurmx metadata must be strict JSON."
+slurm_mcp/submission.py:68: [slurm_ident] return None, "slurmx metadata must contain exactly total_vram_gb, supports_gpu_sharding, and preemption_safe."
+slurm_mcp/submission.py:71: [slurm_ident] return None, "slurmx metadata total_vram_gb must be a non-negative integer."
+slurm_mcp/submission.py:74: [slurm_ident] return None, f"slurmx metadata {key} must be a boolean."
+slurm_mcp/submission.py:76: [slurm_ident] return None, "slurmx metadata cannot enable GPU sharding for a CPU job."
+slurm_mcp/submission.py:87: [slurm_ident] "#!/bin/bash", "", "### --- Slurm Job Configuration ---", "",
+slurm_mcp/submission.py:88: [SLURM] f"#SBATCH --partition {partition}", f"#SBATCH --qos={qos}",
+slurm_mcp/submission.py:89: [SLURM] f"#SBATCH --time {cap_time_limit(TIME_LIMIT, dependency)}",
+slurm_mcp/submission.py:90: [SLURM] f"#SBATCH --job-name {job_name}", f"#SBATCH --output {output_path}",
+slurm_mcp/submission.py:91: [SLURM] "#SBATCH --requeue" if preemption_safe else "#SBATCH --no-requeue",
+slurm_mcp/submission.py:94: [SLURM] lines.append("#SBATCH --signal=B:USR1@120")
+slurm_mcp/submission.py:96: [SLURM] lines += [f"#SBATCH --gres=gpu:{gpu_type}:{num_gpus}", "#SBATCH --nodes=1", f"#SBATCH --mem={MAX_MEM_GB}G"]
+slurm_mcp/submission.py:98: [SLURM] lines += [f"#SBATCH --cpus-per-task={CPU_CPUS}", f"#SBATCH --mem={CPU_MEM}"]
+slurm_mcp/submission.py:100: [SLURM] lines.append(f"#SBATCH --exclude={','.join(EXCLUDE_NODES)}")
+slurm_mcp/submission.py:102: [SLURM] lines.append(f"#SBATCH --dependency={dependency}")
+slurm_mcp/submission.py:105: [SLURM] lines += [f"#SBATCH --mail-user={MAIL_USER}", f"#SBATCH --mail-type={','.join(mail_types)}"]
+slurm_mcp/submission.py:107: [hint_b] "", "# --- Scratch directory (fallback to /tmp if /scratch unavailable) ---",
+slurm_mcp/submission.py:108: [slurm_ident] "export SCRATCH_DIR=/scratch/$USER/$SLURM_JOB_ID",
+slurm_mcp/submission.py:109: [slurm_ident] 'mkdir -p "$SCRATCH_DIR" 2>/dev/null || { export SCRATCH_DIR=/tmp/$USER/slurm_$SLURM_JOB_ID; mkdir -p "$SCRATCH_DIR"; }',
+slurm_mcp/submission.py:143: [SLURM] shell._run_quiet(["scancel", str(job_result.job_id)])
+slurm_mcp/submission.py:148: [SLURM] shell._run_quiet(["scancel", str(job_result.job_id)])
+slurm_mcp/submission.py:153: [SLURM] shell._run_quiet(["scancel", str(job_result.job_id)])
+slurm_mcp/submission.py:165: [slurm_ident] with tempfile.NamedTemporaryFile(mode="w", suffix=".sh", prefix="slurm-submit-", dir="/tmp", delete=False) as handle:
+slurm_mcp/submission.py:171: [SLURM] message = shell._run(["sbatch", tmpfile])
+slurm_mcp/submission.py:198: [hint_c] dry_run: bool = False,
+slurm_mcp/submission.py:216: [slurm_ident] return _failure("dependency must be a SLURM dependency token.")
+slurm_mcp/submission.py:226: [slurm_ident] output_path = os.path.join(output_dir, f"slurm-{job_name}-%J.out")
+slurm_mcp/submission.py:229: [hint_c] if dry_run:
+slurm_mcp/submission.py:230: [hint_c] return JobResult(True, None, gpu_type, partition, qos, "[DRY RUN] Would submit job", script)
+slurm_mcp/submission.py:236: [hint_b] fallback = _build_sbatch_script(command, MAIN_PARTITION, "normal", main_choice.gpu_type, main_choice.num_gpus, job_name, output_path, workdir, True, dependency)
+slurm_mcp/submission.py:237: [hint_b] result = _do_submit(fallback, main_choice, MAIN_PARTITION, "normal")
+slurm_mcp/types.py:1: [slurm_ident] """Dataclasses for slurm_mcp — separate from logic so any module can import
+slurm_mcp/types.py:2: [slurm_ident] without pulling SLURM dependencies."""
+tests/test_config_edit.py:1: [slurm_ident] """Tests for `slurmx config` — the config model and the pure form helpers.
+tests/test_config_edit.py:33: [slurm_ident] for n in os.environ.get("SLURM_EXCLUDE_NODES", _EXCLUDE_NODES_DEFAULT).split(",")
+tests/test_config_edit.py:52: [slurm_ident] _MAIL_LINE, 'MAIL_USER = os.environ.get("SLURM_MAIL_USER", "env@example.com")')
+tests/test_config_edit.py:55: [slurm_ident] 'MAIL_USER = os.environ.get("SLURM_MAIL_USER", f"{USERNAME}@post.bgu.ac.il")')
+tests/test_config_edit.py:87: [slurm_ident] assert slot.env_var == "SLURM_MAIL_USER"
+tests/test_config_edit.py:101: [slurm_ident] assert 'os.environ.get("SLURM_MAIL_USER", "me@example.com")' in doc.render()
+tests/test_config_edit.py:166: [slurm_ident] assert 'os.environ.get("SLURM_MAIL_USER", "new@example.com")' in doc.render()
+tests/test_config_edit.py:186: [slurm_ident] assert "# --- Added by `slurmx config` ---" in out
+tests/test_config_edit.py:407: [slurm_ident] monkeypatch.setenv("SLURM_MAIL_USER", "over@example.com")
+tests/test_config_edit.py:409: [slurm_ident] assert "SLURM_MAIL_USER=over@example.com" in config_cmd.show_text(doc)
+tests/test_config_edit.py:431: [slurm_ident] from cli import slurmx as slurmx_cli
+tests/test_config_edit.py:432: [slurm_ident] parser = slurmx_cli.build_parser()
+tests/test_config_edit.py:640: [hint_c] assert st.confirm == "delete"
+tests/test_config_edit.py:644: [hint_c] assert st.confirm is None
+tests/test_config_edit.py:651: [hint_c] assert st.confirm is None
+tests/test_config_edit.py:664: [hint_c] assert st.done is False and st.confirm == "quit"
+tests/test_config_edit.py:737: [slurm_ident] # popping and re-importing every cli.* and slurm_mcp module, which leaves a
+tests/test_config_edit.py:738: [slurm_ident] # stale cli.slurmx object on the `cli` package and breaks whatever runs next.
+tests/test_config_edit.py:739: [slurm_ident] # `name="config"` matters — cli/slurmx.py degrades only for that module and
+tests/test_config_edit.py:754: [slurm_ident] from cli import slurmx
+tests/test_config_edit.py:756: [slurm_ident] parser = slurmx.build_parser()
+tests/test_config_edit.py:758: [slurm_ident] print("HINT_OK" if "slurmx config" in slurmx.CONFIG_ONLY_HINT else "HINT_BAD")
+tests/test_config_edit.py:772: [slurm_ident] from cli import slurmx as slurmx_cli
+tests/test_config_edit.py:773: [slurm_ident] parser = slurmx_cli.build_parser()
+tests/test_config_edit.py:782: [slurm_ident] monkeypatch.delenv("SLURM_MAIL_USER", raising=False)
+tests/test_config_edit.py:789: [slurm_ident] monkeypatch.setenv("SLURM_MAIL_USER", "other@example.com")
+tests/test_config_edit.py:861: [slurm_ident] assert "not a SLURM mail event" in doc.set("MAIL_TYPE", "END,WHENEVER")
+tests/test_config_edit.py:1010: [SLURM] """sbatch keeps a mail-type list as long as ONE token is recognised and
+tests/test_config_edit.py:1012: [SLURM,hint_c] failure mail. Verified against sbatch --test-only on 2026-08-03."""
+tests/test_config_edit.py:1025: [SLURM] """sbatch takes `end,fail` — only unknown words are dropped."""
+tests/test_config_edit.py:1249: [slurm_ident] MAIN_PARTITION = os.environ.get("SLURM_MAIN_PARTITION", "main")
+tests/test_config_edit.py:1253: [slurm_ident] for n in os.environ.get("SLURM_EXCLUDE_NODES", _EXCLUDE_NODES_DEFAULT).split(",")
+tests/test_config_edit.py:1317: [slurm_ident] assert "SLURM_CPU_PARTITION=bigcpu" in warns[0]
+tests/test_config_edit.py:1321: [slurm_ident] text = self.OLD.replace('os.environ.get("SLURM_MAIN_PARTITION", "main")',
+tests/test_config_edit.py:1322: [slurm_ident] 'os.environ.get("SLURM_MAIN_PARTITION", "gpu")')
+tests/test_config_edit.py:1344: [slurm_ident] assert "SLURM_MAIL_USER" in line, "and stay overridable per shell"
+tests/test_config_edit.py:1349: [slurm_ident] monkeypatch.delenv("SLURM_MAIL_USER", raising=False)
+tests/test_config_edit.py:1359: [slurm_ident] assert 'os.environ.get("SLURM_MAIL_USER", "me@gmail.com")' in doc.render()
+tests/test_preemption.py:1: [slurm_ident] """Mocked contracts for SLURM preemption inspection and the disposable probe."""
+tests/test_preemption.py:10: [slurm_ident,hint_d] CONFIG = "SLURM_VERSION = 25.11.1\nPreemptType = preempt/qos\nPreemptMode = REQUEUE\nPreemptParameters = send_user_signal\nJobRequeue = 1\nKillWait = 30\n"
+tests/test_preemption.py:12: [hint_a] NODES_ONE_FREE = "NodeName=node-a State=IDLE Partitions=main,rtx6000 Gres=gpu:rtx_6000:1 GresUsed=gpu:rtx_6000:0\n"
+tests/test_preemption.py:13: [hint_a] NODES_FULL = "NodeName=node-a State=ALLOCATED Partitions=main,rtx6000 Gres=gpu:rtx_6000:1 GresUsed=gpu:rtx_6000:1\n"
+tests/test_preemption.py:16: [SLURM] JOB_LIST = ("squeue", "--all", "-h", "-t", "RUNNING", "-o", "%A|%u|%q|%T|%N")
+tests/test_preemption.py:17: [SLURM] NODE_DETAIL = ("scontrol", "show", "node", "-d", "-o")
+tests/test_preemption.py:25: [slurm_ident] from slurm_mcp import preemption_scan_runtime
+tests/test_preemption.py:37: [slurm_ident] from slurm_mcp import preemption
+tests/test_preemption.py:59: [SLURM] ("scontrol", "show", "config"): CONFIG,
+tests/test_preemption.py:67: [SLURM] responses[("scontrol", "show", "job", "-o", job_id)] = _job_detail(job_id, user, qos, state, node)
+tests/test_preemption.py:68: [SLURM] responses[("scontrol", "show", "hostnames", node)] = node + "\n"
+tests/test_preemption.py:77: [SLURM] ("squeue", "-h", "-j", "101", "-o", "%A|%u|%q|%T|%N"): row,
+tests/test_preemption.py:78: [SLURM] ("scontrol", "show", "job", "-o", "101"): (
+tests/test_preemption.py:83: [SLURM] ("scontrol", "show", "hostnames", node_list): expanded,
+tests/test_preemption.py:88: [hint_c] def test_probe_dry_run_accepts_running_array_task_with_numeric_job_id(monkeypatch):
+tests/test_preemption.py:90: [slurm_ident] from slurm_mcp.preemption import probe_preemption
+tests/test_preemption.py:96: [SLURM] responses[("scontrol", "show", "job", "-o", "21592212")] = (
+tests/test_preemption.py:101: [SLURM] responses[("scontrol", "show", "hostnames", "cpu-a")] = "cpu-a\n"
+tests/test_preemption.py:109: [slurm_ident] from slurm_mcp.preemption import probe_preemption
+tests/test_preemption.py:113: [SLURM] responses[("scontrol", "show", "hostnames", "cpu-a")] = "cpu-a\n"
+tests/test_preemption.py:114: [SLURM] responses[("scontrol", "show", "job", "-o", "21455143")] = _job_detail(
+tests/test_preemption.py:124: [slurm_ident] from slurm_mcp.preemption import probe_preemption
+tests/test_preemption.py:136: [slurm_ident] from slurm_mcp.preemption import probe_preemption
+tests/test_preemption.py:140: [SLURM] responses[("scontrol", "show", "hostnames", "cpu-a")] = "cpu-a\n"
+tests/test_preemption.py:148: [slurm_ident] from slurm_mcp.preemption import _Candidate, _Policy, _post_victim_safe
+tests/test_preemption.py:153: [SLURM] responses[("scontrol", "show", "hostnames", "cpu-a")] = "cpu-a\n"
+tests/test_preemption.py:154: [SLURM] responses[("scontrol", "show", "job", "-o", "21455143")] = _job_detail(
+tests/test_preemption.py:168: [slurm_ident] from slurm_mcp.preemption import probe_preemption
+tests/test_preemption.py:170: [hint_a] cpu = f"NodeName=cpu-a State=IDLE Partitions={partitions} Gres={gres} GresUsed={gres}\n"
+tests/test_preemption.py:205: [slurm_ident] from slurm_mcp.preemption import (
+tests/test_preemption.py:209: [slurm_ident] from slurm_mcp.preemption_scan_runtime import find_candidate
+tests/test_preemption.py:239: [slurm_ident] from slurm_mcp.preemption import _QueryFailure, _job_gpu_on_candidate, _job_snapshot
+tests/test_preemption.py:270: [slurm_ident] from slurm_mcp.preemption import probe_preemption
+tests/test_preemption.py:272: [hint_a] node = f"NodeName=node-a State=MIXED Partitions=main,rtx6000 Gres={inventory} GresUsed={used}\n"
+tests/test_preemption.py:286: [slurm_ident] from slurm_mcp.preemption import probe_preemption
+tests/test_preemption.py:305: [slurm_ident] from slurm_mcp.preemption import _Candidate, _Policy, _post_victim_safe
+tests/test_preemption.py:308: [hint_a] responses[NODE_DETAIL] = f"NodeName=node-a State=ALLOCATED Partitions=main,rtx6000 Gres=gpu:rtx_6000:1 GresUsed={used}\n"
+tests/test_preemption.py:319: [slurm_ident] from slurm_mcp.preemption import preemption_info
+tests/test_preemption.py:322: [SLURM] ("scontrol", "show", "config"): CONFIG,
+tests/test_preemption.py:328: [slurm_ident] assert "SLURM version: 25.11.1" in result
+tests/test_preemption.py:339: [slurm_ident] from slurm_mcp.preemption import preemption_info
+tests/test_preemption.py:342: [SLURM] ("scontrol", "show", "config"): RuntimeError("controller unavailable"),
+tests/test_preemption.py:348: [slurm_ident] assert "SLURM version: unavailable (query failed: controller unavailable)" in result
+tests/test_preemption.py:354: [slurm_ident] from slurm_mcp.preemption import probe_preemption
+tests/test_preemption.py:360: [SLURM] assert not any(command[0] in {"sbatch", "scancel"} for command in calls)
+tests/test_preemption.py:365: [slurm_ident] from slurm_mcp.preemption import probe_preemption
+tests/test_preemption.py:371: [SLURM] assert not any(command[0] == "sbatch" for command in calls)
+tests/test_preemption.py:374: [hint_c] def test_probe_dry_run_reports_internal_pinning_scripts_and_evidence(monkeypatch):
+tests/test_preemption.py:375: [SLURM] """The default path must expose its plan without calling sbatch."""
+tests/test_preemption.py:376: [slurm_ident] from slurm_mcp.preemption import probe_preemption
+tests/test_preemption.py:381: [hint_c] assert "dry run: no jobs submitted." in result
+tests/test_preemption.py:383: [SLURM] assert "#SBATCH --nodelist=node-a" in result
+tests/test_preemption.py:384: [SLURM] assert "#SBATCH --qos=normal" in result
+tests/test_preemption.py:385: [SLURM] assert "#SBATCH --qos=yisroel" in result
+tests/test_preemption.py:389: [SLURM] assert not any(command[0] == "sbatch" for command in calls)
+tests/test_preemption.py:394: [slurm_ident] from slurm_mcp.preemption import _Candidate, _Job, _Policy, _verify_victim
+tests/test_preemption.py:397: [slurm_ident] monkeypatch.setattr("slurm_mcp.preemption._job_snapshot", lambda *args, **kwargs: [victim])
+tests/test_preemption.py:398: [slurm_ident] monkeypatch.setattr("slurm_mcp.preemption._expand_nodelist", lambda *args, **kwargs: {"node-01"})
+tests/test_preemption.py:409: [slurm_ident] from slurm_mcp.preemption import _Candidate, _Policy, _verify_victim
+tests/test_preemption.py:412: [SLURM] responses[("squeue", "-h", "-j", "101", "-o", "%A|%u|%q|%T|%N")] = (
+tests/test_preemption.py:425: [slurm_ident] from slurm_mcp import preemption
+tests/test_preemption.py:428: [SLURM] responses[("squeue", "-h", "-j", "101", "-o", "%A|%u|%q|%T|%N")] = (
+tests/test_preemption.py:439: [slurm_ident] from slurm_mcp import preemption
+tests/test_preemption.py:460: [slurm_ident] from slurm_mcp import preemption
+tests/test_preemption.py:474: [slurm_ident] from slurm_mcp import preemption
+tests/test_preemption.py:486: [slurm_ident] from slurm_mcp.preemption_scan_runtime import main
+tests/test_preemption.py:504: [slurm_ident] from slurm_mcp import preemption
+tests/test_preemption.py:514: [SLURM] assert not any(command[0] == "sbatch" for command in calls)
+tests/test_preemption.py:519: [slurm_ident] from slurm_mcp import preemption
+tests/test_preemption.py:531: [slurm_ident] from slurm_mcp.preemption import _Candidate, _Job
+tests/test_preemption.py:532: [slurm_ident] from slurm_mcp.preemption_scan_runtime import post_victim_residency
+tests/test_preemption.py:538: [slurm_ident,hint_a] monkeypatch.setattr("slurm_mcp.preemption_scan_runtime._node_snapshot", lambda *args, **kwargs: [{"NodeName": "node-a", "State": "ALLOCATED", "Gres": "gpu:rtx_6000:2", "GresUsed": "gpu:rtx_6000:2"}])
+tests/test_preemption.py:539: [slurm_ident] monkeypatch.setattr("slurm_mcp.preemption_scan_runtime._job_snapshot", lambda *args, **kwargs: jobs)
+tests/test_preemption.py:540: [slurm_ident] monkeypatch.setattr("slurm_mcp.preemption_scan_runtime._expand_nodelist", lambda value, *args, **kwargs: {value})
+tests/test_preemption.py:547: [slurm_ident] from slurm_mcp.preemption import _measurement
+tests/test_preemption.py:559: [slurm_ident] from cli import slurmx
+tests/test_preemption.py:561: [slurm_ident] parser = slurmx.build_parser()
+tests/test_preemption.py:563: [slurm_ident] monkeypatch.setattr(cli_preemption.slurm_mcp, "preemption_info", lambda: "INFO")

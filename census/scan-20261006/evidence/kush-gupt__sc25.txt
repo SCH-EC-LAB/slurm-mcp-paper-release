@@ -1,0 +1,553 @@
+bootstrap/setup_local_cluster.sh:20: [slurm_ident] SLURM_NS="slurm"
+bootstrap/setup_local_cluster.sh:27: [slurm_ident] INSTALL_SLURM="${INSTALL_SLURM:-true}"
+bootstrap/setup_local_cluster.sh:47: [slurm_ident] echo "Installing: $([ "$INSTALL_FLUX" = "true" ] && echo -n "Flux ")$([ "$INSTALL_SLURM" = "true" ] && echo -n "Slurm ")$([ "$ENABLE_ACCOUNTING" = "true" ] && echo -n "(with accounting) ")"
+bootstrap/setup_local_cluster.sh:82: [slurm_ident] if [ "$INSTALL_ARGOCD" = "true" ] || [ "$INSTALL_SLURM" = "true" ] || [ "$INSTALL_FLUX" = "true" ]; then
+bootstrap/setup_local_cluster.sh:107: [slurm_ident] # Deploy cert-manager via ArgoCD (required by Slurm operator)
+bootstrap/setup_local_cluster.sh:108: [slurm_ident] if [ "$INSTALL_SLURM" = "true" ]; then
+bootstrap/setup_local_cluster.sh:146: [slurm_ident] if [ "$INSTALL_SLURM" = "true" ]; then
+bootstrap/setup_local_cluster.sh:148: [slurm_ident] if ! kubectl get application slurm-operator-crds -n argocd >/dev/null 2>&1; then
+bootstrap/setup_local_cluster.sh:149: [slurm_ident] echo "Deploying Slurm operator CRDs..."
+bootstrap/setup_local_cluster.sh:150: [slurm_ident] kubectl apply -f "$(dirname "${BASH_SOURCE[0]}")/../argocd/applications/slurm-operator-crds.yaml" >/dev/null 2>&1
+bootstrap/setup_local_cluster.sh:151: [slurm_ident] until [ "$(kubectl get application slurm-operator-crds -n argocd -o jsonpath='{.status.sync.status}' 2>/dev/null)" = "Synced" ]; do sleep 2; done
+bootstrap/setup_local_cluster.sh:154: [slurm_ident] wait_with_logs "Slurm CRDs establishing" \
+bootstrap/setup_local_cluster.sh:156: [slurm_ident] crd/accountings.slinky.slurm.net \
+bootstrap/setup_local_cluster.sh:157: [slurm_ident] crd/controllers.slinky.slurm.net \
+bootstrap/setup_local_cluster.sh:158: [slurm_ident] crd/loginsets.slinky.slurm.net \
+bootstrap/setup_local_cluster.sh:159: [slurm_ident] crd/nodesets.slinky.slurm.net \
+bootstrap/setup_local_cluster.sh:160: [slurm_ident] crd/restapis.slinky.slurm.net \
+bootstrap/setup_local_cluster.sh:161: [slurm_ident] crd/tokens.slinky.slurm.net || true
+bootstrap/setup_local_cluster.sh:162: [slurm_ident] echo "✓ Slurm CRDs deployed"
+bootstrap/setup_local_cluster.sh:165: [slurm_ident] if ! kubectl get application slurm-operator -n argocd >/dev/null 2>&1; then
+bootstrap/setup_local_cluster.sh:166: [slurm_ident] echo "Deploying Slurm operator..."
+bootstrap/setup_local_cluster.sh:167: [slurm_ident] kubectl apply -f "$(dirname "${BASH_SOURCE[0]}")/../argocd/applications/slurm-operator.yaml" >/dev/null 2>&1
+bootstrap/setup_local_cluster.sh:168: [slurm_ident] until [ "$(kubectl get application slurm-operator -n argocd -o jsonpath='{.status.health.status}' 2>/dev/null)" = "Healthy" ]; do sleep 2; done
+bootstrap/setup_local_cluster.sh:171: [slurm_ident] wait_with_logs "Slurm operator deployments becoming Available" \
+bootstrap/setup_local_cluster.sh:173: [slurm_ident] deployment -l app.kubernetes.io/name=slurm-operator -n "${SLINKY_NS}" || true
+bootstrap/setup_local_cluster.sh:174: [slurm_ident] wait_with_logs "Slurm operator pods becoming Ready" \
+bootstrap/setup_local_cluster.sh:176: [slurm_ident] pod -l app.kubernetes.io/name=slurm-operator -n "${SLINKY_NS}" || true
+bootstrap/setup_local_cluster.sh:177: [slurm_ident] echo "✓ Slurm operator deployed"
+bootstrap/setup_local_cluster.sh:179: [slurm_ident] # Create Slurm namespace with privileged security
+bootstrap/setup_local_cluster.sh:180: [slurm_ident] kubectl get namespace "${SLURM_NS}" >/dev/null 2>&1 || {
+bootstrap/setup_local_cluster.sh:181: [slurm_ident] kubectl create namespace "${SLURM_NS}"
+bootstrap/setup_local_cluster.sh:182: [slurm_ident] kubectl label --overwrite ns "${SLURM_NS}" \
+bootstrap/setup_local_cluster.sh:210: [slurm_ident] # Deploy MariaDB instance for Slurm
+bootstrap/setup_local_cluster.sh:211: [slurm_ident] if ! kubectl get mariadb mariadb -n "${SLURM_NS}" >/dev/null 2>&1; then
+bootstrap/setup_local_cluster.sh:218: [slurm_ident] namespace: ${SLURM_NS}
+bootstrap/setup_local_cluster.sh:224: [slurm_ident] username: slurm
+bootstrap/setup_local_cluster.sh:225: [slurm_ident] database: slurm_acct_db
+bootstrap/setup_local_cluster.sh:245: [slurm_ident] kubectl wait --for=condition=Ready --timeout=300s mariadb/mariadb -n "${SLURM_NS}" || true
+bootstrap/setup_local_cluster.sh:252: [slurm_ident] ssh-keygen -t ed25519 -f "${HOME}/.ssh/id_ed25519" -N "" -C "slurm-login" >/dev/null 2>&1
+bootstrap/setup_local_cluster.sh:263: [slurm_ident] # Install Slurm cluster
+bootstrap/setup_local_cluster.sh:264: [slurm_ident] # Check if slurm helm release exists
+bootstrap/setup_local_cluster.sh:265: [slurm_ident] if ! helm list -n "${SLURM_NS}" --short | grep -q "^slurm$"; then
+bootstrap/setup_local_cluster.sh:266: [slurm_ident] echo "Installing Slurm cluster (this may take a few minutes)..."
+bootstrap/setup_local_cluster.sh:269: [slurm_ident] VALUES_FILE="$(dirname "${BASH_SOURCE[0]}")/slurm-values.yaml"
+bootstrap/setup_local_cluster.sh:270: [slurm_ident,hint_d] HELM_CMD="helm install slurm oci://ghcr.io/slinkyproject/charts/slurm --version=1.0.0-rc1 --namespace=${SLURM_NS} -f ${VALUES_FILE}"
+bootstrap/setup_local_cluster.sh:290: [slurm_ident] # Wait for Slurm components
+bootstrap/setup_local_cluster.sh:291: [slurm_ident] wait_with_logs "slurmctld pod readiness" \
+bootstrap/setup_local_cluster.sh:292: [slurm_ident] kubectl wait --for=condition=Ready pod -l app.kubernetes.io/component=slurmctld -n "${SLURM_NS}" --timeout=600s || echo "⚠ Controller pod not ready yet"
+bootstrap/setup_local_cluster.sh:293: [slurm_ident] wait_with_logs "Slurm worker pods readiness" \
+bootstrap/setup_local_cluster.sh:294: [slurm_ident] kubectl wait --for=condition=Ready pod -l app.kubernetes.io/component=worker -n "${SLURM_NS}" --timeout=600s || echo "⚠ Worker pods not ready yet"
+bootstrap/setup_local_cluster.sh:295: [slurm_ident] wait_with_logs "Slurm login pod readiness" \
+bootstrap/setup_local_cluster.sh:296: [slurm_ident] kubectl wait --for=condition=Ready pod -l app.kubernetes.io/component=login -n "${SLURM_NS}" --timeout=600s || echo "⚠ Login pod not ready yet"
+bootstrap/setup_local_cluster.sh:300: [slurm_ident] LOGIN_POD=$(kubectl get pods -n "${SLURM_NS}" -l app.kubernetes.io/component=login -o jsonpath='{.items[0].metadata.name}' 2>/dev/null)
+bootstrap/setup_local_cluster.sh:302: [slurm_ident] kubectl exec -n "${SLURM_NS}" "$LOGIN_POD" -- useradd -m -s /bin/bash test >/dev/null 2>&1 || true
+bootstrap/setup_local_cluster.sh:303: [slurm_ident] kubectl exec -n "${SLURM_NS}" "$LOGIN_POD" -- sh -c "echo 'test:test' | chpasswd" >/dev/null 2>&1 || true
+bootstrap/setup_local_cluster.sh:306: [slurm_ident] kubectl cp "${HOME}/.ssh/id_ed25519.pub" "${SLURM_NS}/${LOGIN_POD}:/tmp/test.pub" >/dev/null 2>&1 || true
+bootstrap/setup_local_cluster.sh:307: [slurm_ident] kubectl exec -n "${SLURM_NS}" "$LOGIN_POD" -- sh -c "
+bootstrap/setup_local_cluster.sh:321: [slurm_ident] wait_with_logs "Slurm accounting pod readiness" \
+bootstrap/setup_local_cluster.sh:322: [slurm_ident] kubectl wait --for=condition=Ready pod slurm-accounting-0 -n "${SLURM_NS}" --timeout=120s || echo "⚠ Accounting pod not ready yet"
+bootstrap/setup_local_cluster.sh:323: [slurm_ident] kubectl exec -n "${SLURM_NS}" slurm-controller-0 -c slurmctld -- rm -f /var/spool/slurmctld/slurm_slurm/clustername >/dev/null 2>&1 || true
+bootstrap/setup_local_cluster.sh:324: [slurm_ident] kubectl delete pod slurm-controller-0 -n "${SLURM_NS}" >/dev/null 2>&1 || true
+bootstrap/setup_local_cluster.sh:326: [slurm_ident] wait_with_logs "slurm-controller readiness after restart" \
+bootstrap/setup_local_cluster.sh:327: [slurm_ident] kubectl wait --for=condition=Ready pod slurm-controller-0 -n "${SLURM_NS}" --timeout=120s || echo "⚠ Controller may still be initializing"
+bootstrap/setup_local_cluster.sh:330: [slurm_ident] echo "✓ Slurm cluster deployed"
+mcp-servers/build.sh:44: [MCP] pushd "${SCRIPT_DIR}/hpc_mcp_server" >/dev/null
+mcp-servers/hpc-scheduler/deploy.sh:67: [MCP] echo "  npx @modelcontextprotocol/inspector https://$ROUTE/mcp/"
+mcp-servers/hpc-scheduler/remove_examples.sh:45: [hint_c] # Remove the preview_prompt utility (it was for testing examples)
+mcp-servers/hpc-scheduler/remove_examples.sh:46: [hint_c] if [ -f "src/tools/_preview_prompt_utility.py" ]; then
+mcp-servers/hpc-scheduler/remove_examples.sh:47: [hint_c] rm -f src/tools/_preview_prompt_utility.py
+mcp-servers/hpc-scheduler/remove_examples.sh:48: [hint_c] echo "✓ Removed preview_prompt utility"
+mcp-servers/hpc-scheduler/src/backends/base.py:286: [slurm_ident] array_spec: Array specification for Slurm (e.g., "1-10", "1-100:2")
+mcp-servers/hpc-scheduler/src/backends/base.py:292: [slurm_ident] max_concurrent: Maximum concurrent jobs (Slurm arrays only)
+mcp-servers/hpc-scheduler/src/backends/mock_adapter.py:21: [slurm_ident] config: Configuration dict (can include mock_type: 'slurm' or 'flux')
+mcp-servers/hpc-scheduler/src/backends/mock_adapter.py:24: [slurm_ident] self.mock_type = config.get("mock_type", "slurm")
+mcp-servers/hpc-scheduler/src/backends/mock_adapter.py:38: [slurm_ident] # Slurm uses numeric IDs
+mcp-servers/hpc-scheduler/src/backends/mock_adapter.py:438: [hint_d] nodes_down = 2
+mcp-servers/hpc-scheduler/src/backends/mock_adapter.py:462: [slurm_ident] if self.mock_type == "slurm":
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:1: [slurm_ident] """Slurm backend adapter using REST API"""
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:16: [slurm_ident] class SlurmAdapter(BackendAdapter):
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:17: [slurm_ident] """Slurm backend adapter using REST API v0.0.40+"""
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:21: [slurm_ident] Initialize Slurm adapter
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:25: [slurm_ident] - endpoint: Slurm REST API URL (e.g., http://slurm-restapi.slurm.svc.cluster.local:6820)
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:39: [slurm_ident] Get JWT token for Slurm REST API authentication
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:54: [slurm_ident] "jwt_secret is not configured for Slurm authentication. "
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:62: [slurm_ident] "sun": user,  # Slurm User Name (not standard "sub")
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:73: [slurm_ident] Make authenticated request to Slurm REST API
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:88: [slurm_ident] headers["X-SLURM-USER-TOKEN"] = token
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:89: [slurm_ident] headers["X-SLURM-USER-NAME"] = self.auth_config.get("user", "slurm")
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:96: [slurm_ident] def _normalize_state(self, slurm_state: str) -> str:
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:97: [slurm_ident] """Normalize Slurm job state to unified format"""
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:110: [slurm_ident] return state_map.get(slurm_state, slurm_state)
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:113: [slurm_ident] """Convert Slurm timestamp to ISO8601"""
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:176: [slurm_ident] """Submit a job to Slurm via REST API"""
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:195: [slurm_ident] # Convert time_limit string to minutes (Slurm v0.0.40 expects object with number field)
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:209: [SLURM] "POST", "/slurm/v0.0.40/job/submit", json=payload
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:228: [slurm_ident] """Get job information from Slurm"""
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:229: [SLURM] response = await self._make_request("GET", f"/slurm/v0.0.40/job/{job_id}")
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:292: [slurm_ident] """List jobs from Slurm with server-side filtering"""
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:298: [slurm_ident] # Map unified state to Slurm state if needed
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:299: [slurm_ident] slurm_state_map = {
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:307: [slurm_ident] slurm_state = slurm_state_map.get(state, state)
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:308: [slurm_ident] params["state"] = slurm_state
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:310: [SLURM] response = await self._make_request("GET", "/slurm/v0.0.40/jobs", params=params)
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:348: [slurm_ident] """Cancel a job in Slurm"""
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:351: [SLURM] "DELETE", f"/slurm/v0.0.40/job/{job_id}"
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:377: [slurm_ident] Retrieve job output from Slurm
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:409: [slurm_ident] NotImplementedError: This method is not yet implemented for Slurm
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:412: [slurm_ident] "get_queue_status is not yet implemented for Slurm adapter. "
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:427: [slurm_ident] NotImplementedError: This method is not yet implemented for Slurm
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:430: [slurm_ident] "get_resources is not yet implemented for Slurm adapter. "
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:458: [slurm_ident] NotImplementedError: This method is not yet implemented for Slurm
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:461: [slurm_ident] "get_accounting is not yet implemented for Slurm adapter. "
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:481: [slurm_ident] array_spec: Array specification for Slurm
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:482: [slurm_ident] commands: List of commands (not used for Slurm)
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:493: [slurm_ident] NotImplementedError: This method is not yet implemented for Slurm
+mcp-servers/hpc-scheduler/src/backends/slurm_adapter.py:496: [slurm_ident] "submit_batch is not yet implemented for Slurm adapter. "
+mcp-servers/hpc-scheduler/src/cluster_registry.py:8: [slurm_ident] from backends.slurm_adapter import SlurmAdapter
+mcp-servers/hpc-scheduler/src/cluster_registry.py:60: [slurm_ident] slurm_endpoint = os.getenv("SLURM_ENDPOINT")
+mcp-servers/hpc-scheduler/src/cluster_registry.py:61: [slurm_ident] slurm_user = os.getenv("SLURM_USER", "root")
+mcp-servers/hpc-scheduler/src/cluster_registry.py:62: [slurm_ident] slurm_jwt_secret = os.getenv("SLURM_JWT_SECRET")
+mcp-servers/hpc-scheduler/src/cluster_registry.py:68: [slurm_ident] # Add Slurm cluster if configured
+mcp-servers/hpc-scheduler/src/cluster_registry.py:69: [slurm_ident] if slurm_endpoint:
+mcp-servers/hpc-scheduler/src/cluster_registry.py:70: [slurm_ident] slurm_config = {
+mcp-servers/hpc-scheduler/src/cluster_registry.py:71: [slurm_ident] "name": "slurm-local",
+mcp-servers/hpc-scheduler/src/cluster_registry.py:72: [slurm_ident] "type": "slurm",
+mcp-servers/hpc-scheduler/src/cluster_registry.py:73: [slurm_ident] "endpoint": slurm_endpoint,
+mcp-servers/hpc-scheduler/src/cluster_registry.py:74: [slurm_ident] "namespace": "slurm",
+mcp-servers/hpc-scheduler/src/cluster_registry.py:75: [slurm_ident] "auth": {"user": slurm_user},
+mcp-servers/hpc-scheduler/src/cluster_registry.py:77: [slurm_ident] if slurm_jwt_secret:
+mcp-servers/hpc-scheduler/src/cluster_registry.py:78: [slurm_ident] slurm_config["auth"]["jwt_secret"] = slurm_jwt_secret
+mcp-servers/hpc-scheduler/src/cluster_registry.py:80: [slurm_ident] slurm_config["auth"]["jwt_auto_generate"] = True
+mcp-servers/hpc-scheduler/src/cluster_registry.py:81: [slurm_ident] default_clusters.append(slurm_config)
+mcp-servers/hpc-scheduler/src/cluster_registry.py:83: [hint_b] # Fallback to hardcoded config
+mcp-servers/hpc-scheduler/src/cluster_registry.py:85: [slurm_ident] "name": "slurm-local",
+mcp-servers/hpc-scheduler/src/cluster_registry.py:86: [slurm_ident] "type": "slurm",
+mcp-servers/hpc-scheduler/src/cluster_registry.py:87: [slurm_ident] "endpoint": "http://slurm-restapi.slurm.svc.cluster.local:6820",
+mcp-servers/hpc-scheduler/src/cluster_registry.py:88: [slurm_ident] "namespace": "slurm",
+mcp-servers/hpc-scheduler/src/cluster_registry.py:102: [hint_b] # Fallback to hardcoded config
+mcp-servers/hpc-scheduler/src/cluster_registry.py:150: [slurm_ident] elif cluster_type == "slurm":
+mcp-servers/hpc-scheduler/src/cluster_registry.py:151: [slurm_ident] adapter = SlurmAdapter(config)
+mcp-servers/hpc-scheduler/src/core/__init__.py:1: [MCP] """Core package for FastMCP unified template."""
+mcp-servers/hpc-scheduler/src/core/app.py:2: [MCP] from fastmcp import FastMCP
+mcp-servers/hpc-scheduler/src/core/app.py:5: [MCP] APP_NAME = os.getenv("MCP_SERVER_NAME", "fastmcp-unified")
+mcp-servers/hpc-scheduler/src/core/app.py:6: [MCP] mcp = FastMCP(APP_NAME)
+mcp-servers/hpc-scheduler/src/core/auth.py:4: [MCP] from fastmcp import Context
+mcp-servers/hpc-scheduler/src/core/loaders.py:8: [MCP] from fastmcp import FastMCP
+mcp-servers/hpc-scheduler/src/core/loaders.py:30: [hint_b] else:  # pragma: no cover - defensive fallback
+mcp-servers/hpc-scheduler/src/core/loaders.py:34: [MCP] def load_tools(mcp: FastMCP, tools_dir: Path) -> int:
+mcp-servers/hpc-scheduler/src/core/loaders.py:63: [MCP] def load_resources(mcp: FastMCP, resources_dir: Path) -> int:
+mcp-servers/hpc-scheduler/src/core/loaders.py:100: [MCP] def load_prompts(mcp: FastMCP, prompts_dir: Path) -> int:
+mcp-servers/hpc-scheduler/src/core/loaders.py:128: [MCP] def load_middleware(mcp: FastMCP, middleware_dir: Path) -> int:
+mcp-servers/hpc-scheduler/src/core/loaders.py:129: [MCP] """Load middleware classes and register them with FastMCP.
+mcp-servers/hpc-scheduler/src/core/loaders.py:131: [MCP] Middleware classes inherit from fastmcp.server.middleware.Middleware
+mcp-servers/hpc-scheduler/src/core/loaders.py:145: [MCP] from fastmcp.server.middleware import Middleware as FastMCPMiddleware
+mcp-servers/hpc-scheduler/src/core/loaders.py:147: [MCP] log.warning("fastmcp.server.middleware not available; middleware disabled")
+mcp-servers/hpc-scheduler/src/core/loaders.py:174: [MCP] and issubclass(obj, FastMCPMiddleware)
+mcp-servers/hpc-scheduler/src/core/loaders.py:175: [MCP] and obj is not FastMCPMiddleware
+mcp-servers/hpc-scheduler/src/core/loaders.py:205: [MCP] def __init__(self, mcp: FastMCP, base: Path) -> None:
+mcp-servers/hpc-scheduler/src/core/loaders.py:246: [MCP] def start_hot_reload(mcp: FastMCP, base_dir: Path):
+mcp-servers/hpc-scheduler/src/core/loaders.py:276: [MCP] def load_all(mcp: FastMCP, src_base: Path) -> dict:
+mcp-servers/hpc-scheduler/src/core/logging.py:2: [MCP] from fastmcp.utilities.logging import get_logger as _get
+mcp-servers/hpc-scheduler/src/core/logging.py:13: [MCP] # Namespaced logger under FastMCP.* per docs
+mcp-servers/hpc-scheduler/src/core/server.py:5: [MCP] from .app import mcp
+mcp-servers/hpc-scheduler/src/core/server.py:12: [MCP] class UnifiedMCPServer:
+mcp-servers/hpc-scheduler/src/core/server.py:18: [MCP] self.name = name or os.getenv("MCP_SERVER_NAME", "fastmcp-unified")
+mcp-servers/hpc-scheduler/src/core/server.py:40: [MCP] # Note: allowed_origins and bearer_verifier are not supported in FastMCP.run()
+mcp-servers/hpc-scheduler/src/core/server.py:42: [MCP] log.info(f"Starting FastMCP HTTP server at http://{host}:{port}{path}")
+mcp-servers/hpc-scheduler/src/core/server.py:50: [MCP] log.info("Starting FastMCP in STDIO mode")
+mcp-servers/hpc-scheduler/src/main.py:7: [MCP] from core.server import UnifiedMCPServer  # noqa: E402
+mcp-servers/hpc-scheduler/src/main.py:11: [MCP] server = UnifiedMCPServer()
+mcp-servers/hpc-scheduler/src/middleware/__init__.py:9: [MCP] Middleware should inherit from fastmcp.server.middleware.Middleware and override
+mcp-servers/hpc-scheduler/src/middleware/__init__.py:14: [MCP] 2. Import Middleware: from fastmcp.server.middleware import Middleware
+mcp-servers/hpc-scheduler/src/prompts/__init__.py:8: [MCP] 2. Import mcp from core.app: from core.app import mcp
+mcp-servers/hpc-scheduler/src/resources/__init__.py:9: [MCP] 2. Import mcp from core.app: from core.app import mcp
+mcp-servers/hpc-scheduler/src/resources/checklists/first_international_trip.py:3: [MCP] from core.app import mcp
+mcp-servers/hpc-scheduler/src/resources/checklists/first_international_trip.py:28: [hint_c] - [ ] Confirm passport is valid
+mcp-servers/hpc-scheduler/src/resources/checklists/first_international_trip.py:36: [hint_c] - [ ] Confirm hotel reservations
+mcp-servers/hpc-scheduler/src/resources/checklists/first_international_trip.py:47: [hint_c] - [ ] Reconfirm flight times
+mcp-servers/hpc-scheduler/src/resources/checklists/first_international_trip.py:48: [hint_c] - [ ] Print boarding passes and hotel confirmations
+mcp-servers/hpc-scheduler/src/resources/country_profiles/japan.py:3: [MCP] from core.app import mcp
+mcp-servers/hpc-scheduler/src/resources/emergency_protocols/passport_lost.py:3: [MCP] from core.app import mcp
+mcp-servers/hpc-scheduler/src/tools/__init__.py:8: [MCP] 2. Import mcp from core.app: from core.app import mcp
+mcp-servers/hpc-scheduler/src/tools/__init__.py:9: [MCP] 3. Define your tool function with @mcp.tool() decorator
+mcp-servers/hpc-scheduler/src/tools/analyze_job.py:7: [MCP] from fastmcp.exceptions import ToolError
+mcp-servers/hpc-scheduler/src/tools/analyze_job.py:8: [MCP] from core.app import mcp
+mcp-servers/hpc-scheduler/src/tools/analyze_job.py:21: [SLURM] r'\b(mpirun|mpiexec|srun)\b',  # MPI parallel execution
+mcp-servers/hpc-scheduler/src/tools/analyze_job.py:175: [MCP] @mcp.tool(
+mcp-servers/hpc-scheduler/src/tools/cancel_job.py:6: [MCP] from fastmcp.exceptions import ToolError
+mcp-servers/hpc-scheduler/src/tools/cancel_job.py:7: [MCP] from core.app import mcp
+mcp-servers/hpc-scheduler/src/tools/cancel_job.py:11: [MCP] @mcp.tool(
+mcp-servers/hpc-scheduler/src/tools/get_accounting.py:6: [MCP] from fastmcp.exceptions import ToolError
+mcp-servers/hpc-scheduler/src/tools/get_accounting.py:7: [MCP] from core.app import mcp
+mcp-servers/hpc-scheduler/src/tools/get_accounting.py:11: [MCP] @mcp.tool(
+mcp-servers/hpc-scheduler/src/tools/get_job.py:6: [MCP] from fastmcp.exceptions import ToolError
+mcp-servers/hpc-scheduler/src/tools/get_job.py:7: [MCP] from core.app import mcp
+mcp-servers/hpc-scheduler/src/tools/get_job.py:10: [MCP] @mcp.tool(
+mcp-servers/hpc-scheduler/src/tools/get_job_output.py:5: [MCP] from fastmcp.exceptions import ToolError
+mcp-servers/hpc-scheduler/src/tools/get_job_output.py:6: [MCP] from core.app import mcp
+mcp-servers/hpc-scheduler/src/tools/get_job_output.py:9: [MCP] @mcp.tool(
+mcp-servers/hpc-scheduler/src/tools/get_queue_status.py:6: [MCP] from fastmcp.exceptions import ToolError
+mcp-servers/hpc-scheduler/src/tools/get_queue_status.py:7: [MCP] from core.app import mcp
+mcp-servers/hpc-scheduler/src/tools/get_queue_status.py:11: [MCP] @mcp.tool(
+mcp-servers/hpc-scheduler/src/tools/get_resources.py:6: [MCP] from fastmcp.exceptions import ToolError
+mcp-servers/hpc-scheduler/src/tools/get_resources.py:7: [MCP] from core.app import mcp
+mcp-servers/hpc-scheduler/src/tools/get_resources.py:11: [MCP] @mcp.tool(
+mcp-servers/hpc-scheduler/src/tools/list_jobs.py:5: [MCP] from fastmcp.exceptions import ToolError
+mcp-servers/hpc-scheduler/src/tools/list_jobs.py:6: [MCP] from core.app import mcp
+mcp-servers/hpc-scheduler/src/tools/list_jobs.py:9: [MCP] @mcp.tool(
+mcp-servers/hpc-scheduler/src/tools/run_and_wait.py:8: [MCP] from fastmcp.exceptions import ToolError
+mcp-servers/hpc-scheduler/src/tools/run_and_wait.py:9: [MCP] from core.app import mcp
+mcp-servers/hpc-scheduler/src/tools/run_and_wait.py:12: [MCP] @mcp.tool(
+mcp-servers/hpc-scheduler/src/tools/run_and_wait.py:25: [slurm_ident] time_limit: Annotated[str | None, Field(description="Time limit. Flux: use '10m', '1h', '30s'. Slurm: use '10m', '1h', or '1:30:00'")] = None,
+mcp-servers/hpc-scheduler/src/tools/submit_batch.py:6: [MCP] from fastmcp.exceptions import ToolError
+mcp-servers/hpc-scheduler/src/tools/submit_batch.py:7: [MCP] from core.app import mcp
+mcp-servers/hpc-scheduler/src/tools/submit_batch.py:11: [MCP] @mcp.tool(
+mcp-servers/hpc-scheduler/src/tools/submit_batch.py:21: [slurm_ident] array_spec: Annotated[str | None, Field(description="Array specification for Slurm (e.g., 1-10, 1-100:2)")] = None,
+mcp-servers/hpc-scheduler/src/tools/submit_batch.py:26: [slurm_ident] time_limit: Annotated[str | None, Field(description="Time limit per job. Flux: use '10m', '1h', '30s'. Slurm: use '10m', '1h', or '1:30:00'")] = None,
+mcp-servers/hpc-scheduler/src/tools/submit_batch.py:27: [slurm_ident] max_concurrent: Annotated[int | None, Field(description="Maximum concurrent jobs (Slurm arrays only)")] = None,
+mcp-servers/hpc-scheduler/src/tools/submit_batch.py:32: [slurm_ident] NOTE: This tool is only implemented for Slurm clusters. For Flux clusters,
+mcp-servers/hpc-scheduler/src/tools/submit_batch.py:36: [slurm_ident] cluster: Cluster name (must be a Slurm cluster)
+mcp-servers/hpc-scheduler/src/tools/submit_batch.py:38: [slurm_ident] array_spec: Array specification for Slurm (e.g., 1-10, 1-100:2)
+mcp-servers/hpc-scheduler/src/tools/submit_batch.py:44: [slurm_ident] max_concurrent: Maximum concurrent jobs (Slurm arrays only)
+mcp-servers/hpc-scheduler/src/tools/submit_batch.py:62: [slurm_ident] raise ToolError("Either array_spec (for Slurm) or commands (for Flux) must be provided")
+mcp-servers/hpc-scheduler/src/tools/submit_job.py:5: [MCP] from fastmcp.exceptions import ToolError
+mcp-servers/hpc-scheduler/src/tools/submit_job.py:6: [MCP] from core.app import mcp
+mcp-servers/hpc-scheduler/src/tools/submit_job.py:9: [MCP] @mcp.tool(
+mcp-servers/hpc-scheduler/src/tools/submit_job.py:24: [slurm_ident] time_limit: Annotated[Optional[str], "Time limit. Flux: use '10m', '1h', '30s'. Slurm: use '10m', '1h', or '1:30:00'"] = None,
+mcp-servers/hpc-scheduler/src/tools/submit_job.py:25: [slurm_ident] partition: Annotated[Optional[str], "Partition/queue to submit to (Slurm only)"] = None,
+mcp-servers/hpc-scheduler/src/tools/submit_job.py:32: [slurm_ident] This tool submits a batch job to a configured HPC cluster (Slurm or Flux).
+mcp-servers/hpc-scheduler/src/tools/submit_job.py:36: [slurm_ident] cluster: Cluster name from registry (e.g., 'flux-local', 'slurm-local')
+mcp-servers/hpc-scheduler/src/tools/submit_job.py:45: [slurm_ident] - For Slurm clusters: Use '10m', '1h', '30s' OR 'HH:MM:SS' format like '1:30:00'
+mcp-servers/hpc-scheduler/src/tools/submit_job.py:47: [slurm_ident] partition: Optional partition/queue to submit to (Slurm only)
+mcp-servers/hpc-scheduler/src/tools/submit_job.py:57: [slurm_ident] - backend: string backend type (slurm or flux)
+mcp-servers/hpc-scheduler/src/tools/submit_job.py:127: [slurm_ident] "For Slurm: use FSD or 'HH:MM:SS' format like '1:30:00'"
+mcp-servers/hpc-scheduler/src/tools/validate_script.py:7: [MCP] from fastmcp.exceptions import ToolError
+mcp-servers/hpc-scheduler/src/tools/validate_script.py:8: [MCP] from core.app import mcp
+mcp-servers/hpc-scheduler/src/tools/validate_script.py:12: [MCP] @mcp.tool(
+mcp-servers/hpc-scheduler/src/tools/validate_script.py:24: [slurm_ident] partition: Annotated[Optional[str], Field(description="Target partition (Slurm)")] = None,
+mcp-servers/hpc-scheduler/src/tools/validate_script.py:33: [slurm_ident] partition: Target partition (Slurm)
+mcp-servers/hpc-scheduler/src/tools/validate_script.py:140: [slurm_ident] # Partition validation (Slurm-specific)
+mcp-servers/hpc-scheduler/src/tools/validate_script.py:141: [slurm_ident] if partition is not None and backend_type == "slurm":
+mcp-servers/hpc-scheduler/test_mock_backend.py:32: [slurm_ident] print("1. Submitting a simple job to slurm-local cluster...")
+mcp-servers/hpc-scheduler/test_mock_backend.py:36: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/test_mock_backend.py:38: [SLURM] #SBATCH --job-name=test-job
+mcp-servers/hpc-scheduler/test_mock_backend.py:68: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/test_mock_backend.py:82: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/test_mock_backend.py:122: [slurm_ident] print("✓ Tools can submit jobs to both Slurm and Flux backends")
+mcp-servers/hpc-scheduler/test_mock_backend.py:125: [slurm_ident] print("✓ Job IDs follow backend-specific formats (numeric for Slurm, ƒ prefix for Flux)")
+mcp-servers/hpc-scheduler/tests/test_loaders.py:6: [MCP] from core.app import mcp
+mcp-servers/hpc-scheduler/tests/test_loaders.py:23: [MCP] "from core.app import mcp\nfrom fastmcp import Context\n@mcp.tool\nasync def t1(x: int, ctx: Context) -> int:\n    await ctx.debug('adding one')\n    return x + 1\n"
+mcp-servers/hpc-scheduler/tests/test_loaders.py:28: [MCP] "from core.app import mcp\n@mcp.resource(\"resource://r1\")\ndef r1() -> str:\n    return 'ok'\n"
+mcp-servers/hpc-scheduler/tests/tools/test_analyze_job.py:7: [MCP] from fastmcp.exceptions import ToolError
+mcp-servers/hpc-scheduler/tests/tools/test_analyze_job.py:16: [MCP] # Access the underlying function from the FastMCP decorator
+mcp-servers/hpc-scheduler/tests/tools/test_analyze_job.py:38: [SLURM] #SBATCH --job-name=mpi-test
+mcp-servers/hpc-scheduler/tests/tools/test_analyze_job.py:43: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_analyze_job.py:50: [slurm_ident] assert result["cluster"] == "slurm-local"
+mcp-servers/hpc-scheduler/tests/tools/test_analyze_job.py:51: [slurm_ident] assert result["backend"] == "slurm"
+mcp-servers/hpc-scheduler/tests/tools/test_analyze_job.py:78: [SLURM] #SBATCH --job-name=memory-test
+mcp-servers/hpc-scheduler/tests/tools/test_analyze_job.py:84: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_analyze_job.py:102: [SLURM] #SBATCH --job-name=io-test
+mcp-servers/hpc-scheduler/tests/tools/test_analyze_job.py:108: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_analyze_job.py:129: [SLURM] #SBATCH --job-name=simple-test
+mcp-servers/hpc-scheduler/tests/tools/test_analyze_job.py:135: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_analyze_job.py:156: [SLURM] #SBATCH --job-name=test
+mcp-servers/hpc-scheduler/tests/tools/test_analyze_job.py:161: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_analyze_job.py:193: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_analyze_job.py:203: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_analyze_job.py:242: [SLURM] #SBATCH --job-name=mpi-test
+mcp-servers/hpc-scheduler/tests/tools/test_analyze_job.py:247: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_analyze_job.py:265: [SLURM] #SBATCH --job-name=test
+mcp-servers/hpc-scheduler/tests/tools/test_analyze_job.py:270: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_cancel_job.py:7: [MCP] from fastmcp.exceptions import ToolError
+mcp-servers/hpc-scheduler/tests/tools/test_cancel_job.py:16: [MCP] # Access the underlying function from the FastMCP decorator
+mcp-servers/hpc-scheduler/tests/tools/test_cancel_job.py:38: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_cancel_job.py:55: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_cancel_job.py:70: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_cancel_job.py:86: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_cancel_job.py:114: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_cancel_job.py:125: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_get_accounting.py:6: [MCP] from fastmcp.exceptions import ToolError
+mcp-servers/hpc-scheduler/tests/tools/test_get_accounting.py:10: [MCP] # Access the underlying function from the FastMCP decorator
+mcp-servers/hpc-scheduler/tests/tools/test_get_accounting.py:33: [slurm_ident] cluster="slurm-local", response_format="concise"
+mcp-servers/hpc-scheduler/tests/tools/test_get_accounting.py:63: [slurm_ident] cluster="slurm-local", response_format="detailed"
+mcp-servers/hpc-scheduler/tests/tools/test_get_accounting.py:96: [slurm_ident] cluster="slurm-local", user="mock-user", response_format="concise"
+mcp-servers/hpc-scheduler/tests/tools/test_get_accounting.py:112: [slurm_ident] cluster="slurm-local", response_format="concise"
+mcp-servers/hpc-scheduler/tests/tools/test_get_accounting.py:121: [slurm_ident] cluster="slurm-local", job_id=job_id, response_format="concise"
+mcp-servers/hpc-scheduler/tests/tools/test_get_accounting.py:135: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_get_accounting.py:149: [slurm_ident] result_str = await get_accounting_fn(cluster="slurm-local", limit=2)
+mcp-servers/hpc-scheduler/tests/tools/test_get_accounting.py:169: [slurm_ident] await get_accounting_fn(cluster="slurm-local", response_format="invalid")
+mcp-servers/hpc-scheduler/tests/tools/test_get_accounting.py:176: [slurm_ident] await get_accounting_fn(cluster="slurm-local", start_time="invalid")
+mcp-servers/hpc-scheduler/tests/tools/test_get_accounting.py:183: [slurm_ident] await get_accounting_fn(cluster="slurm-local", end_time="bad-date")
+mcp-servers/hpc-scheduler/tests/tools/test_get_accounting.py:197: [slurm_ident] cluster="slurm-local", response_format="concise"
+mcp-servers/hpc-scheduler/tests/tools/test_get_job.py:5: [MCP] from fastmcp.exceptions import ToolError
+mcp-servers/hpc-scheduler/tests/tools/test_get_job.py:8: [MCP] # Access the underlying function for testing (FastMCP decorator pattern)
+mcp-servers/hpc-scheduler/tests/tools/test_get_job.py:15: [slurm_ident] result = await get_job_fn(cluster="slurm-local", job_id="12345")
+mcp-servers/hpc-scheduler/tests/tools/test_get_job.py:44: [slurm_ident] cluster="slurm-local", job_id="12345", response_format="concise"
+mcp-servers/hpc-scheduler/tests/tools/test_get_job.py:60: [slurm_ident] cluster="slurm-local", job_id="12345", response_format="detailed"
+mcp-servers/hpc-scheduler/tests/tools/test_get_job.py:105: [slurm_ident] await get_job_fn(cluster="slurm-local", job_id="")
+mcp-servers/hpc-scheduler/tests/tools/test_get_job.py:113: [slurm_ident] cluster="slurm-local", job_id="12345", response_format="invalid"
+mcp-servers/hpc-scheduler/tests/tools/test_get_job.py:122: [slurm_ident] cluster="slurm-local", job_id="12345", response_format="CONCISE"
+mcp-servers/hpc-scheduler/tests/tools/test_get_job.py:129: [slurm_ident] cluster="slurm-local", job_id="12345", response_format="Detailed"
+mcp-servers/hpc-scheduler/tests/tools/test_get_job.py:140: [slurm_ident] cluster="  slurm-local  ",
+mcp-servers/hpc-scheduler/tests/tools/test_get_job.py:153: [slurm_ident] cluster="slurm-local", job_id="98765", response_format="detailed"
+mcp-servers/hpc-scheduler/tests/tools/test_get_job.py:167: [slurm_ident] result = await get_job_fn(cluster="slurm-local", job_id="12345")
+mcp-servers/hpc-scheduler/tests/tools/test_get_job.py:181: [slurm_ident] cluster="slurm-local", job_id="12345", response_format="detailed"
+mcp-servers/hpc-scheduler/tests/tools/test_get_job.py:195: [slurm_ident] result = await get_job_fn(cluster="slurm-local", job_id="12345")
+mcp-servers/hpc-scheduler/tests/tools/test_get_job_output.py:5: [MCP] from fastmcp.exceptions import ToolError
+mcp-servers/hpc-scheduler/tests/tools/test_get_job_output.py:8: [MCP] # Access the underlying function for testing (FastMCP decorator pattern)
+mcp-servers/hpc-scheduler/tests/tools/test_get_job_output.py:16: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_get_job_output.py:33: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_get_job_output.py:48: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_get_job_output.py:63: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_get_job_output.py:78: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_get_job_output.py:106: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_get_job_output.py:116: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_get_job_output.py:127: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_get_job_output.py:137: [slurm_ident] cluster="  slurm-local  ",
+mcp-servers/hpc-scheduler/tests/tools/test_get_job_output.py:153: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_get_queue_status.py:5: [MCP] from fastmcp.exceptions import ToolError
+mcp-servers/hpc-scheduler/tests/tools/test_get_queue_status.py:8: [MCP] # Access the underlying function for testing (FastMCP decorator pattern)
+mcp-servers/hpc-scheduler/tests/tools/test_get_queue_status.py:16: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_get_queue_status.py:25: [slurm_ident] assert result_data["cluster"] == "slurm-local"
+mcp-servers/hpc-scheduler/tests/tools/test_get_queue_status.py:41: [slurm_ident] result = await get_queue_status_fn(cluster="slurm-local")
+mcp-servers/hpc-scheduler/tests/tools/test_get_queue_status.py:56: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_get_queue_status.py:64: [slurm_ident] assert result_data["cluster"] == "slurm-local"
+mcp-servers/hpc-scheduler/tests/tools/test_get_queue_status.py:102: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_get_queue_status.py:132: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_get_queue_status.py:141: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_get_queue_status.py:166: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_get_queue_status.py:198: [slurm_ident] cluster="  slurm-local  ",
+mcp-servers/hpc-scheduler/tests/tools/test_get_queue_status.py:212: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_get_queue_status.py:218: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_get_resources.py:5: [MCP] from fastmcp.exceptions import ToolError
+mcp-servers/hpc-scheduler/tests/tools/test_get_resources.py:8: [MCP] # Access the underlying function for testing (FastMCP decorator pattern)
+mcp-servers/hpc-scheduler/tests/tools/test_get_resources.py:16: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_get_resources.py:48: [slurm_ident] result = await get_resources_fn(cluster="slurm-local")
+mcp-servers/hpc-scheduler/tests/tools/test_get_resources.py:64: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_get_resources.py:112: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_get_resources.py:135: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_get_resources.py:158: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_get_resources.py:188: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_get_resources.py:228: [slurm_ident] cluster="  slurm-local  ",
+mcp-servers/hpc-scheduler/tests/tools/test_get_resources.py:242: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_get_resources.py:248: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_get_resources.py:257: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_get_resources.py:273: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_get_resources.py:290: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_list_jobs.py:5: [MCP] from fastmcp.exceptions import ToolError
+mcp-servers/hpc-scheduler/tests/tools/test_list_jobs.py:9: [MCP] # Access the underlying function for testing (FastMCP decorator pattern)
+mcp-servers/hpc-scheduler/tests/tools/test_list_jobs.py:25: [slurm_ident] result = await list_jobs_fn(cluster="slurm-local")
+mcp-servers/hpc-scheduler/tests/tools/test_list_jobs.py:63: [slurm_ident] result = await list_jobs_fn(cluster="slurm-local", response_format="detailed")
+mcp-servers/hpc-scheduler/tests/tools/test_list_jobs.py:95: [slurm_ident] result = await list_jobs_fn(cluster="slurm-local", user="testuser")
+mcp-servers/hpc-scheduler/tests/tools/test_list_jobs.py:112: [slurm_ident] result = await list_jobs_fn(cluster="slurm-local", state="RUNNING")
+mcp-servers/hpc-scheduler/tests/tools/test_list_jobs.py:129: [slurm_ident] cluster="slurm-local", user="testuser", state="PENDING"
+mcp-servers/hpc-scheduler/tests/tools/test_list_jobs.py:142: [slurm_ident] result = await list_jobs_fn(cluster="slurm-local", limit=2)
+mcp-servers/hpc-scheduler/tests/tools/test_list_jobs.py:154: [slurm_ident] result = await list_jobs_fn(cluster="slurm-local")
+mcp-servers/hpc-scheduler/tests/tools/test_list_jobs.py:174: [slurm_ident] await list_jobs_fn(cluster="slurm-local", state="INVALID_STATE")
+mcp-servers/hpc-scheduler/tests/tools/test_list_jobs.py:181: [slurm_ident] result = await list_jobs_fn(cluster="slurm-local", state="running")
+mcp-servers/hpc-scheduler/tests/tools/test_list_jobs.py:186: [slurm_ident] result = await list_jobs_fn(cluster="slurm-local", state="Pending")
+mcp-servers/hpc-scheduler/tests/tools/test_list_jobs.py:195: [slurm_ident] await list_jobs_fn(cluster="slurm-local", response_format="invalid")
+mcp-servers/hpc-scheduler/tests/tools/test_list_jobs.py:202: [slurm_ident] result = await list_jobs_fn(cluster="slurm-local", response_format="CONCISE")
+mcp-servers/hpc-scheduler/tests/tools/test_list_jobs.py:207: [slurm_ident] result = await list_jobs_fn(cluster="slurm-local", response_format="Detailed")
+mcp-servers/hpc-scheduler/tests/tools/test_list_jobs.py:217: [slurm_ident] await list_jobs_fn(cluster="slurm-local", limit=0)
+mcp-servers/hpc-scheduler/tests/tools/test_list_jobs.py:220: [slurm_ident] await list_jobs_fn(cluster="slurm-local", limit=-1)
+mcp-servers/hpc-scheduler/tests/tools/test_list_jobs.py:227: [slurm_ident] cluster="  slurm-local  ",
+mcp-servers/hpc-scheduler/tests/tools/test_list_jobs.py:241: [slurm_ident] result = await list_jobs_fn(cluster="slurm-local", user="")
+mcp-servers/hpc-scheduler/tests/tools/test_list_jobs.py:247: [slurm_ident] result = await list_jobs_fn(cluster="slurm-local", state="")
+mcp-servers/hpc-scheduler/tests/tools/test_list_jobs.py:259: [slurm_ident] result = await list_jobs_fn(cluster="slurm-local", state=state)
+mcp-servers/hpc-scheduler/tests/tools/test_list_jobs.py:267: [slurm_ident] result = await list_jobs_fn(cluster="slurm-local", response_format="detailed")
+mcp-servers/hpc-scheduler/tests/tools/test_list_jobs.py:281: [slurm_ident] result = await list_jobs_fn(cluster="slurm-local")
+mcp-servers/hpc-scheduler/tests/tools/test_list_jobs.py:295: [slurm_ident] result = await list_jobs_fn(cluster="slurm-local")
+mcp-servers/hpc-scheduler/tests/tools/test_run_and_wait.py:6: [MCP] from fastmcp.exceptions import ToolError
+mcp-servers/hpc-scheduler/tests/tools/test_run_and_wait.py:27: [slurm_ident] "backend": "slurm",
+mcp-servers/hpc-scheduler/tests/tools/test_run_and_wait.py:86: [slurm_ident] "backend": "slurm",
+mcp-servers/hpc-scheduler/tests/tools/test_run_and_wait.py:141: [slurm_ident] "backend": "slurm",
+mcp-servers/hpc-scheduler/tests/tools/test_run_and_wait.py:276: [slurm_ident] "backend": "slurm",
+mcp-servers/hpc-scheduler/tests/tools/test_submit_batch.py:6: [MCP] from fastmcp.exceptions import ToolError
+mcp-servers/hpc-scheduler/tests/tools/test_submit_batch.py:10: [MCP] # Access the underlying function for testing (FastMCP decorator pattern)
+mcp-servers/hpc-scheduler/tests/tools/test_submit_batch.py:26: [slurm_ident] async def test_submit_batch_slurm_array():
+mcp-servers/hpc-scheduler/tests/tools/test_submit_batch.py:27: [slurm_ident] """Test Slurm array job submission."""
+mcp-servers/hpc-scheduler/tests/tools/test_submit_batch.py:29: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_submit_batch.py:30: [slurm_ident] script="#!/bin/bash\necho 'Task $SLURM_ARRAY_TASK_ID'",
+mcp-servers/hpc-scheduler/tests/tools/test_submit_batch.py:48: [slurm_ident] async def test_submit_batch_slurm_array_with_step():
+mcp-servers/hpc-scheduler/tests/tools/test_submit_batch.py:49: [slurm_ident] """Test Slurm array job with step specification."""
+mcp-servers/hpc-scheduler/tests/tools/test_submit_batch.py:51: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_submit_batch.py:52: [slurm_ident] script="#!/bin/bash\necho 'Running task $SLURM_ARRAY_TASK_ID'",
+mcp-servers/hpc-scheduler/tests/tools/test_submit_batch.py:68: [slurm_ident] async def test_submit_batch_slurm_array_with_max_concurrent():
+mcp-servers/hpc-scheduler/tests/tools/test_submit_batch.py:69: [slurm_ident] """Test Slurm array job with max concurrent limit."""
+mcp-servers/hpc-scheduler/tests/tools/test_submit_batch.py:71: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_submit_batch.py:72: [slurm_ident] script="#!/bin/bash\necho 'Task $SLURM_ARRAY_TASK_ID'",
+mcp-servers/hpc-scheduler/tests/tools/test_submit_batch.py:150: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_submit_batch.py:161: [slurm_ident] match="Either array_spec \\(for Slurm\\) or commands \\(for Flux\\) must be provided",
+mcp-servers/hpc-scheduler/tests/tools/test_submit_batch.py:164: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_submit_batch.py:177: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_submit_batch.py:189: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_submit_batch.py:211: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_submit_batch.py:230: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_submit_job.py:5: [MCP] from fastmcp.exceptions import ToolError
+mcp-servers/hpc-scheduler/tests/tools/test_submit_job.py:8: [MCP] # Access the underlying function for testing (FastMCP decorator pattern)
+mcp-servers/hpc-scheduler/tests/tools/test_submit_job.py:16: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_submit_job.py:25: [slurm_ident] assert result_data["cluster"] == "slurm-local"
+mcp-servers/hpc-scheduler/tests/tools/test_submit_job.py:26: [slurm_ident] assert result_data["backend"] in ["slurm", "flux", "mock"]
+mcp-servers/hpc-scheduler/tests/tools/test_submit_job.py:34: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_submit_job.py:50: [slurm_ident] assert result_data["cluster"] == "slurm-local"
+mcp-servers/hpc-scheduler/tests/tools/test_submit_job.py:68: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_submit_job.py:78: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_submit_job.py:88: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_submit_job.py:99: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_submit_job.py:110: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_submit_job.py:121: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_submit_job.py:134: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_submit_job.py:147: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_submit_job.py:160: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_submit_job.py:172: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_submit_job.py:184: [slurm_ident] cluster="  slurm-local  ",
+mcp-servers/hpc-scheduler/tests/tools/test_validate_script.py:7: [MCP] from fastmcp.exceptions import ToolError
+mcp-servers/hpc-scheduler/tests/tools/test_validate_script.py:16: [MCP] # Access the underlying function from the FastMCP decorator
+mcp-servers/hpc-scheduler/tests/tools/test_validate_script.py:38: [SLURM] #SBATCH --job-name=test
+mcp-servers/hpc-scheduler/tests/tools/test_validate_script.py:39: [SLURM] #SBATCH --nodes=1
+mcp-servers/hpc-scheduler/tests/tools/test_validate_script.py:45: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_validate_script.py:67: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_validate_script.py:92: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_validate_script.py:117: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_validate_script.py:143: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_validate_script.py:171: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_validate_script.py:192: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_validate_script.py:215: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_validate_script.py:249: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc-scheduler/tests/tools/test_validate_script.py:262: [slurm_ident] cluster="slurm-local",
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/clients/slurm_client.py:1: [slurm_ident] """Slurm REST API client reused by the unified MCP server."""
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/clients/slurm_client.py:11: [slurm_ident] class SlurmClient:
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/clients/slurm_client.py:12: [SLURM] """Client for interacting with Slurm REST API (slurmrestd)."""
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/clients/slurm_client.py:20: [slurm_ident] controller_pod: str = "slurm-controller-0",
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/clients/slurm_client.py:23: [slurm_ident] "SLURM_REST_URL", "http://slurm-restapi.slurm.svc.cluster.local:6820"
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/clients/slurm_client.py:26: [slurm_ident] self.namespace = namespace or os.getenv("SLURM_NAMESPACE", "slurm")
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/clients/slurm_client.py:28: [slurm_ident] self.user = os.getenv("SLURM_USER", "slurm")
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/clients/slurm_client.py:29: [slurm_ident] self.token = token or os.getenv("SLURM_JWT", "") or self._generate_token()
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/clients/slurm_client.py:33: [slurm_ident] "X-SLURM-USER-NAME": self.user,
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/clients/slurm_client.py:36: [slurm_ident] self.headers["X-SLURM-USER-TOKEN"] = self.token
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/clients/slurm_client.py:54: [slurm_ident] container="slurmctld",
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/clients/slurm_client.py:55: [SLURM,hint_d] command=["scontrol", "token", "lifespan=86400"],
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/clients/slurm_client.py:65: [slurm_ident] if line.startswith("SLURM_JWT="):
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/clients/slurm_client.py:76: [slurm_ident] "slurmctld",
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/clients/slurm_client.py:78: [SLURM] "scontrol",
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/clients/slurm_client.py:80: [hint_d] "lifespan=86400",
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/clients/slurm_client.py:89: [slurm_ident] if line.startswith("SLURM_JWT="):
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/clients/slurm_client.py:96: [slurm_ident] url = f"{self.base_url}/slurm/{self.api_version}/{endpoint}"
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/clients/slurm_client.py:103: [slurm_ident] "error": f"Cannot connect to slurm-restapi at {self.base_url}.",
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/core/app.py:1: [MCP] """FastMCP application instance for the unified HPC server."""
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/core/app.py:2: [MCP] from fastmcp import FastMCP
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/core/app.py:4: [MCP] mcp = FastMCP(__name__)
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/core/dependencies.py:7: [slurm_ident] from ..clients.slurm_client import SlurmClient
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/core/dependencies.py:17: [slurm_ident] def get_slurm_client() -> SlurmClient:
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/core/dependencies.py:19: [slurm_ident] return SlurmClient(
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/core/dependencies.py:20: [slurm_ident] base_url=settings.slurm.rest_url,
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/core/dependencies.py:21: [slurm_ident] namespace=settings.slurm.namespace,
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/core/settings.py:8: [slurm_ident] class SlurmSettings(BaseModel):
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/core/settings.py:9: [slurm_ident] rest_url: str = Field(default="http://slurm-restapi.slurm.svc.cluster.local:6820")
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/core/settings.py:10: [slurm_ident] user: str = Field(default="slurm")
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/core/settings.py:11: [slurm_ident] namespace: str = Field(default="slurm")
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/core/settings.py:27: [slurm_ident] slurm: SlurmSettings = Field(default_factory=SlurmSettings)
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/core/settings.py:49: [slurm_ident] slurm=SlurmSettings(
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/core/settings.py:50: [slurm_ident] rest_url=os.getenv("SLURM_REST_URL", SlurmSettings().rest_url),
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/core/settings.py:51: [slurm_ident] user=os.getenv("SLURM_USER", SlurmSettings().user),
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/core/settings.py:52: [slurm_ident] namespace=os.getenv("SLURM_NAMESPACE", SlurmSettings().namespace),
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/server.py:10: [MCP] from .core.app import mcp
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/tools/__init__.py:1: [MCP] """Load tool modules so FastMCP discovers them."""
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/tools/__init__.py:2: [slurm_ident] from . import flux_tools, slurm_tools  # noqa: F401
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/tools/flux_tools.py:8: [MCP] from ..core.app import mcp
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/tools/flux_tools.py:13: [MCP] @mcp.tool(description="List MiniClusters managed by the Flux Operator")
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/tools/flux_tools.py:21: [MCP] @mcp.tool(description="Fetch a specific MiniCluster")
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/tools/flux_tools.py:30: [MCP] @mcp.tool(description="Create or update a MiniCluster spec")
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/tools/flux_tools.py:73: [MCP] @mcp.tool(description="Scale an existing MiniCluster")
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/tools/flux_tools.py:84: [MCP] @mcp.tool(description="Delete a MiniCluster")
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/tools/slurm_tools.py:1: [slurm_ident] """Secure Slurm tool definitions."""
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/tools/slurm_tools.py:9: [MCP] from ..core.app import mcp
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/tools/slurm_tools.py:10: [slurm_ident] from ..core.dependencies import get_slurm_client
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/tools/slurm_tools.py:15: [MCP,slurm_ident] @mcp.tool(description="Submit a Slurm batch job using a script body")
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/tools/slurm_tools.py:16: [slurm_ident] def slurm_submit_job(
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/tools/slurm_tools.py:29: [slurm_ident] client = get_slurm_client()
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/tools/slurm_tools.py:43: [MCP,slurm_ident] @mcp.tool(description="Retrieve a single Slurm job")
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/tools/slurm_tools.py:44: [slurm_ident] def slurm_get_job(
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/tools/slurm_tools.py:45: [slurm_ident] job_id: str = Field(description="Slurm job ID"),
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/tools/slurm_tools.py:47: [slurm_ident] client = get_slurm_client()
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/tools/slurm_tools.py:53: [slurm_ident] f"Unexpected response from Slurm: type={type(data).__name__}, "
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/tools/slurm_tools.py:79: [MCP,slurm_ident] @mcp.tool(description="List Slurm jobs with optional filters")
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/tools/slurm_tools.py:80: [slurm_ident] def slurm_list_jobs(
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/tools/slurm_tools.py:84: [slurm_ident] client = get_slurm_client()
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/tools/slurm_tools.py:95: [MCP,slurm_ident] @mcp.tool(description="Cancel a Slurm job")
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/tools/slurm_tools.py:96: [slurm_ident] def slurm_cancel_job(
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/tools/slurm_tools.py:97: [slurm_ident] job_id: str = Field(description="Slurm job ID"),
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/tools/slurm_tools.py:99: [slurm_ident] client = get_slurm_client()
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/tools/slurm_tools.py:103: [MCP,slurm_ident] @mcp.tool(description="Summarize Slurm queue state")
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/tools/slurm_tools.py:104: [slurm_ident] def slurm_queue_summary() -> Dict:
+mcp-servers/hpc_mcp_server/src/hpc_mcp_server/tools/slurm_tools.py:105: [slurm_ident] client = get_slurm_client()
+mcp-servers/hpc_mcp_server/tests/test_flux_operator_client.py:8: [MCP] MODULE_PATH = pathlib.Path(__file__).resolve().parents[1] / "src" / "hpc_mcp_server" / "clients" / "flux_operator_client.py"
+mcp-servers/tests/integration_test.sh:108: [MCP] "method": "tools/call",
+test_jobs/batch/parameter_sweep.sh:8: [slurm_ident] #   Slurm: --array=1-10 or --array=0-9
+test_jobs/batch/parameter_sweep.sh:11: [slurm_ident] # This script uses the $SLURM_ARRAY_TASK_ID variable to process
+test_jobs/batch/parameter_sweep.sh:19: [slurm_ident] # Get the array task ID (Slurm) or use a default for testing
+test_jobs/batch/parameter_sweep.sh:20: [slurm_ident] if [ -n "$SLURM_ARRAY_TASK_ID" ]; then
+test_jobs/batch/parameter_sweep.sh:21: [slurm_ident] TASK_ID=$SLURM_ARRAY_TASK_ID
+test_jobs/batch/parameter_sweep.sh:22: [slurm_ident] echo "Slurm Array Task ID: $TASK_ID"
+test_jobs/batch/parameter_sweep.sh:49: [slurm_ident] # Array indexing starts at 0, but SLURM_ARRAY_TASK_ID often starts at 1
+test_jobs/resource_varied/cpu_intensive.sh:24: [hint_d] for ((n=2; n<$iterations; n++)); do
+test_jobs/resource_varied/cpu_intensive.sh:53: [slurm_ident] NUM_TASKS=${SLURM_NTASKS:-4}
+test_jobs/resource_varied/multi_node.sh:16: [slurm_ident] # Check if we're running in Slurm environment
+test_jobs/resource_varied/multi_node.sh:17: [slurm_ident] if [ -n "$SLURM_JOB_ID" ]; then
+test_jobs/resource_varied/multi_node.sh:18: [slurm_ident] echo "Slurm Job ID: $SLURM_JOB_ID"
+test_jobs/resource_varied/multi_node.sh:19: [slurm_ident] echo "Slurm Nodes: $SLURM_JOB_NUM_NODES"
+test_jobs/resource_varied/multi_node.sh:20: [slurm_ident] echo "Slurm Tasks: $SLURM_NTASKS"
+test_jobs/resource_varied/multi_node.sh:21: [slurm_ident] echo "Slurm Task ID: $SLURM_PROCID"
+test_jobs/resource_varied/multi_node.sh:22: [slurm_ident] TOTAL_TASKS=${SLURM_NTASKS:-4}
+test_jobs/resource_varied/multi_node.sh:23: [slurm_ident] TASK_ID=${SLURM_PROCID:-0}
+test_jobs/simple/sleep_short.sh:14: [hint_d] SLEEP_DURATION=30
+test_jobs/validation/invalid_partition.sh:5: [slurm_ident] # Purpose: Test validation of partition/queue names (Slurm-specific)
+test_jobs/validation/mixed_valid.sh:40: [hint_b] echo "Using fallback location"
+test_jobs/workflows/benchmark_suite.sh:3: [hint_d] # benchmark_suite.sh - Comprehensive benchmark suite
+test_jobs/workflows/benchmark_suite.sh:5: [hint_d] # Purpose: Test job with multiple benchmark phases
+test_jobs/workflows/benchmark_suite.sh:9: [hint_d] # Benchmark phases:
+test_jobs/workflows/benchmark_suite.sh:17: [hint_d] echo "=== HPC Benchmark Suite ==="
+test_jobs/workflows/benchmark_suite.sh:30: [hint_d] RESULTS_FILE="/tmp/benchmark_results_$$.txt"
+test_jobs/workflows/benchmark_suite.sh:34: [hint_d] HPC Benchmark Suite Results
+test_jobs/workflows/benchmark_suite.sh:42: [hint_d] # Benchmark 1: CPU Performance
+test_jobs/workflows/benchmark_suite.sh:43: [hint_d] echo "=== Benchmark 1: CPU Performance ==="
+test_jobs/workflows/benchmark_suite.sh:85: [hint_d] CPU Benchmarks:
+test_jobs/workflows/benchmark_suite.sh:94: [hint_d] # Benchmark 2: Memory Performance
+test_jobs/workflows/benchmark_suite.sh:95: [hint_d] echo "=== Benchmark 2: Memory Bandwidth ==="
+test_jobs/workflows/benchmark_suite.sh:129: [hint_d] Memory Benchmarks:
+test_jobs/workflows/benchmark_suite.sh:137: [hint_d] Memory Benchmarks:
+test_jobs/workflows/benchmark_suite.sh:145: [hint_d] # Benchmark 3: I/O Performance
+test_jobs/workflows/benchmark_suite.sh:146: [hint_d] echo "=== Benchmark 3: I/O Throughput ==="
+test_jobs/workflows/benchmark_suite.sh:150: [hint_d] TEST_FILE="/tmp/io_benchmark_$$.dat"
+test_jobs/workflows/benchmark_suite.sh:171: [hint_d] I/O Benchmarks:
+test_jobs/workflows/benchmark_suite.sh:179: [hint_d] # Benchmark 4: Network (if applicable)
+test_jobs/workflows/benchmark_suite.sh:180: [hint_d] echo "=== Benchmark 4: Network Latency ==="
+test_jobs/workflows/benchmark_suite.sh:181: [slurm_ident] if [ -n "$SLURM_JOB_NUM_NODES" ] && [ "$SLURM_JOB_NUM_NODES" -gt 1 ]; then
+test_jobs/workflows/benchmark_suite.sh:199: [hint_d] Network Benchmarks:
+test_jobs/workflows/benchmark_suite.sh:207: [hint_d] echo "=== Benchmark Summary ==="
+test_jobs/workflows/benchmark_suite.sh:211: [hint_d] All benchmarks completed successfully
+test_jobs/workflows/ml_training_simulation.sh:13: [hint_d] #   4. Evaluation and results saving
+test_jobs/workflows/ml_training_simulation.sh:85: [hint_d] ACCURACY=$(echo "scale=2; 60 + ($epoch * 6) + ($RANDOM % 5)" | bc 2>/dev/null || echo "75")
+test_jobs/workflows/ml_training_simulation.sh:89: [hint_d] echo "  Training accuracy: ${ACCURACY}%"
+test_jobs/workflows/ml_training_simulation.sh:95: [hint_d] VAL_ACCURACY=$(echo "scale=2; 58 + ($epoch * 5) + ($RANDOM % 5)" | bc 2>/dev/null || echo "72")
+test_jobs/workflows/ml_training_simulation.sh:97: [hint_d] echo "  Validation accuracy: ${VAL_ACCURACY}%"
+test_jobs/workflows/ml_training_simulation.sh:116: [hint_d] # Phase 4: Evaluation and Results
+test_jobs/workflows/ml_training_simulation.sh:117: [hint_d] echo "=== Phase 4: Final Evaluation ==="
+test_jobs/workflows/ml_training_simulation.sh:118: [hint_d] echo "[$(date +%T)] Running final evaluation on test set..."
+test_jobs/workflows/ml_training_simulation.sh:121: [hint_d] TEST_ACCURACY=$(echo "scale=2; 82 + ($RANDOM % 8)" | bc 2>/dev/null || echo "85")
+test_jobs/workflows/ml_training_simulation.sh:124: [hint_d] echo "[$(date +%T)] Evaluation complete"
+test_jobs/workflows/ml_training_simulation.sh:125: [hint_d] echo "  Test accuracy: ${TEST_ACCURACY}%"
+test_jobs/workflows/ml_training_simulation.sh:141: [hint_d] "test_accuracy": $TEST_ACCURACY,
+test_jobs/workflows/ml_training_simulation.sh:155: [hint_d] echo "Final test accuracy: ${TEST_ACCURACY}%"

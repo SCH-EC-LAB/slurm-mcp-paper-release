@@ -1,0 +1,198 @@
+main.py:36: [slurm_ident] So both slow stages submit to SLURM and hand back an id; the framework's
+main.py:105: [slurm_ident] # SLURM defaults for the jobs this server submits.
+main.py:106: [slurm_ident] os.environ.setdefault("IDEAS_SLURM_ACCOUNT", "e3sm")
+main.py:107: [slurm_ident] os.environ.setdefault("IDEAS_SLURM_QUEUE",   "short")
+main.py:143: [MCP] from mcp.server.fastmcp import FastMCP                          # noqa: E402
+main.py:146: [MCP] mcp = FastMCP("elm")
+main.py:281: [SLURM] for name in ("sbatch", "squeue", "sacct"):
+main.py:490: [hint_c] "year can be confirmed runnable. Do NOT state a "
+main.py:696: [slurm_ident] "does": "ask SLURM what a job from step 4 is doing",
+main.py:744: [MCP] @mcp.tool()
+main.py:750: [SLURM] of every external dependency — so a missing E3SM tree or an absent sbatch
+main.py:854: [slurm_ident] "IDEAS_SLURM_ACCOUNT", "IDEAS_SLURM_QUEUE")},
+main.py:867: [MCP] @mcp.tool()
+main.py:1005: [MCP] @mcp.tool()
+main.py:1069: [MCP] @mcp.tool()
+main.py:1087: [MCP] @mcp.tool()
+main.py:1116: [MCP] @mcp.tool()
+main.py:1136: [MCP] @mcp.tool()
+main.py:1185: [SLURM] attempt (770938/770939) put the sbatch scripts and logs under node-local
+main.py:1211: [MCP] @mcp.tool()
+main.py:1221: [slurm_ident] ensemble script, executed synchronously inside the SLURM allocation this
+main.py:1222: [SLURM] server already lives in (the wrapper is srun-based, so the columns land
+main.py:1225: [SLURM] rather than one sbatch per leg. Refused, by name, when there is no
+main.py:1226: [SLURM] allocation (no SLURM_JOB_ID): srun from a login node would hang.
+main.py:1232: [slurm_ident] `--dependency=afterany:<this id>` and exit — SLURM starts it when this ends,
+main.py:1270: [slurm_ident] jid = os.environ.get("SLURM_JOB_ID")
+main.py:1273: [slurm_ident] "error": "in_allocation=True but there is no SLURM_JOB_ID in "
+main.py:1275: [SLURM] "allocation, and srun from a login node would hang. "
+main.py:1276: [SLURM] "Submit normally, or run inside salloc/sbatch."})
+main.py:1296: [slurm_ident] "slurm_job_id": jid,
+main.py:1305: [slurm_ident] q = queue or os.environ["IDEAS_SLURM_QUEUE"]
+main.py:1306: [slurm_ident] acct = account or os.environ["IDEAS_SLURM_ACCOUNT"]
+main.py:1307: [SLURM] sb = rd / "ensemble_A.sbatch"
+main.py:1309: [SLURM] #SBATCH -J elm_A
+main.py:1310: [SLURM] #SBATCH -N 1
+main.py:1311: [SLURM] #SBATCH -p {q}
+main.py:1312: [SLURM] #SBATCH -A {acct}
+main.py:1313: [SLURM] #SBATCH -t {walltime}
+main.py:1314: [SLURM] #SBATCH -o {rd}/ensemble_A.log
+main.py:1324: [SLURM] ["sbatch", "--parsable", str(sb)], text=True, timeout=120).strip()
+main.py:1326: [SLURM] return json.dumps({"error": f"sbatch failed: {e}"})
+main.py:1343: [MCP] @mcp.tool()
+main.py:1355: [SLURM] sbatch'd rather than run inline for two reasons, both measurements: no MCP
+main.py:1390: [slurm_ident] q = queue or os.environ["IDEAS_SLURM_QUEUE"]
+main.py:1391: [slurm_ident] acct = account or os.environ["IDEAS_SLURM_ACCOUNT"]
+main.py:1392: [SLURM] sb = rd / "build_cases.sbatch"
+main.py:1396: [SLURM] #SBATCH -J elm_build
+main.py:1397: [SLURM] #SBATCH -N 1
+main.py:1398: [SLURM] #SBATCH -p {q}
+main.py:1399: [SLURM] #SBATCH -A {acct}
+main.py:1400: [SLURM] #SBATCH -t {walltime}
+main.py:1401: [SLURM] #SBATCH -o {rd}/build_cases.log
+main.py:1406: [SLURM] # Written out rather than inherited: sbatch propagates this server's PATH
+main.py:1418: [SLURM] ["sbatch", "--parsable", str(sb)], text=True, timeout=120).strip()
+main.py:1420: [SLURM] return json.dumps({"error": f"sbatch failed: {e}"})
+main.py:1436: [MCP] @mcp.tool()
+main.py:1559: [MCP] @mcp.tool()
+main.py:1680: [slurm_ident] # States in which SLURM still owns the job. Anything else — COMPLETED, FAILED,
+main.py:1690: [slurm_ident] def _slurm_state(job_id: Any) -> Optional[str]:
+main.py:1691: [slurm_ident] """SLURM's word for what job_id is doing, or None if it will not say.
+main.py:1693: [SLURM] squeue first — it is cheap and it is the only one that sees a job that has
+main.py:1694: [SLURM] not started. Then sacct, which is the only one that remembers a job that has
+main.py:1697: [SLURM] None means NO ANSWER, not "finished". A squeue that times out or a cluster
+main.py:1698: [SLURM] without sacct must not be read as a completed ensemble; the caller decides
+main.py:1701: [slurm_ident] A COPY of ExperimentManagerBase._slurm_state, and deliberately so: this used
+main.py:1703: [SLURM] not framework knowledge at all — it is thirty lines about squeue. Duplicated
+main.py:1720: [SLURM] st = _ask(["squeue", "-h", "-j", jid, "-o", "%T"])
+main.py:1725: [SLURM] st = _ask(["sacct", "-n", "-X", "-j", jid, "-o", "State"])
+main.py:1727: [SLURM] return st.split()[0].upper()    # sacct spells it "CANCELLED by 12345"
+main.py:1731: [MCP] @mcp.tool()
+main.py:1734: [slurm_ident] """What is SLURM doing with this job? Works for build and run alike.
+main.py:1738: [SLURM] reached, which is reported as state=null and active=true, because a squeue
+main.py:1753: [slurm_ident] state = _slurm_state(job_id)
+main.py:1781: [slurm_ident] out["note"] = "gone from SLURM, but the build wrote its result"
+main.py:1786: [SLURM] # A run job: run.log is the only evidence once sacct has purged the record.
+main.py:1795: [slurm_ident] out["note"] = "gone from SLURM, but the log says ALL_DONE"
+scripts/analyze_run.py:318: [hint_d] ax[1].set_xticklabels([r["case_name"] for r in ok], fontsize=7, rotation=60,
+scripts/analyze_run.py:345: [hint_d] independent claims, and no partial-correlation statistic on n=13 would
+scripts/analyze_run.py:447: [hint_d] ab.set_xticklabels([f"{k:.0f}" for k in ks], fontsize=8, rotation=45)
+scripts/build_cases.py:10: [SLURM] build/clone runs on the login node; the ELM run is a separate salloc step
+scripts/ensemble_ab.sh:14: [slurm_ident] # framework submits B and exits, SLURM presses the button.
+scripts/ensemble_ab.sh:79: [slurm_ident] # --exclusive, not --exact: Compy runs Slurm 18.08 and --exact arrived in 20.11.
+scripts/ensemble_ab.sh:87: [SLURM] srun --mpi=pmi2 --exclusive --ntasks=1 --cpus-per-task=2 --cpu_bind=cores --mem=4G "$EXE" > srun.out 2>&1
+scripts/ensemble_ab.sh:97: [SLURM] # no history is a failure however srun exited.
+scripts/ensemble_job.py:23: [SLURM] A separate FILE rather than a heredoc in the sbatch script: it can be run by
+scripts/make_soil_sweep.py:17: [SLURM] #   salloc ... bash tools/run_cases.sh "$(cat <out>/exe_path.txt)" <case dirs>
+scripts/replot.py:530: [hint_d] vmin=0, vmax=max(0.5, float(np.nanmax(data) * 1.05)),
+scripts/replot.py:536: [hint_d] cbar = plt.colorbar(im, ax=ax, fraction=0.04, pad=0.02)
+scripts/replot.py:588: [hint_c] a 1983 wet run and a 1990 dry run both span Jan-Dec on the same axis.
+scripts/slice_proof_job.py:6: [SLURM] Run INSIDE a SLURM allocation (the model runs via srun). Clones the given
+scripts/sync_vendor.py:9: [hint_b] no framework beside it.  The copies are a fallback: framework_path puts the
+src/_vendor/agents/analysis/compare_common.py:15: [MCP] MOVED HERE FROM mcp/elm-mcp/src/compare/_common.py ON 2026-08-18, verbatim
+src/_vendor/agents/analysis/compare_common.py:569: [hint_c] MEASURED = ("measured", "approved")
+src/_vendor/agents/analysis/compare_common.py:633: [hint_b] needs no network to fall back on.
+src/_vendor/agents/analysis/compare_common.py:809: [hint_d] fig.colorbar(sc, ax=ax, fraction=0.046, pad=0.02).set_label(label)
+src/_vendor/agents/analysis/compare_common.py:847: [MCP] # Moved here from mcp/elm-mcp/src/compare/__init__.py on 2026-08-18. It was
+src/_vendor/core/basemap.py:52: [hint_d] n = 2.0 ** z
+src/_vendor/core/basemap.py:59: [hint_d] n = 2.0 ** z
+src/_vendor/core/model_agent_base.py:93: [SLURM] For ELM      : None (uses srun internally on
+src/build_column_inputs.py:57: [hint_b] veg/soil rules below fall back to their non-donor branch.
+src/columns_to_plan.py:6: [MCP] profile, materialized from MCP data) into the CONDITIONS_COUPLERS plan that
+src/columns_to_plan.py:8: [hint_b] soil_profile (the builder reads these per-coupler, ELM_CONFIG as fallback).
+src/compare/et.py:456: [hint_d] ax1.tick_params(axis="x", rotation=30)
+src/compare/et.py:478: [hint_d] ax2.set_xticklabels([r[0] for r in rows], rotation=90, fontsize=8)
+src/compare/maps.py:183: [hint_d] cb = fig.colorbar(sc, ax=list(axes[ri]), fraction=0.030, pad=0.02)
+src/compare/streamflow.py:526: [hint_d] DECADES_SHOWN = 4       # a log axis below this much of its own peak is noise
+src/compare/streamflow.py:609: [hint_d] ax1.tick_params(axis="x", rotation=30)
+src/compare/streamflow.py:627: [hint_d] ax2.set_xticklabels([r[0] for r in rows], rotation=90, fontsize=8)
+src/compare/swe.py:442: [hint_d] ax1.tick_params(axis="x", rotation=30)
+src/compare/water_table.py:22: [hint_d] model    n=16   p25   5.47   median  21.46   p75   58.91   max  70.24
+src/compare/water_table.py:23: [hint_d] fan_2013 n=50   p25   6.00   median  11.66   p75   27.04   max  73.76
+src/compare/water_table.py:24: [hint_d] parflow  n=17   p25   0.04   median  66.36   p75 171.04   max 295.15
+src/compare/water_table.py:180: [hint_d] fan_2013   one long-term mean per in-basin well     N = 131 at Brandywine
+src/compare/water_table.py:491: [hint_d] ax1.tick_params(axis="x", rotation=30)
+src/elm_domain_generator.py:9: [hint_c] Domain file structure (confirmed):
+src/elm_exp_manager.py:14: [slurm_ident] one MCP call, and what remains is the SLURM job-A/job-B orchestration that has
+src/elm_exp_manager.py:94: [hint_b] from the first stage onward and only looked like a fallback. With it went
+src/elm_exp_manager.py:383: [SLURM] NEEDS_SCHEDULER = True          # sbatch + wait
+src/elm_exp_manager.py:493: [hint_b] # Not a default with a fallback behind it: _refine_columns raises without a
+src/elm_exp_manager.py:539: [slurm_ident] returns and the framework exits — SLURM starts B by itself.
+src/elm_exp_manager.py:571: [SLURM] # PFLOTRAN, ELM again — inside it; a nested sbatch from a compute
+src/elm_exp_manager.py:573: [SLURM] # is srun-based, so the ensemble lands on this job's own cores. The
+src/elm_exp_manager.py:577: [slurm_ident] if os.environ.get("SLURM_JOB_ID") and \
+src/elm_exp_manager.py:579: [slurm_ident] jid = os.environ["SLURM_JOB_ID"]
+src/elm_exp_manager.py:584: [SLURM] f"PLACE (srun on this job's cores), no new submission")
+src/elm_exp_manager.py:634: [SLURM] if not shutil.which("sbatch"):
+src/elm_exp_manager.py:635: [SLURM] print("   ⚠️  no sbatch — job B not submitted; analyse by hand")
+src/elm_exp_manager.py:643: [SLURM] # under /tmp, and `sbatch` exists on a login node, so a test that got past
+src/elm_exp_manager.py:666: [SLURM] sb = self.run_dir / "ensemble_B.sbatch"
+src/elm_exp_manager.py:667: [SLURM] mail = (f"#SBATCH --mail-user={email}\n#SBATCH --mail-type=END,FAIL"
+src/elm_exp_manager.py:670: [SLURM] #SBATCH -J elm_B
+src/elm_exp_manager.py:671: [SLURM] #SBATCH -N 1
+src/elm_exp_manager.py:672: [SLURM] #SBATCH -p {config.get("queue") or os.environ.get("IDEAS_SLURM_QUEUE", "short")}
+src/elm_exp_manager.py:673: [SLURM] #SBATCH -A {config.get("account") or os.environ.get("IDEAS_SLURM_ACCOUNT", "e3sm")}
+src/elm_exp_manager.py:674: [SLURM] #SBATCH -t {config.get("analysis_walltime", "00:30:00")}
+src/elm_exp_manager.py:675: [SLURM] #SBATCH -o {self.run_dir}/ensemble_B.log
+src/elm_exp_manager.py:680: [slurm_ident] # ensemble and been finished by hand, while SLURM recorded job B as FAILED in
+src/elm_exp_manager.py:701: [SLURM] ["sbatch", "--parsable", f"--dependency=afterany:{job_a}", str(sb)],
+src/elm_exp_manager.py:730: [SLURM] f"mcp_config.json, or check it by hand with squeue")
+src/elm_exp_manager.py:795: [hint_d] n = 0
+src/elm_exp_manager.py:865: [hint_b] guarded, so there is nothing left to fall back FROM.
+src/elm_input_agent.py:13: [SLURM] work — driving create_newcase, xmlchange, case.build, srun.
+src/elm_input_agent.py:113: [SLURM] Run the ELM simulation via srun (blocking; requires an
+src/elm_surface_generator.py:23: [hint_d] lsmlon=1     (single column)
+src/elm_surface_generator.py:221: [hint_b] # Loam-ish fallback when a layer's percentages are missing
+src/elm_surface_generator.py:222: [hint_b] _FALLBACK_LAYER = {
+src/elm_surface_generator.py:255: [hint_b] isn't available, so callers can fall back to template vegetation
+src/elm_surface_generator.py:264: [hint_b] f"will fall back to template vegetation. Set the CONUS_SURFDATA_NC "
+src/elm_surface_generator.py:351: [MCP] # MODE 1 — From MCP geology data (layered SSURGO)
+src/elm_surface_generator.py:362: [MCP] Generate surface file with depth-mapped soil from MCP horizons,
+src/elm_surface_generator.py:557: [MCP] f"from MCP horizons, "
+src/elm_surface_generator.py:642: [hint_b] vals[i, 0, 0] = layer.get(var, _FALLBACK_LAYER[var])
+src/elm_surface_generator.py:730: [MCP] Extract soil layers from MCP data into a normalized form.
+src/elm_surface_generator.py:749: [hint_b] fallbacks_used: Dict[tuple, list] = {}
+src/elm_surface_generator.py:773: [hint_b] fallbacks_used.setdefault(tuple(missing), []).append(i)
+src/elm_surface_generator.py:777: [hint_b] else _FALLBACK_LAYER['PCT_SAND'],
+src/elm_surface_generator.py:779: [hint_b] else _FALLBACK_LAYER['PCT_CLAY'],
+src/elm_surface_generator.py:781: [hint_b] else _FALLBACK_LAYER['ORGANIC'],
+src/elm_surface_generator.py:783: [hint_b] else _FALLBACK_LAYER['PCT_GRVL'],
+src/elm_surface_generator.py:797: [hint_b] for fields, layers in fallbacks_used.items():
+src/elm_surface_generator.py:800: [hint_b] f"{len(layers)} of {len(raw_layers)} layers — loam fallback "
+src/elm_surface_generator.py:840: [hint_b] 3. None (caller uses fallback)
+src/elm_wrapper.py:10: [SLURM] - srun-only execution (no sbatch)
+src/elm_wrapper.py:40: [hint_c] # process. en_US.utf8 is a real installed locale (confirmed via `locale -a`)
+src/elm_wrapper.py:202: [SLURM] # original start — srun returned 0, the rpointer moved back to day 8,
+src/elm_wrapper.py:204: [hint_c] subprocess.run(["./preview_namelists"], cwd=cd, env=_cime_env(),
+src/elm_wrapper.py:208: [SLURM] # srun stderr that means the SLURM controller, not the model, failed
+src/elm_wrapper.py:209: [hint_c] SRUN_CONTROLLER_SIGNATURES = ("Unable to confirm allocation",
+src/elm_wrapper.py:215: [SLURM] """srun the case's executable from its run dir (blocking; needs a node).
+src/elm_wrapper.py:240: [SLURM] logger.info(f"Running via srun: {case_dir.name}")
+src/elm_wrapper.py:246: [SLURM] # needs a shell, so the srun goes through bash -c.
+src/elm_wrapper.py:254: [SLURM] "cd run && srun --mpi=pmi2 --label -n 1 -N 1 -c 2 "
+src/elm_wrapper.py:258: [SLURM,hint_c] # lost a 56-minute walk at window 10 of 12 when srun could not confirm
+src/elm_wrapper.py:260: [SLURM] # Nothing had run, so a second srun after a pause is the same request;
+src/elm_wrapper.py:264: [SLURM] logger.warning(f"srun could not reach the SLURM controller "
+src/elm_wrapper.py:273: [SLURM] logger.info(f"srun completed in {elapsed:.1f} min")
+src/elm_wrapper.py:275: [SLURM] logger.error(f"srun failed after {elapsed:.1f} min: "
+src/elm_wrapper.py:289: [SLURM] case.setup → case.build → srun
+src/elm_wrapper.py:382: [SLURM] """Run ELM via srun (blocking, requires interactive node)."""
+src/elm_wrapper.py:579: [hint_d] "mksrf_lsmlon = 1\n"
+src/extract.py:468: [hint_b] columns.json's `warm_start` flag is the fallback, not the source. It is the
+src/forcing.py:113: [hint_b] # years through 2023, and it offered a Qian fallback that DATM_MODE makes
+src/forcing.py:266: [hint_b] f"real series to fall back on")
+src/framework_path.py:53: [hint_b] #: Modules the vendored fallback carries.  Anything else needs a real checkout.
+src/framework_path.py:122: [hint_b] standalone fallback.  Returns the framework root, or None when running on
+src/framework_path.py:143: [hint_b] f"The vendored fallback carries only {', '.join(VENDORED)}, which "
+src/framework_path.py:149: [hint_b] # Always LAST, so it is a fallback and never a shadow. Re-appended rather
+src/inputs.py:417: [hint_d] # passes, and the analyzer reports a clean n=7 for a sweep with nothing
+src/make_finidat_subset.py:311: [hint_d] n = 1 if name in ("lsmlat", "lsmlon", "lat", "lon") else len(dim)
+src/make_finidat_subset.py:567: [hint_b] if not results:                                   # serial path / fallback
+src/plot_columns.py:9: [SLURM] Run this AFTER build_cases.py, BEFORE the salloc run.
+src/plot_columns.py:13: [SLURM] the run produced sensible dynamics. Run this AFTER the salloc run.
+src/plot_columns.py:131: [hint_d] npan = 3 if has_swe else 2
+src/sampling_design.py:49: [hint_b] # MCP used to overwrite in place — for those the fallback IS the snapped
+src/sampling_design.py:300: [hint_d] s_col, s_pin = 110 * (20 * k) ** 2 / 400, 300 * (20 * k) ** 2 / 400
+src/sampling_design.py:331: [hint_d] n = 0
+src/sampling_design.py:408: [hint_d] fig.colorbar(sm, ax=axes, label="column elevation (m)", fraction=0.035,
+src/set_water_table.py:99: [hint_d] watsat_min = 0.489 - 0.00126 * sand

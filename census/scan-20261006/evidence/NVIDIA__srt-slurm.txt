@@ -1,0 +1,600 @@
+benchmarks/agentx.sh:5: [slurm_ident] # Run InferenceX AgentX against an srt-slurm deployment. This directory is
+benchmarks/agentx.sh:6: [hint_d] # mounted at /benchmarks; use benchmark.type: custom with command: /benchmarks/agentx.sh.
+benchmarks/agentx.sh:17: [hint_d] echo "AgentX requires benchmark.env values for: ${missing[*]}" >&2
+benchmarks/agentx.sh:21: [hint_d] # Keep caller-supplied benchmark.env overrides. These defaults match the
+benchmarks/agentx.sh:59: [hint_d] entrypoint="$INFMAX_CONTAINER_WORKSPACE/benchmarks/srt_agentic.sh"
+benchmarks/rl/miles/launch.sh:7: [slurm_ident,hint_d] # srt-slurm runs this as the benchmark step of a services-only job:
+benchmarks/rl/miles/launch.sh:11: [hint_d] #   benchmark: { type: custom, command: /benchmarks/rl/miles/launch.sh, env: { MILES_...: ... } }
+benchmarks/rl/miles/launch.sh:18: [hint_d] # Reads, injected by srtctl for every custom benchmark command:
+benchmarks/rl/miles/launch.sh:22: [hint_d] # Reads, from benchmark.env:
+benchmarks/rl/miles/launch.sh:30: [hint_c,hint_d] #   MILES_LAUNCH_DRY_RUN=1           print the resolved environment and command, then exit 0
+benchmarks/rl/miles/launch.sh:49: [hint_d] : "${SRT_GPUS_PER_NODE:?launch.sh: SRT_GPUS_PER_NODE is not set (is this running as a custom benchmark?)}"
+benchmarks/rl/miles/launch.sh:70: [hint_c] if [ "${MILES_LAUNCH_DRY_RUN:-0}" = "1" ]; then
+configs/aime/run.sh:26: [hint_d] # "Benchmark completed successfully").
+configs/aime/run.sh:44: [hint_d] OUTPUT_DIR="${OUTPUT_DIR:-/logs/accuracy/${DATASET}}"
+configs/aime/run.sh:72: [hint_d] --benchmarks="${DATASET}:${REPEAT}" \
+configs/install-nixl-dsv4.sh:18: [slurm_ident] mkdir -p /tmp/srt-slurm-locks
+configs/install-nixl-dsv4.sh:19: [slurm_ident] exec 9>/tmp/srt-slurm-locks/install-nixl-dsv4.lock
+configs/node-hooks.sh:14: [SLURM] # recipe's `environment:` block (the job script exports them, so every host srun inherits
+configs/node-hooks.sh:19: [hint_a] #       sudo -n nvidia-smi -lmc 2619,2619
+configs/node-hooks.sh:22: [hint_a] #       sudo -n nvidia-smi -rmc
+configs/node-hooks.sh:59: [hint_a] if command -v nvidia-smi >/dev/null 2>&1; then
+configs/node-hooks.sh:60: [hint_a] nvidia-smi --query-gpu=index,clocks.sm,clocks.mem,clocks.max.sm,clocks.max.mem,power.draw,memory.used \
+configs/node-hooks.sh:72: [slurm_ident] log "start $(date -Is)  job=${SLURM_JOB_ID:-?}  output=${SRTCTL_OUTPUT_DIR:-?}  commands=${#cmds[@]}"
+configs/node-hooks.sh:75: [hint_d] n=0
+configs/numa_cpu_bind.sh:15: [slurm_ident] # rather than a static SLURM_LOCALID -> cpu_range table. A static table
+configs/numa_cpu_bind.sh:16: [slurm_ident] # assumes SLURM_LOCALID is a node-wide GPU ordinal, which only holds when a
+configs/numa_cpu_bind.sh:17: [SLURM] # single srun step owns the whole node; TRTLLM launches one srun per
+configs/numa_cpu_bind.sh:22: [slurm_ident] : "${SLURM_LOCALID:?SLURM_LOCALID is required}"
+configs/numa_cpu_bind.sh:32: [slurm_ident] physical_gpu="${visible_gpus[${SLURM_LOCALID}]:-}"
+configs/numa_cpu_bind.sh:34: [slurm_ident] physical_gpu="${SLURM_LOCALID}"
+configs/numa_cpu_bind.sh:38: [slurm_ident] echo "numa_cpu_bind.sh: no GPU resolved for SLURM_LOCALID=${SLURM_LOCALID} (CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-unset})" >&2
+configs/numa_cpu_bind.sh:42: [hint_a] pci_bus_id="$(nvidia-smi --query-gpu=pci.bus_id --format=csv,noheader -i "${physical_gpu}")"
+configs/numa_cpu_bind.sh:43: [hint_a] # nvidia-smi reports an 8-hex-digit domain (e.g. 00000000:19:00.0); sysfs
+configs/numa_cpu_bind.sh:66: [slurm_ident] echo "numa_cpu_bind.sh: SLURM_LOCALID=${SLURM_LOCALID} gpu=${physical_gpu} (${sysfs_addr}) numa_node=${numa_node} bound to cpus=${cpu_list}" >&2
+configs/patches/vllm_numa_bind_hash_fix.py:39: [slurm_ident] "            # srt-slurm-sa hotfix: numa-bind fields are per-rank runtime\n"
+configs/setup-router-and-deepep.sh:23: [slurm_ident] marker = '# SRT-SLURM-PATCH: idempotent symlink'
+examples/features/torchrun-pool/train.py:32: [slurm_ident] f"from worker {rank} srt-slurm is just better kubernetes "
+src/cpu-power-exporter/src/dcgm.rs:4: [hint_a] //! DCGM CPU power reader via dynamic loading of libdcgm.so.
+src/cpu-power-exporter/src/dcgm.rs:6: [hint_a] //! Field 1130 (DCGM_FI_DEV_CPU_POWER_WATTS / DCGM_FI_DEV_CPU_POWER_UTIL_CURRENT) is a watched
+src/cpu-power-exporter/src/dcgm.rs:8: [hint_a] //!   1. dcgmInit / dcgmStartEmbedded  — initialise the library and get a handle.
+src/cpu-power-exporter/src/dcgm.rs:9: [hint_a] //!   2. dcgmGetEntityGroupEntities    — enumerate DCGM_FE_CPU entity IDs.
+src/cpu-power-exporter/src/dcgm.rs:10: [hint_a] //!   3. dcgmGroupCreate + dcgmGroupAddEntity × N — build an entity group.
+src/cpu-power-exporter/src/dcgm.rs:11: [hint_a] //!   4. dcgmFieldGroupCreate          — name a field group containing field 1130.
+src/cpu-power-exporter/src/dcgm.rs:12: [hint_a] //!   5. dcgmWatchFields               — register the watch on that entity+field group.
+src/cpu-power-exporter/src/dcgm.rs:13: [hint_a] //!   6. dcgmUpdateAllFields(true)     — seed the first sample.
+src/cpu-power-exporter/src/dcgm.rs:14: [hint_a] //!   7. dcgmEntitiesGetLatestValues with flags=0 — read cached values on every tick.
+src/cpu-power-exporter/src/dcgm.rs:16: [hint_a] //! Passing DCGM_FV_FLAG_LIVE_DATA (0x1) to step 7 bypasses the cache and returns
+src/cpu-power-exporter/src/dcgm.rs:20: [hint_a] //! DCGM; unavailability is a soft `DcgmUnavailable` error, not a link failure.
+src/cpu-power-exporter/src/dcgm.rs:25: [hint_a] // ── Constants derived from dcgm_fields.h / dcgm_structs.h ────────────────────
+src/cpu-power-exporter/src/dcgm.rs:27: [hint_a] /// DCGM_FI_DEV_CPU_POWER_WATTS (alias DCGM_FI_DEV_CPU_POWER_UTIL_CURRENT).
+src/cpu-power-exporter/src/dcgm.rs:30: [hint_a] /// DCGM_FE_CPU: entity group for Grace CPU nodes.
+src/cpu-power-exporter/src/dcgm.rs:31: [hint_a] const DCGM_FE_CPU: u32 = 7;
+src/cpu-power-exporter/src/dcgm.rs:33: [hint_a] /// DCGM_GROUP_EMPTY: create an empty entity group.
+src/cpu-power-exporter/src/dcgm.rs:34: [hint_a] const DCGM_GROUP_EMPTY: i32 = 1;
+src/cpu-power-exporter/src/dcgm.rs:36: [hint_a] /// DCGM_OPERATION_MODE_AUTO: collect data automatically.
+src/cpu-power-exporter/src/dcgm.rs:37: [hint_a] const DCGM_OPERATION_MODE_AUTO: i32 = 1;
+src/cpu-power-exporter/src/dcgm.rs:39: [hint_a] /// DCGM_GEGE_FLAG_ONLY_SUPPORTED: filter to entities supported on this system.
+src/cpu-power-exporter/src/dcgm.rs:40: [hint_a] const DCGM_GEGE_FLAG_ONLY_SUPPORTED: u32 = 0x00000001;
+src/cpu-power-exporter/src/dcgm.rs:42: [hint_a] /// DCGM_ST_OK: success return code.
+src/cpu-power-exporter/src/dcgm.rs:43: [hint_a] const DCGM_ST_OK: i32 = 0;
+src/cpu-power-exporter/src/dcgm.rs:45: [hint_a] /// dcgmFieldValue_version2 = MAKE_DCGM_VERSION(dcgmFieldValue_v2, 2)
+src/cpu-power-exporter/src/dcgm.rs:46: [hint_a] /// = sizeof(dcgmFieldValue_v2) | (2 << 24). Callers must pre-set this in
+src/cpu-power-exporter/src/dcgm.rs:47: [hint_a] /// each output struct before calling dcgmEntitiesGetLatestValues so DCGM
+src/cpu-power-exporter/src/dcgm.rs:49: [hint_a] const DCGM_FIELD_VALUE_V2_VERSION: u32 = 0x02001020;
+src/cpu-power-exporter/src/dcgm.rs:54: [hint_a] /// DCGM_MAX_STR_LENGTH from dcgm_structs.h.
+src/cpu-power-exporter/src/dcgm.rs:55: [hint_a] const DCGM_MAX_STR_LENGTH: usize = 256;
+src/cpu-power-exporter/src/dcgm.rs:57: [hint_a] /// DCGM_MAX_BLOB_LENGTH from dcgm_structs.h.
+src/cpu-power-exporter/src/dcgm.rs:58: [hint_a] const DCGM_MAX_BLOB_LENGTH: usize = 4096;
+src/cpu-power-exporter/src/dcgm.rs:62: [hint_a] /// dcgmHandle_t / dcgmGpuGrp_t / dcgmFieldGrp_t are all `uintptr_t`.
+src/cpu-power-exporter/src/dcgm.rs:65: [hint_a] /// dcgmGroupEntityPair_t — entity group + entity ID pair.
+src/cpu-power-exporter/src/dcgm.rs:73: [hint_a] /// dcgmFieldValue_v2.  Layout verified against dcgm_structs.h:
+src/cpu-power-exporter/src/dcgm.rs:94: [hint_a] str_val: [u8; DCGM_MAX_STR_LENGTH],
+src/cpu-power-exporter/src/dcgm.rs:95: [hint_a] blob: [u8; DCGM_MAX_BLOB_LENGTH],
+src/cpu-power-exporter/src/dcgm.rs:98: [hint_a] // ── Function pointer types (verbatim from dcgm_agent.h) ──────────────────────
+src/cpu-power-exporter/src/dcgm.rs:100: [hint_a] type FnDcgmInit = unsafe extern "C" fn() -> i32;
+src/cpu-power-exporter/src/dcgm.rs:101: [hint_a] type FnDcgmShutdown = unsafe extern "C" fn() -> i32;
+src/cpu-power-exporter/src/dcgm.rs:102: [hint_a] type FnDcgmConnect =
+src/cpu-power-exporter/src/dcgm.rs:104: [hint_a] type FnDcgmDisconnect = unsafe extern "C" fn(handle: Handle) -> i32;
+src/cpu-power-exporter/src/dcgm.rs:105: [hint_a] type FnDcgmStartEmbedded = unsafe extern "C" fn(op_mode: i32, handle: *mut Handle) -> i32;
+src/cpu-power-exporter/src/dcgm.rs:106: [hint_a] type FnDcgmStopEmbedded = unsafe extern "C" fn(handle: Handle) -> i32;
+src/cpu-power-exporter/src/dcgm.rs:107: [hint_a] type FnDcgmGetEntityGroupEntities = unsafe extern "C" fn(
+src/cpu-power-exporter/src/dcgm.rs:114: [hint_a] type FnDcgmGroupCreate = unsafe extern "C" fn(
+src/cpu-power-exporter/src/dcgm.rs:120: [hint_a] type FnDcgmGroupAddEntity = unsafe extern "C" fn(
+src/cpu-power-exporter/src/dcgm.rs:126: [hint_a] type FnDcgmGroupDestroy = unsafe extern "C" fn(handle: Handle, group_id: Handle) -> i32;
+src/cpu-power-exporter/src/dcgm.rs:127: [hint_a] type FnDcgmFieldGroupCreate = unsafe extern "C" fn(
+src/cpu-power-exporter/src/dcgm.rs:134: [hint_a] type FnDcgmFieldGroupDestroy = unsafe extern "C" fn(handle: Handle, field_group_id: Handle) -> i32;
+src/cpu-power-exporter/src/dcgm.rs:135: [hint_a] type FnDcgmWatchFields = unsafe extern "C" fn(
+src/cpu-power-exporter/src/dcgm.rs:143: [hint_a] type FnDcgmUpdateAllFields = unsafe extern "C" fn(handle: Handle, wait_for_update: i32) -> i32;
+src/cpu-power-exporter/src/dcgm.rs:144: [hint_a] type FnDcgmEntitiesGetLatestValues = unsafe extern "C" fn(
+src/cpu-power-exporter/src/dcgm.rs:161: [hint_a] /// Owns the open `libdcgm.so` handle and all resolved function pointers.
+src/cpu-power-exporter/src/dcgm.rs:163: [hint_a] /// Function pointers are valid for as long as `_lib` is alive.  Because `DcgmLib`
+src/cpu-power-exporter/src/dcgm.rs:164: [hint_a] /// is only ever accessed through `DcgmReader` (which holds it exclusively), no
+src/cpu-power-exporter/src/dcgm.rs:166: [hint_a] struct DcgmLib {
+src/cpu-power-exporter/src/dcgm.rs:168: [hint_a] init: FnDcgmInit,
+src/cpu-power-exporter/src/dcgm.rs:169: [hint_a] shutdown: FnDcgmShutdown,
+src/cpu-power-exporter/src/dcgm.rs:170: [hint_a] connect: FnDcgmConnect,
+src/cpu-power-exporter/src/dcgm.rs:171: [hint_a] disconnect: FnDcgmDisconnect,
+src/cpu-power-exporter/src/dcgm.rs:172: [hint_a] start_embedded: FnDcgmStartEmbedded,
+src/cpu-power-exporter/src/dcgm.rs:173: [hint_a] stop_embedded: FnDcgmStopEmbedded,
+src/cpu-power-exporter/src/dcgm.rs:174: [hint_a] get_entity_group_entities: FnDcgmGetEntityGroupEntities,
+src/cpu-power-exporter/src/dcgm.rs:175: [hint_a] group_create: FnDcgmGroupCreate,
+src/cpu-power-exporter/src/dcgm.rs:176: [hint_a] group_add_entity: FnDcgmGroupAddEntity,
+src/cpu-power-exporter/src/dcgm.rs:177: [hint_a] group_destroy: FnDcgmGroupDestroy,
+src/cpu-power-exporter/src/dcgm.rs:178: [hint_a] field_group_create: FnDcgmFieldGroupCreate,
+src/cpu-power-exporter/src/dcgm.rs:179: [hint_a] field_group_destroy: FnDcgmFieldGroupDestroy,
+src/cpu-power-exporter/src/dcgm.rs:180: [hint_a] watch_fields: FnDcgmWatchFields,
+src/cpu-power-exporter/src/dcgm.rs:181: [hint_a] update_all_fields: FnDcgmUpdateAllFields,
+src/cpu-power-exporter/src/dcgm.rs:182: [hint_a] entities_get_latest_values: FnDcgmEntitiesGetLatestValues,
+src/cpu-power-exporter/src/dcgm.rs:187: [hint_a] unsafe impl Send for DcgmLib {}
+src/cpu-power-exporter/src/dcgm.rs:189: [hint_a] impl DcgmLib {
+src/cpu-power-exporter/src/dcgm.rs:190: [hint_a] /// Try the standard DCGM library names in version order.
+src/cpu-power-exporter/src/dcgm.rs:191: [hint_a] fn load() -> Result<Self, DcgmUnavailable> {
+src/cpu-power-exporter/src/dcgm.rs:201: [hint_a] DcgmUnavailable(format!("symbol {}: {e}", stringify!($name)))
+src/cpu-power-exporter/src/dcgm.rs:206: [hint_a] init: sym!(b"dcgmInit\0", FnDcgmInit),
+src/cpu-power-exporter/src/dcgm.rs:207: [hint_a] shutdown: sym!(b"dcgmShutdown\0", FnDcgmShutdown),
+src/cpu-power-exporter/src/dcgm.rs:208: [hint_a] connect: sym!(b"dcgmConnect\0", FnDcgmConnect),
+src/cpu-power-exporter/src/dcgm.rs:209: [hint_a] disconnect: sym!(b"dcgmDisconnect\0", FnDcgmDisconnect),
+src/cpu-power-exporter/src/dcgm.rs:210: [hint_a] start_embedded: sym!(b"dcgmStartEmbedded\0", FnDcgmStartEmbedded),
+src/cpu-power-exporter/src/dcgm.rs:211: [hint_a] stop_embedded: sym!(b"dcgmStopEmbedded\0", FnDcgmStopEmbedded),
+src/cpu-power-exporter/src/dcgm.rs:213: [hint_a] b"dcgmGetEntityGroupEntities\0",
+src/cpu-power-exporter/src/dcgm.rs:214: [hint_a] FnDcgmGetEntityGroupEntities
+src/cpu-power-exporter/src/dcgm.rs:216: [hint_a] group_create: sym!(b"dcgmGroupCreate\0", FnDcgmGroupCreate),
+src/cpu-power-exporter/src/dcgm.rs:217: [hint_a] group_add_entity: sym!(b"dcgmGroupAddEntity\0", FnDcgmGroupAddEntity),
+src/cpu-power-exporter/src/dcgm.rs:218: [hint_a] group_destroy: sym!(b"dcgmGroupDestroy\0", FnDcgmGroupDestroy),
+src/cpu-power-exporter/src/dcgm.rs:219: [hint_a] field_group_create: sym!(b"dcgmFieldGroupCreate\0", FnDcgmFieldGroupCreate),
+src/cpu-power-exporter/src/dcgm.rs:220: [hint_a] field_group_destroy: sym!(b"dcgmFieldGroupDestroy\0", FnDcgmFieldGroupDestroy),
+src/cpu-power-exporter/src/dcgm.rs:221: [hint_a] watch_fields: sym!(b"dcgmWatchFields\0", FnDcgmWatchFields),
+src/cpu-power-exporter/src/dcgm.rs:222: [hint_a] update_all_fields: sym!(b"dcgmUpdateAllFields\0", FnDcgmUpdateAllFields),
+src/cpu-power-exporter/src/dcgm.rs:224: [hint_a] b"dcgmEntitiesGetLatestValues\0",
+src/cpu-power-exporter/src/dcgm.rs:225: [hint_a] FnDcgmEntitiesGetLatestValues
+src/cpu-power-exporter/src/dcgm.rs:232: [hint_a] fn open_lib() -> Result<libloading::Library, DcgmUnavailable> {
+src/cpu-power-exporter/src/dcgm.rs:233: [hint_a] let names: &[&str] = &["libdcgm.so.4", "libdcgm.so.3", "libdcgm.so"];
+src/cpu-power-exporter/src/dcgm.rs:241: [hint_a] Err(DcgmUnavailable(format!("libdcgm not found: {last_err}")))
+src/cpu-power-exporter/src/dcgm.rs:247: [hint_a] /// DCGM is not available on this host or the operation failed.
+src/cpu-power-exporter/src/dcgm.rs:249: [hint_a] pub struct DcgmUnavailable(pub String);
+src/cpu-power-exporter/src/dcgm.rs:251: [hint_a] impl fmt::Display for DcgmUnavailable {
+src/cpu-power-exporter/src/dcgm.rs:257: [hint_a] impl std::error::Error for DcgmUnavailable {}
+src/cpu-power-exporter/src/dcgm.rs:259: [hint_a] fn check(ret: i32, context: &str) -> Result<(), DcgmUnavailable> {
+src/cpu-power-exporter/src/dcgm.rs:260: [hint_a] if ret == DCGM_ST_OK {
+src/cpu-power-exporter/src/dcgm.rs:263: [hint_a] Err(DcgmUnavailable(format!("{context}: DCGM error {ret}")))
+src/cpu-power-exporter/src/dcgm.rs:269: [hint_a] /// How we obtained the DCGM handle — determines which teardown call to use.
+src/cpu-power-exporter/src/dcgm.rs:271: [hint_a] /// Connected to an already-running daemon via `dcgmConnect`.
+src/cpu-power-exporter/src/dcgm.rs:273: [hint_a] /// We started our own in-process daemon via `dcgmStartEmbedded`.
+src/cpu-power-exporter/src/dcgm.rs:277: [hint_a] /// Per-socket CPU power reading via DCGM field 1130.
+src/cpu-power-exporter/src/dcgm.rs:281: [hint_a] pub struct DcgmReader {
+src/cpu-power-exporter/src/dcgm.rs:282: [hint_a] lib: DcgmLib,
+src/cpu-power-exporter/src/dcgm.rs:292: [hint_a] // SAFETY: DcgmLib is Send; all other fields are plain integers / Vecs.
+src/cpu-power-exporter/src/dcgm.rs:293: [hint_a] unsafe impl Send for DcgmReader {}
+src/cpu-power-exporter/src/dcgm.rs:295: [hint_a] impl DcgmReader {
+src/cpu-power-exporter/src/dcgm.rs:296: [hint_a,hint_b] /// Load libdcgm, try connecting to a running daemon first, then fall back to
+src/cpu-power-exporter/src/dcgm.rs:299: [hint_a] pub fn new() -> Result<Self, DcgmUnavailable> {
+src/cpu-power-exporter/src/dcgm.rs:300: [hint_a] let lib = DcgmLib::load()?;
+src/cpu-power-exporter/src/dcgm.rs:302: [hint_a] // Library init — must be called once before any other DCGM function.
+src/cpu-power-exporter/src/dcgm.rs:303: [hint_a] check(unsafe { (lib.init)() }, "dcgmInit")?;
+src/cpu-power-exporter/src/dcgm.rs:311: [hint_a] tracing::info!("connected to existing DCGM daemon (root-level access)");
+src/cpu-power-exporter/src/dcgm.rs:315: [hint_a] tracing::info!(reason = %e, "no running DCGM daemon; starting embedded instance");
+src/cpu-power-exporter/src/dcgm.rs:317: [hint_a] let ret = unsafe { (lib.start_embedded)(DCGM_OPERATION_MODE_AUTO, &mut h) };
+src/cpu-power-exporter/src/dcgm.rs:318: [hint_a] if ret != DCGM_ST_OK {
+src/cpu-power-exporter/src/dcgm.rs:320: [hint_a] return Err(DcgmUnavailable(format!("dcgmStartEmbedded: error {ret}")));
+src/cpu-power-exporter/src/dcgm.rs:332: [hint_a] /// Try `dcgmConnect` to a daemon at the default nv-hostengine address.
+src/cpu-power-exporter/src/dcgm.rs:333: [hint_a] fn try_connect(lib: &DcgmLib) -> Result<Handle, DcgmUnavailable> {
+src/cpu-power-exporter/src/dcgm.rs:337: [hint_a] if ret == DCGM_ST_OK {
+src/cpu-power-exporter/src/dcgm.rs:340: [hint_a] Err(DcgmUnavailable(format!("dcgmConnect: error {ret}")))
+src/cpu-power-exporter/src/dcgm.rs:345: [hint_a] lib: DcgmLib,
+src/cpu-power-exporter/src/dcgm.rs:348: [hint_a] ) -> Result<Self, DcgmUnavailable> {
+src/cpu-power-exporter/src/dcgm.rs:356: [hint_a] DCGM_FE_CPU,
+src/cpu-power-exporter/src/dcgm.rs:359: [hint_a] DCGM_GEGE_FLAG_ONLY_SUPPORTED,
+src/cpu-power-exporter/src/dcgm.rs:362: [hint_a] "dcgmGetEntityGroupEntities",
+src/cpu-power-exporter/src/dcgm.rs:366: [hint_a] return Err(DcgmUnavailable(
+src/cpu-power-exporter/src/dcgm.rs:367: [hint_a] "no supported DCGM CPU entities on this host".into(),
+src/cpu-power-exporter/src/dcgm.rs:387: [hint_a] (lib.group_create)(handle, DCGM_GROUP_EMPTY, group_name.as_ptr(), &mut group_id)
+src/cpu-power-exporter/src/dcgm.rs:389: [hint_a] "dcgmGroupCreate",
+src/cpu-power-exporter/src/dcgm.rs:394: [hint_a] unsafe { (lib.group_add_entity)(handle, group_id, DCGM_FE_CPU, cpu_id) },
+src/cpu-power-exporter/src/dcgm.rs:395: [hint_a] "dcgmGroupAddEntity",
+src/cpu-power-exporter/src/dcgm.rs:412: [hint_a] "dcgmFieldGroupCreate",
+src/cpu-power-exporter/src/dcgm.rs:418: [hint_a] "dcgmWatchFields",
+src/cpu-power-exporter/src/dcgm.rs:425: [hint_a] "dcgmUpdateAllFields",
+src/cpu-power-exporter/src/dcgm.rs:431: [hint_a] entity_group_id: DCGM_FE_CPU,
+src/cpu-power-exporter/src/dcgm.rs:449: [hint_a] /// Returns one `(cpu_id, watts)` pair per entity.  `None` means the DCGM
+src/cpu-power-exporter/src/dcgm.rs:450: [hint_a] /// status for that entity was not `DCGM_ST_OK` or the value was not finite.
+src/cpu-power-exporter/src/dcgm.rs:451: [hint_a] pub fn read_watts(&mut self) -> Result<Vec<(u32, Option<f64>)>, DcgmUnavailable> {
+src/cpu-power-exporter/src/dcgm.rs:457: [hint_a] "dcgmUpdateAllFields",
+src/cpu-power-exporter/src/dcgm.rs:463: [hint_a] version: DCGM_FIELD_VALUE_V2_VERSION,
+src/cpu-power-exporter/src/dcgm.rs:485: [hint_a] 0, // flags=0: use cached data — DCGM_FV_FLAG_LIVE_DATA breaks watched fields
+src/cpu-power-exporter/src/dcgm.rs:489: [hint_a] "dcgmEntitiesGetLatestValues",
+src/cpu-power-exporter/src/dcgm.rs:495: [hint_a] let watts = if v.status == DCGM_ST_OK {
+src/cpu-power-exporter/src/dcgm.rs:498: [hint_a] tracing::debug!(entity_id = v.entity_id, w, "DCGM raw value");
+src/cpu-power-exporter/src/dcgm.rs:508: [hint_a] "DCGM non-OK status for entity; skipping"
+src/cpu-power-exporter/src/dcgm.rs:520: [hint_a] impl Drop for DcgmReader {
+src/cpu-power-exporter/src/dcgm.rs:565: [hint_a] fn dcgm_unavailable_on_missing_lib() {
+src/cpu-power-exporter/src/dcgm.rs:566: [hint_a] // On hosts without libdcgm.so this must be a soft error, not a panic.
+src/cpu-power-exporter/src/dcgm.rs:567: [hint_a] match DcgmReader::new() {
+src/cpu-power-exporter/src/dcgm.rs:571: [hint_a] assert!(!e.0.is_empty(), "DcgmUnavailable must carry a message");
+src/cpu-power-exporter/src/main.rs:8: [hint_b] //! - `acpi` (default fallback): reads `/sys/class/hwmon/hwmon*/power*_average` and
+src/cpu-power-exporter/src/main.rs:10: [hint_a] //!   Firmware-averaged; available without DCGM.
+src/cpu-power-exporter/src/main.rs:12: [hint_a] //! - `dcgm`: reads DCGM field 1130 (`DCGM_FI_DEV_CPU_POWER_WATTS`) via the DCGM
+src/cpu-power-exporter/src/main.rs:13: [hint_a] //!   C API and exposes `cpu_power_dcgm_watts{socket,source="dcgm"}`.
+src/cpu-power-exporter/src/main.rs:14: [hint_a] //!   Instantaneous; requires `libdcgm.so` and a system running the DCGM embedded
+src/cpu-power-exporter/src/main.rs:17: [hint_a] //! - `auto` (default): tries DCGM first; falls back to ACPI if `libdcgm.so` is
+src/cpu-power-exporter/src/main.rs:24: [hint_a] mod dcgm;
+src/cpu-power-exporter/src/main.rs:111: [hint_a] Dcgm,
+src/cpu-power-exporter/src/main.rs:142: [hint_a] /// `auto` tries DCGM first and falls back to ACPI when libdcgm.so is
+src/cpu-power-exporter/src/main.rs:174: [hint_a] Dcgm(Arc<Mutex<dcgm::DcgmReader>>),
+src/cpu-power-exporter/src/main.rs:366: [hint_a] fn build_metrics_dcgm(reader: &Arc<Mutex<dcgm::DcgmReader>>) -> String {
+src/cpu-power-exporter/src/main.rs:368: [hint_a] "# HELP cpu_power_dcgm_watts Grace CPU instantaneous power via DCGM field 1130 (W).\n\
+src/cpu-power-exporter/src/main.rs:369: [hint_a] # TYPE cpu_power_dcgm_watts gauge\n",
+src/cpu-power-exporter/src/main.rs:373: [hint_a] tracing::error!("DCGM reader mutex poisoned; skipping scrape");
+src/cpu-power-exporter/src/main.rs:376: [hint_a] Err(e) => tracing::warn!(error = %e, "DCGM read failed; skipping scrape"),
+src/cpu-power-exporter/src/main.rs:382: [hint_a] "cpu_power_dcgm_watts{{socket=\"{cpu_id}\",source=\"dcgm\"}} {w:.6}",
+src/cpu-power-exporter/src/main.rs:385: [hint_a] tracing::debug!(cpu_id, "no DCGM sample for entity; skipping");
+src/cpu-power-exporter/src/main.rs:442: [hint_a] MetricsState::Dcgm(reader) => build_metrics_dcgm(reader),
+src/cpu-power-exporter/src/main.rs:444: [hint_d] ("200 OK", "text/plain; version=0.0.4; charset=utf-8", body)
+src/cpu-power-exporter/src/main.rs:491: [hint_a] let want_dcgm = matches!(args.source, SourceMode::Dcgm | SourceMode::Auto);
+src/cpu-power-exporter/src/main.rs:494: [hint_a] if want_dcgm {
+src/cpu-power-exporter/src/main.rs:495: [hint_a] match dcgm::DcgmReader::new() {
+src/cpu-power-exporter/src/main.rs:500: [hint_a] "DCGM reader initialised"
+src/cpu-power-exporter/src/main.rs:504: [hint_a] // system dcgm-exporter holds the DCGM session as root).  In Auto
+src/cpu-power-exporter/src/main.rs:505: [hint_a,hint_b] // mode this is a silent fallback to ACPI; in Dcgm mode it is a
+src/cpu-power-exporter/src/main.rs:506: [hint_a] // hard failure because the caller explicitly requested DCGM.
+src/cpu-power-exporter/src/main.rs:517: [hint_a] if matches!(args.source, SourceMode::Dcgm) {
+src/cpu-power-exporter/src/main.rs:518: [hint_a] anyhow::bail!("DCGM yielded no live data: {reason}");
+src/cpu-power-exporter/src/main.rs:520: [hint_a] tracing::info!(%reason, "DCGM yielded no live data; falling back to ACPI");
+src/cpu-power-exporter/src/main.rs:522: [hint_a] return Ok(MetricsState::Dcgm(Arc::new(Mutex::new(reader))));
+src/cpu-power-exporter/src/main.rs:526: [hint_a] if matches!(args.source, SourceMode::Dcgm) {
+src/cpu-power-exporter/src/main.rs:527: [hint_a] anyhow::bail!("DCGM unavailable: {e}");
+src/cpu-power-exporter/src/main.rs:529: [hint_a] tracing::info!(reason = %e, "DCGM unavailable; falling back to ACPI");
+src/cpu-power-exporter/src/main.rs:570: [hint_a] unreachable!("one of want_dcgm or want_acpi must be true");
+src/ingest/__init__.py:10: [hint_d] + the benchmark client's own per-request export
+src/ingest/__init__.py:18: [hint_d] Vendored from the ``dynamo-benchmark-perf-dashboard`` repo (commit
+src/ingest/__init__.py:82: [slurm_ident] ``tempo`` trace scraper. Neither is reachable from an srt-slurm run -- srt-slurm's
+src/ingest/__init__.py:139: [hint_d] written = 0
+src/ingest/frontend_infolog_parser.py:181: [hint_d] n_rec = n_sel_no_id = n_json = 0
+src/ingest/frontend_infolog_parser.py:271: [hint_b] # agree on, and fall back to the (mismatched) rid only when the
+src/ingest/ingest.py:9: [hint_d] the benchmark client              -> its own per-request profile_export.jsonl
+src/ingest/ingest.py:31: [slurm_ident] For an srt-slurm run directory, ``--run-dir`` is the job's ``logs/`` directory: the
+src/ingest/ingest.py:48: [hint_b] fast path with a pure-Python fallback when it is unavailable.
+src/ingest/ingest.py:162: [hint_b] Uses ``grep -h SPAN_CLOSED`` (fast on multi-GB logs) with a pure-Python fallback
+src/ingest/ingest.py:262: [hint_d] ``metadata.benchmark_phase``. The renderer reads that directly when the client leg
+src/ingest/ingest.py:284: [hint_d] if '"benchmark_phase"' not in line:
+src/ingest/ingest.py:295: [hint_d] ph = md.get("benchmark_phase")
+src/ingest/ingest.py:341: [hint_b] lines.append(f"  block_size: {block_size}   # fallback; server_metrics tokens_per_block wins")
+src/ingest/ingest.py:428: [slurm_ident] # srt-slurm names its worker/frontend logs <node>_<mode>_w<i>.out and
+src/ingest/ingest.py:476: [hint_d] # benchmark scrapes it. Choosing here rather than at every call site is
+src/ingest/ingest.py:574: [slurm_ident] Dynamo writes it to the path in ``DYN_REQUEST_TRACE_FILE_PATH``, which srt-slurm
+src/ingest/ingest.py:594: [hint_b] fallback_start_ns: int | None = None,
+src/ingest/ingest.py:595: [hint_b] fallback_end_ns: int | None = None) -> bool:
+src/ingest/ingest.py:632: [hint_b] if start_ns is None and fallback_start_ns is not None:
+src/ingest/ingest.py:638: [hint_b] start_ns, end_ns = fallback_start_ns, fallback_end_ns
+src/ingest/ingest.py:653: [slurm_ident] defaults when they are absent. srt-slurm writes exactly those filenames, but into
+src/ingest/ingest.py:655: [hint_b] which is one level above the bundle -- so without this copy the fallback always won.
+src/ingest/ingest.py:657: [hint_b] That fallback is not a cosmetic default. On AgentX run 2739690 the real decode
+src/ingest/ingest.py:683: [hint_d] # "Benchmark aborted: <reason>".
+src/ingest/ingest.py:684: [hint_d] "is required when", "Benchmark aborted", "ProfileAborted")
+src/ingest/ingest.py:687: [hint_d] # benchmark actually did, and it is in aiperf.log rather than benchmark.out -- so a run
+src/ingest/ingest.py:688: [hint_d] # whose benchmark.out carries no error marker at all (arm 2752189: zero markers, exit 1)
+src/ingest/ingest.py:693: [hint_d] def run_benchmark_status(run_dir: Path, bundle: Path) -> dict | None:
+src/ingest/ingest.py:694: [hint_d] """Why the benchmark produced what it produced -> ``benchmark_status.json``.
+src/ingest/ingest.py:696: [hint_d] A dashboard built from a run whose benchmark never served anything is not wrong,
+src/ingest/ingest.py:697: [hint_d] but it is mute: it reports ``client=False traces=False N=0`` and leaves the reader
+src/ingest/ingest.py:700: [hint_d] ``benchmark.out`` and the sweep log the whole time.
+src/ingest/ingest.py:702: [hint_d] This is not hypothetical. Eight ablation arms in one session produced dashboards
+src/ingest/ingest.py:703: [hint_d] that could not explain their own emptiness -- four with ``exit 127`` (the benchmark
+src/ingest/ingest.py:705: [hint_d] went healthy (``Error: KV_OFFLOADING must be set for agentic benchmarks``). Both
+src/ingest/ingest.py:709: [hint_d] tail. Bounded because ``benchmark.out`` is a ``set -x`` trace and can be large; the
+src/ingest/ingest.py:713: [hint_d] bench = src_dir / "benchmark.out"
+src/ingest/ingest.py:725: [hint_d] if "Benchmark failed with exit code" in line:
+src/ingest/ingest.py:793: [hint_d] with open(bundle / "benchmark_status.json", "w") as f:
+src/ingest/ingest.py:796: [hint_d] _log("L2 bench-status", f"benchmark exit={status['exit_code']} "
+src/ingest/ingest.py:801: [hint_d] _log("L2 bench-status", "benchmark reported no error")
+src/ingest/ingest.py:898: [hint_d] ("benchmark_start", r"Server is healthy - starting benchmark"),
+src/ingest/ingest.py:899: [hint_d] ("benchmark_end", r"Benchmark (?:completed|failed)"),
+src/ingest/ingest.py:969: [hint_d] "benchmark": _delta("benchmark_start", "benchmark_end"),
+src/ingest/ingest.py:977: [hint_d] f"benchmark={d['benchmark']}s | terminal: {terminal or 'unknown'}")
+src/ingest/ingest.py:1135: [slurm_ident] was offered. srt-slurm takes the offered value from the ``CONC`` environment
+src/ingest/ingest.py:1179: [hint_b] p.add_argument("--block-size", type=int, default=512, help="topology.block_size fallback")
+src/ingest/ingest.py:1192: [slurm_ident] help="SPAN_CLOSED log path/glob, repeatable (default: *.out, srt-slurm worker/frontend logs)")
+src/ingest/ingest.py:1253: [hint_b] # boundary for a bundle without the client leg, AND its time span is the fallback
+src/ingest/ingest.py:1255: [hint_d] # -- the renderer reads benchmark_phase off it directly and the metrics stream
+src/ingest/ingest.py:1265: [hint_d] _log("L2 warmup", "no benchmark_phase tag found; no warmup marker")
+src/ingest/ingest.py:1271: [hint_d] run_benchmark_status(run_dir, bundle)
+src/ingest/metrics_aiperf_json.py:7: [slurm_ident] Prometheus endpoint it scraped. That is the same information srt-slurm's in-job RAW
+src/ingest/metrics_aiperf_json.py:84: [hint_b] # instantaneous reading available, and fall back through progressively lossier ones.
+src/ingest/metrics_aiperf_json.py:129: [hint_b] a cumulative series ENDS at it. Ties and missing totals fall back to interval,
+src/ingest/metrics_aiperf_json.py:161: [hint_d] n = 0
+src/ingest/metrics_aiperf_json.py:202: [hint_d] run = 0.0
+src/ingest/metrics_aiperf_jsonl.py:6: [hint_d] When the benchmark passes ``--server-metrics-formats json jsonl``, AIPerf writes -- in
+src/ingest/metrics_aiperf_jsonl.py:82: [hint_d] n = 0
+src/ingest/metrics_tachometer.py:6: [slurm_ident] Tachometer (``src/tachometer``, the Rust scraper srt-slurm starts in-job) polls every
+src/ingest/metrics_tachometer.py:30: [slurm_ident] ``filters.rs``; the ``backend``/``frontend`` filters srt-slurm configures format a row's
+src/ingest/metrics_tachometer.py:229: [hint_d] span = 0.0
+src/ingest/request_trace.py:9: [slurm_ident] srt-slurm has captured this since PR #317 and nothing consumed it. It is the only
+src/ingest/traces_spanlog.py:17: [slurm_ident] On an srt-slurm run the input logs are the job's ``<node>_<mode>_w<i>.out`` and
+src/ingest/traces_spanlog.py:96: [hint_d] n = 0
+src/ingest/traces_spanlog.py:114: [hint_d] written = 0
+src/srtctl/__init__.py:4: [hint_d] srtctl - Benchmark submission framework for distributed serving workloads.
+src/srtctl/__init__.py:6: [hint_d] This package provides Python-first orchestration for LLM inference benchmarks
+src/srtctl/__init__.py:7: [slurm_ident] on SLURM clusters, supporting multiple backends:
+src/srtctl/__init__.py:18: [SLURM] - core.slurm: SLURM utilities (srun, nodelist, IP resolution)
+src/srtctl/__init__.py:45: [slurm_ident] from .core.config import get_srtslurm_setting, load_config
+src/srtctl/__init__.py:54: [slurm_ident] from .core.slurm import get_hostname_ip, get_slurm_job_id
+src/srtctl/__init__.py:83: [slurm_ident] "get_slurm_job_id",
+src/srtctl/__init__.py:84: [slurm_ident] "get_srtslurm_setting",
+src/srtctl/analysis/__init__.py:4: [hint_d] """Benchmark-window analysis that is not a metrics scraper.
+src/srtctl/analysis/host_sampler.py:24: [SLURM] srun round-trip per sample, which is exactly the cost the scraper's opt-in exists to
+src/srtctl/analysis/host_sampler.py:28: [hint_d] swallowed. Host telemetry is observability, never a dependency of the benchmark path.
+src/srtctl/analysis/host_sampler.py:115: [SLURM] # `srun` appears once per launched process, so a naive cmdline match spends most of the
+src/srtctl/analysis/host_sampler.py:118: [SLURM] _WRAPPER_COMMS = ("srun", "bash", "sh", "slurmstepd", "timeout", "env")
+src/srtctl/analysis/host_sampler.py:271: [hint_d] Single entry point for :class:`BenchmarkStageMixin`. All failures are
+src/srtctl/analysis/host_sampler.py:272: [hint_d] logged and swallowed -- host telemetry never blocks a benchmark.
+src/srtctl/analysis/incremental_power.py:4: [hint_d] """Incremental, per-case power/energy emission during a live benchmark.
+src/srtctl/analysis/incremental_power.py:13: [hint_d] benchmark-agnostic by construction: whatever the terminal report can discover,
+src/srtctl/analysis/incremental_power.py:74: [hint_d] INCREMENTAL_SCHEMA_VERSION = 1
+src/srtctl/analysis/incremental_power.py:117: [hint_d] """Writes each benchmark case's energy result as soon as that case completes.
+src/srtctl/analysis/metric_catalog.py:11: [slurm_ident] Taxonomy ported from NVIDIA/srt-slurm PR #447, commit
+src/srtctl/analysis/metric_catalog.py:331: [hint_a] if name.startswith("DCGM_"):
+src/srtctl/analysis/perf_dashboard.py:27: [hint_d] benchmark that has already produced its results.
+src/srtctl/analysis/perf_dashboard.py:77: [slurm_ident] 2. ``srtctl_root`` from ``srtslurm.yaml``.
+src/srtctl/analysis/perf_dashboard.py:94: [slurm_ident] from srtctl.core.config import get_srtslurm_setting
+src/srtctl/analysis/perf_dashboard.py:96: [slurm_ident] configured = get_srtslurm_setting("srtctl_root")
+src/srtctl/analysis/perf_dashboard.py:100: [slurm_ident] logger.debug("perf dashboard: srtslurm.yaml root discovery failed: %s", e)
+src/srtctl/analysis/perf_dashboard.py:172: [hint_d] Never raises: a visualisation failure must not change the outcome of a benchmark
+src/srtctl/analysis/power_energy_report.py:4: [slurm_ident] """Trapezoidal energy/J-per-token report for a completed srtslurm run.
+src/srtctl/analysis/power_energy_report.py:13: [hint_a] per GPU; ``cpu_util_*`` per socket from the DCGM host collector). When present
+src/srtctl/analysis/power_energy_report.py:18: [hint_d] Timestamps are never reconstructed from ``benchmark.out`` log text: aiperf's
+src/srtctl/analysis/power_energy_report.py:21: [hint_d] ``benchmark_start_time_unix``/``benchmark_end_time_unix`` directly (both are
+src/srtctl/analysis/power_energy_report.py:23: [hint_d] timezone or date-anchoring guesswork is needed). ``benchmark.out`` is only
+src/srtctl/analysis/power_energy_report.py:24: [hint_d] used to detect which benchmark engine produced the run.
+src/srtctl/analysis/power_energy_report.py:62: [hint_d] _SA_BENCH_MARKERS = ("Serving Benchmark Result", "Successful requests:")
+src/srtctl/analysis/power_energy_report.py:66: [hint_d] BENCHMARK_TYPE_AIPERF = "aiperf"
+src/srtctl/analysis/power_energy_report.py:67: [hint_d] BENCHMARK_TYPE_SA_BENCH = "sa-bench"
+src/srtctl/analysis/power_energy_report.py:75: [hint_d] # Benchmark-type detection
+src/srtctl/analysis/power_energy_report.py:79: [hint_d] def detect_benchmark_type(benchmark_out: Path) -> str:
+src/srtctl/analysis/power_energy_report.py:88: [hint_d] with benchmark_out.open(encoding="utf-8", errors="replace") as handle:
+src/srtctl/analysis/power_energy_report.py:95: [hint_d] raise PowerReportError(f"{benchmark_out}: matched both aiperf and sa-bench markers")
+src/srtctl/analysis/power_energy_report.py:97: [hint_d] return BENCHMARK_TYPE_AIPERF
+src/srtctl/analysis/power_energy_report.py:99: [hint_d] return BENCHMARK_TYPE_SA_BENCH
+src/srtctl/analysis/power_energy_report.py:100: [hint_d] raise PowerReportError(f"{benchmark_out}: matched neither aiperf nor sa-bench markers")
+src/srtctl/analysis/power_energy_report.py:110: [hint_d] benchmark_out: Path
+src/srtctl/analysis/power_energy_report.py:124: [hint_d] benchmark_out = log_dir / "benchmark.out"
+src/srtctl/analysis/power_energy_report.py:125: [hint_d] if not benchmark_out.is_file():
+src/srtctl/analysis/power_energy_report.py:126: [hint_d] raise PowerReportError(f"{benchmark_out}: not found")
+src/srtctl/analysis/power_energy_report.py:152: [hint_d] benchmark_type = detect_benchmark_type(benchmark_out)
+src/srtctl/analysis/power_energy_report.py:153: [hint_d] if benchmark_type == BENCHMARK_TYPE_AIPERF:
+src/srtctl/analysis/power_energy_report.py:158: [hint_d] raise PowerReportError(f"no {benchmark_type} result artifacts found below {log_dir}")
+src/srtctl/analysis/power_energy_report.py:161: [hint_d] benchmark_out=benchmark_out,
+src/srtctl/analysis/power_energy_report.py:203: [hint_d] """The benchmark's own account of its measurement window.
+src/srtctl/analysis/power_energy_report.py:207: [hint_d] and carries this alongside so a reader can see how far the benchmark's
+src/srtctl/analysis/power_energy_report.py:212: [hint_d] ``benchmark_duration`` plus ``start_time``/``end_time``), ``aiperf-phase-log``
+src/srtctl/analysis/power_energy_report.py:213: [hint_d] (the profiling-phase NOTICE lines in ``benchmark.out``; time-of-day only, so
+src/srtctl/analysis/power_energy_report.py:229: [hint_d] benchmark_type: str
+src/srtctl/analysis/power_energy_report.py:254: [hint_d] duration = aggregate.get("benchmark_duration")
+src/srtctl/analysis/power_energy_report.py:275: [hint_d] def reported_timing_from_phase_log(benchmark_out: Path) -> ReportedTiming:
+src/srtctl/analysis/power_energy_report.py:286: [hint_d] with benchmark_out.open(encoding="utf-8", errors="replace") as handle:
+src/srtctl/analysis/power_energy_report.py:301: [hint_d] note=f"{count} profiling phases in {benchmark_out.name}; cannot pair them to one concurrency",
+src/srtctl/analysis/power_energy_report.py:318: [hint_d] def aiperf_window(concurrency: int, profile_jsonl: Path, *, benchmark_out: Path | None = None) -> ConcurrencyWindow:
+src/srtctl/analysis/power_energy_report.py:337: [hint_d] if metadata.get("benchmark_phase") != "profiling":
+src/srtctl/analysis/power_energy_report.py:352: [hint_d] if reported.source == REPORTED_UNAVAILABLE and benchmark_out is not None and benchmark_out.is_file():
+src/srtctl/analysis/power_energy_report.py:353: [hint_d] reported = reported_timing_from_phase_log(benchmark_out)
+src/srtctl/analysis/power_energy_report.py:356: [hint_d] benchmark_type=BENCHMARK_TYPE_AIPERF,
+src/srtctl/analysis/power_energy_report.py:373: [hint_d] benchmark ran). The result JSON already carries the true
+src/srtctl/analysis/power_energy_report.py:374: [hint_d] ``benchmark_start_time_unix``/``benchmark_end_time_unix`` fields, so read
+src/srtctl/analysis/power_energy_report.py:378: [hint_d] for key in ("benchmark_start_time_unix", "benchmark_end_time_unix", "total_input_tokens", "total_output_tokens"):
+src/srtctl/analysis/power_energy_report.py:383: [hint_d] benchmark_type=BENCHMARK_TYPE_SA_BENCH,
+src/srtctl/analysis/power_energy_report.py:385: [hint_d] start_unix=result["benchmark_start_time_unix"],
+src/srtctl/analysis/power_energy_report.py:386: [hint_d] end_unix=result["benchmark_end_time_unix"],
+src/srtctl/analysis/power_energy_report.py:392: [hint_d] start_unix=float(result["benchmark_start_time_unix"]),
+src/srtctl/analysis/power_energy_report.py:393: [hint_d] end_unix=float(result["benchmark_end_time_unix"]),
+src/srtctl/analysis/power_energy_report.py:404: [hint_d] windows.append(aiperf_window(concurrency, source, benchmark_out=paths.benchmark_out))
+src/srtctl/analysis/power_energy_report.py:594: [hint_d] # power data's edges against the benchmark's own window.
+src/srtctl/analysis/power_energy_report.py:963: [hint_d] lines.append(f"[{w.benchmark_type} concurrency={w.concurrency}] window={w.end_unix - w.start_unix:.2f}s")
+src/srtctl/analysis/power_energy_report.py:1075: [hint_d] "benchmark_type": w.benchmark_type,
+src/srtctl/backends/__init__.py:18: [hint_b] from .vllm import VLLMBackend, VLLMFailoverConfig, VLLMMooncakeKVStoreConfig
+src/srtctl/backends/__init__.py:43: [hint_b] "VLLMFailoverConfig",
+src/srtctl/backends/atom.py:135: [slurm_ident] raise ValueError("ATOM currently requires each logical endpoint to fit on one Slurm node")
+src/srtctl/backends/atom.py:137: [slurm_ident] from srtctl.core.slurm import get_hostname_ip
+src/srtctl/backends/base.py:22: [hint_b] from srtctl.backends.vllm import VLLMFailoverConfig, VLLMMooncakeKVStoreConfig
+src/srtctl/backends/base.py:41: [SLURM] """Configuration for srun process launching.
+src/srtctl/backends/base.py:46: [SLURM] launch_per_endpoint: If True, launch one srun per endpoint (all nodes together).
+src/srtctl/backends/base.py:47: [SLURM] If False, launch one srun per process (per node).
+src/srtctl/backends/base.py:53: [SLURM] exiting non-zero ends the whole step (and srun exits) instead of
+src/srtctl/backends/base.py:143: [hint_b] def failover(self) -> "VLLMFailoverConfig | None":
+src/srtctl/backends/base.py:147: [hint_b] get_failover_environment.
+src/srtctl/backends/base.py:155: [SLURM] """Get srun configuration for this backend.
+src/srtctl/backends/base.py:164: [SLURM] The process monitor fails a critical worker whose srun step is still
+src/srtctl/backends/base.py:241: [hint_b] def get_failover_environment(self, process: "Process", job_id: str) -> dict[str, str]:
+src/srtctl/backends/base.py:242: [hint_b] """Shadow engine recovery environment for a worker; empty when failover is None."""
+src/srtctl/backends/mocker.py:8: [slurm_ident] Used for smoke-testing the full srt-slurm pipeline (SLURM, mounts,
+src/srtctl/backends/mocker.py:9: [hint_d] tokenizer, discovery, frontend, benchmark) without loading model weights.
+src/srtctl/backends/mocker.py:170: [hint_d] # Register under the name the benchmark client requests (the model path
+src/srtctl/backends/sglang.py:72: [slurm_ident] When present, srtslurm launches mooncake_master on the infra node with
+src/srtctl/backends/sglang.py:166: [slurm_ident] srtslurm to point at the infra-node mooncake_master, and override any
+src/srtctl/backends/sglang.py:278: [slurm_ident] from srtctl.core.slurm import get_hostname_ip
+src/srtctl/backends/sglang.py:367: [hint_d] # The native router and benchmark warmup exercise the real P/D
+src/srtctl/backends/sglang.py:422: [slurm_ident] from srtctl.core.slurm import get_hostname_ip
+src/srtctl/backends/sidecar.py:55: [slurm_ident] rank_guard = """if [[ "${SLURM_PROCID:-0}" != "0" ]]; then
+src/srtctl/backends/trtllm.py:31: [SLURM] # neither srun nor the process registry hears about the death otherwise.
+src/srtctl/backends/trtllm.py:95: [hint_d] # it fixed in the benchmark definition, so the server must match or every
+src/srtctl/backends/trtllm.py:145: [slurm_ident] #      not a static SLURM_LOCALID table — a static table assumes
+src/srtctl/backends/trtllm.py:146: [slurm_ident] #      SLURM_LOCALID is a node-wide GPU ordinal, which breaks when two
+src/srtctl/backends/trtllm.py:147: [SLURM] #      endpoints share a node (each gets its own srun step, so LOCALID
+src/srtctl/backends/trtllm.py:170: [SLURM] """TRTLLM uses MPI-style launching (one srun per endpoint with all nodes)."""
+src/srtctl/backends/trtllm.py:254: [SLURM] (resolved from CUDA_VISIBLE_DEVICES and SLURM_LOCALID) and srun sets
+src/srtctl/backends/trtllm.py:255: [slurm_ident] SLURM_LOCALID per-task at launch time — since the same argv is
+src/srtctl/backends/trtllm.py:256: [SLURM] replicated across all ranks of the endpoint's srun (MPI-style
+src/srtctl/backends/trtllm.py:341: [SLURM] # the trtllm-serve CLI contract (srun --ntasks == TP*PP is set by the worker stage).
+src/srtctl/backends/vllm.py:65: [slurm_ident] # vLLM CLI flags srtslurm derives for the direct vLLM frontend. Recipes may
+src/srtctl/backends/vllm.py:66: [hint_c] # still set these for backward compatibility; dry-run warns and direct-vLLM
+src/srtctl/backends/vllm.py:122: [slurm_ident] """Report recipe flags srtslurm took over, alongside the values it used.
+src/srtctl/backends/vllm.py:134: [slurm_ident] "Overriding topology-managed roles.<role>.args flags on %s: %s. srtslurm derives these from the allocation.",
+src/srtctl/backends/vllm.py:151: [slurm_ident] # Filename for the mooncake-store JSON config srtslurm writes to log_dir at job
+src/srtctl/backends/vllm.py:162: [slurm_ident] When present, srtslurm launches ``mooncake_master`` on the infra node
+src/srtctl/backends/vllm.py:172: [slurm_ident] srtslurm at job start (see ``do_sweep._write_mooncake_store_config``) from
+src/srtctl/backends/vllm.py:178: [SLURM] daemon — the master srun command passes no env. Use this for
+src/srtctl/backends/vllm.py:200: [slurm_ident] # master_server_address: srtslurm auto-fills from infra IP
+src/srtctl/backends/vllm.py:233: [hint_b] FAILOVER_LOCK_FILENAME = "failover.lock"
+src/srtctl/backends/vllm.py:237: [hint_b] class VLLMFailoverConfig:
+src/srtctl/backends/vllm.py:247: [hint_b] engine in place as the new shadow. This is the Kubernetes intra-pod failover
+src/srtctl/backends/vllm.py:248: [slurm_ident,hint_b] layout (``experimental.failover``) without DRA: on SLURM the steps of one
+src/srtctl/backends/vllm.py:267: [hint_b] raise ValidationError(f"engine.failover.shadow_engines must be at least 1, got {self.shadow_engines}")
+src/srtctl/backends/vllm.py:270: [hint_b] f"engine.failover.shared_dir must be an absolute directory below /, got {self.shared_dir!r}"
+src/srtctl/backends/vllm.py:278: [hint_b] def failover_root(shared_dir: str, job_id: str) -> str:
+src/srtctl/backends/vllm.py:283: [hint_b] def failover_worker_dir(shared_dir: str, job_id: str, process: Process) -> str:
+src/srtctl/backends/vllm.py:285: [hint_b] return f"{failover_root(shared_dir, job_id)}/{process.endpoint_mode}_{process.endpoint_index}"
+src/srtctl/backends/vllm.py:335: [slurm_ident] # Mooncake KV store — when set, srtslurm launches mooncake_master on the
+src/srtctl/backends/vllm.py:342: [hint_b] failover: VLLMFailoverConfig | None = None
+src/srtctl/backends/vllm.py:414: [slurm_ident] "srtslurm derives the head/headless layout; remove headless."
+src/srtctl/backends/vllm.py:421: [slurm_ident] "srtslurm derives --data-parallel-hybrid-lb from the topology and ignores the configured value",
+src/srtctl/backends/vllm.py:482: [slurm_ident] from srtctl.core.slurm import get_hostname_ip
+src/srtctl/backends/vllm.py:517: [slurm_ident] from srtctl.core.slurm import get_hostname_ip
+src/srtctl/backends/vllm.py:543: [slurm_ident] stamped by srtslurm (the user can't know the infra IP at config time).
+src/srtctl/backends/vllm.py:547: [slurm_ident] - ``MOONCAKE_CONFIG_PATH`` points to the JSON file srtslurm writes at
+src/srtctl/backends/vllm.py:567: [slurm_ident] (the user can't know that at config time). srtslurm intentionally
+src/srtctl/backends/vllm.py:813: [hint_b] # Shadow engine recovery (backend.failover)
+src/srtctl/backends/vllm.py:818: [hint_b] """Engines launched per (worker, node): 1, or ``1 + shadow_engines`` under ``failover``."""
+src/srtctl/backends/vllm.py:819: [hint_b] return self.failover.engines_per_worker if self.failover is not None else 1
+src/srtctl/backends/vllm.py:821: [hint_b] def failover_worker_dir(self, job_id: str, process: Process) -> str:
+src/srtctl/backends/vllm.py:822: [hint_b] """Node-local directory this worker's engines and GMS sidecar share; see ``VLLMFailoverConfig.shared_dir``."""
+src/srtctl/backends/vllm.py:823: [hint_b] assert self.failover is not None
+src/srtctl/backends/vllm.py:824: [hint_b] return failover_worker_dir(self.failover.shared_dir, job_id, process)
+src/srtctl/backends/vllm.py:826: [hint_b] def get_failover_environment(self, process: Process, job_id: str) -> dict[str, str]:
+src/srtctl/backends/vllm.py:827: [hint_b] """Environment one engine of a failover worker needs (the same names the Dynamo operator injects).
+src/srtctl/backends/vllm.py:834: [hint_b] if self.failover is None:
+src/srtctl/backends/vllm.py:836: [hint_b] worker_dir = self.failover_worker_dir(job_id, process)
+src/srtctl/backends/vllm.py:840: [hint_b] "FAILOVER_LOCK_PATH": f"{worker_dir}/{FAILOVER_LOCK_FILENAME}",
+src/srtctl/backends/vllm.py:847: [hint_b] def _failover_flags(self, config: dict[str, Any], process: Process, is_multi_node: bool) -> list[str]:
+src/srtctl/backends/vllm.py:848: [hint_b] """``dynamo.vllm`` flags every engine of a failover worker gets; pops the keys it owns from ``config``."""
+src/srtctl/backends/vllm.py:898: [hint_b] # worker under backend.failover (engine 0 plus its shadows).
+src/srtctl/backends/vllm.py:1108: [slurm_ident] from srtctl.core.slurm import get_hostname_ip
+src/srtctl/backends/vllm.py:1191: [slurm_ident] # name the value srtslurm actually passed for each flag it took over.
+src/srtctl/backends/vllm.py:1192: [slurm_ident] srtslurm_owned: dict[str, str] = {}
+src/srtctl/backends/vllm.py:1213: [slurm_ident] srtslurm_owned["host"] = "0.0.0.0"
+src/srtctl/backends/vllm.py:1214: [slurm_ident] srtslurm_owned["port"] = str(api_port)
+src/srtctl/backends/vllm.py:1253: [slurm_ident] srtslurm_owned["master-addr"] = leader_ip
+src/srtctl/backends/vllm.py:1254: [slurm_ident] srtslurm_owned["nnodes"] = str(len(endpoint_nodes))
+src/srtctl/backends/vllm.py:1255: [slurm_ident] srtslurm_owned["node-rank"] = str(node_rank)
+src/srtctl/backends/vllm.py:1273: [slurm_ident] srtslurm_owned["headless"] = "true"
+src/srtctl/backends/vllm.py:1282: [slurm_ident] _log_overridden_recipe_flags(overridden, srtslurm_owned, process.node)
+src/srtctl/backends/vllm.py:1314: [hint_b] # Under failover the worker stage pins CUDA_VISIBLE_DEVICES instead: the
+src/srtctl/backends/vllm.py:1317: [hint_b] if not self.should_set_visible_devices() and self.failover is None:
+src/srtctl/backends/vllm.py:1424: [hint_b] if self.failover is not None:
+src/srtctl/backends/vllm.py:1425: [hint_b] cmd.extend(self._failover_flags(config, process, is_multi_node))
+src/srtctl/benchmarks/__init__.py:4: [hint_d] """Benchmark runners for srtctl."""
+src/srtctl/benchmarks/__init__.py:7: [hint_d] from srtctl.benchmarks import (
+src/srtctl/benchmarks/__init__.py:21: [hint_d] from srtctl.benchmarks.base import (
+src/srtctl/benchmarks/__init__.py:22: [hint_d] SHARED_BENCHMARK_FIELDS,
+src/srtctl/benchmarks/__init__.py:23: [hint_d] BenchmarkRunner,
+src/srtctl/benchmarks/__init__.py:24: [hint_d] benchmark_config_fields,
+src/srtctl/benchmarks/__init__.py:27: [hint_d] list_benchmarks,
+src/srtctl/benchmarks/__init__.py:28: [hint_d] register_benchmark,
+src/srtctl/benchmarks/__init__.py:32: [hint_d] "SHARED_BENCHMARK_FIELDS",
+src/srtctl/benchmarks/__init__.py:33: [hint_d] "BenchmarkRunner",
+src/srtctl/benchmarks/__init__.py:36: [hint_d] "benchmark_config_fields",
+src/srtctl/benchmarks/__init__.py:42: [hint_d] "list_benchmarks",
+src/srtctl/benchmarks/__init__.py:47: [hint_d] "register_benchmark",
+src/srtctl/benchmarks/agentperf.py:4: [hint_d] """AgentPerf benchmark runner.
+src/srtctl/benchmarks/agentperf.py:8: [slurm_ident] srt-slurm-launched server. This is a different client from the InferenceX
+src/srtctl/benchmarks/agentperf.py:15: [hint_d] ``extra_mount`` and point ``benchmark.agentperf_client_dir`` at the container
+src/srtctl/benchmarks/agentperf.py:19: [hint_d] ``benchmark.agentperf_config``; srtctl injects only the endpoint, model and
+src/srtctl/benchmarks/agentperf.py:27: [hint_d] from srtctl.benchmarks.base import SCRIPTS_DIR, BenchmarkRunner, register_benchmark
+src/srtctl/benchmarks/agentperf.py:35: [hint_d] b = config.benchmark
+src/srtctl/benchmarks/agentperf.py:38: [hint_d] return ",".join(str(c) for c in config.benchmark.get_concurrency_list())
+src/srtctl/benchmarks/agentperf.py:41: [hint_d] @register_benchmark("agentperf")
+src/srtctl/benchmarks/agentperf.py:42: [hint_d] class AgentPerfRunner(BenchmarkRunner):
+src/srtctl/benchmarks/agentperf.py:46: [hint_d] - benchmark.agentperf_client_dir: Container path to an agentperf-client
+src/srtctl/benchmarks/agentperf.py:48: [hint_d] - benchmark.agentperf_config: Container path to the client's config
+src/srtctl/benchmarks/agentperf.py:55: [hint_d] - benchmark.concurrency or benchmark.concurrencies
+src/srtctl/benchmarks/agentperf.py:58: [hint_d] - benchmark.env: extra environment for the client (e.g.
+src/srtctl/benchmarks/agentperf.py:63: [hint_d] # BenchmarkConfig fields this runner reads (beyond the shared ones); see benchmark_config_fields().
+src/srtctl/benchmarks/agentperf.py:74: [hint_d] return "/srtctl-benchmarks/agentperf/bench.sh"
+src/srtctl/benchmarks/agentperf.py:82: [hint_d] b = config.benchmark
+src/srtctl/benchmarks/agentperf.py:85: [hint_d] errors.append("benchmark.agentperf_client_dir is required for agentperf (mount the client via extra_mount)")
+src/srtctl/benchmarks/agentperf.py:87: [hint_d] errors.append("benchmark.agentperf_config is required for agentperf (the client's workload YAML)")
+src/srtctl/benchmarks/agentperf.py:89: [hint_d] errors.append("benchmark.concurrency or benchmark.concurrencies is required for agentperf")
+src/srtctl/benchmarks/agentperf.py:94: [hint_b] # An empty list would make the client silently fall back to
+src/srtctl/benchmarks/agentperf.py:109: [hint_d] b = config.benchmark
+src/srtctl/benchmarks/agentperf.py:125: [hint_d] return dict(config.benchmark.env)
+src/srtctl/benchmarks/base.py:4: [hint_d] """Base classes and registry for benchmark runners."""
+src/srtctl/benchmarks/base.py:17: [hint_d] # Path to bundled benchmark scripts
+src/srtctl/benchmarks/base.py:21: [hint_d] # BenchmarkConfig fields every type may set: where the client runs, sweeps, aiperf
+src/srtctl/benchmarks/base.py:24: [hint_d] # derives its expected measurement windows from it for every benchmark type,
+src/srtctl/benchmarks/base.py:26: [hint_d] SHARED_BENCHMARK_FIELDS: frozenset[str] = frozenset(
+src/srtctl/benchmarks/base.py:40: [hint_d] class BenchmarkRunner(ABC):
+src/srtctl/benchmarks/base.py:41: [hint_d] """Abstract base class that all benchmark runners must inherit."""
+src/srtctl/benchmarks/base.py:43: [hint_d] # BenchmarkConfig fields this runner reads, beyond SHARED_BENCHMARK_FIELDS. A
+src/srtctl/benchmarks/base.py:45: [hint_d] # at load, see SrtConfig._validate_benchmark_type.
+src/srtctl/benchmarks/base.py:57: [hint_d] """Path to the benchmark script inside the container."""
+src/srtctl/benchmarks/base.py:75: [hint_d] """Build the command to run the benchmark.
+src/srtctl/benchmarks/base.py:87: [hint_d] """Get the container image used for the benchmark process."""
+src/srtctl/benchmarks/base.py:91: [hint_d] """Get mounts used for the benchmark process."""
+src/srtctl/benchmarks/base.py:95: [hint_d] """Get benchmark-specific environment variables."""
+src/srtctl/benchmarks/base.py:99: [hint_d] class AIPerfBenchmarkRunner(BenchmarkRunner):
+src/srtctl/benchmarks/base.py:100: [hint_d] """Base class for AIPerf-driven benchmarks.
+src/srtctl/benchmarks/base.py:107: [hint_d] for key, value in config.benchmark.aiperf_args.items():
+src/srtctl/benchmarks/base.py:116: [hint_d] # Registry of benchmark runners
+src/srtctl/benchmarks/base.py:117: [hint_d] _BENCHMARK_RUNNERS: dict[str, type[BenchmarkRunner]] = {}
+src/srtctl/benchmarks/base.py:120: [hint_d] def register_benchmark(name: str):
+src/srtctl/benchmarks/base.py:121: [hint_d] """Decorator to register a benchmark runner class.
+src/srtctl/benchmarks/base.py:124: [hint_d] @register_benchmark("sa-bench")
+src/srtctl/benchmarks/base.py:125: [hint_d] class SABenchRunner(BenchmarkRunner):
+src/srtctl/benchmarks/base.py:129: [hint_d] def decorator(cls: type[BenchmarkRunner]) -> type[BenchmarkRunner]:
+src/srtctl/benchmarks/base.py:130: [hint_d] _BENCHMARK_RUNNERS[name] = cls
+src/srtctl/benchmarks/base.py:136: [hint_d] def get_runner_class(benchmark_type: str) -> type[BenchmarkRunner] | None:
+src/srtctl/benchmarks/base.py:137: [hint_d] """The registered runner class for ``benchmark_type``, or None (``manual`` has no runner)."""
+src/srtctl/benchmarks/base.py:138: [hint_d] return _BENCHMARK_RUNNERS.get(benchmark_type)
+src/srtctl/benchmarks/base.py:141: [hint_d] def benchmark_config_fields(benchmark_type: str) -> frozenset[str]:
+src/srtctl/benchmarks/base.py:142: [hint_d] """Every BenchmarkConfig field a recipe of this type may set: shared plus the runner's own."""
+src/srtctl/benchmarks/base.py:143: [hint_d] runner = _BENCHMARK_RUNNERS.get(benchmark_type)
+src/srtctl/benchmarks/base.py:144: [hint_d] return SHARED_BENCHMARK_FIELDS | (runner.config_fields if runner is not None else frozenset())
+src/srtctl/benchmarks/base.py:147: [hint_d] def get_runner(benchmark_type: str) -> BenchmarkRunner:
+src/srtctl/benchmarks/base.py:148: [hint_d] """Get a runner instance for the given benchmark type.
+src/srtctl/benchmarks/base.py:151: [hint_d] benchmark_type: Type of benchmark (e.g., "sa-bench", "mmlu")
+src/srtctl/benchmarks/base.py:157: [hint_d] ValueError: If benchmark type is not registered
+src/srtctl/benchmarks/base.py:159: [hint_d] if benchmark_type not in _BENCHMARK_RUNNERS:
+src/srtctl/benchmarks/base.py:160: [hint_d] available = ", ".join(sorted(_BENCHMARK_RUNNERS.keys()))
+src/srtctl/benchmarks/base.py:161: [hint_d] raise ValueError(f"Unknown benchmark type: {benchmark_type}. Available: {available}")
+src/srtctl/benchmarks/base.py:162: [hint_d] return _BENCHMARK_RUNNERS[benchmark_type]()
+src/srtctl/benchmarks/base.py:165: [hint_d] def list_benchmarks() -> list[str]:
+src/srtctl/benchmarks/base.py:166: [hint_d] """List all registered benchmark types."""
+src/srtctl/benchmarks/base.py:167: [hint_d] return sorted(_BENCHMARK_RUNNERS.keys())
+src/srtctl/benchmarks/custom.py:4: [hint_d] """Custom benchmark runner."""
+src/srtctl/benchmarks/custom.py:11: [hint_d] from srtctl.benchmarks.base import BenchmarkRunner, register_benchmark
+src/srtctl/benchmarks/custom.py:16: [hint_d] @register_benchmark("custom")
+src/srtctl/benchmarks/custom.py:17: [hint_d] class CustomBenchmarkRunner(BenchmarkRunner):
+src/srtctl/benchmarks/custom.py:18: [hint_d] """Run an arbitrary benchmark command inside a container.
+src/srtctl/benchmarks/custom.py:20: [hint_d] IMPORTANT — no templating on ``benchmark.command``.
+src/srtctl/benchmarks/custom.py:22: [hint_d] The string in ``benchmark.command`` is passed to ``bash -lc`` verbatim.
+src/srtctl/benchmarks/custom.py:24: [slurm_ident] ``{slurm_job_id}``, ``{log_dir}``, ``{target}``, etc. Any literal
+src/srtctl/benchmarks/custom.py:31: [hint_d] * The benchmark runs inside the job's container with pyxis/enroot's
+src/srtctl/benchmarks/custom.py:35: [hint_d] nginx proxy; point the benchmark at the master router port (or a
+src/srtctl/benchmarks/custom.py:39: [hint_d] ``benchmark.command``.
+src/srtctl/benchmarks/custom.py:43: [hint_d] intentionally excluded; see ``docs/benchmarks.md`` for the full
+src/srtctl/benchmarks/custom.py:47: [hint_d] # BenchmarkConfig fields this runner reads (beyond the shared ones); see benchmark_config_fields().
+src/srtctl/benchmarks/custom.py:59: [hint_d] if config.benchmark.command:
+src/srtctl/benchmarks/custom.py:61: [hint_d] return ["benchmark.command is required for benchmark.type=custom"]
+src/srtctl/benchmarks/custom.py:65: [hint_d] assert config.benchmark.command is not None
+src/srtctl/benchmarks/custom.py:66: [hint_d] return ["bash", "-lc", config.benchmark.command]
+src/srtctl/benchmarks/custom.py:69: [hint_d] return config.benchmark.container_image or runtime.container_image
+src/srtctl/benchmarks/custom.py:73: [hint_d] return dict(config.benchmark.env)
+src/srtctl/benchmarks/gpqa.py:4: [hint_d] """GPQA accuracy benchmark runner."""
+src/srtctl/benchmarks/gpqa.py:10: [hint_d] from srtctl.benchmarks.base import SCRIPTS_DIR, BenchmarkRunner, register_benchmark
+src/srtctl/benchmarks/gpqa.py:17: [hint_d] @register_benchmark("gpqa")
+src/srtctl/benchmarks/gpqa.py:18: [hint_d] class GPQARunner(BenchmarkRunner):
+src/srtctl/benchmarks/gpqa.py:19: [hint_d] """GPQA (Graduate-level science QA) accuracy evaluation.
+src/srtctl/benchmarks/gpqa.py:24: [hint_d] - benchmark.num_examples: Number of examples (default: 198)
+src/srtctl/benchmarks/gpqa.py:25: [hint_d] - benchmark.max_tokens: Max tokens per response (default: 32768)
+src/srtctl/benchmarks/gpqa.py:26: [hint_d] - benchmark.repeat: Number of repeats (default: 8)
+src/srtctl/benchmarks/gpqa.py:27: [hint_d] - benchmark.num_threads: Concurrent threads (default: 128)
+src/srtctl/benchmarks/gpqa.py:30: [hint_d] # BenchmarkConfig fields this runner reads (beyond the shared ones); see benchmark_config_fields().
+src/srtctl/benchmarks/gpqa.py:39: [hint_d] return "/srtctl-benchmarks/gpqa/bench.sh"
+src/srtctl/benchmarks/gpqa.py:54: [hint_d] b = config.benchmark
+src/srtctl/benchmarks/gsm8k.py:4: [hint_d] """GSM8K accuracy benchmark runner.
+src/srtctl/benchmarks/gsm8k.py:20: [hint_d] from srtctl.benchmarks.base import SCRIPTS_DIR, BenchmarkRunner, register_benchmark
+src/srtctl/benchmarks/gsm8k.py:27: [hint_d] _SGLANG_SCRIPT = "/srtctl-benchmarks/gsm8k/sglang-bench.sh"
+src/srtctl/benchmarks/gsm8k.py:29: [hint_d] _VLLM_SCRIPT = "/srtctl-benchmarks/gsm8k/vllm-bench.sh"
+src/srtctl/benchmarks/gsm8k.py:32: [hint_d] @register_benchmark("gsm8k")
+src/srtctl/benchmarks/gsm8k.py:33: [hint_d] class GSM8KRunner(BenchmarkRunner):
+src/srtctl/benchmarks/gsm8k.py:34: [hint_d] """GSM8K (Grade School Math 8K) accuracy evaluation.
+src/srtctl/benchmarks/gsm8k.py:40: [hint_d] model needs to be set in the benchmark section.
+src/srtctl/benchmarks/gsm8k.py:44: [hint_d] - benchmark.num_examples: Number of questions (default: 1319)
+src/srtctl/benchmarks/gsm8k.py:45: [hint_d] - benchmark.max_tokens: Max tokens per response
+src/srtctl/benchmarks/gsm8k.py:47: [hint_d] - benchmark.num_shots: Few-shot examples (default: 5)
+src/srtctl/benchmarks/gsm8k.py:48: [hint_d] - benchmark.temperature: Sampling temperature
+src/srtctl/benchmarks/gsm8k.py:49: [hint_d] - benchmark.top_p / benchmark.top_k: Sampling (sglang harness only)
+src/srtctl/benchmarks/gsm8k.py:50: [hint_d] - benchmark.num_threads: Concurrent threads (sglang harness only, default: 512)
+src/srtctl/benchmarks/gsm8k.py:51: [hint_d] - benchmark.repeat: Repeat the eval N times (vLLM path only, default: 1)
+src/srtctl/benchmarks/gsm8k.py:54: [hint_d] # BenchmarkConfig fields this runner reads (beyond the shared ones); see benchmark_config_fields().
+src/srtctl/benchmarks/gsm8k.py:73: [hint_d] b = config.benchmark
+src/srtctl/benchmarks/gsm8k.py:78: [hint_d] errors.append(f"benchmark.{field} must be > 0")
+src/srtctl/benchmarks/gsm8k.py:80: [hint_d] errors.append("benchmark.num_shots must be >= 0")
+src/srtctl/benchmarks/gsm8k.py:93: [hint_d] b = config.benchmark
+src/srtctl/benchmarks/gsm8k.py:108: [hint_d] b = config.benchmark
+src/srtctl/benchmarks/lm_eval.py:5: [hint_d] """lm-eval benchmark runner for InferenceX evals."""
+src/srtctl/benchmarks/lm_eval.py:11: [hint_d] from srtctl.benchmarks.base import SCRIPTS_DIR, BenchmarkRunner, register_benchmark
+src/srtctl/benchmarks/lm_eval.py:18: [hint_d] @register_benchmark("lm-eval")
+src/srtctl/benchmarks/lm_eval.py:19: [hint_d] class LMEvalRunner(BenchmarkRunner):
+src/srtctl/benchmarks/lm_eval.py:20: [hint_d] """lm-eval accuracy evaluation using InferenceX benchmark_lib.
+src/srtctl/benchmarks/lm_eval.py:22: [hint_d] Runs lm-eval via the InferenceX benchmark_lib.sh harness,
+src/srtctl/benchmarks/lm_eval.py:26: [hint_d] # BenchmarkConfig fields this runner reads (beyond the shared ones); see benchmark_config_fields().
+src/srtctl/benchmarks/lm_eval.py:35: [hint_d] return "/srtctl-benchmarks/lm-eval/bench.sh"
+src/srtctl/benchmarks/longbenchv2.py:4: [hint_d] """LongBench v2 benchmark runner."""

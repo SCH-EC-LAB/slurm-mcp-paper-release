@@ -1,0 +1,600 @@
+src/hpc_mcp/__main__.py:27: [slurm_ident] "(SSH + Slurm) from coding agents. stdio transport."
+src/hpc_mcp/cluster/topology.py:11: [SLURM] * ``sinfo`` on the login node (already whitelisted, LOW cost tier): partition
+src/hpc_mcp/cluster/topology.py:12: [slurm_ident] sizes, CPUs/memory per node, features and GRES -- Slurm's own view, no job
+src/hpc_mcp/cluster/topology.py:17: [SLURM] script never calls ``squeue``/``sacct``/``scontrol``: only node-local
+src/hpc_mcp/cluster/topology.py:36: [slurm_ident] from ..errors import HpcMcpError, RemoteCommandError, SlurmPolicyError
+src/hpc_mcp/cluster/topology.py:39: [slurm_ident] from ..slurm.manager import SlurmManager
+src/hpc_mcp/cluster/topology.py:63: [slurm_ident] #: Partitions accepted by this tool.  Stricter than the generic Slurm policy
+src/hpc_mcp/cluster/topology.py:64: [SLURM] #: on purpose: the name is interpolated into ``sinfo -p`` and into the cache
+src/hpc_mcp/cluster/topology.py:70: [SLURM] #: never query the queue (squeue/sacct/scontrol), because under a shared
+src/hpc_mcp/cluster/topology.py:78: [slurm_ident] echo "SLURMD_NODENAME=${{SLURMD_NODENAME:-unknown}}"
+src/hpc_mcp/cluster/topology.py:79: [slurm_ident] echo "SLURM_JOB_NODELIST=${{SLURM_JOB_NODELIST:-unknown}}"
+src/hpc_mcp/cluster/topology.py:80: [slurm_ident] echo "SLURM_CPUS_ON_NODE=${{SLURM_CPUS_ON_NODE:-unknown}}"
+src/hpc_mcp/cluster/topology.py:81: [slurm_ident] echo "SLURM_MEM_PER_NODE=${{SLURM_MEM_PER_NODE:-unknown}}"
+src/hpc_mcp/cluster/topology.py:281: [hint_b] """Parse the first block of ``/proc/cpuinfo`` (fallback when no lscpu)."""
+src/hpc_mcp/cluster/topology.py:377: [hint_b] print no cache lines at all, which is exactly where this fallback is the
+src/hpc_mcp/cluster/topology.py:428: [SLURM] """Parse the partition-summary ``sinfo`` query (one row per partition)."""
+src/hpc_mcp/cluster/topology.py:455: [SLURM] """Collapse the per-node ``sinfo`` rows into distinct hardware variants.
+src/hpc_mcp/cluster/topology.py:509: [slurm_ident] slurm_max_cpus: int,
+src/hpc_mcp/cluster/topology.py:510: [slurm_ident] slurm_max_nodes: int,
+src/hpc_mcp/cluster/topology.py:511: [slurm_ident] slurm_max_time: str,
+src/hpc_mcp/cluster/topology.py:513: [slurm_ident] """Derive first-cut Slurm/MPI/OpenMP parameters from the topology.
+src/hpc_mcp/cluster/topology.py:537: [slurm_ident] "没有 lscpu 数据：物理核数按 Slurm 报告的每节点逻辑核数估计（SMT/超线程状态未知），"
+src/hpc_mcp/cluster/topology.py:545: [hint_b] "fall back to the partition-level numbers in this response."
+src/hpc_mcp/cluster/topology.py:589: [slurm_ident] "并按 rank 数换算每 rank 内存上限，避免 OOM 被 Slurm 杀掉。"
+src/hpc_mcp/cluster/topology.py:592: [slurm_ident] max_nodes_for_cpus = max(1, slurm_max_cpus // physical) if physical else 1
+src/hpc_mcp/cluster/topology.py:593: [slurm_ident] if max_nodes_for_cpus < slurm_max_nodes:
+src/hpc_mcp/cluster/topology.py:595: [slurm_ident] f"服务端 max_cpus={slurm_max_cpus} 会在 {max_nodes_for_cpus} 个节点（{physical} 核/节点）时触顶，"
+src/hpc_mcp/cluster/topology.py:596: [slurm_ident] f"即使 max_nodes={slurm_max_nodes} 更大；扩展规模前先确认这个上限。"
+src/hpc_mcp/cluster/topology.py:613: [slurm_ident] "slurm_flags": pure_mpi_flags,
+src/hpc_mcp/cluster/topology.py:628: [slurm_ident] "slurm_flags": ["--hint=nomultithread"] if threads_per_core > 1 else [],
+src/hpc_mcp/cluster/topology.py:640: [slurm_ident] "max_cpus": slurm_max_cpus,
+src/hpc_mcp/cluster/topology.py:641: [slurm_ident] "max_nodes": slurm_max_nodes,
+src/hpc_mcp/cluster/topology.py:642: [slurm_ident] "max_time": slurm_max_time,
+src/hpc_mcp/cluster/topology.py:661: [slurm_ident] slurm: SlurmManager,
+src/hpc_mcp/cluster/topology.py:666: [slurm_ident] self._slurm = slurm
+src/hpc_mcp/cluster/topology.py:704: [slurm_ident] allowed = self._cfg.slurm.allowed_partitions
+src/hpc_mcp/cluster/topology.py:706: [slurm_ident] raise SlurmPolicyError(
+src/hpc_mcp/cluster/topology.py:707: [slurm_ident] "No Slurm partitions are allowed by the server configuration, so no compute node "
+src/hpc_mcp/cluster/topology.py:708: [slurm_ident] "can be probed. Ask the administrator to set slurm.allowed_partitions (fail-closed default)."
+src/hpc_mcp/cluster/topology.py:712: [SLURM] # a requested one: the name is interpolated into ``sinfo -p`` and
+src/hpc_mcp/cluster/topology.py:717: [slurm_ident] raise SlurmPolicyError(
+src/hpc_mcp/cluster/topology.py:722: [slurm_ident] raise SlurmPolicyError(
+src/hpc_mcp/cluster/topology.py:769: [slurm_ident] await self._slurm.cancel(str(entry.get("job_id")))
+src/hpc_mcp/cluster/topology.py:815: [slurm_ident] configured = list(self._cfg.slurm.allowed_partitions)
+src/hpc_mcp/cluster/topology.py:816: [SLURM] # Partition names end up inside ``sinfo -p`` (comma list), so keep only
+src/hpc_mcp/cluster/topology.py:827: [SLURM] summary = await self._safe_exec.run(f'sinfo -h -o "{SINFO_PARTITION_FORMAT}"')
+src/hpc_mcp/cluster/topology.py:829: [SLURM] result["error"] = (summary.get("stderr") or "").strip()[:500] or "sinfo failed"
+src/hpc_mcp/cluster/topology.py:834: [SLURM] nodes = await self._safe_exec.run(f'sinfo -h -N -p {query} -o "{SINFO_NODE_FORMAT}"')
+src/hpc_mcp/cluster/topology.py:842: [SLURM] def _sinfo_for(self, sinfo: dict[str, Any], partition: str) -> dict[str, Any] | None:
+src/hpc_mcp/cluster/topology.py:843: [SLURM] for row in sinfo.get("partitions", []):
+src/hpc_mcp/cluster/topology.py:849: [SLURM] sinfo = await self._query_sinfo()
+src/hpc_mcp/cluster/topology.py:851: [slurm_ident] submitted = await self._slurm.submit(
+src/hpc_mcp/cluster/topology.py:863: [slurm_ident] state = await self._slurm.wait(
+src/hpc_mcp/cluster/topology.py:879: [SLURM] "sinfo": self._sinfo_block(sinfo, partition),
+src/hpc_mcp/cluster/topology.py:881: [SLURM] return await self._finalize(partition, job_id, state, sinfo)
+src/hpc_mcp/cluster/topology.py:888: [slurm_ident] status = await self._slurm.status(job_id)
+src/hpc_mcp/cluster/topology.py:895: [SLURM] sinfo = await self._query_sinfo()
+src/hpc_mcp/cluster/topology.py:896: [SLURM] return await self._finalize(partition, job_id, {"state": state}, sinfo)
+src/hpc_mcp/cluster/topology.py:917: [SLURM] sinfo: dict[str, Any],
+src/hpc_mcp/cluster/topology.py:923: [slurm_ident] err = await self._slurm.output(job_id, stream="stderr", tail_bytes=8192)
+src/hpc_mcp/cluster/topology.py:930: [slurm_ident] + ". Use hpc.slurm.output / hpc.jobs.diagnose for details."
+src/hpc_mcp/cluster/topology.py:932: [slurm_ident] out = await self._slurm.output(job_id, tail_bytes=_PROBE_OUTPUT_LIMIT)
+src/hpc_mcp/cluster/topology.py:933: [SLURM] payload = self._build_payload(partition, job_id, out.get("content") or "", sinfo)
+src/hpc_mcp/cluster/topology.py:938: [SLURM] def _sinfo_block(self, sinfo: dict[str, Any], partition: str) -> dict[str, Any]:
+src/hpc_mcp/cluster/topology.py:940: [SLURM] "available": bool(sinfo.get("available")),
+src/hpc_mcp/cluster/topology.py:941: [SLURM] "partition": self._sinfo_for(sinfo, partition),
+src/hpc_mcp/cluster/topology.py:942: [SLURM] "node_variants": sinfo.get("node_variants", []),
+src/hpc_mcp/cluster/topology.py:943: [SLURM] "error": sinfo.get("error"),
+src/hpc_mcp/cluster/topology.py:951: [SLURM] sinfo: dict[str, Any],
+src/hpc_mcp/cluster/topology.py:982: [hint_b] # otherwise fall back to /sys (older lscpu builds, many ARM nodes).
+src/hpc_mcp/cluster/topology.py:1002: [SLURM] partition_row = self._sinfo_for(sinfo, partition)
+src/hpc_mcp/cluster/topology.py:1008: [slurm_ident] slurm_max_cpus=self._cfg.slurm.max_cpus,
+src/hpc_mcp/cluster/topology.py:1009: [slurm_ident] slurm_max_nodes=self._cfg.slurm.max_nodes,
+src/hpc_mcp/cluster/topology.py:1010: [slurm_ident] slurm_max_time=self._cfg.slurm.max_time,
+src/hpc_mcp/cluster/topology.py:1014: [SLURM] variants = sinfo.get("node_variants") or []
+src/hpc_mcp/cluster/topology.py:1018: [slurm_ident] f"{meta.get('SLURMD_NODENAME') or 'unknown'}，用 --constraint 或按节点提交可避免落到不同型号上。"
+src/hpc_mcp/cluster/topology.py:1027: [SLURM] if sinfo.get("error"):
+src/hpc_mcp/cluster/topology.py:1028: [SLURM] notes.append(f"sinfo 查询失败，Slurm 侧信息缺失：{sinfo['error']}")
+src/hpc_mcp/cluster/topology.py:1031: [SLURM] "该分区没有配置 node features（sinfo 显示为空），因此无法用 --constraint 按微架构选节点；"
+src/hpc_mcp/cluster/topology.py:1041: [slurm_ident] "collected_on_node": meta.get("SLURMD_NODENAME"),
+src/hpc_mcp/cluster/topology.py:1056: [slurm_ident] "slurm": {
+src/hpc_mcp/cluster/topology.py:1057: [SLURM] **self._sinfo_block(sinfo, partition),
+src/hpc_mcp/cluster/topology.py:1058: [SLURM] "node_rows_seen": sinfo.get("node_rows_seen"),
+src/hpc_mcp/cluster/topology.py:1061: [slurm_ident] "cpus_on_node": _as_int(meta.get("SLURM_CPUS_ON_NODE")),
+src/hpc_mcp/cluster/topology.py:1062: [slurm_ident] "mem_per_node_mb": _as_int(meta.get("SLURM_MEM_PER_NODE")),
+src/hpc_mcp/config.py:8: [slurm_ident] Slurm partitions, a minimal login-node command whitelist and conservative
+src/hpc_mcp/config.py:31: [slurm_ident] # plus VCS queries and Slurm queries).  Users may extend it via config.
+src/hpc_mcp/config.py:58: [SLURM] "squeue",
+src/hpc_mcp/config.py:59: [SLURM] "sacct",
+src/hpc_mcp/config.py:60: [SLURM] "sinfo",
+src/hpc_mcp/config.py:61: [SLURM] "scontrol",
+src/hpc_mcp/config.py:64: [hint_b] #: Conservative fallback values -- never widen these automatically.
+src/hpc_mcp/config.py:70: [slurm_ident] DEFAULT_SLURM_MAX_NODES = 2
+src/hpc_mcp/config.py:71: [slurm_ident] DEFAULT_SLURM_MAX_CPUS = 64
+src/hpc_mcp/config.py:72: [slurm_ident] DEFAULT_SLURM_MAX_MEMORY_MB = 256 * 1024  # 256 GiB in MiB
+src/hpc_mcp/config.py:73: [slurm_ident] DEFAULT_SLURM_MAX_GPUS = 4
+src/hpc_mcp/config.py:74: [slurm_ident] DEFAULT_SLURM_MAX_TIME = "24:00:00"
+src/hpc_mcp/config.py:88: [slurm_ident] #: Slurm time limit requested for the probe job itself (it only runs lscpu).
+src/hpc_mcp/config.py:123: [slurm_ident] class SlurmConfig:
+src/hpc_mcp/config.py:125: [slurm_ident] max_nodes: int = DEFAULT_SLURM_MAX_NODES
+src/hpc_mcp/config.py:126: [slurm_ident] max_cpus: int = DEFAULT_SLURM_MAX_CPUS
+src/hpc_mcp/config.py:127: [slurm_ident] max_memory_mb: int = DEFAULT_SLURM_MAX_MEMORY_MB
+src/hpc_mcp/config.py:128: [slurm_ident] max_gpus: int = DEFAULT_SLURM_MAX_GPUS
+src/hpc_mcp/config.py:129: [slurm_ident] max_time: str = DEFAULT_SLURM_MAX_TIME
+src/hpc_mcp/config.py:170: [slurm_ident] as a tiny one-CPU job on a compute node; the Slurm half comes from
+src/hpc_mcp/config.py:171: [SLURM] ``sinfo`` on the login node.
+src/hpc_mcp/config.py:182: [slurm_ident] #: Slurm time limit requested for the probe job.
+src/hpc_mcp/config.py:195: [slurm_ident] slurm: SlurmConfig = field(default_factory=SlurmConfig)
+src/hpc_mcp/config.py:427: [slurm_ident] "slurm",
+src/hpc_mcp/config.py:456: [slurm_ident] "slurm": frozenset(
+src/hpc_mcp/config.py:609: [slurm_ident] # -- Slurm -------------------------------------------------------------
+src/hpc_mcp/config.py:610: [slurm_ident] slurm_file = _mapping(file_data, "slurm")
+src/hpc_mcp/config.py:613: [slurm_ident] slurm_file.get("allowed_partitions"),
+src/hpc_mcp/config.py:617: [slurm_ident] raise ConfigError("slurm.allowed_partitions must be a list of names")
+src/hpc_mcp/config.py:618: [slurm_ident] slurm = SlurmConfig(
+src/hpc_mcp/config.py:620: [slurm_ident] max_nodes=_coalesce(_env_int("MAX_NODES", env), slurm_file.get("max_nodes"), default=DEFAULT_SLURM_MAX_NODES),
+src/hpc_mcp/config.py:621: [slurm_ident] max_cpus=_coalesce(_env_int("MAX_CPUS", env), slurm_file.get("max_cpus"), default=DEFAULT_SLURM_MAX_CPUS),
+src/hpc_mcp/config.py:623: [slurm_ident] _env_int("MAX_MEMORY_MB", env), slurm_file.get("max_memory_mb"), default=DEFAULT_SLURM_MAX_MEMORY_MB
+src/hpc_mcp/config.py:625: [slurm_ident] max_gpus=_coalesce(_env_int("MAX_GPUS", env), slurm_file.get("max_gpus"), default=DEFAULT_SLURM_MAX_GPUS),
+src/hpc_mcp/config.py:626: [slurm_ident] max_time=_coalesce(_env("MAX_TIME", env), slurm_file.get("max_time"), default=DEFAULT_SLURM_MAX_TIME),
+src/hpc_mcp/config.py:629: [slurm_ident] slurm_file.get("max_concurrent_jobs"),
+src/hpc_mcp/config.py:633: [slurm_ident] if any(not isinstance(p, str) or not p or _CONTROL_CHARS.search(p) or "/" in p for p in slurm.allowed_partitions):
+src/hpc_mcp/config.py:634: [slurm_ident] raise ConfigError("slurm.allowed_partitions contains an invalid partition name")
+src/hpc_mcp/config.py:635: [slurm_ident] slurm.max_nodes = _bounded_int(slurm.max_nodes, "slurm.max_nodes")
+src/hpc_mcp/config.py:636: [slurm_ident] slurm.max_cpus = _bounded_int(slurm.max_cpus, "slurm.max_cpus")
+src/hpc_mcp/config.py:637: [slurm_ident] slurm.max_memory_mb = _bounded_int(slurm.max_memory_mb, "slurm.max_memory_mb")
+src/hpc_mcp/config.py:638: [slurm_ident] slurm.max_gpus = _bounded_int(slurm.max_gpus, "slurm.max_gpus", minimum=0)
+src/hpc_mcp/config.py:639: [slurm_ident] slurm.max_concurrent_jobs = _bounded_int(slurm.max_concurrent_jobs, "slurm.max_concurrent_jobs")
+src/hpc_mcp/config.py:640: [slurm_ident] from .security.slurm_policy import parse_time_limit
+src/hpc_mcp/config.py:641: [slurm_ident] if not isinstance(slurm.max_time, str):
+src/hpc_mcp/config.py:642: [slurm_ident] raise ConfigError("slurm.max_time must be a string")
+src/hpc_mcp/config.py:644: [slurm_ident] if parse_time_limit(slurm.max_time) <= 0:
+src/hpc_mcp/config.py:645: [slurm_ident] raise ConfigError("slurm.max_time must be positive")
+src/hpc_mcp/config.py:649: [slurm_ident] raise ConfigError(f"Invalid slurm.max_time: {slurm.max_time!r}") from exc
+src/hpc_mcp/config.py:830: [slurm_ident] slurm=slurm,
+src/hpc_mcp/errors.py:53: [slurm_ident] class SlurmPolicyError(PolicyDenied):
+src/hpc_mcp/errors.py:54: [slurm_ident] """Slurm request violates the configured resource policy."""
+src/hpc_mcp/logging.py:148: [hint_d] self.duration = 0.0
+src/hpc_mcp/mcp_config.py:88: [slurm_ident] if cfg.slurm.allowed_partitions:
+src/hpc_mcp/mcp_config.py:89: [slurm_ident] env["HPC_MCP_ALLOWED_PARTITIONS"] = ",".join(cfg.slurm.allowed_partitions)
+src/hpc_mcp/mcp_config.py:100: [MCP] ``header`` is the parent table header (e.g. ``[mcp_servers.hpc]``);
+src/hpc_mcp/mcp_config.py:101: [MCP] env vars go into the nested table ``[mcp_servers.hpc.env]``.
+src/hpc_mcp/mcp_config.py:117: [MCP] nesting level.  Sub-tables of this section (e.g. ``[mcp_servers.hpc.env]``
+src/hpc_mcp/mcp_config.py:118: [MCP] under ``[mcp_servers.hpc]``) are part of the body and must NOT terminate
+src/hpc_mcp/mcp_config.py:139: [MCP] prefix = header.strip().rstrip("]")  # e.g. "[mcp_servers.hpc"
+src/hpc_mcp/mcp_config.py:153: [MCP] header = "[mcp_servers.hpc]"
+src/hpc_mcp/mcp_config.py:207: [hint_b] "    Manual fallback for Reasonix (run in your own terminal):\n"
+src/hpc_mcp/project/snapshot.py:19: [slurm_ident] from ..slurm.jobs import JobTracker
+src/hpc_mcp/security/command_cost.py:30: [hint_b] #: Tiers keyed by executable basename.  Unknown/whitelisted commands fall back
+src/hpc_mcp/security/command_cost.py:61: [SLURM] "sinfo": LOW,
+src/hpc_mcp/security/command_cost.py:66: [SLURM] "scontrol": MEDIUM,
+src/hpc_mcp/security/command_policy.py:24: [slurm_ident] ``hpc.slurm.submit``.
+src/hpc_mcp/security/command_policy.py:42: [slurm_ident] #: Programs that must run on a compute node via Slurm -- never on the login
+src/hpc_mcp/security/command_policy.py:50: [SLURM] "mpirun", "mpiexec", "mpiexec.hydra", "orterun", "srun",
+src/hpc_mcp/security/command_policy.py:171: [slurm_ident] use_instead="hpc.slurm.submit",
+src/hpc_mcp/security/command_policy.py:174: [slurm_ident] # 4. Compute programs are denied and steered to Slurm.
+src/hpc_mcp/security/command_policy.py:182: [slurm_ident] use_instead="hpc.slurm.submit",
+src/hpc_mcp/security/command_policy.py:267: [SLURM] if base == "scontrol":
+src/hpc_mcp/security/command_policy.py:272: [SLURM] return f"'scontrol {args[0]}' mutates Slurm state; only 'scontrol show' is allowed"
+src/hpc_mcp/security/command_policy.py:296: [SLURM] if base in {"squeue", "sacct", "sinfo"}:
+src/hpc_mcp/security/slurm_policy.py:1: [slurm_ident] """Slurm resource policy.
+src/hpc_mcp/security/slurm_policy.py:3: [slurm_ident] Every ``hpc.slurm.submit`` request is validated against the configured
+src/hpc_mcp/security/slurm_policy.py:13: [slurm_ident] from ..config import SlurmConfig
+src/hpc_mcp/security/slurm_policy.py:14: [slurm_ident] from ..errors import SlurmPolicyError
+src/hpc_mcp/security/slurm_policy.py:20: [slurm_ident] """Parse a Slurm time limit into seconds.
+src/hpc_mcp/security/slurm_policy.py:24: [slurm_ident] Slurm accepts.  Raises :class:`SlurmPolicyError` on unparsable input.
+src/hpc_mcp/security/slurm_policy.py:27: [slurm_ident] raise SlurmPolicyError("Time limit must be a non-empty string", requested=repr(value))
+src/hpc_mcp/security/slurm_policy.py:31: [slurm_ident] raise SlurmPolicyError(
+src/hpc_mcp/security/slurm_policy.py:32: [slurm_ident] "Could not parse Slurm time limit",
+src/hpc_mcp/security/slurm_policy.py:52: [slurm_ident] raise SlurmPolicyError("Could not parse Slurm time limit", requested=v)
+src/hpc_mcp/security/slurm_policy.py:54: [slurm_ident] # when a day prefix is present (Slurm allows D-24:00:00 == D+1 days);
+src/hpc_mcp/security/slurm_policy.py:57: [slurm_ident] raise SlurmPolicyError("Time limit has invalid minute/second fields", requested=v)
+src/hpc_mcp/security/slurm_policy.py:59: [slurm_ident] raise SlurmPolicyError("Time limit has invalid hour field", requested=v)
+src/hpc_mcp/security/slurm_policy.py:62: [slurm_ident] raise SlurmPolicyError("Time limit must be positive", requested=v)
+src/hpc_mcp/security/slurm_policy.py:77: [slurm_ident] ``8000``, ``8000M``, ``64G``, ``2T`` (Slurm suffixes)."""
+src/hpc_mcp/security/slurm_policy.py:79: [slurm_ident] raise SlurmPolicyError("Memory must be a positive integer or Slurm size string", requested=repr(value))
+src/hpc_mcp/security/slurm_policy.py:82: [slurm_ident] raise SlurmPolicyError("Memory must be positive", requested=repr(value))
+src/hpc_mcp/security/slurm_policy.py:87: [slurm_ident] raise SlurmPolicyError("Could not parse memory specification", requested=str(value))
+src/hpc_mcp/security/slurm_policy.py:93: [slurm_ident] raise SlurmPolicyError("Memory must be positive", requested=str(value))
+src/hpc_mcp/security/slurm_policy.py:98: [slurm_ident] cfg: SlurmConfig,
+src/hpc_mcp/security/slurm_policy.py:117: [slurm_ident] raise SlurmPolicyError("Invalid server max_concurrent_jobs configuration")
+src/hpc_mcp/security/slurm_policy.py:121: [slurm_ident] raise SlurmPolicyError(f"Invalid server {name} configuration")
+src/hpc_mcp/security/slurm_policy.py:123: [slurm_ident] raise SlurmPolicyError("active_jobs must be a non-negative integer", requested=repr(active_jobs))
+src/hpc_mcp/security/slurm_policy.py:128: [slurm_ident] # user-owned .sh script is validated separately in the Slurm manager.)
+src/hpc_mcp/security/slurm_policy.py:130: [slurm_ident] raise SlurmPolicyError(
+src/hpc_mcp/security/slurm_policy.py:131: [slurm_ident] "No Slurm partitions are allowed by the server configuration. "
+src/hpc_mcp/security/slurm_policy.py:132: [slurm_ident] "Ask the administrator to set slurm.allowed_partitions (fail-closed default)."
+src/hpc_mcp/security/slurm_policy.py:137: [slurm_ident] raise SlurmPolicyError("Partition must be a simple name", requested="(redacted)")
+src/hpc_mcp/security/slurm_policy.py:139: [slurm_ident] raise SlurmPolicyError(
+src/hpc_mcp/security/slurm_policy.py:147: [slurm_ident] raise SlurmPolicyError("Server has no usable partition configured")
+src/hpc_mcp/security/slurm_policy.py:151: [slurm_ident] raise SlurmPolicyError(
+src/hpc_mcp/security/slurm_policy.py:158: [slurm_ident] raise SlurmPolicyError("nodes must be a positive integer", requested=repr(nodes))
+src/hpc_mcp/security/slurm_policy.py:160: [slurm_ident] raise SlurmPolicyError(
+src/hpc_mcp/security/slurm_policy.py:167: [slurm_ident] raise SlurmPolicyError("ntasks must be a positive integer", requested=repr(ntasks))
+src/hpc_mcp/security/slurm_policy.py:169: [slurm_ident] raise SlurmPolicyError("cpus_per_task must be a positive integer", requested=repr(cpus_per_task))
+src/hpc_mcp/security/slurm_policy.py:172: [slurm_ident] raise SlurmPolicyError(
+src/hpc_mcp/security/slurm_policy.py:179: [slurm_ident] raise SlurmPolicyError("gpus must be a non-negative integer", requested=repr(gpus))
+src/hpc_mcp/security/slurm_policy.py:181: [slurm_ident] raise SlurmPolicyError(
+src/hpc_mcp/security/slurm_policy.py:191: [slurm_ident] raise SlurmPolicyError(
+src/hpc_mcp/security/slurm_policy.py:202: [slurm_ident] raise SlurmPolicyError("Time limit must be positive", requested=effective_time)
+src/hpc_mcp/security/slurm_policy.py:204: [slurm_ident] raise SlurmPolicyError(
+src/hpc_mcp/server.py:11: [MCP] from mcp.server import Server
+src/hpc_mcp/server.py:12: [MCP] from mcp.server.models import InitializationOptions
+src/hpc_mcp/server.py:13: [MCP] from mcp.server.stdio import stdio_server
+src/hpc_mcp/server.py:14: [MCP] import mcp.types as types
+src/hpc_mcp/server.py:26: [slurm_ident] from .slurm.jobs import JobTracker
+src/hpc_mcp/server.py:27: [slurm_ident] from .slurm.manager import SlurmManager
+src/hpc_mcp/server.py:38: [slurm_ident] "hpc.slurm.output",
+src/hpc_mcp/server.py:66: [slurm_ident] slurm = SlurmManager(cfg, ssh, tracker)
+src/hpc_mcp/server.py:67: [slurm_ident] topology = TopologyService(cfg, files, safe_exec, slurm)
+src/hpc_mcp/server.py:69: [slurm_ident] tools = build_tools(cfg, ssh, files, transfer, safe_exec, slurm, topology=topology)
+src/hpc_mcp/server.py:116: [hint_d] audit.record(tool=name, decision="ALLOW", args=args, duration=0.0, note="cache hit")
+src/hpc_mcp/server.py:137: [slurm_ident] if tool.destructive or name in {"hpc.slurm.submit", "hpc.files.write", "hpc.files.upload", "hpc.files.delete"}:
+src/hpc_mcp/server.py:147: [MCP] from mcp.server.lowlevel.server import HandlerEntry
+src/hpc_mcp/server.py:150: [MCP] server._request_handlers["tools/call"] = HandlerEntry(types.CallToolRequestParams, on_call_tool)
+src/hpc_mcp/server.py:160: [slurm_ident] __version__, cfg.root, cfg.slurm.allowed_partitions,
+src/hpc_mcp/shell/safe_exec.py:50: [SLURM] if base in {"squeue", "sacct", "scontrol"}:
+src/hpc_mcp/shell/safe_exec.py:52: [slurm_ident] "Direct Slurm queries are disabled in shell.run_safe to preserve shared-account job isolation",
+src/hpc_mcp/shell/safe_exec.py:54: [slurm_ident] use_instead="hpc.slurm.queue/status/accounting",
+src/hpc_mcp/slurm/__init__.py:1: [slurm_ident] """Slurm job management (submit/query/output/cancel/accounting/wait)."""
+src/hpc_mcp/slurm/jobs.py:19: [slurm_ident] from ..errors import RemoteCommandError, SlurmPolicyError
+src/hpc_mcp/slurm/jobs.py:59: [slurm_ident] raise SlurmPolicyError("Job metadata directory is outside the configured root")
+src/hpc_mcp/slurm/jobs.py:64: [slurm_ident] raise SlurmPolicyError("Job metadata directory changed outside the configured root")
+src/hpc_mcp/slurm/jobs.py:98: [slurm_ident] raise SlurmPolicyError("Tracked job metadata is invalid; refusing to overwrite it") from exc
+src/hpc_mcp/slurm/jobs.py:109: [slurm_ident] #: Slurm).  One attempt per second keeps the added latency bounded.
+src/hpc_mcp/slurm/jobs.py:130: [slurm_ident] raise SlurmPolicyError("Tracked job metadata limit exceeded")
+src/hpc_mcp/slurm/jobs.py:163: [hint_d] "n=0\n"
+src/hpc_mcp/slurm/jobs.py:247: [slurm_ident] raise SlurmPolicyError("job_id must be a bounded numeric Slurm ID", requested=job_id)
+src/hpc_mcp/slurm/jobs.py:250: [slurm_ident] raise SlurmPolicyError("Invalid job metadata path")
+src/hpc_mcp/slurm/jobs.py:283: [slurm_ident] raise SlurmPolicyError("Invalid job ID for metadata directory")
+src/hpc_mcp/slurm/jobs.py:288: [slurm_ident] raise SlurmPolicyError("Job output directory is a symlink or outside the root")
+src/hpc_mcp/slurm/jobs.py:292: [slurm_ident] raise SlurmPolicyError("Job output directory is not a canonical path inside the root")
+src/hpc_mcp/slurm/jobs.py:296: [slurm_ident] """Expose Slurm's pre-created flat output files below the job directory.
+src/hpc_mcp/slurm/jobs.py:298: [slurm_ident] Slurm opens output files before the batch script starts and does not
+src/hpc_mcp/slurm/jobs.py:301: [SLURM] immediately after sbatch returns.
+src/hpc_mcp/slurm/jobs.py:312: [slurm_ident] raise SlurmPolicyError(
+src/hpc_mcp/slurm/jobs.py:313: [slurm_ident] "job_id must be a numeric Slurm job ID registered by this server",
+src/hpc_mcp/slurm/jobs.py:319: [slurm_ident] raise SlurmPolicyError(
+src/hpc_mcp/slurm/jobs.py:322: [slurm_ident] "Submit your job via hpc.slurm.submit first.",
+src/hpc_mcp/slurm/jobs.py:343: [SLURM] ``squeue``/``sacct``.  Querying the full shared-account queue would
+src/hpc_mcp/slurm/jobs.py:363: [SLURM] squeue drops jobs as soon as they finish, so an entry missing from
+src/hpc_mcp/slurm/jobs.py:364: [SLURM] the squeue snapshot cannot be assumed active.  Such entries are
+src/hpc_mcp/slurm/jobs.py:365: [SLURM] re-checked against ``sacct`` (tracked ids only, never a whole-account
+src/hpc_mcp/slurm/jobs.py:366: [SLURM] scan); a terminal sacct state frees the quota even though the job is
+src/hpc_mcp/slurm/jobs.py:371: [SLURM] the squeue query itself succeeded (an empty result is then a fact,
+src/hpc_mcp/slurm/jobs.py:372: [SLURM] not a failure), and a successful ``sacct`` run that returns no row
+src/hpc_mcp/slurm/jobs.py:391: [SLURM] ["sacct", "-j", ",".join(unresolved), "--format=JobID,State", "-n", "-P", "-X"],
+src/hpc_mcp/slurm/jobs.py:405: [SLURM] # answered by squeue, still not terminal: it holds a slot
+src/hpc_mcp/slurm/manager.py:1: [slurm_ident] """Slurm operations: submit/status/queue/output/cancel/accounting/wait.
+src/hpc_mcp/slurm/manager.py:3: [SLURM] All compute goes through ``sbatch`` with a generated batch script.  Every
+src/hpc_mcp/slurm/manager.py:4: [slurm_ident] resource parameter passes :mod:`hpc_mcp.security.slurm_policy` first, the
+src/hpc_mcp/slurm/manager.py:17: [slurm_ident] from ..errors import HpcMcpError, RemoteCommandError, SlurmPolicyError
+src/hpc_mcp/slurm/manager.py:18: [slurm_ident] from ..security import slurm_policy
+src/hpc_mcp/slurm/manager.py:26: [slurm_ident] class SlurmManager:
+src/hpc_mcp/slurm/manager.py:72: [slurm_ident] passes the Slurm policy, the working directory still passes the path
+src/hpc_mcp/slurm/manager.py:78: [slurm_ident] raise SlurmPolicyError(
+src/hpc_mcp/slurm/manager.py:83: [slurm_ident] raise SlurmPolicyError("script must be a non-empty path string", requested=str(script))
+src/hpc_mcp/slurm/manager.py:85: [slurm_ident] raise SlurmPolicyError("script path may not contain control characters", requested="(redacted)")
+src/hpc_mcp/slurm/manager.py:90: [slurm_ident] raise SlurmPolicyError("args must be a bounded list of non-empty strings without control characters")
+src/hpc_mcp/slurm/manager.py:165: [slurm_ident] raise SlurmPolicyError("job_name must be 1-256 characters without control characters")
+src/hpc_mcp/slurm/manager.py:172: [slurm_ident] raise SlurmPolicyError(
+src/hpc_mcp/slurm/manager.py:178: [SLURM] # Defaults come from the job script's #SBATCH directives when the
+src/hpc_mcp/slurm/manager.py:192: [slurm_ident] eff = slurm_policy.validate_job_request(
+src/hpc_mcp/slurm/manager.py:193: [slurm_ident] self._cfg.slurm,
+src/hpc_mcp/slurm/manager.py:218: [SLURM] raise RemoteCommandError(f"Could not parse sbatch job id from: {res.stdout_text!r}")
+src/hpc_mcp/slurm/manager.py:220: [slurm_ident] # Cross-check with Slurm itself: never register a job ID we cannot
+src/hpc_mcp/slurm/manager.py:221: [hint_c] # confirm actually exists and belongs to this submission (defends
+src/hpc_mcp/slurm/manager.py:222: [SLURM] # against a tampered remote sbatch wrapper minting fake ownership).
+src/hpc_mcp/slurm/manager.py:224: [SLURM] ["squeue", "-h", "-j", job_id, "-o", "%i"], check=False
+src/hpc_mcp/slurm/manager.py:229: [SLURM] ["sacct", "-j", job_id, "-n", "-X", "-o", "JobID"], check=False
+src/hpc_mcp/slurm/manager.py:234: [SLURM] f"sbatch returned job id {job_id} but Slurm does not know it; refusing to track it"
+src/hpc_mcp/slurm/manager.py:251: [SLURM] cancel = await self._ssh.run(["scancel", "--", job_id], check=False)
+src/hpc_mcp/slurm/manager.py:257: [slurm_ident] f"\n\nJob {job_id} reached Slurm but could not be registered as "
+src/hpc_mcp/slurm/manager.py:262: [slurm_ident] f"\n\nJob {job_id} reached Slurm but could not be registered as "
+src/hpc_mcp/slurm/manager.py:263: [SLURM] "owned by this MCP session, and the automatic rollback (scancel) "
+src/hpc_mcp/slurm/manager.py:287: [SLURM] "sbatch --parsable",
+src/hpc_mcp/slurm/manager.py:300: [slurm_ident] raise SlurmPolicyError("command must be a string or argv list")
+src/hpc_mcp/slurm/manager.py:302: [slurm_ident] raise SlurmPolicyError("command must contain between 1 and 256 argv items")
+src/hpc_mcp/slurm/manager.py:307: [slurm_ident] raise SlurmPolicyError("each command argv item must be a non-empty string of at most 4096 bytes")
+src/hpc_mcp/slurm/manager.py:309: [slurm_ident] raise SlurmPolicyError("command argv may not contain control characters")
+src/hpc_mcp/slurm/manager.py:313: [slurm_ident] raise SlurmPolicyError("command argv exceeds the script size limit")
+src/hpc_mcp/slurm/manager.py:316: [SLURM] #: #SBATCH directives that map to submit parameters
+src/hpc_mcp/slurm/manager.py:331: [SLURM] Such a script carries its own ``#SBATCH`` directives and is run
+src/hpc_mcp/slurm/manager.py:333: [SLURM] executable bit: sbatch only requires read permission.  (``chmod`` is
+src/hpc_mcp/slurm/manager.py:347: [SLURM] """Parse #SBATCH directives from a user .sh script to serve as defaults.
+src/hpc_mcp/slurm/manager.py:360: [slurm_ident] raise SlurmPolicyError("Job script must be inside the configured user root")
+src/hpc_mcp/slurm/manager.py:363: [slurm_ident] raise SlurmPolicyError(f"Could not read job script {cmd_argv[0]!r}")
+src/hpc_mcp/slurm/manager.py:367: [SLURM] if not line.startswith("#SBATCH"):
+src/hpc_mcp/slurm/manager.py:369: [SLURM] directive = line[len("#SBATCH"):].strip()
+src/hpc_mcp/slurm/manager.py:390: [slurm_ident] raise SlurmPolicyError("environment must contain at most 128 variables")
+src/hpc_mcp/slurm/manager.py:395: [slurm_ident] raise SlurmPolicyError(f"Invalid environment variable name: {key!r}")
+src/hpc_mcp/slurm/manager.py:397: [slurm_ident] raise SlurmPolicyError("Environment values must be bounded strings without control characters")
+src/hpc_mcp/slurm/manager.py:401: [slurm_ident] raise SlurmPolicyError("environment exceeds the script size limit")
+src/hpc_mcp/slurm/manager.py:407: [SLURM] f"#SBATCH --job-name={job_name}",
+src/hpc_mcp/slurm/manager.py:408: [SLURM] f"#SBATCH --partition={eff['partition']}",
+src/hpc_mcp/slurm/manager.py:409: [SLURM] f"#SBATCH --nodes={eff['nodes']}",
+src/hpc_mcp/slurm/manager.py:410: [SLURM] f"#SBATCH --ntasks={eff['ntasks']}",
+src/hpc_mcp/slurm/manager.py:411: [SLURM] f"#SBATCH --cpus-per-task={eff['cpus_per_task']}",
+src/hpc_mcp/slurm/manager.py:412: [SLURM] f"#SBATCH --time={eff['time_limit']}",
+src/hpc_mcp/slurm/manager.py:413: [SLURM] f"#SBATCH --chdir={cwd}",
+src/hpc_mcp/slurm/manager.py:416: [SLURM] lines.append(f"#SBATCH --mem={eff['memory_mb']}M")
+src/hpc_mcp/slurm/manager.py:418: [SLURM] lines.append(f"#SBATCH --gres=gpu:{eff['gpus']}")
+src/hpc_mcp/slurm/manager.py:420: [SLURM] # We know the id only after sbatch; use %j so Slurm fills it in.
+src/hpc_mcp/slurm/manager.py:421: [SLURM] lines.append(f"#SBATCH --output={self._cfg.jobs_dir}/%j.stdout.log")
+src/hpc_mcp/slurm/manager.py:422: [SLURM] lines.append(f"#SBATCH --error={self._cfg.jobs_dir}/%j.stderr.log")
+src/hpc_mcp/slurm/manager.py:433: [SLURM] #: Upper bound of job IDs sent to a single ``squeue -j`` invocation.  Kept
+src/hpc_mcp/slurm/manager.py:442: [SLURM] """Run ``squeue`` for exactly the given tracked job IDs.
+src/hpc_mcp/slurm/manager.py:457: [SLURM] ["squeue", "-h", "-j", ",".join(chunk), "-o", fmt], check=False
+src/hpc_mcp/slurm/manager.py:468: [SLURM] Returns ``(states, query_ok)``; ``query_ok`` is False when squeue
+src/hpc_mcp/slurm/manager.py:484: [SLURM] return {"job_id": job_id, "state": states[job_id], "source": "squeue"}
+src/hpc_mcp/slurm/manager.py:485: [hint_b] # fall back to accounting for finished jobs
+src/hpc_mcp/slurm/manager.py:487: [SLURM] ["sacct", "-j", job_id, "--format=JobID,State,ExitCode", "-n", "-P", "-X"],
+src/hpc_mcp/slurm/manager.py:498: [SLURM] "source": "sacct",
+src/hpc_mcp/slurm/manager.py:526: [SLURM] res = await self._ssh.run(["sacct", "-j", job_id, f"--format={fmt}", "-n", "-P", "-X"], check=True)
+src/hpc_mcp/slurm/manager.py:537: [SLURM] await self._ssh.run(["scancel", "--", job_id], check=True)
+src/hpc_mcp/slurm/manager.py:543: [slurm_ident] raise SlurmPolicyError("stream must be 'stdout' or 'stderr'", requested=stream)
+src/hpc_mcp/slurm/manager.py:549: [slurm_ident] raise SlurmPolicyError("tail_bytes must be a non-negative integer", requested=str(tail_bytes))
+src/hpc_mcp/slurm/manager.py:568: [slurm_ident] raise SlurmPolicyError("timeout_seconds must be a non-negative integer", requested=str(timeout_seconds))
+src/hpc_mcp/slurm/manager.py:574: [slurm_ident] raise SlurmPolicyError("poll_interval must be a positive integer", requested=str(poll_interval))
+src/hpc_mcp/slurm/manager.py:615: [slurm_ident] raise SlurmPolicyError("timeout_seconds must be a non-negative integer", requested=str(timeout_seconds))
+src/hpc_mcp/slurm/manager.py:619: [slurm_ident] raise SlurmPolicyError("poll_interval must be a positive integer", requested=str(poll_interval))
+src/hpc_mcp/slurm/manager.py:650: [SLURM] "timeout": ("time limit", "job killed after", "srun: job timed out", "cancelled at"),
+src/hpc_mcp/slurm/manager.py:652: [SLURM] "mpi_error": ("mpi", "rank", "aborting", "srun: error"),
+src/hpc_mcp/slurm/manager.py:720: [slurm_ident] for name, needles in SlurmManager._DIAG_SIGNATURES.items():
+src/hpc_mcp/slurm/manager.py:738: [slurm_ident] raise SlurmPolicyError(f"{name} must be a non-negative integer", requested=str(value))
+src/hpc_mcp/ssh/manager.py:12: [slurm_ident] (filesystem service, Slurm manager, safe-exec) that has already passed
+src/hpc_mcp/ssh/manager.py:318: [SLURM] "echo SLURM=$(command -v sbatch || echo none); "
+src/hpc_mcp/ssh/manager.py:319: [SLURM] "echo CLUSTER=$(scontrol show config 2>/dev/null | grep -m1 ClusterName || echo unknown)"],
+src/hpc_mcp/ssh/manager.py:331: [slurm_ident] "slurm_available": str(info.get("SLURM", "none") != "none"),
+src/hpc_mcp/tools/registry.py:22: [slurm_ident] from ..slurm.manager import SlurmManager
+src/hpc_mcp/tools/registry.py:92: [slurm_ident] slurm: SlurmManager,
+src/hpc_mcp/tools/registry.py:99: [slurm_ident] projects_svc = projects or ProjectService(cfg, ssh, files, safe_exec, slurm._tracker)
+src/hpc_mcp/tools/registry.py:104: [slurm_ident] session_tmp_dir = cfg.session_tmp_dir(slurm.session_id)
+src/hpc_mcp/tools/registry.py:141: [slurm_ident] """Point the agent at hpc.slurm.submit for a freshly written .sh file.
+src/hpc_mcp/tools/registry.py:145: [SLURM] sbatch only needs read permission, which the file already has.
+src/hpc_mcp/tools/registry.py:149: [slurm_ident] "Shell script detected. Submit it with hpc.slurm.submit and this "
+src/hpc_mcp/tools/registry.py:151: [SLURM] "#SBATCH directives. It does NOT need an executable bit: do not "
+src/hpc_mcp/tools/registry.py:175: [slurm_ident] "allowed_partitions": cfg.slurm.allowed_partitions,
+src/hpc_mcp/tools/registry.py:176: [slurm_ident] "max_cpus": cfg.slurm.max_cpus,
+src/hpc_mcp/tools/registry.py:177: [slurm_ident] "max_nodes": cfg.slurm.max_nodes,
+src/hpc_mcp/tools/registry.py:178: [slurm_ident] "max_time": cfg.slurm.max_time,
+src/hpc_mcp/tools/registry.py:179: [slurm_ident] "max_gpus": cfg.slurm.max_gpus,
+src/hpc_mcp/tools/registry.py:190: [slurm_ident] "transfer availability (workspace_available/transfer_enabled), Slurm "
+src/hpc_mcp/tools/registry.py:192: [slurm_ident] "hpc.slurm.submit) and Slurm resource limits.\n"
+src/hpc_mcp/tools/registry.py:354: [slurm_ident] "script is submitted with hpc.slurm.submit -- no executable bit "
+src/hpc_mcp/tools/registry.py:427: [SLURM] "hpc.slurm.submit (the server runs it with bash and reads its #SBATCH "
+src/hpc_mcp/tools/registry.py:476: [SLURM] "'ls', 'squeue', 'module list'). No shell operators, no compute "
+src/hpc_mcp/tools/registry.py:477: [slurm_ident] "programs, no build tools -- those are denied; use hpc.slurm.submit "
+src/hpc_mcp/tools/registry.py:495: [slurm_ident] # ---------------------------------------------------------------- slurm
+src/hpc_mcp/tools/registry.py:497: [slurm_ident] return await slurm.run(
+src/hpc_mcp/tools/registry.py:519: [slurm_ident] "fixed profile table and then enforces the exact same Slurm "
+src/hpc_mcp/tools/registry.py:521: [slurm_ident] "hpc.slurm.submit -- it never bypasses any policy. Experts can "
+src/hpc_mcp/tools/registry.py:522: [slurm_ident] "keep using hpc.slurm.submit for full argv control. moose "
+src/hpc_mcp/tools/registry.py:560: [slurm_ident] async def slurm_submit(args: dict) -> Any:
+src/hpc_mcp/tools/registry.py:564: [slurm_ident] return await slurm.submit(
+src/hpc_mcp/tools/registry.py:580: [slurm_ident] name="hpc.slurm.submit",
+src/hpc_mcp/tools/registry.py:582: [SLURM] "Submit a compute job to Slurm via sbatch. This is the ONLY way "
+src/hpc_mcp/tools/registry.py:586: [slurm_ident] "submit the job here and poll hpc.slurm.status/hpc.slurm.output; "
+src/hpc_mcp/tools/registry.py:590: [SLURM] "runs it with bash inside the batch script -- sbatch only needs to "
+src/hpc_mcp/tools/registry.py:597: [SLURM] "#SBATCH directives (e.g. --cpus-per-task, --time, --mem, "
+src/hpc_mcp/tools/registry.py:621: [SLURM] "description": "Program argv, e.g. ['julia','--project=.','test/runtests.jl'], or a single path to a .sh job script (executed with bash, so no executable bit is needed; its #SBATCH directives provide the parameter defaul
+src/hpc_mcp/tools/registry.py:625: [slurm_ident] f"Slurm partition to use (default: configured one). Allowed: {', '.join(cfg.slurm.allowed_partitions) or '(none)'}",
+src/hpc_mcp/tools/registry.py:638: [slurm_ident] handler=slurm_submit,
+src/hpc_mcp/tools/registry.py:643: [slurm_ident] async def slurm_status(args: dict) -> Any:
+src/hpc_mcp/tools/registry.py:644: [slurm_ident] return await slurm.status(_str_arg(args, "job_id"))
+src/hpc_mcp/tools/registry.py:648: [slurm_ident] name="hpc.slurm.status",
+src/hpc_mcp/tools/registry.py:652: [slurm_ident] "properties": {"job_id": _str("job_id", "Slurm job ID")},
+src/hpc_mcp/tools/registry.py:656: [slurm_ident] handler=slurm_status,
+src/hpc_mcp/tools/registry.py:662: [slurm_ident] async def slurm_queue(args: dict) -> Any:
+src/hpc_mcp/tools/registry.py:663: [slurm_ident] return await slurm.queue()
+src/hpc_mcp/tools/registry.py:667: [slurm_ident] name="hpc.slurm.queue",
+src/hpc_mcp/tools/registry.py:670: [slurm_ident] handler=slurm_queue,
+src/hpc_mcp/tools/registry.py:676: [slurm_ident] async def slurm_output(args: dict) -> Any:
+src/hpc_mcp/tools/registry.py:677: [slurm_ident] return await slurm.output(
+src/hpc_mcp/tools/registry.py:685: [slurm_ident] name="hpc.slurm.output",
+src/hpc_mcp/tools/registry.py:690: [slurm_ident] "job_id": _str("job_id", "Slurm job ID"),
+src/hpc_mcp/tools/registry.py:697: [slurm_ident] handler=slurm_output,
+src/hpc_mcp/tools/registry.py:703: [slurm_ident] async def slurm_cancel(args: dict) -> Any:
+src/hpc_mcp/tools/registry.py:704: [slurm_ident] return await slurm.cancel(_str_arg(args, "job_id"))
+src/hpc_mcp/tools/registry.py:708: [slurm_ident] name="hpc.slurm.cancel",
+src/hpc_mcp/tools/registry.py:712: [slurm_ident] "properties": {"job_id": _str("job_id", "Slurm job ID")},
+src/hpc_mcp/tools/registry.py:716: [slurm_ident] handler=slurm_cancel,
+src/hpc_mcp/tools/registry.py:721: [slurm_ident] async def slurm_accounting(args: dict) -> Any:
+src/hpc_mcp/tools/registry.py:722: [slurm_ident] return await slurm.accounting(_str_arg(args, "job_id"))
+src/hpc_mcp/tools/registry.py:726: [slurm_ident] name="hpc.slurm.accounting",
+src/hpc_mcp/tools/registry.py:727: [SLURM] description="Get sacct accounting data (Elapsed, CPUTime, MaxRSS, State, ExitCode, NodeList).",
+src/hpc_mcp/tools/registry.py:730: [slurm_ident] "properties": {"job_id": _str("job_id", "Slurm job ID")},
+src/hpc_mcp/tools/registry.py:734: [slurm_ident] handler=slurm_accounting,
+src/hpc_mcp/tools/registry.py:741: [slurm_ident] return await slurm.wait(            _str_arg(args, "job_id"),
+src/hpc_mcp/tools/registry.py:756: [slurm_ident] "job_id": _str("job_id", "Slurm job ID"),
+src/hpc_mcp/tools/registry.py:770: [slurm_ident] return await slurm.diagnose(
+src/hpc_mcp/tools/registry.py:792: [slurm_ident] "job_id": _str("job_id", "Slurm job ID"),
+src/hpc_mcp/tools/registry.py:807: [slurm_ident] return await slurm.wait_and_diagnose(
+src/hpc_mcp/tools/registry.py:828: [slurm_ident] "job_id": _str("job_id", "Slurm job ID"),
+src/hpc_mcp/tools/registry.py:880: [slurm_ident] topo_svc = topology or TopologyService(cfg, files, safe_exec, slurm)
+src/hpc_mcp/tools/registry.py:892: [slurm_ident] "Discover the real compute-node hardware and Slurm view needed for "
+tests/security/test_command_injection.py:40: [SLURM] "squeue -u shared_account",
+tests/security/test_command_injection.py:41: [SLURM] "sacct -j 12345",
+tests/security/test_command_injection.py:42: [SLURM] "scontrol show job 12345",
+tests/security/test_command_injection.py:101: [SLURM] "srun -n 4 ./prog",
+tests/security/test_command_injection.py:215: [SLURM] "scontrol update jobid=1",
+tests/security/test_command_injection.py:216: [SLURM] "scontrol requeue 1",
+tests/security/test_command_injection.py:217: [SLURM] "scontrol hold 1",
+tests/security/test_info_minimal_exposure.py:12: [slurm_ident] return {"slurm_available": "True", "cluster": "testcluster"}
+tests/security/test_info_minimal_exposure.py:38: [slurm_ident] from hpc_mcp.slurm.jobs import JobTracker
+tests/security/test_info_minimal_exposure.py:39: [slurm_ident] from hpc_mcp.slurm.manager import SlurmManager
+tests/security/test_info_minimal_exposure.py:48: [slurm_ident] slurm = SlurmManager(cfg, ssh, tracker)
+tests/security/test_info_minimal_exposure.py:49: [slurm_ident] tools = build_tools(cfg, ssh, files, transfer, safe, slurm)
+tests/security/test_login_compute_boundary.py:14: [SLURM] ["ls", "git status", "git diff", "squeue", "module list", "cat log.txt", "df -h"],
+tests/security/test_safe_exec_boundary.py:39: [slurm_ident] async def test_slurm_query_cannot_bypass_ownership():
+tests/security/test_safe_exec_boundary.py:42: [SLURM] await safe.run("squeue", cwd=ROOT)
+tests/security/test_shared_account_isolation.py:1: [slurm_ident] """Shared-account Slurm isolation: the MCP must never query the whole queue.
+tests/security/test_shared_account_isolation.py:3: [SLURM] Under a shared Unix account, ``squeue``/``sacct`` would expose every user's
+tests/security/test_shared_account_isolation.py:12: [slurm_ident] from hpc_mcp.config import Config, SlurmConfig, SshConfig
+tests/security/test_shared_account_isolation.py:13: [slurm_ident] from hpc_mcp.errors import SlurmPolicyError
+tests/security/test_shared_account_isolation.py:14: [slurm_ident] from hpc_mcp.slurm.jobs import JobTracker
+tests/security/test_shared_account_isolation.py:15: [slurm_ident] from hpc_mcp.slurm.manager import SlurmManager
+tests/security/test_shared_account_isolation.py:25: [slurm_ident] slurm=SlurmConfig(allowed_partitions=["compute"], max_cpus=64, max_nodes=2),
+tests/security/test_shared_account_isolation.py:53: [SLURM] if argv[0] == "squeue":
+tests/security/test_shared_account_isolation.py:69: [SLURM] if argv[0] == "sacct":
+tests/security/test_shared_account_isolation.py:73: [SLURM] if argv[0] == "scancel":
+tests/security/test_shared_account_isolation.py:82: [SLURM] if "sbatch" in cmd:
+tests/security/test_shared_account_isolation.py:91: [slurm_ident] async def _mgr(self, ssh: FakeSsh) -> SlurmManager:
+tests/security/test_shared_account_isolation.py:92: [slurm_ident] return SlurmManager(make_cfg(), ssh, JobTracker(make_cfg(), ssh))
+tests/security/test_shared_account_isolation.py:95: [SLURM] """hpc.slurm.queue must only ever run ``squeue -j <tracked>``."""
+tests/security/test_shared_account_isolation.py:107: [SLURM] assert "-j" in call, f"squeue called without -j restriction: {call}"
+tests/security/test_shared_account_isolation.py:111: [SLURM] ever touching squeue (no whole-account scan, no foreign data)."""
+tests/security/test_shared_account_isolation.py:115: [slurm_ident] with pytest.raises(SlurmPolicyError, match="not submitted"):
+tests/security/test_shared_account_isolation.py:127: [SLURM] """If the fake squeue misbehaves and returns foreign rows, they must
+tests/security/test_shared_account_isolation.py:150: [SLURM] # foreign jobs never queried: only our own id appears in squeue calls
+tests/security/test_shared_account_isolation.py:152: [SLURM] if call[0] == "squeue":
+tests/security/test_shared_account_isolation.py:160: [slurm_ident] with pytest.raises(SlurmPolicyError):
+tests/security/test_shared_account_isolation.py:167: [slurm_ident] with pytest.raises(SlurmPolicyError):
+tests/security/test_shared_account_isolation.py:174: [slurm_ident] with pytest.raises(SlurmPolicyError):
+tests/security/test_slurm_policy.py:1: [slurm_ident] """Slurm resource policy tests -- abuse must be denied."""
+tests/security/test_slurm_policy.py:5: [slurm_ident] from hpc_mcp.config import SlurmConfig
+tests/security/test_slurm_policy.py:6: [slurm_ident] from hpc_mcp.errors import SlurmPolicyError
+tests/security/test_slurm_policy.py:7: [slurm_ident] from hpc_mcp.security.slurm_policy import (
+tests/security/test_slurm_policy.py:14: [slurm_ident] CFG = SlurmConfig(
+tests/security/test_slurm_policy.py:47: [slurm_ident] cfg = SlurmConfig(allowed_partitions=["compute"])
+tests/security/test_slurm_policy.py:57: [slurm_ident] with pytest.raises(SlurmPolicyError):
+tests/security/test_slurm_policy.py:61: [slurm_ident] cfg = SlurmConfig(allowed_partitions=[])
+tests/security/test_slurm_policy.py:62: [slurm_ident] with pytest.raises(SlurmPolicyError):
+tests/security/test_slurm_policy.py:75: [slurm_ident] with pytest.raises(SlurmPolicyError):
+tests/security/test_slurm_policy.py:81: [slurm_ident] with pytest.raises(SlurmPolicyError):
+tests/security/test_slurm_policy.py:85: [slurm_ident] with pytest.raises(SlurmPolicyError):
+tests/security/test_slurm_policy.py:89: [slurm_ident] with pytest.raises(SlurmPolicyError):
+tests/security/test_slurm_policy.py:93: [slurm_ident] with pytest.raises(SlurmPolicyError):
+tests/security/test_slurm_policy.py:97: [slurm_ident] with pytest.raises(SlurmPolicyError):
+tests/security/test_slurm_policy.py:101: [slurm_ident] with pytest.raises(SlurmPolicyError):
+tests/security/test_slurm_policy.py:105: [slurm_ident] with pytest.raises(SlurmPolicyError):
+tests/security/test_slurm_policy.py:113: [slurm_ident] with pytest.raises(SlurmPolicyError):
+tests/security/test_slurm_policy.py:126: [slurm_ident] ("2-24:00:00", 3 * 86400),  # day-overflow form Slurm accepts
+tests/security/test_slurm_policy.py:135: [slurm_ident] with pytest.raises(SlurmPolicyError):
+tests/security/test_slurm_policy.py:140: [slurm_ident] with pytest.raises(SlurmPolicyError):
+tests/security/test_slurm_policy.py:159: [slurm_ident] with pytest.raises(SlurmPolicyError):
+tests/security/test_topology_isolation.py:8: [SLURM] * the probe script never queries the queue (squeue/sacct/scontrol), so no other
+tests/security/test_topology_isolation.py:22: [slurm_ident] from hpc_mcp.config import Config, SlurmConfig, TopologyConfig
+tests/security/test_topology_isolation.py:23: [slurm_ident] from hpc_mcp.errors import SlurmPolicyError
+tests/security/test_topology_isolation.py:29: [slurm_ident] SLURMD_NODENAME=cn0007
+tests/security/test_topology_isolation.py:30: [slurm_ident] SLURM_CPUS_ON_NODE=64
+tests/security/test_topology_isolation.py:94: [SLURM] if command.startswith("sinfo -h -N"):
+tests/security/test_topology_isolation.py:99: [slurm_ident] class FakeSlurm:
+tests/security/test_topology_isolation.py:127: [slurm_ident] slurm=SlurmConfig(allowed_partitions=list(ALLOWED), max_cpus=512, max_nodes=8),
+tests/security/test_topology_isolation.py:132: [slurm_ident] slurm = FakeSlurm()
+tests/security/test_topology_isolation.py:133: [slurm_ident] return TopologyService(cfg, files, safe_exec, slurm), files, safe_exec, slurm
+tests/security/test_topology_isolation.py:138: [slurm_ident] svc, files, _safe_exec, _slurm = make_service()
+tests/security/test_topology_isolation.py:149: [slurm_ident] svc, files, _safe_exec, _slurm = make_service()
+tests/security/test_topology_isolation.py:152: [SLURM] for forbidden in ("squeue", "sacct", "scontrol", "sbatch", "scancel"):
+tests/security/test_topology_isolation.py:158: [slurm_ident] svc, _files, safe_exec, slurm = make_service()
+tests/security/test_topology_isolation.py:160: [SLURM] # sinfo was scoped to the allow-list, never to the whole cluster
+tests/security/test_topology_isolation.py:161: [SLURM] node_query = next(cmd for cmd in safe_exec.commands if cmd.startswith("sinfo -h -N"))
+tests/security/test_topology_isolation.py:165: [slurm_ident] assert result["slurm"]["partition"]["partition"] == "thcp1"
+tests/security/test_topology_isolation.py:167: [slurm_ident] assert slurm.submitted[0]["partition"] == "thcp1"
+tests/security/test_topology_isolation.py:172: [slurm_ident] svc, _files, safe_exec, slurm = make_service()
+tests/security/test_topology_isolation.py:174: [slurm_ident] with pytest.raises(SlurmPolicyError):
+tests/security/test_topology_isolation.py:176: [slurm_ident] assert slurm.submitted == []
+tests/security/test_topology_isolation.py:182: [slurm_ident] svc, _files, safe_exec, slurm = make_service()
+tests/security/test_topology_isolation.py:183: [slurm_ident] with pytest.raises(SlurmPolicyError):
+tests/security/test_topology_isolation.py:185: [slurm_ident] assert slurm.submitted == []
+tests/security/test_topology_isolation.py:191: [slurm_ident] cfg = Config(root=ROOT, local_roots=["/tmp"], slurm=SlurmConfig(allowed_partitions=[]))
+tests/security/test_topology_isolation.py:192: [slurm_ident] svc = TopologyService(cfg, FakeFiles(), FakeSafeExec(), FakeSlurm())
+tests/security/test_topology_isolation.py:193: [slurm_ident] with pytest.raises(SlurmPolicyError):
+tests/security/test_topology_isolation.py:199: [slurm_ident] svc, files, _safe_exec, slurm = make_service()
+tests/security/test_topology_isolation.py:203: [slurm_ident] assert slurm.submitted[0]["working_directory"] == f"{ROOT}/.hpc-mcp/topo"
+tests/security/test_topology_isolation.py:204: [slurm_ident] assert slurm.submitted[0]["command"] == ["bash", f"{ROOT}/.hpc-mcp/topo/collect_topo.sh"]
+tests/security/test_topology_isolation.py:213: [slurm_ident] from hpc_mcp.slurm.jobs import JobTracker
+tests/security/test_topology_isolation.py:214: [slurm_ident] from hpc_mcp.slurm.manager import SlurmManager
+tests/security/test_topology_isolation.py:222: [slurm_ident] slurm=SlurmConfig(allowed_partitions=list(ALLOWED)),
+tests/security/test_topology_isolation.py:228: [slurm_ident] slurm = SlurmManager(cfg, ssh, JobTracker(cfg, ssh))
+tests/security/test_topology_isolation.py:229: [slurm_ident] tools = build_tools(cfg, ssh, files, transfer, SafeExec(cfg, ssh), slurm)
+tests/security/test_topology_isolation.py:235: [slurm_ident] slurm=SlurmConfig(allowed_partitions=list(ALLOWED)),
+tests/security/test_topology_isolation.py:244: [slurm_ident] SlurmManager(cfg_on, ssh, JobTracker(cfg_on, ssh)),
+tests/unit/test_cache.py:13: [slurm_ident] assert c.key("hpc.slurm.status", {"job_id": "1"}) == c.key("hpc.slurm.status", {"job_id": "1"})
+tests/unit/test_cache.py:17: [slurm_ident] assert c.key("hpc.slurm.status", {"job_id": "1"}) != c.key("hpc.slurm.status", {"job_id": "2"})
+tests/unit/test_config.py:37: [slurm_ident] assert cfg.slurm.allowed_partitions == []  # fail-closed
+tests/unit/test_config.py:62: [slurm_ident] assert cfg.slurm.allowed_partitions == ["compute", "debug"]
+tests/unit/test_config.py:63: [slurm_ident] assert cfg.slurm.max_cpus == 32
+tests/unit/test_config.py:76: [slurm_ident] "host: yaml-host\nroot: /home/u/yaml\nslurm:\n  allowed_partitions: [compute]\n  max_cpus: 8\n"
+tests/unit/test_config.py:80: [slurm_ident] assert cfg.slurm.allowed_partitions == ["compute"]
+tests/unit/test_config.py:81: [slurm_ident] assert cfg.slurm.max_cpus == 8
+tests/unit/test_config.py:222: [slurm_ident] "slurm:\n"
+tests/unit/test_config.py:232: [slurm_ident] assert cfg.slurm.allowed_partitions == ["compute"]
+tests/unit/test_config.py:233: [slurm_ident] assert cfg.slurm.max_time == "12:00:00"
+tests/unit/test_config.py:259: [slurm_ident] p.write_text("host: h\nroot: /home/u/me\nslurm: []\n")
+tests/unit/test_config.py:260: [slurm_ident] with pytest.raises(ConfigError, match="slurm"):
+tests/unit/test_config.py:275: [slurm_ident] p.write_text(f"host: h\nroot: /home/u/me\nslurm:\n  max_cpus: '4*16'\n  max_nodes: '64/8'\n  max_memory_mb: '8*(2+1)'\n")
+tests/unit/test_config.py:277: [slurm_ident] assert cfg.slurm.max_cpus == 64
+tests/unit/test_config.py:278: [slurm_ident] assert cfg.slurm.max_nodes == 8
+tests/unit/test_config.py:279: [slurm_ident] assert cfg.slurm.max_memory_mb == 24
+tests/unit/test_config.py:287: [slurm_ident] assert cfg.slurm.max_cpus == 64
+tests/unit/test_job_owner_identity.py:4: [slurm_ident] from hpc_mcp.slurm.jobs import JobTracker
+tests/unit/test_job_tracker_registry.py:21: [slurm_ident] from hpc_mcp.config import Config, SlurmConfig, SshConfig
+tests/unit/test_job_tracker_registry.py:23: [slurm_ident] from hpc_mcp.slurm.jobs import JobTracker, _RegistryConflict
+tests/unit/test_job_tracker_registry.py:128: [slurm_ident] slurm=SlurmConfig(allowed_partitions=["compute"]),
+tests/unit/test_logging.py:45: [hint_d] tool="hpc.files.list", decision="ALLOW", args={"path": "/root/proj"}, duration=0.5
+tests/unit/test_logging.py:51: [hint_d] assert "duration=0.50s" in text
+tests/unit/test_logging.py:65: [slurm_ident,hint_d] tool="hpc.slurm.status", decision="ALLOW", duration=0.0, note="cache hit"
+tests/unit/test_mcp_config.py:34: [hint_b] def test_fallback_which(self, monkeypatch):
+tests/unit/test_mcp_config.py:67: [MCP] out = _upsert_section(text, "[mcp_servers.hpc]", "[mcp_servers.hpc]\ncommand = \"/x\"\n")
+tests/unit/test_mcp_config.py:68: [MCP] assert out.count("[mcp_servers.hpc]") == 1
+tests/unit/test_mcp_config.py:75: [MCP] "[mcp_servers.hpc]\n"
+tests/unit/test_mcp_config.py:77: [MCP] "[mcp_servers.hpc.env]\n"
+tests/unit/test_mcp_config.py:79: [MCP] "[mcp_servers.other]\n"
+tests/unit/test_mcp_config.py:82: [MCP] out = _upsert_section(text, "[mcp_servers.hpc]", "[mcp_servers.hpc]\ncommand = \"/new\"\n")
+tests/unit/test_mcp_config.py:85: [MCP] assert out.count("[mcp_servers.hpc]") == 1
+tests/unit/test_mcp_config.py:87: [MCP] assert "[mcp_servers.hpc.env]" not in out
+tests/unit/test_mcp_config.py:89: [MCP] assert "[mcp_servers.other]" in out and 'command = "y"' in out
+tests/unit/test_mcp_config.py:92: [MCP] section = "[mcp_servers.hpc]\ncommand = \"/x\"\n"
+tests/unit/test_mcp_config.py:93: [MCP] once = _upsert_section('model = "x"\n', "[mcp_servers.hpc]", section)
+tests/unit/test_mcp_config.py:94: [MCP] twice = _upsert_section(once, "[mcp_servers.hpc]", section)
+tests/unit/test_mcp_config.py:95: [MCP] assert once.count("[mcp_servers.hpc]") == 1
+tests/unit/test_mcp_config.py:96: [MCP] assert twice.count("[mcp_servers.hpc]") == 1
+tests/unit/test_mcp_config.py:104: [MCP] cfg_path.write_text('model = "x"\n[mcp_servers.other]\ncommand = "other"\n')
+tests/unit/test_mcp_config.py:109: [MCP] assert text.count("[mcp_servers.hpc]") == 1
+tests/unit/test_project_snapshot.py:11: [slurm_ident] from hpc_mcp.slurm.jobs import JobTracker
+tests/unit/test_scratch_dirs.py:13: [slurm_ident] from hpc_mcp.slurm.jobs import JobTracker
+tests/unit/test_scratch_dirs.py:14: [slurm_ident] from hpc_mcp.slurm.manager import SlurmManager
+tests/unit/test_scratch_dirs.py:23: [slurm_ident] return {"slurm_available": "True", "cluster": "testcluster"}
+tests/unit/test_scratch_dirs.py:49: [slurm_ident] slurm = SlurmManager(cfg, ssh, JobTracker(cfg, ssh))
+tests/unit/test_scratch_dirs.py:50: [slurm_ident] tools = build_tools(cfg, ssh, files, StubTransfer(), SafeExec(cfg, ssh), slurm)
+tests/unit/test_script_submit_hint.py:1: [slurm_ident] """Uploaded job scripts must be pointed at hpc.slurm.submit, not at chmod.
+tests/unit/test_script_submit_hint.py:5: [SLURM] ``hpc.slurm.submit``, which runs the script with bash and reads its #SBATCH
+tests/unit/test_script_submit_hint.py:15: [slurm_ident] from hpc_mcp.slurm.jobs import JobTracker
+tests/unit/test_script_submit_hint.py:16: [slurm_ident] from hpc_mcp.slurm.manager import SlurmManager
+tests/unit/test_script_submit_hint.py:25: [slurm_ident] return {"slurm_available": "True", "cluster": "testcluster"}
+tests/unit/test_script_submit_hint.py:57: [slurm_ident] slurm = SlurmManager(cfg, ssh, JobTracker(cfg, ssh))
+tests/unit/test_script_submit_hint.py:58: [slurm_ident] return build_tools(cfg, ssh, files, transfer, SafeExec(cfg, ssh), slurm)
+tests/unit/test_script_submit_hint.py:67: [slurm_ident] async def test_shell_script_upload_points_at_slurm_submit(self):
+tests/unit/test_script_submit_hint.py:74: [slurm_ident] assert "hpc.slurm.submit" in hint
+tests/unit/test_script_submit_hint.py:91: [slurm_ident] description = _tool(Config(root=ROOT), "hpc.slurm.submit", FakeTransfer()).description
+tests/unit/test_script_submit_hint.py:98: [slurm_ident] assert "hpc.slurm.submit" in tool.description
+tests/unit/test_slurm_manager.py:1: [SLURM] """SlurmManager tests with fake SSH (scripted sbatch/sacct/squeue)."""
+tests/unit/test_slurm_manager.py:5: [slurm_ident] from hpc_mcp.config import Config, SlurmConfig, SshConfig
+tests/unit/test_slurm_manager.py:6: [slurm_ident] from hpc_mcp.errors import RemoteCommandError, SlurmPolicyError
+tests/unit/test_slurm_manager.py:7: [slurm_ident] from hpc_mcp.slurm.jobs import JobTracker
+tests/unit/test_slurm_manager.py:8: [slurm_ident] from hpc_mcp.slurm.manager import SlurmManager
+tests/unit/test_slurm_manager.py:18: [slurm_ident] slurm=SlurmConfig(allowed_partitions=["compute"], max_cpus=64, max_nodes=2),
+tests/unit/test_slurm_manager.py:30: [SLURM] self.squeue_fails = False  # simulate a squeue probe that could not run
+tests/unit/test_slurm_manager.py:51: [SLURM] if argv[0] == "squeue":
+tests/unit/test_slurm_manager.py:53: [slurm_ident] return RemoteResult(stdout=b"", stderr=b"slurm_load_jobs error", exit_code=1)
+tests/unit/test_slurm_manager.py:60: [SLURM] if argv[0] == "sacct":
+tests/unit/test_slurm_manager.py:68: [SLURM] if argv[0] == "scancel":
+tests/unit/test_slurm_manager.py:70: [SLURM] return RemoteResult(stdout=b"", stderr=b"scancel: error", exit_code=1)
+tests/unit/test_slurm_manager.py:99: [SLURM] if "sbatch" in cmd:
+tests/unit/test_slurm_manager.py:112: [slurm_ident] mgr = SlurmManager(make_cfg(), ssh, JobTracker(make_cfg(), ssh))
+tests/unit/test_slurm_manager.py:118: [SLURM] assert "#SBATCH --cpus-per-task=4" in ssh.submitted_scripts[0]
+tests/unit/test_slurm_manager.py:120: [SLURM] assert f"#SBATCH --output={ROOT}/.hpc-mcp/jobs/%j.stdout.log" in ssh.submitted_scripts[0]
+tests/unit/test_slurm_manager.py:126: [slurm_ident] The submission has already reached Slurm at this point, so the error
+tests/unit/test_slurm_manager.py:136: [slurm_ident] mgr = SlurmManager(make_cfg(), ssh, JobTracker(make_cfg(), ssh))
+tests/unit/test_slurm_manager.py:150: [slurm_ident] mgr = SlurmManager(make_cfg(), ssh, JobTracker(make_cfg(), ssh))
+tests/unit/test_slurm_manager.py:156: [SLURM] assert "boom" in message  # the original failure is not masked by scancel
+tests/unit/test_slurm_manager.py:161: [slurm_ident] mgr = SlurmManager(make_cfg(), ssh, JobTracker(make_cfg(), ssh))
+tests/unit/test_slurm_manager.py:167: [SLURM] assert f"#SBATCH --chdir={ROOT}" in ssh.submitted_scripts[0]
+tests/unit/test_slurm_manager.py:170: [SLURM] """#SBATCH directives in a user .sh script become parameter defaults."""
+tests/unit/test_slurm_manager.py:172: [slurm_ident] mgr = SlurmManager(make_cfg(), ssh, JobTracker(make_cfg(), ssh))
+tests/unit/test_slurm_manager.py:176: [SLURM] "#SBATCH --partition=compute\n"
+tests/unit/test_slurm_manager.py:177: [SLURM] "#SBATCH --nodes=2\n"
+tests/unit/test_slurm_manager.py:178: [SLURM] "#SBATCH --cpus-per-task=16\n"
+tests/unit/test_slurm_manager.py:179: [SLURM] "#SBATCH --time=02:00:00\n"
+tests/unit/test_slurm_manager.py:180: [SLURM] "#SBATCH --mem=32G\n"
+tests/unit/test_slurm_manager.py:181: [SLURM] "#SBATCH --gres=gpu:2\n"
+tests/unit/test_slurm_manager.py:189: [SLURM] assert "#SBATCH --partition=compute" in rendered
+tests/unit/test_slurm_manager.py:190: [SLURM] assert "#SBATCH --nodes=2" in rendered
+tests/unit/test_slurm_manager.py:191: [SLURM] assert "#SBATCH --cpus-per-task=16" in rendered
+tests/unit/test_slurm_manager.py:192: [SLURM] assert "#SBATCH --time=02:00:00" in rendered
+tests/unit/test_slurm_manager.py:193: [SLURM] assert "#SBATCH --mem=32768M" in rendered
+tests/unit/test_slurm_manager.py:194: [SLURM] assert "#SBATCH --gres=gpu:2" in rendered
+tests/unit/test_slurm_manager.py:202: [slurm_ident] mgr = SlurmManager(make_cfg(), ssh, JobTracker(make_cfg(), ssh))
+tests/unit/test_slurm_manager.py:204: [SLURM] ssh.scripts[script] = "#!/bin/bash\n#SBATCH --partition=compute\n"
+tests/unit/test_slurm_manager.py:212: [slurm_ident] mgr = SlurmManager(make_cfg(), ssh, JobTracker(make_cfg(), ssh))
+tests/unit/test_slurm_manager.py:214: [SLURM] ssh.scripts[script] = "#!/bin/bash\n#SBATCH --partition=compute\n"
+tests/unit/test_slurm_manager.py:222: [slurm_ident] mgr = SlurmManager(make_cfg(), ssh, JobTracker(make_cfg(), ssh))
+tests/unit/test_slurm_manager.py:225: [SLURM] "#!/bin/bash\n#SBATCH --cpus-per-task=2\n#SBATCH --time=00:10:00\n"
+tests/unit/test_slurm_manager.py:232: [SLURM] assert "#SBATCH --cpus-per-task=8" in rendered
+tests/unit/test_slurm_manager.py:233: [SLURM] assert "#SBATCH --time=01:00:00" in rendered
+tests/unit/test_slurm_manager.py:237: [slurm_ident] mgr = SlurmManager(make_cfg(), ssh, JobTracker(make_cfg(), ssh))
+tests/unit/test_slurm_manager.py:239: [SLURM] ssh.scripts[script] = "#!/bin/bash\n#SBATCH --partition=gpu-long\n"
+tests/unit/test_slurm_manager.py:240: [slurm_ident] with pytest.raises(SlurmPolicyError):
+tests/unit/test_slurm_manager.py:246: [slurm_ident] mgr = SlurmManager(make_cfg(), ssh, JobTracker(make_cfg(), ssh))

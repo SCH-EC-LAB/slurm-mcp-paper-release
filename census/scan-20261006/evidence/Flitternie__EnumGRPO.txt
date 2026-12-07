@@ -1,0 +1,473 @@
+agent/codebase/condenser.py:9: [hint_c] - For oversized data-tool results (run_sql, preview_relation, describe_relation,
+agent/codebase/condenser.py:34: [hint_c] {"run_sql", "preview_relation", "describe_relation", "list_relations"}
+agent/codebase/condenser.py:132: [MCP] MCPToolObservation prepends a "[Tool 'X' executed.]" preamble block, so we
+agent/codebase/main.py:58: [hint_c] help="Batch mode: auto-approve risky actions (no confirmation prompts) and exit after one run.",
+agent/codebase/main_noschemtools.py:10: [hint_c] - `list_relations`, `describe_relation`, and `preview_relation` are blocked.
+agent/codebase/main_noschemtools.py:38: [hint_c] "preview_relation",
+agent/codebase/mcp_client.py:11: [MCP] from mcp import ClientSession
+agent/codebase/mcp_client.py:12: [MCP] from mcp.client.stdio import StdioServerParameters, stdio_client
+agent/codebase/mcp_client.py:13: [MCP] import mcp.types as mcp_types
+agent/codebase/mcp_client.py:17: [MCP] class McpServerConfig:
+agent/codebase/mcp_client.py:32: [MCP] def __init__(self, cfg: McpServerConfig) -> None:
+agent/codebase/mcp_client.py:137: [MCP] stderr_path = Path(running_dir) / "logs" / "mcp_server" / "stderr.log"
+agent/codebase/runtime.py:4: [MCP] served by `mcp_server.py` (see `.cursor/mcp.json`), and intentionally does NOT
+agent/codebase/runtime.py:21: [hint_c] from openhands.sdk.security.confirmation_policy import ConfirmRisky
+agent/codebase/runtime.py:25: [MCP] from codebase.mcp_client import McpServerConfig, McpStdioClient
+agent/codebase/runtime.py:26: [MCP] from codebase.tools.mcp_proxy import McpProxyTool, McpToolExecutor, McpToolObservation, build_action_model
+agent/codebase/runtime.py:55: [MCP] def _load_cursor_mcp_server(workspace_dir: Path, *, preferred_name: str | None = None) -> McpServerConfig | None:
+agent/codebase/runtime.py:67: [MCP] servers = data.get("mcpServers")
+agent/codebase/runtime.py:75: [MCP] # Heuristic: prefer a server mentioning our repo's mcp_server.py
+agent/codebase/runtime.py:80: [MCP] if isinstance(args, list) and any("mcp_server.py" in str(x) for x in args):
+agent/codebase/runtime.py:93: [MCP] return McpServerConfig(command=command, args=[str(x) for x in args], env=env2, cwd=str(workspace_dir))
+agent/codebase/runtime.py:96: [MCP] def _load_mcp_server_config(workspace_dir: Path) -> McpServerConfig:
+agent/codebase/runtime.py:100: [MCP] 2) `.cursor/mcp.json` (prefer server name DB_MCP_SERVER_NAME if set)
+agent/codebase/runtime.py:101: [MCP,hint_b] 3) Fallback to `python -u mcp_server.py`
+agent/codebase/runtime.py:108: [MCP] args = json.loads(args_json) if args_json else ["-u", "mcp_server.py"]
+agent/codebase/runtime.py:110: [MCP] args = ["-u", "mcp_server.py"]
+agent/codebase/runtime.py:112: [MCP] args = ["-u", "mcp_server.py"]
+agent/codebase/runtime.py:119: [MCP] return McpServerConfig(command=cmd, args=[str(x) for x in args], env={str(k): str(v) for (k, v) in env.items()}, cwd=str(workspace_dir))
+agent/codebase/runtime.py:121: [MCP] preferred = (os.getenv("DB_MCP_SERVER_NAME") or "").strip() or None
+agent/codebase/runtime.py:122: [MCP] cursor_cfg = _load_cursor_mcp_server(workspace_dir, preferred_name=preferred)
+agent/codebase/runtime.py:126: [MCP] return McpServerConfig(command="python", args=["-u", "mcp_server.py"], env={}, cwd=str(workspace_dir))
+agent/codebase/runtime.py:130: [hint_c] """Assign HIGH risk to selected tool names so OpenHands pauses for confirmation."""
+agent/codebase/runtime.py:137: [hint_c] # Special-case LLM operators: only "run" should require confirmation.
+agent/codebase/runtime.py:203: [MCP] self._mcp_cfg = _load_mcp_server_config(self.workspace_dir)
+agent/codebase/runtime.py:215: [MCP] self._mcp_cfg = McpServerConfig(
+agent/codebase/runtime.py:300: [hint_c] preview = " | ".join(txts[:2])
+agent/codebase/runtime.py:301: [hint_c] raise RuntimeError(f"open_session failed (isError={is_err}): {preview or payload}")
+agent/codebase/runtime.py:374: [MCP] executor = McpToolExecutor(
+agent/codebase/runtime.py:389: [MCP] observation_type=McpToolObservation,
+agent/codebase/runtime.py:478: [hint_c] # Keep a single confirmation layer.
+agent/codebase/runtime.py:479: [hint_c] # - `llm_map` / `llm_reduce` already have MCP-level plan -> user confirm -> run.
+agent/codebase/runtime.py:480: [hint_c] # - `edit_duckdb` has no plan_id safety, so keep OpenHands confirmation for it.
+agent/codebase/runtime.py:484: [hint_c] self.conversation.state.confirmation_policy = ConfirmRisky(
+agent/codebase/runtime.py:486: [hint_c] confirm_unknown=True,
+agent/codebase/runtime.py:493: [hint_c] If OpenHands enters WAITING_FOR_CONFIRMATION, this method will prompt on
+agent/codebase/runtime.py:494: [hint_c] stdin (when interactive) and only proceed if the user approves.
+agent/codebase/runtime.py:512: [hint_c] == ConversationExecutionStatus.WAITING_FOR_CONFIRMATION
+agent/codebase/runtime.py:515: [hint_c] # Batch mode: implicitly approve and keep running.
+agent/codebase/runtime.py:526: [hint_c] "Agent is waiting for confirmation to run a risky tool call, "
+agent/codebase/runtime.py:528: [hint_c] "to approve or deny."
+agent/codebase/runtime.py:531: [hint_c] ans = input("Approve pending risky actions? [y/N] ").strip().lower()
+agent/codebase/runtime.py:533: [hint_c] continue  # implicit confirmation: next run() executes pending actions
+agent/codebase/runtime.py:534: [hint_c] return "Cancelled (risky actions not approved)."
+agent/codebase/runtime.py:542: [hint_d] total_completion = 0
+agent/codebase/runtime.py:568: [MCP] The MCP server writes JSONL logs under: <run_dir>/logs/mcp_server/
+agent/codebase/runtime.py:572: [MCP] logs_dir = (self.run_dir / "logs" / "mcp_server").resolve()
+agent/codebase/tools/__init__.py:4: [MCP] All database functionality is provided by MCP tools exposed from `mcp_server.py`.
+agent/codebase/tools/mcp_proxy.py:13: [MCP] import mcp.types as mcp_types
+agent/codebase/tools/mcp_proxy.py:124: [MCP] class McpToolObservation(Observation):
+agent/codebase/tools/mcp_proxy.py:140: [MCP] class McpToolExecutor(ToolExecutor[Action, McpToolObservation]):
+agent/codebase/tools/mcp_proxy.py:157: [hint_c] # Cache plan arguments by plan_id for tools that require plan->run consistency.
+agent/codebase/tools/mcp_proxy.py:158: [hint_c] # This prevents plan_id mismatch when the LLM slightly changes inputs between
+agent/codebase/tools/mcp_proxy.py:162: [MCP] def __call__(self, action: Action, conversation=None) -> McpToolObservation:
+agent/codebase/tools/mcp_proxy.py:181: [MCP] return McpToolObservation(ok=True, is_error=False, tool=self._tool_name, result_text=json.dumps(payload, ensure_ascii=False))
+agent/codebase/tools/mcp_proxy.py:210: [hint_c] # then associate it with the returned plan_id after the call.
+agent/codebase/tools/mcp_proxy.py:214: [hint_c] pid = str(args.get("plan_id") or "").strip()
+agent/codebase/tools/mcp_proxy.py:219: [hint_c] cached["plan_id"] = pid
+agent/codebase/tools/mcp_proxy.py:220: [hint_c] cached["confirm"] = bool(args.get("confirm", True))
+agent/codebase/tools/mcp_proxy.py:252: [hint_c] # If this was a plan call, record plan_id -> args snapshot.
+agent/codebase/tools/mcp_proxy.py:258: [hint_c] pid = str(payload.get("plan_id") or "").strip()
+agent/codebase/tools/mcp_proxy.py:262: [MCP] return McpToolObservation(ok=not bool(res.isError), is_error=bool(res.isError), tool=self._tool_name, result_text=text)
+agent/codebase/tools/mcp_proxy.py:264: [MCP] return McpToolObservation(ok=False, is_error=True, tool=self._tool_name, error=str(e))
+agent/codebase/tools/mcp_proxy.py:267: [MCP] class McpProxyTool(ToolDefinition[Action, McpToolObservation]):
+aggregate_runs.py:2: [hint_d] """Aggregate K repeated SWAN evaluation runs and print a comparison table.
+aggregate_runs.py:293: [hint_d] mrow("**Success Rate**",           "success_rate",       _fmt_pct)
+baseline/agentic_blendsql.py:34: [MCP] os.environ.setdefault("DB_MCP_ARGS_JSON", '["-u", "mcp_server.py"]')
+baseline/agentic_text2sql.py:2: [hint_d] """Ablation agent CLI entry point: exposes only run_sql (unrestricted SQL).
+baseline/agentic_text2sql.py:7: [hint_d] 2. Uses the ablation-specific system prompt.
+baseline/agentic_text2sql.py:10: [hint_d] python -m codebase_ablation db --db_path /path/to/db.duckdb --message "your query" [OPTIONS]
+baseline/agentic_text2sql.py:31: [MCP] os.environ.setdefault("DB_MCP_ARGS_JSON", '["-u", "mcp_server.py"]')
+baseline/agentic_text2sql.py:47: [hint_d] _ABLATION_PROMPT = str(
+baseline/agentic_text2sql.py:72: [hint_d] run_id = f"{ts}_db_agent_ablation_{os.getpid()}"
+baseline/agentic_text2sql.py:81: [hint_d] system_prompt_path=_ABLATION_PROMPT,
+baseline/blendsql/run.py:364: [hint_b] # Fall back to BlendSQL's internal db inference if anything goes wrong.
+baseline/blendsql/run.py:450: [hint_d] d_completion = 0
+baseline/blendsql/run.py:524: [hint_b] and fall back to an older sqlite layout if present.
+baseline/lotus/common.py:80: [hint_b] """Resolve <db>.duckdb inside db_dir, including a case-insensitive fallback."""
+baseline/lotus/generate_queries.py:2: [hint_d] """Stage 1: generate and persist fixed LOTUS programs for the SWAN benchmark."""
+baseline/lotus/generate_queries.py:90: [hint_c] def call_planner(messages: list[dict[str, str]], *, dry_run: bool) -> str:
+baseline/lotus/generate_queries.py:91: [hint_c] if dry_run:
+baseline/lotus/generate_queries.py:133: [hint_c] dry_run: bool,
+baseline/lotus/generate_queries.py:177: [hint_c] raw = call_planner(messages, dry_run=dry_run)
+baseline/lotus/generate_queries.py:268: [hint_d] query_default = os.getenv("SWAN_QUERY_FILE") or str(REPO_ROOT / "swan" / "evaluation.jsonl")
+baseline/lotus/generate_queries.py:276: [hint_d] parser.add_argument("--query_file", default=query_default, help="SWAN evaluation JSONL.")
+baseline/lotus/generate_queries.py:291: [hint_c] parser.add_argument("--dry_run", action="store_true", help="Use a deterministic planner stub; never access the network.")
+baseline/lotus/generate_queries.py:312: [hint_c] f"dry_run={args.dry_run}",
+baseline/lotus/generate_queries.py:351: [hint_c] dry_run=bool(args.dry_run),
+baseline/lotus/generate_queries.py:375: [hint_c] "dry_run": bool(args.dry_run),
+baseline/lotus/generate_queries.py:376: [hint_c] "planner_model": "stub" if args.dry_run else planner_model(),
+baseline/lotus/run.py:103: [hint_d] self.max_ctx_len = 128000
+baseline/lotus/run.py:142: [hint_c] def build_operator_lm(*, dry_run: bool):
+baseline/lotus/run.py:145: [hint_c] if dry_run:
+baseline/lotus/run.py:544: [hint_c] parser.add_argument("--dry_run", action="store_true", help="Use the offline deterministic operator stub; never access the network.")
+baseline/lotus/run.py:571: [hint_c] f"program_file_sha256={program_file_hash} | dry_run={args.dry_run}",
+baseline/lotus/run.py:607: [hint_c] lm = build_operator_lm(dry_run=bool(args.dry_run))
+baseline/palimpzest/common.py:300: [hint_c] for plan_id, plan in (plan_stats or {}).items():
+baseline/palimpzest/common.py:309: [hint_c] "plan_id": str(plan_id),
+baseline/palimpzest/generate_queries.py:270: [hint_d] default=str((REPO_ROOT / "swan" / "evaluation.jsonl").resolve()),
+baseline/palimpzest/pz_integration.py:4: [hint_b,hint_d] local ``system/`` fallback). This module applies benchmark-specific behavior at
+baseline/palimpzest/pz_integration.py:11: [hint_b] * fall back to Palimpzest's bundled model metadata when offline.
+baseline/palimpzest/pz_integration.py:87: [hint_d] False/NULL semantic outputs. The benchmark runner catches it explicitly.
+baseline/palimpzest/pz_integration.py:207: [hint_d] # Query timeout/OOM is a benchmarked system failure, not infra.
+baseline/palimpzest/pz_integration.py:237: [hint_b] def _patch_model_metrics_fallback() -> None:
+baseline/palimpzest/pz_integration.py:274: [hint_d] """Install benchmark adapters once after importing the upstream package."""
+baseline/palimpzest/pz_integration.py:283: [hint_b] _patch_model_metrics_fallback()
+baseline/palimpzest/run.py:281: [hint_b] def recovered_execution_wall(journal_path: Path, fallback: float) -> float:
+baseline/palimpzest/run.py:290: [hint_b] return fallback
+baseline/palimpzest/run.py:640: [hint_d] help="Debug-only table row cap; use 0 for benchmark runs.",
+eval_swan.py:2: [hint_d] """Evaluate a SWAN agent run: compute Success Rate, Row-level F1, Item-level F1,
+eval_swan.py:11: [MCP] - <run_dir>/agent_runs/*/logs/mcp_server/session_*.jsonl  — MCP tool call logs
+eval_swan.py:49: [hint_d] from swan.evaluation.utils import (
+eval_swan.py:129: [hint_b] (the current column-permutation fallback in the evaluator then handles
+eval_swan.py:192: [hint_b] # Fallback: sanitized prefix match (handles special chars in question_id)
+eval_swan.py:242: [hint_d] total_completion = 0
+eval_swan.py:419: [hint_b] 2. rec["result"]["llm_token_usage"]            — fallback nested location
+eval_swan.py:458: [hint_b] #    before the failure (e.g. mid-LLMMap 502 / timeout). Fall back to this only
+eval_swan.py:517: [MCP] mcp_dir = target_dir / "logs" / "mcp_server"
+eval_swan.py:679: [hint_d] n_agent_token = 0  # queries with valid agent metrics
+eval_swan.py:681: [MCP] # LLM-op token accumulators (from MCP session logs)
+eval_swan.py:687: [hint_d] n_llm_op_token = 0  # queries that had any LLM-op tokens
+eval_swan.py:696: [hint_b] # Stdout log cost accumulator (fallback when base_state.json absent)
+eval_swan.py:717: [hint_b] # fallback for queries without required_columns.
+eval_swan.py:744: [hint_b] # Stdout log — cost cross-check / fallback when base_state.json absent
+eval_swan.py:814: [hint_b] # Stdout log cost (cross-check / fallback)
+eval_swan.py:904: [hint_b] "stdout_log_fallback": {
+eval_swan.py:919: [hint_d] print("  SWAN Evaluation Results")
+eval_swan.py:929: [hint_d] print(f"    Success Rate:   {avg_sr:6.2f}%")
+experiments/axis_ablation/build_pools.py:79: [hint_d] "ablation": {
+experiments/axis_ablation/submit.sh:6: [hint_d] OUTPUT_ROOT="${AXIS_ABLATION_OUTPUT_ROOT:-${REPO_ROOT}/exp/eval/experience_axis_ablation_swan_v1}"
+experiments/axis_ablation/submit.sh:7: [hint_d] MODEL_ENV="${AXIS_ABLATION_ENV_FILE:-${REPO_ROOT}/.env}"
+experiments/axis_ablation/submit.sh:8: [hint_d] SOURCE_POOL="${AXIS_ABLATION_SOURCE_POOL:-${REPO_ROOT}/artifacts/experiences/swan_enumgrpo.json}"
+experiments/axis_ablation/submit.sh:9: [hint_d] RUN_IDS="${AXIS_ABLATION_RUN_IDS:-1-3}"
+experiments/axis_ablation/submit.sh:10: [hint_d] CONDITION_TEXT="${AXIS_ABLATION_CONDITIONS:-without_execution_paradigm without_operator_type without_operator_placement without_selectivity_scope without_projection_width}"
+experiments/axis_ablation/submit.sh:20: [hint_d] if [[ -e "${OUTPUT_ROOT}" && "${AXIS_ABLATION_ALLOW_EXISTING:-0}" != "1" ]]; then
+experiments/axis_ablation/submit.sh:22: [hint_d] echo "Set AXIS_ABLATION_ALLOW_EXISTING=1 only to add new run IDs." >&2
+experiments/axis_ablation/submit.sh:29: [hint_d] "${PYTHON}" experiments/axis_ablation/build_pools.py \
+experiments/axis_ablation/submit.sh:31: [hint_d] --axis-map experiments/axis_ablation/axis_map.json \
+experiments/axis_ablation/submit.sh:40: [SLURM] sbatch \
+experiments/axis_ablation/submit.sh:44: [hint_d] --export="ALL,AXIS_ABLATION_OUTPUT_ROOT=${OUTPUT_ROOT},AXIS_ABLATION_ENV_FILE=${MODEL_ENV},AXIS_ABLATION_CONDITION=${condition}" \
+experiments/axis_ablation/submit.sh:45: [SLURM,hint_d] experiments/axis_ablation/run_condition.sbatch
+experiments/axis_ablation/summarize.py:2: [hint_d] """Aggregate axis-ablation runs and optionally apply GPT pricing."""
+experiments/axis_ablation/summarize.py:74: [hint_d] "# Experience-axis ablation",
+experiments/cross_db/run.sh:10: [hint_d] EVAL_FILE="${REPO_ROOT}/swan/evaluation.jsonl"
+experiments/cross_db/run.sh:15: [hint_d] SKIP_EVALUATION=0
+experiments/cross_db/run.sh:23: [hint_d] --skip-evaluation) SKIP_EVALUATION=1; shift ;;
+experiments/cross_db/run.sh:53: [hint_d] train, evaluation, output = map(Path, sys.argv[1:])
+experiments/cross_db/run.sh:55: [hint_d] build_heldout_splits(train, evaluation, database, output)
+experiments/cross_db/run.sh:89: [hint_d] if [[ "${SKIP_EVALUATION}" -eq 0 ]]; then
+experiments/cross_workload/bird/audit_bird_sqlite.py:6: [hint_d] information to choose a reproducible evaluation subset.
+experiments/cross_workload/bird/prepare_bird_duckdb.py:2: [hint_d] """Convert BIRD dev SQLite assets to DuckDB and build agent evaluation JSONL."""
+experiments/cross_workload/bird/prepare_bird_duckdb.py:27: [hint_d] from swan.evaluation.utils import evaluate_tables, requires_ordering_from_text
+experiments/cross_workload/bird/prepare_bird_duckdb.py:200: [hint_d] "Evaluation output requirement: always save the final CSV, including when the query result is empty.",
+experiments/cross_workload/bird/prepare_bird_duckdb.py:623: [hint_d] "benchmark": "BIRD-SQL dev 2025-11-06",
+experiments/cross_workload/sembench/aggregate_movie.py:66: [hint_d] "benchmark": "SemBench",
+experiments/cross_workload/sembench/evaluate_movie.py:58: [hint_d] precision = 1.0 if gold.empty else 0.0
+experiments/cross_workload/sembench/evaluate_movie.py:84: [hint_d] precision = 1.0 if gold.empty else 0.0
+experiments/cross_workload/sembench/evaluate_movie.py:331: [hint_d] "benchmark": "SemBench",
+experiments/cross_workload/sembench/prepare_movie.py:167: [hint_d] query_file = output / "evaluation_movie_agent.jsonl"
+experiments/cross_workload/sembench/prepare_movie.py:175: [hint_d] "benchmark": "SemBench",
+experiments/cross_workload/spider/audit_duckdb_compat.py:31: [hint_d] from swan.evaluation.utils import evaluate_tables, requires_ordering_from_text
+experiments/cross_workload/spider/audit_duckdb_compat.py:66: [hint_c] # corpus audit confirms that all double-quoted tokens in Spider dev are
+experiments/cross_workload/spider/audit_duckdb_compat.py:238: [hint_d] "benchmark": "Spider 1.0 dev",
+experiments/cross_workload/spider/build_duckdb_eval.py:2: [hint_d] """Build a DuckDB-native Spider hard/extra evaluation set.
+experiments/cross_workload/spider/build_duckdb_eval.py:10: [hint_d] No model output is consulted while constructing the benchmark.
+experiments/cross_workload/spider/build_duckdb_eval.py:37: [hint_d] from swan.evaluation.utils import evaluate_tables, requires_ordering_from_text
+experiments/cross_workload/spider/build_duckdb_eval.py:47: [hint_d] 281: ("fk_type_cast", "SELECT name FROM employee WHERE TRY_CAST(Employee_ID AS BIGINT) NOT IN (SELECT TRY_CAST(Employee_ID AS BIGINT) FROM evaluation)"),
+experiments/cross_workload/spider/build_duckdb_eval.py:48: [hint_d] 282: ("fk_type_cast", "SELECT name FROM employee WHERE TRY_CAST(Employee_ID AS BIGINT) NOT IN (SELECT TRY_CAST(Employee_ID AS BIGINT) FROM evaluation)"),
+experiments/cross_workload/spider/build_duckdb_eval.py:68: [hint_d] # they are dialect adaptations, not corrections to the benchmark semantics.
+experiments/cross_workload/spider/build_duckdb_eval.py:408: [hint_d] "benchmark": "Spider 1.0 dev adapted for DuckDB",
+experiments/cross_workload/spider/prepare_agent_eval.py:2: [hint_d] """Add official Spider PK/FK metadata to an evaluation JSONL.
+experiments/cross_workload/spider/prepare_agent_eval.py:4: [hint_d] The generated file is an agent-facing view of the benchmark.  It does not
+experiments/cross_workload/spider/prepare_agent_eval.py:56: [hint_d] "Evaluation output requirement: always save the final CSV, including when the query result is empty."
+experiments/cross_workload/spider/prepare_spider.py:2: [hint_d] """Prepare a deterministic Spider 1.0 pure-SQL evaluation subset for EnumGRPO.
+experiments/cross_workload/spider/prepare_spider.py:5: [hint_d] strata. It is never included in the agent message at evaluation time.
+experiments/cross_workload/spider/prepare_spider.py:373: [hint_d] eval_path = output_root / "evaluation.jsonl"
+experiments/cross_workload/spider/prepare_spider.py:411: [hint_d] "benchmark": "Spider 1.0 dev",
+experiments/primary/run_multi_eval.sh:11: [hint_d] #   -q QUERY_FILE     SWAN query JSONL                 (default: swan/evaluation.jsonl)
+experiments/primary/run_multi_eval.sh:28: [hint_d] QUERY_FILE="swan/evaluation.jsonl"
+experiments/scalability/run_scalability_sweep.sh:2: [hint_d] # run_scalability_sweep.sh -- Scale SWAN databases and run agent evaluations
+experiments/scalability/run_scalability_sweep.sh:4: [hint_d] # and accuracy change as table size grows.
+experiments/scalability/run_scalability_sweep.sh:11: [hint_d] #   -q QUERY_FILE       SWAN query JSONL              (default: swan/evaluation.jsonl)
+experiments/scalability/run_scalability_sweep.sh:84: [hint_b] # Final fallback.
+experiments/scalability/run_scalability_sweep.sh:93: [hint_d] QUERY_FILE="swan/evaluation.jsonl"
+experiments/scalability/run_scalability_sweep.sh:255: [hint_b] # Discover scale labels from manifest (or fallback to directory scan)
+experiments/scalability/run_scalability_sweep.sh:270: [hint_b] # Fallback: scan directories
+experiments/scalability/scale_databases.py:27: [hint_d] --query_file FILE   SWAN query JSONL          (default: swan/evaluation.jsonl)
+experiments/scalability/scale_databases.py:33: [hint_c] --list              Print the scale plan and exit (dry run)
+experiments/scalability/scale_databases.py:679: [hint_b] # otherwise fall back to the global synth_pk_lo/hi with is_varchar
+experiments/scalability/scale_databases.py:774: [hint_d] default_qfile    = repo_root / "swan" / "evaluation.jsonl"
+experiments/scalability/scale_databases.py:793: [hint_c] p.add_argument("--list", action="store_true", help="Dry run")
+experiments/scalability/scale_databases.py:865: [hint_b] ref_src = src  # fall back to corrupted DB if ref not available
+learning/config.py:74: [hint_d] """Lightweight evaluation config for training-free GRPO."""
+learning/config.py:104: [hint_d] evaluation: EvalConfig
+learning/config.py:141: [hint_d] evaluation:
+learning/config.py:157: [hint_d] eval_sec: dict[str, Any] = raw.get("evaluation", {})
+learning/config.py:202: [hint_d] evaluation = EvalConfig(
+learning/config.py:204: [hint_d] concurrency=_req(eval_sec, "concurrency", "evaluation"),
+learning/config.py:205: [hint_d] pass_k=_req(eval_sec, "pass_k", "evaluation"),
+learning/config.py:208: [hint_d] reward_w_sr=_req(eval_sec, "reward_w_sr", "evaluation"),
+learning/config.py:209: [hint_d] reward_w_row=_req(eval_sec, "reward_w_row", "evaluation"),
+learning/config.py:210: [hint_d] reward_w_item=_req(eval_sec, "reward_w_item", "evaluation"),
+learning/config.py:211: [hint_d] reward_w_cost=_req(eval_sec, "reward_w_cost", "evaluation"),
+learning/config.py:212: [hint_d] reward_w_token=_req(eval_sec, "reward_w_token", "evaluation"),
+learning/config.py:213: [hint_d] reward_w_steps=_req(eval_sec, "reward_w_steps", "evaluation"),
+learning/config.py:220: [hint_d] evaluation=evaluation,
+learning/data_manager.py:110: [hint_d] Used for evaluation passes where a single rollout per question is enough.
+learning/enumgrpo.py:99: [hint_d] new_batches_this_session = 0
+learning/enumgrpo.py:208: [hint_d] # 4c) Run evaluation if scheduled.
+learning/enumgrpo.py:212: [hint_d] _tqdm_write(f"  [step {step}] Running evaluation…")
+learning/enumgrpo.py:374: [hint_d] """Run a single evaluation pass over the eval dataset.
+learning/enumgrpo.py:383: [hint_d] concurrency = self.config.evaluation.concurrency
+learning/enumgrpo.py:389: [hint_d] logger.warning("Eval dataset is empty; skipping evaluation at step %d.", step)
+learning/enumgrpo.py:457: [hint_c,hint_d] _SQL_PREVIEW_LEN = 120   # chars of SQL shown in exec profile
+learning/enumgrpo.py:458: [hint_c,hint_d] _CELL_PREVIEW_LEN = 40  # chars per result cell
+learning/enumgrpo.py:459: [hint_c] _RESULT_PREVIEW_COLS = 5  # max columns shown in result preview
+learning/enumgrpo.py:460: [hint_c] _RESULT_PREVIEW_ROWS = 2  # max data rows shown in result preview
+learning/enumgrpo.py:474: [hint_c] op_preview        — truncated SQL / relation name / question, depending on tool
+learning/enumgrpo.py:477: [hint_c] result_preview    — {"cols": [...], "rows": [[...]]} for data-returning SQL ops
+learning/enumgrpo.py:482: [MCP] logs_dir = run_dir / "logs" / "mcp_server"
+learning/enumgrpo.py:510: [hint_c] "op_preview": None,
+learning/enumgrpo.py:513: [hint_c] "result_preview": None,
+learning/enumgrpo.py:522: [hint_c] step["op_preview"] = self._truncate(sql, self._SQL_PREVIEW_LEN)
+learning/enumgrpo.py:523: [hint_c] elif tool in ("describe_relation", "preview_relation"):
+learning/enumgrpo.py:526: [hint_c] step["op_preview"] = rel
+learning/enumgrpo.py:529: [hint_c] step["op_preview"] = self._truncate(q, self._SQL_PREVIEW_LEN)
+learning/enumgrpo.py:532: [hint_c] step["op_preview"] = self._truncate(col, self._SQL_PREVIEW_LEN)
+learning/enumgrpo.py:570: [hint_c] # SQL/schema ops: output row_count + result preview.
+learning/enumgrpo.py:578: [hint_c] # Result preview: first few rows for data-returning ops.
+learning/enumgrpo.py:580: [hint_c] if tool in ("run_sql", "preview_relation") and rc:
+learning/enumgrpo.py:584: [hint_c] step["result_preview"] = {
+learning/enumgrpo.py:585: [hint_c] "cols": [str(c) for c in cols[:self._RESULT_PREVIEW_COLS]],
+learning/enumgrpo.py:587: [hint_c] [self._truncate(str(cell), self._CELL_PREVIEW_LEN)
+learning/enumgrpo.py:588: [hint_c] for cell in row[:self._RESULT_PREVIEW_COLS]]
+learning/enumgrpo.py:589: [hint_c] for row in rows[:self._RESULT_PREVIEW_ROWS]
+learning/enumgrpo.py:658: [hint_b] # artefacts for a run are co-located.  Fall back to agent/runs/ when
+learning/enumgrpo.py:692: [hint_d] "followed by one data row per result.  This is required for automated evaluation.",
+learning/enumgrpo.py:773: [hint_d] mod_name = self.config.evaluation.verify_module
+learning/enumgrpo.py:774: [hint_d] func_name = self.config.evaluation.verify_func_name
+learning/enumgrpo.py:786: [hint_d] ec = self.config.evaluation
+learning/experience_updater.py:56: [hint_c] op = step.get("op_preview")
+learning/experience_updater.py:309: [hint_d] w_cost: float = self.cfg.evaluation.reward_w_cost
+learning/experience_updater.py:310: [hint_d] w_token: float = self.cfg.evaluation.reward_w_token
+learning/experience_updater.py:311: [hint_d] w_steps: float = self.cfg.evaluation.reward_w_steps
+learning/experience_updater.py:378: [hint_c] if step.get("op_preview"):
+learning/experience_updater.py:379: [hint_c] parts.append(f"op: {step['op_preview']}")
+learning/experience_updater.py:397: [hint_c] # Result preview: cols and first 2 rows, inline.
+learning/experience_updater.py:398: [hint_c] rp = step.get("result_preview")
+learning/heldout_runner.py:3: [hint_d] Minimal helper: reads learning.jsonl and evaluation.jsonl, filters by
+learning/per_db/experience_updater.py:106: [hint_d] w_cost: float = self.cfg.evaluation.reward_w_cost
+learning/per_db/experience_updater.py:107: [hint_d] w_token: float = self.cfg.evaluation.reward_w_token
+learning/per_db/experience_updater.py:108: [hint_d] w_steps: float = self.cfg.evaluation.reward_w_steps
+learning/per_db/experience_updater.py:176: [hint_c] if step.get("op_preview"):
+learning/per_db/experience_updater.py:177: [hint_c] parts.append(f"op: {step['op_preview']}")
+learning/per_db/experience_updater.py:193: [hint_c] rp = step.get("result_preview")
+learning/per_db/experience_updater.py:317: [hint_b] # the full sample object.  Fall back to the class-level inference.
+learning/per_db/grpo.py:384: [hint_d] new_batches_this_session = 0
+learning/per_db/grpo.py:485: [hint_d] # 4. Optional evaluation
+learning/per_db/grpo.py:490: [hint_d] _tqdm_write(f"  [step {step}] Running evaluation…")
+learning/per_db/grpo.py:507: [hint_d] # Evaluation adapted for db-specific experience injection
+learning/per_db/grpo.py:511: [hint_d] """Evaluation pass using per-db experience injection."""
+learning/per_db/grpo.py:517: [hint_d] concurrency = self.config.evaluation.concurrency
+learning/per_db/grpo.py:523: [hint_d] "Eval dataset is empty; skipping evaluation at step %d.", step
+learning/plan_enumerator.py:486: [hint_b] The reference plans are passed as the fallback *pool* so that
+learning/reflexion/cli.py:10: [hint_d] python -m learning.reflexion.cli --config experiments/learning_ablation/reflexion/config.yaml [overrides...]
+learning/reflexion/cli.py:90: [hint_d] f"  python -m learning.reflexion.cli --config experiments/learning_ablation/reflexion/config.yaml\n"
+learning/reflexion/cli.py:93: [hint_d] f"  python -m learning.reflexion.cli --config experiments/learning_ablation/reflexion/config.yaml "
+learning/reflexion/experience_updater.py:36: [hint_b] # If they are absent we fall back to adapted versions of the GRPO prompts.
+learning/reflexion/experience_updater.py:49: [hint_d] rather than a group-normalised z-score.  This is the ablation baseline that
+learning/reflexion/experience_updater.py:79: [hint_d] w_cost: float = self.cfg.evaluation.reward_w_cost
+learning/reflexion/experience_updater.py:80: [hint_d] w_token: float = self.cfg.evaluation.reward_w_token
+learning/reflexion/experience_updater.py:81: [hint_d] w_steps: float = self.cfg.evaluation.reward_w_steps
+learning/reflexion/experience_updater.py:109: [hint_c] if step.get("op_preview"):
+learning/reflexion/experience_updater.py:110: [hint_c] parts.append(f"op: {step['op_preview']}")
+learning/reflexion/experience_updater.py:126: [hint_c] rp = step.get("result_preview")
+learning/reflexion/experience_updater.py:163: [hint_b] # available, otherwise fall back to the GRPO summary template
+learning/reflexion/experience_updater.py:192: [hint_b] # Fallback: reuse GRPO summary template, replacing the
+learning/reflexion/experience_updater.py:316: [hint_b] # Fallback: adapt the GRPO group-advantage prompt to a
+learning/reflexion/grpo.py:11: [hint_d] python -m learning.reflexion.cli --config experiments/learning_ablation/reflexion/config.yaml [overrides...]
+learning/rollout_manager.py:30: [MCP] # Compact per-step execution profile from MCP server logs.
+learning/rollout_manager.py:166: [hint_b] f"Sample '{s.id}' has no 'db' or 'db_path' field and no global fallback is set. "
+learning/utils.py:88: [hint_d] help="Optional JSONL file for evaluation; if omitted, practice data is reused.",
+learning/utils.py:163: [hint_d] help="If set, run periodic evaluation using eval_path (or practice_path when omitted).",
+learning/utils.py:170: [hint_d] help="When to run evaluation if enabled.",
+learning/utils.py:182: [hint_d] help="Maximum concurrent agent runs during evaluation.",
+learning/utils.py:198: [hint_d] parser.add_argument("--reward_w_sr", type=float, default=None, help="Reward weight for success rate.")
+learning/utils.py:222: [hint_d] e = cfg.evaluation
+learning/utils.py:279: [hint_d] # evaluation
+learning/verify.py:6: [hint_d] sr       — binary success rate (1.0 = exact match, 0.0 = wrong)
+learning/verify.py:213: [hint_b] # 5. CSV fallback even for single-column
+learning/verify.py:234: [hint_d] Delegates entirely to ``swan.evaluation.utils.evaluate_ground_truth`` so
+learning/verify.py:240: [hint_d] from swan.evaluation.utils import GroundTruth, evaluate_ground_truth
+learning/verify.py:281: [hint_b] final_answer        str               agent's text response (fallback)
+learning/verify.py:294: [hint_b] 2. Free-text parsing of ``final_answer``  (fallback)
+learning/verify.py:321: [hint_b] # --- Parse predicted rows: CSV first, free-text fallback ---
+mcp_server.py:23: [MCP] # .buffer) accessible so mcp.server.stdio can still write JSON-RPC frames.
+mcp_server.py:28: [MCP] mcp.server.stdio writes JSON-RPC via sys.stdout.buffer (the raw binary
+mcp_server.py:36: [MCP] # Expose the raw binary buffer -- mcp.server.stdio uses this.
+mcp_server.py:62: [MCP] import mcp.server.stdio
+mcp_server.py:63: [MCP] import mcp.types as types
+mcp_server.py:64: [MCP] from mcp.server.lowlevel import NotificationOptions, Server
+mcp_server.py:65: [MCP] from mcp.server.lowlevel.server import request_ctx
+mcp_server.py:66: [MCP] from mcp.server.models import InitializationOptions
+mcp_server.py:88: [hint_c] # inspection tools (list_relations / describe_relation / preview_relation), and
+mcp_server.py:304: [MCP] return run_abs / "logs" / "mcp_server"
+mcp_server.py:315: [hint_c] def _safe_preview(v: Any, *, max_chars: int = 8_000) -> Any:
+mcp_server.py:325: [hint_c] out = [_safe_preview(x, max_chars=max_chars) for x in v[:200]]
+mcp_server.py:335: [hint_c] out[str(k)] = _safe_preview(vv, max_chars=max_chars)
+mcp_server.py:409: [hint_c] line = json.dumps(_safe_preview(payload), ensure_ascii=False, separators=(",", ":"))
+mcp_server.py:453: [hint_b] # Tool outputs must be serializable; use a safe fallback so a single
+mcp_server.py:463: [hint_c] _DATA_TOOLS = frozenset({"run_sql", "preview_relation", "describe_relation", "list_relations"})
+mcp_server.py:494: [hint_b] # Not JSON — fall back to hard string truncation.
+mcp_server.py:581: [hint_d] # Ablation mode: only expose run_sql (unrestricted) alongside session tools.
+mcp_server.py:676: [hint_c] "arguments": _safe_preview(dict(args)),
+mcp_server.py:690: [hint_c] "arguments": _safe_preview(dict(args)),
+mcp_server.py:741: [hint_c] "arguments": _safe_preview(dict(args)),
+mcp_server.py:786: [MCP] async with mcp.server.stdio.stdio_server() as (read_stream, write_stream):
+runners/__init__.py:1: [hint_d] """Reusable batch runners for agent and baseline evaluation."""
+runners/agent.py:95: [hint_b] def _csv_filename_from_question_id(question_id: str, *, fallback: str) -> str:
+runners/agent.py:102: [hint_b] s = (question_id or "").strip() or fallback
+runners/agent.py:111: [hint_b] name = fallback
+runners/agent.py:117: [hint_b] def _run_folder_from_question_id(question_id: str, *, fallback: str, ts: str) -> str:
+runners/agent.py:121: [hint_b] s = (question_id or "").strip() or fallback
+runners/agent.py:128: [hint_b] base = "".join(cleaned).strip().strip(".") or fallback
+runners/agent.py:574: [hint_b] base = _csv_filename_from_question_id(j.question_id, fallback=f"line_{j.idx}")
+runners/agent.py:591: [hint_b] base = _run_folder_from_question_id(j.question_id, fallback=f"line_{j.idx}", ts=ts)
+runners/agentic_blendsql.py:2: [hint_d] """Batch runner: BlendSQL agent over the common evaluation JSONL format.
+runners/agentic_blendsql.py:200: [hint_b] base = _csv_filename_from_question_id(j.question_id, fallback=f"line_{j.idx}")
+runners/agentic_blendsql.py:217: [hint_b] base = _run_folder_from_question_id(j.question_id, fallback=f"line_{j.idx}", ts=ts)
+runners/agentic_text2sql.py:2: [hint_d] """Batch runner: Text2SQL agent over the common evaluation JSONL format.
+runners/agentic_text2sql.py:177: [hint_b] base = _csv_filename_from_question_id(j.question_id, fallback=f"line_{j.idx}")
+runners/agentic_text2sql.py:194: [hint_b] base = _run_folder_from_question_id(j.question_id, fallback=f"line_{j.idx}", ts=ts)
+swan/evaluation/utils.py:2: [hint_d] General-purpose evaluation utilities for SWAN-style table answers.
+swan/evaluation/utils.py:8: [hint_d] - **Success Rate (SR)**: binary perfect-match metric
+swan/evaluation/utils.py:58: [hint_d] # Alignment + evaluation
+swan/evaluation/utils.py:250: [hint_d] gt empty, pred non-empty → precision = 0, f1 = 0.
+swan/evaluation/utils.py:336: [hint_d] # Column alignment + evaluation
+swan/preprocess.py:10: [hint_d] evaluation.jsonl                  -- 80 randomly sampled entries
+swan/preprocess.py:14: [hint_d] - evaluation.jsonl will not contain any question_id already present in
+swan/preprocess.py:104: [hint_b] # Fallback: strip non-identifier characters
+swan/preprocess.py:251: [hint_d] write_jsonl(test, output_dir / "evaluation.jsonl")
+tools/__init__.py:12: [hint_c] from tools.preview_relation import TOOL_PLUGIN as _PREVIEW_RELATION_PLUGIN
+tools/__init__.py:32: [hint_c] "Execute the current SQL against its DuckDB database(s) and show a small preview of results (first ~20 rows). "
+tools/__init__.py:44: [hint_c] _PREVIEW_RELATION_PLUGIN,
+tools/column_mapping.py:133: [hint_c] "preview_sql": {
+tools/column_mapping.py:135: [hint_c] "description": "Optional read-only SELECT/WITH to preview after apply.",
+tools/column_mapping.py:139: [hint_c] "description": "Max rows to return for preview_sql (1-1000). If null, defaults to 200.",
+tools/column_mapping.py:268: [hint_c] preview_sql = args.get("preview_sql")
+tools/column_mapping.py:269: [hint_c] preview = None
+tools/column_mapping.py:270: [hint_c] if isinstance(preview_sql, str) and preview_sql.strip():
+tools/column_mapping.py:271: [hint_c] preview = run_readonly_query_on_conn(conn=sess.conn, sql_text=preview_sql, limit_rows=limit)
+tools/column_mapping.py:279: [hint_c] "preview": preview,
+tools/column_mapping.py:290: [hint_c] preview_sql=args.get("preview_sql"),
+tools/edit_duckdb.py:74: [hint_c] preview_sql: Optional[str],
+tools/edit_duckdb.py:162: [hint_c] preview: Optional[Dict[str, Any]] = None
+tools/edit_duckdb.py:163: [hint_c] if isinstance(preview_sql, str) and preview_sql.strip():
+tools/edit_duckdb.py:164: [hint_c] if not is_readonly_sql(preview_sql):
+tools/edit_duckdb.py:165: [hint_c] raise ValueError("preview_sql must be read-only SELECT/WITH.")
+tools/edit_duckdb.py:166: [hint_c] q = preview_sql.strip()
+tools/edit_duckdb.py:173: [hint_c] preview = {"columns": cols, "rows": rows, "row_count": int(len(rows)), "limit_rows": int(limit_rows)}
+tools/edit_duckdb.py:182: [hint_c] "preview": preview,
+tools/edit_duckdb.py:230: [hint_c] "preview_sql": {
+tools/edit_duckdb.py:232: [hint_c] "description": "Optional read-only SELECT/WITH to run after edits for a small preview.",
+tools/edit_duckdb.py:236: [hint_c] "description": "Max rows to return for preview_sql (1-1000). If null, defaults to 200.",
+tools/edit_duckdb.py:251: [hint_b] # For read-only sessions (e.g. default chat session), fall back to the normal edit_duckdb behavior
+tools/edit_duckdb.py:279: [hint_c] preview_sql=args.get("preview_sql"),
+tools/edit_duckdb.py:320: [hint_c] preview_sql = args.get("preview_sql")
+tools/edit_duckdb.py:321: [hint_c] preview = None
+tools/edit_duckdb.py:322: [hint_c] if isinstance(preview_sql, str) and preview_sql.strip():
+tools/edit_duckdb.py:323: [hint_c] if not is_readonly_sql(preview_sql):
+tools/edit_duckdb.py:324: [hint_c] raise ValueError("preview_sql must be read-only SELECT/WITH.")
+tools/edit_duckdb.py:325: [hint_c] preview = run_readonly_query_on_conn(
+tools/edit_duckdb.py:327: [hint_c] sql_text=preview_sql,
+tools/edit_duckdb.py:337: [hint_c] "preview": preview,
+tools/edit_duckdb.py:347: [hint_c] preview_sql=args.get("preview_sql"),
+tools/llm_map.py:38: [hint_c] plan_id,
+tools/llm_map.py:94: [hint_c] # These options affect execution performance/UX, not the semantic work being confirmed.
+tools/llm_map.py:98: [hint_c] "preview_sql",
+tools/llm_map.py:263: [hint_c] "action='run' (default) executes immediately; action='plan' previews token cost only. "
+tools/llm_map.py:272: [hint_c] "description": "Default 'run'. Use 'plan' to preview token cost before executing.",
+tools/llm_map.py:326: [hint_c] "confirm": {"type": ["boolean", "null"], "description": "Required only for two-step plan→run flow."},
+tools/llm_map.py:327: [hint_c] "plan_id": {"type": ["string", "null"], "description": "Required only for two-step plan→run flow."},
+tools/llm_map.py:332: [hint_c] # cache, target_db_path, dest_db_name, preview_sql, limit_rows
+tools/llm_map.py:610: [hint_c] map_id = plan_id(map_id_payload)
+tools/llm_map.py:662: [hint_c] pid = plan_id(fp_payload)
+tools/llm_map.py:687: [hint_c] "plan_id": pid,
+tools/llm_map.py:701: [hint_c] "note": "To execute, call again with action='run', confirm=true, and the same plan_id.",
+tools/llm_map.py:705: [hint_c] plan_id_in = args.get("plan_id")
+tools/llm_map.py:706: [hint_c] if isinstance(plan_id_in, str) and plan_id_in.strip():
+tools/llm_map.py:707: [hint_c] # Two-step flow: validate confirm + plan_id fingerprint.
+tools/llm_map.py:708: [hint_c] confirm = args.get("confirm")
+tools/llm_map.py:709: [hint_c] if confirm is not True:
+tools/llm_map.py:710: [hint_c] raise ValueError("When plan_id is provided, confirm=true is required.")
+tools/llm_map.py:711: [hint_c] if plan_id_in.strip() != pid:
+tools/llm_map.py:713: [hint_c] "plan_id mismatch.\n"
+tools/llm_map.py:714: [hint_c] f"- provided: {plan_id_in.strip()}\n"
+tools/llm_map.py:717: [hint_c] "Re-run action='plan' and use the returned plan_id."
+tools/llm_map.py:888: [hint_b] # Determine source column to match against (defaults to legacy/distinct_from column; fallback to target column).
+tools/llm_map.py:1014: [hint_c] preview = None
+tools/llm_map.py:1015: [hint_c] preview_sql = args.get("preview_sql")
+tools/llm_map.py:1016: [hint_c] if not preview_sql and temp_out:
+tools/llm_map.py:1017: [hint_c] preview_sql = f"SELECT * FROM {temp_out_q} LIMIT 20"
+tools/llm_map.py:1018: [hint_c] if isinstance(preview_sql, str) and preview_sql.strip() and temp_out:
+tools/llm_map.py:1020: [hint_c] preview = run_readonly_query_on_conn(
+tools/llm_map.py:1021: [hint_c] conn=sess.conn, sql_text=preview_sql, limit_rows=limit
+tools/llm_map.py:1024: [hint_c] preview = None
+tools/llm_map.py:1033: [hint_c] "preview": preview,
+tools/llm_map.py:1043: [hint_c] "plan_id": pid,
+tools/llm_map.py:1065: [hint_c] out["mapping_preview"] = [{"from": k, "to": v} for (k, v) in mapping_pairs[:100]]
+tools/llm_map.py:1087: [hint_c] preview_sql = args.get("preview_sql")
+tools/llm_map.py:1088: [hint_c] preview = None
+tools/llm_map.py:1089: [hint_c] if isinstance(preview_sql, str) and preview_sql.strip():
+tools/llm_map.py:1090: [hint_c] preview = run_readonly_query_on_conn(conn=sess.conn, sql_text=preview_sql, limit_rows=limit)
+tools/llm_map.py:1098: [hint_c] "preview": preview,
+tools/llm_map.py:1102: [hint_c] "plan_id": pid,
+tools/llm_map.py:1123: [hint_c] out["mapping_preview"] = [{"from": k, "to": v} for (k, v) in mapping_pairs[:100]]
+tools/llm_map.py:1133: [hint_c] preview_sql=args.get("preview_sql"),
+tools/llm_map.py:1137: [hint_c] "plan_id": pid,
+tools/llm_map.py:1157: [hint_c] edit_res["mapping_preview"] = [{"from": k, "to": v} for (k, v) in mapping_pairs[:100]]
+tools/llm_reduce.py:17: [hint_c] plan_id,
+tools/llm_reduce.py:23: [hint_c] # These options affect execution performance/UX, not the semantic question being confirmed.
+tools/llm_reduce.py:24: [hint_c] "preview_sql",
+tools/llm_reduce.py:135: [hint_c] "action='run' (default) executes immediately; action='plan' previews token cost only."
+tools/llm_reduce.py:143: [hint_c] "description": "Default 'run'. Use 'plan' to preview token cost before executing.",
+tools/llm_reduce.py:167: [hint_c] "confirm": {
+tools/llm_reduce.py:171: [hint_c] "plan_id": {
+tools/llm_reduce.py:173: [hint_c] "description": "Only required when using the two-step plan→run flow: must match the plan_id from action='plan'.",
+tools/llm_reduce.py:267: [hint_c] pid = plan_id(fp_payload)
+tools/llm_reduce.py:272: [hint_c] "plan_id": pid,
+tools/llm_reduce.py:282: [hint_c] "note": "To execute, call again with action='run', confirm=true, and the same plan_id.",
+tools/llm_reduce.py:286: [hint_c] plan_id_in = args.get("plan_id")
+tools/llm_reduce.py:287: [hint_c] if isinstance(plan_id_in, str) and plan_id_in.strip():
+tools/llm_reduce.py:288: [hint_c] # Two-step flow: validate confirm + plan_id fingerprint.
+tools/llm_reduce.py:289: [hint_c] confirm = args.get("confirm")
+tools/llm_reduce.py:290: [hint_c] if confirm is not True:
+tools/llm_reduce.py:291: [hint_c] raise ValueError("When plan_id is provided, confirm=true is required.")
+tools/llm_reduce.py:292: [hint_c] if plan_id_in.strip() != pid:
+tools/llm_reduce.py:294: [hint_c] "plan_id mismatch.\n"
+tools/llm_reduce.py:295: [hint_c] f"- provided: {plan_id_in.strip()}\n"
+tools/llm_reduce.py:298: [hint_c] "Re-run action='plan' and use the returned plan_id."
+tools/llm_reduce.py:307: [hint_c] "plan_id": pid,
+tools/preview_relation.py:50: [hint_c] def _preview_relation_tool() -> Dict[str, Any]:
+tools/preview_relation.py:53: [hint_c] "name": "preview_relation",
+tools/preview_relation.py:55: [hint_c] "Preview example rows from a table/view to disambiguate ambiguous column names and spot corruption. "
+tools/preview_relation.py:81: [hint_c] def _preview_relation_handler_factory(rt: ToolRuntime) -> Callable[[Dict[str, Any]], Any]:
+tools/preview_relation.py:122: [hint_c] TOOL_PLUGIN = ToolPlugin(tool=_preview_relation_tool(), handler_factory=_preview_relation_handler_factory)
+tools/row_transform.py:29: [hint_b] def _validate_column_list(cols: Any, *, fallback: Sequence[str]) -> List[str]:
+tools/row_transform.py:31: [hint_b] return list(fallback)
+tools/row_transform.py:36: [hint_b] out = list(fallback)
+tools/row_transform.py:143: [hint_c] "preview_sql": {
+tools/row_transform.py:145: [hint_c] "description": "Optional read-only SELECT/WITH to preview after apply.",
+tools/row_transform.py:171: [hint_b] cols = _validate_column_list(args.get("columns"), fallback=[])
+tools/row_transform.py:242: [hint_c] preview_sql = args.get("preview_sql")
+tools/row_transform.py:243: [hint_c] preview = None
+tools/row_transform.py:244: [hint_c] if isinstance(preview_sql, str) and preview_sql.strip():
+tools/row_transform.py:245: [hint_c] preview = run_readonly_query_on_conn(conn=sess.conn, sql_text=preview_sql, limit_rows=limit)
+tools/row_transform.py:253: [hint_c] "preview": preview,
+tools/row_transform.py:264: [hint_c] preview_sql=args.get("preview_sql"),
+tools/run_blendsql.py:90: [hint_c] preview = blendsql[:120].replace("\n", " ")
+tools/run_blendsql.py:95: [hint_c] logger.info("[run_blendsql] llm_op_token_usage query=%r %s", preview, summary)
+tools/run_blendsql.py:110: [hint_c] "Omit the subquery only when you have confirmed the required data is missing from the schema. "
+tools/run_blendsql.py:198: [hint_c] out["rows"] = rows[:200]  # Limit preview
+tools/run_sql.py:351: [hint_d] accepted and validated before execution.  When False (ablation version),
+utils/llm.py:138: [hint_c] def plan_id(payload: Dict[str, Any]) -> str:

@@ -1,0 +1,215 @@
+.old_tower/src/tower/graph/nodes.py:226: [hint_c] # Approval
+.old_tower/src/tower/graph/nodes.py:230: [hint_c] APPROVAL_REQUIRED = {"bash", "write_file", "delete_file", "move_file"}
+.old_tower/src/tower/graph/nodes.py:233: [hint_c] def _check_approval(tool_name: str, args: dict) -> bool:
+.old_tower/src/tower/graph/nodes.py:239: [hint_c] if tool_name not in APPROVAL_REQUIRED:
+.old_tower/src/tower/graph/nodes.py:248: [hint_c] approved = interrupt({
+.old_tower/src/tower/graph/nodes.py:249: [hint_c] "type": "approval",
+.old_tower/src/tower/graph/nodes.py:253: [hint_c] return bool(approved)
+.old_tower/src/tower/graph/nodes.py:420: [hint_c] if not _check_approval(tool_name, tc["args"]):
+.old_tower/src/tower/graph/nodes.py:421: [hint_c] result = {"error": "User denied approval"}
+.old_tower/src/tower/main.py:220: [hint_c] if isinstance(intr_value, dict) and intr_value.get("type") == "approval":
+.old_tower/src/tower/main.py:225: [hint_c] title="[bold yellow]⚠ Approval Required[/]",
+.old_tower/src/tower/main.py:230: [hint_c] approved = answer in ("y", "yes")
+.old_tower/src/tower/main.py:231: [hint_c] input_data = Command(resume=approved)
+.old_tower/src/tower/runtime/skill_loader.py:22: [MCP] mcp_servers: list[dict] = field(default_factory=list)
+.old_tower/src/tower/runtime/skill_loader.py:66: [MCP] mcp_servers=data.get("mcp_servers", []) or [],
+agents/gaussian/agent.py:4: [slurm_ident] - artifacts_in is empty → pre-computation: query DB, generate input, generate slurm
+agents/gaussian/agent.py:8: [slurm_ident] 1. First call: "generate input for N2 HF opt" → .gjf + rough slurm
+agents/gaussian/agent.py:22: [slurm_ident] generate_slurm_template,
+agents/gaussian/agent.py:85: [slurm_ident] graph.add_node("generate_slurm_template", generate_slurm_template)
+agents/gaussian/agent.py:104: [slurm_ident] graph.add_edge("generate_input", "generate_slurm_template")
+agents/gaussian/agent.py:105: [slurm_ident] graph.add_edge("generate_slurm_template", "pre_compute_done")
+agents/gaussian/agent.py:128: [slurm_ident] timeout_s=120,  # 生成输入 + 粗糙slurm，或解析输出，都是秒级
+agents/gaussian/agent.py:132: [slurm_ident] "Pre-computation: query DB → generate input → slurm template. "
+agents/gaussian/nodes.py:58: [slurm_ident] def generate_slurm_template(state) -> dict:
+agents/gaussian/nodes.py:59: [slurm_ident] """Generate rough Slurm template for HPC refinement.
+agents/gaussian/nodes.py:66: [slurm_ident] slurm = f"""#!/bin/bash
+agents/gaussian/nodes.py:67: [SLURM] #SBATCH --job-name={task.task_id}
+agents/gaussian/nodes.py:68: [SLURM] #SBATCH --mem={params.memory_mb}
+agents/gaussian/nodes.py:69: [SLURM] #SBATCH --cpus-per-task={params.nprocs}
+agents/gaussian/nodes.py:70: [SLURM] #SBATCH --time=24:00:00
+agents/gaussian/nodes.py:77: [slurm_ident] "node_history": state.node_history + ["generate_slurm_template"],
+agents/gaussian/nodes.py:79: [slurm_ident] slurm_content=slurm,
+agents/gaussian/nodes.py:80: [slurm_ident] slurm_path=f"jobs/{task.task_id}/{task.task_id}_rough.sh",
+agents/gaussian/nodes.py:96: [slurm_ident] Artifact(artifact_id=f"{task_id}-slurm",
+agents/gaussian/nodes.py:97: [slurm_ident] path=state.scratchpad["slurm_path"], type="slurm",
+agents/gaussian/nodes.py:98: [slurm_ident] description="Rough Slurm template for HPC refinement",
+agents/gaussian/prompts.py:17: [slurm_ident] - Rough Slurm template (for HPC agent refinement)
+agents/hpc/__init__.py:1: [slurm_ident] """HPC agent — cluster resource query, Slurm refinement, job submission."""
+agents/hpc/agent.py:1: [slurm_ident,hint_b] """HPC agent — real cluster submission with Slurm, fallback to local bash.
+agents/hpc/agent.py:4: [slurm_ident] analyze_artifacts → generate_slurm → submit → pre_done
+agents/hpc/agent.py:6: [SLURM,hint_b] All analysis and generation is LLM-powered. Real sbatch or local bash fallback.
+agents/hpc/agent.py:14: [slurm_ident] generate_slurm,
+agents/hpc/agent.py:31: [slurm_ident] .add_node("generate_slurm", generate_slurm)
+agents/hpc/agent.py:36: [slurm_ident] .add_edge("analyze_artifacts", "generate_slurm")
+agents/hpc/agent.py:37: [slurm_ident] .add_edge("generate_slurm", "submit")
+agents/hpc/agent.py:53: [SLURM] cleanup_steps=["scancel old jobs"],
+agents/hpc/agent.py:58: [slurm_ident] "HPC agent — analyze cluster resources, generate Slurm scripts, "
+agents/hpc/agent.py:59: [SLURM,hint_b] "submit via sbatch (or local bash fallback). Returns job ID and log artifact."
+agents/hpc/nodes.py:1: [slurm_ident] """HPC agent nodes — analyze artifacts, generate Slurm, submit.
+agents/hpc/nodes.py:4: [slurm_ident] analyze_artifacts → generate_slurm → submit → pre_done
+agents/hpc/nodes.py:26: [slurm_ident] HPC_GENERATE_SLURM_PROMPT = _load_prompt("hpc_generate_slurm.md")
+agents/hpc/nodes.py:62: [slurm_ident] """Query available Slurm partitions."""
+agents/hpc/nodes.py:65: [SLURM] "sinfo -o '%P|%c|%m|%a|%D' 2>/dev/null",
+agents/hpc/nodes.py:111: [hint_b] # Fallback: construct run_command from artifacts if not in params
+agents/hpc/nodes.py:156: [hint_b] data = _fallback_analysis(resources, run_command, agent_name, nvme_available, nvme_path)
+agents/hpc/nodes.py:171: [hint_b] def _fallback_analysis(resources: dict, run_command: str, agent_name: str,
+agents/hpc/nodes.py:173: [hint_b] """Fallback resource analysis when LLM is unavailable."""
+agents/hpc/nodes.py:187: [slurm_ident] "exec_mode": "slurm",
+agents/hpc/nodes.py:188: [SLURM] "submit_mode": "sbatch",
+agents/hpc/nodes.py:195: [slurm_ident] # Generate Slurm script
+agents/hpc/nodes.py:199: [slurm_ident] def generate_slurm(state) -> dict:
+agents/hpc/nodes.py:200: [slurm_ident] """Generate a complete Slurm batch script from the resource analysis."""
+agents/hpc/nodes.py:209: [slurm_ident] prompt = HPC_GENERATE_SLURM_PROMPT.format(
+agents/hpc/nodes.py:223: [slurm_ident] exec_mode=analysis.get("exec_mode", "slurm"),
+agents/hpc/nodes.py:231: [slurm_ident] HumanMessage(content="Generate the Slurm script."),
+agents/hpc/nodes.py:234: [slurm_ident] slurm_script = data.get("slurm_script", "")
+agents/hpc/nodes.py:236: [slurm_ident,hint_b] slurm_script = _fallback_slurm(analysis, sp.get("run_command", ""), run_dir)
+agents/hpc/nodes.py:239: [slurm_ident] "node_history": state.node_history + ["generate_slurm"],
+agents/hpc/nodes.py:240: [slurm_ident] **_update_scratchpad(state, slurm_script=slurm_script, run_dir=run_dir),
+agents/hpc/nodes.py:244: [slurm_ident,hint_b] def _fallback_slurm(analysis: dict, run_command: str, job_dir: str = "") -> str:
+agents/hpc/nodes.py:245: [slurm_ident,hint_b] """Fallback Slurm script when LLM is unavailable."""
+agents/hpc/nodes.py:259: [SLURM] #SBATCH --job-name={job_name}
+agents/hpc/nodes.py:260: [SLURM] #SBATCH --nodes=1
+agents/hpc/nodes.py:261: [SLURM] #SBATCH --time={days}-{hours:02d}:00:00
+agents/hpc/nodes.py:262: [SLURM] #SBATCH --ntasks-per-node=1
+agents/hpc/nodes.py:263: [SLURM] #SBATCH --cpus-per-task={omp}
+agents/hpc/nodes.py:264: [SLURM] #SBATCH --partition={partition}
+agents/hpc/nodes.py:265: [SLURM] #SBATCH --mem={mem_gb}G
+agents/hpc/nodes.py:266: [SLURM] #SBATCH --no-requeue{out_err}
+agents/hpc/nodes.py:281: [slurm_ident] export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
+agents/hpc/nodes.py:303: [SLURM,hint_b] """Submit the Slurm script via sbatch, or fallback to local bash."""
+agents/hpc/nodes.py:306: [slurm_ident] slurm_script = sp.get("slurm_script", "")
+agents/hpc/nodes.py:310: [slurm_ident] if not slurm_script:
+agents/hpc/nodes.py:323: [slurm_ident] script_path.write_text(slurm_script)
+agents/hpc/nodes.py:326: [SLURM] submit_mode = analysis.get("submit_mode", "sbatch")
+agents/hpc/nodes.py:330: [SLURM] if submit_mode == "sbatch":
+agents/hpc/nodes.py:333: [SLURM] ["sbatch", str(script_path)],
+agents/hpc/nodes.py:343: [hint_b] # Fallback: run locally
+agents/hpc/nodes.py:349: [SLURM] # sbatch not available — local execution
+agents/hpc/nodes.py:374: [slurm_ident] slurm_path=str(script_path),
+agents/hpc/nodes.py:391: [slurm_ident] slurm_path = sp.get("slurm_path", "")
+agents/hpc/nodes.py:400: [slurm_ident] slurm_artifact_id=f"{task_id}-slurm",
+agents/hpc/nodes.py:406: [slurm_ident] artifact_id=f"{task_id}-slurm",
+agents/hpc/nodes.py:407: [slurm_ident] path=slurm_path,
+agents/hpc/nodes.py:408: [slurm_ident] type="slurm",
+agents/hpc/nodes.py:409: [slurm_ident] description=f"Slurm script for {job_id}",
+agents/monitor/agent.py:1: [SLURM] """Monitor agent — real Slurm job polling via sacct/squeue.
+agents/monitor/agent.py:41: [slurm_ident] # Slurm query helpers
+agents/monitor/agent.py:46: [SLURM] """Query Slurm job state via sacct or squeue. Returns state string."""
+agents/monitor/agent.py:49: [SLURM] ["sacct", "-j", job_id, "--format=State", "--noheader", "-P"],
+agents/monitor/agent.py:60: [SLURM] ["squeue", "-j", job_id, "--noheader", "-o", "%T"],
+agents/monitor/agent.py:82: [slurm_ident] """Poll Slurm jobs until all terminal or max wait exceeded."""
+agents/monitor/agent.py:140: [slurm_ident] "suggestion": f"See slurm-{jid}.out for details" if st in BAD else "",
+agents/monitor/agent.py:163: [hint_b] # Fallback: find any .log file in run_dir
+agents/monitor/agent.py:180: [slurm_ident] # Slurm output lands in $PWD (submission dir) by default
+agents/monitor/agent.py:183: [slurm_ident] sf = Path(f"slurm-{jid}{suffix}")
+agents/monitor/agent.py:187: [slurm_ident] error_content += f"[slurm-{jid}{suffix}]\n{txt[-3000:]}\n"
+agents/monitor/agent.py:218: [slurm_ident] full_content = f"=== COMPUTATION LOG ===\n{log_content}\n\n=== SLURM OUTPUT ===\n{error_content}"
+agents/monitor/agent.py:275: [SLURM] "Monitor agent — polls Slurm jobs via sacct/squeue, "
+agents/orca/agent.py:4: [slurm_ident] - artifacts_in empty → pre: read orbitals, generate .inp, generate slurm
+agents/orca/agent.py:35: [slurm_ident] def generate_slurm(state: OrcaState) -> dict:
+agents/orca/agent.py:36: [slurm_ident] """Generate rough Slurm for HPC refinement."""
+agents/orca/agent.py:37: [slurm_ident] state.scratchpad["slurm_generated"] = True
+agents/orca/agent.py:38: [slurm_ident] return {"node_history": state.node_history + ["generate_slurm"]}
+agents/orca/agent.py:50: [slurm_ident] Artifact(artifact_id=f"{state.task_id}-slurm",
+agents/orca/agent.py:52: [slurm_ident] type="slurm", description="Rough Slurm template",
+agents/orca/agent.py:112: [slurm_ident] graph.add_node("generate_slurm", generate_slurm)
+agents/orca/agent.py:122: [slurm_ident] graph.add_edge("generate_input", "generate_slurm")
+agents/orca/agent.py:123: [slurm_ident] graph.add_edge("generate_slurm", "pre_done")
+agents/orca/agent.py:146: [slurm_ident] "Orca NEVPT2/CC agent. Pre: read orbitals → generate .inp → slurm template. "
+agents/pyscf/agent.py:4: [slurm_ident] pre:  generate_input → generate_slurm → pre_done
+agents/pyscf/agent.py:21: [slurm_ident] generate_slurm,
+agents/pyscf/agent.py:66: [slurm_ident] graph.add_node("generate_slurm", generate_slurm)
+agents/pyscf/agent.py:84: [slurm_ident] # Pre chain: generate_input → generate_slurm → pre_done → finalize
+agents/pyscf/agent.py:85: [slurm_ident] graph.add_edge("generate_input", "generate_slurm")
+agents/pyscf/agent.py:86: [slurm_ident] graph.add_edge("generate_slurm", "pre_done")
+agents/pyscf/nodes.py:4: [slurm_ident] generate_input → generate_slurm → pre_done
+agents/pyscf/nodes.py:90: [hint_b] script = _fallback_script(params, task)
+agents/pyscf/nodes.py:115: [hint_b] def _fallback_script(params, task) -> str:
+agents/pyscf/nodes.py:116: [hint_b] """Fallback template if LLM is unavailable."""
+agents/pyscf/nodes.py:118: [hint_b] return f'''"""PySCF script — generated by Tower (fallback)."""
+agents/pyscf/nodes.py:141: [slurm_ident] # Pre-computation: Slurm + done
+agents/pyscf/nodes.py:145: [slurm_ident] def generate_slurm(state) -> dict:
+agents/pyscf/nodes.py:146: [slurm_ident] """Generate rough Slurm template for HPC refinement."""
+agents/pyscf/nodes.py:163: [slurm_ident] slurm = f"""#!/bin/bash
+agents/pyscf/nodes.py:164: [SLURM] #SBATCH --job-name={task_id}
+agents/pyscf/nodes.py:165: [SLURM] #SBATCH --nodes=1
+agents/pyscf/nodes.py:166: [SLURM] #SBATCH --time={wall_h // 24}-{wall_h % 24:02d}:00:00
+agents/pyscf/nodes.py:167: [SLURM] #SBATCH --ntasks-per-node=1
+agents/pyscf/nodes.py:168: [SLURM] #SBATCH --cpus-per-task={omp}
+agents/pyscf/nodes.py:169: [SLURM] #SBATCH --partition={partition_hint}
+agents/pyscf/nodes.py:170: [SLURM] #SBATCH --mem={mem_gb}G
+agents/pyscf/nodes.py:171: [SLURM] #SBATCH --no-requeue
+agents/pyscf/nodes.py:183: [slurm_ident] "node_history": state.node_history + ["generate_slurm"],
+agents/pyscf/nodes.py:187: [slurm_ident] slurm_content=slurm,
+agents/pyscf/nodes.py:188: [slurm_ident] slurm_path=f"{run_dir}/pyscf_rough.sh",
+agents/pyscf/nodes.py:198: [slurm_ident] # Write the Python script to disk (slurm template stays in scratchpad for HPC reference only)
+agents/pyscf/nodes.py:218: [slurm_ident] artifact_id=f"{task_id}-slurm",
+agents/pyscf/nodes.py:219: [slurm_ident] path=sp.get("slurm_path", ""),
+agents/pyscf/nodes.py:220: [slurm_ident] type="slurm",
+agents/pyscf/nodes.py:221: [slurm_ident] description="Rough Slurm template for HPC refinement",
+agents/pyscf/nodes.py:264: [hint_b] # Fallback: try to read log file from disk
+agents/supervisor/agent.py:83: [hint_b] """Use LLM to decompose the task, with fallback to heuristics."""
+agents/supervisor/agent.py:115: [hint_b] # Fallback: keyword heuristics
+agents/supervisor/agent.py:120: [hint_b] """Keyword-based fallback planner."""
+agents/supervisor/agent.py:319: [slurm_ident] HPC gets job requests derived from previous agent's slurm artifacts.
+agents/supervisor/agent.py:330: [hint_d] spin=0,
+agents/supervisor/agent.py:353: [slurm_ident] slurm_id = ""
+agents/supervisor/agent.py:371: [slurm_ident] elif a_type == "slurm":
+agents/supervisor/agent.py:372: [slurm_ident] slurm_id = a_id
+agents/supervisor/agent.py:376: [slurm_ident] if prev_agent and (slurm_id or run_command_id or script_id):
+agents/supervisor/agent.py:380: [slurm_ident] rough_slurm_artifact_id=slurm_id,
+agents/supervisor/agent.py:390: [slurm_ident] rough_slurm_artifact_id="pending",
+agents/supervisor/agent.py:447: [slurm_ident] return f"Generate Slurm and submit jobs for: {task}"
+agents/supervisor/prompts.py:15: [slurm_ident] - hpc: cluster resource query, Slurm script refinement, job submission
+contracts/src/contracts/agent_task.py:66: [slurm_ident] type: Literal["fchk", "json", "log", "slurm", "inp", "gjf", "hess"]
+contracts/src/contracts/hpc_task.py:3: [SLURM] Real cluster submission: analyze artifacts, generate Slurm, sbatch.
+contracts/src/contracts/hpc_task.py:4: [slurm_ident] Falls back to local bash execution when no Slurm is available.
+contracts/src/contracts/hpc_task.py:14: [slurm_ident] rough_slurm_artifact_id: str = ""
+contracts/src/contracts/hpc_task.py:38: [slurm_ident] slurm_artifact_id: str = ""        # artifact ID of the generated Slurm script
+contracts/src/contracts/hpc_task.py:43: [slurm_ident] final_slurm_artifact_ids: dict[str, str] = Field(default_factory=dict)
+contracts/src/contracts/monitor_task.py:3: [SLURM] Real Slurm job polling via sacct/squeue, log reading, and result delivery.
+mcp_servers/hpc-mcp/src/hpc_mcp/server.py:25: [SLURM] TODO: domain developer implements squeue/sinfo/sacct parsing.
+mcp_servers/hpc-mcp/src/hpc_mcp/server.py:35: [slurm_ident] async def queue_status_submit(slurm_script_path: str) -> dict:
+mcp_servers/hpc-mcp/src/hpc_mcp/server.py:36: [SLURM] """Submit a job via sbatch.
+mcp_servers/hpc-mcp/src/hpc_mcp/server.py:38: [SLURM] WARNING: NOT idempotent. Caller must track job_id and scancel old jobs
+mcp_servers/hpc-mcp/src/hpc_mcp/server.py:41: [SLURM] TODO: domain developer implements sbatch submission.
+mcp_servers/hpc-mcp/src/hpc_mcp/server.py:47: [slurm_ident] "script_path": slurm_script_path,
+mcp_servers/hpc-mcp/src/hpc_mcp/server.py:57: [SLURM] """Cancel a running or queued job via scancel."""
+mcp_servers/hpc-mcp/src/hpc_mcp/server.py:123: [SLURM] "description": "Submit job to cluster via sbatch (NOT idempotent)",
+mcp_servers/hpc-mcp/src/hpc_mcp/server.py:127: [slurm_ident] "slurm_script_path": {"type": "string"},
+mcp_servers/hpc-mcp/src/hpc_mcp/server.py:129: [slurm_ident] "required": ["slurm_script_path"],
+mcp_servers/hpc-mcp/src/hpc_mcp/server.py:133: [SLURM] "description": "Cancel a running/queued job via scancel",
+mcp_servers/infra-mcp/src/infra_mcp/__init__.py:1: [slurm_ident] """Infra MCP server — filesystem + template + slurm-gen tools."""
+mcp_servers/infra-mcp/src/infra_mcp/server.py:1: [slurm_ident] """Infra MCP server — filesystem, template rendering, Slurm generation.
+mcp_servers/infra-mcp/src/infra_mcp/server.py:7: [slurm_ident] - slurm-gen.render: generate Slurm script from rough template + cluster info
+mcp_servers/infra-mcp/src/infra_mcp/server.py:97: [slurm_ident] # Tool: slurm-gen.render
+mcp_servers/infra-mcp/src/infra_mcp/server.py:101: [slurm_ident] async def slurm_gen_render(rough_template: str, params: dict) -> dict:
+mcp_servers/infra-mcp/src/infra_mcp/server.py:102: [slurm_ident] """Generate a full Slurm script from rough template + cluster resource info.
+mcp_servers/infra-mcp/src/infra_mcp/server.py:104: [slurm_ident] TODO: domain developer implements actual Slurm rendering logic.
+mcp_servers/infra-mcp/src/infra_mcp/server.py:121: [slurm_ident] "slurm-gen.render": slurm_gen_render,
+mcp_servers/infra-mcp/src/infra_mcp/server.py:158: [slurm_ident] "slurm-gen.render": {
+mcp_servers/infra-mcp/src/infra_mcp/server.py:159: [slurm_ident] "description": "Generate a Slurm script from template + cluster info",
+src/tower/chat.py:125: [hint_c] # Tools that modify the system — require user confirmation
+src/tower/chat.py:206: [hint_c] def _ask_approval(tool_name: str, args: dict) -> tuple[bool, bool]:
+src/tower/chat.py:207: [hint_c] """Ask user to approve a dangerous tool call.
+src/tower/chat.py:210: [hint_c] (approved: bool, skip_remaining: bool)
+src/tower/chat.py:238: [hint_c] return True, True  # approved + skip remaining
+src/tower/chat.py:588: [hint_c] skip_confirm = False  # reset per user message
+src/tower/chat.py:600: [hint_c] # ── User confirmation for dangerous tools ──
+src/tower/chat.py:601: [hint_c] if tool_name in _DANGEROUS_TOOLS and not skip_confirm:
+src/tower/chat.py:602: [hint_c] approved, skip_confirm = _ask_approval(tool_name, tool_args)
+src/tower/chat.py:603: [hint_c] if not approved:
+src/tower/mcp/client.py:121: [MCP] # Ensure mcp_servers/ is importable
+src/tower/mcp/client.py:122: [MCP] _mcp_root = Path(__file__).resolve().parent.parent.parent.parent / "mcp_servers"
+src/tower/state/artifact_registry.py:34: [slurm_ident] type: str                                 # "fchk" | "json" | "log" | "slurm" | ...
+src/tower/state/job_registry.py:3: [slurm_ident] Tracks every Slurm job through its full lifecycle:
+src/tower/state/job_registry.py:34: [slurm_ident] job_id: str                                # Slurm job ID
+src/tower/state/job_registry.py:37: [slurm_ident] slurm_artifact_id: str = ""                # artifact_id of final Slurm script
+src/tower/state/job_registry.py:41: [SLURM] node: str = ""                             # assigned node (from squeue)
+src/tower/state/job_registry.py:69: [slurm_ident] slurm_artifact_id: str = "",
+src/tower/state/job_registry.py:79: [slurm_ident] slurm_artifact_id=slurm_artifact_id,
+src/tower/state/run_store.py:103: [hint_c] mode: Literal["live", "replay", "dry_run"] = "live"
+src/tower/tools/builtin/filesystem.py:370: [hint_c] """Delete a file. This is DESTRUCTIVE and requires user approval.
+src/tower/tools/builtin/web.py:78: [hint_d] max_len = 30000

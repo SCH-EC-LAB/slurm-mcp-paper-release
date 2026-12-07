@@ -1,0 +1,42 @@
+src/job_monitor/monitor.py:54: [slurm_ident] "slurm_id": job.slurm_id,
+src/job_monitor/runners.py:1: [slurm_ident] """Pluggable job runners: SLURM and local subprocess."""
+src/job_monitor/runners.py:38: [slurm_ident] # SLURM
+src/job_monitor/runners.py:41: [slurm_ident] class SlurmRunner(BaseRunner):
+src/job_monitor/runners.py:54: [SLURM] # .sh / .sbatch → direct submission; else wrap with python
+src/job_monitor/runners.py:55: [SLURM] if script.endswith((".sh", ".sbatch", ".slurm")):
+src/job_monitor/runners.py:56: [SLURM] cmd = ["sbatch", *base_flags, *sbatch_args, script, *args]
+src/job_monitor/runners.py:59: [SLURM] cmd = ["sbatch", *base_flags, *sbatch_args, f"--wrap={wrap}"]
+src/job_monitor/runners.py:69: [SLURM] raise RuntimeError(f"sbatch failed: {stderr.decode().strip()}")
+src/job_monitor/runners.py:71: [slurm_ident] slurm_id = stdout.decode().strip().split()[-1]
+src/job_monitor/runners.py:73: [slurm_ident] "slurm_id": slurm_id,
+src/job_monitor/runners.py:74: [slurm_ident] "stdout_path": str(log_dir / f"{slurm_id}.out"),
+src/job_monitor/runners.py:75: [slurm_ident] "stderr_path": str(log_dir / f"{slurm_id}.err"),
+src/job_monitor/runners.py:79: [slurm_ident] slurm_id = info["slurm_id"]
+src/job_monitor/runners.py:81: [SLURM] "sacct", "-j", slurm_id,
+src/job_monitor/runners.py:89: [SLURM] # sacct may append "+", strip it
+src/job_monitor/runners.py:105: [SLURM] proc = await asyncio.create_subprocess_exec("scancel", info["slurm_id"])
+src/job_monitor/runners.py:208: [SLURM] return "slurm" if shutil.which("sbatch") else "local"
+src/job_monitor/runners.py:212: [slurm_ident] if name == "slurm":
+src/job_monitor/runners.py:213: [slurm_ident] return SlurmRunner()
+src/job_monitor/server.py:8: [MCP] from mcp.server.fastmcp import Context, FastMCP
+src/job_monitor/server.py:9: [MCP] from mcp.types import SamplingMessage, TextContent
+src/job_monitor/server.py:26: [MCP] mcp = FastMCP(
+src/job_monitor/server.py:29: [slurm_ident] "Submit, monitor, and manage compute jobs (SLURM or local). "
+src/job_monitor/server.py:74: [hint_b] # 2. Fallback: log notification (shows in client, doesn't prompt model).
+src/job_monitor/server.py:129: [MCP] @mcp.tool()
+src/job_monitor/server.py:146: [slurm_ident] runner: "slurm", "local", or "auto" (auto-detects SLURM).
+src/job_monitor/server.py:147: [SLURM] sbatch_args: Extra sbatch flags, e.g. "--gres=gpu:1 --time=1:00:00".
+src/job_monitor/server.py:163: [slurm_ident] job_id = result.get("slurm_id") or result.get("local_id", "")
+src/job_monitor/server.py:173: [slurm_ident] slurm_id=result.get("slurm_id"),
+src/job_monitor/server.py:180: [slurm_ident] if k not in ("slurm_id", "pid", "stdout_path", "stderr_path")
+src/job_monitor/server.py:188: [MCP] @mcp.tool()
+src/job_monitor/server.py:212: [MCP] @mcp.tool()
+src/job_monitor/server.py:236: [MCP] @mcp.tool()
+src/job_monitor/server.py:254: [slurm_ident] "slurm_id": job.slurm_id,
+src/job_monitor/server.py:263: [MCP] @mcp.tool()
+src/job_monitor/server.py:274: [slurm_ident] info = {"slurm_id": job.slurm_id, "pid": job.pid, "local_id": job.meta.get("local_id")}
+src/job_monitor/server.py:284: [MCP] @mcp.tool()
+src/job_monitor/server.py:286: [hint_b] """Block until a job finishes. Fallback when sampling is not supported.
+src/job_monitor/server.py:314: [MCP] @mcp.tool()
+src/job_monitor/types.py:22: [slurm_ident] SLURM = "slurm"
+src/job_monitor/types.py:38: [slurm_ident] slurm_id: str | None = None

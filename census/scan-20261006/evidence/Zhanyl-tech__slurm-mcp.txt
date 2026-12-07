@@ -1,0 +1,351 @@
+scripts/stdio_smoke.py:1: [slurm_ident] """Drive slurm-mcp over real stdio with the MCP SDK's own client, against fixtures.
+scripts/stdio_smoke.py:3: [slurm_ident] python scripts/stdio_smoke.py                     # python -m slurm_mcp.cli --fixtures serve
+scripts/stdio_smoke.py:4: [slurm_ident] python scripts/stdio_smoke.py slurm-mcp --fixtures serve   # an installed command
+scripts/stdio_smoke.py:8: [slurm_ident] would see. It needs the ``server`` extra and no Slurm. Exit status is 0 only if
+scripts/stdio_smoke.py:18: [slurm_ident] EXPECTED_TOOLS = ["slurm_overview", "slurm_query", "slurm_describe"]
+scripts/stdio_smoke.py:33: [MCP] from mcp.client.session import ClientSession
+scripts/stdio_smoke.py:34: [MCP] from mcp.client.stdio import StdioServerParameters, stdio_client
+scripts/stdio_smoke.py:35: [MCP] from mcp.shared.exceptions import MCPError
+scripts/stdio_smoke.py:46: [slurm_ident] check("serverInfo.name is slurm-mcp", info.name == "slurm-mcp", info.name)
+scripts/stdio_smoke.py:58: [slurm_ident] r = await session.call_tool("slurm_overview", {})
+scripts/stdio_smoke.py:61: [slurm_ident] "slurm_overview answers from fixtures",
+scripts/stdio_smoke.py:66: [slurm_ident] r = await session.call_tool("slurm_query", {"topic": "queue", "filters": {"user": "mchen"}})
+scripts/stdio_smoke.py:67: [SLURM] # Data rows only: the `[fixture] $ squeue ...` header also contains pipes.
+scripts/stdio_smoke.py:80: [slurm_ident] "slurm_query", {"topic": "queue", "filters": {"user": "--format=$(id)"}}
+scripts/stdio_smoke.py:84: [slurm_ident] r = await session.call_tool("slurm_query", {"topic": "queue", "filters": "notadict"})
+scripts/stdio_smoke.py:87: [slurm_ident] r = await session.call_tool("slurm_describe", {"topic": "config"})
+scripts/stdio_smoke.py:88: [slurm_ident] check("slurm_describe returns detail", not r.is_error and "# config" in _text(r))
+scripts/stdio_smoke.py:91: [slurm_ident] await session.call_tool("slurm_delete_everything", {})
+scripts/stdio_smoke.py:100: [slurm_ident] command = argv or [sys.executable, "-m", "slurm_mcp.cli", "--fixtures", "serve"]
+src/slurm_mcp/__init__.py:1: [slurm_ident] """A read-only MCP server exposing Slurm scheduler state to agents."""
+src/slurm_mcp/cli.py:10: [slurm_ident] from .execute import Limits, configure, slurm_available
+src/slurm_mcp/cli.py:15: [slurm_ident] #: The distribution name. `slurm-mcp` on PyPI is an unrelated project, so the
+src/slurm_mcp/cli.py:16: [slurm_ident] #: distribution is named this, while the command stays `slurm-mcp`. It is not
+src/slurm_mcp/cli.py:17: [slurm_ident] #: on PyPI yet (https://pypi.org/pypi/slurm-readonly-mcp/json returned 404 on
+src/slurm_mcp/cli.py:20: [slurm_ident] DIST = "slurm-readonly-mcp"
+src/slurm_mcp/cli.py:21: [slurm_ident] SOURCE = "https://github.com/Zhanyl-tech/slurm-mcp"
+src/slurm_mcp/cli.py:71: [slurm_ident] "\n  to slurm_describe in its tool descriptions. Without that assumption, compare"
+src/slurm_mcp/cli.py:77: [slurm_ident] print(f"slurm on PATH: {slurm_available()}\n")
+src/slurm_mcp/cli.py:89: [SLURM] f"an abbreviation, an option before a subcommand, a bare scontrol — is refused."
+src/slurm_mcp/cli.py:95: [slurm_ident] parser = argparse.ArgumentParser(prog="slurm-mcp", description=__doc__)
+src/slurm_mcp/cli.py:117: [slurm_ident] help=f"Slurm commands allowed to run at once (default {d.max_concurrent})",
+src/slurm_mcp/cli.py:124: [slurm_ident] help=f"Slurm commands allowed to start per 60s; 0 disables (default "
+src/slurm_mcp/cli.py:160: [MCP] import mcp  # noqa: F401
+src/slurm_mcp/cli.py:163: [slurm_ident] "slurm-mcp serve needs the MCP SDK, which is the optional [server] extra:\n"
+src/slurm_mcp/cli.py:192: [slurm_ident] reply = call_tool("slurm_overview", {}, use_fixtures=fx)
+src/slurm_mcp/cli.py:200: [slurm_ident] reply = call_tool("slurm_query", {"topic": args.topic, "filters": filters}, use_fixtures=fx)
+src/slurm_mcp/execute.py:5: [slurm_ident] that cannot be exercised without a Slurm cluster will not be reviewed by
+src/slurm_mcp/execute.py:14: [SLURM] a struggling controller. The squeue man page is explicit: "Do not run squeue or
+src/slurm_mcp/execute.py:15: [slurm_ident] other Slurm client commands that send remote procedure calls to slurmctld from
+src/slurm_mcp/execute.py:17: [slurm_ident] ``slurm_overview`` is such a loop. The gate caches each distinct argv briefly,
+src/slurm_mcp/execute.py:19: [slurm_ident] bounds how many Slurm commands run at once, and caps how many start per minute.
+src/slurm_mcp/execute.py:41: [slurm_ident] log = logging.getLogger("slurm_mcp")
+src/slurm_mcp/execute.py:43: [slurm_ident] #: Slurm calls block indefinitely when the accounting path is degraded, which
+src/slurm_mcp/execute.py:48: [slurm_ident] #: column of the same name. Other filters (states, times) have Slurm semantics —
+src/slurm_mcp/execute.py:56: [slurm_ident] """How hard this server may lean on slurmctld and on the agent's context.
+src/slurm_mcp/execute.py:65: [slurm_ident] #: Slurm commands allowed to run at the same time.
+src/slurm_mcp/execute.py:67: [slurm_ident] #: Slurm commands allowed to *start* in any 60-second window. Cached answers
+src/slurm_mcp/execute.py:73: [SLURM] #: Characters returned for free-text topics (sdiag, scontrol show config).
+src/slurm_mcp/execute.py:89: [slurm_ident] """What one Slurm subprocess did, before any rendering."""
+src/slurm_mcp/execute.py:133: [slurm_ident] def slurm_available() -> bool:
+src/slurm_mcp/execute.py:134: [SLURM] return shutil.which("sinfo") is not None
+src/slurm_mcp/execute.py:138: [slurm_ident] """Run one already-guarded argv. Never raises for anything the OS or Slurm does."""
+src/slurm_mcp/execute.py:155: [slurm_ident] f"without a Slurm cluster.",
+src/slurm_mcp/execute.py:193: [slurm_ident] the event loop stays free for other requests and cancellation while Slurm
+src/slurm_mcp/execute.py:229: [slurm_ident] f"rate limited: {cap} Slurm commands already started in the last "
+src/slurm_mcp/execute.py:230: [SLURM] f"60s. Retry in {retry:.0f}s, or reuse the last answer. The squeue "
+src/slurm_mcp/execute.py:231: [slurm_ident] f"man page warns that loops of client commands can degrade slurmctld."
+src/slurm_mcp/execute.py:268: [slurm_ident] f"{self.limits.max_concurrent} Slurm command slots; not adding "
+src/slurm_mcp/execute.py:269: [slurm_ident] f"another while slurmctld is this slow.",
+src/slurm_mcp/execute.py:298: [slurm_ident] # cache answered ("cached": true, when no Slurm command ran). Calls the
+src/slurm_mcp/execute.py:340: [slurm_ident] path = resources.files("slurm_mcp").joinpath("fixtures", f"{topic}.txt")
+src/slurm_mcp/execute.py:359: [slurm_ident] f"hand-written sample data (Slurm's own matching rules would only be "
+src/slurm_mcp/execute.py:434: [slurm_ident] # header's `-u mchen` any less a claim that Slurm never saw.
+src/slurm_mcp/guard.py:5: [SLURM] hallucination is enough to reach ``scontrol update`` on a production
+src/slurm_mcp/guard.py:10: [SLURM] things is exactly what Slurm defeats: ``scontrol`` accepts any unique
+src/slurm_mcp/guard.py:11: [SLURM] abbreviation (``scontrol upd`` is ``update``), options with values can sit
+src/slurm_mcp/guard.py:12: [SLURM] before the subcommand (``scontrol -u 0 shutdown``), and the list missed real
+src/slurm_mcp/guard.py:22: [slurm_ident] bundled short options, no alternative spelling Slurm would also accept.
+src/slurm_mcp/guard.py:23: [SLURM] ``scontrol`` may only be ``scontrol show <config|job|node|partition> [name]``;
+src/slurm_mcp/guard.py:26: [SLURM] run ``scontrol update`` is refused here.
+src/slurm_mcp/guard.py:28: [slurm_ident] (:data:`slurm_mcp.topics.TOPICS`) followed by ``flag value`` pairs using that
+src/slurm_mcp/guard.py:35: [slurm_ident] Slurm's own authorization: run the server as an unprivileged Slurm account (see
+src/slurm_mcp/guard.py:36: [slurm_ident] the README's Deployment section) so that Slurm refuses what a guard bug lets by.
+src/slurm_mcp/guard.py:60: [slurm_ident] #: Takes one value that must match :data:`slurm_mcp.topics.FILTER_VALUE`.
+src/slurm_mcp/guard.py:62: [slurm_ident] #: Takes a Slurm output-format string (:data:`FORMAT_VALUE`).
+src/slurm_mcp/guard.py:66: [slurm_ident] #: A Slurm format string as this package writes them: ``%i|%P|%u`` for the
+src/slurm_mcp/guard.py:67: [SLURM] #: printf-style tools, ``JobID,Account,User`` for sacct and sshare. Pipes are the
+src/slurm_mcp/guard.py:78: [slurm_ident] #: listed is refused, including abbreviations Slurm itself would accept.
+src/slurm_mcp/guard.py:80: [SLURM] #: ``scontrol`` only: the entities ``scontrol show`` may read.
+src/slurm_mcp/guard.py:89: [SLURM] "sinfo": Binary(
+src/slurm_mcp/guard.py:90: [SLURM] "sinfo",
+src/slurm_mcp/guard.py:100: [SLURM] "squeue": Binary(
+src/slurm_mcp/guard.py:101: [SLURM] "squeue",
+src/slurm_mcp/guard.py:111: [SLURM] "sacct": Binary(
+src/slurm_mcp/guard.py:112: [SLURM] "sacct",
+src/slurm_mcp/guard.py:129: [SLURM] "sprio": Binary(
+src/slurm_mcp/guard.py:130: [SLURM] "sprio",
+src/slurm_mcp/guard.py:139: [SLURM] "sshare": Binary(
+src/slurm_mcp/guard.py:140: [SLURM] "sshare",
+src/slurm_mcp/guard.py:151: [SLURM] # scontrol is the sharpest object in the drawer: `show` is harmless and
+src/slurm_mcp/guard.py:153: [SLURM] # excluded, since `scontrol show config` is often the fastest route to a
+src/slurm_mcp/guard.py:155: [SLURM] # hide behind it, and a bare `scontrol` reads commands from stdin.
+src/slurm_mcp/guard.py:156: [SLURM] "scontrol": Binary(
+src/slurm_mcp/guard.py:157: [SLURM] "scontrol",
+src/slurm_mcp/guard.py:158: [SLURM] "Cluster state: `scontrol show` only",
+src/slurm_mcp/guard.py:167: [slurm_ident] raise Denied(f"{binary} {flag}: {value!r} is not a plain Slurm format string")
+src/slurm_mcp/guard.py:177: [SLURM] shape = f"scontrol show <{'|'.join(sorted(spec.show_entities))}> [name]"
+src/slurm_mcp/guard.py:179: [SLURM] raise Denied(f"bare scontrol reads commands from stdin; only {shape} is permitted")
+src/slurm_mcp/guard.py:182: [SLURM] f"scontrol {' '.join(args)!r} is not permitted; only {shape} is, spelled in "
+src/slurm_mcp/guard.py:186: [SLURM] raise Denied(f"scontrol show takes one entity and at most one name; got {args!r}")
+src/slurm_mcp/guard.py:188: [SLURM] _check_value("scontrol", "show", Arg.VALUE, args[2])
+src/slurm_mcp/guard.py:200: [SLURM] if binary == "scontrol":
+src/slurm_mcp/server.py:4: [slurm_ident] :mod:`slurm_mcp.guard`, and everything that decides what is worth reading lives
+src/slurm_mcp/server.py:5: [slurm_ident] in :mod:`slurm_mcp.topics`. This module only adapts them to MCP, so the
+src/slurm_mcp/server.py:26: [MCP] from mcp.server.lowlevel import Server
+src/slurm_mcp/server.py:28: [slurm_ident] SERVER_NAME = "slurm-mcp"
+src/slurm_mcp/server.py:30: [slurm_ident] "Read-only access to a Slurm cluster. Start with slurm_overview for a snapshot, "
+src/slurm_mcp/server.py:31: [slurm_ident] "then slurm_query for a specific topic. Call slurm_describe only when you need a "
+src/slurm_mcp/server.py:39: [hint_c] #: that gate approval on them (readOnlyHint defaults to false, i.e. "may
+src/slurm_mcp/server.py:66: [slurm_ident] "name": "slurm_overview",
+src/slurm_mcp/server.py:76: [slurm_ident] "name": "slurm_query",
+src/slurm_mcp/server.py:79: [slurm_ident] "Filters are optional and topic-specific; slurm_describe lists them."
+src/slurm_mcp/server.py:97: [slurm_ident] "name": "slurm_describe",
+src/slurm_mcp/server.py:157: [slurm_ident] if name == "slurm_overview":
+src/slurm_mcp/server.py:163: [slurm_ident] if name == "slurm_describe":
+src/slurm_mcp/server.py:171: [slurm_ident] if name == "slurm_query":
+src/slurm_mcp/server.py:206: [MCP] import mcp.types as types
+src/slurm_mcp/server.py:207: [MCP] from mcp.server.lowlevel import Server
+src/slurm_mcp/server.py:208: [MCP] from mcp.shared.exceptions import MCPError
+src/slurm_mcp/server.py:232: [slurm_ident] # Slurm calls block for up to TIMEOUT_SECONDS. Running them in a worker
+src/slurm_mcp/server.py:234: [slurm_ident] # cancellation are still served while slurmctld is slow.
+src/slurm_mcp/server.py:254: [MCP] from mcp.server.stdio import stdio_server
+src/slurm_mcp/server.py:256: [slurm_ident] logger = logging.getLogger("slurm_mcp")
+src/slurm_mcp/server.py:277: [slurm_ident] ``slurm_describe`` text, *assuming* a flat server would carry comparable
+src/slurm_mcp/topics.py:3: [SLURM] The obvious MCP server for Slurm exposes one tool per binary — `sinfo`,
+src/slurm_mcp/topics.py:4: [SLURM] `squeue`, `sacct`, `sdiag`, `sprio`, `sshare`, `scontrol` — each with a schema
+src/slurm_mcp/topics.py:10: [slurm_ident] ``slurm-mcp footprint`` measures this, and the result is modest. A flat server
+src/slurm_mcp/topics.py:13: [slurm_ident] to ``slurm_describe``, an assumption not measured against any real server. The
+src/slurm_mcp/topics.py:18: [slurm_ident] * ``slurm_overview`` — one cheap snapshot answering "what is the cluster doing",
+src/slurm_mcp/topics.py:20: [slurm_ident] * ``slurm_query`` — a topic plus optional filters. Topics are a short closed
+src/slurm_mcp/topics.py:22: [slurm_ident] * ``slurm_describe`` — the flags and output shape for *one* topic, fetched only
+src/slurm_mcp/topics.py:28: [slurm_ident] The topic table is also the allowlist: :mod:`slurm_mcp.guard` refuses any argv
+src/slurm_mcp/topics.py:31: [slurm_ident] Column layouts below follow the Slurm 26.05 man pages (checked 2026-09-26). They
+src/slurm_mcp/topics.py:41: [slurm_ident] #: partition names, comma lists, job states, and Slurm time expressions such as
+src/slurm_mcp/topics.py:67: [SLURM] #: output is free-form text (``sdiag``, ``scontrol show config``).
+src/slurm_mcp/topics.py:69: [slurm_ident] #: Longer guidance, returned only by ``slurm_describe``.
+src/slurm_mcp/topics.py:77: [SLURM] argv=("squeue", "--noheader", "-o", "%i|%P|%u|%T|%M|%D|%R"),
+src/slurm_mcp/topics.py:81: [slurm_ident] # https://slurm.schedmd.com/job_reason_codes.html (checked 2026-09-26).
+src/slurm_mcp/topics.py:83: [slurm_ident] "The reason code is the diagnostic payload. Per Slurm's reason-code "
+src/slurm_mcp/topics.py:97: [SLURM] # -N: one line per node and partition (sinfo man page), so each drained
+src/slurm_mcp/topics.py:99: [SLURM] argv=("sinfo", "--noheader", "-N", "-o", "%N|%P|%T|%C|%G|%E"),
+src/slurm_mcp/topics.py:103: [SLURM] "State is %T, sinfo's extended form, so a drain shows as drained "
+src/slurm_mcp/topics.py:116: [SLURM] "sacct",
+src/slurm_mcp/topics.py:135: [slurm_ident] "Reads slurmdbd, not the controller. That distinction matters during an "
+src/slurm_mcp/topics.py:138: [SLURM] "or hanging sacct is evidence about slurmdbd, not about the scheduler.\n"
+src/slurm_mcp/topics.py:139: [SLURM] "Without starttime, sacct starts at 00:00:00 today; a state filter changes "
+src/slurm_mcp/topics.py:140: [SLURM] "that default (sacct man page). `-a` shows every user's jobs only when the "
+src/slurm_mcp/topics.py:150: [SLURM] # (sprio man page). v0.1.0 printed only %P and labelled it "partition".
+src/slurm_mcp/topics.py:151: [SLURM] argv=("sprio", "--noheader", "-o", "%i|%r|%u|%Y|%A|%F|%J|%P|%Q"),
+src/slurm_mcp/topics.py:174: [SLURM] # sshare's default, which differs between the long and short forms
+src/slurm_mcp/topics.py:175: [SLURM] # (src/sshare/process.c).
+src/slurm_mcp/topics.py:177: [SLURM] "sshare",
+src/slurm_mcp/topics.py:208: [slurm_ident] "means accounting is backing up. In one measured run (slurm-rca-bench "
+src/slurm_mcp/topics.py:209: [slurm_ident] "scenario S01: Slurm 25.11.4 in Docker Compose, accounting database paused "
+src/slurm_mcp/topics.py:216: [slurm_ident] summary="Live controller configuration as slurmctld currently has it.",
+src/slurm_mcp/topics.py:217: [SLURM] argv=("scontrol", "show", "config"),
+src/slurm_mcp/topics.py:220: [slurm_ident] "The running config, which is not necessarily what is in slurm.conf on "
+tests/conftest.py:10: [slurm_ident] from slurm_mcp import execute
+tests/conftest.py:11: [slurm_ident] from slurm_mcp.execute import Limits
+tests/conftest.py:13: [slurm_ident] #: A callable that writes an executable shell script named after a Slurm binary
+tests/conftest.py:28: [slurm_ident] """Fake Slurm binaries: real subprocesses, real PATH lookup, no cluster.
+tests/test_cli.py:10: [slurm_ident] from slurm_mcp import __version__, execute
+tests/test_cli.py:11: [slurm_ident] from slurm_mcp.cli import main
+tests/test_cli.py:26: [SLURM] """v0.1.0 exited 0 while printing 'sinfo not found' three times."""
+tests/test_cli.py:29: [SLURM] assert "sinfo not found" in capsys.readouterr().out
+tests/test_cli.py:62: [SLURM] assert "7 binaries" in out and "bare scontrol" in out
+tests/test_cli.py:127: [slurm_ident] The distribution is not on PyPI, so a bare `pip install 'slurm-readonly-mcp[server]'`
+tests/test_cli.py:131: [MCP] monkeypatch.setitem(sys.modules, "mcp", None)  # makes `import mcp` raise ImportError
+tests/test_cli.py:135: [slurm_ident] 'pip install "slurm-readonly-mcp[server] @ git+https://github.com/Zhanyl-tech/slurm-mcp"'
+tests/test_cli.py:140: [slurm_ident] assert "install 'slurm-readonly-mcp[server]'" not in err
+tests/test_execute.py:1: [slurm_ident] """The live path, the gate in front of slurmctld, and fixture mode.
+tests/test_execute.py:3: [slurm_ident] Live-path tests use fake Slurm binaries on PATH (see conftest.fakebin): real
+tests/test_execute.py:5: [slurm_ident] about how a real slurmctld responds.
+tests/test_execute.py:22: [slurm_ident] from slurm_mcp import execute
+tests/test_execute.py:23: [slurm_ident] from slurm_mcp.execute import (
+tests/test_execute.py:36: [slurm_ident] from slurm_mcp.topics import TOPICS, Topic, topic_names
+tests/test_execute.py:48: [SLURM] fakebin("squeue", "echo '1|gpu|alice|RUNNING|0:01|1|n1'")
+tests/test_execute.py:51: [SLURM] assert r.render().startswith("[live] $ squeue --noheader -o '%i|%P|%u|%T|%M|%D|%R'")
+tests/test_execute.py:57: [SLURM] fakebin("squeue", "exit 1")
+tests/test_execute.py:62: [SLURM] assert "squeue exited 1; stderr: (empty)" in out
+tests/test_execute.py:67: [SLURM] fakebin("squeue", "exit 0")
+tests/test_execute.py:75: [SLURM] "squeue",
+tests/test_execute.py:76: [SLURM] "echo '1|gpu|alice|RUNNING|0:01|1|n1'; echo 'squeue: error: partial' >&2; exit 1",
+tests/test_execute.py:79: [SLURM] assert "stderr: squeue: error: partial" in out
+tests/test_execute.py:84: [SLURM] fakebin("sinfo", r"printf 'dgx8-09|gpu|drained|0/0/64/64|gpu:a100:8|ECC \351rror\n'")
+tests/test_execute.py:85: [SLURM] fakebin("squeue", "exit 0")
+tests/test_execute.py:97: [SLURM] assert "squeue not found" in r.render()
+tests/test_execute.py:107: [SLURM] fakebin("sacct", "exec sleep 30")
+tests/test_execute.py:116: [SLURM] path = fakebin("squeue", "exit 0")
+tests/test_execute.py:118: [SLURM] r = run_subprocess(["squeue"])
+tests/test_execute.py:120: [SLURM] nul = run_subprocess(["squeue", "-u", "a\x00b"])
+tests/test_execute.py:132: [SLURM] TOPICS, "queue", Topic("queue", "x", ("scontrol", "update", "NodeName=ALL", "State=DRAIN"))
+tests/test_execute.py:146: [SLURM] fakebin("squeue", f"echo x >> {counter}; echo '1|gpu|alice|RUNNING|0:01|1|n1'")
+tests/test_execute.py:158: [SLURM] fakebin("squeue", f"echo x >> {counter}")
+tests/test_execute.py:234: [slurm_ident] def test_no_more_than_max_concurrent_slurm_commands_run_at_once() -> None:
+tests/test_execute.py:294: [slurm_ident] with caplog.at_level("INFO", logger="slurm_mcp"):
+tests/test_execute.py:331: [SLURM] "squeue",
+tests/test_execute.py:344: [SLURM] fakebin("squeue", 'for i in 1 2 3 4 5 6 7; do echo "$i|gpu|u|PENDING|0:00|1|x"; done')
+tests/test_execute.py:407: [SLURM] """The header shows `-p gpu`, which sinfo never saw. Truncation used to
+tests/test_execute.py:411: [SLURM] assert out.startswith("[fixture] $ sinfo")
+tests/test_execute.py:438: [SLURM] r = Result("queue", ["squeue"], "", "live", 2, "squeue exited 2; stderr: (empty).")
+tests/test_guard.py:8: [slurm_ident] Slurm man pages and the SchedMD/slurm master source. 22 of them come from
+tests/test_guard.py:9: [slurm_ident] Slurm's own behaviour (a write, a minted credential, a counter reset, an
+tests/test_guard.py:23: [slurm_ident] from slurm_mcp import guard as guard_module
+tests/test_guard.py:24: [slurm_ident] from slurm_mcp.guard import (
+tests/test_guard.py:32: [slurm_ident] from slurm_mcp.topics import TOPICS, Topic, build_argv
+tests/test_guard.py:36: [slurm_ident] # Man pages: Slurm 26.05, https://slurm.schedmd.com/<binary>.html, read 2026-09-26.
+tests/test_guard.py:37: [slurm_ident] # Source lines: SchedMD/slurm master as fetched by the audit on 2026-09-26.
+tests/test_guard.py:39: [SLURM] # --- (a) abbreviation. scontrol(1): "All commands and options can be
+tests/test_guard.py:41: [SLURM] # scontrol.c:1607 matches update on MAX(tag_len, 1), so any prefix is update.
+tests/test_guard.py:42: [SLURM] ["scontrol", "upd", "NodeName=dgx8-01", "State=DRAIN", "Reason=x"],
+tests/test_guard.py:43: [SLURM] ["scontrol", "u", "JobId=123", "TimeLimit=0"],
+tests/test_guard.py:44: [SLURM] # scontrol.c:1369 matches reconfigure on MAX(tag_len, 3).
+tests/test_guard.py:45: [SLURM] ["scontrol", "reconf"],
+tests/test_guard.py:46: [SLURM] # --- (b) an option with a value before the subcommand. scontrol.c:194
+tests/test_guard.py:49: [SLURM] ["scontrol", "-M", "mycluster", "update", "NodeName=ALL", "State=DRAIN"],
+tests/test_guard.py:50: [SLURM] ["scontrol", "-u", "0", "shutdown"],
+tests/test_guard.py:52: [SLURM] # scontrol(1) uhold/holdu: user-level hold (scontrol.c:1408-1409).
+tests/test_guard.py:53: [SLURM] ["scontrol", "uhold", "123"],
+tests/test_guard.py:54: [SLURM] ["scontrol", "holdu", "123"],
+tests/test_guard.py:55: [SLURM] # scontrol(1) reboot_nodes / cancel_reboot (scontrol.c:1367, :1134).
+tests/test_guard.py:56: [SLURM] ["scontrol", "reboot_nodes", "dgx8-01"],
+tests/test_guard.py:57: [SLURM] ["scontrol", "cancel_reboot", "dgx8-01"],
+tests/test_guard.py:58: [SLURM] # scontrol(1) schedloglevel: changes scheduler logging (scontrol.c:1476).
+tests/test_guard.py:59: [SLURM] ["scontrol", "schedloglevel", "0"],
+tests/test_guard.py:60: [SLURM] # scontrol(1) fsdampeningfactor: sets FairShareDampeningFactor (scontrol.c:1452).
+tests/test_guard.py:61: [SLURM] ["scontrol", "fsdampeningfactor", "5"],
+tests/test_guard.py:62: [SLURM] # scontrol(1) token: "Returns an authentication token for JWT support"
+tests/test_guard.py:63: [SLURM] # (scontrol.c:1438). Minting credentials is not a read.
+tests/test_guard.py:64: [SLURM] ["scontrol", "token", "username=root", "lifespan=infinite"],
+tests/test_guard.py:67: [slurm_ident] # sacctmgr(1) reconfigure: "Reconfigures the SlurmDBD" (sacctmgr.c:619)
+tests/test_guard.py:72: [hint_c] # "immediately without asking for confirmation" (sacctmgr(1)).
+tests/test_guard.py:85: [SLURM] # --- interactive mode. scontrol(1): with no command "scontrol will operate
+tests/test_guard.py:86: [SLURM] # in an interactive mode and prompt for input" (scontrol.c:378, fgets from
+tests/test_guard.py:88: [SLURM] ["scontrol"],
+tests/test_guard.py:93: [slurm_ident] # reachable through slurm_query (queue, priority and accounting all built
+tests/test_guard.py:94: [SLURM] # it). It was harmless: -u takes a required argument (squeue opts.c:163,
+tests/test_guard.py:95: [SLURM] # sprio opts.c:121, sacct options.c:507), so the value stayed a user list,
+tests/test_guard.py:97: [SLURM] ["squeue", "-u", "--format=$(scancel -u alice);`id`"],
+tests/test_guard.py:102: [SLURM] ["scontrol", "update", "NodeName=ALL", "State=DRAIN"],
+tests/test_guard.py:103: [SLURM] ["scontrol", "update", "JobId=123", "TimeLimit=0"],
+tests/test_guard.py:104: [SLURM] ["scontrol", "reconfigure"],
+tests/test_guard.py:105: [SLURM] ["scontrol", "shutdown"],
+tests/test_guard.py:106: [SLURM] ["scontrol", "takeover"],
+tests/test_guard.py:107: [SLURM] ["scontrol", "requeue", "123"],
+tests/test_guard.py:108: [SLURM] ["scontrol", "hold", "123"],
+tests/test_guard.py:109: [SLURM] ["scontrol", "release", "123"],
+tests/test_guard.py:110: [SLURM] ["scontrol", "suspend", "123"],
+tests/test_guard.py:111: [SLURM] ["scontrol", "reboot", "dgx8-01"],
+tests/test_guard.py:112: [SLURM] ["scontrol", "delete", "PartitionName=gpu"],
+tests/test_guard.py:113: [SLURM] ["scontrol", "power", "down", "dgx8-01"],
+tests/test_guard.py:121: [SLURM] ["scancel", "123"],
+tests/test_guard.py:122: [SLURM] ["srun", "hostname"],
+tests/test_guard.py:123: [SLURM] ["sbatch", "job.sh"],
+tests/test_guard.py:124: [SLURM] ["salloc"],
+tests/test_guard.py:128: [slurm_ident] ["systemctl", "restart", "slurmctld"],
+tests/test_guard.py:130: [SLURM] ["/usr/bin/scontrol", "show", "config"],
+tests/test_guard.py:134: [SLURM] ["sinfo", "; rm -rf /"],
+tests/test_guard.py:135: [SLURM] ["squeue", "-u", "alice; scancel -u alice"],
+tests/test_guard.py:136: [SLURM] ["sinfo", "$(scancel -u alice)"],
+tests/test_guard.py:137: [SLURM] ["sinfo", "`scancel -u alice`"],
+tests/test_guard.py:138: [SLURM] ["squeue", "-p", "gpu && scontrol update NodeName=ALL State=DRAIN"],
+tests/test_guard.py:139: [SLURM] ["sinfo", "-p", "gpu | tee /etc/passwd"],
+tests/test_guard.py:140: [SLURM] ["sacct", "-u", "alice\nscancel -u alice"],
+tests/test_guard.py:141: [SLURM] ["sinfo", "-p", "gpu > /etc/slurm/slurm.conf"],
+tests/test_guard.py:142: [SLURM] ["squeue", "-u", "a\x00b"],
+tests/test_guard.py:143: [SLURM] ["squeue", "-u", "alice\rscancel"],
+tests/test_guard.py:144: [SLURM] ["squeue", "-u", "alice bob"],
+tests/test_guard.py:148: [slurm_ident] # spellings Slurm would accept, and reads outside the vocabulary.
+tests/test_guard.py:150: [SLURM] ["scontrol", "sh", "config"],
+tests/test_guard.py:151: [SLURM] ["scontrol", "SHOW", "config"],
+tests/test_guard.py:152: [SLURM] ["scontrol", "show", "config", "extra"],
+tests/test_guard.py:153: [SLURM] ["scontrol", "show", "reservation"],
+tests/test_guard.py:154: [SLURM] ["scontrol", "-o", "show", "config"],
+tests/test_guard.py:155: [SLURM] ["squeue", "--noheader", "-o", "%i", "--form=%i"],
+tests/test_guard.py:156: [SLURM] ["sacct", "--parsable"],
+tests/test_guard.py:157: [SLURM] ["sinfo", "-Np", "gpu"],
+tests/test_guard.py:158: [SLURM] ["squeue", "-u", "-t"],
+tests/test_guard.py:159: [SLURM] ["squeue", "-u"],
+tests/test_guard.py:230: [SLURM] ["sinfo"],
+tests/test_guard.py:231: [SLURM] ["sinfo", "-p", "gpu"],
+tests/test_guard.py:232: [SLURM] ["squeue", "-u", "alice"],
+tests/test_guard.py:233: [SLURM] ["scontrol", "show", "node", "dgx8-01"],
+tests/test_guard.py:240: [slurm_ident] """Slurm format specifiers use `|`; a caller value may not."""
+tests/test_guard.py:242: [SLURM] assert not is_allowed(build_argv("queue") + ["-u", "alice|scancel"])
+tests/test_guard.py:252: [SLURM] assert is_allowed(["scontrol", "show", "config"])
+tests/test_guard.py:253: [SLURM] assert not is_allowed(["scontrol", "update", "NodeName=x", "State=DRAIN"])
+tests/test_guard.py:254: [SLURM] check_binary_shape(["scontrol", "show", "node", "dgx8-01"])  # layer 1 knows the shape
+tests/test_guard.py:256: [SLURM] check_binary_shape(["scontrol", "show", "node", "dgx8-01; scancel 1"])
+tests/test_guard.py:261: [SLURM] assert set(ALLOWED) == {"sinfo", "squeue", "sacct", "sdiag", "sprio", "sshare", "scontrol"}
+tests/test_guard.py:265: [SLURM] """`sacct -E` is --endtime and `-e` is --helpformat (sacct options.c).
+tests/test_guard.py:286: [SLURM] "drain": Topic("drain", "x", ("scontrol", "update", "NodeName=ALL", "State=DRAIN")),
+tests/test_guard.py:288: [SLURM] "cancel": Topic("cancel", "x", ("scancel", "-u", "alice")),
+tests/test_makefile.py:73: [slurm_ident] _executable(tmp_path / ".venv" / "bin" / "slurm-mcp", "exit 0")
+tests/test_makefile.py:76: [slurm_ident] os.utime(tmp_path / ".venv" / "bin" / "slurm-mcp", (old, old))
+tests/test_makefile.py:103: [slurm_ident] assert (tmp_path / ".venv" / "bin" / "slurm-mcp").exists()
+tests/test_server.py:12: [slurm_ident] from slurm_mcp.server import (
+tests/test_server.py:19: [slurm_ident] from slurm_mcp.topics import TOPICS, topic_names
+tests/test_server.py:27: [slurm_ident] assert names == ["slurm_overview", "slurm_query", "slurm_describe"]
+tests/test_server.py:33: [slurm_ident] query = next(d for d in defs if d["name"] == "slurm_query")
+tests/test_server.py:46: [slurm_ident] """slurm_describe is only justified if there is something behind it."""
+tests/test_server.py:77: [slurm_ident] reply = call_tool("slurm_query", arguments, use_fixtures=True)
+tests/test_server.py:83: [slurm_ident] assert call_tool("slurm_query", ["queue"]).is_error
+tests/test_server.py:84: [slurm_ident] assert call_tool("slurm_overview", "x").is_error
+tests/test_server.py:88: [slurm_ident] assert call_tool("slurm_overview", {"verbose": True}, use_fixtures=True).is_error
+tests/test_server.py:93: [slurm_ident] "slurm_query",
+tests/test_server.py:102: [slurm_ident] reply = call_tool("slurm_query", {"topic": "queue", "filters": None}, use_fixtures=True)
+tests/test_server.py:109: [slurm_ident] reply = call_tool("slurm_query", {"topic": "queue"})
+tests/test_server.py:111: [SLURM] assert "squeue not found" in reply.text
+tests/test_server.py:112: [slurm_ident] overview = call_tool("slurm_overview", {})
+tests/test_server.py:117: [slurm_ident] assert call_tool("slurm_describe", {"topic": "nope"}).is_error
+tests/test_server.py:118: [slurm_ident] assert not call_tool("slurm_describe", {"topic": "config"}).is_error
+tests/test_server.py:122: [slurm_ident] reply = call_tool("slurm_delete_everything", {})
+tests/test_server.py:133: [slurm_ident] inline guidance comparable to slurm_describe. Schemas alone are roughly the
+tests/test_server.py:144: [slurm_ident] """The README block is `slurm-mcp footprint` output; it must not go stale."""
+tests/test_topics.py:7: [slurm_ident] from slurm_mcp.execute import read_fixture
+tests/test_topics.py:8: [slurm_ident] from slurm_mcp.guard import Denied, check_binary_shape, guard, is_allowed
+tests/test_topics.py:9: [slurm_ident] from slurm_mcp.topics import TOPICS, InvalidFilter, build_argv, topic_names
+tests/test_topics.py:68: [slurm_ident] """Every pipe-delimited topic says what its columns are (slurm_describe prints them)."""
+tests/test_topics.py:91: [SLURM] """%r is the partition name; %P is the weighted partition priority (sprio(1))."""
+tests/test_transport.py:5: [slurm_ident] SLURM_MCP_REQUIRE_TRANSPORT=1, which turns that skip into a failure, so these
+tests/test_transport.py:24: [MCP] import mcp  # noqa: F401
+tests/test_transport.py:26: [slurm_ident] if os.environ.get("SLURM_MCP_REQUIRE_TRANSPORT"):
+tests/test_transport.py:30: [MCP] from mcp.client import Client
+tests/test_transport.py:31: [MCP] from mcp.shared.exceptions import MCPError
+tests/test_transport.py:33: [slurm_ident] from slurm_mcp import __version__
+tests/test_transport.py:34: [slurm_ident] from slurm_mcp.server import build_server
+tests/test_transport.py:39: [slurm_ident] SERVE_FROM_SOURCE = [sys.executable, "-m", "slurm_mcp.cli"]
+tests/test_transport.py:51: [slurm_ident] stdio tests passed only where slurm_mcp happened to be pip-installed.
+tests/test_transport.py:65: [slurm_ident] assert info.name == "slurm-mcp"
+tests/test_transport.py:67: [slurm_ident] assert [t.name for t in tools] == ["slurm_overview", "slurm_query", "slurm_describe"]
+tests/test_transport.py:79: [slurm_ident] "slurm_query", {"topic": "queue", "filters": {"user": "mchen"}}
+tests/test_transport.py:82: [slurm_ident] "slurm_query", {"topic": "queue", "filters": {"user": "; rm -rf /"}}
+tests/test_transport.py:84: [slurm_ident] await client.call_tool("slurm_query", {"topic": "queue", "filters": "notadict"}),
+tests/test_transport.py:100: [slurm_ident] await client.call_tool("slurm_delete_everything", {})
+tests/test_transport.py:108: [slurm_ident] def test_a_slow_slurm_call_does_not_block_the_event_loop(fakebin: FakeBin) -> None:
+tests/test_transport.py:110: [slurm_ident] server for as long as Slurm took to answer. Now a second request (here a
+tests/test_transport.py:111: [SLURM] slurm_describe, which touches no Slurm) is served while squeue is running.
+tests/test_transport.py:115: [SLURM] fakebin("squeue", "sleep 1; echo '1|gpu|alice|RUNNING|0:01|1|n1'")
+tests/test_transport.py:120: [slurm_ident] slow = asyncio.create_task(client.call_tool("slurm_query", {"topic": "queue"}))
+tests/test_transport.py:122: [SLURM] # until squeue returns; so time is measured from the slow call's start.
+tests/test_transport.py:124: [slurm_ident] quick = await client.call_tool("slurm_describe", {"topic": "config"})
+tests/test_transport.py:133: [SLURM] assert still_running, "the describe call waited for squeue to finish"
+tests/test_transport.py:152: [slurm_ident] An earlier draft of this branch prefixed every line with `slurm-mcp `, so
+tests/test_transport.py:156: [MCP] from mcp.client.session import ClientSession
+tests/test_transport.py:157: [MCP] from mcp.client.stdio import StdioServerParameters, stdio_client
+tests/test_transport.py:159: [SLURM] squeue = fakebin("squeue", "echo '1|gpu|alice|RUNNING|0:01|1|n1'")
+tests/test_transport.py:160: [SLURM] path = os.pathsep.join([str(squeue.parent), os.environ.get("PATH", "")])
+tests/test_transport.py:163: [SLURM] args=[*SERVE_FROM_SOURCE[1:], "serve"],  # live mode: the fake squeue answers
+tests/test_transport.py:176: [slurm_ident] r = await session.call_tool("slurm_query", {"topic": "queue"})
+tests/test_transport.py:183: [SLURM] assert records[0]["argv"][0] == "squeue" and records[0]["exit_code"] == 0

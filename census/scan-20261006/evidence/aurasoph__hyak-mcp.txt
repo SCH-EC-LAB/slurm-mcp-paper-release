@@ -1,0 +1,163 @@
+klone_mcp/server.py:5: [MCP] from mcp.server.fastmcp import FastMCP
+klone_mcp/server.py:9: [MCP] mcp = FastMCP("klone_mcp")
+klone_mcp/server.py:42: [slurm_ident] apptainer container operations): inside your SLURM script, stage data
+klone_mcp/server.py:47: [slurm_ident] # Inside your SLURM script:
+klone_mcp/server.py:48: [slurm_ident] LOCAL=/tmp/$SLURM_JOB_ID
+klone_mcp/server.py:68: [SLURM] - **One-shot interactive:** `klone_run("salloc <flags> <command>")` — runs
+klone_mcp/server.py:70: [SLURM] `salloc` with no command tries to launch an interactive shell and will
+klone_mcp/server.py:72: [SLURM] - **Batch submit:** Write the script with a heredoc, then `sbatch` it — both in one `klone_run` call:
+klone_mcp/server.py:73: [SLURM] `klone_run("cat > /tmp/job.sh <<'EOF'\\n#!/bin/bash\\n#SBATCH ...\\n<commands>\\nEOF\\nsbatch /tmp/job.sh")`
+klone_mcp/server.py:87: [SLURM] - `klone://help/jobs` — sbatch / salloc / GPU requests + partition catalog + pending reasons
+klone_mcp/server.py:90: [slurm_ident] - `klone://help/arrays` — SLURM job arrays + parameter sweeps
+klone_mcp/server.py:97: [SLURM] - `klone://help/jupyter` — Jupyter (OOD, sbatch, manual conda)
+klone_mcp/server.py:108: [slurm_ident] For learning klone end-to-end (read these once if you're new to klone or SLURM):
+klone_mcp/server.py:110: [slurm_ident] - SLURM basics: https://hyak.uw.edu/docs/hyak101/basics/syllabus_slurm
+klone_mcp/server.py:111: [slurm_ident] - SLURM advanced: https://hyak.uw.edu/docs/hyak101/basics/syllabus_advanced
+klone_mcp/server.py:131: [SLURM] - `squeue` alone → tens of thousands of rows. Use `squeue --me` or
+klone_mcp/server.py:132: [SLURM] `squeue -u <netid>`, and always with `-o '<short format>'` or
+klone_mcp/server.py:134: [SLURM] - `squeue --me --name=<jobname>` when you know the job name — much less
+klone_mcp/server.py:136: [SLURM] - `sinfo` alone → every partition. Scope with `-p <partition>` or pipe
+klone_mcp/server.py:145: [SLURM] - `sshare -U` — your fairshare priority across accounts
+klone_mcp/server.py:153: [slurm_ident] ## SLURM
+klone_mcp/server.py:154: [SLURM] - `squeue --me -o '%i|%j|%T|%M|%L|%R|%N|%P'` — your jobs in parseable form
+klone_mcp/server.py:155: [SLURM] - `squeue -u <netid> -t R` — running jobs for a specific user
+klone_mcp/server.py:156: [SLURM] - `sacct -X -P -n --format=JobID,JobName,State,ExitCode,Elapsed -S now-1day` — recent job history
+klone_mcp/server.py:157: [SLURM] - `sacct -j <id> -X -P -n --format=JobID,State,ExitCode,MaxRSS,Elapsed` — one job's details
+klone_mcp/server.py:158: [SLURM] - `scontrol show job <id>` — full job info (log paths, node, account)
+klone_mcp/server.py:159: [SLURM] - `scancel <id>` — cancel a job
+klone_mcp/server.py:160: [SLURM] - `scancel --me` — cancel all your jobs
+klone_mcp/server.py:161: [SLURM] - `sinfo -o '%20P %.5a %.10l %.12F %G'` — partition availability
+klone_mcp/server.py:162: [SLURM,hint_a] - `sinfo -p ckpt-all -O nodehost,gres,gresused` — find idle GPUs
+klone_mcp/server.py:165: [SLURM] - `scontrol show job <id> | grep -E 'StdOut|StdErr'` — find log paths
+klone_mcp/server.py:166: [slurm_ident] - `tail -n 200 /path/to/slurm-NNN.out` — get recent output
+klone_mcp/server.py:170: [SLURM] - `salloc --partition=ckpt-all --cpus-per-task=1 --mem=10G --time=2:00:00` —
+klone_mcp/server.py:176: [SLURM] - Always run apptainer on a compute node (via `salloc`), not the login node.
+klone_mcp/server.py:187: [SLURM] """Guidance on SLURM Job Scheduling (salloc, sbatch, GPUs)."""
+klone_mcp/server.py:189: [slurm_ident] # SLURM Job Scheduling on Klone
+klone_mcp/server.py:205: [SLURM] ID=$(squeue --me --name=devshell -h -o "%i" --states=R,CF)
+klone_mcp/server.py:207: [SLURM] OUT=$(salloc --no-shell --job-name=devshell \\
+klone_mcp/server.py:211: [SLURM] while [ "$(squeue -j $ID -h -o %T)" != "RUNNING" ]; do sleep 1; done
+klone_mcp/server.py:216: [SLURM] srun --jobid=$ID --overlap hostname
+klone_mcp/server.py:217: [SLURM] srun --jobid=$ID --overlap python script.py
+klone_mcp/server.py:218: [SLURM,hint_a] srun --jobid=$ID --overlap nvidia-smi      # if you allocated a GPU
+klone_mcp/server.py:221: [SLURM] scancel -n devshell
+klone_mcp/server.py:224: [SLURM] Bump `klone_run` `timeout=` past 60 s for the salloc call — allocation
+klone_mcp/server.py:228: [SLURM] `salloc <flags> <command>` runs cmd and releases — no name needed.
+klone_mcp/server.py:229: [SLURM] `salloc --partition=ckpt-all --cpus-per-task=1 --mem=10G --time=2:00:00 hostname`
+klone_mcp/server.py:231: [SLURM] - **Batch (`sbatch`):** Write the script with a heredoc in one shell
+klone_mcp/server.py:238: [SLURM] "#SBATCH --job-name=my_job\\n"
+klone_mcp/server.py:239: [SLURM] "#SBATCH --partition=compute\\n"
+klone_mcp/server.py:240: [SLURM] "#SBATCH --account=my_account\\n"
+klone_mcp/server.py:241: [SLURM] "#SBATCH --nodes=1\\n"
+klone_mcp/server.py:242: [SLURM] "#SBATCH --mem=10G\\n"
+klone_mcp/server.py:243: [SLURM] "#SBATCH --time=04:00:00\\n"
+klone_mcp/server.py:244: [SLURM] "#SBATCH -o log/%x_%j.out\\n"
+klone_mcp/server.py:247: [SLURM] "sbatch /tmp/job.sh"
+klone_mcp/server.py:252: [SLURM] queue** — a zero-exit from `sbatch` is necessary but not sufficient
+klone_mcp/server.py:253: [hint_c] (a buggy wrapper or detached tmux can swallow the real error). Confirm:
+klone_mcp/server.py:254: [SLURM] `klone_run("squeue --me --name=<jobname> --Format=JobID,State,Reason --noheader")`
+klone_mcp/server.py:257: [SLURM,hint_a] Find idle GPUs: `sinfo -p ckpt-all -O nodehost,gres,gresused`
+klone_mcp/server.py:258: [SLURM] Request GPU: `salloc --partition=ckpt-all --gpus-per-node=a40:1`
+klone_mcp/server.py:263: [SLURM] preempted?), read `sacct`/`sstat` properly
+klone_mcp/server.py:274: [SLURM] - `<partition>-int` — interactive variants used for salloc on some partitions.
+klone_mcp/server.py:281: [SLURM] (< a few seconds). For anything else, get a compute node with `salloc`
+klone_mcp/server.py:282: [SLURM] or submit via `sbatch`.
+klone_mcp/server.py:284: [slurm_ident] ## A few SLURM flags worth knowing
+klone_mcp/server.py:292: [SLURM] The `reason` field of `squeue` tells you. Common ones:
+klone_mcp/server.py:300: [slurm_ident] *Reference: https://hyak.uw.edu/docs/compute/scheduling-jobs (also: https://hyak.uw.edu/docs/hyak101/basics/jobs, https://hyak.uw.edu/docs/hyak101/basics/syllabus_slurm, https://hyak.uw.edu/docs/hyak101/basics/syllabus_a
+klone_mcp/server.py:306: [slurm_ident] """Guidance on SLURM Job Arrays & Parameter Sweeps."""
+klone_mcp/server.py:308: [slurm_ident] # SLURM Job Arrays & Parameter Sweeps
+klone_mcp/server.py:312: [SLURM] #SBATCH --array=0-9
+klone_mcp/server.py:314: [slurm_ident] FILE=${FILE_LIST[${SLURM_ARRAY_TASK_ID}]}
+klone_mcp/server.py:320: [SLURM] #SBATCH --array=0-14 # 5 files * 3 dropouts
+klone_mcp/server.py:321: [slurm_ident] FILEINDEX=$((${SLURM_ARRAY_TASK_ID} / 3))
+klone_mcp/server.py:323: [slurm_ident] CURRENT_DROPOUT=${DROPOUT[${SLURM_ARRAY_TASK_ID} % 3]}
+klone_mcp/server.py:327: [SLURM] - `klone://help/jobs` — sbatch/salloc fundamentals, partition catalog
+klone_mcp/server.py:340: [SLURM] - **Usage:** Hyak uses Apptainer. No sudo required. Must be run on a compute node (via `salloc`), NOT the login node.
+klone_mcp/server.py:417: [SLURM] - Or via `sbatch rstudio-server.job` then SSH-tunnel to `localhost:8787`.
+klone_mcp/server.py:421: [SLURM] - **Don't `apptainer pull` on the login node** — use `salloc` first; pulls
+klone_mcp/server.py:430: [SLURM] simpler than the sbatch-tunnel dance
+klone_mcp/server.py:449: [SLURM] Embed in an sbatch script with `#SBATCH --cpus-per-task=N` etc.
+klone_mcp/server.py:453: [SLURM] ## Example sbatch
+klone_mcp/server.py:456: [SLURM] #SBATCH --account=YOUR_ACCOUNT
+klone_mcp/server.py:457: [SLURM] #SBATCH --partition=ckpt-all
+klone_mcp/server.py:458: [SLURM] #SBATCH --cpus-per-task=8
+klone_mcp/server.py:459: [SLURM] #SBATCH --mem=16G
+klone_mcp/server.py:460: [SLURM] #SBATCH --time=02:00:00
+klone_mcp/server.py:467: [slurm_ident] - `parpool` works; size it to your SLURM allocation (`--cpus-per-task`).
+klone_mcp/server.py:496: [SLURM] ## 2. Container-based sbatch job
+klone_mcp/server.py:500: [SLURM] sbatch jupyter-server.job
+klone_mcp/server.py:508: [SLURM] salloc -A YOUR_ACCOUNT -p ckpt-all --time=4:00:00 --mem=10G -c 4
+klone_mcp/server.py:520: [SLURM] - OOD persists best across disconnects; sbatch is next; manual conda is
+klone_mcp/server.py:541: [SLURM] `salloc` or in sbatch scripts), not the login node — module commands
+klone_mcp/server.py:584: [SLURM] """GPU partitions and SBATCH on klone."""
+klone_mcp/server.py:601: [slurm_ident] This trips agents up. SLURM has two separate concepts:
+klone_mcp/server.py:614: [SLURM] sinfo -o '%20P %G' | sort -u   # partition → GRES (GPU types) it offers
+klone_mcp/server.py:622: [SLURM] salloc --partition=ckpt-all --gres=gpu:rtx6k:1 --mem=10G --time=2:00:00
+klone_mcp/server.py:624: [SLURM] salloc --partition=ckpt-all --gpus-per-node=rtx6k:1 --mem=10G --time=2:00:00
+klone_mcp/server.py:630: [SLURM] salloc --account=YOUR_ACCOUNT --partition=gpu-rtx6k --gpus=1 --mem=10G --time=2:00:00
+klone_mcp/server.py:633: [SLURM] In sbatch scripts:
+klone_mcp/server.py:635: [SLURM] #SBATCH --gres=gpu:a40:2      # 2 A40 GPUs (works on any partition that has them)
+klone_mcp/server.py:636: [SLURM] #SBATCH --gpus-per-node=1     # 1 GPU per node (type inferred from partition)
+klone_mcp/server.py:641: [SLURM,hint_a] sinfo -p ckpt-all -O nodehost,cpusstate,freemem,gres,gresused -S nodehost | grep -v null
+klone_mcp/server.py:650: [SLURM] # pull (do this on a compute node via salloc; pulls are heavy)
+klone_mcp/server.py:667: [SLURM] - Pull on a compute node (`salloc` first), never the login node.
+klone_mcp/server.py:673: [slurm_ident] considerations beyond the scope of SLURM allocation.
+klone_mcp/server.py:678: [SLURM,hint_a] - `klone://help/monitoring` — `nvidia-smi` on the allocated node, sacct for diagnosing OOM
+klone_mcp/server.py:714: [SLURM] #SBATCH --account=YOUR_ACCOUNT       # use any account your NetID has
+klone_mcp/server.py:715: [SLURM] #SBATCH --partition=ckpt-all
+klone_mcp/server.py:716: [SLURM] #SBATCH --requeue                    # auto-resubmit when preempted
+klone_mcp/server.py:717: [SLURM] #SBATCH --time=04:00:00              # what you actually expect
+klone_mcp/server.py:734: [slurm_ident] to keep the cluster stable. Stage to local SSD (`/tmp/$SLURM_JOB_ID`)
+klone_mcp/server.py:754: [SLURM] squeue --me                              # your jobs
+klone_mcp/server.py:755: [SLURM] squeue --me -t R                         # running only
+klone_mcp/server.py:756: [SLURM] squeue -A YOUR_ACCOUNT                   # everyone in your account
+klone_mcp/server.py:763: [SLURM] scontrol show job <ID>                   # full job info: node, paths, account, time
+klone_mcp/server.py:767: [SLURM,hint_a] `ssh n3088` (replace with node from `squeue`), then `top`/`htop`/`nvidia-smi`.
+klone_mcp/server.py:772: [SLURM] sacct -j <ID> -X -P -n --format=JobID,State,ExitCode,DerivedExitCode,Reason,MaxRSS,Elapsed,ReqMem
+klone_mcp/server.py:779: [slurm_ident] - `CANCELLED+` — somebody (you or SLURM via preemption) cancelled it.
+klone_mcp/server.py:785: [slurm_ident] # Find the log paths SLURM picked:
+klone_mcp/server.py:786: [SLURM] scontrol show job <ID> | grep -E 'StdOut|StdErr'
+klone_mcp/server.py:788: [slurm_ident] tail -n 200 /path/to/slurm-<ID>.out
+klone_mcp/server.py:790: [SLURM] For long-running jobs already finished, `scontrol show job` won't have
+klone_mcp/server.py:791: [SLURM] info (slurmctld forgets). Use `sacct` to find the JobID and look at the
+klone_mcp/server.py:792: [SLURM] log path you specified in `#SBATCH -o` if you set one.
+klone_mcp/server.py:796: [SLURM] sacct -S now-1day -X -P -n --format=JobID,JobName,State,ExitCode,Elapsed,MaxRSS
+klone_mcp/server.py:797: [SLURM] sacct -S 2026-05-01 -E 2026-05-19 --format=...                  # explicit range
+klone_mcp/server.py:804: [SLURM] squeue's "REASON" column)
+klone_mcp/server.py:821: [slurm_ident] - Submit and monitor SLURM jobs through a web UI
+klone_mcp/server.py:856: [MCP] Other exceptions (ValueError on bad input, etc.) propagate so FastMCP
+klone_mcp/server.py:869: [MCP] @mcp.tool()
+klone_mcp/server.py:875: [slurm_ident] work. For everything beyond simple commands — SLURM job submission,
+klone_mcp/server.py:878: [SLURM] of klone-specific utilities (hyakalloc, hyakstorage, squeue, sacct,
+klone_mcp/server.py:879: [SLURM] sbatch, scontrol, scancel, sinfo, apptainer, ...).
+klone_mcp/server.py:881: [slurm_ident] For long-running work (compilation, training), submit a SLURM job
+klone_mcp/server.py:882: [SLURM] via `sbatch` rather than running it directly.
+klone_mcp/server.py:888: [SLURM] this for large content (sbatch scripts, file bodies) instead of
+klone_mcp/server.py:899: [slurm_ident] topics (SLURM, GPUs, containers, MATLAB, R, Jupyter, etc). Reading it
+klone_mcp/server.py:921: [SLURM] f'squeue --me --name={safe_name} -h -o "%i" --states=R,CF | head -1',
+klone_mcp/server.py:928: [SLURM] """salloc a new allocation, wait for RUNNING, return the jobid.
+klone_mcp/server.py:930: [SLURM] Raises SSHCommandError if salloc fails or the allocation never reaches
+klone_mcp/server.py:934: [slurm_ident] SLURM flags that must word-split (e.g. "--partition=X --mem=Y" → two
+klone_mcp/server.py:938: [SLURM] recipe = f"""OUT=$(salloc --no-shell --job-name={safe_name} {salloc_args} 2>&1)
+klone_mcp/server.py:942: [SLURM] echo "Allocation failed (salloc exit $RC). salloc output:" >&2
+klone_mcp/server.py:948: [SLURM] STATE=$(squeue -j "$ID" -h -o "%T" 2>/dev/null)
+klone_mcp/server.py:954: [SLURM] scancel "$ID" 2>/dev/null
+klone_mcp/server.py:960: [SLURM] # Last non-empty line is the jobid; earlier lines may be salloc chatter.
+klone_mcp/server.py:965: [SLURM] raise SSHCommandError(f"klone_compute: could not parse jobid from salloc output:\n{out}")
+klone_mcp/server.py:968: [MCP] @mcp.tool()
+klone_mcp/server.py:979: [SLURM] salloc --no-shell --job-name=<name> <salloc_args>
+klone_mcp/server.py:982: [SLURM] reused (no new salloc). The command runs via
+klone_mcp/server.py:983: [SLURM] srun --jobid=<id> --overlap bash -c <cmd>
+klone_mcp/server.py:989: [SLURM] Each call is a fresh `srun ... bash -c <cmd>` — `cd`, `module load`,
+klone_mcp/server.py:996: [SLURM] commands. For one-shot long jobs use sbatch via klone_run.
+klone_mcp/server.py:998: [SLURM] To release: `klone_run("scancel -n <name>")` — but note this cancels
+klone_mcp/server.py:1002: [SLURM] klone_run("squeue --me --name=<name> -h -o %i")
+klone_mcp/server.py:1003: [SLURM] then `scancel <jobid>`. Walltime (`--time=` in `salloc_args`) is the
+klone_mcp/server.py:1017: [hint_a] klone_compute("dev", "nvidia-smi",
+klone_mcp/server.py:1021: [SLURM] internal wait loop is up to 60 s on top of cmd duration). On srun
+klone_mcp/server.py:1042: [SLURM] srun_cmd = f'srun --jobid={shlex.quote(jobid)} --overlap bash -c {safe_cmd}'
+klone_mcp/server.py:1048: [SLURM] run_ssh(f'scancel {shlex.quote(jobid)}', timeout=30)
+klone_mcp/ssh.py:95: [hint_b] "permission denied (publickey)",  # pure key failure, no Duo fallback offered
+klone_mcp/ssh.py:143: [SLURM] large content (files, sbatch scripts) instead of embedding in `cmd`,
+klone_mcp/ssh.py:192: [SLURM] # pipe's write end exits — and a multiplexed ssh session, `srun

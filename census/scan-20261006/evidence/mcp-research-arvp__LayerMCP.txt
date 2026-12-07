@@ -1,0 +1,600 @@
+analysis/benchmark_inventory.py:1: [hint_d] """Inventory active LayerMCP benchmark datasets without loading fixtures."""
+analysis/benchmark_inventory.py:11: [hint_d] from evaluation.evaluate import DEFAULT_BENCHMARK_MODE, DEFAULT_WORKFLOW_EXECUTION_MODE
+analysis/benchmark_inventory.py:15: [hint_d] BENCHMARK_DOMAINS = ("math", "enterprise", "coding", "finance")
+analysis/benchmark_inventory.py:18: [hint_d] def discover_benchmark_files(project_root: Path = PROJECT_ROOT) -> list[Path]:
+analysis/benchmark_inventory.py:19: [hint_d] benchmark_root = project_root / "benchmark"
+analysis/benchmark_inventory.py:21: [hint_d] for domain in BENCHMARK_DOMAINS:
+analysis/benchmark_inventory.py:22: [hint_d] domain_root = benchmark_root / domain
+analysis/benchmark_inventory.py:28: [hint_d] relative_parts = path.relative_to(benchmark_root).parts
+analysis/benchmark_inventory.py:39: [hint_d] def infer_benchmark_class(path: Path, rows: list[dict[str, Any]]) -> str:
+analysis/benchmark_inventory.py:40: [hint_d] # Checkout directory names are not benchmark evidence. In particular, a
+analysis/benchmark_inventory.py:49: [hint_d] "benchmark_mode",
+analysis/benchmark_inventory.py:109: [hint_d] raise ValueError(f"Benchmark must be a JSON list of objects: {path}")
+analysis/benchmark_inventory.py:162: [hint_d] benchmark_modes = sorted(
+analysis/benchmark_inventory.py:164: [hint_d] str(row.get("benchmark_mode") or DEFAULT_BENCHMARK_MODE)
+analysis/benchmark_inventory.py:189: [hint_d] "benchmark_mode_values": benchmark_modes,
+analysis/benchmark_inventory.py:214: [hint_d] "inferred_benchmark_class": infer_benchmark_class(path, rows),
+analysis/benchmark_inventory.py:245: [hint_d] discovered_paths = discover_benchmark_files(project_root)
+analysis/benchmark_inventory.py:290: [hint_d] benchmark_class = infer_benchmark_class(Path(relative_path), [row])
+analysis/benchmark_inventory.py:293: [hint_d] _add_row(by_class[benchmark_class], row)
+analysis/benchmark_inventory.py:296: [hint_d] class_files[benchmark_class].add(relative_path)
+analysis/benchmark_inventory.py:318: [hint_d] "by_inferred_benchmark_class": dict(sorted(by_class.items())),
+analysis/benchmark_inventory.py:337: [hint_d] "# Active Benchmark Inventory",
+analysis/benchmark_inventory.py:351: [hint_d] f"| `{item['path']}` | {item['inferred_benchmark_class']} | "
+analysis/benchmark_inventory.py:363: [hint_d] ("By Inferred Benchmark Class", "by_inferred_benchmark_class"),
+analysis/logit_lens.py:18: [MCP] from mcp_server.server import mcp
+analysis/logit_lens.py:20: [hint_d] DEFAULT_BENCHMARK_PATH = (
+analysis/logit_lens.py:22: [hint_d] / "benchmark"
+analysis/logit_lens.py:33: [hint_d] def load_benchmark(path: Path) -> list[dict[str, Any]]:
+analysis/logit_lens.py:38: [hint_d] raise ValueError("Benchmark must be a JSON list.")
+analysis/logit_lens.py:137: [hint_d] "final_layer_accuracy": 0.0,
+analysis/logit_lens.py:166: [hint_d] "final_layer_accuracy": final_correct / len(sample_final_rows),
+analysis/logit_lens.py:282: [hint_d] benchmark_path: Path,
+analysis/logit_lens.py:288: [hint_d] "benchmark_path": str(benchmark_path),
+analysis/logit_lens.py:336: [hint_d] benchmark_path = args.benchmark
+analysis/logit_lens.py:337: [hint_d] samples = load_benchmark(benchmark_path)
+analysis/logit_lens.py:357: [hint_d] benchmark_path=benchmark_path,
+analysis/logit_lens.py:370: [hint_d] parser.add_argument("--benchmark", type=Path, default=DEFAULT_BENCHMARK_PATH)
+analysis/minimal_scorecard.py:13: [hint_d] from analysis.benchmark_inventory import infer_benchmark_class
+analysis/minimal_scorecard.py:14: [hint_d] from evaluation.evaluate import DEFAULT_BENCHMARK_MODE
+analysis/minimal_scorecard.py:39: [hint_d] benchmark_mode: str
+analysis/minimal_scorecard.py:41: [hint_d] benchmark: str
+analysis/minimal_scorecard.py:42: [hint_d] benchmark_family: str
+analysis/minimal_scorecard.py:133: [hint_d] def _benchmark_rows(benchmark_path: str, samples: list[dict[str, Any]]) -> list[dict[str, Any]]:
+analysis/minimal_scorecard.py:134: [hint_d] path = Path(benchmark_path)
+analysis/minimal_scorecard.py:147: [hint_d] def _benchmark_family(benchmark_path: str, samples: list[dict[str, Any]]) -> str:
+analysis/minimal_scorecard.py:148: [hint_d] return infer_benchmark_class(
+analysis/minimal_scorecard.py:149: [hint_d] Path(benchmark_path),
+analysis/minimal_scorecard.py:150: [hint_d] _benchmark_rows(benchmark_path, samples),
+analysis/minimal_scorecard.py:160: [hint_d] protocol = summary.get("evaluation_protocol")
+analysis/minimal_scorecard.py:172: [hint_d] sample_protocol = sample.get("evaluation_protocol")
+analysis/minimal_scorecard.py:307: [hint_d] benchmark_path = str(summary.get("benchmark_path") or summary_path.parent.name)
+analysis/minimal_scorecard.py:308: [hint_d] family = _benchmark_family(benchmark_path, samples)
+analysis/minimal_scorecard.py:339: [hint_d] if "benchmark_mode" not in sample:
+analysis/minimal_scorecard.py:340: [hint_d] benchmark_mode = DEFAULT_BENCHMARK_MODE
+analysis/minimal_scorecard.py:342: [hint_d] elif sample["benchmark_mode"] is None:
+analysis/minimal_scorecard.py:343: [hint_d] benchmark_mode = DEFAULT_BENCHMARK_MODE
+analysis/minimal_scorecard.py:346: [hint_d] benchmark_mode = str(sample["benchmark_mode"])
+analysis/minimal_scorecard.py:356: [hint_d] benchmark_mode=benchmark_mode,
+analysis/minimal_scorecard.py:358: [hint_d] benchmark=Path(benchmark_path).stem,
+analysis/minimal_scorecard.py:359: [hint_d] benchmark_family=family,
+analysis/minimal_scorecard.py:507: [hint_d] (*reasoning_dimensions, "benchmark_mode", "mode_source"),
+analysis/minimal_scorecard.py:511: [hint_d] (*reasoning_dimensions, "benchmark_mode", "mode_source", "domain"),
+analysis/minimal_scorecard.py:517: [hint_d] "benchmark_mode",
+analysis/minimal_scorecard.py:520: [hint_d] "benchmark_family",
+analysis/minimal_scorecard.py:542: [hint_d] benchmark_mode,
+analysis/minimal_scorecard.py:553: [hint_d] benchmark_mode,
+analysis/minimal_scorecard.py:567: [hint_d] benchmark_mode,
+analysis/minimal_scorecard.py:586: [hint_d] benchmark_mode,
+analysis/minimal_scorecard.py:598: [hint_d] benchmark_mode,
+analysis/minimal_scorecard.py:616: [hint_d] benchmark_mode,
+analysis/minimal_scorecard.py:629: [hint_d] benchmark_mode,
+analysis/minimal_scorecard.py:657: [hint_d] {f"{record.benchmark_mode} ({record.mode_source})" for record in group}
+analysis/minimal_scorecard.py:678: [hint_d] "These are preliminary audited baselines. Final Outcome Accuracy is the "
+analysis/minimal_scorecard.py:680: [hint_d] "output with the benchmark's declared structured expected answer and is "
+analysis/minimal_scorecard.py:681: [hint_d] "not natural-language answer accuracy. Tool Selection Accuracy is the "
+analysis/minimal_scorecard.py:697: [hint_d] "Observed benchmark modes",
+analysis/minimal_scorecard.py:710: [hint_d] "Benchmark mode",
+analysis/minimal_scorecard.py:713: [hint_d] "Final Outcome Accuracy",
+analysis/minimal_scorecard.py:715: [hint_d] "Tool Selection Accuracy",
+analysis/minimal_scorecard.py:728: [hint_d] "Benchmark mode",
+analysis/minimal_scorecard.py:732: [hint_d] "Final Outcome Accuracy",
+analysis/minimal_scorecard.py:734: [hint_d] "Tool Selection Accuracy",
+analysis/minimal_scorecard.py:740: [hint_d] "## Model × domain × benchmark-family scorecard",
+analysis/minimal_scorecard.py:747: [hint_d] "Benchmark mode",
+analysis/minimal_scorecard.py:750: [hint_d] "Benchmark family",
+analysis/minimal_scorecard.py:752: [hint_d] "Final Outcome Accuracy",
+analysis/minimal_scorecard.py:754: [hint_d] "Tool Selection Accuracy",
+analysis/minimal_scorecard.py:767: [hint_d] "Benchmark mode",
+analysis/minimal_scorecard.py:783: [hint_d] "- Benchmark modes and their explicit/defaulted provenance are reported "
+analysis/minimal_scorecard.py:786: [hint_d] "- Benchmark families must not be silently pooled; use the family table for "
+analysis/multi_step_run.py:1: [hint_d] """Prepare and validate collision-safe multi-step evaluation runs."""
+analysis/multi_step_run.py:13: [hint_d] _canonical_benchmark,
+analysis/multi_step_run.py:22: [hint_d] from evaluation.evaluate import (
+analysis/multi_step_run.py:23: [hint_d] DEFAULT_BENCHMARK_MODE,
+analysis/multi_step_run.py:25: [hint_d] MULTISTEP_EVALUATION_PROTOCOL,
+analysis/multi_step_run.py:29: [hint_d] load_benchmark,
+analysis/multi_step_run.py:34: [hint_d] "coding_sweagent": Path("benchmark/coding/coding_sweagent_multistep.json"),
+analysis/multi_step_run.py:36: [hint_d] "benchmark/coding/coding_nebius_sweagent_replay_multistep.json"
+analysis/multi_step_run.py:38: [hint_d] "enterprise_tau2": Path("benchmark/enterprise/enterprise_public_workflows.json"),
+analysis/multi_step_run.py:39: [hint_d] "finance_convfinqa": Path("benchmark/finance/finance_convfinqa_multistep.json"),
+analysis/multi_step_run.py:40: [hint_d] "finance_finqa": Path("benchmark/finance/finance_finqa_test_multistep.json"),
+analysis/multi_step_run.py:42: [hint_d] "benchmark/finance/finance_finretrieval_replay_multistep.json"
+analysis/multi_step_run.py:45: [hint_d] "benchmark/math/math_public_mathqa_multistep.json"
+analysis/multi_step_run.py:47: [hint_d] "math_controlled": Path("benchmark/math/math_multistep_controlled.json"),
+analysis/multi_step_run.py:53: [hint_d] "benchmark/coding/coding_nebius_swerebench_openhands_replay_multistep.json"
+analysis/multi_step_run.py:57: [hint_d] "accuracy",
+analysis/multi_step_run.py:69: [hint_d] "tool_selection_accuracy",
+analysis/multi_step_run.py:70: [hint_d] "argument_accuracy",
+analysis/multi_step_run.py:71: [hint_d] "step_outcome_accuracy",
+analysis/multi_step_run.py:75: [hint_d] "all_tools_correct_accuracy",
+analysis/multi_step_run.py:76: [hint_d] "all_arguments_correct_accuracy",
+analysis/multi_step_run.py:77: [hint_d] "all_steps_correct_accuracy",
+analysis/multi_step_run.py:162: [hint_d] samples = load_benchmark(path)
+analysis/multi_step_run.py:189: [hint_d] "original_benchmark_path": str(path.resolve()),
+analysis/multi_step_run.py:190: [hint_d] "original_benchmark_sha256": hashlib.sha256(source_bytes).hexdigest(),
+analysis/multi_step_run.py:268: [hint_d] "You are an MCP client in a tool-routing benchmark. Call exactly "
+analysis/multi_step_run.py:295: [hint_d] "This is a tool-routing benchmark. You must call exactly one of "
+analysis/multi_step_run.py:338: [hint_d] *, dataset_directory: Path, index_path: Path, source_benchmark: Path,
+analysis/multi_step_run.py:339: [hint_d] evaluated_benchmark: Path, expected_model: str, expected_prompt_template: str,
+analysis/multi_step_run.py:356: [hint_d] paths = [dataset_directory / name for name in ("samples.jsonl", "summary.json", "evaluation.log")]
+analysis/multi_step_run.py:365: [hint_d] source_count, source_steps = dataset_counts(evaluated_benchmark)
+analysis/multi_step_run.py:367: [hint_d] raise ValueError("Workflow count does not match evaluated benchmark and summary")
+analysis/multi_step_run.py:369: [hint_d] raise ValueError("Routed-step count does not match evaluated benchmark")
+analysis/multi_step_run.py:370: [hint_d] expected_path = _canonical_benchmark(evaluated_benchmark)
+analysis/multi_step_run.py:374: [hint_d] "evaluation_protocol": MULTISTEP_EVALUATION_PROTOCOL,
+analysis/multi_step_run.py:403: [hint_d] if _canonical_benchmark(summary.get("benchmark_path", "")) != expected_path:
+analysis/multi_step_run.py:404: [hint_d] raise ValueError("Unexpected summary benchmark path")
+analysis/multi_step_run.py:405: [hint_d] evaluated_hash = hashlib.sha256(evaluated_benchmark.read_bytes()).hexdigest()
+analysis/multi_step_run.py:406: [hint_d] if summary.get("benchmark_sha256") != evaluated_hash:
+analysis/multi_step_run.py:407: [hint_d] raise ValueError("Summary benchmark SHA-256 does not match evaluated benchmark")
+analysis/multi_step_run.py:408: [hint_d] expected_rows = json.loads(evaluated_benchmark.read_text(encoding="utf-8"))
+analysis/multi_step_run.py:411: [hint_d] benchmark_modes: set[str] = set()
+analysis/multi_step_run.py:420: [hint_d] if _canonical_benchmark(record.get("benchmark_path", "")) != expected_path:
+analysis/multi_step_run.py:421: [hint_d] raise ValueError(f"Unexpected benchmark in workflow {workflow_id}")
+analysis/multi_step_run.py:422: [hint_d] if record.get("benchmark_sha256") != evaluated_hash:
+analysis/multi_step_run.py:424: [hint_d] f"Benchmark SHA-256 mismatch in workflow {workflow_id}"
+analysis/multi_step_run.py:426: [hint_d] if record.get("evaluation_protocol") != MULTISTEP_EVALUATION_PROTOCOL:
+analysis/multi_step_run.py:427: [hint_d] raise ValueError(f"Unexpected evaluation protocol in workflow {workflow_id}")
+analysis/multi_step_run.py:458: [hint_d] benchmark_modes.add(str(record.get("benchmark_mode", DEFAULT_BENCHMARK_MODE)))
+analysis/multi_step_run.py:462: [hint_d] raise ValueError("Evaluated workflow/step IDs do not exactly match the benchmark")
+analysis/multi_step_run.py:463: [hint_d] summary_modes = set(summary.get("benchmark_mode_counts", {}))
+analysis/multi_step_run.py:464: [hint_d] if summary_modes != benchmark_modes:
+analysis/multi_step_run.py:465: [hint_d] raise ValueError("Summary benchmark-mode distribution does not match workflows")
+analysis/multi_step_run.py:475: [hint_d] "evaluation_log_path": _index_path_value(paths[2], run_directory),
+analysis/multi_step_run.py:482: [hint_d] "benchmark_path": str(source_benchmark.resolve()),
+analysis/multi_step_run.py:483: [hint_d] "evaluated_benchmark_path": str(evaluated_benchmark.resolve()),
+analysis/multi_step_run.py:484: [hint_d] "benchmark_sha256": hashlib.sha256(
+analysis/multi_step_run.py:485: [hint_d] source_benchmark.read_bytes()
+analysis/multi_step_run.py:487: [hint_d] "evaluated_benchmark_sha256": hashlib.sha256(
+analysis/multi_step_run.py:488: [hint_d] evaluated_benchmark.read_bytes()
+analysis/multi_step_run.py:492: [hint_d] "benchmark_modes": sorted(benchmark_modes),
+analysis/multi_step_run.py:494: [hint_d] "evaluation_protocol": MULTISTEP_EVALUATION_PROTOCOL,
+analysis/multi_step_run.py:535: [hint_d] expected_benchmarks: list[Path],
+analysis/multi_step_run.py:541: [hint_d] expected = Counter(str(path.resolve()) for path in expected_benchmarks)
+analysis/multi_step_run.py:542: [hint_d] observed = Counter(str(Path(record.get("benchmark_path", "")).resolve()) for record in records)
+analysis/multi_step_run.py:557: [hint_d] source_benchmark = Path(str(record.get("benchmark_path", ""))).resolve()
+analysis/multi_step_run.py:558: [hint_d] if not source_benchmark.is_file():
+analysis/multi_step_run.py:560: [hint_d] f"Indexed benchmark does not exist: {source_benchmark}"
+analysis/multi_step_run.py:562: [hint_d] if record.get("benchmark_sha256") != hashlib.sha256(
+analysis/multi_step_run.py:563: [hint_d] source_benchmark.read_bytes()
+analysis/multi_step_run.py:565: [hint_d] raise ValueError("Indexed benchmark SHA-256 does not match its file")
+analysis/multi_step_run.py:566: [hint_d] evaluated_benchmark = Path(
+analysis/multi_step_run.py:567: [hint_d] str(record.get("evaluated_benchmark_path", ""))
+analysis/multi_step_run.py:569: [hint_d] if not evaluated_benchmark.is_file():
+analysis/multi_step_run.py:571: [hint_d] f"Indexed evaluated benchmark does not exist: {evaluated_benchmark}"
+analysis/multi_step_run.py:573: [hint_d] if record.get("evaluated_benchmark_sha256") != hashlib.sha256(
+analysis/multi_step_run.py:574: [hint_d] evaluated_benchmark.read_bytes()
+analysis/multi_step_run.py:577: [hint_d] "Indexed evaluated benchmark SHA-256 does not match its file"
+analysis/multi_step_run.py:579: [hint_d] for field in ("samples_path", "summary_path", "evaluation_log_path"):
+analysis/multi_step_run.py:591: [hint_d] modes = {mode for record in records for mode in record.get("benchmark_modes", [])}
+analysis/multi_step_run.py:594: [hint_d] if any(len(record.get("benchmark_modes", [])) != 1 for record in records):
+analysis/multi_step_run.py:595: [hint_d] raise ValueError("A dataset index entry pools multiple benchmark modes")
+analysis/multi_step_run.py:603: [hint_d] benchmark_hashes = metadata.get("benchmark_sha256")
+analysis/multi_step_run.py:604: [hint_d] if not isinstance(benchmark_hashes, dict):
+analysis/multi_step_run.py:605: [hint_d] raise ValueError("Run metadata is missing benchmark SHA-256 values")
+analysis/multi_step_run.py:607: [hint_d] str(Path(record["benchmark_path"]).resolve()): record["benchmark_sha256"]
+analysis/multi_step_run.py:612: [hint_d] for path, value in benchmark_hashes.items()
+analysis/multi_step_run.py:615: [hint_d] raise ValueError("Run metadata benchmark SHA-256 values do not match")
+analysis/multi_step_run.py:616: [hint_d] if metadata.get("evaluation_protocol") != MULTISTEP_EVALUATION_PROTOCOL:
+analysis/multi_step_run.py:631: [hint_d] "tool_selection_accuracy",
+analysis/multi_step_run.py:632: [hint_d] "argument_accuracy",
+analysis/multi_step_run.py:633: [hint_d] "step_outcome_accuracy",
+analysis/multi_step_run.py:637: [hint_d] "all_tools_correct_accuracy",
+analysis/multi_step_run.py:638: [hint_d] "all_arguments_correct_accuracy",
+analysis/multi_step_run.py:639: [hint_d] "all_steps_correct_accuracy",
+analysis/multi_step_run.py:645: [hint_d] if metric_summaries.get(record["benchmark_path"]) != expected_metric_summary:
+analysis/multi_step_run.py:656: [hint_d] source = str(Path(record["benchmark_path"]).resolve())
+analysis/multi_step_run.py:702: [hint_d] parser.add_argument("--source-benchmark", type=Path)
+analysis/multi_step_run.py:703: [hint_d] parser.add_argument("--evaluated-benchmark", type=Path)
+analysis/multi_step_run.py:722: [hint_d] source=args.source_benchmark,
+analysis/multi_step_run.py:735: [hint_d] [Path(line) for line in args.source_benchmark.read_text().splitlines() if line],
+analysis/multi_step_run.py:741: [hint_d] source_benchmark=args.source_benchmark,
+analysis/multi_step_run.py:742: [hint_d] evaluated_benchmark=args.evaluated_benchmark,
+analysis/multistep_scorecard.py:10: [hint_d] from evaluation.evaluate import OUTCOME_METRIC_NAMES
+analysis/multistep_scorecard.py:13: [hint_d] _LEGACY_METRIC = "workflow_final_answer_accuracy"
+analysis/multistep_scorecard.py:36: [hint_d] "tool_selection_accuracy",
+analysis/multistep_scorecard.py:37: [hint_d] "argument_accuracy",
+analysis/multistep_scorecard.py:38: [hint_d] "step_outcome_accuracy",
+analysis/multistep_scorecard.py:42: [hint_d] "all_tools_correct_accuracy",
+analysis/multistep_scorecard.py:43: [hint_d] "all_arguments_correct_accuracy",
+analysis/multistep_scorecard.py:44: [hint_d] "all_steps_correct_accuracy",
+analysis/multistep_scorecard.py:46: [hint_d] "final_step_outcome_accuracy",
+analysis/multistep_scorecard.py:60: [hint_d] "accuracy",
+analysis/multistep_scorecard.py:163: [hint_d] "tool_selection_accuracy": summary.get(
+analysis/multistep_scorecard.py:164: [hint_d] "tool_selection_accuracy"
+analysis/multistep_scorecard.py:166: [hint_d] "argument_accuracy": summary.get("argument_accuracy"),
+analysis/multistep_scorecard.py:167: [hint_d] "step_outcome_accuracy": summary.get("step_outcome_accuracy"),
+analysis/multistep_scorecard.py:168: [hint_d] "all_steps_correct_accuracy": summary.get(
+analysis/multistep_scorecard.py:169: [hint_d] "all_steps_correct_accuracy"
+analysis/multistep_scorecard.py:171: [hint_d] "final_step_outcome_accuracy": summary.get(
+analysis/multistep_scorecard.py:172: [hint_d] "final_step_outcome_accuracy"
+analysis/multistep_scorecard.py:174: [hint_d] "final_program_execution_accuracy": summary.get(
+analysis/multistep_scorecard.py:175: [hint_d] "final_program_execution_accuracy"
+analysis/multistep_scorecard.py:182: [hint_d] def _accuracy(value: Any) -> str:
+analysis/multistep_scorecard.py:189: [hint_d] row["final_program_execution_accuracy"] is not None for row in rows
+analysis/multistep_scorecard.py:192: [hint_d] ("Tool Selection", "tool_selection_accuracy"),
+analysis/multistep_scorecard.py:193: [hint_d] ("Argument Accuracy", "argument_accuracy"),
+analysis/multistep_scorecard.py:194: [hint_d] ("Step Outcome Accuracy", "step_outcome_accuracy"),
+analysis/multistep_scorecard.py:195: [hint_d] ("All Steps Correct", "all_steps_correct_accuracy"),
+analysis/multistep_scorecard.py:196: [hint_d] ("Final Step Outcome", "final_step_outcome_accuracy"),
+analysis/multistep_scorecard.py:200: [hint_d] ("Final Program Execution", "final_program_execution_accuracy")
+analysis/multistep_scorecard.py:226: [hint_d] values.extend(_accuracy(row[field]) for _, field in metric_columns)
+analysis/recover_multistep_run.py:26: [hint_d] from evaluation.evaluate import (
+analysis/recover_multistep_run.py:27: [hint_d] MULTISTEP_EVALUATION_PROTOCOL,
+analysis/recover_multistep_run.py:77: [hint_d] def _benchmark_relative_path(path: Path) -> Path | None:
+analysis/recover_multistep_run.py:78: [hint_d] """Return the stable benchmark-relative suffix of a benchmark path."""
+analysis/recover_multistep_run.py:81: [hint_d] index = parts.index("benchmark")
+analysis/recover_multistep_run.py:87: [hint_d] def _benchmark_reference_matches(recorded: Any, benchmark: Path) -> bool:
+analysis/recover_multistep_run.py:88: [hint_d] """Compare a recorded benchmark path across repository worktrees safely."""
+analysis/recover_multistep_run.py:92: [hint_d] if recorded_path == benchmark:
+analysis/recover_multistep_run.py:95: [hint_d] _benchmark_relative_path(recorded_path)
+analysis/recover_multistep_run.py:96: [hint_d] != _benchmark_relative_path(benchmark)
+analysis/recover_multistep_run.py:100: [hint_d] return _sha256(recorded_path) == _sha256(benchmark)
+analysis/recover_multistep_run.py:103: [hint_d] def _metadata_entry_for_benchmark(
+analysis/recover_multistep_run.py:104: [hint_d] value: Any, *, field: str, benchmark: Path
+analysis/recover_multistep_run.py:106: [hint_d] """Return the one metadata value belonging to the supplied benchmark."""
+analysis/recover_multistep_run.py:108: [hint_d] raise ValueError(f"Source run metadata {field} must contain exactly one benchmark")
+analysis/recover_multistep_run.py:110: [hint_d] if not _benchmark_reference_matches(recorded_path, benchmark):
+analysis/recover_multistep_run.py:112: [hint_d] f"Source run metadata {field} does not match supplied benchmark"
+analysis/recover_multistep_run.py:117: [hint_d] def _validate_source_benchmark_metadata(
+analysis/recover_multistep_run.py:118: [hint_d] metadata: dict[str, Any], *, benchmark: Path, workflow_count: int,
+analysis/recover_multistep_run.py:119: [hint_d] step_count: int, benchmark_modes: dict[str, int],
+analysis/recover_multistep_run.py:121: [hint_d] """Validate launcher-recorded benchmark provenance before recovery."""
+analysis/recover_multistep_run.py:122: [hint_d] benchmark_paths = metadata.get("benchmark_paths")
+analysis/recover_multistep_run.py:123: [hint_d] if not isinstance(benchmark_paths, list) or len(benchmark_paths) != 1:
+analysis/recover_multistep_run.py:125: [hint_d] "Source run metadata benchmark_paths must contain exactly one benchmark"
+analysis/recover_multistep_run.py:127: [hint_d] if not _benchmark_reference_matches(benchmark_paths[0], benchmark):
+analysis/recover_multistep_run.py:129: [hint_d] "Source run metadata benchmark_paths does not match supplied benchmark"
+analysis/recover_multistep_run.py:132: [hint_d] recorded_hash = _metadata_entry_for_benchmark(
+analysis/recover_multistep_run.py:133: [hint_d] metadata.get("benchmark_sha256"),
+analysis/recover_multistep_run.py:134: [hint_d] field="benchmark_sha256",
+analysis/recover_multistep_run.py:135: [hint_d] benchmark=benchmark,
+analysis/recover_multistep_run.py:137: [hint_d] if recorded_hash != _sha256(benchmark):
+analysis/recover_multistep_run.py:138: [hint_d] raise ValueError("Source run metadata benchmark SHA-256 mismatch")
+analysis/recover_multistep_run.py:140: [hint_d] source_counts = _metadata_entry_for_benchmark(
+analysis/recover_multistep_run.py:141: [hint_d] metadata.get("source_counts"), field="source_counts", benchmark=benchmark
+analysis/recover_multistep_run.py:150: [hint_d] recorded_modes = _metadata_entry_for_benchmark(
+analysis/recover_multistep_run.py:151: [hint_d] metadata.get("benchmark_mode_distributions"),
+analysis/recover_multistep_run.py:152: [hint_d] field="benchmark_mode_distributions",
+analysis/recover_multistep_run.py:153: [hint_d] benchmark=benchmark,
+analysis/recover_multistep_run.py:155: [hint_d] if recorded_modes != benchmark_modes:
+analysis/recover_multistep_run.py:157: [hint_d] "Source run metadata benchmark_mode_distributions mismatch: "
+analysis/recover_multistep_run.py:158: [hint_d] f"{recorded_modes!r} != {benchmark_modes!r}"
+analysis/recover_multistep_run.py:163: [hint_d] *, source_run: Path, output_run: Path, benchmark: Path, repository: Path
+analysis/recover_multistep_run.py:167: [hint_d] benchmark = benchmark.resolve(strict=True)
+analysis/recover_multistep_run.py:183: [hint_d] source_log = source_dataset / "evaluation.log"
+analysis/recover_multistep_run.py:190: [hint_d] expected_workflows, expected_steps = dataset_counts(benchmark)
+analysis/recover_multistep_run.py:192: [hint_d] raise ValueError("Saved workflow count does not match the benchmark")
+analysis/recover_multistep_run.py:193: [hint_d] recorded_benchmark_path = _uniform(records, "benchmark_path")
+analysis/recover_multistep_run.py:194: [hint_d] if not isinstance(recorded_benchmark_path, str) or not recorded_benchmark_path:
+analysis/recover_multistep_run.py:195: [hint_d] raise ValueError("Saved workflows are missing their original benchmark path")
+analysis/recover_multistep_run.py:196: [hint_d] original_benchmark = Path(recorded_benchmark_path).expanduser().resolve(strict=True)
+analysis/recover_multistep_run.py:197: [hint_d] original_benchmark_identity = str(original_benchmark)
+analysis/recover_multistep_run.py:198: [hint_d] if not _benchmark_reference_matches(recorded_benchmark_path, benchmark):
+analysis/recover_multistep_run.py:200: [hint_d] "Saved workflow benchmark does not match supplied validation benchmark"
+analysis/recover_multistep_run.py:205: [hint_d] if record.get("benchmark_path") != recorded_benchmark_path:
+analysis/recover_multistep_run.py:207: [hint_d] f"Saved workflows identify different original benchmarks: {workflow_id}"
+analysis/recover_multistep_run.py:218: [hint_d] expected_rows = json.loads(benchmark.read_text(encoding="utf-8"))
+analysis/recover_multistep_run.py:227: [hint_d] "model_name", "prompt_template", "evaluation_protocol", "reasoning_mode",
+analysis/recover_multistep_run.py:231: [hint_d] "benchmark_mode", "workflow_execution_mode", "outcome_metric_names",
+analysis/recover_multistep_run.py:236: [hint_d] if values["evaluation_protocol"] != MULTISTEP_EVALUATION_PROTOCOL:
+analysis/recover_multistep_run.py:237: [hint_d] raise ValueError("Saved workflows use an unsupported evaluation protocol")
+analysis/recover_multistep_run.py:282: [hint_d] benchmark_modes = dict(sorted(Counter(
+analysis/recover_multistep_run.py:283: [hint_d] str(record["benchmark_mode"]) for record in records
+analysis/recover_multistep_run.py:285: [hint_d] _validate_source_benchmark_metadata(
+analysis/recover_multistep_run.py:287: [hint_d] benchmark=benchmark,
+analysis/recover_multistep_run.py:290: [hint_d] benchmark_modes=benchmark_modes,
+analysis/recover_multistep_run.py:299: [hint_d] benchmark_hash = _sha256(benchmark)
+analysis/recover_multistep_run.py:300: [hint_d] original_benchmark_hash = _sha256(original_benchmark)
+analysis/recover_multistep_run.py:307: [hint_d] "benchmark_path": original_benchmark_identity,
+analysis/recover_multistep_run.py:308: [hint_d] "benchmark_sha256": original_benchmark_hash,
+analysis/recover_multistep_run.py:324: [hint_d] "evaluation_protocol": values["evaluation_protocol"],
+analysis/recover_multistep_run.py:325: [hint_d] "evaluation_protocol_description": first.get("evaluation_protocol_description"),
+analysis/recover_multistep_run.py:348: [slurm_ident] "source_job_id": str(metadata.get("slurm_job_id")),
+analysis/recover_multistep_run.py:355: [hint_d] "benchmark_paths": [original_benchmark_identity],
+analysis/recover_multistep_run.py:356: [hint_d] "benchmark_sha256": {
+analysis/recover_multistep_run.py:357: [hint_d] original_benchmark_identity: original_benchmark_hash,
+analysis/recover_multistep_run.py:360: [hint_d] original_benchmark_identity: {
+analysis/recover_multistep_run.py:365: [hint_d] "benchmark_mode_distributions": {
+analysis/recover_multistep_run.py:366: [hint_d] original_benchmark_identity: {
+analysis/recover_multistep_run.py:367: [hint_d] str(values["benchmark_mode"]): expected_workflows
+analysis/recover_multistep_run.py:374: [slurm_ident] "source_job_id": str(metadata.get("slurm_job_id")),
+analysis/recover_multistep_run.py:378: [hint_d] original_benchmark_identity: {
+analysis/recover_multistep_run.py:383: [hint_d] "tool_selection_accuracy",
+analysis/recover_multistep_run.py:384: [hint_d] "argument_accuracy",
+analysis/recover_multistep_run.py:385: [hint_d] "step_outcome_accuracy",
+analysis/recover_multistep_run.py:389: [hint_d] "all_tools_correct_accuracy",
+analysis/recover_multistep_run.py:390: [hint_d] "all_arguments_correct_accuracy",
+analysis/recover_multistep_run.py:391: [hint_d] "all_steps_correct_accuracy",
+analysis/recover_multistep_run.py:410: [hint_d] shutil.copyfile(source_log, output_dataset / "source_evaluation.log")
+analysis/recover_multistep_run.py:411: [hint_d] (output_dataset / "evaluation.log").write_text(
+analysis/recover_multistep_run.py:425: [slurm_ident] "source_job_id": str(metadata.get("slurm_job_id")),
+analysis/recover_multistep_run.py:430: [hint_d] "benchmark_path": original_benchmark_identity,
+analysis/recover_multistep_run.py:431: [hint_d] "benchmark_sha256": original_benchmark_hash,
+analysis/recover_multistep_run.py:432: [hint_d] "original_benchmark_path": original_benchmark_identity,
+analysis/recover_multistep_run.py:433: [hint_d] "original_recorded_benchmark_path": recorded_benchmark_path,
+analysis/recover_multistep_run.py:434: [hint_d] "original_benchmark_sha256": original_benchmark_hash,
+analysis/recover_multistep_run.py:435: [hint_d] "validation_benchmark_path": str(benchmark),
+analysis/recover_multistep_run.py:436: [hint_d] "validation_benchmark_sha256": benchmark_hash,
+analysis/recover_multistep_run.py:449: [hint_d] source_benchmark=original_benchmark,
+analysis/recover_multistep_run.py:450: [hint_d] evaluated_benchmark=original_benchmark,
+analysis/recover_multistep_run.py:464: [hint_d] [original_benchmark],
+analysis/recover_multistep_run.py:486: [hint_d] parser.add_argument("--benchmark", type=Path, required=True)
+analysis/recover_multistep_run.py:492: [hint_d] benchmark=args.benchmark,
+analysis/rescore_saved_evaluation.py:19: [hint_d] from evaluation.evaluate import _build_aggregate_metrics, _final_outcome_record_fields
+analysis/rescore_saved_evaluation.py:20: [hint_d] from evaluation.evaluate import _score_final_outcome
+analysis/rescore_saved_evaluation.py:21: [MCP] from mcp_server.retail_state import reset_retail_state
+analysis/rescore_saved_evaluation.py:22: [MCP] from mcp_server.retail_tools import get_order_details
+analysis/run_artifacts.py:89: [hint_d] def _canonical_benchmark(path: str | Path) -> Path:
+analysis/run_artifacts.py:151: [hint_d] from evaluation.evaluate import _run_server_session, _tool_pool_metadata, _tool_schema
+analysis/run_artifacts.py:176: [hint_d] expected_benchmark: Path,
+analysis/run_artifacts.py:189: [hint_d] log_path = dataset_directory / "evaluation.log"
+analysis/run_artifacts.py:221: [hint_d] expected_benchmark_path = _canonical_benchmark(expected_benchmark)
+analysis/run_artifacts.py:233: [hint_d] if _canonical_benchmark(str(summary.get("benchmark_path", ""))) != expected_benchmark_path:
+analysis/run_artifacts.py:235: [hint_d] f"Unexpected benchmark in {summary_path}: "
+analysis/run_artifacts.py:236: [hint_d] f"{summary.get('benchmark_path')!r} != {str(expected_benchmark)!r}"
+analysis/run_artifacts.py:284: [hint_d] "evaluation_protocol",
+analysis/run_artifacts.py:297: [hint_d] benchmark_modes: set[str] = set()
+analysis/run_artifacts.py:304: [hint_d] if _canonical_benchmark(str(sample.get("benchmark_path", ""))) != expected_benchmark_path:
+analysis/run_artifacts.py:306: [hint_d] f"Unexpected benchmark at {samples_path}:{line_number}: "
+analysis/run_artifacts.py:307: [hint_d] f"{sample.get('benchmark_path')!r} != {str(expected_benchmark)!r}"
+analysis/run_artifacts.py:318: [hint_d] mode = sample.get("benchmark_mode")
+analysis/run_artifacts.py:320: [hint_d] benchmark_modes.add(str(mode))
+analysis/run_artifacts.py:325: [hint_d] "evaluation_log_path": _index_path_value(log_path, run_directory),
+analysis/run_artifacts.py:331: [hint_d] for field in ("samples_path", "summary_path", "evaluation_log_path")
+analysis/run_artifacts.py:340: [hint_d] "benchmark_path": str(expected_benchmark),
+analysis/run_artifacts.py:341: [hint_d] "benchmark_modes": sorted(benchmark_modes),
+analysis/run_artifacts.py:342: [hint_d] "evaluation_protocol": summary["evaluation_protocol"],
+analysis/run_artifacts.py:374: [hint_d] expected_benchmarks: list[Path],
+analysis/run_artifacts.py:380: [hint_d] expected = [_canonical_benchmark(path) for path in expected_benchmarks]
+analysis/run_artifacts.py:382: [hint_d] _canonical_benchmark(str(record.get("benchmark_path", "")))
+analysis/run_artifacts.py:390: [hint_d] f"benchmarks: expected {dict(expected_counts)}, observed "
+analysis/run_artifacts.py:396: [hint_d] for field in ("samples_path", "summary_path", "evaluation_log_path"):
+analysis/run_artifacts.py:431: [hint_d] "evaluation_protocol": metadata.get("evaluation_protocol"),
+analysis/run_artifacts.py:465: [hint_d] parser.add_argument("--benchmark", type=Path)
+analysis/run_artifacts.py:502: [hint_d] expected_benchmarks = [
+analysis/run_artifacts.py:509: [hint_d] expected_benchmarks=expected_benchmarks,
+analysis/run_artifacts.py:516: [hint_d] "--benchmark": args.benchmark,
+analysis/run_artifacts.py:530: [hint_d] expected_benchmark=args.benchmark,
+benchmark/coding/build_codesearchnet_public_expansion.py:1: [hint_d] """Build the executable CodeSearchNet single-step coding benchmark.
+benchmark/coding/build_codesearchnet_public_expansion.py:24: [hint_d] / "benchmark"
+benchmark/coding/build_codesearchnet_public_expansion.py:29: [hint_d] DEFAULT_BENCHMARK_OUTPUT = (
+benchmark/coding/build_codesearchnet_public_expansion.py:31: [hint_d] / "benchmark"
+benchmark/coding/build_codesearchnet_public_expansion.py:37: [hint_d] / "benchmark"
+benchmark/coding/build_codesearchnet_public_expansion.py:69: [hint_d] # Preserve the first 15 benchmark rows and their exact published coordinates.
+benchmark/coding/build_codesearchnet_public_expansion.py:268: [hint_d] "benchmark/coding/fixtures/CODESEARCHNET_LICENSE.txt.\n"
+benchmark/coding/build_codesearchnet_public_expansion.py:316: [hint_d] "source_dataset": "CodeSearchNet Challenge human evaluation",
+benchmark/coding/build_codesearchnet_public_expansion.py:330: [hint_d] "benchmark/coding/fixtures/CODESEARCHNET_LICENSE.txt"
+benchmark/coding/build_codesearchnet_public_expansion.py:333: [hint_d] "benchmark/coding/fixtures/CODESEARCHNET_ATTRIBUTION.md"
+benchmark/coding/build_codesearchnet_public_expansion.py:397: [hint_d] def _benchmark_rows(
+benchmark/coding/build_codesearchnet_public_expansion.py:410: [hint_d] "benchmark_mode": "grounded_tool_execution",
+benchmark/coding/build_codesearchnet_public_expansion.py:433: [hint_d] "source_dataset": "CodeSearchNet Challenge human evaluation",
+benchmark/coding/build_codesearchnet_public_expansion.py:470: [hint_d] "benchmark/coding/fixtures/"
+benchmark/coding/build_codesearchnet_public_expansion.py:474: [hint_d] "benchmark/coding/fixtures/CODESEARCHNET_LICENSE.txt"
+benchmark/coding/build_codesearchnet_public_expansion.py:477: [hint_d] "benchmark/coding/fixtures/CODESEARCHNET_ATTRIBUTION.md"
+benchmark/coding/build_codesearchnet_public_expansion.py:517: [hint_d] "--benchmark-output",
+benchmark/coding/build_codesearchnet_public_expansion.py:519: [hint_d] default=DEFAULT_BENCHMARK_OUTPUT,
+benchmark/coding/build_codesearchnet_public_expansion.py:550: [hint_d] rows = _benchmark_rows(records, jsonl_lines)
+benchmark/coding/build_codesearchnet_public_expansion.py:558: [hint_d] args.benchmark_output,
+benchmark/coding/build_codesearchnet_public_expansion.py:564: [hint_d] print(f"{action} {args.benchmark_output}")
+benchmark/coding/build_conala_public_expansion.py:1: [hint_d] """Build the executable CoNaLa single-step coding benchmark.
+benchmark/coding/build_conala_public_expansion.py:20: [hint_d] / "benchmark"
+benchmark/coding/build_conala_public_expansion.py:25: [hint_d] DEFAULT_BENCHMARK_OUTPUT = (
+benchmark/coding/build_conala_public_expansion.py:27: [hint_d] / "benchmark"
+benchmark/coding/build_conala_public_expansion.py:232: [hint_d] "LayerMCP's active Coding single-step benchmark to 300 rows."
+benchmark/coding/build_conala_public_expansion.py:239: [hint_d] "reproduce CoNaLa code generation or BLEU evaluation.\n\n"
+benchmark/coding/build_conala_public_expansion.py:306: [hint_d] "benchmark/coding/fixtures/CONALA_ATTRIBUTION.md"
+benchmark/coding/build_conala_public_expansion.py:343: [hint_d] def _benchmark_rows(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+benchmark/coding/build_conala_public_expansion.py:352: [hint_d] "benchmark_mode": "grounded_tool_execution",
+benchmark/coding/build_conala_public_expansion.py:418: [hint_d] "benchmark/coding/fixtures/conala_public_test.json"
+benchmark/coding/build_conala_public_expansion.py:421: [hint_d] "benchmark/coding/fixtures/CONALA_ATTRIBUTION.md"
+benchmark/coding/build_conala_public_expansion.py:460: [hint_d] "--benchmark-output",
+benchmark/coding/build_conala_public_expansion.py:462: [hint_d] default=DEFAULT_BENCHMARK_OUTPUT,
+benchmark/coding/build_conala_public_expansion.py:477: [hint_d] rows = _benchmark_rows(records)
+benchmark/coding/build_conala_public_expansion.py:485: [hint_d] args.benchmark_output,
+benchmark/coding/build_conala_public_expansion.py:491: [hint_d] print(f"{action} {args.benchmark_output}")
+benchmark/coding/build_nebius_trajectory_expansion.py:1: [hint_d] """Build the deterministic Nebius coding-trajectory benchmark expansion.
+benchmark/coding/build_nebius_trajectory_expansion.py:5: [hint_d] workflows containing at most five calls, and writes the resulting benchmarks
+benchmark/coding/build_nebius_trajectory_expansion.py:6: [hint_d] plus one benchmark-scoped, inert SWE-agent replay fixture. DuckDB is an
+benchmark/coding/build_nebius_trajectory_expansion.py:9: [hint_d] LayerMCP runtime. Benchmark calls contain only replay coordinates; exact source
+benchmark/coding/build_nebius_trajectory_expansion.py:111: [hint_d] SWEAGENT_FIXTURE_ID = "nebius-sweagent-benchmark-replay-v1"
+benchmark/coding/build_nebius_trajectory_expansion.py:112: [hint_d] SWEAGENT_FIXTURE_VERSION = "coding_nebius_sweagent_benchmark_replay_v1"
+benchmark/coding/build_nebius_trajectory_expansion.py:114: [hint_d] SWEAGENT_BENCHMARK_FILENAME = (
+benchmark/coding/build_nebius_trajectory_expansion.py:117: [hint_d] OPENHANDS_BENCHMARK_FILENAME = (
+benchmark/coding/build_nebius_trajectory_expansion.py:120: [hint_d] SWEAGENT_FIXTURE_FILENAME = "coding_nebius_sweagent_benchmark_replay.json"
+benchmark/coding/build_nebius_trajectory_expansion.py:707: [hint_d] "linear replay benchmark."
+benchmark/coding/build_nebius_trajectory_expansion.py:862: [hint_d] def _retained_benchmark_workflows(
+benchmark/coding/build_nebius_trajectory_expansion.py:885: [hint_d] f"Unexpected retained {source} benchmark counts "
+benchmark/coding/build_nebius_trajectory_expansion.py:946: [hint_d] "benchmark_mode": "offline_trace_replay",
+benchmark/coding/build_nebius_trajectory_expansion.py:999: [hint_d] "Bounded inert replay for the retained Nebius SWE-agent benchmark "
+benchmark/coding/build_nebius_trajectory_expansion.py:1049: [hint_d] retained_workflows = _retained_benchmark_workflows(workflows)
+benchmark/coding/build_nebius_trajectory_expansion.py:1060: [hint_d] raise ValueError("The SWE-agent benchmark record references drifted.")
+benchmark/coding/build_nebius_trajectory_expansion.py:1068: [hint_d] raise ValueError("The SWE-agent benchmark fixture records drifted.")
+benchmark/coding/build_nebius_trajectory_expansion.py:1078: [hint_d] "Bounded inert replay for the 33 retained Nebius SWE-agent benchmark "
+benchmark/coding/build_nebius_trajectory_expansion.py:1086: [hint_d] "most five calls. This benchmark-scoped fixture contains exactly "
+benchmark/coding/build_nebius_trajectory_expansion.py:1093: [hint_d] "benchmark_max_workflow_steps": MAX_WORKFLOW_STEPS,
+benchmark/coding/build_nebius_trajectory_expansion.py:1103: [hint_d] "record_scope": "exact_benchmark_expected_step_record_ids",
+benchmark/coding/build_nebius_trajectory_expansion.py:1203: [hint_d] retained_workflows = _retained_benchmark_workflows(workflows)
+benchmark/coding/build_nebius_trajectory_expansion.py:1269: [hint_d] sweagent_benchmark_path = output_root / SWEAGENT_BENCHMARK_FILENAME
+benchmark/coding/build_nebius_trajectory_expansion.py:1270: [hint_d] openhands_benchmark_path = output_root / OPENHANDS_BENCHMARK_FILENAME
+benchmark/coding/build_nebius_trajectory_expansion.py:1274: [hint_d] _write_json(sweagent_benchmark_path, sweagent_workflows)
+benchmark/coding/build_nebius_trajectory_expansion.py:1275: [hint_d] _write_json(openhands_benchmark_path, openhands_workflows)
+benchmark/coding/build_nebius_trajectory_expansion.py:1278: [hint_d] sweagent_benchmark_path,
+benchmark/coding/build_nebius_trajectory_expansion.py:1279: [hint_d] openhands_benchmark_path,
+benchmark/enterprise/build_tau2_public_workflows.py:1: [hint_d] """Build source-faithful tau2 retail public workflow benchmark rows.
+benchmark/enterprise/build_tau2_public_workflows.py:30: [hint_d] OUTPUT_PATH = PROJECT_ROOT / "benchmark" / "enterprise" / "enterprise_public_workflows.json"
+benchmark/enterprise/build_tau2_public_workflows.py:32: [MCP] PROJECT_ROOT / "mcp_server" / "fixtures" / "tau2_retail_provenance.json"
+benchmark/enterprise/build_tau2_public_workflows.py:124: [MCP] from mcp_server.retail_state import reset_retail_state
+benchmark/enterprise/build_tau2_public_workflows.py:125: [MCP] from mcp_server import retail_tools
+benchmark/enterprise/build_tau2_public_workflows.py:158: [MCP] """Match FastMCP structuredContent for primitive function returns."""
+benchmark/enterprise/build_tau2_public_workflows.py:188: [hint_d] actions = task.get("evaluation_criteria", {}).get("actions", [])
+benchmark/enterprise/build_tau2_public_workflows.py:268: [hint_d] "tool_sequence_origin": "tau2_evaluation_criteria_actions",
+benchmark/enterprise/build_tau2_public_workflows.py:270: [hint_d] "benchmark_mode": "grounded_tool_execution",
+benchmark/enterprise/build_tau2_public_workflows.py:278: [hint_d] "source_reward_basis": task.get("evaluation_criteria", {}).get("reward_basis"),
+benchmark/enterprise/build_tau2_public_workflows.py:279: [hint_d] "source_communicate_info": task.get("evaluation_criteria", {}).get("communicate_info"),
+benchmark/enterprise/build_tau2_public_workflows.py:280: [hint_d] "source_nl_assertions": task.get("evaluation_criteria", {}).get("nl_assertions"),
+benchmark/enterprise/build_tau2_retail_expansion.py:2: [hint_d] """Build deduplicated tau2-native retail single-step benchmark rows."""
+benchmark/enterprise/build_tau2_retail_expansion.py:21: [hint_d] / "benchmark"
+benchmark/enterprise/build_tau2_retail_expansion.py:26: [MCP] PROJECT_ROOT / "mcp_server" / "fixtures" / "tau2_retail_provenance.json"
+benchmark/enterprise/build_tau2_retail_expansion.py:66: [MCP] from mcp_server.retail_state import reset_retail_state
+benchmark/enterprise/build_tau2_retail_expansion.py:67: [MCP] from mcp_server import retail_tools
+benchmark/enterprise/build_tau2_retail_expansion.py:193: [hint_d] task.get("evaluation_criteria", {}).get("actions", [])
+benchmark/finance/apply_grounding.py:1: [hint_d] """Apply deterministic prompt grounding to every finance benchmark call.
+benchmark/finance/apply_grounding.py:22: [hint_d] from benchmark.finance.grounding import (  # noqa: E402
+benchmark/finance/apply_grounding.py:28: [MCP] from mcp_server.finance_state import get_finance_fixture  # noqa: E402
+benchmark/finance/apply_grounding.py:29: [MCP] from mcp_server.finretrieval_state import (  # noqa: E402
+benchmark/finance/apply_grounding.py:34: [hint_d] BENCHMARK_ROOT = Path(__file__).resolve().parent
+benchmark/finance/apply_grounding.py:35: [hint_d] BENCHMARK_PATTERN = "finance_*.json"
+benchmark/finance/apply_grounding.py:78: [hint_d] def ground_benchmark_rows(
+benchmark/finance/apply_grounding.py:112: [hint_d] for path in sorted(BENCHMARK_ROOT.glob(BENCHMARK_PATTERN)):
+benchmark/finance/apply_grounding.py:122: [hint_d] ground_benchmark_rows(rows, tables),
+benchmark/finance/apply_grounding.py:136: [hint_d] description="Apply deterministic context to finance benchmark calls."
+benchmark/finance/apply_grounding.py:141: [hint_d] help="Report drift without writing benchmark files.",
+benchmark/finance/apply_grounding.py:153: [hint_d] print(f"Grounded finance benchmark files: {len(changed)}")
+benchmark/finance/build_convfinqa_multistep.py:1: [hint_d] """Build LayerMCP's pinned ten-conversation ConvFinQA benchmark.
+benchmark/finance/build_convfinqa_multistep.py:28: [hint_d] from benchmark.finance.grounding import (  # noqa: E402
+benchmark/finance/build_convfinqa_multistep.py:32: [MCP] from mcp_server.tool_impls import calculator  # noqa: E402
+benchmark/finance/build_convfinqa_multistep.py:69: [hint_d] BENCHMARK_OUTPUT_NAME = "finance_convfinqa_multistep.json"
+benchmark/finance/build_convfinqa_multistep.py:84: [hint_d] EXPECTED_BENCHMARK_SHA256 = (
+benchmark/finance/build_convfinqa_multistep.py:157: [hint_d] benchmark_path: Path
+benchmark/finance/build_convfinqa_multistep.py:653: [hint_d] benchmark_bytes: bytes,
+benchmark/finance/build_convfinqa_multistep.py:658: [hint_d] "builder": "benchmark.finance.build_convfinqa_multistep",
+benchmark/finance/build_convfinqa_multistep.py:682: [hint_d] BENCHMARK_OUTPUT_NAME: _sha256_bytes(benchmark_bytes),
+benchmark/finance/build_convfinqa_multistep.py:712: [hint_d] benchmark_bytes = _pretty_bytes(workflows)
+benchmark/finance/build_convfinqa_multistep.py:716: [hint_d] BENCHMARK_OUTPUT_NAME: EXPECTED_BENCHMARK_SHA256,
+benchmark/finance/build_convfinqa_multistep.py:721: [hint_d] BENCHMARK_OUTPUT_NAME: benchmark_bytes,
+benchmark/finance/build_convfinqa_multistep.py:732: [hint_d] manifest = _manifest(benchmark_bytes, fixture_bytes, subset_bytes)
+benchmark/finance/build_convfinqa_multistep.py:734: [hint_d] benchmark_path = output_root / BENCHMARK_OUTPUT_NAME
+benchmark/finance/build_convfinqa_multistep.py:738: [hint_d] _write_bytes(benchmark_path, benchmark_bytes)
+benchmark/finance/build_convfinqa_multistep.py:743: [hint_d] benchmark_path,
+benchmark/finance/build_convfinqa_multistep.py:770: [hint_d] help="Destination benchmark/finance directory.",
+benchmark/finance/build_convfinqa_multistep.py:784: [hint_d] f"to {result.benchmark_path}."
+benchmark/finance/build_finqa_expansion.py:37: [hint_d] from benchmark.finance.grounding import (  # noqa: E402
+benchmark/finance/build_finqa_expansion.py:66: [hint_d] "benchmark/finance/fixtures/finqa_test_program_results_cells.json"
+benchmark/finance/build_finqa_expansion.py:106: [hint_d] "These 15 FinQA test rows are intentionally outside the active benchmark "
+benchmark/finance/build_finqa_expansion.py:108: [hint_d] "budget used for reproducible local evaluation."
+benchmark/finance/build_finqa_expansion.py:669: [hint_d] "local_license_file": "benchmark/finance/fixtures/FINQA_LICENSE.txt",
+benchmark/finance/build_finqa_expansion.py:834: [hint_d] "Destination finance benchmark directory. The builder writes two "
+benchmark/finance/build_finqa_expansion.py:835: [hint_d] "benchmark JSON files and one fixtures/*.json file below it."
+benchmark/finance/build_finretrieval_expansion.py:1: [hint_d] """Build the deterministic FinRetrieval multi-call benchmark adaptation.
+benchmark/finance/build_finretrieval_expansion.py:5: [hint_d] plus one benchmark workflow for every question that has a correct, no-error,
+benchmark/finance/build_finretrieval_expansion.py:28: [hint_d] from benchmark.finance.grounding import (  # noqa: E402
+benchmark/finance/build_finretrieval_expansion.py:38: [hint_d] MAX_BENCHMARK_WORKFLOW_STEPS = 5
+benchmark/finance/build_finretrieval_expansion.py:54: [hint_d] EXPECTED_BENCHMARK_WORKFLOWS = 485
+benchmark/finance/build_finretrieval_expansion.py:55: [hint_d] EXPECTED_BENCHMARK_CALLS = 1_490
+benchmark/finance/build_finretrieval_expansion.py:57: [hint_d] BENCHMARK_FILENAME = "finance_finretrieval_replay_multistep.json"
+benchmark/finance/build_finretrieval_expansion.py:490: [hint_d] benchmark_call_count = 0
+benchmark/finance/build_finretrieval_expansion.py:569: [hint_d] if len(steps) > MAX_BENCHMARK_WORKFLOW_STEPS:
+benchmark/finance/build_finretrieval_expansion.py:572: [hint_d] benchmark_call_count += len(steps)
+benchmark/finance/build_finretrieval_expansion.py:578: [hint_d] "benchmark_mode": "offline_trace_replay",
+benchmark/finance/build_finretrieval_expansion.py:637: [hint_d] "Unexpected FinRetrieval workflows above the five-call benchmark "
+benchmark/finance/build_finretrieval_expansion.py:640: [hint_d] if len(workflows) != EXPECTED_BENCHMARK_WORKFLOWS:
+benchmark/finance/build_finretrieval_expansion.py:642: [hint_d] f"Expected {EXPECTED_BENCHMARK_WORKFLOWS} benchmark workflows, got "
+benchmark/finance/build_finretrieval_expansion.py:645: [hint_d] if benchmark_call_count != EXPECTED_BENCHMARK_CALLS:
+benchmark/finance/build_finretrieval_expansion.py:647: [hint_d] f"Expected {EXPECTED_BENCHMARK_CALLS} benchmark calls, got "
+benchmark/finance/build_finretrieval_expansion.py:648: [hint_d] f"{benchmark_call_count}."
+benchmark/finance/build_finretrieval_expansion.py:694: [hint_d] # selected source traces omitted from the <=5-call benchmark.
+benchmark/finance/build_finretrieval_expansion.py:705: [hint_d] benchmark_path = output_root / BENCHMARK_FILENAME
+benchmark/finance/build_finretrieval_expansion.py:708: [hint_d] benchmark_path.write_text(
+benchmark/finance/build_finretrieval_expansion.py:716: [hint_d] return benchmark_path, fixture_path
+benchmark/finance/build_finretrieval_expansion.py:730: [hint_d] benchmark_path, fixture_path = build(
+benchmark/finance/build_finretrieval_expansion.py:736: [hint_d] print(benchmark_path)
+benchmark/math/build_mathqa_public_multistep.py:1: [hint_d] """Build the public-derived MathQA multi-step benchmark deterministically.
+benchmark/math/build_mathqa_public_multistep.py:24: [MCP] from mcp_server.math_tools import gcd_lcm, modular_arithmetic
+benchmark/math/build_mathqa_public_multistep.py:25: [MCP] from mcp_server.tool_impls import calculator
+benchmark/math/build_mathqa_public_multistep.py:55: [hint_d] BENCHMARK_NAME = "math_public_mathqa_multistep.json"
+benchmark/math/build_mathqa_public_multistep.py:87: [hint_d] "the benchmark's strict comparison."
+benchmark/math/build_mathqa_public_multistep.py:783: [hint_d] benchmark = []
+benchmark/math/build_mathqa_public_multistep.py:786: [hint_d] benchmark.append({
+benchmark/math/build_mathqa_public_multistep.py:792: [hint_d] "benchmark_mode": "grounded_tool_execution",
+benchmark/math/build_mathqa_public_multistep.py:806: [hint_d] "benchmark_provenance": provenance,
+benchmark/math/build_mathqa_public_multistep.py:860: [hint_d] BENCHMARK_NAME: _pretty_bytes(benchmark),
+benchmark/math/build_mathqa_public_multistep.py:867: [hint_d] return {"benchmark": benchmark, "fixture": fixture, "mapping": mapping, "manifest": manifest, "artifact_bytes": artifact_bytes}
+benchmark/math/build_mathqa_public_multistep.py:888: [hint_d] print(f"Verified {len(built['benchmark'])} workflows byte-for-byte.")
+benchmark/math/build_mathqa_public_multistep.py:891: [hint_d] steps = sum(len(row["expected_steps"]) for row in built["benchmark"])
+benchmark/math/build_mathqa_public_multistep.py:892: [hint_d] print(f"Wrote {len(built['benchmark'])} workflows / {steps} steps to {args.output_dir}")
+benchmark/math/build_multistep_controlled.py:14: [MCP] from mcp_server.math_tools import (
+benchmark/math/build_multistep_controlled.py:26: [MCP] from mcp_server.tool_impls import calculator
+benchmark/math/build_multistep_controlled.py:85: [hint_d] "benchmark_mode": "grounded_tool_execution",
+benchmark/math/build_public_expansion.py:23: [hint_d] PROJECT_ROOT / "benchmark" / "math" / "math_public.json"
+benchmark/math/build_public_expansion.py:67: [MCP] from mcp_server.math_tools import (
+benchmark/math/build_public_expansion.py:79: [MCP] from mcp_server.tool_impls import calculator
+benchmark/math/build_public_expansion.py:340: [hint_d] "a human-authored factoring benchmark."
+evaluation/__init__.py:1: [hint_d] """Evaluation helpers for LayerMCP."""
+evaluation/evaluate.py:24: [hint_d] BENCHMARK_PATH = (
+evaluation/evaluate.py:25: [hint_d] PROJECT_ROOT / "benchmark" / "archive" / "root" / "tool_routing.json"
+evaluation/evaluate.py:27: [MCP] SERVER_PATH = PROJECT_ROOT / "mcp_server" / "server.py"
+evaluation/evaluate.py:51: [hint_d] SINGLE_STEP_EVALUATION_PROTOCOL = "single_step_tool_routing_v1"
+evaluation/evaluate.py:52: [hint_d] MULTISTEP_EVALUATION_PROTOCOL = "guided_predicted_rollout_v1"
+evaluation/evaluate.py:53: [hint_d] EVALUATION_PROTOCOL_DESCRIPTIONS = {
+evaluation/evaluate.py:54: [hint_d] SINGLE_STEP_EVALUATION_PROTOCOL: (
+evaluation/evaluate.py:57: [hint_d] MULTISTEP_EVALUATION_PROTOCOL: (
+evaluation/evaluate.py:58: [hint_d] "The benchmark supplies each step instruction, while every subsequent "
+evaluation/evaluate.py:65: [hint_d] DEFAULT_BENCHMARK_MODE = "grounded_tool_execution"
+evaluation/evaluate.py:69: [hint_d] ALLOWED_BENCHMARK_MODES = frozenset(
+evaluation/evaluate.py:71: [hint_d] DEFAULT_BENCHMARK_MODE,
+evaluation/evaluate.py:85: [hint_d] class BenchmarkStep:
+evaluation/evaluate.py:97: [hint_d] class BenchmarkSample:
+evaluation/evaluate.py:109: [hint_d] benchmark_family: str = "unspecified"
+evaluation/evaluate.py:116: [hint_d] expected_steps: tuple[BenchmarkStep, ...] = ()
+evaluation/evaluate.py:117: [hint_d] benchmark_mode: str = DEFAULT_BENCHMARK_MODE
+evaluation/evaluate.py:122: [hint_d] class EvaluationArtifactPaths:
+evaluation/evaluate.py:128: [hint_d] def _evaluation_artifact_paths(
+evaluation/evaluate.py:131: [hint_d] ) -> EvaluationArtifactPaths:
+evaluation/evaluate.py:142: [hint_d] paths = EvaluationArtifactPaths(
+evaluation/evaluate.py:150: [hint_d] f"Refusing to overwrite existing evaluation artifact: {path}"
+evaluation/evaluate.py:160: [hint_d] f"Refusing to overwrite existing evaluation artifact: {path}"
+evaluation/evaluate.py:175: [hint_d] f"Refusing to overwrite existing evaluation artifact: {path}"
+evaluation/evaluate.py:194: [hint_d] def _normalize_benchmark_mode(value: Any, location: str) -> str:
+evaluation/evaluate.py:196: [hint_d] return DEFAULT_BENCHMARK_MODE
+evaluation/evaluate.py:198: [hint_d] raise ValueError(f"{location} benchmark_mode must be a string.")
+evaluation/evaluate.py:199: [hint_d] if value not in ALLOWED_BENCHMARK_MODES:
+evaluation/evaluate.py:200: [hint_d] allowed = ", ".join(sorted(ALLOWED_BENCHMARK_MODES))
+evaluation/evaluate.py:202: [hint_d] f"{location} benchmark_mode must be one of: {allowed}."
+evaluation/evaluate.py:225: [hint_d] ) -> BenchmarkStep:
+evaluation/evaluate.py:244: [hint_d] return BenchmarkStep(
+evaluation/evaluate.py:295: [hint_d] "tool_selection_accuracy",
+evaluation/evaluate.py:296: [hint_d] "argument_accuracy",
+evaluation/evaluate.py:297: [hint_d] "step_outcome_accuracy",
+evaluation/evaluate.py:298: [hint_d] "all_steps_correct_accuracy",
+evaluation/evaluate.py:299: [hint_d] "final_step_outcome_accuracy",
+evaluation/evaluate.py:300: [hint_d] "final_program_execution_accuracy",
+evaluation/evaluate.py:319: [hint_d] def _normalize_sample(sample: dict[str, Any], index: int) -> BenchmarkSample:
+evaluation/evaluate.py:380: [hint_d] return BenchmarkSample(
+evaluation/evaluate.py:392: [hint_d] benchmark_family=str(
+evaluation/evaluate.py:395: [hint_d] benchmark_mode=_normalize_benchmark_mode(
+evaluation/evaluate.py:396: [hint_d] sample.get("benchmark_mode"),
+evaluation/evaluate.py:416: [hint_d] def load_benchmark(path: Path) -> list[BenchmarkSample]:
+evaluation/evaluate.py:419: [hint_d] f"Benchmark dataset not found: {path}. "
+evaluation/evaluate.py:420: [hint_d] "Pass an existing benchmark JSON path with --dataset."
+evaluation/evaluate.py:427: [hint_d] raise ValueError("Benchmark dataset must be a JSON list.")
+evaluation/evaluate.py:603: [hint_d] "Benchmark row does not provide expected_answer.",
+evaluation/evaluate.py:868: [hint_d] "benchmark_mode_counts": _benchmark_mode_counts(records),
+evaluation/evaluate.py:869: [hint_d] "tool_selection_accuracy": (
+evaluation/evaluate.py:874: [hint_d] "exact_argument_match_accuracy": (
+evaluation/evaluate.py:889: [hint_d] "final_outcome_accuracy": (
+evaluation/evaluate.py:900: [hint_d] "per_tool_accuracy": {
+evaluation/evaluate.py:917: [hint_d] record.get("benchmark_mode", DEFAULT_BENCHMARK_MODE)
+evaluation/evaluate.py:919: [hint_d] metrics["metrics_by_benchmark_mode"] = {
+evaluation/evaluate.py:969: [MCP] from mcp import ClientSession
+evaluation/evaluate.py:970: [MCP] from mcp.client.stdio import StdioServerParameters, stdio_client
+evaluation/evaluate.py:1008: [hint_d] Other tool families are non-mutating and can use the evaluation session.
+evaluation/evaluate.py:1104: [hint_d] dataset: list[BenchmarkSample],
+evaluation/evaluate.py:1116: [hint_d] "Benchmark expected_tool values are not registered by the MCP server: "
+evaluation/evaluate.py:1190: [hint_d] sample: BenchmarkSample,
+evaluation/evaluate.py:1242: [hint_d] def _benchmark_mode_counts(records: list[dict[str, Any]]) -> dict[str, int]:
+evaluation/evaluate.py:1244: [hint_d] record.get("benchmark_mode", DEFAULT_BENCHMARK_MODE)
+evaluation/evaluate.py:1259: [hint_d] tool_accuracy = (
+evaluation/evaluate.py:1264: [hint_d] argument_accuracy = (
+evaluation/evaluate.py:1269: [hint_d] result_accuracy = (
+evaluation/evaluate.py:1277: [hint_d] "tool_selection_accuracy": tool_accuracy,
+evaluation/evaluate.py:1278: [hint_d] "argument_accuracy": argument_accuracy,
+evaluation/evaluate.py:1279: [hint_d] "step_outcome_accuracy": result_accuracy,
+evaluation/evaluate.py:1326: [hint_d] f"{prefix}_accuracy": (
+evaluation/evaluate.py:1353: [hint_d] all_tools_accuracy = (
+evaluation/evaluate.py:1362: [hint_d] all_arguments_accuracy = (
+evaluation/evaluate.py:1371: [hint_d] all_step_results_accuracy = (
+evaluation/evaluate.py:1379: [hint_d] "all_tools_correct_accuracy": all_tools_accuracy,
+evaluation/evaluate.py:1380: [hint_d] "all_arguments_correct_accuracy": all_arguments_accuracy,
+evaluation/evaluate.py:1381: [hint_d] "all_steps_correct_accuracy": all_step_results_accuracy,

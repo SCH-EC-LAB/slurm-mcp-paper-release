@@ -1,0 +1,239 @@
+setup.sh:27: [slurm_ident] echo ">>> Edit .env and set SLURM_MCP_USERNAME to your username <<<"
+setup.sh:34: [slurm_ident] echo "  1. Edit .env and set SLURM_MCP_USERNAME"
+setup.sh:35: [slurm_ident] echo "  2. Test connectivity: .venv/bin/python -m slurm_mcp"
+src/slurm_mcp/__init__.py:1: [slurm_ident] """IRIS MCP — Slurm HPC cluster management for AI coding assistants."""
+src/slurm_mcp/__main__.py:1: [slurm_ident] """Entry point for `python -m slurm_mcp`."""
+src/slurm_mcp/config.py:1: [slurm_ident] """Configuration for the Slurm MCP server.
+src/slurm_mcp/config.py:3: [slurm_ident] All settings are loaded from environment variables with the SLURM_MCP_ prefix,
+src/slurm_mcp/config.py:14: [slurm_ident] class SlurmConfig(BaseSettings):
+src/slurm_mcp/config.py:15: [slurm_ident] model_config = {"env_prefix": "SLURM_MCP_", "env_file": ".env", "env_file_encoding": "utf-8"}
+src/slurm_mcp/config.py:29: [slurm_ident] # Slurm defaults
+src/slurm_mcp/config.py:36: [slurm_ident] output_dir: str = "slurm"
+src/slurm_mcp/config.py:39: [hint_b] # try the high-priority partition first; fall back to default_partition
+src/slurm_mcp/server.py:1: [slurm_ident] """IRIS MCP Server — Slurm tools for HPC clusters."""
+src/slurm_mcp/server.py:16: [MCP] from mcp.server.fastmcp import FastMCP
+src/slurm_mcp/server.py:17: [MCP] from mcp.server.fastmcp.exceptions import ToolError
+src/slurm_mcp/server.py:19: [slurm_ident] from .config import SlurmConfig
+src/slurm_mcp/server.py:20: [slurm_ident] from .slurm import SlurmClient, aggregate_gpu_pool, parse_sgpu
+src/slurm_mcp/server.py:48: [MCP] def create_server() -> FastMCP:
+src/slurm_mcp/server.py:49: [slurm_ident] config = SlurmConfig()
+src/slurm_mcp/server.py:50: [slurm_ident] client = SlurmClient(config)
+src/slurm_mcp/server.py:51: [MCP] mcp = FastMCP("iris-mcp")
+src/slurm_mcp/server.py:62: [SLURM] cmd = ["sacct", "-j", job_id, "--format=WorkDir", "--parsable2", "--noheader"]
+src/slurm_mcp/server.py:71: [slurm_ident] os.path.join(work_dir, f"slurm-{job_id}.out"),
+src/slurm_mcp/server.py:85: [SLURM] """squeue-first (fast, authoritative while job is active),
+src/slurm_mcp/server.py:86: [SLURM,hint_b] sacct-fallback (accounting, once job has left the queue)."""
+src/slurm_mcp/server.py:87: [SLURM] squeue_cmd = ["squeue", "-j", job_id, "-h", "-o", "%T|%M|%l"]
+src/slurm_mcp/server.py:95: [SLURM] out = {"State": parts[0].strip(), "source": "squeue"}
+src/slurm_mcp/server.py:104: [SLURM] "sacct", "-j", job_id,
+src/slurm_mcp/server.py:117: [SLURM] return dict(zip(fields, cols)) | {"source": "sacct"}
+src/slurm_mcp/server.py:122: [MCP] @mcp.tool()
+src/slurm_mcp/server.py:138: [hint_b] jobs there (running + pending). Otherwise fall back to
+src/slurm_mcp/server.py:149: [SLURM] "squeue",
+src/slurm_mcp/server.py:164: [MCP] @mcp.tool()
+src/slurm_mcp/server.py:185: [SLURM] """Submit a Slurm batch job via sbatch.
+src/slurm_mcp/server.py:194: [SLURM] `extra_args` passes additional flags to sbatch itself (e.g. '--nice=10000').
+src/slurm_mcp/server.py:198: [slurm_ident] `dependency` accepts standard Slurm syntax (e.g. 'afterok:12345',
+src/slurm_mcp/server.py:201: [slurm_ident] a Slurm feature expression (e.g. 'a100' or 'a100&ib').
+src/slurm_mcp/server.py:206: [SLURM] # For script_path jobs the script already contains #SBATCH headers, so
+src/slurm_mcp/server.py:208: [SLURM] # explicitly provides them (sbatch CLI flags always override #SBATCH
+src/slurm_mcp/server.py:210: [hint_b] # fall back to config defaults.
+src/slurm_mcp/server.py:223: [slurm_ident] tmp_dir = Path(work_dir) / ".slurm_scripts"
+src/slurm_mcp/server.py:272: [MCP] @mcp.tool()
+src/slurm_mcp/server.py:278: [SLURM] """List Slurm jobs for the current user via squeue.
+src/slurm_mcp/server.py:284: [SLURM] "squeue",
+src/slurm_mcp/server.py:306: [MCP] @mcp.tool()
+src/slurm_mcp/server.py:308: [slurm_ident] """Cancel one or more Slurm jobs.
+src/slurm_mcp/server.py:316: [SLURM] await client.run_remote(["scancel", job_id])
+src/slurm_mcp/server.py:319: [MCP] @mcp.tool()
+src/slurm_mcp/server.py:321: [SLURM] """Get detailed status for a job via sacct. Works for running and completed jobs."""
+src/slurm_mcp/server.py:329: [SLURM] cmd = ["sacct", "-j", job_id, f"--format={fmt}", "--parsable2", "--noheader"]
+src/slurm_mcp/server.py:347: [MCP] @mcp.tool()
+src/slurm_mcp/server.py:353: [slurm_ident] """Block until a Slurm job reaches a terminal state (or timeout).
+src/slurm_mcp/server.py:355: [SLURM] Polls squeue first (fast, ~50ms) and falls back to sacct once the job
+src/slurm_mcp/server.py:400: [MCP] @mcp.tool()
+src/slurm_mcp/server.py:406: [slurm_ident] """Read the output log of a Slurm job.
+src/slurm_mcp/server.py:439: [MCP] @mcp.tool()
+src/slurm_mcp/server.py:443: [slurm_ident] IRIS runs several Slurm partitions (iris, iris-hi, and -interactive
+src/slurm_mcp/server.py:518: [MCP] @mcp.tool()
+src/slurm_mcp/server.py:520: [slurm_ident] """Show Slurm cluster overview: partitions, node states, and GPU resources."""
+src/slurm_mcp/server.py:521: [SLURM] cmd = ["sinfo", "--format=%P|%a|%l|%D|%T|%G", "--noheader"]
+src/slurm_mcp/server.py:541: [MCP] @mcp.tool()
+src/slurm_mcp/server.py:549: [slurm_ident] """Generate the commands to start an interactive Slurm session.
+src/slurm_mcp/server.py:556: [SLURM] f"srun -p {partition} --mem={mem} --gres={gres} "
+src/slurm_mcp/server.py:581: [MCP] @mcp.tool()
+src/slurm_mcp/server.py:583: [slurm_ident] """Find the wandb run URL for a Slurm job.
+src/slurm_mcp/server.py:592: [SLURM] # Locate workdir via sacct (reuse the log-locator's first step inline —
+src/slurm_mcp/server.py:594: [SLURM] sacct_cmd = ["sacct", "-j", job_id, "--format=WorkDir", "--parsable2", "--noheader"]
+src/slurm_mcp/server.py:617: [hint_b] # Fallback: regex-scan first 64 KB of the log file.
+src/slurm_mcp/server.py:642: [MCP] @mcp.tool()
+src/slurm_mcp/server.py:647: [slurm_ident] raise ToolError(f"Conda not found at {conda_bin}. Set SLURM_MCP_CONDA_DIR.")
+src/slurm_mcp/server.py:674: [MCP] @mcp.tool()
+src/slurm_mcp/server.py:705: [MCP] @mcp.tool()
+src/slurm_mcp/slurm.py:1: [slurm_ident] """SSH-based Slurm command executor.
+src/slurm_mcp/slurm.py:15: [MCP] from mcp.server.fastmcp.exceptions import ToolError
+src/slurm_mcp/slurm.py:17: [slurm_ident] from .config import SlurmConfig
+src/slurm_mcp/slurm.py:48: [hint_b] under the `raw` key as a fallback.
+src/slurm_mcp/slurm.py:97: [slurm_ident] IRIS exposes the same nodes under several Slurm partitions (iris, iris-hi,
+src/slurm_mcp/slurm.py:167: [slurm_ident] class SlurmClient:
+src/slurm_mcp/slurm.py:168: [slurm_ident] def __init__(self, config: SlurmConfig) -> None:
+src/slurm_mcp/slurm.py:216: [MCP] # down FastMCP's stdio loop and disconnects the whole MCP server.
+src/slurm_mcp/slurm.py:268: [SLURM] """Build sbatch argument list with config defaults."""
+src/slurm_mcp/slurm.py:270: [SLURM] args: list[str] = ["sbatch"]
+tests/conftest.py:9: [slurm_ident] from slurm_mcp.config import SlurmConfig
+tests/conftest.py:10: [slurm_ident] from slurm_mcp.slurm import SlurmClient
+tests/conftest.py:16: [slurm_ident] with patch.dict("os.environ", {"SLURM_MCP_USERNAME": "testuser"}, clear=False):
+tests/conftest.py:17: [slurm_ident] return SlurmConfig(
+tests/conftest.py:28: [slurm_ident] """SlurmClient with mocked SSH execution."""
+tests/conftest.py:29: [slurm_ident] c = SlurmClient(config)
+tests/test_config.py:9: [slurm_ident] from slurm_mcp.config import SlurmConfig
+tests/test_config.py:13: [slurm_ident] with patch.dict("os.environ", {"SLURM_MCP_USERNAME": "alice"}, clear=False):
+tests/test_config.py:14: [slurm_ident] cfg = SlurmConfig(username="alice")
+tests/test_config.py:21: [slurm_ident] with patch.dict("os.environ", {"SLURM_MCP_USERNAME": "alice"}, clear=False):
+tests/test_config.py:22: [slurm_ident] cfg = SlurmConfig(
+tests/test_config.py:34: [slurm_ident] with patch.dict("os.environ", {"SLURM_MCP_USERNAME": "alice"}, clear=False):
+tests/test_config.py:35: [slurm_ident] cfg = SlurmConfig(username="alice", partitions="a, b, c")
+tests/test_config.py:39: [slurm_ident] def test_default_slurm_values():
+tests/test_config.py:40: [slurm_ident] with patch.dict("os.environ", {"SLURM_MCP_USERNAME": "alice"}, clear=False):
+tests/test_config.py:41: [slurm_ident] cfg = SlurmConfig(username="alice")
+tests/test_config.py:55: [slurm_ident] SlurmConfig(_env_file=None)
+tests/test_slurm.py:10: [MCP] from mcp.server.fastmcp.exceptions import ToolError
+tests/test_slurm.py:12: [slurm_ident] from slurm_mcp.slurm import SlurmClient
+tests/test_slurm.py:17: [SLURM] assert args[0] == "sbatch"
+tests/test_slurm.py:22: [SLURM] # No gpu_type/gpus → no --gres emitted; script's own #SBATCH --gres governs.
+tests/test_slurm.py:24: [SLURM] # No explicit cpus/mem/time → not emitted; script's #SBATCH headers govern.
+tests/test_slurm.py:58: [slurm_ident] client = SlurmClient(config)
+tests/test_slurm.py:73: [slurm_ident] client = SlurmClient(config)
+tests/test_slurm.py:87: [slurm_ident] client = SlurmClient(config)
+tests/test_slurm.py:100: [slurm_ident] client = SlurmClient(config)
+tests/test_slurm.py:118: [slurm_ident] client = SlurmClient(config)
+tests/test_slurm.py:130: [hint_d] # ControlPersist default per plan = 600s
+tests/test_slurm.py:139: [slurm_ident] client = SlurmClient(config)
+tests/test_slurm.py:147: [slurm_ident] client = SlurmClient(config)
+tests/test_slurm.py:165: [slurm_ident] from slurm_mcp.slurm import parse_sgpu
+tests/test_slurm.py:187: [slurm_ident] from slurm_mcp.slurm import parse_sgpu
+tests/test_slurm.py:196: [slurm_ident] from slurm_mcp.slurm import parse_sgpu
+tests/test_slurm.py:239: [slurm_ident] from slurm_mcp.slurm import parse_sgpu
+tests/test_slurm.py:249: [slurm_ident] from slurm_mcp.slurm import parse_sgpu
+tests/test_slurm.py:260: [slurm_ident] from slurm_mcp.slurm import parse_sgpu
+tests/test_slurm.py:270: [slurm_ident] from slurm_mcp.slurm import parse_sgpu, aggregate_gpu_pool
+tests/test_slurm.py:292: [slurm_ident] from slurm_mcp.slurm import parse_sgpu, aggregate_gpu_pool
+tests/test_tools.py:12: [slurm_ident] from slurm_mcp.server import create_server
+tests/test_tools.py:19: [slurm_ident] "SLURM_MCP_USERNAME": "testuser",
+tests/test_tools.py:20: [slurm_ident] "SLURM_MCP_LOGIN_NODE": "test-sc.example.com",
+tests/test_tools.py:21: [slurm_ident] "SLURM_MCP_WORKING_DIR": "/iris/u/testuser",
+tests/test_tools.py:22: [slurm_ident] "SLURM_MCP_CONDA_DIR": "/iris/u/testuser/data/miniforge3",
+tests/test_tools.py:23: [slurm_ident] "SLURM_MCP_HOME_DIR": "/sailhome/testuser",
+tests/test_tools.py:29: [MCP] def mcp_server(mock_env):
+tests/test_tools.py:40: [MCP] async def test_list_jobs(mcp_server, mock_env):
+tests/test_tools.py:41: [slurm_ident] with patch("slurm_mcp.slurm.SlurmClient.run_remote", new_callable=AsyncMock, return_value=SQUEUE_OUTPUT):
+tests/test_tools.py:42: [MCP] result = await mcp_server.call_tool("list_jobs", {})
+tests/test_tools.py:51: [MCP] async def test_list_jobs_empty(mcp_server, mock_env):
+tests/test_tools.py:52: [slurm_ident] with patch("slurm_mcp.slurm.SlurmClient.run_remote", new_callable=AsyncMock, return_value=""):
+tests/test_tools.py:53: [MCP] result = await mcp_server.call_tool("list_jobs", {})
+tests/test_tools.py:61: [MCP] async def test_cancel_job(mcp_server, mock_env):
+tests/test_tools.py:62: [slurm_ident] with patch("slurm_mcp.slurm.SlurmClient.run_remote", new_callable=AsyncMock, return_value=""):
+tests/test_tools.py:63: [MCP] result = await mcp_server.call_tool("cancel_job", {"job_id": "12345"})
+tests/test_tools.py:69: [MCP] async def test_cancel_job_invalid_id(mcp_server, mock_env):
+tests/test_tools.py:71: [MCP] await mcp_server.call_tool("cancel_job", {"job_id": "12345; rm -rf /"})
+tests/test_tools.py:80: [MCP] async def test_job_status(mcp_server, mock_env):
+tests/test_tools.py:81: [slurm_ident] with patch("slurm_mcp.slurm.SlurmClient.run_remote", new_callable=AsyncMock, return_value=SACCT_OUTPUT):
+tests/test_tools.py:82: [MCP] result = await mcp_server.call_tool("job_status", {"job_id": "12345"})
+tests/test_tools.py:99: [MCP] async def test_gpu_status(mcp_server, mock_env):
+tests/test_tools.py:100: [slurm_ident] with patch("slurm_mcp.slurm.SlurmClient.run_remote", new_callable=AsyncMock, return_value=GPU_OUTPUT):
+tests/test_tools.py:101: [MCP] result = await mcp_server.call_tool("gpu_status", {})
+tests/test_tools.py:114: [MCP] async def test_cluster_info(mcp_server, mock_env):
+tests/test_tools.py:115: [slurm_ident] with patch("slurm_mcp.slurm.SlurmClient.run_remote", new_callable=AsyncMock, return_value=SINFO_OUTPUT):
+tests/test_tools.py:116: [MCP] result = await mcp_server.call_tool("cluster_info", {})
+tests/test_tools.py:125: [MCP] async def test_interactive_session(mcp_server, mock_env):
+tests/test_tools.py:126: [MCP] result = await mcp_server.call_tool("interactive_session", {"gpus": 2, "mem": "64GB"})
+tests/test_tools.py:128: [SLURM] assert "srun" in text
+tests/test_tools.py:135: [MCP] async def test_interactive_session_gpu_type(mcp_server, mock_env):
+tests/test_tools.py:136: [MCP] result = await mcp_server.call_tool("interactive_session", {"gpu_type": "h100", "gpus": 4})
+tests/test_tools.py:144: [MCP] async def test_check_auth(mcp_server, mock_env):
+tests/test_tools.py:145: [slurm_ident] with patch("slurm_mcp.slurm.SlurmClient.run_remote", new_callable=AsyncMock, return_value="test-sc.example.com"):
+tests/test_tools.py:146: [MCP] result = await mcp_server.call_tool("check_auth", {})
+tests/test_tools.py:155: [MCP] async def test_tail_output_direct_path(mcp_server, mock_env):
+tests/test_tools.py:163: [MCP] result = await mcp_server.call_tool("tail_output", {"file_path": path, "lines": 10})
+tests/test_tools.py:174: [MCP] async def test_env_list(mcp_server, mock_env):
+tests/test_tools.py:182: [MCP] result = await mcp_server.call_tool("env_list", {})
+tests/test_tools.py:192: [MCP] async def test_cancel_job_rejects_doubled_separators(mcp_server, mock_env):
+tests/test_tools.py:195: [MCP] await mcp_server.call_tool("cancel_job", {"job_id": bad})
+tests/test_tools.py:202: [MCP] async def test_cluster_info_rejects_injection(mcp_server, mock_env):
+tests/test_tools.py:204: [MCP] await mcp_server.call_tool("cluster_info", {"partition": "iris; rm -rf /"})
+tests/test_tools.py:220: [SLURM] # the squeue probe — splitlines() gives count=1 which is well under the
+tests/test_tools.py:225: [MCP] async def test_submit_job_preemption_warning(mcp_server, mock_env, tmp_path, partition, expect_warn):
+tests/test_tools.py:226: [slurm_ident] with patch("slurm_mcp.slurm.SlurmClient.run_remote", new_callable=AsyncMock, return_value="Submitted batch job 42"):
+tests/test_tools.py:230: [MCP] result = await mcp_server.call_tool("submit_job", args)
+tests/test_tools.py:242: [MCP] async def test_gpu_status_returns_json_and_summary(mcp_server, mock_env):
+tests/test_tools.py:243: [slurm_ident] with patch("slurm_mcp.slurm.SlurmClient.run_remote", new_callable=AsyncMock, return_value=GPU_OUTPUT):
+tests/test_tools.py:244: [MCP] result = await mcp_server.call_tool("gpu_status", {})
+tests/test_tools.py:259: [MCP] async def test_gpu_status_caches(mcp_server, mock_env):
+tests/test_tools.py:262: [slurm_ident] from slurm_mcp.config import SlurmConfig
+tests/test_tools.py:263: [slurm_ident] pool_size = len(SlurmConfig(username="testuser").partition_list)
+tests/test_tools.py:264: [slurm_ident] with patch("slurm_mcp.slurm.SlurmClient.run_remote", new_callable=AsyncMock, return_value=GPU_OUTPUT) as rr:
+tests/test_tools.py:265: [MCP] await mcp_server.call_tool("gpu_status", {})
+tests/test_tools.py:267: [MCP] await mcp_server.call_tool("gpu_status", {})
+tests/test_tools.py:286: [slurm_ident] from slurm_mcp.server import create_server
+tests/test_tools.py:289: [slurm_ident] with patch.dict("os.environ", {"SLURM_MCP_GPU_POOL": "iris,iris-hi"}, clear=False):
+tests/test_tools.py:295: [slurm_ident] with patch("slurm_mcp.slurm.SlurmClient.run_remote", new=fake_run):
+tests/test_tools.py:311: [SLURM] """Extract the --partition value from the captured sbatch invocation."""
+tests/test_tools.py:313: [SLURM] if argv and argv[0] == "sbatch" and "--partition" in argv:
+tests/test_tools.py:319: [MCP] async def test_submit_job_auto_routes_to_hi_when_under_cap(mcp_server, mock_env, tmp_path):
+tests/test_tools.py:325: [SLURM] if cmd[0] == "squeue":
+tests/test_tools.py:330: [slurm_ident] with patch("slurm_mcp.slurm.SlurmClient.run_remote", side_effect=fake_run):
+tests/test_tools.py:331: [MCP] result = await mcp_server.call_tool(
+tests/test_tools.py:343: [MCP] async def test_submit_job_falls_back_when_at_cap(mcp_server, mock_env, tmp_path):
+tests/test_tools.py:349: [SLURM] if cmd[0] == "squeue":
+tests/test_tools.py:353: [slurm_ident] with patch("slurm_mcp.slurm.SlurmClient.run_remote", side_effect=fake_run):
+tests/test_tools.py:354: [MCP] result = await mcp_server.call_tool(
+tests/test_tools.py:366: [MCP] async def test_submit_job_explicit_partition_skips_auto_route(mcp_server, mock_env, tmp_path):
+tests/test_tools.py:367: [SLURM] """Caller pins partition=iris → no squeue probe, request honored verbatim."""
+tests/test_tools.py:374: [slurm_ident] with patch("slurm_mcp.slurm.SlurmClient.run_remote", side_effect=fake_run):
+tests/test_tools.py:375: [MCP] result = await mcp_server.call_tool(
+tests/test_tools.py:385: [SLURM] # Exactly one remote call (the sbatch); no squeue probe for auto-route.
+tests/test_tools.py:387: [SLURM] assert captured[0][0] == "sbatch"
+tests/test_tools.py:392: [SLURM] # ── Phase 4b: submit_job forwards new sbatch params ──────────────────
+tests/test_tools.py:396: [MCP] async def test_submit_job_new_params_passed_through(mcp_server, mock_env, tmp_path):
+tests/test_tools.py:403: [slurm_ident] with patch("slurm_mcp.slurm.SlurmClient.run_remote", side_effect=fake_run):
+tests/test_tools.py:404: [MCP] await mcp_server.call_tool(
+tests/test_tools.py:417: [SLURM] sbatch_argv = next((c for c in captured if c and c[0] == "sbatch"), None)
+tests/test_tools.py:418: [SLURM] assert sbatch_argv is not None, "sbatch was not invoked"
+tests/test_tools.py:426: [SLURM,hint_b] # ── Phase 4c: wait_for_job (squeue first, sacct fallback) ────────────
+tests/test_tools.py:430: [MCP] async def test_wait_for_job_squeue_first_running(mcp_server, mock_env):
+tests/test_tools.py:431: [SLURM] """Job is still running in squeue: poll again (we force a short timeout)."""
+tests/test_tools.py:432: [SLURM] # squeue returns a RUNNING line forever; set a very short timeout so we exit fast.
+tests/test_tools.py:434: [SLURM] if "squeue" in cmd:
+tests/test_tools.py:438: [slurm_ident] with patch("slurm_mcp.slurm.SlurmClient.run_remote", side_effect=fake_run), \
+tests/test_tools.py:440: [MCP] result = await mcp_server.call_tool("wait_for_job", {"job_id": "42", "poll_interval": 5, "timeout": 1})
+tests/test_tools.py:449: [MCP,hint_b] async def test_wait_for_job_sacct_fallback_completed(mcp_server, mock_env):
+tests/test_tools.py:450: [SLURM,hint_b] """squeue empty → fall back to sacct, which reports COMPLETED → terminal."""
+tests/test_tools.py:452: [SLURM] if "squeue" in cmd:
+tests/test_tools.py:454: [SLURM] if "sacct" in cmd:
+tests/test_tools.py:458: [slurm_ident] with patch("slurm_mcp.slurm.SlurmClient.run_remote", side_effect=fake_run), \
+tests/test_tools.py:460: [MCP] result = await mcp_server.call_tool("wait_for_job", {"job_id": "42", "poll_interval": 5})
+tests/test_tools.py:468: [MCP] async def test_wait_for_job_unknown_after_n_empty(mcp_server, mock_env):
+tests/test_tools.py:469: [SLURM] """Both squeue and sacct empty for N polls → UNKNOWN, don't poll forever."""
+tests/test_tools.py:473: [slurm_ident] with patch("slurm_mcp.slurm.SlurmClient.run_remote", side_effect=fake_run), \
+tests/test_tools.py:475: [MCP] result = await mcp_server.call_tool("wait_for_job", {"job_id": "42", "poll_interval": 5})
+tests/test_tools.py:482: [hint_b] # ── Phase 4d: wandb_for_job — metadata.json primary, log-grep fallback, mtime cache ──
+tests/test_tools.py:486: [MCP] async def test_wandb_for_job_from_metadata_json(mcp_server, mock_env, tmp_path):
+tests/test_tools.py:492: [SLURM,hint_b] # sacct returns the workdir; _locate_job_log falls through to the fallback (no log needed when metadata.json wins)
+tests/test_tools.py:493: [slurm_ident] with patch("slurm_mcp.slurm.SlurmClient.run_remote", new_callable=AsyncMock, return_value=f"{workdir}|"):
+tests/test_tools.py:494: [MCP] result = await mcp_server.call_tool("wandb_for_job", {"job_id": "42"})
+tests/test_tools.py:501: [MCP,hint_b] async def test_wandb_for_job_regex_fallback(mcp_server, mock_env, tmp_path):
+tests/test_tools.py:504: [slurm_ident] slurm_dir = workdir / "slurm"
+tests/test_tools.py:505: [slurm_ident] slurm_dir.mkdir()
+tests/test_tools.py:506: [slurm_ident] log_file = slurm_dir / "42.out"
+tests/test_tools.py:513: [slurm_ident] with patch("slurm_mcp.slurm.SlurmClient.run_remote", new_callable=AsyncMock, return_value=f"{workdir}|"):
+tests/test_tools.py:514: [MCP] result = await mcp_server.call_tool("wandb_for_job", {"job_id": "42"})
+tests/test_tools.py:519: [MCP] async def test_wandb_for_job_caches_by_mtime(mcp_server, mock_env, tmp_path):
+tests/test_tools.py:521: [slurm_ident] slurm_dir = workdir / "slurm"
+tests/test_tools.py:522: [slurm_ident] slurm_dir.mkdir()
+tests/test_tools.py:523: [slurm_ident] log_file = slurm_dir / "42.out"
+tests/test_tools.py:533: [slurm_ident] with patch("slurm_mcp.slurm.SlurmClient.run_remote", new_callable=AsyncMock, return_value=f"{workdir}|"), \
+tests/test_tools.py:535: [MCP] await mcp_server.call_tool("wandb_for_job", {"job_id": "42"})
+tests/test_tools.py:536: [MCP] await mcp_server.call_tool("wandb_for_job", {"job_id": "42"})
+tests/test_tools.py:547: [MCP] async def test_quota_check_dispatches_by_fs_type(mcp_server, mock_env):
+tests/test_tools.py:564: [slurm_ident] with patch("slurm_mcp.slurm.SlurmClient.run_remote", side_effect=fake_run):
+tests/test_tools.py:565: [MCP] result = await mcp_server.call_tool("quota_check", {})

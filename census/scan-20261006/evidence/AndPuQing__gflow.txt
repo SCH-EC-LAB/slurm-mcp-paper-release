@@ -1,0 +1,370 @@
+benches/scheduler_bench.rs:1: [hint_d] //! Benchmarks for gflow scheduler performance at scale (10k-100k jobs)
+benches/scheduler_bench.rs:3: [hint_d] //! This benchmark suite measures:
+benches/scheduler_bench.rs:9: [hint_d] use criterion::{criterion_group, criterion_main, BatchSize, BenchmarkId, Criterion, Throughput};
+benches/scheduler_bench.rs:139: [hint_d] // Memory Consumption Benchmarks
+benches/scheduler_bench.rs:143: [hint_d] let mut group = c.benchmark_group("memory/job_storage");
+benches/scheduler_bench.rs:148: [hint_d] group.bench_with_input(BenchmarkId::new("jobs", size), &size, |b, &size| {
+benches/scheduler_bench.rs:161: [hint_d] // Bottleneck Analysis Benchmarks
+benches/scheduler_bench.rs:164: [hint_d] /// Benchmark job creation into scheduler storage.
+benches/scheduler_bench.rs:169: [hint_d] let mut group = c.benchmark_group("bottleneck/job_creation");
+benches/scheduler_bench.rs:176: [hint_d] group.bench_with_input(BenchmarkId::new("jobs", size), &jobs, |b, jobs| {
+benches/scheduler_bench.rs:190: [hint_d] /// Benchmark Job creation only (drop happens outside the timed section).
+benches/scheduler_bench.rs:194: [hint_d] let mut group = c.benchmark_group("bottleneck/job_create_only");
+benches/scheduler_bench.rs:199: [hint_d] group.bench_with_input(BenchmarkId::new("jobs", size), &size, |b, &size| {
+benches/scheduler_bench.rs:214: [hint_d] /// Benchmark dropping a pre-built Vec<Job> (construction happens outside the timed section).
+benches/scheduler_bench.rs:219: [hint_d] let mut group = c.benchmark_group("bottleneck/job_drop_only");
+benches/scheduler_bench.rs:224: [hint_d] group.bench_with_input(BenchmarkId::new("jobs", size), &size, |b, &size| {
+benches/scheduler_bench.rs:241: [hint_d] /// Benchmark Job clone cost
+benches/scheduler_bench.rs:243: [hint_d] let mut group = c.benchmark_group("bottleneck/job_clone");
+benches/scheduler_bench.rs:254: [hint_d] /// Benchmark String allocation in Job creation
+benches/scheduler_bench.rs:256: [hint_d] let mut group = c.benchmark_group("bottleneck/string_alloc");
+benches/scheduler_bench.rs:261: [hint_d] group.bench_with_input(BenchmarkId::new("jobs", size), &size, |b, &size| {
+benches/scheduler_bench.rs:284: [hint_d] /// Benchmark job creation with parameters (realistic ML training scenario)
+benches/scheduler_bench.rs:286: [hint_d] let mut group = c.benchmark_group("bottleneck/job_creation_with_params");
+benches/scheduler_bench.rs:291: [hint_d] group.bench_with_input(BenchmarkId::new("jobs", size), &size, |b, &size| {
+benches/scheduler_bench.rs:304: [hint_d] /// Benchmark parameter string allocation specifically
+benches/scheduler_bench.rs:306: [hint_d] let mut group = c.benchmark_group("bottleneck/parameter_alloc");
+benches/scheduler_bench.rs:311: [hint_d] group.bench_with_input(BenchmarkId::new("jobs", size), &size, |b, &size| {
+benches/scheduler_bench.rs:346: [hint_d] /// Benchmark job cloning with parameters
+benches/scheduler_bench.rs:348: [hint_d] let mut group = c.benchmark_group("bottleneck/job_clone_with_params");
+benches/scheduler_bench.rs:360: [hint_d] let mut group = c.benchmark_group("memory/with_dependencies");
+benches/scheduler_bench.rs:365: [hint_d] group.bench_with_input(BenchmarkId::new("jobs", size), &size, |b, &size| {
+benches/scheduler_bench.rs:378: [hint_d] // Job Submission Benchmarks
+benches/scheduler_bench.rs:382: [hint_d] let mut group = c.benchmark_group("submission/single");
+benches/scheduler_bench.rs:384: [hint_d] // Benchmark single job submission with varying existing job counts
+benches/scheduler_bench.rs:387: [hint_d] BenchmarkId::new("existing_jobs", existing_jobs),
+benches/scheduler_bench.rs:405: [hint_d] let mut group = c.benchmark_group("submission/batch");
+benches/scheduler_bench.rs:408: [hint_d] // Benchmark batch submission of 1000 jobs
+benches/scheduler_bench.rs:412: [hint_d] BenchmarkId::new("existing_jobs", existing_jobs),
+benches/scheduler_bench.rs:437: [hint_d] // Query Benchmarks
+benches/scheduler_bench.rs:441: [hint_d] let mut group = c.benchmark_group("query/all_jobs");
+benches/scheduler_bench.rs:449: [hint_d] BenchmarkId::new("jobs", size),
+benches/scheduler_bench.rs:464: [hint_d] let mut group = c.benchmark_group("query/by_state");
+benches/scheduler_bench.rs:488: [hint_d] BenchmarkId::new("scan", size),
+benches/scheduler_bench.rs:506: [hint_d] BenchmarkId::new("index", size),
+benches/scheduler_bench.rs:524: [hint_d] let mut group = c.benchmark_group("query/by_user");
+benches/scheduler_bench.rs:531: [hint_d] BenchmarkId::new("jobs", size),
+benches/scheduler_bench.rs:546: [hint_d] let mut group = c.benchmark_group("query/single_job");
+benches/scheduler_bench.rs:555: [hint_d] BenchmarkId::new("jobs", size),
+benches/scheduler_bench.rs:567: [hint_d] // Dependency Resolution Benchmarks
+benches/scheduler_bench.rs:571: [hint_d] let mut group = c.benchmark_group("dependency/resolve");
+benches/scheduler_bench.rs:578: [hint_d] BenchmarkId::new("jobs", size),
+benches/scheduler_bench.rs:593: [hint_d] let mut group = c.benchmark_group("dependency/validate_circular");
+benches/scheduler_bench.rs:604: [hint_d] BenchmarkId::new("jobs", size),
+benches/scheduler_bench.rs:620: [hint_d] // Scheduling Decision Benchmarks
+benches/scheduler_bench.rs:624: [hint_d] let mut group = c.benchmark_group("scheduling/available_gpus");
+benches/scheduler_bench.rs:636: [hint_d] BenchmarkId::new("jobs", size),
+benches/scheduler_bench.rs:648: [hint_d] let mut group = c.benchmark_group("scheduling/refresh_memory");
+benches/scheduler_bench.rs:651: [hint_d] group.bench_with_input(BenchmarkId::new("jobs", size), &size, |b, &size| {
+benches/scheduler_bench.rs:681: [hint_d] let mut group = c.benchmark_group("scheduling/job_counts");
+benches/scheduler_bench.rs:701: [hint_d] // The benchmark mutates `rt.state` directly (bypassing
+benches/scheduler_bench.rs:707: [hint_d] BenchmarkId::new("jobs", size),
+benches/scheduler_bench.rs:782: [hint_d] // Group Concurrency Benchmarks (Issue #72)
+benches/scheduler_bench.rs:823: [hint_d] /// Benchmark scheduling with group concurrency limits
+benches/scheduler_bench.rs:826: [hint_d] let mut group = c.benchmark_group("group_concurrency/scheduling");
+benches/scheduler_bench.rs:830: [hint_d] group.bench_with_input(BenchmarkId::new("jobs", size), &size, |b, &size| {
+benches/scheduler_bench.rs:857: [hint_d] // State Transition Benchmarks
+benches/scheduler_bench.rs:860: [hint_d] /// Benchmark job state transitions (finish, fail, cancel, hold, release)
+benches/scheduler_bench.rs:862: [hint_d] let mut group = c.benchmark_group("state_transitions/finish_job");
+benches/scheduler_bench.rs:865: [hint_d] group.bench_with_input(BenchmarkId::new("jobs", size), &size, |b, &size| {
+benches/scheduler_bench.rs:896: [hint_d] let mut group = c.benchmark_group("state_transitions/fail_job");
+benches/scheduler_bench.rs:899: [hint_d] group.bench_with_input(BenchmarkId::new("jobs", size), &size, |b, &size| {
+benches/scheduler_bench.rs:930: [hint_d] let mut group = c.benchmark_group("state_transitions/cancel_job");
+benches/scheduler_bench.rs:933: [hint_d] group.bench_with_input(BenchmarkId::new("jobs", size), &size, |b, &size| {
+benches/scheduler_bench.rs:956: [hint_d] let mut group = c.benchmark_group("state_transitions/hold_release");
+benches/scheduler_bench.rs:959: [hint_d] group.bench_with_input(BenchmarkId::new("jobs", size), &size, |b, &size| {
+benches/scheduler_bench.rs:991: [hint_d] // Complete Scheduling Decision Flow Benchmarks
+benches/scheduler_bench.rs:994: [hint_d] /// Benchmark the complete prepare_jobs_for_execution flow
+benches/scheduler_bench.rs:1002: [hint_d] let mut group = c.benchmark_group("scheduling_flow/complete");
+benches/scheduler_bench.rs:1006: [hint_d] group.bench_with_input(BenchmarkId::new("jobs", size), &size, |b, &size| {
+benches/scheduler_bench.rs:1034: [hint_d] /// Benchmark scheduling with complex dependencies
+benches/scheduler_bench.rs:1036: [hint_d] let mut group = c.benchmark_group("scheduling_flow/with_dependencies");
+benches/scheduler_bench.rs:1040: [hint_d] group.bench_with_input(BenchmarkId::new("jobs", size), &size, |b, &size| {
+benches/scheduler_bench.rs:1069: [hint_d] /// Benchmark scheduling with memory constraints
+benches/scheduler_bench.rs:1071: [hint_d] let mut group = c.benchmark_group("scheduling_flow/memory_constrained");
+benches/scheduler_bench.rs:1075: [hint_d] group.bench_with_input(BenchmarkId::new("jobs", size), &size, |b, &size| {
+benches/scheduler_bench.rs:1104: [hint_d] /// Benchmark scheduling with high priority variation
+benches/scheduler_bench.rs:1106: [hint_d] let mut group = c.benchmark_group("scheduling_flow/priority_sorting");
+benches/scheduler_bench.rs:1110: [hint_d] group.bench_with_input(BenchmarkId::new("jobs", size), &size, |b, &size| {
+benches/scheduler_bench.rs:1145: [hint_d] // Auto-Cancel Dependent Jobs Benchmarks
+benches/scheduler_bench.rs:1204: [hint_d] /// Benchmark auto-cancel with chain dependencies
+benches/scheduler_bench.rs:1206: [hint_d] let mut group = c.benchmark_group("auto_cancel/chain");
+benches/scheduler_bench.rs:1210: [hint_d] BenchmarkId::new("chain_length", chain_length),
+benches/scheduler_bench.rs:1234: [hint_d] /// Benchmark auto-cancel with fan-out dependencies
+benches/scheduler_bench.rs:1236: [hint_d] let mut group = c.benchmark_group("auto_cancel/fan_out");
+benches/scheduler_bench.rs:1240: [hint_d] BenchmarkId::new("dependents", fan_out),
+benches/scheduler_bench.rs:1264: [hint_d] /// Benchmark auto-cancel with tree dependencies
+benches/scheduler_bench.rs:1266: [hint_d] let mut group = c.benchmark_group("auto_cancel/tree");
+benches/scheduler_bench.rs:1273: [hint_d] BenchmarkId::new("tree", format!("L{}xW{}", levels, width)),
+benches/scheduler_bench.rs:1297: [hint_d] /// Benchmark auto-cancel in a large scheduler with mixed dependencies
+benches/scheduler_bench.rs:1299: [hint_d] let mut group = c.benchmark_group("auto_cancel/at_scale");
+benches/scheduler_bench.rs:1304: [hint_d] BenchmarkId::new("total_jobs", total_jobs),
+benches/scheduler_bench.rs:1356: [hint_d] // Reservation Operations Benchmarks
+benches/scheduler_bench.rs:1359: [hint_d] /// Benchmark creating GPU reservations
+benches/scheduler_bench.rs:1361: [hint_d] let mut group = c.benchmark_group("reservation/create");
+benches/scheduler_bench.rs:1365: [hint_d] BenchmarkId::new("existing", existing_reservations),
+benches/scheduler_bench.rs:1410: [hint_d] /// Benchmark updating reservation statuses
+benches/scheduler_bench.rs:1412: [hint_d] let mut group = c.benchmark_group("reservation/update_statuses");
+benches/scheduler_bench.rs:1416: [hint_d] BenchmarkId::new("count", reservation_count),
+benches/scheduler_bench.rs:1458: [hint_d] /// Benchmark scheduling with active reservations
+benches/scheduler_bench.rs:1460: [hint_d] let mut group = c.benchmark_group("reservation/scheduling_with_reservations");
+benches/scheduler_bench.rs:1465: [hint_d] BenchmarkId::new(
+docs/.vitepress/config.ts:2: [hint_c] import { vitepressMermaidPreview } from "vitepress-mermaid-preview";
+docs/.vitepress/config.ts:7: [slurm_ident] description: "A lightweight, single-node job scheduler inspired by Slurm",
+docs/.vitepress/config.ts:322: [hint_c] vitepressMermaidPreview(md, {
+docs/.vitepress/theme/index.ts:3: [hint_c] import { initComponent } from "vitepress-mermaid-preview/component";
+docs/.vitepress/theme/index.ts:6: [hint_c] import "vitepress-mermaid-preview/dist/index.css";
+scripts/benchmark_regression.py:2: [hint_d] """Run and summarize the benchmark regression suite for issue #129."""
+scripts/benchmark_regression.py:23: [hint_d] class BenchmarkCase:
+scripts/benchmark_regression.py:24: [hint_d] benchmark_id: str
+scripts/benchmark_regression.py:29: [hint_d] BenchmarkCase(
+scripts/benchmark_regression.py:33: [hint_d] BenchmarkCase(
+scripts/benchmark_regression.py:37: [hint_d] BenchmarkCase(
+scripts/benchmark_regression.py:41: [hint_d] BenchmarkCase(
+scripts/benchmark_regression.py:45: [hint_d] BenchmarkCase(
+scripts/benchmark_regression.py:49: [hint_d] BenchmarkCase(
+scripts/benchmark_regression.py:58: [hint_d] description="Run the curated Criterion benchmark regression suite."
+scripts/benchmark_regression.py:62: [hint_d] subparsers.add_parser("list", help="List the curated benchmark cases.")
+scripts/benchmark_regression.py:80: [hint_d] default="target/benchmark-regression-summary.json",
+scripts/benchmark_regression.py:85: [hint_d] default="target/benchmark-regression-summary.md",
+scripts/benchmark_regression.py:93: [hint_d] "Fail when any benchmark regresses by more than this percentage. "
+scripts/benchmark_regression.py:128: [hint_d] print(f"{index}. {case.benchmark_id}")
+scripts/benchmark_regression.py:142: [hint_d] f"^{re.escape(case.benchmark_id)}$",
+scripts/benchmark_regression.py:150: [hint_d] print(f"==> Running {case.benchmark_id}", flush=True)
+scripts/benchmark_regression.py:157: [hint_d] def load_case_result(case: BenchmarkCase, baseline_name: str) -> dict[str, Any]:
+scripts/benchmark_regression.py:158: [hint_d] benchmark_file = find_benchmark_file(case.benchmark_id, "new")
+scripts/benchmark_regression.py:159: [hint_d] benchmark_data = load_json(benchmark_file)
+scripts/benchmark_regression.py:160: [hint_d] new_estimates = load_json(benchmark_file.with_name("estimates.json"))
+scripts/benchmark_regression.py:163: [hint_d] baseline_file = find_benchmark_file(case.benchmark_id, baseline_name, required=False)
+scripts/benchmark_regression.py:176: [hint_d] "benchmark_id": case.benchmark_id,
+scripts/benchmark_regression.py:177: [hint_d] "directory_name": benchmark_data["directory_name"],
+scripts/benchmark_regression.py:187: [hint_d] def find_benchmark_file(
+scripts/benchmark_regression.py:188: [hint_d] benchmark_id: str, dataset_name: str, *, required: bool = True
+scripts/benchmark_regression.py:197: [hint_d] for candidate in CRITERION_DIR.rglob("benchmark.json"):
+scripts/benchmark_regression.py:201: [hint_d] if data.get("full_id") == benchmark_id:
+scripts/benchmark_regression.py:206: [hint_d] f"Could not find benchmark output for {benchmark_id!r} in dataset "
+scripts/benchmark_regression.py:240: [hint_d] "suite": [case.benchmark_id for case in REGRESSION_SUITE],
+scripts/benchmark_regression.py:248: [hint_d] "# Benchmark Regression Summary",
+scripts/benchmark_regression.py:256: [hint_d] "| Benchmark | New mean | Baseline mean | Delta |",
+scripts/benchmark_regression.py:271: [hint_d] f"| `{result['benchmark_id']}` | {new_mean} | {baseline_mean} | {delta} |"
+scripts/benchmark_regression.py:281: [hint_d] lines.append(f"- `{case.benchmark_id}`: {case.description}")
+scripts/benchmark_regression.py:316: [hint_d] "Benchmarks regressed beyond threshold "
+scripts/benchmark_regression.py:321: [hint_d] f"  - {result['benchmark_id']}: {format_pct(result['change_pct'])}\n"
+scripts/demo_job.sh:15: [hint_a] if command -v nvidia-smi &> /dev/null; then
+scripts/demo_job.sh:16: [hint_a] nvidia-smi --query-gpu=index,name,memory.total,memory.free --format=csv,noheader
+scripts/demo_job.sh:18: [hint_a] echo "nvidia-smi not available (demo mode)"
+src/client.rs:232: [hint_b] // Fall back to direct Vec<Job> for backward compatibility
+src/config.rs:47: [hint_a] /// How often to poll NVML for GPU occupancy updates.
+src/core/gpu.rs:5: [hint_a] /// Total GPU memory in MB, if known from NVML.
+src/core/migrations.rs:77: [hint_d] scheduler.version = 1;
+src/core/migrations.rs:87: [hint_d] scheduler.version = 2;
+src/core/migrations.rs:96: [hint_d] scheduler.version = 3;
+src/core/migrations.rs:112: [hint_d] scheduler.version = 4;
+src/core/quota.rs:17: [hint_b] /// The fallback limits applied to every user.
+src/core/quota.rs:19: [hint_b] /// The fallback limits applied to every project.
+src/core/scheduler.rs:34: [slurm_ident] /// Default fair-share usage half-life: 7 days (in seconds), matching Slurm's
+src/core/scheduler/quotas.rs:242: [hint_b] // Defaults always reported so operators can see the fallback limits.
+src/core/scheduler/transitions.rs:176: [slurm_ident] // start time (Slurm reports this as reason "BeginTime").
+src/multicall/gbatch/cli.rs:6: [SLURM] #[command(name = "gbatch", author, version = version(), about = "Submits jobs to the gflow scheduler. Inspired by sbatch.")]
+src/multicall/gbatch/cli.rs:131: [hint_c] /// Preview what would be submitted without actually submitting
+src/multicall/gbatch/cli.rs:133: [hint_c] pub dry_run: bool,
+src/multicall/gbatch/cli.rs:170: [slurm_ident] fn parses_slurm_compatible_aliases() {
+src/multicall/gbatch/cli.rs:185: [slurm_ident] .expect("should parse SLURM-compatible aliases");
+src/multicall/gbatch/cli.rs:205: [hint_d] let args = GBatch::try_parse_from(["gbatch", "--begin=2026-01-28T14:00:00", "cmd"])
+src/multicall/gbatch/commands/add.rs:84: [hint_c] /// Substitute {param_name} patterns in command with actual values (for preview only)
+src/multicall/gbatch/commands/add.rs:85: [hint_c] fn preview_substitute(command: &str, parameters: &HashMap<String, String>) -> String {
+src/multicall/gbatch/commands/add.rs:203: [hint_c] // Dry-run mode: preview without submitting
+src/multicall/gbatch/commands/add.rs:204: [hint_c] if add_args.dry_run {
+src/multicall/gbatch/commands/add.rs:210: [hint_c] // Show preview
+src/multicall/gbatch/commands/add.rs:218: [hint_c] // Apply substitution for preview
+src/multicall/gbatch/commands/add.rs:219: [hint_c] cmd = preview_substitute(&cmd, params);
+src/multicall/gbatch/commands/add.rs:285: [hint_c] // Dry-run mode: preview without submitting
+src/multicall/gbatch/commands/add.rs:286: [hint_c] if add_args.dry_run {
+src/multicall/gbatch/commands/add.rs:292: [hint_c] // Show preview
+src/multicall/gbatch/commands/add.rs:300: [hint_c] // Apply substitution for preview
+src/multicall/gbatch/commands/add.rs:301: [hint_c] cmd = preview_substitute(&cmd, params);
+src/multicall/gbatch/commands/add.rs:360: [hint_c] // Dry-run mode for array jobs
+src/multicall/gbatch/commands/add.rs:361: [hint_c] if add_args.dry_run {
+src/multicall/gbatch/commands/add.rs:426: [hint_c] // Dry-run for non-param, non-array jobs
+src/multicall/gbatch/commands/add.rs:427: [hint_c] if add_args.dry_run {
+src/multicall/gbatch/commands/add.rs:934: [hint_c] dry_run: false,
+src/multicall/gbatch/commands/add.rs:1077: [hint_c] dry_run: false,
+src/multicall/gcancel/cli.rs:36: [slurm_ident] /// Alias for cancelling jobs by ID (for Slurm compatibility)
+src/multicall/gcancel/cli.rs:54: [hint_c] pub dry_run: bool,
+src/multicall/gcancel/cli.rs:59: [hint_c] Cancel { ids: String, dry_run: bool },
+src/multicall/gcancel/cli.rs:73: [hint_c] dry_run: self.dry_run,
+src/multicall/gcancel/commands.rs:15: [hint_c] CancelCommand::Cancel { ids, dry_run } => {
+src/multicall/gcancel/commands.rs:16: [hint_c] cancel::handle_cancel(&client, &ids, dry_run).await?;
+src/multicall/gcancel/commands/cancel.rs:4: [hint_c] pub async fn handle_cancel(client: &Client, ids: &str, dry_run: bool) -> Result<()> {
+src/multicall/gcancel/commands/cancel.rs:7: [hint_c] if dry_run {
+src/multicall/gcancel/commands/cancel.rs:8: [hint_c] perform_dry_run(client, &job_ids).await?;
+src/multicall/gcancel/commands/cancel.rs:19: [hint_c] async fn perform_dry_run(client: &Client, job_ids: &[u32]) -> Result<()> {
+src/multicall/gctl/cli.rs:108: [hint_b] /// Apply to the fallback limits for all users
+src/multicall/gctl/cli.rs:111: [hint_b] /// Apply to the fallback limits for all projects
+src/multicall/gctl/cli.rs:133: [hint_b] /// Reset the fallback limits for all users
+src/multicall/gctl/cli.rs:136: [hint_b] /// Reset the fallback limits for all projects
+src/multicall/gctl/commands/quota.rs:60: [hint_b] // Fallback rows (default_user / default_project) describe limits that
+src/multicall/gctl/commands/quota.rs:86: [hint_b] println!("Cells are used/limit; `-` means unlimited. Fallback rows show the limit only.");
+src/multicall/gflowd/commands/init.rs:6: [hint_c] use dialoguer::{theme::ColorfulTheme, Confirm, Input, Select};
+src/multicall/gflowd/commands/init.rs:7: [hint_a] use nvml_wrapper::Nvml;
+src/multicall/gflowd/commands/init.rs:88: [hint_a] println!("No NVIDIA GPUs detected (or NVML is unavailable).");
+src/multicall/gflowd/commands/init.rs:154: [hint_c] let ok = Confirm::with_theme(&theme)
+src/multicall/gflowd/commands/init.rs:173: [hint_c] let use_detected = Confirm::with_theme(&theme)
+src/multicall/gflowd/commands/init.rs:190: [hint_c] Confirm::with_theme(&theme)
+src/multicall/gflowd/commands/init.rs:198: [hint_c] let enable_webhooks = Confirm::with_theme(&theme)
+src/multicall/gflowd/commands/init.rs:228: [hint_c] let enable_emails = Confirm::with_theme(&theme)
+src/multicall/gflowd/commands/init.rs:291: [hint_c] println!("Configuration preview:\n");
+src/multicall/gflowd/commands/init.rs:295: [hint_c] let confirm = Confirm::with_theme(&theme)
+src/multicall/gflowd/commands/init.rs:300: [hint_c] if !confirm {
+src/multicall/gflowd/commands/init.rs:341: [hint_a] let nvml = Nvml::init().context("NVML init failed")?;
+src/multicall/gflowd/commands/init.rs:342: [hint_a] let count = nvml.device_count().context("NVML device_count failed")?;
+src/multicall/gflowd/commands/init.rs:346: [hint_a] let device = nvml
+src/multicall/gflowd/commands/init.rs:348: [hint_a] .context("NVML device_by_index failed")?;
+src/multicall/gflowd/commands/reload.rs:83: [hint_c] tracing::info!("Confirmed new daemon instance at PID {}", new_pid);
+src/multicall/gflowd/commands/reload.rs:130: [hint_c] "Could not confirm new daemon responsiveness via health checks, \
+src/multicall/gflowd/commands/reload.rs:271: [hint_b] // Fallback: if no descendant found, use the first PID (for backward compatibility)
+src/multicall/gflowd/commands/reload.rs:328: [hint_b] // Fallback: detect a newly-created gflowd PID by diffing process lists.
+src/multicall/gflowd/commands/up.rs:120: [hint_c] // identity. This confirms a healthy start and detects a duplicate (the
+src/multicall/gflowd/executor.rs:271: [hint_b] /// The order keeps explicit runtime hints ahead of filesystem fallbacks.
+src/multicall/gflowd/scheduler_runtime.rs:21: [hint_a] use nvml_wrapper::Nvml;
+src/multicall/gflowd/scheduler_runtime.rs:55: [hint_a] nvml: Option<Nvml>,
+src/multicall/gflowd/scheduler_runtime.rs:70: [hint_a] /// Create a new scheduler runtime with state loading and NVML initialization
+src/multicall/gflowd/scheduler_runtime.rs:79: [hint_a] // Try to initialize NVML, but continue without it if it fails
+src/multicall/gflowd/scheduler_runtime.rs:80: [hint_a] let (nvml, gpu_slots) = match Nvml::init() {
+src/multicall/gflowd/scheduler_runtime.rs:81: [hint_a] Ok(nvml) => {
+src/multicall/gflowd/scheduler_runtime.rs:82: [hint_a] let gpu_slots = Self::get_gpus(&nvml);
+src/multicall/gflowd/scheduler_runtime.rs:83: [hint_a] (Some(nvml), gpu_slots)
+src/multicall/gflowd/scheduler_runtime.rs:87: [hint_a] "Failed to initialize NVML: {}. Running without GPU support.",
+src/multicall/gflowd/scheduler_runtime.rs:141: [hint_a] let unified_memory = is_apple_silicon() && nvml.is_none();
+src/multicall/gflowd/scheduler_runtime.rs:166: [hint_a] nvml,
+src/multicall/gflowd/scheduler_runtime.rs:259: [hint_b] // Fallback: assume 16GB if we can't read system memory
+src/multicall/gflowd/scheduler_runtime.rs:432: [hint_a] fn get_gpus(nvml: &Nvml) -> HashMap<GpuUuid, GPUSlot> {
+src/multicall/gflowd/scheduler_runtime.rs:434: [hint_a] let device_count = nvml.device_count().unwrap_or(0);
+src/multicall/gflowd/scheduler_runtime.rs:436: [hint_a] if let Ok(device) = nvml.device_by_index(i) {
+src/multicall/gflowd/scheduler_runtime/event_loop.rs:31: [hint_a] // GPU monitor - polls NVML using the configured interval
+src/multicall/gflowd/scheduler_runtime/gpu.rs:32: [hint_a] if let Some(nvml) = &self.nvml {
+src/multicall/gflowd/scheduler_runtime/gpu.rs:35: [hint_a] if let Ok(device_count) = nvml.device_count() {
+src/multicall/gflowd/scheduler_runtime/gpu.rs:37: [hint_a] let Ok(device) = nvml.device_by_index(i) else {
+src/multicall/gflowd/scheduler_runtime/gpu.rs:38: [hint_a] tracing::warn!(gpu_index = i, "Failed to query NVML device by index");
+src/multicall/gflowd/scheduler_runtime/gpu.rs:42: [hint_a] tracing::warn!(gpu_index = i, "Failed to query NVML device UUID");
+src/multicall/gflowd/scheduler_runtime/gpu.rs:87: [hint_a] let is_free_in_nvml = unmanaged_pids.is_empty();
+src/multicall/gflowd/scheduler_runtime/gpu.rs:93: [hint_a] is_free_in_nvml
+src/multicall/gflowd/scheduler_runtime/gpu.rs:97: [hint_a] if !is_free_in_nvml {
+src/multicall/gflowd/scheduler_runtime/gpu.rs:122: [hint_a] Some("nvml_query_failed".to_string())
+src/multicall/gflowd/scheduler_runtime/gpu.rs:128: [hint_a] tracing::warn!("Failed to query NVML device count during GPU refresh");
+src/multicall/gflowd/scheduler_runtime/gpu.rs:135: [hint_a] let nvml = self
+src/multicall/gflowd/scheduler_runtime/gpu.rs:136: [hint_a] .nvml
+src/multicall/gflowd/scheduler_runtime/gpu.rs:138: [hint_a] .context("NVML is unavailable; GPU process inspection is not supported")?;
+src/multicall/gflowd/scheduler_runtime/gpu.rs:147: [hint_a] let device = nvml
+src/multicall/gflowd/scheduler_runtime/monitors.rs:26: [hint_a] /// GPU monitor task - polls NVML on the configured interval and publishes changes
+src/multicall/gflowd/scheduler_runtime/persistence.rs:218: [hint_a] match Nvml::init() {
+src/multicall/gflowd/scheduler_runtime/persistence.rs:219: [hint_a] Ok(nvml) => {
+src/multicall/gflowd/scheduler_runtime/persistence.rs:220: [hint_a] self.scheduler.update_gpu_slots(Self::get_gpus(&nvml));
+src/multicall/gflowd/scheduler_runtime/persistence.rs:221: [hint_a] self.nvml = Some(nvml);
+src/multicall/gflowd/scheduler_runtime/persistence.rs:225: [hint_a] "Failed to initialize NVML during state load: {}. Running without GPU support.",
+src/multicall/gflowd/scheduler_runtime/persistence.rs:229: [hint_a] self.nvml = None;
+src/multicall/gflowd/scheduler_runtime/serialization.rs:114: [hint_b] /// Load scheduler state with automatic format detection and fallback
+src/multicall/gflowd/scheduler_runtime/serialization.rs:147: [hint_b] // Fallback to JSON
+src/multicall/gflowd/server/handlers/events.rs:39: [hint_c] // Emit an initial event so clients can confirm the stream is live without
+src/multicall/gflowd/server/handlers/metrics.rs:10: [hint_d] [("Content-Type", "text/plain; version=0.0.4")],
+src/multicall/gflowd/server/handlers/metrics.rs:17: [hint_d] [("Content-Type", "text/plain; version=0.0.4")],
+src/multicall/gqueue/cli.rs:163: [slurm_ident] fn parses_slurm_style_user_and_job_aliases() {
+src/multicall/gqueue/commands/list.rs:640: [hint_d] // Job 165 has both depends_on=163 and redone_from=164
+src/multicall/gstats/commands/stats.rs:140: [hint_d] "Success Rate",
+src/multicall/mcp/server.rs:16: [MCP] use rmcp::{
+src/multicall/mcp/server.rs:63: [MCP] let raw = rmcp::handler::server::tool::schema_for_type::<T>();
+src/multicall/mcp/server.rs:72: [MCP] struct GflowMcpServer {
+src/multicall/mcp/server.rs:77: [MCP] impl GflowMcpServer {
+src/multicall/mcp/server.rs:86: [MCP] async fn get_info(&self) -> Result<CallToolResult, rmcp::ErrorData> {
+src/multicall/mcp/server.rs:96: [MCP] async fn get_health(&self) -> Result<CallToolResult, rmcp::ErrorData> {
+src/multicall/mcp/server.rs:118: [MCP] ) -> Result<CallToolResult, rmcp::ErrorData> {
+src/multicall/mcp/server.rs:164: [MCP] ) -> Result<CallToolResult, rmcp::ErrorData> {
+src/multicall/mcp/server.rs:181: [MCP] ) -> Result<CallToolResult, rmcp::ErrorData> {
+src/multicall/mcp/server.rs:226: [MCP] ) -> Result<CallToolResult, rmcp::ErrorData> {
+src/multicall/mcp/server.rs:239: [MCP] async fn get_queue_pressure(&self) -> Result<CallToolResult, rmcp::ErrorData> {
+src/multicall/mcp/server.rs:266: [MCP] async fn list_reservations(&self) -> Result<CallToolResult, rmcp::ErrorData> {
+src/multicall/mcp/server.rs:280: [hint_c] description = "MUTATES scheduler state: cancel a job through the local gflow daemon. Caller should require explicit user confirmation.",
+src/multicall/mcp/server.rs:286: [MCP] ) -> Result<CallToolResult, rmcp::ErrorData> {
+src/multicall/mcp/server.rs:293: [hint_c] description = "MUTATES scheduler state: put a queued job on hold through the local gflow daemon. Caller should require explicit user confirmation.",
+src/multicall/mcp/server.rs:299: [MCP] ) -> Result<CallToolResult, rmcp::ErrorData> {
+src/multicall/mcp/server.rs:306: [hint_c] description = "MUTATES scheduler state: release a held job through the local gflow daemon. Caller should require explicit user confirmation.",
+src/multicall/mcp/server.rs:312: [MCP] ) -> Result<CallToolResult, rmcp::ErrorData> {
+src/multicall/mcp/server.rs:319: [hint_c] description = "Preview one or more job submissions without creating jobs. Read-only dry run using the same simplified schema as submit_jobs.",
+src/multicall/mcp/server.rs:320: [hint_c] output_schema = schema_for::<PreviewSubmitJobOutput>()
+src/multicall/mcp/server.rs:322: [hint_c] async fn preview_submit_jobs(
+src/multicall/mcp/server.rs:325: [MCP] ) -> Result<CallToolResult, rmcp::ErrorData> {
+src/multicall/mcp/server.rs:327: [hint_c] let output = preview_submit_jobs_output(params.jobs, input_count);
+src/multicall/mcp/server.rs:332: [hint_c] description = "MUTATES scheduler state: submit one or more jobs to the local gflow daemon using a simplified schema. Prefer preview_submit_jobs first and require explicit user confirmation.",
+src/multicall/mcp/server.rs:338: [MCP] ) -> Result<CallToolResult, rmcp::ErrorData> {
+src/multicall/mcp/server.rs:395: [hint_c] description = "Preview mutable job parameter changes without updating scheduler state. Read-only dry run.",
+src/multicall/mcp/server.rs:396: [hint_c] output_schema = schema_for::<PreviewUpdateJobOutput>()
+src/multicall/mcp/server.rs:398: [hint_c] async fn preview_update_job(
+src/multicall/mcp/server.rs:401: [MCP] ) -> Result<CallToolResult, rmcp::ErrorData> {
+src/multicall/mcp/server.rs:411: [hint_c] let output = preview_update_job_output(job, request);
+src/multicall/mcp/server.rs:416: [hint_c] description = "MUTATES scheduler state: update mutable job parameters on the local gflow daemon. Prefer preview_update_job first and require explicit user confirmation.",
+src/multicall/mcp/server.rs:422: [MCP] ) -> Result<CallToolResult, rmcp::ErrorData> {
+src/multicall/mcp/server.rs:441: [MCP] ) -> Result<CallToolResult, rmcp::ErrorData> {
+src/multicall/mcp/server.rs:457: [hint_c] description = "MUTATES scheduler state: resubmit a finished job with the same or overridden parameters, optionally cascading to dependency-cancelled child jobs. Prefer triage_job first and require explicit user confirmat
+src/multicall/mcp/server.rs:463: [MCP] ) -> Result<CallToolResult, rmcp::ErrorData> {
+src/multicall/mcp/server.rs:504: [MCP] impl rmcp::ServerHandler for GflowMcpServer {
+src/multicall/mcp/server.rs:507: [hint_c] "Local-first gflow MCP server. Prefer read-only tools and preview_* dry runs before mutating scheduler state. Tools marked MUTATES require explicit caller-side user confirmation."
+src/multicall/mcp/server.rs:513: [MCP] impl GflowMcpServer {
+src/multicall/mcp/server.rs:526: [MCP] let server = GflowMcpServer::new(config_path);
+src/multicall/mcp/server/helpers.rs:2: [MCP] use rmcp::model::CallToolResult;
+src/multicall/mcp/server/helpers.rs:8: [MCP] ) -> Result<CallToolResult, rmcp::ErrorData> {
+src/multicall/mcp/server/helpers.rs:10: [MCP] rmcp::ErrorData::internal_error(format!("Failed to serialize MCP response: {}", err), None)
+src/multicall/mcp/server/helpers.rs:16: [MCP] pub(super) fn stringify_error(err: anyhow::Error) -> rmcp::ErrorData {
+src/multicall/mcp/server/helpers.rs:17: [MCP] rmcp::ErrorData::internal_error(err.to_string(), None)
+src/multicall/mcp/server/schemas.rs:228: [hint_c] pub(super) struct PreviewSubmitJobOutput {
+src/multicall/mcp/server/schemas.rs:229: [hint_c] pub dry_run: bool,
+src/multicall/mcp/server/schemas.rs:233: [hint_c] pub jobs: Vec<PreviewSubmitJobResultOutput>,
+src/multicall/mcp/server/schemas.rs:238: [hint_c] pub(super) struct PreviewSubmitJobResultOutput {
+src/multicall/mcp/server/schemas.rs:248: [hint_c] pub(super) struct PreviewUpdateJobOutput {
+src/multicall/mcp/server/schemas.rs:249: [hint_c] pub dry_run: bool,
+src/multicall/mcp/server/submit.rs:7: [hint_c] use super::schemas::{PreviewSubmitJobOutput, PreviewSubmitJobResultOutput, SubmitJobRequest};
+src/multicall/mcp/server/submit.rs:137: [hint_c] pub(super) fn preview_submit_jobs_output(
+src/multicall/mcp/server/submit.rs:140: [hint_c] ) -> PreviewSubmitJobOutput {
+src/multicall/mcp/server/submit.rs:142: [hint_c] "dry run only validates MCP-side request shape; daemon-side dependency, cycle, and project policy checks still run at submission time".to_string(),
+src/multicall/mcp/server/submit.rs:148: [hint_c] return PreviewSubmitJobOutput {
+src/multicall/mcp/server/submit.rs:149: [hint_c] dry_run: true,
+src/multicall/mcp/server/submit.rs:153: [hint_c] jobs: vec![PreviewSubmitJobResultOutput {
+src/multicall/mcp/server/submit.rs:170: [hint_c] let job_warnings = preview_submit_warnings(&job);
+src/multicall/mcp/server/submit.rs:171: [hint_c] results.push(PreviewSubmitJobResultOutput {
+src/multicall/mcp/server/submit.rs:181: [hint_c] results.push(PreviewSubmitJobResultOutput {
+src/multicall/mcp/server/submit.rs:194: [hint_c] PreviewSubmitJobOutput {
+src/multicall/mcp/server/submit.rs:195: [hint_c] dry_run: true,
+src/multicall/mcp/server/submit.rs:204: [hint_c] fn preview_submit_warnings(job: &Job) -> Vec<String> {
+src/multicall/mcp/server/tests.rs:8: [MCP] use super::GflowMcpServer;
+src/multicall/mcp/server/tests.rs:22: [MCP] let tools = GflowMcpServer::tool_router().list_all();
+src/multicall/mcp/server/tests.rs:34: [hint_c] "preview_submit_jobs",
+src/multicall/mcp/server/tests.rs:36: [hint_c] "preview_update_job",
+src/multicall/mcp/server/tests.rs:89: [hint_c] fn preview_submit_jobs_expands_without_assigning_job_ids() {
+src/multicall/mcp/server/tests.rs:90: [hint_c] let output = preview_submit_jobs_output(
+src/multicall/mcp/server/tests.rs:120: [hint_c] assert!(output.dry_run);
+src/multicall/mcp/server/tests.rs:133: [hint_c] fn preview_update_job_reports_before_after_without_mutating_original() {
+src/multicall/mcp/server/tests.rs:151: [hint_c] let output = preview_update_job_output(job, request);
+src/multicall/mcp/server/tests.rs:153: [hint_c] assert!(output.dry_run);
+src/multicall/mcp/server/tests.rs:416: [MCP] let tools = GflowMcpServer::tool_router().list_all();
+src/multicall/mcp/server/tests.rs:454: [MCP] let tools = GflowMcpServer::tool_router().list_all();
+src/multicall/mcp/server/triage.rs:115: [hint_c] hints.push("confirm why the job was cancelled before resubmitting".to_string());
+src/multicall/mcp/server/triage.rs:119: [hint_c] "release_job can make this job schedulable after user confirmation".to_string(),
+src/multicall/mcp/server/update.rs:8: [hint_c] use super::schemas::{PreviewUpdateJobOutput, UpdateJobToolRequest};
+src/multicall/mcp/server/update.rs:104: [hint_c] pub(super) fn preview_update_job_output(
+src/multicall/mcp/server/update.rs:107: [hint_c] ) -> PreviewUpdateJobOutput {
+src/multicall/mcp/server/update.rs:111: [hint_c] "dry run does not validate dependency existence or circular dependency changes".to_string(),
+src/multicall/mcp/server/update.rs:115: [hint_c] return PreviewUpdateJobOutput {
+src/multicall/mcp/server/update.rs:116: [hint_c] dry_run: true,
+src/multicall/mcp/server/update.rs:133: [hint_c] return PreviewUpdateJobOutput {
+src/multicall/mcp/server/update.rs:134: [hint_c] dry_run: true,
+src/multicall/mcp/server/update.rs:148: [hint_c] let (after_job, updated_fields) = apply_update_preview(job, request);
+src/multicall/mcp/server/update.rs:156: [hint_c] PreviewUpdateJobOutput {
+src/multicall/mcp/server/update.rs:157: [hint_c] dry_run: true,
+src/multicall/mcp/server/update.rs:168: [hint_c] fn apply_update_preview(mut job: Job, request: UpdateJobRequest) -> (Job, Vec<String>) {
+src/multicall/mod.rs:110: [hint_b] // A bare filename (no parent) must fall back to itself, not panic.
+src/utils/parsers.rs:302: [slurm_ident] /// Supported formats (Slurm `--begin`-style):
+src/utils/parsers.rs:307: [slurm_ident] /// - `now+N` — N minutes from now (Slurm's default unit)
+src/utils/parsers.rs:329: [slurm_ident] // Relative: now+N or now+N[s|m|h|d] (Slurm default unit is minutes).
+src/utils/timezone.rs:6: [hint_b] /// Get the configured timezone or fall back to local timezone
+src/utils/timezone.rs:136: [hint_b] // For now, we'll use UTC as fallback, but in practice we should detect from Local
+src/utils/timezone.rs:148: [hint_b] _ => chrono_tz::UTC, // Fallback to UTC
+web/src/hooks/useDashboard.ts:23: [hint_b] /** Fallback polling interval used when the SSE stream is unavailable. */

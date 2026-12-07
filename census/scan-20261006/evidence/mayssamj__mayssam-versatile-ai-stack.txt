@@ -1,0 +1,600 @@
+bin/fleet-trace.sh:61: [hint_b] # Parse fields with jq if available; fall back to sed-based extraction.
+bin/fleet-trace.sh:72: [hint_b] # Minimal sed fallback — handles the fixed schema without jq.
+bin/fleet-trace.sh:120: [hint_b] # Fallback: sed-based extraction, same groupings.
+bin/fleet-trace.sh:234: [hint_b] # `date -j -f` is macOS; fall back to epoch 0 if parsing fails.
+bin/openshell-checkpoint.sh:44: [hint_b] # gateway's own source of truth); fall back to the registry from AI_STACK_DOCKER_ENGINE.
+bin/openshell-checkpoint.sh:89: [hint_d] local name="$1" tag n=0
+bin/openshell-identity-backup.sh:15: [hint_c] #   enable-wal  — EXPLICIT maintenance op (quiesce-first); dry-runs unless
+bin/openshell-identity-backup.sh:16: [hint_c] #                 AI_STACK_CONFIRM_WAL=1.
+bin/openshell-identity-backup.sh:24: [hint_c] #   AI_STACK_CONFIRM_WAL     — enable-wal confirmation (must be set to 1)
+bin/openshell-identity-backup.sh:146: [hint_d] local dirs n=0
+bin/openshell-identity-backup.sh:180: [hint_d] _log "guard-regen: AI_STACK_ALLOW_KEY_REGEN=1 — override accepted; proceeding (verify you know what you are doing)"
+bin/openshell-identity-backup.sh:203: [hint_d] printf '!!    AI_STACK_ALLOW_KEY_REGEN=1 bash %s guard-regen\n' "$0"
+bin/openshell-identity-backup.sh:221: [hint_d] printf '!!  — or set AI_STACK_ALLOW_KEY_REGEN=1 if you accept the risk.      !!\n'
+bin/openshell-identity-backup.sh:229: [hint_d] # AI_STACK_ALLOW_KEY_REGEN=1 override (handled at the top) is the only way through.
+bin/openshell-identity-backup.sh:231: [hint_d] _log "guard-regen: openshell not found — CANNOT verify live sandboxes; REFUSING (fail-safe). Set AI_STACK_ALLOW_KEY_REGEN=1 to override."
+bin/openshell-identity-backup.sh:245: [hint_c] # An EXPLICIT, guarded maintenance op.  Dry-runs unless AI_STACK_CONFIRM_WAL=1.
+bin/openshell-identity-backup.sh:260: [hint_c] STEPS (what will run when AI_STACK_CONFIRM_WAL=1):
+bin/openshell-identity-backup.sh:266: [hint_c] TO RUN:  AI_STACK_CONFIRM_WAL=1 bash $0 enable-wal
+bin/openshell-identity-backup.sh:269: [hint_c] if [[ "${AI_STACK_CONFIRM_WAL:-0}" != "1" ]]; then
+bin/openshell-identity-backup.sh:271: [hint_c] echo "Dry-run only (AI_STACK_CONFIRM_WAL != 1).  No changes made."
+bin/openshell-identity-backup.sh:276: [hint_c] echo "AI_STACK_CONFIRM_WAL=1 — proceeding with enable-wal."
+bin/openshell-identity-backup.sh:309: [hint_c] _log "enable-wal: journal_mode=WAL confirmed"
+bin/openshell-identity-backup.sh:374: [hint_d] (override: AI_STACK_ALLOW_KEY_REGEN=1)
+bin/openshell-identity-backup.sh:375: [hint_c] enable-wal   dry-run plan; run with AI_STACK_CONFIRM_WAL=1 to execute
+bin/openshell-jwt-mint.py:17: [hint_c] • --dry-run (default unless --write) makes no changes.
+bin/openshell-jwt-mint.py:65: [hint_c] """Best-effort self-verify via openssl (used in dry-run / sanity)."""
+bin/openshell-jwt-mint.py:95: [hint_c] ap.add_argument("--write", action="store_true", help="actually write (default: dry-run, no changes)")
+bin/openshell-jwt-mint.py:148: [hint_c] print("DRY RUN — re-mint computed; pass --write to apply.")
+bin/openshell-state-restore.sh:46: [hint_b] # gateway's own source of truth); fall back to the registry from AI_STACK_DOCKER_ENGINE.
+bin/openshell-token-refresh.sh:18: [hint_b] # rejects external mints — fall back to the standard checkpoint+recreate path.
+bin/openshell-token-refresh.sh:23: [hint_c] #   • Requires AI_STACK_CONFIRM_REMINT=1 to ACTUALLY mint; without it, prints the
+bin/openshell-token-refresh.sh:24: [hint_c] #     plan only (dry-run by default).
+bin/openshell-token-refresh.sh:31: [hint_c] #     → dry-run: inspect existing JWT, print plan, exit 0
+bin/openshell-token-refresh.sh:32: [hint_c] #   AI_STACK_CONFIRM_REMINT=1 openshell-token-refresh.sh <sandbox-name>
+bin/openshell-token-refresh.sh:36: [hint_c] #   AI_STACK_CONFIRM_REMINT=1     enable minting (default: dry-run)
+bin/openshell-token-refresh.sh:43: [hint_c] CONFIRM="${AI_STACK_CONFIRM_REMINT:-0}"
+bin/openshell-token-refresh.sh:62: [hint_b] # gateway's own source of truth); fall back to the registry from AI_STACK_DOCKER_ENGINE.
+bin/openshell-token-refresh.sh:255: [hint_b] # nacl expects raw 32-byte seed; extract from PEM via cryptography or fall back
+bin/openshell-token-refresh.sh:289: [hint_c] echo "  This is NOT auto-wired.  Operator must set AI_STACK_CONFIRM_REMINT=1"
+bin/openshell-token-refresh.sh:290: [hint_c] echo "  to actually mint.  Without it this is a DRY RUN."
+bin/openshell-token-refresh.sh:309: [hint_b] # Fallback: if only one token dir exists, use it.
+bin/openshell-token-refresh.sh:345: [hint_b] # Minimal fallback: extract via sed (handles simple non-nested JSON values).
+bin/openshell-token-refresh.sh:393: [hint_c] if [[ "$CONFIRM" != "1" ]]; then
+bin/openshell-token-refresh.sh:394: [hint_c] echo "DRY RUN — set AI_STACK_CONFIRM_REMINT=1 to execute."
+bin/openshell-token-refresh.sh:395: [hint_c] _event "remint_dryrun" "$name" "signing_method=$SIGN_METHOD" "kid=$kid"
+bin/openshell-token-refresh.sh:403: [hint_c] # interpolation of token data). The dry-run plan above is unaffected. Do NOT remove this
+bin/openshell-token-refresh.sh:406: [hint_c] echo "  The dry-run plan above is safe; host-side re-mint is a tracked, security-gated follow-up." >&2
+bin/openshell-token-refresh.sh:412: [hint_c] # CONFIRMED — actually mint the token.   [UNREACHABLE — gated above; do not re-enable
+bin/openshell-token-refresh.sh:415: [hint_c] echo "AI_STACK_CONFIRM_REMINT=1 — proceeding with re-mint ..."
+bin/openshell-token-refresh.sh:500: [hint_b] - In this case: fall back to checkpoint + recreate:
+bin/openshell-token-refresh.sh:523: [hint_c] Set AI_STACK_CONFIRM_REMINT=1 to actually mint (default: dry-run / plan only).
+bin/openshell-watchdog.sh:124: [hint_b] # gateway's own source of truth); fall back to the registry from AI_STACK_DOCKER_ENGINE.
+bin/openshell-watchdog.sh:147: [hint_b] # launchd plist must invoke a bash 4+ (brew). Fall back to /bin/bash only if none found
+bin/openshell-watchdog.sh:203: [hint_b] # The COMPLETE gateway config (model/provider/fallback + Slack allowlist/home-channel) lives in the
+bin/openshell-watchdog.sh:354: [hint_c] # first observation, require it be actively failing, and break a confirmed loop with
+bin/openshell-watchdog.sh:547: [hint_b] # UNKNOWN read must not trigger a heal. Fallback to the legacy inline grep only if
+bin/openshell-watchdog.sh:551: [hint_c] if declare -F storm_confirmed >/dev/null 2>&1; then
+bin/openshell-watchdog.sh:552: [hint_c] # storm_confirmed corroborates an ambiguous reconnect-flood against real token expiry so an
+bin/openshell-watchdog.sh:555: [hint_c] storm_confirmed "$DOCKER" "$cid" || rc=$?
+bin/openshell-watchdog.sh:796: [hint_b] # the destructive halt/recreate fallback — so require BOTH. (A loud warning for the
+bin/openshell-watchdog.sh:872: [hint_c] # ~17h-dark incident W2b exists to fix). Confirm via /proc/<pid>/cmdline
+bin/start-agentscope-studio.sh:76: [hint_b] # try `$(npm prefix -g)/bin` and the common nvm-ish fallbacks before giving up.
+bin/start-chatdev.sh:126: [hint_c] # BOTH containers are confirmed up. shared docker.sh is intentionally untouched.
+bin/start-claw3d.sh:6: [hint_c] #      Independently confirm /health is reachable before proceeding.
+bin/start-claw3d.sh:74: [hint_c] # --- Idempotency: if the UI is already running, confirm the bridge is healthy too
+bin/start-claw3d.sh:101: [hint_c] # --- Step 1b: Composite health-gate — confirm bridge /health independently ---
+bin/start-claw3d.sh:104: [hint_c] log "Confirming bridge /health on :$BRIDGE_PORT (timeout ${BRIDGE_HEALTH_TIMEOUT}s)..."
+bin/start-docs_mcp.sh:28: [MCP] MCP_SCRIPT="$INGESTOR/mcp_server.py"
+bin/start-docs_mcp.sh:34: [MCP] [[ -f "$MCP_SCRIPT" ]] || { err "mcp_server.py missing at $MCP_SCRIPT — run phase 06 first."; exit 1; }
+bin/start-docs_mcp.sh:39: [hint_c] # process. We confirm by checking the process command line includes
+bin/start-docs_mcp.sh:40: [MCP] # mcp_server.py (the actual daemon entrypoint).
+bin/start-docs_mcp.sh:46: [MCP] # project's mcp_server.py must never match (paperclip cross-project-kill class).
+bin/start-docs_mcp.sh:57: [MCP] # recycle to verify, and so a re-baked mcp_server.py actually LOADS. (2026-07-15)
+bin/start-docs_mcp.sh:113: [MCP] log "Starting docs_mcp (FastMCP on 0.0.0.0:$PORT)..."
+bin/start-falkordb_mcp.sh:34: [hint_c] # PID-recycle guard: confirm it's actually our shim before treating it as the daemon.
+bin/start-falkordb_mcp.sh:43: [MCP] if [[ ! -d "$AI_STACK/falkordb-mcp/node_modules/@modelcontextprotocol/sdk" ]]; then
+bin/start-hermes-slack.sh:187: [hint_c] note "Slack 'hello' not explicitly logged — the gateway is up and reached the Slack API; confirm with a test DM."
+bin/start-honcho_mcp.sh:13: [hint_b] # (cmd_stop's pidfile fallback) tears it down. `start honcho_mcp` is idempotent
+bin/start-honcho_mcp.sh:37: [hint_c] # PID-recycle guard (mirrors start-understand.sh): confirm it's actually our shim
+bin/start-honcho_mcp.sh:47: [MCP] if [[ ! -d "$AI_STACK/honcho-mcp/node_modules/@modelcontextprotocol/sdk" ]]; then
+bin/start-openwebui.sh:43: [hint_b] # so a restart honors a re-point. Hardcoded default = the FALLBACK; a missing
+bin/start-openwebui.sh:50: [hint_b] # yq returns EVERY value (a blob that defeats the fallback) — the `as $k` guard
+bin/start-openwebui.sh:51: [hint_b] # is load-bearing. Empty on any miss -> the hardcoded fallback above stands.
+bin/start-openwork.sh:23: [hint_c] #   (approval) tokens are read from .env (generated by Phase 29) and passed via
+bin/start-openwork.sh:25: [hint_c] #   are NEVER printed to stdout/log. --approval manual (no host auto-approval).
+bin/start-openwork.sh:186: [hint_c] # --approval manual: agentic actions require explicit approval on the host.
+bin/start-openwork.sh:195: [hint_c] --approval manual --no-tui
+bin/start-paperclip.sh:13: [hint_c] # Idempotency: refuses to start a second copy. PID-recycle-safe: confirms
+bin/start-paperclip.sh:40: [hint_b] # "000000", which `!= "000"` read as HEALTHY for a dead server. Put the fallback in a
+bin/start-paperclip.sh:72: [hint_b] # is PC_DIR. The old bare `pnpm.*dev`/`paperclip` fallback matched ANY project's
+bin/start-paperclip.sh:228: [hint_c] # Also confirm HTTP serves (the pnpm dev process may be alive but
+bin/start-understand.sh:14: [hint_b] # understand` (cmd_stop's pidfile fallback) tears it down. `start understand` is
+bin/start-understand.sh:37: [hint_c] # recycled PID can pass kill -0 while being an UNRELATED process. Confirm it is
+bin/start-unsloth.sh:61: [hint_b] # server read as HEALTHY. Fallback goes in a separate assignment. (2026-07-05 takeover.)
+bin/stop-aitown.sh:5: [hint_b] # fallbacks would miss it). Delegates to start-aitown.sh's `stop` so there's ONE
+bin/stop-chatdev.sh:7: [hint_b] # generic cmd_stop fallback (`docker stop chatdev`) stops the frontend but ORPHANS
+bin/stop-claw3d.sh:4: [hint_b] # (claw3d-bridge.pid); the generic cmd_stop pidfile fallback would only stop the
+bin/stop-honcho.sh:4: [hint_b] # container names != svc, so the generic cmd_stop fallbacks miss it).
+bin/stop-lmstudio.sh:6: [hint_b] # is not a container/brew service, so the generic cmd_stop fallbacks don't cover
+bin/stop-lmstudio.sh:53: [hint_c] # Confirm (best-effort).
+bin/stop-paperclip.sh:4: [hint_b] # relay (paperclip-relay.pid); the generic cmd_stop pidfile fallback would only
+falkordb-mcp/bin.mjs:12: [MCP] import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+falkordb-mcp/bin.mjs:13: [MCP] import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+falkordb-mcp/bin.mjs:14: [MCP] import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+falkordb-mcp/bin.mjs:23: [MCP] const server = new McpServer({ name: "falkordb-graph-memory", version: "0.1.0" }, {
+falkordb-mcp/lib.mjs:129: [MCP] server.registerTool("graph_query", {
+falkordb-mcp/lib.mjs:135: [MCP] server.registerTool("graph_write", {
+falkordb-mcp/lib.mjs:141: [MCP] server.registerTool("remember_fact", {
+falkordb-mcp/lib.mjs:147: [MCP] server.registerTool("recall_related", {
+honcho-mcp/bin.mjs:13: [MCP] import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+honcho-mcp/bin.mjs:14: [MCP] import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+honcho-mcp/bin.mjs:15: [MCP] import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+honcho-mcp/bin.mjs:24: [MCP] const server = new McpServer({ name: "honcho-memory", version: "0.1.0" }, {
+honcho-mcp/lib.mjs:103: [MCP] server.registerTool("honcho_remember", {
+honcho-mcp/lib.mjs:109: [MCP] server.registerTool("honcho_recall", {
+honcho-mcp/lib.mjs:115: [MCP] server.registerTool("honcho_ask", {
+honcho-mcp/lib.mjs:121: [MCP] server.registerTool("honcho_search", {
+honcho-mcp/test.mjs:77: [MCP] // ── HTTP E2E: real JSON-RPC initialize + tools/call over the transport, token-gated ──
+honcho-mcp/test.mjs:93: [MCP] const call = await rpc(port, token, { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "honcho_recall", arguments: { peer: "pi" } } });
+honcho-mcp/test.mjs:96: [MCP] check("http tools/call honcho_recall returns representation", call.status === 200 && parsed?.representation === "pi knows about deploys", JSON.stringify(call.json)?.slice(0, 200));
+ingestor/ingest.py:39: [MCP] # ingest.py and mcp_server.py MUST stay in lockstep: a chunk stored under
+ingestor/mcp_server.py:13: [MCP] from mcp.server.fastmcp import FastMCP
+ingestor/mcp_server.py:61: [MCP] # Bind 0.0.0.0 so the docs-mcp alias (127.0.10.4) reaches us. FastMCP defaults
+ingestor/mcp_server.py:63: [MCP] mcp = FastMCP("ai-stack-docs", host="0.0.0.0", port=8765, stateless_http=True)  # stateless: accept a bare tools/call (pi's SDK-less MCP-over-HTTP client, no initialize handshake); SDK clients (claude/hermes) still work
+ingestor/mcp_server.py:86: [MCP] @mcp.tool()
+installer/doctor/checks/01_orbstack_running.sh:10: [hint_b] # No selection yet: fall back to the legacy any-daemon probe so a
+installer/doctor/checks/05_litellm_env_loaded.sh:24: [hint_c] warn "Queuing — conservative mode requires explicit confirmation."
+installer/doctor/checks/05a_litellm_keystore.sh:38: [hint_b] #      runs), the curl signal is BLIND. Fall back to the host-loopback Postgres
+installer/doctor/checks/05a_litellm_keystore.sh:40: [hint_b] # Without the fallback an absent alias gave a false "DB up", so checks 29/30/31/44
+installer/doctor/checks/07_guardrails_file_or_remove.sh:18: [hint_c] if confirm "Remove guardrails.handler from callbacks list (alternative: install phase 04·G first)?" Y; then
+installer/doctor/checks/09_phoenix_project.sh:14: [hint_b] # Try auth-gated /v1/projects first; if 401 (auth on, no key), fall back
+installer/doctor/checks/09_phoenix_project.sh:15: [hint_c] # to authenticated GET via basic auth — Mayssam confirmed admin/<PHOENIX_ADMIN_PASSWORD>
+installer/doctor/checks/10_helicone_cleanup.sh:20: [hint_c] if confirm "Remove $AI_STACK/helicone/?" Y; then
+installer/doctor/checks/10_helicone_cleanup.sh:26: [hint_c] if confirm "Clear HELICONE_API_KEY in .env?" Y; then
+installer/doctor/checks/11_port_collisions.sh:43: [MCP] #   mcp_server.py        → docs_mcp on 127.0.10.4:8765 (start-docs_mcp.sh)
+installer/doctor/checks/11_port_collisions.sh:49: [MCP] *paperclip-relay*|*mcp_server.py*|*unsloth*studio*|*unsloth*serve*|*server/index.js*) continue ;;
+installer/doctor/checks/17_alias_resolution.sh:27: [hint_b] #     claw3d): no container, so fall back to "is something LISTENING on the
+installer/doctor/checks/17_alias_resolution.sh:34: [hint_b] # Host-daemon fallback: a listener on the alias IP:port means the owner is up.
+installer/doctor/checks/17_alias_resolution.sh:65: [hint_b] # http_ok + doctor check 40). Fallback in a separate assignment instead.
+installer/doctor/checks/17_alias_resolution.sh:105: [hint_b] # Unknown protocol — TCP connect as a fallback.
+installer/doctor/checks/21_container_dns_in_network.sh:2: [hint_c] # alpine probe and confirm bare-name DNS resolution works. Apps talk to
+installer/doctor/checks/21_container_dns_in_network.sh:57: [hint_c] warn "     bash mayssam-ai-stack.sh reset --confirm hard (preserves data)"
+installer/doctor/checks/26_pi_litellm_key_allowlist.sh:28: [hint_b] #   `assign` never re-mints — we expect the full superset. Fall back to the
+installer/doctor/checks/30_hermes_routing.sh:8: [hint_c] # This check confirms the representative hermes_manager profile is wired that way.
+installer/doctor/checks/30_hermes_routing.sh:59: [hint_c] # Confirm a Hermes virtual key exists + is accepted by LiteLLM (no value echo).
+installer/doctor/checks/35_cmux.sh:4: [hint_c] # sessions). There is NO daemon/port to probe — this check only confirms the
+installer/doctor/checks/39_openshell_storm.sh:36: [hint_c] if declare -F storm_confirmed >/dev/null 2>&1 || declare -F storm_detect >/dev/null 2>&1; then
+installer/doctor/checks/39_openshell_storm.sh:37: [hint_c] # storm_confirmed corroborates an ambiguous reconnect-flood vs real token expiry (CR-4) so a
+installer/doctor/checks/39_openshell_storm.sh:38: [hint_b] # scan-induced relay flap on a VALID token isn't reported as a storm; fall back to storm_detect.
+installer/doctor/checks/39_openshell_storm.sh:40: [hint_c] if declare -F storm_confirmed >/dev/null 2>&1; then storm_confirmed "$docker" "$cid" || rc=$?
+installer/doctor/checks/40_models_binding.sh:11: [hint_b] #      (a fallback-proof "wired + served" signal). meridian: presence-only (bills
+installer/doctor/checks/40_models_binding.sh:42: [hint_c] # confirmed no regression). 16 is a liveness floor only; the response body is
+installer/doctor/checks/40_models_binding.sh:79: [hint_c] # CONFIRMATION (verified 2026-06-24 against lib/models.sh resolve_effective):
+installer/doctor/checks/40_models_binding.sh:179: [hint_c] # register_model_list, models.sh::_dry_run, and phase 01) and phase 01's has drifted twice,
+installer/doctor/checks/40_models_binding.sh:278: [hint_b] # a LiteLLM fallback group. A real inference ping is OPT-IN via
+installer/doctor/checks/40_models_binding.sh:419: [hint_b] # fallback group — silently tests the FALLBACK, not the model (a false signal:
+installer/doctor/checks/40_models_binding.sh:433: [hint_b,hint_d] # budget — a slow "pro"/max-accuracy model or a slow multi-hop fallback chain
+installer/doctor/checks/40_models_binding.sh:441: [hint_b] advisory="${advisory}    (advisory) model '$m' (runtime $rt) wired but no response within 30s in deep check (slow/pro upstream or fallback chain)\n"
+installer/doctor/checks/42_agent_fleet.sh:21: [hint_d] local roles skills r sk problems=0 ran=0
+installer/doctor/checks/42_agent_fleet.sh:27: [hint_d] ran=1
+installer/doctor/checks/42_agent_fleet.sh:51: [hint_d] ran=1
+installer/doctor/checks/44_mempalace.sh:70: [hint_b] # the local fallback survives a model RENAME, so a key still scoped to the
+installer/doctor/checks/45_tutorial.sh:108: [hint_c] [[ $ok -eq 0 ]] && warn "both pages regenerated — re-run doctor to confirm"
+installer/doctor/checks/49_sourcegraph_mcp.sh:10: [MCP] #      carries the mcp_servers.sourcegraph stanza (fleet wired).
+installer/doctor/checks/52_understand.sh:23: [MCP] [[ -d "$AI_STACK/understand-mcp/node_modules/@modelcontextprotocol/sdk" ]] || { echo "understand-mcp deps missing — re-run 'mayssam-ai-stack.sh install understand'"; return 1; }
+installer/doctor/checks/53_container_liveness.sh:24: [hint_b] # known-good fallback, so a new compose stack is covered automatically and a
+installer/doctor/checks/53_container_liveness.sh:35: [hint_b] # Hardcoded known-good compose projects (fallback floor; union'd with the
+installer/doctor/checks/53_container_liveness.sh:37: [hint_b] _53_STACK_PROJECTS_FALLBACK="honcho autofyn deer-flow hermes-workspace aitown"
+installer/doctor/checks/53_container_liveness.sh:60: [hint_b] echo "  (advisory) check 53: could not derive compose-project set from services.yml (yq error or empty result) — census uses hardcoded fallback floor only; add new compose stacks to _53_STACK_PROJECTS_FALLBACK if they ar
+installer/doctor/checks/53_container_liveness.sh:63: [hint_b] echo "  (advisory) check 53: yq not on PATH — compose-project census uses hardcoded fallback floor only" >&2
+installer/doctor/checks/53_container_liveness.sh:65: [hint_b] echo "  (advisory) check 53: services.yml not found at $AI_STACK/services.yml — compose-project census uses hardcoded fallback floor only" >&2
+installer/doctor/checks/53_container_liveness.sh:68: [hint_b] printf '%s\n' $_53_STACK_PROJECTS_FALLBACK $derived | awk 'NF && !seen[$0]++' | tr "\n" " "
+installer/doctor/checks/55_codex_bridge.sh:101: [hint_c] # Opt-in deep probe: confirm the OAuth still authenticates (costs 1 token of
+installer/doctor/checks/58_agentscope.sh:59: [hint_d] local studio_on=0
+installer/doctor/checks/58_agentscope.sh:60: [hint_d] [[ -f "$studio_plist" ]] && studio_on=1
+installer/doctor/checks/60_chatdev.sh:24: [hint_b] # need ALIAS_* load it themselves, cf. 17_alias_resolution.sh). Hardcoded fallbacks
+installer/doctor/checks/61_aitown.sh:21: [hint_b] # `aitown` is added to check 53's _53_STACK_PROJECTS_FALLBACK floor. (We DO also stamp the
+installer/doctor/checks/61_aitown.sh:63: [hint_b] # it first would burn a guaranteed ~5s timeout on boxes without that entry. Fall back to
+installer/doctor/checks/65_models_console.sh:14: [hint_b] #   5. litellm/config.yaml .litellm_settings.fallbacks parses and is a LIST (the fallback
+installer/doctor/checks/65_models_console.sh:15: [hint_b] #      editor + LiteLLM failover policy read it). yq type-check only — still NO cold-start.
+installer/doctor/checks/65_models_console.sh:57: [hint_b] # config.yaml fallback policy must parse + be a LIST (the fallback editor edits it and
+installer/doctor/checks/65_models_console.sh:58: [hint_b] # LiteLLM reads it for failover). yq TYPE-CHECK only — no cold-start. Absent/null -> [] (ok).
+installer/doctor/checks/65_models_console.sh:61: [hint_b] local fbtype; fbtype="$(yq -r '.litellm_settings.fallbacks // [] | type' "$cfg" 2>/dev/null || echo ERR)"
+installer/doctor/checks/65_models_console.sh:63: [hint_b] || { echo "litellm/config.yaml does not parse for .litellm_settings.fallbacks — fallback editor + failover policy unreadable."; return 1; }
+installer/doctor/checks/65_models_console.sh:65: [hint_b] || { echo "litellm/config.yaml .litellm_settings.fallbacks is not a list (got '$fbtype') — fallback policy is malformed."; return 1; }
+installer/doctor/checks/65_models_console.sh:68: [hint_b] local fbn; fbn="$(yq -r '.litellm_settings.fallbacks // [] | length' "$cfg" 2>/dev/null || echo 0)"
+installer/doctor/checks/65_models_console.sh:70: [hint_b] echo "ADVISORY: litellm/config.yaml .litellm_settings.fallbacks is EMPTY — metered/subscription models won't degrade to the local tier on an outage. Add chains via the console's Fallback editor."
+installer/doctor/checks/67_hermes_slack.sh:4: [hint_b] # fallback is serving Slack (Socket Mode) INSIDE hermes-fleet-v1 and BOTH Slack
+installer/doctor/checks/67_hermes_slack.sh:11: [hint_b] # `connected=true` + both tokens present + no auth/egress error. Native fallback
+installer/doctor/checks/68_hermes_gateway_config.sh:3: [hint_b] # The gateway config (model/provider/fallback + SLACK_ALLOWED_USERS/HOME) lives in the sandbox's
+installer/doctor/checks/75_honcho_mcp.sh:2: [hint_d] # 2026-07-16; opt OUT with HONCHO_MEMORY_OPT_IN=0). GRACEFUL: skip-clean when not installed —
+installer/doctor/checks/75_honcho_mcp.sh:21: [hint_d] # (0) Not installed → skip-clean (Phase 40 declined via HONCHO_MEMORY_OPT_IN=0, or the stack
+installer/doctor/checks/75_honcho_mcp.sh:24: [hint_d] echo "(honcho memory not installed — Phase 40 is default-on under 'install all --include-optionals'; this stack declined it (HONCHO_MEMORY_OPT_IN=0) or predates it. Wire it: mayssam-ai-stack.sh install honcho_mcp; skip)"
+installer/doctor/checks/77_embedding_dim_consistency.sh:179: [MCP] fails+=("  docs: deployed ingestor/ingest.py EMBED_DIM=$idim != assigned dim=$docs_dim — re-run 'mayssam-ai-stack.sh install 06' to re-bake ingest.py/mcp_server.py")
+installer/doctor/checks/82_anon_volume_orphans.sh:13: [hint_c] # gated behind `cleanup --docker` (itemized dry-run) → `--yes` (tar-backup first).
+installer/doctor/checks/82_anon_volume_orphans.sh:26: [hint_d] [[ "$n" =~ ^[0-9]+$ ]] || n=0
+installer/doctor/checks/82_anon_volume_orphans.sh:38: [hint_c] warn "    mayssam-ai-stack.sh cleanup --docker          # itemized dry-run (size + age per volume)"
+installer/doctor/checks/83_pipefail_grep_epipe_guard.sh:49: [hint_d] warn "  count, then judge:   n=\"\$(producer | grep -c pattern)\" || n=0; (( n > 0 ))"
+installer/doctor/checks/84_omp.sh:3: [hint_c] # STACK profile configs present WITH the hardening posture (approvalMode not omp's shipped
+installer/doctor/checks/84_omp.sh:32: [hint_c] grep -q 'approvalMode: write' "$prof/config.yml" \
+installer/doctor/checks/84_omp.sh:33: [hint_c] || { echo "profile approvalMode drifted from 'write' (omp ships yolo = auto-approve exec) — re-run 'mayssam-ai-stack.sh install 42'"; return 1; }
+installer/doctor/checks/84_omp.sh:35: [hint_c] || { echo "profile tools.approval.bash policy lost 'prompt' (the backstop that keeps bash prompting even under a project-level yolo flip) — re-run 'mayssam-ai-stack.sh install 42'"; return 1; }
+installer/doctor/checks/84_omp.sh:56: [hint_b] # only consumer), so this resolves the fallback 'local' — which the omp allow-list carries.
+installer/doctor/checks/84_omp.sh:58: [hint_c] echo "omp ready (binary + wrapper + hardened profile + scoped key lists models). Boundary: project-local .omp/ in a repo you open can relax approvals — trusted repos only. Prove the real path: mayssam-ai-stack.sh test 42
+installer/doctor/doctor.sh:75: [hint_c] # _doctor_apply_and_verify <check> — run the check's fix, then RE-DIAGNOSE to confirm it
+installer/doctor/doctor.sh:106: [hint_c] # producing false failures (seen on checks 25/30/33). The confirm prompt
+installer/doctor/doctor.sh:149: [hint_c] # auto-apply a PROMPTED fix here. `confirm … Y` reads its answer from stdin and, on EOF,
+installer/doctor/doctor.sh:156: [hint_c] elif confirm "    Auto-fix available. Apply?" Y; then
+installer/integration-tests/05-hermes-dashboard-failover.sh:2: [hint_b] # integration-tests/05-hermes-dashboard-failover.sh
+installer/integration-tests/05-hermes-dashboard-failover.sh:14: [hint_b,hint_d] #   AISTACK_INTEGRATION=1 bash installer/integration-tests/05-hermes-dashboard-failover.sh
+installer/integration-tests/05-hermes-dashboard-failover.sh:20: [hint_d] warn "integration test skipped — set AISTACK_INTEGRATION=1 to run (it stops the dashboard + restarts the workspace, then restores)."
+installer/integration-tests/05-hermes-dashboard-failover.sh:24: [hint_b] hdr "Integration 05 — Hermes Workspace dashboard-down failover"
+installer/integration-tests/05-hermes-dashboard-failover.sh:90: [hint_b] ok "dashboard-down failover: PASS"; exit 0
+installer/integration-tests/05-hermes-dashboard-failover.sh:92: [hint_b] err "dashboard-down failover: FAIL"; exit 1
+installer/lib/adopt.sh:99: [hint_c] confirm "Proceed with adoption of $SVC?" N || { log "Aborted."; exit 0; }
+installer/lib/adopt.sh:138: [hint_c] "user-confirmed adoption" \
+installer/lib/bootstrap.sh:42: [hint_c] if confirm "Adopt '$svc' now?" Y; then
+installer/lib/bootstrap.sh:69: [hint_c] if confirm "Recreate honcho stack now (compose down/up)?" Y; then
+installer/lib/bootstrap.sh:126: [hint_c] if confirm "Apply restarts now?" Y; then
+installer/lib/bootstrap.sh:177: [hint_c] if confirm "Run doctor now?" Y; then
+installer/lib/build_diagrams_html.py:73: [hint_d] i, n = 0, len(lines)
+installer/lib/build_diagrams_html.py:219: [hint_d] i, n = 0, len(lines)
+installer/lib/build_tutorial_html.py:89: [hint_d] i, n = 0, len(lines)
+installer/lib/cleanup.sh:11: [hint_c] #   (2) `git check-ignore -q` confirms git ignores it (NOT tracked source).
+installer/lib/cleanup.sh:16: [hint_c] # ── DRY-RUN BY DEFAULT ───────────────────────────────────────────────────────
+installer/lib/cleanup.sh:17: [hint_c] # With no --yes/-y it only PREVIEWS (per-dir sizes + total) and deletes nothing.
+installer/lib/cleanup.sh:20: [hint_c] #   cleanup                      preview repo artifacts (node + venv + caches)
+installer/lib/cleanup.sh:164: [hint_c] hdr "cleanup — regenerable artifacts$( (( DO_DELETE )) && echo ' (DELETING)' || echo ' (dry-run)')"
+installer/lib/cleanup.sh:199: [hint_d] local mode="$1" v created size n=0 _names=()
+installer/lib/cleanup.sh:225: [hint_c] log "docker volumes (dry-run): $n dangling anonymous volume(s) above would be tar-backed-up + removed (run with --yes)."
+installer/lib/cleanup.sh:244: [hint_c] log "docker (dry-run): ${local_dangling:-0} dangling image(s) + reclaimable build cache would be pruned (run with --yes)."
+installer/lib/cleanup.sh:254: [hint_c] log "Dry-run — nothing was deleted. Re-run with ${C_BOLD:-}--yes${C_RESET:-} to delete, e.g.:"
+installer/lib/common.sh:462: [hint_b] # then the always-published loopback — mirrors the phases' own probe-and-fallback so a
+installer/lib/corp-ca.sh:26: [hint_b] # call still SSL-fails under LIVE interception, the fallback is `litellm_settings: ssl_verify:
+installer/lib/corp-ca.sh:27: [hint_c] # /etc/ssl/corp-ca.pem`. The operator MUST confirm one real cloud call returns 200 (not
+installer/lib/corp-ca.sh:36: [hint_c] # recognize a corporate-MITM root. Zscaler is the confirmed one on this box; the rest make the
+installer/lib/deps.sh:38: [hint_b] # Fallbacks if sourced without common.sh (keeps deps.sh runnable standalone).
+installer/lib/deps.sh:76: [hint_c] # other dependency rides on). Confirms first unless NO_PROMPT=1 (then NONINTERACTIVE).
+installer/lib/deps.sh:281: [hint_b] # on-disk plist as-is; `brew services list` still reports it started. Fallback to
+installer/lib/deps.sh:355: [hint_b] # bounded so a wedged daemon can never hang deps_report. `|| echo '?'` keeps the fallback.
+installer/lib/docker-engine.sh:55: [hint_b] # macOS ships no coreutils `timeout`; use a background pid + kill fallback.
+installer/lib/docker-engine.sh:86: [hint_b] # fall back to the context endpoint, then the legacy /var/run socket.
+installer/lib/docker-engine.sh:90: [hint_b] # Fallback: Docker Desktop's own context endpoint. WRAPPED in the timeout so a
+installer/lib/docker-engine.sh:102: [hint_b] # `colima status` prints a `socket:` line; fall back to the conventional path.
+installer/lib/docker-engine.sh:177: [hint_b] #   5. NO_PROMPT fallback: first INSTALLED engine in ENGINE_IDS priority order,
+installer/lib/docker-engine.sh:232: [hint_b] # NO_PROMPT / non-TTY fallback: fixed priority, prefer installed.
+installer/lib/docker-engine.sh:236: [hint_b] warn "engine: $e (NO_PROMPT fixed-priority fallback — first INSTALLED of: $ENGINE_IDS)"
+installer/lib/docker-engine.sh:241: [hint_b] warn "engine: $e (NO_PROMPT fixed-priority fallback — none installed; first of: $ENGINE_IDS)"
+installer/lib/embeddings.sh:7: [hint_b] #   hardcoded value as the fallback), so a re-install honors a re-point here.
+installer/lib/embeddings.sh:11: [hint_c] #     mayssam-ai-stack.sh embedding assign <service> <model> [--dry-run] [--force]
+installer/lib/embeddings.sh:12: [hint_c] #     mayssam-ai-stack.sh embedding global <model> [--dry-run] [--force]
+installer/lib/embeddings.sh:19: [MCP] #   1. The docs service is COUPLED — ingest.py (writes) and mcp_server.py (reads)
+installer/lib/embeddings.sh:42: [MCP] #   docs      -> install 06   (ingest.py + mcp_server.py — the COUPLED pair)
+installer/lib/embeddings.sh:74: [hint_c] # unverified=true marks an entry whose `dim` is NOT pinned/confirmed against code
+installer/lib/embeddings.sh:137: [MCP] docs)      echo "mayssam-ai-stack.sh install 06   (re-runs ingest.py + mcp_server.py)" ;;
+installer/lib/embeddings.sh:149: [MCP] docs)      echo "COUPLED: ingest.py + mcp_server.py share the Qdrant 'ai-stack-docs' collection (dim-pinned)" ;;
+installer/lib/embeddings.sh:162: [hint_d] local json=0
+installer/lib/embeddings.sh:163: [hint_d] [[ "${1:-}" == "--json" ]] && json=1
+installer/lib/embeddings.sh:226: [hint_c] warn "$s: assigned '$a' whose dim=$(emb_dim "$a") is UNVERIFIED (not pinned against code) — confirm the real vector size before trusting a dim-pinned service"; _CC_ISSUES=$((_CC_ISSUES+1))
+installer/lib/embeddings.sh:277: [hint_b] # Compare against the CURRENT assignment's dim (fallback to 768 — the value
+installer/lib/embeddings.sh:286: [MCP] err "REFUSED: docs is COUPLED — ingest.py + mcp_server.py share the Qdrant 'ai-stack-docs' collection pinned to dim=${cur_dim}, but '$model' is dim=${new_dim}."
+installer/lib/embeddings.sh:307: [hint_c] warn "$svc: '$model' has an UNVERIFIED dim=${new_dim} (not pinned against code) — confirm the real vector size. (proceeding; pass --force to silence)"
+installer/lib/embeddings.sh:320: [hint_c] --dry-run) dry=1 ;;
+installer/lib/embeddings.sh:328: [hint_c] err "usage: mayssam-ai-stack.sh embedding assign <service> <model> [--dry-run] [--force]"
+installer/lib/embeddings.sh:366: [hint_c] note "[dry-run] would set embedding_assignments.$svc: ${before:-(unset)} -> $model (no write)"
+installer/lib/embeddings.sh:367: [hint_c] note "[dry-run] apply step would be: $(owning_phase "$svc")"
+installer/lib/embeddings.sh:392: [hint_c] --dry-run) dry=1 ;;
+installer/lib/embeddings.sh:400: [hint_c] err "usage: mayssam-ai-stack.sh embedding global <model> [--dry-run] [--force]"
+installer/lib/embeddings.sh:471: [hint_c] note "[dry-run] would set embedding_assignments for: ${targets[*]} -> $model (no write)"
+installer/lib/embeddings.sh:472: [hint_c] local s2; for s2 in "${targets[@]}"; do note "[dry-run]   apply: $(owning_phase "$s2")"; done
+installer/lib/embeddings.sh:509: [hint_c] embedding assign <service> <model> [--dry-run] [--force]
+installer/lib/embeddings.sh:511: [hint_c] embedding global <model> [--dry-run] [--force]
+installer/lib/fleet-studio.sh:27: [hint_d] DO_OPEN=1
+installer/lib/fleet-studio.sh:35: [hint_d] --no-open) DO_OPEN=0 ;;
+installer/lib/fleet-studio.sh:56: [hint_b] open_url() {  # prefer a Chromium browser (live read+write); fall back to default.
+installer/lib/fleet.sh:5: [hint_c] #   mayssam-ai-stack.sh fleet add <name> --role "<d>" [--model <m>] [--dry-run] [--no-sync]
+installer/lib/fleet.sh:6: [hint_c] #   mayssam-ai-stack.sh fleet remove <name> [--dry-run] [--keep-soul]
+installer/lib/fleet.sh:7: [hint_c] #   mayssam-ai-stack.sh fleet new <fleetname> [--profiles a,b,c] [--mint-key] [--allow-mlx] [--dry-run]
+installer/lib/fleet.sh:8: [hint_c] #   mayssam-ai-stack.sh fleet destroy <fleetname> [--dry-run]
+installer/lib/fleet.sh:169: [hint_c] --dry-run) dry=1 ;;
+installer/lib/fleet.sh:176: [hint_c] [[ -n "$name" ]] || { err "usage: mayssam-ai-stack.sh fleet add <name> --role \"<desc>\" [--model <m>] [--dry-run] [--no-sync]"; exit 2; }
+installer/lib/fleet.sh:217: [hint_c] hdr "fleet add $name --dry-run (NO writes)"
+installer/lib/fleet.sh:226: [hint_c] ok "dry-run complete — nothing written"
+installer/lib/fleet.sh:275: [hint_c] --dry-run)   dry=1 ;;
+installer/lib/fleet.sh:282: [hint_c] [[ -n "$name" ]] || { err "usage: mayssam-ai-stack.sh fleet remove <name> [--dry-run] [--keep-soul]"; exit 2; }
+installer/lib/fleet.sh:295: [hint_c] hdr "fleet remove $name --dry-run (NO writes)"
+installer/lib/fleet.sh:300: [hint_c] ok "dry-run complete — nothing written"
+installer/lib/fleet.sh:342: [hint_d] local json=0 a
+installer/lib/fleet.sh:345: [hint_d] --json) json=1 ;;
+installer/lib/fleet.sh:424: [hint_b] # else fall back to the local default. Mirrors 04f + lib/models.sh.
+installer/lib/fleet.sh:527: [hint_c] --dry-run)   dry=1 ;;
+installer/lib/fleet.sh:562: [hint_c] hdr "fleet new $name --dry-run (NO writes / NO sandbox)"
+installer/lib/fleet.sh:575: [hint_c] ok "dry-run complete — nothing created"
+installer/lib/fleet.sh:664: [hint_c] --dry-run) dry=1 ;;
+installer/lib/fleet.sh:675: [hint_c] hdr "fleet destroy $name --dry-run (NO changes)"
+installer/lib/fleet.sh:679: [hint_c] ok "dry-run complete — nothing changed"
+installer/lib/fleet.sh:781: [hint_c] fleet add <name> --role "<desc>" [--model <m>] [--dry-run] [--no-sync]
+installer/lib/fleet.sh:782: [hint_c] fleet remove <name> [--dry-run] [--keep-soul]
+installer/lib/fleet.sh:784: [hint_c] fleet new <fleetname> [--profiles a,b,c] [--mint-key] [--allow-mlx] [--dry-run]
+installer/lib/fleet.sh:785: [hint_c] fleet destroy <fleetname> [--dry-run]
+installer/lib/gc.sh:38: [hint_c] if confirm "Remove all of them?" N; then
+installer/lib/help.sh:306: [hint_c] else note "$key: staged at $stage (dry-run; pass --apply to write into services.yml)"; fi
+installer/lib/help.sh:376: [hint_c] (( apply )) || note "dry-run complete — nothing written (pass --apply to commit drafts)"
+installer/lib/hermes.sh:73: [hint_b] # The COMPLETE gateway config (model/provider/fallback + Slack allowlist/home-channel) lives in the
+installer/lib/hermes.sh:131: [hint_c] if hermes_gw_restore; then _hermes_gw_relaunch_docker || true; echo "restored the gateway config from the host snapshot + relaunched the gateway — DM the bot to confirm"
+installer/lib/hermes.sh:163: [hint_c] _hermes_gw_relaunch_docker || true; echo "Slack allowlist set to [$ids] (config.yaml) + relaunched — DM the bot to confirm" ;;
+installer/lib/hermes_slack_role_router.py:1198: [hint_c] "A clear owner message in this Slack thread can be explicit human approval when your role policy requires it; ask for clarification if the action or blast radius is ambiguous.",
+installer/lib/honcho.sh:26: [hint_b] # honcho's embedding base_url has NO fallback to the chat var (LLM_OPENAI_BASE_URL), so without
+installer/lib/honcho.sh:30: [hint_b] # fallback): EMBEDDING_MODEL_CONFIG__MODEL takes the LiteLLM ROUTE (NOT the registry key — they
+installer/lib/ingress.sh:154: [hint_d] n=0
+installer/lib/ingress.sh:307: [hint_b] # Try curl first (validates the Caddy port-80 listener is alive); fall back
+installer/lib/ingress.sh:365: [hint_b] # (set via XDG_DATA_HOME in the wrapper); fall back to the legacy root/user dirs.
+installer/lib/lint_glued_var.sh:37: [hint_d] seek($fh, 0, 0); my $ln = 0;
+installer/lib/litellm.sh:169: [hint_d] | grep -ciE "${mod}|$(echo "$mod" | tr '.' '_')|arize_phoenix")" || n=0
+installer/lib/litellm.sh:170: [hint_d] [[ "$n" =~ ^[0-9]+$ ]] || n=0
+installer/lib/lmstudio.sh:20: [hint_b] LMS_BIG_FALLBACK_BYTES="${LMS_BIG_FALLBACK_BYTES:-19327352832}"  # 18 GiB assumed when model size is unknown
+installer/lib/lmstudio.sh:185: [hint_b] # fallback the route would be UNlimited). INTEGER literals (a strenv string churns
+installer/lib/lmstudio.sh:288: [hint_b] if (( size <= 0 )); then size="$LMS_BIG_FALLBACK_BYTES"; fi
+installer/lib/lmstudio.sh:302: [hint_b] # Env: LMS_RAM_HEADROOM_BYTES, LMS_BIG_FALLBACK_BYTES, LMS_MODEL_PAD_PCT, LMS_SKIP_RAM_PREFLIGHT.
+installer/lib/lmstudio.sh:361: [hint_b] printf '            (LM Studio-bound agents fall back to the ollama default until it is up)\n'
+installer/lib/mcp.sh:66: [MCP] python3 -c 'import mcp.client.streamable_http' >/dev/null 2>&1; then
+installer/lib/mcp.sh:73: [MCP] python3 -c 'import mcp.client.streamable_http' >/dev/null 2>&1; then
+installer/lib/mcp.sh:77: [MCP] err "  '$SG_MCP_PIN' installed but 'import mcp.client.streamable_http' still fails."
+installer/lib/mcp.sh:128: [MCP] hermes $pflag config set mcp_servers.sourcegraph.url "$URL" >/dev/null 2>&1 || return 1
+installer/lib/mcp.sh:129: [MCP] hermes $pflag config set mcp_servers.sourcegraph.headers.Authorization 'token ${MCP_SOURCEGRAPH_API_KEY}' >/dev/null 2>&1 || return 1
+installer/lib/mcp.sh:130: [MCP] hermes $pflag config set mcp_servers.sourcegraph.connect_timeout 5 >/dev/null 2>&1 || return 1
+installer/lib/mcp.sh:131: [MCP] hermes $pflag config set mcp_servers.sourcegraph.enabled true >/dev/null 2>&1 || return 1
+installer/lib/mcp.sh:133: [hint_d] n=0; okc=0
+installer/lib/mcp.sh:213: [MCP] hermes $pflag config set mcp_servers.understand.url "$URL" >/dev/null 2>&1 || return 1
+installer/lib/mcp.sh:214: [MCP] hermes $pflag config set mcp_servers.understand.headers.Authorization 'token ${MCP_UNDERSTAND_TOKEN}' >/dev/null 2>&1 || return 1
+installer/lib/mcp.sh:215: [MCP] hermes $pflag config set mcp_servers.understand.connect_timeout 5 >/dev/null 2>&1 || return 1
+installer/lib/mcp.sh:216: [MCP] hermes $pflag config set mcp_servers.understand.enabled true >/dev/null 2>&1 || return 1
+installer/lib/mcp.sh:218: [hint_d] n=0; okc=0
+installer/lib/mcp.sh:256: [MCP] # but docs-mcp is UNAUTHENTICATED (ingestor/mcp_server.py has no auth) — so this wires
+installer/lib/mcp.sh:288: [MCP] hermes $pflag config set mcp_servers.docs.url "$URL" >/dev/null 2>&1 || return 1
+installer/lib/mcp.sh:289: [MCP] hermes $pflag config set mcp_servers.docs.connect_timeout 5 >/dev/null 2>&1 || return 1
+installer/lib/mcp.sh:290: [MCP] hermes $pflag config set mcp_servers.docs.enabled true >/dev/null 2>&1 || return 1
+installer/lib/mcp.sh:292: [hint_d] n=0; okc=0
+installer/lib/mcp.sh:373: [MCP] hermes $pflag config set mcp_servers.honcho.url "$URL" >/dev/null 2>&1 || return 1
+installer/lib/mcp.sh:374: [MCP] hermes $pflag config set mcp_servers.honcho.headers.Authorization 'Bearer ${MCP_HONCHO_TOKEN}' >/dev/null 2>&1 || return 1
+installer/lib/mcp.sh:375: [MCP] hermes $pflag config set mcp_servers.honcho.connect_timeout 5 >/dev/null 2>&1 || return 1
+installer/lib/mcp.sh:376: [MCP] hermes $pflag config set mcp_servers.honcho.enabled true >/dev/null 2>&1 || return 1
+installer/lib/mcp.sh:378: [hint_d] n=0; okc=0
+installer/lib/mcp.sh:452: [MCP] hermes $pflag config set mcp_servers.falkordb.url "$URL" >/dev/null 2>&1 || return 1
+installer/lib/mcp.sh:453: [MCP] hermes $pflag config set mcp_servers.falkordb.headers.Authorization 'Bearer ${MCP_FALKORDB_TOKEN}' >/dev/null 2>&1 || return 1
+installer/lib/mcp.sh:454: [MCP] hermes $pflag config set mcp_servers.falkordb.connect_timeout 5 >/dev/null 2>&1 || return 1
+installer/lib/mcp.sh:455: [MCP] hermes $pflag config set mcp_servers.falkordb.enabled true >/dev/null 2>&1 || return 1
+installer/lib/mcp.sh:457: [hint_d] n=0; okc=0
+installer/lib/models.sh:13: [hint_b] #      legacy `local` fallback when models.yml is absent.
+installer/lib/models.sh:54: [hint_b] # we fall back to this legacy list. nemotron-3-nano:4b is the only local chat model,
+installer/lib/models.sh:148: [hint_b] # The default is the ALWAYS-ON availability-gating fallback — it must be an
+installer/lib/models.sh:152: [hint_b] err "models.yml: default '$default' must be an ollama-runtime model (the always-on fallback)"; return 2
+installer/lib/models.sh:364: [hint_b] # id is present in config.yaml AND LiteLLM lists it. Otherwise fall back to the
+installer/lib/models.sh:373: [hint_b] # not a fallback). rendered==effective==default => no drift in list/verify/doctor.
+installer/lib/models.sh:376: [hint_b] # the always-on ollama fallback, exactly like an assigned model would be).
+installer/lib/models.sh:397: [hint_b] # is set, LiteLLM's fallback chain covers a transient API outage.
+installer/lib/models.sh:411: [hint_b] # (invariant 1/2). When keyed, LiteLLM's per-route fallback covers a transient
+installer/lib/models.sh:421: [hint_c] # the caller is the READ-ONLY `list`/dry-run path, which must not mutate state).
+installer/lib/models.sh:427: [hint_b] # is_gated <agent> <effective> — did this agent's render fall back? We re-derive
+installer/lib/models.sh:431: [hint_b] # something else (the availability fallback).
+installer/lib/models.sh:443: [hint_b] local agent="$1" declared="$2" fallback="$3" served="$4"
+installer/lib/models.sh:448: [hint_b] printf '%s\t%s\t%s\t%s\t%s\n' "$agent" "$declared" "$fallback" "$served" "$(ts)" >> "$tmp"
+installer/lib/models.sh:679: [hint_b] # fallback — the LiteLLM cloud->local chain was removed, so a Meridian outage
+installer/lib/models.sh:721: [hint_c] if [[ "${MODELS_NO_RESTART:-0}" != "1" && "${DRY_RUN:-0}" != "1" ]]; then
+installer/lib/models.sh:826: [hint_d] local json=0
+installer/lib/models.sh:827: [hint_d] [[ "${1:-}" == "--json" ]] && json=1
+installer/lib/models.sh:940: [hint_c] --dry-run) dry=1 ;;
+installer/lib/models.sh:948: [hint_c] err "usage: mayssam-ai-stack.sh model assign <agent|all> <model> [--dry-run] [--no-sync]"
+installer/lib/models.sh:963: [hint_d] local _agents _a _expr="" n=0
+installer/lib/models.sh:973: [hint_c] if (( dry )); then note "[dry-run] no write (would update $n agents)"; exit 0; fi
+installer/lib/models.sh:995: [hint_c] note "[dry-run] would set assignments.$agent: $before -> $model (no write)"
+installer/lib/models.sh:1094: [hint_c] # cmd_add <lms-slug> [as <name>] [--dry-run] [--no-sync] — declare an existing
+installer/lib/models.sh:1116: [hint_c] --dry-run) dry=1 ;; --no-sync) nosync=1 ;;
+installer/lib/models.sh:1134: [hint_c] if (( dry )); then note "[dry-run] would declare models.$name {runtime: ollama, served: $served, big: $big}; ollama add does NOT pull — run: ollama pull $served"; exit 0; fi
+installer/lib/models.sh:1147: [hint_c] if (( dry )); then note "[dry-run] would declare models.$name {runtime: openai-compat, served: $served, api_base: $api_base, key_env: $key_env${rpm:+, rpm: $rpm}${tpm:+, tpm: $tpm}}"; exit 0; fi
+installer/lib/models.sh:1160: [hint_b,hint_c] if (( dry )); then note "[dry-run] would add to litellm/config.yaml model_list: {model_name: $name, model: openrouter/$served, api_key: os.environ/OPENROUTER_API_KEY} — NOT agent-assignable (fallback-eligible)"; exit 0; 
+installer/lib/models.sh:1163: [hint_b] note "NOT agent-assignable in v1 (fallback-eligible). VERIFY the id exists at https://openrouter.ai/models — a wrong id registers fine but 404s at call time."
+installer/lib/models.sh:1198: [hint_c] --dry-run) dry=1 ;;
+installer/lib/models.sh:1208: [hint_c] err "usage: mayssam-ai-stack.sh model add <lms-slug> [as <name>] [--dry-run] [--no-sync]"
+installer/lib/models.sh:1241: [hint_c] # Visual confirmation of the exact matched entry (vs near-duplicates).
+installer/lib/models.sh:1312: [hint_c] # DRY-RUN: print the planned entry; write nothing.
+installer/lib/models.sh:1314: [hint_c] note "[dry-run] planned models.$name:"
+installer/lib/models.sh:1362: [hint_c] --dry-run) dry=1 ;;
+installer/lib/models.sh:1373: [hint_c] err "usage: mayssam-ai-stack.sh model edit <name> <field> <value> [--dry-run] [--no-sync]"
+installer/lib/models.sh:1409: [hint_c] note "[dry-run] would set models.$name.$field: ${before} -> ${value} (no write)"; exit 0
+installer/lib/models.sh:1426: [hint_b] #   - it is .default (the always-on fallback) or .primary
+installer/lib/models.sh:1429: [hint_b] #   - it is a key OR a target in config.yaml litellm_settings.fallbacks (the
+installer/lib/models.sh:1430: [hint_b] #     hand-curated failover policy — a dangling target silently breaks failover)
+installer/lib/models.sh:1435: [hint_c] --dry-run) dry=1 ;;
+installer/lib/models.sh:1442: [hint_c] [[ -n "$name" ]] || { err "usage: mayssam-ai-stack.sh model remove <name> [--dry-run] [--no-sync]"; exit 2; }
+installer/lib/models.sh:1448: [hint_b] [[ "$name" != "$(default_model)" ]] || { err "refuse: '$name' is .default (the always-on fallback) — repoint .default in models.yml first"; exit 2; }
+installer/lib/models.sh:1460: [hint_b] # GUARD 3 — not referenced in config.yaml fallbacks (as a primary key OR a target).
+installer/lib/models.sh:1462: [hint_b] local fbrefs; fbrefs="$(yq -r '.litellm_settings.fallbacks // [] | .[] | (keys[], .[][])' "$CONFIG" 2>/dev/null | LC_ALL=C sort -u || true)"
+installer/lib/models.sh:1464: [hint_b] err "refuse: '$name' is referenced in litellm/config.yaml litellm_settings.fallbacks (a failover key or target)"
+installer/lib/models.sh:1465: [hint_b] err "  edit the fallback chain first — it is hand-curated policy (metered -> local; never a silent bill)"
+installer/lib/models.sh:1472: [hint_c] note "[dry-run] would remove models.$name (runtime=$rt served=$sv) from models.yml AND config.yaml model_list (no write)"; exit 0
+installer/lib/models.sh:1512: [hint_c] --dry-run) dry=1 ;;
+installer/lib/models.sh:1519: [hint_c] [[ -n "$agent" ]] || { err "usage: mayssam-ai-stack.sh model park <agent> [--dry-run] [--no-sync]"; exit 2; }
+installer/lib/models.sh:1525: [hint_c] if (( dry )); then note "[dry-run] would park '$agent' -> renders to $def (assignment '$(agent_assigned "$agent")' preserved)"; exit 0; fi
+installer/lib/models.sh:1536: [hint_c] --dry-run) dry=1 ;;
+installer/lib/models.sh:1543: [hint_c] [[ -n "$agent" ]] || { err "usage: mayssam-ai-stack.sh model unpark <agent> [--dry-run] [--no-sync]"; exit 2; }
+installer/lib/models.sh:1548: [hint_c] if (( dry )); then note "[dry-run] would unpark '$agent' -> restores assignment '$(agent_assigned "$agent")'"; exit 0; fi
+installer/lib/models.sh:1562: [hint_c] --dry-run)    dry=1 ;;
+installer/lib/models.sh:1568: [hint_c] export DRY_RUN="$dry"
+installer/lib/models.sh:1579: [hint_c] # that releases it. dry-run does not need the lock (read-only).
+installer/lib/models.sh:1583: [hint_c] _dry_run "$only"
+installer/lib/models.sh:1700: [hint_c] # _dry_run — print the plan + a unified diff of config.yaml, write nothing.
+installer/lib/models.sh:1701: [hint_c] _dry_run() {
+installer/lib/models.sh:1703: [hint_c] export _NO_PENDING=1   # dry-run must not mutate installer/state.
+installer/lib/models.sh:1704: [hint_c] hdr "model sync --dry-run${only:+ ($only)} (NO writes)"
+installer/lib/models.sh:1718: [hint_c] # openai-compat models fail-closed here and the dry-run shows a false "no change".
+installer/lib/models.sh:1745: [hint_b] local tag=""; is_gated "$ag" "$eff" && tag="  (gated: assigned runtime down — rendering the fallback)"
+installer/lib/models.sh:1748: [hint_c] ok "dry-run complete — nothing written"
+installer/lib/models.sh:1759: [hint_b] # 7b. fallback — view / edit the hand-curated LiteLLM failover chains (v1.1)
+installer/lib/models.sh:1761: [hint_b] # `litellm_settings.fallbacks` (config.yaml) is hand-curated policy: every
+installer/lib/models.sh:1766: [hint_b] # edits are LINE-SURGICAL inside the fallbacks block then round-trip VALIDATED
+installer/lib/models.sh:1769: [hint_b] #   model fallback list [--json]
+installer/lib/models.sh:1770: [hint_b,hint_c] #   model fallback set <model> <target...> [--allow-non-local] [--dry-run]
+installer/lib/models.sh:1771: [hint_b,hint_c] #   model fallback remove <model> [--dry-run]
+installer/lib/models.sh:1775: [hint_b] # targets (which can be unavailable in the SAME outage that triggers the fallback, and
+installer/lib/models.sh:1778: [hint_b] # /api/fallback drives that (gated + readiness-checked); a CLI user is told to restart.
+installer/lib/models.sh:1788: [hint_b] _fb_count() { yq -r '.litellm_settings.fallbacks // [] | length' "$CONFIG" 2>/dev/null || echo 0; }
+installer/lib/models.sh:1789: [hint_b] _fb_targets_of() { MN="$1" yq -r '[.litellm_settings.fallbacks // [] | .[] | select(has(strenv(MN)))] | .[0][strenv(MN)] // [] | join(",")' "$CONFIG" 2>/dev/null || true; }
+installer/lib/models.sh:1790: [hint_b] _fb_entry_count_for() { MN="$1" yq -r '[.litellm_settings.fallbacks // [] | .[] | select(has(strenv(MN)))] | length' "$CONFIG" 2>/dev/null || echo 0; }
+installer/lib/models.sh:1791: [hint_b] _fb_list_tsv() { yq -r '.litellm_settings.fallbacks // [] | .[] | (keys[0]) as $k | $k + "\t" + (.[$k] | join(","))' "$CONFIG" 2>/dev/null || true; }
+installer/lib/models.sh:1831: [hint_b] if(state==0){ print; if($0 ~ /^ +fallbacks:[ \t\r]*$/){ blkindent=indentof($0); entryind=blkindent+2; pad=""; for(j=0;j<entryind;j++) pad=pad" "; state=1 } next }
+installer/lib/models.sh:1845: [hint_d] local json=0 a
+installer/lib/models.sh:1846: [hint_b,hint_d] for a in "$@"; do case "$a" in --json) json=1 ;; -*) err "fallback list: unknown flag '$a'"; exit 2 ;; esac; done
+installer/lib/models.sh:1848: [hint_b] if (( json )); then yq -o=json -I=0 '.litellm_settings.fallbacks // []' "$CONFIG"; return 0; fi
+installer/lib/models.sh:1851: [hint_b] (( any )) || note "no fallback chains configured in $CONFIG"
+installer/lib/models.sh:1859: [hint_c] --dry-run) dry=1 ;;
+installer/lib/models.sh:1860: [hint_b] -*) err "fallback set: unknown flag '$a'"; exit 2 ;;
+installer/lib/models.sh:1864: [hint_b,hint_c] { [[ -n "$model" ]] && (( ${#targets[@]} >= 1 )); } || { err "usage: mayssam-ai-stack.sh model fallback set <model> <target...> [--allow-non-local] [--dry-run]"; exit 2; }
+installer/lib/models.sh:1868: [hint_b] [[ "$x" =~ ^[a-zA-Z0-9_./@-]+$ ]] || { err "fallback: name '$x' is outside the safe charset [a-zA-Z0-9_./@-]"; exit 2; }
+installer/lib/models.sh:1870: [hint_b] _fb_config_model_exists "$model" || { err "fallback: '$model' is not a model_name in config.yaml model_list"; exit 2; }
+installer/lib/models.sh:1872: [hint_b] [[ "$x" != "$model" ]] || { err "fallback: target '$x' cannot be the model itself (self-reference)"; exit 2; }
+installer/lib/models.sh:1873: [hint_b] _fb_config_model_exists "$x" || { err "fallback: target '$x' is not a model_name in config.yaml model_list"; exit 2; }
+installer/lib/models.sh:1875: [hint_b] (( allow )) || { err "fallback: target '$x' is not a local (ollama) model — it can be unavailable during the same outage that triggers the fallback (and may incur cost)."; err "  re-run with --allow-non-local to override
+installer/lib/models.sh:1887: [hint_c] --dry-run) dry=1 ;;
+installer/lib/models.sh:1888: [hint_b] -*) err "fallback remove: unknown flag '$a'"; exit 2 ;;
+installer/lib/models.sh:1892: [hint_b,hint_c] [[ -n "$model" ]] || { err "usage: mayssam-ai-stack.sh model fallback remove <model> [--dry-run]"; exit 2; }
+installer/lib/models.sh:1894: [hint_b] [[ "$model" =~ ^[a-zA-Z0-9_./@-]+$ ]] || { err "fallback: name '$model' is outside the safe charset"; exit 2; }
+installer/lib/models.sh:1907: [hint_b] if (( rc == 4 )); then note "no fallback entry for '$model' in $CONFIG (nothing to remove)"; rm -f "$staging" "$errf"; exit 0; fi
+installer/lib/models.sh:1910: [hint_b] DUPLICATE)  err "fallback: '$model' appears more than once in the fallbacks list — resolve the duplicate by hand." ;;
+installer/lib/models.sh:1911: [hint_b] BLOCKSTYLE) err "fallback: '$model' is a multi-line (block-style) entry — the editor only handles inline [\"...\"] entries; edit it by hand." ;;
+installer/lib/models.sh:1912: [hint_b] CRLF)       err "fallback: the fallbacks block has CRLF line endings — normalize config.yaml to LF first." ;;
+installer/lib/models.sh:1913: [hint_b] *)          err "fallback: edit failed (awk rc=$rc)." ;;
+installer/lib/models.sh:1919: [hint_b] if [[ "$op" == "remove" ]]; then note "no fallback entry for '$model' (nothing to remove)"; rm -f "$staging" "$errf"; exit 0; fi
+installer/lib/models.sh:1920: [hint_b] err "fallback: no editable 'fallbacks:' block found in config.yaml (key absent or inline '[]'). Add a 'fallbacks:' block with at least one entry by hand, then use the editor."
+installer/lib/models.sh:1923: [hint_b] if ! yq -e '.' "$staging" >/dev/null 2>&1; then err "fallback: edited config.yaml failed to parse — aborting (no changes written)."; rm -f "$staging" "$errf"; exit 1; fi
+installer/lib/models.sh:1927: [hint_b] distinct="$(yq -r '.litellm_settings.fallbacks // [] | map(keys[0]) | unique | length' "$staging" 2>/dev/null || echo -1)"
+installer/lib/models.sh:1928: [hint_b] [[ "$after" == "$distinct" ]] || { err "fallback: post-edit validation found duplicate keys ($after entries, $distinct distinct) — aborting."; rm -f "$staging" "$errf"; exit 1; }
+installer/lib/models.sh:1930: [hint_b] set:replace)   (( after == before ))     || { err "fallback: count delta invalid (replace $before->$after) — aborting."; rm -f "$staging" "$errf"; exit 1; } ;;
+installer/lib/models.sh:1931: [hint_b] set:insert)    (( after == before + 1 )) || { err "fallback: count delta invalid (insert $before->$after) — aborting."; rm -f "$staging" "$errf"; exit 1; } ;;
+installer/lib/models.sh:1932: [hint_b] remove:remove) (( after == before - 1 )) || { err "fallback: count delta invalid (remove $before->$after) — aborting."; rm -f "$staging" "$errf"; exit 1; } ;;
+installer/lib/models.sh:1933: [hint_b] *) err "fallback: unexpected mode '$mode' for op '$op' — aborting."; rm -f "$staging" "$errf"; exit 1 ;;
+installer/lib/models.sh:1937: [hint_b] [[ "$got" == "$exp" ]] || { err "fallback: post-edit targets mismatch (want '$exp', got '$got') — aborting."; rm -f "$staging" "$errf"; exit 1; }
+installer/lib/models.sh:1939: [hint_b] (( "$(CONFIG="$staging" _fb_entry_count_for "$model")" == 0 )) || { err "fallback: '$model' still present after remove — aborting."; rm -f "$staging" "$errf"; exit 1; }
+installer/lib/models.sh:1942: [hint_b,hint_c] note "[dry-run] fallback $op '$model' ($mode) — proposed change:"
+installer/lib/models.sh:1947: [hint_b] mv "$staging" "$CONFIG" || { err "fallback: atomic mv failed — config.yaml unchanged (backup: $CONFIG.bak)."; rm -f "$staging" "$errf"; exit 1; }
+installer/lib/models.sh:1949: [hint_b] ok "fallback $op '$model' applied to config.yaml ($mode; backup: $(basename "$CONFIG").bak)"
+installer/lib/models.sh:1953: [hint_b] cmd_fallback() {
+installer/lib/models.sh:1960: [hint_b] mayssam-ai-stack.sh model fallback — view/edit the hand-curated LiteLLM failover chains
+installer/lib/models.sh:1961: [hint_b] model fallback list [--json]                                            show the chains (config.yaml-only policy)
+installer/lib/models.sh:1962: [hint_b,hint_c] model fallback set <model> <target...> [--allow-non-local] [--dry-run]  set/replace <model>'s failover chain
+installer/lib/models.sh:1963: [hint_b,hint_c] model fallback remove <model> [--dry-run]                               delete <model>'s failover chain
+installer/lib/models.sh:1969: [hint_b] *) err "fallback: unknown subcommand '$sub' (want list|set|remove)"; exit 2 ;;
+installer/lib/models.sh:1989: [hint_b] fallback) cmd_fallback "$@" ;;
+installer/lib/models.sh:1995: [hint_c] model assign <agent> <model> [--dry-run] [--no-sync]    re-point one agent
+installer/lib/models.sh:1996: [hint_c] model assign all <model> [--dry-run] [--no-sync]        re-point EVERY agent (blanket)
+installer/lib/models.sh:1998: [hint_c] model add <lms-slug> [as <name>] [--dry-run] [--no-sync]   declare an LM Studio library LLM (no load)
+installer/lib/models.sh:2002: [hint_c] model edit <name> <field> <value> [--dry-run] [--no-sync]  edit a safe field: rpm|tpm|ttl|big|effort|note
+installer/lib/models.sh:2003: [hint_c] model remove <name> [--dry-run] [--no-sync]                delete a model (guarded) from models.yml + config.yaml
+installer/lib/models.sh:2004: [hint_c] model park <agent> [--dry-run] [--no-sync]                 disable an agent (renders the default sentinel; assignment kept)
+installer/lib/models.sh:2005: [hint_c] model unpark <agent> [--dry-run] [--no-sync]               re-enable a parked agent
+installer/lib/models.sh:2006: [hint_c] model sync [<agent>] [--dry-run] [--no-restart]
+installer/lib/models.sh:2007: [hint_b] model fallback list|set|remove ...   view/edit hand-curated LiteLLM failover chains (config.yaml policy)
+installer/lib/models.sh:2011: [hint_b] *) err "model: unknown subcommand '$sub' (want list|assign|discover|add|edit|remove|park|unpark|sync|fallback|superset)"; exit 2 ;;
+installer/lib/models_proxy.py:11: [hint_b] config.yaml fallbacks/openrouter routes + key_env PRESENCE
+installer/lib/models_proxy.py:18: [hint_c] read-only LM Studio liveness probe may occur via sync --dry-run).
+installer/lib/models_proxy.py:24: [hint_c] confirm_recreate flag + a downtime warning.
+installer/lib/models_proxy.py:107: [hint_c] flag. Rejecting leading '-' closes argv-smuggling — a name/agent/value like '--dry-run'
+installer/lib/models_proxy.py:203: [hint_b] if op == "fallback":
+installer/lib/models_proxy.py:206: [hint_b] raise StageError("fallback requires 'fb_op' in {set, remove}")
+installer/lib/models_proxy.py:209: [hint_b] raise StageError("fallback requires 'model'")
+installer/lib/models_proxy.py:211: [hint_b] argv = ["fallback", fb, model]
+installer/lib/models_proxy.py:215: [hint_b] raise StageError("fallback set requires a non-empty 'targets' list")
+installer/lib/models_proxy.py:218: [hint_b] raise StageError("each fallback target must be a non-empty string")
+installer/lib/models_proxy.py:220: [hint_b] raise StageError("fallback target must not start with '-'")
+installer/lib/models_proxy.py:393: [hint_b] if path == "/api/fallback":
+installer/lib/models_proxy.py:394: [hint_b] return self._fallback()
+installer/lib/models_proxy.py:418: [hint_b] # config.yaml: hand-curated fallbacks + openrouter routes (config-only, not in models.yml).
+installer/lib/models_proxy.py:419: [hint_b] fallbacks = yq_json(".litellm_settings.fallbacks // []", CONFIG) or [] if CONFIG and os.path.isfile(CONFIG) else []
+installer/lib/models_proxy.py:439: [hint_b] "fallbacks": fallbacks, "openrouter_routes": openrouter,
+installer/lib/models_proxy.py:480: [hint_c] # add/edit register on sync, so capture sync --dry-run's registration plan.
+installer/lib/models_proxy.py:484: [hint_c] drc, dout, _ = run_model(["sync", "--dry-run"], env_override=env_override, timeout=STAGE_TIMEOUT)
+installer/lib/models_proxy.py:510: [hint_c] confirm_recreate = bool(body.get("confirm_recreate")) if isinstance(body, dict) else False
+installer/lib/models_proxy.py:516: [hint_c] if nr and not confirm_recreate:
+installer/lib/models_proxy.py:517: [hint_c] return self._json(409, {"ok": False, "needs_confirm": True, "needs_recreate": True,
+installer/lib/models_proxy.py:535: [hint_c] if nr and confirm_recreate and START_LL and os.path.isfile(START_LL):
+installer/lib/models_proxy.py:586: [hint_c] LiteLLM restart is gated behind confirm_restart (fleet downtime), mirroring apply."""
+installer/lib/models_proxy.py:593: [hint_c] confirm_restart = bool(body.get("confirm_restart")) if isinstance(body, dict) else False
+installer/lib/models_proxy.py:618: [hint_c] if not confirm_restart:
+installer/lib/models_proxy.py:619: [hint_c] return self._json(409, {"ok": False, "needs_confirm": True, "ts": ts,
+installer/lib/models_proxy.py:665: [hint_b] # ----------------------------------------------------------------- fallback editor
+installer/lib/models_proxy.py:666: [hint_b] def _fallback(self):
+installer/lib/models_proxy.py:667: [hint_b] """Edit one hand-curated LiteLLM failover chain (litellm_settings.fallbacks) via the
+installer/lib/models_proxy.py:668: [hint_b] `model fallback` CLI, then RESTART LiteLLM to load it. Mirrors _restore: validate via
+installer/lib/models_proxy.py:669: [hint_c] a --dry-run first (so a bad request is 400, not a half-applied edit), gate the restart
+installer/lib/models_proxy.py:670: [hint_c] behind confirm_restart, snapshot current state first (reversible), AUTO-REVERT if the
+installer/lib/models_proxy.py:673: [hint_b] return self._json(403, {"ok": False, "error": "read-only mode: fallback edits are disabled (restart without --read-only)"})
+installer/lib/models_proxy.py:678: [hint_c] confirm_restart = bool(args.get("confirm_restart"))
+installer/lib/models_proxy.py:680: [hint_b] argv = build_argv("fallback", args, sync=True)
+installer/lib/models_proxy.py:685: [hint_c] # --dry-run runs the SAME guards (existence, self-ref, metered/local-tier) without writing.
+installer/lib/models_proxy.py:686: [hint_c] rc, out, errs = run_model(argv + ["--dry-run"], env_override=over)
+installer/lib/models_proxy.py:691: [hint_c] if not confirm_restart:
+installer/lib/models_proxy.py:692: [hint_c] return self._json(409, {"ok": False, "needs_confirm": True, "op": fb_op, "model": model,
+installer/lib/models_proxy.py:693: [hint_c] "preview": (errs or out)[-2000:],
+installer/lib/models_proxy.py:694: [hint_b] "reason": f"fallback {fb_op} '{model}' edits config.yaml and RESTARTS LiteLLM to load it — a brief drop for the whole fleet."})
+installer/lib/models_proxy.py:705: [hint_b] # restart (NOT recreate — a fallback edit changes config content only, no new -e key).
+installer/lib/models_proxy.py:731: [hint_c] # CHAIN_VERIFY: re-read config.yaml and confirm the edit is actually live (restart_ok +
+installer/lib/models_proxy.py:735: [hint_b] fbs = yq_json(".litellm_settings.fallbacks // []", CONFIG) or []
+installer/lib/models_proxy.py:794: [hint_c] """Pull the indented config.yaml registration diff block from `model sync --dry-run`
+installer/lib/network.sh:6: [hint_c] #   network_remove_ai_stack     — tear it down (for `reset --confirm hard|nuke`)
+installer/lib/network.sh:223: [hint_c] # Reverse of lo0_ensure_aliases. Used by reset --confirm nuke. Requires sudo.
+installer/lib/network.sh:324: [hint_c] # Remove the persistence plist (for reset --confirm nuke).
+installer/lib/network.sh:337: [hint_b] # fall back to /etc/hosts directly. Empty stdout on failure.
+installer/lib/network.sh:346: [hint_b] # Fallback: parse /etc/hosts directly.
+installer/lib/network.sh:449: [hint_c] # Self-verify (D7-8): pick one well-known alias to confirm resolution.
+installer/lib/network.sh:472: [hint_c] # `reset --confirm nuke`.
+installer/lib/openshell.sh:78: [hint_c] # storm_confirmed (NOT raw storm_detect): corroborates an ambiguous reconnect-flood against
+installer/lib/openshell.sh:81: [hint_c] if declare -F storm_confirmed >/dev/null 2>&1; then storm_confirmed "$docker_bin" "$cid" || rc=$?
+installer/lib/openshell.sh:129: [hint_c] # confirmed — recovery becomes a conscious refresh/recreate. Best-effort + NON-fatal:
+installer/lib/openshell.sh:282: [hint_c] # G6: if NO fresh token was written AND the existing token is CONFIRMED expired, a docker
+installer/lib/openshell.sh:285: [hint_c] # a confirmed expiry (--exp-only DECODES the token, no openssl, so it works on a LibreSSL
+installer/lib/prompt.sh:6: [hint_c] # confirm "question text?" [default Y|N]
+installer/lib/prompt.sh:8: [hint_c] confirm() {
+installer/lib/prompt.sh:12: [hint_c] # Explicit non-interactive "assume yes" (e.g. `reset --confirm hard --yes`).
+installer/lib/prompt.sh:15: [hint_c] # means "the operator already confirmed out-of-band; proceed". The question is
+installer/lib/prompt.sh:17: [hint_c] # "type 'nuke ai-stack'") do NOT use confirm() and are intentionally unaffected.
+installer/lib/reset.sh:9: [hint_c] # Non-interactive: `mayssam-ai-stack.sh reset --confirm hard --yes` exports
+installer/lib/reset.sh:11: [hint_c] # The nuke typed gate is NOT a confirm() and stays manual regardless of --yes.
+installer/lib/reset.sh:337: [hint_c] if ! confirm "Proceed with soft reset?" N; then exit 0; fi
+installer/lib/reset.sh:355: [hint_c] if ! confirm "Proceed with hard reset?" N; then exit 0; fi
+installer/lib/reset.sh:428: [hint_c] note "/etc/hosts ai-stack block left in place (run 'reset --confirm nuke' to remove)."
+installer/lib/reset.sh:431: [hint_c] printf 'Type "nuke ai-stack" (exactly) to confirm: '
+installer/lib/reset.sh:434: [hint_c] err "Confirmation did not match. Aborted."
+installer/lib/services_accessors.sh:31: [MCP] # docs_mcp (cmdline is `…/mcp_server.py`). Allow per-service override via
+installer/lib/setup.sh:10: [hint_c] #      set_env (atomic, 0600) and NEVER echoed; only a masked last-4 preview of
+installer/lib/setup.sh:41: [hint_c] # setup_mask VALUE — privacy-preserving preview of an already-set value.
+installer/lib/setup.sh:83: [hint_c] if confirm "    Auto-switch the global docker context to the ai-stack engine?" Y; then
+installer/lib/setup.sh:183: [hint_c] if confirm "Run interactive key setup now?" Y; then
+installer/lib/status.sh:62: [SLURM] printf '\n%sRun %sinstall.sh status --describe%s for one-line descriptions, %s--legend%s to decode columns, or open doc/EXPLORE.html%s\n' \
+installer/lib/status.sh:182: [hint_b] # Fall back to pgrep on the configured process_pattern (defaults to
+installer/lib/storm-detect.sh:59: [hint_b] # Unix epoch (or the literal "3m" fallback). This is SKEW-PROOF, which a relative duration is NOT:
+installer/lib/storm-detect.sh:78: [hint_b] # BSD/macOS date first (this stack is darwin-only); GNU date as a fallback.
+installer/lib/storm-detect.sh:100: [hint_c] #                       see storm_confirmed (CR-4: an external scan must NOT fake a token storm
+installer/lib/storm-detect.sh:112: [hint_c] # >=8 reconnect lines WITHOUT a token-rejection line = SUSPECTED, not confirmed. CAPTURE-then-
+installer/lib/storm-detect.sh:120: [hint_c] (( _reconnects >= 8 )) && return 3   # SUSPECTED — corroborate via storm_confirmed (CR-4)
+installer/lib/storm-detect.sh:134: [hint_c] # would never reach storm_confirmed's INDETERMINATE->healthy return and would stall the cycle.
+installer/lib/storm-detect.sh:149: [hint_c] # storm_confirmed <docker_bin> <cid> — storm_detect + CR-4 corroboration of the ambiguous
+installer/lib/storm-detect.sh:154: [hint_c] storm_confirmed() {
+installer/lib/storm-detect.sh:158: [hint_c] 0|1|2) return "$rc" ;;   # confirmed token-rejection / healthy / unknown — pass through
+installer/lib/tutorial-serve.sh:45: [hint_b] # fall back to the first embed-* if there's no local one.
+installer/lib/tutorial_proxy.py:14: [hint_b] TUT_KEY         the ephemeral virtual key inline (deprecated fallback; avoid — it
+installer/lib/tutorial_proxy.py:469: [hint_c] up = _probe(*meta["probe"], timeout=3.0)         # confirm it actually came up
+installer/lib/understand-dashboard.sh:17: [hint_d] NO_OPEN=0
+installer/lib/understand-dashboard.sh:21: [hint_d] --no-open) NO_OPEN=1 ;;
+installer/lib/understand-dashboard.sh:30: [hint_b] # Resolve plugin root (stable symlink preferred; cache fallback).
+installer/lib/understand-dashboard.sh:59: [hint_d] (( NO_OPEN )) && export NO_OPEN=1   # vite.config honors open; we hint via env where supported
+installer/lib/upgrade.sh:2: [hint_c] # upgrade.sh — `mayssam-ai-stack.sh upgrade <service|all> [--dry-run]`.
+installer/lib/upgrade.sh:68: [hint_d] JSON=0                # --json   : machine-readable check output
+installer/lib/upgrade.sh:80: [hint_c] mayssam-ai-stack.sh upgrade <service|all> [--dry-run]   upgrade a service (or all enabled)
+installer/lib/upgrade.sh:84: [hint_c] mayssam-ai-stack.sh upgrade --outdated [--dry-run]      upgrade ONLY services VERIFIED behind: docker/
+installer/lib/upgrade.sh:120: [hint_c] --dry-run    print the per-service plan (current→new) and change nothing.
+installer/lib/upgrade.sh:129: [hint_c] no-oracle-yet, and currency-unconfirmed.
+installer/lib/upgrade.sh:168: [hint_c] note "VERSION: a value = installed (unchanged) · a→b = moved · - = unverifiable.   REVERIFY: ok = probe passed · warn = probe RAN and failed after a bounded readiness grace (on a service THIS run UPGRADED → RESULT become
+installer/lib/upgrade.sh:240: [hint_d] local im st any_update=0 any_unknown=0 any_build=0 n=0
+installer/lib/upgrade.sh:247: [hint_d] unknown)          any_unknown=1 ;;   # real image, registry unreachable
+installer/lib/upgrade.sh:261: [hint_c] # Precedence: a confirmed registry update wins. Otherwise, any image we
+installer/lib/upgrade.sh:265: [hint_c] # local ones. Only when every image is confirmed current → up-to-date.
+installer/lib/upgrade.sh:311: [hint_b] # A 'staged:<v>' value (sandbox-npm's host-file fallback — a DECLARATION,
+installer/lib/upgrade.sh:362: [hint_c] # outdated_bucket <status> -> sweep | manual | unconfirmed | pinned | config | ignore
+installer/lib/upgrade.sh:371: [hint_c] unknown|rebuild)  echo unconfirmed ;;
+installer/lib/upgrade.sh:385: [hint_c] warn "probe circuit-breaker OPEN (${AI_STACK_BREAKER_TRIPS:-3} consecutive upstream-probe timeouts, no intervening success) on: ${_ot} — remaining probes on those transports were SKIPPED (rows read 'unknown', disclosed i
+installer/lib/upgrade.sh:440: [hint_c,hint_d] local -a outdated=(); local hidden=0 unconfirmed=0
+installer/lib/upgrade.sh:450: [hint_c] unknown|rebuild)  unconfirmed=$((unconfirmed+1)) ;;   # currency NOT confirmed
+installer/lib/upgrade.sh:465: [hint_c] # left unconfirmed (unknown/rebuild/proxy-blocked). Otherwise say so explicitly
+installer/lib/upgrade.sh:468: [hint_c] if (( unconfirmed == 0 )); then
+installer/lib/upgrade.sh:471: [hint_c] warn "No confirmed updates, but $unconfirmed service(s) could NOT be verified (unknown/rebuild — registry/proxy blocked or locally-built). Currency is NOT confirmed for those."
+installer/lib/upgrade.sh:473: [hint_c] elif (( unconfirmed )); then
+installer/lib/upgrade.sh:474: [hint_c] note "$unconfirmed additional service(s) could not be verified (unknown/rebuild) — currency not confirmed for those."
+installer/lib/upgrade.sh:504: [hint_b] # usage arm's exit 2 — fall back to their native `restart` verb. ONLY exit 2:
+installer/lib/upgrade.sh:722: [hint_c] if ! confirm "$image is version-pinned; a re-pull of the same tag is a no-op. Pull anyway?" N; then
+installer/lib/upgrade.sh:884: [hint_b] # longer reach it → every local-* model 500s ("no fallback model group"). Re-assert the
+installer/lib/upgrade.sh:889: [hint_b] # actually being defined — so the fallback branch is unambiguously reachable if
+installer/lib/upgrade.sh:956: [hint_c] : # dry-run: NO live sandbox probe (a dry-run must change/touch nothing)
+installer/lib/upgrade.sh:972: [hint_c] : # dry-run: NO live sandbox probe (a dry-run must change/touch nothing)
+installer/lib/upgrade.sh:1023: [hint_b] # persistent relay error still seds to empty (skip, unchanged fallback) after 3 bounded tries.
+installer/lib/upgrade.sh:1078: [hint_b] # like up_openshell) with AI_STACK_UPGRADE=1. Honest fallback: re-asserts/upgrades

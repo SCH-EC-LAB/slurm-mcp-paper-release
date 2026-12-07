@@ -1,0 +1,145 @@
+ssh-slurm/server.py:1: [MCP,slurm_ident] """Read-only FastMCP server for embedded SLURM guidance."""
+ssh-slurm/server.py:8: [MCP] from mcp.server.fastmcp import FastMCP
+ssh-slurm/server.py:11: [MCP,slurm_ident] APP = FastMCP("ssh-slurm")
+ssh-slurm/server.py:13: [slurm_ident] GENERIC_DEFAULT_JOB_NAME = "slurm-job"
+ssh-slurm/server.py:14: [slurm_ident] GENERIC_DEFAULT_OUTPUT = "slurm-%j.out"
+ssh-slurm/server.py:19: [slurm_ident] S10_SAMPLE_HOST_LOG_PATH = "/srv/workspace/pipe/slurm-%j.out"
+ssh-slurm/server.py:30: [slurm_ident] "dist_train.sh from generated SLURM scripts. Start from the embedded sample "
+ssh-slurm/server.py:31: [slurm_ident] "job and let SLURM assign CUDA_VISIBLE_DEVICES."
+ssh-slurm/server.py:34: [SLURM] "Rejected request: SBATCH directive values must be non-empty single-line "
+ssh-slurm/server.py:75: [SLURM] summary: GPU server SLURM command table, SBATCH option reference, and
+ssh-slurm/server.py:84: [SLURM] sbatch sample-job.sh
+ssh-slurm/server.py:85: [SLURM] squeue -u "$USER"
+ssh-slurm/server.py:86: [SLURM] scancel <JOBID>
+ssh-slurm/server.py:87: [SLURM] sacct -X
+ssh-slurm/server.py:97: [SLURM] | `sbatch s.sh` | Submit the s.sh job to the queue |
+ssh-slurm/server.py:98: [SLURM] | `squeue -u "$USER"` | My pending/running jobs |
+ssh-slurm/server.py:99: [SLURM] | `squeue` | Entire queue |
+ssh-slurm/server.py:100: [SLURM] | `scancel <id>` | Cancel one of my jobs |
+ssh-slurm/server.py:101: [SLURM] | `scancel -u "$USER"` | Cancel all of my jobs |
+ssh-slurm/server.py:102: [SLURM] | `sacct -X` | My job history |
+ssh-slurm/server.py:103: [SLURM] | `sacct -X --starttime=now-7days` | History from the last 7 days |
+ssh-slurm/server.py:104: [SLURM] | `sinfo` | Node/partition status |
+ssh-slurm/server.py:105: [SLURM] | `scontrol show job <id>` | Detailed job information |
+ssh-slurm/server.py:113: [SLURM] #SBATCH --job-name=slurm-job
+ssh-slurm/server.py:114: [SLURM] #SBATCH --gpus=1
+ssh-slurm/server.py:115: [SLURM] #SBATCH --cpus-per-task=8
+ssh-slurm/server.py:116: [SLURM] #SBATCH --mem=32G
+ssh-slurm/server.py:117: [SLURM] #SBATCH --time=24:00:00
+ssh-slurm/server.py:118: [SLURM] #SBATCH --output=slurm-%j.out
+ssh-slurm/server.py:125: [SLURM] ## Common SBATCH Options
+ssh-slurm/server.py:141: [SLURM] srun --gpus=1 -t 1:00:00 --pty bash
+ssh-slurm/server.py:147: [slurm_ident] - Your OS account may not be registered with SLURM. Ask the administrator to
+ssh-slurm/server.py:151: [slurm_ident] - `--chdir` may be missing. SLURM jobs start on the host, so using a
+ssh-slurm/server.py:153: [SLURM] -> Use `#SBATCH --chdir=/host/visible/path`.
+ssh-slurm/server.py:157: [SLURM] -> Recommended: `#SBATCH --output=slurm-%j.out`.
+ssh-slurm/server.py:163: [hint_d] 3. `conda create -n myenv python=3.10 && conda activate myenv`
+ssh-slurm/server.py:165: [SLURM] For SBATCH jobs, include any required environment activation or `PYTHONPATH`
+ssh-slurm/server.py:174: [SLURM] summary: GPU server sample SBATCH template with a GPU memory guard and
+ssh-slurm/server.py:184: [slurm_ident] # Sample SLURM job
+ssh-slurm/server.py:187: [SLURM] #   sbatch sample-job.sh
+ssh-slurm/server.py:189: [SLURM] # Change TRAIN_CMD for your training command; adjust SBATCH resources
+ssh-slurm/server.py:191: [SLURM] #SBATCH --job-name={{JOB_NAME}}
+ssh-slurm/server.py:192: [SLURM] #SBATCH --gpus=1
+ssh-slurm/server.py:193: [SLURM] #SBATCH --cpus-per-task=8
+ssh-slurm/server.py:194: [SLURM] #SBATCH --mem=32G
+ssh-slurm/server.py:195: [SLURM] #SBATCH --time=24:00:00
+ssh-slurm/server.py:196: [SLURM] #SBATCH --output=slurm-%j.out
+ssh-slurm/server.py:200: [SLURM] echo "[ERROR] SLURM did not assign a GPU. Check #SBATCH --gpus." >&2
+ssh-slurm/server.py:203: [slurm_ident] echo "[INFO] SLURM assigned GPU: $CUDA_VISIBLE_DEVICES"
+ssh-slurm/server.py:205: [hint_a] if ! command -v nvidia-smi >/dev/null 2>&1; then
+ssh-slurm/server.py:206: [hint_a] echo "[WARN] nvidia-smi is unavailable; skipping GPU memory guard." >&2
+ssh-slurm/server.py:209: [hint_a] USED_MB=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits --id=$gpu_idx 2>/dev/null | tr -d ' ')
+ssh-slurm/server.py:234: [SLURM] #SBATCH --partition={{PARTITION_EXAMPLE}}
+ssh-slurm/server.py:235: [SLURM] #SBATCH --chdir={{HOST_CHDIR}}
+ssh-slurm/server.py:236: [SLURM] #SBATCH --output={{HOST_LOG_PATH}}
+ssh-slurm/server.py:245: [slurm_ident] summary: Shared GPU servers should run CUDA work through SLURM with job-local
+ssh-slurm/server.py:249: [slurm_ident] # Shared-GPU SLURM Queueing & Batching Pattern
+ssh-slurm/server.py:256: [slurm_ident] -> request GPU count through SLURM
+ssh-slurm/server.py:257: [slurm_ident] -> let SLURM set CUDA_VISIBLE_DEVICES
+ssh-slurm/server.py:263: [slurm_ident] SLURM owns reservation, the job script owns the physical-state sanity check, and
+ssh-slurm/server.py:269: [SLURM] sbatch <script>.sbatch
+ssh-slurm/server.py:270: [SLURM] squeue -u "$USER"
+ssh-slurm/server.py:271: [SLURM] squeue -j <ids> -o '%i %t %M %R %j'
+ssh-slurm/server.py:272: [SLURM] sacct -j <id> --format=JobID,JobName%32,State,ExitCode,Elapsed,Start,End -P
+ssh-slurm/server.py:273: [SLURM] scontrol show job <id>
+ssh-slurm/server.py:274: [slurm_ident] tail -f slurm-<jobid>.out
+ssh-slurm/server.py:275: [SLURM] command -v sbatch && command -v squeue && command -v srun
+ssh-slurm/server.py:282: [slurm_ident] SLURM can assign a GPU that is already heavily used by a process it does not
+ssh-slurm/server.py:283: [hint_a] account for. A job-local guard can inspect `nvidia-smi` memory for the assigned
+ssh-slurm/server.py:285: [hint_a] without `nvidia-smi`, choose whether the generated script should fail clearly,
+ssh-slurm/server.py:288: [SLURM] ### `sbatch --wrap` Runs Under `/bin/sh`
+ssh-slurm/server.py:290: [SLURM] Using `sbatch --wrap '...'` can make the job run under `/bin/sh`, which does
+ssh-slurm/server.py:300: [slurm_ident] SLURM jobs start on the host filesystem, not inside the container. Use
+ssh-slurm/server.py:301: [SLURM] `#SBATCH --chdir=/host/visible/path` when needed, write logs to a host-visible
+ssh-slurm/server.py:304: [slurm_ident] ### Munge / SLURM Outage
+ssh-slurm/server.py:306: [hint_b] If the scheduler is unavailable, halt and report. Do not fall back to a direct
+ssh-slurm/server.py:313: [SLURM] - Submitting via `sbatch --wrap` when the script body needs bash features.
+ssh-slurm/server.py:315: [SLURM] - Writing output to container-only paths in `#SBATCH` directives.
+ssh-slurm/server.py:323: [slurm_ident] - Use a host-visible `--output` path, such as `slurm-%j.out`.
+ssh-slurm/server.py:324: [SLURM] - Add `#SBATCH --chdir=...` only when the target cluster needs it.
+ssh-slurm/server.py:326: [hint_a] - Add an early `nvidia-smi` memory guard when appropriate.
+ssh-slurm/server.py:447: [SLURM] """Generate portable SBATCH scripts from explicit inputs."""
+ssh-slurm/server.py:455: [SLURM] """Return whether value can be interpolated into one SBATCH line."""
+ssh-slurm/server.py:461: [SLURM] """Return whether option is a safe long SBATCH option name."""
+ssh-slurm/server.py:481: [SLURM] """Append a validated SBATCH directive to lines."""
+ssh-slurm/server.py:483: [SLURM] raise ValueError("unsafe SBATCH option name")
+ssh-slurm/server.py:486: [SLURM] lines.append(f"#SBATCH --{option}")
+ssh-slurm/server.py:489: [SLURM] raise ValueError("unsafe SBATCH directive value")
+ssh-slurm/server.py:490: [SLURM] lines.append(f"#SBATCH --{option}={value}")
+ssh-slurm/server.py:504: [hint_a] """Append a generic CUDA/nvidia-smi guard."""
+ssh-slurm/server.py:517: [slurm_ident] '    echo "[ERROR] SLURM did not assign a GPU." >&2',
+ssh-slurm/server.py:520: [slurm_ident] 'echo "[INFO] SLURM assigned GPU: $CUDA_VISIBLE_DEVICES"',
+ssh-slurm/server.py:522: [hint_a] "if ! command -v nvidia-smi >/dev/null 2>&1; then",
+ssh-slurm/server.py:528: [hint_a] '    echo "[ERROR] nvidia-smi is unavailable." >&2',
+ssh-slurm/server.py:534: [hint_a] '    echo "[WARN] nvidia-smi unavailable; skipping GPU guard." >&2',
+ssh-slurm/server.py:540: [hint_a] "        USED_MB=$(nvidia-smi "
+ssh-slurm/server.py:620: [SLURM] """Generate a generic SBATCH script from explicit parameters."""
+ssh-slurm/server.py:695: [SLURM] "`sbatch --wrap` Runs Under `/bin/sh`",
+ssh-slurm/server.py:710: [slurm_ident] if "munge" in text or "outage" in text or "slurmctld" in text:
+ssh-slurm/server.py:714: [slurm_ident] "Munge / SLURM Outage",
+ssh-slurm/server.py:724: [slurm_ident] class SlurmGuidanceTools:
+ssh-slurm/server.py:725: [MCP,slurm_ident] """FastMCP tool surface for read-only SLURM guidance."""
+ssh-slurm/server.py:730: [slurm_ident] """Return the embedded shared GPU SLURM server queue guide."""
+ssh-slurm/server.py:736: [SLURM] """Return the embedded GPU server sample SBATCH job record."""
+ssh-slurm/server.py:769: [SLURM] """Generate a portable SBATCH script from explicit parameters."""
+ssh-slurm/server.py:841: [slurm_ident] """Return reusable SLURM preparation checklists."""
+tests/unit/planning_tools/test_plan_to_goal_skill.py:15: [hint_d] EVALUATION_CASES_PATH = (
+tests/unit/planning_tools/test_plan_to_goal_skill.py:16: [hint_d] SKILL_ROOT / "references" / "evaluation-cases.json"
+tests/unit/planning_tools/test_plan_to_goal_skill.py:92: [hint_d] case: Evaluation case containing expected output lines.
+tests/unit/planning_tools/test_plan_to_goal_skill.py:265: [hint_d] def test_evaluation_cases_cover_required_semantic_failures(self) -> None:
+tests/unit/planning_tools/test_plan_to_goal_skill.py:267: [hint_d] cases = self._load_json(EVALUATION_CASES_PATH)
+tests/unit/planning_tools/test_plan_to_goal_skill.py:291: [hint_d] cases = self._load_json(EVALUATION_CASES_PATH)
+tests/unit/planning_tools/test_plan_to_goal_skill.py:314: [hint_d] cases = self._load_json(EVALUATION_CASES_PATH)
+tests/unit/planning_tools/test_plan_to_goal_skill.py:333: [hint_d] cases = self._load_json(EVALUATION_CASES_PATH)
+tests/unit/ssh_slurm/test_server.py:12: [slurm_ident] SERVER_PATH = Path(__file__).parents[3] / "ssh-slurm" / "server.py"
+tests/unit/ssh_slurm/test_server.py:15: [MCP] class FakeFastMCP:
+tests/unit/ssh_slurm/test_server.py:16: [MCP] """Minimal FastMCP test double for decorator registration."""
+tests/unit/ssh_slurm/test_server.py:26: [MCP] """Match the real FastMCP surface used by server.py."""
+tests/unit/ssh_slurm/test_server.py:38: [slurm_ident] """Load ssh-slurm/server.py with a fake MCP dependency."""
+tests/unit/ssh_slurm/test_server.py:44: [MCP] server_module = types.ModuleType("mcp.server")
+tests/unit/ssh_slurm/test_server.py:45: [MCP] fastmcp_module = types.ModuleType("mcp.server.fastmcp")
+tests/unit/ssh_slurm/test_server.py:46: [MCP] fastmcp_module.FastMCP = FakeFastMCP
+tests/unit/ssh_slurm/test_server.py:48: [MCP] sys.modules["mcp.server"] = server_module
+tests/unit/ssh_slurm/test_server.py:49: [MCP] sys.modules["mcp.server.fastmcp"] = fastmcp_module
+tests/unit/ssh_slurm/test_server.py:52: [slurm_ident] "ssh_slurm_server_under_test",
+tests/unit/ssh_slurm/test_server.py:69: [slurm_ident] cls.server.SlurmGuidanceTools.generate_sbatch_script,
+tests/unit/ssh_slurm/test_server.py:76: [SLURM] assert "#SBATCH --job-name=slurm-job\n" in script
+tests/unit/ssh_slurm/test_server.py:77: [SLURM] assert "#SBATCH --gpus=1\n" in script
+tests/unit/ssh_slurm/test_server.py:78: [SLURM] assert "#SBATCH --cpus-per-task=8\n" in script
+tests/unit/ssh_slurm/test_server.py:79: [SLURM] assert "#SBATCH --mem=32G\n" in script
+tests/unit/ssh_slurm/test_server.py:80: [SLURM] assert "#SBATCH --time=24:00:00\n" in script
+tests/unit/ssh_slurm/test_server.py:81: [SLURM] assert "#SBATCH --output=slurm-%j.out\n" in script
+tests/unit/ssh_slurm/test_server.py:84: [SLURM] assert "#SBATCH --partition=" not in script
+tests/unit/ssh_slurm/test_server.py:85: [SLURM] assert "#SBATCH --chdir=" not in script
+tests/unit/ssh_slurm/test_server.py:104: [slurm_ident] wrapper_cmd="sudo -n /opt/slurm-wrapper",
+tests/unit/ssh_slurm/test_server.py:109: [slurm_ident] assert "sudo -n /opt/slurm-wrapper" not in direct_script
+tests/unit/ssh_slurm/test_server.py:110: [slurm_ident] assert 'sudo -n /opt/slurm-wrapper bash -lc "$RUN_CMD"' in wrapped_script
+tests/unit/ssh_slurm/test_server.py:130: [SLURM] assert "#SBATCH --partition=debug-gpu\n" in script
+tests/unit/ssh_slurm/test_server.py:131: [SLURM] assert "#SBATCH --chdir=/scratch/jobs\n" in script
+tests/unit/ssh_slurm/test_server.py:132: [SLURM] assert "#SBATCH --output=logs/train-%j.out\n" in script
+tests/unit/ssh_slurm/test_server.py:133: [SLURM] assert "#SBATCH --constraint=a100\n" in script
+tests/unit/ssh_slurm/test_server.py:134: [SLURM] assert "#SBATCH --exclusive\n" in script
+tests/unit/ssh_slurm/test_server.py:144: [hint_a] assert "command -v nvidia-smi" in skip_script
+tests/unit/ssh_slurm/test_server.py:146: [hint_a] assert "[ERROR] nvidia-smi is unavailable." in error_script
+tests/unit/ssh_slurm/test_server.py:147: [hint_a] assert "command -v nvidia-smi" not in disabled_script

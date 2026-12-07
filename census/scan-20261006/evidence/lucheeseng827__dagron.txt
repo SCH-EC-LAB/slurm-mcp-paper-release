@@ -1,0 +1,600 @@
+crates/dagron-api/src/auth.rs:129: [hint_c] /// with no way for a caller to tell which, because that difference would confirm
+crates/dagron-api/src/main.rs:59: [hint_b] /// Mounted as a FALLBACK, so it can never shadow an API route: axum tries every
+crates/dagron-api/src/main.rs:78: [hint_b] ServeDir::new(&dir).fallback(ServeFile::new(index))
+crates/dagron-api/src/main.rs:83: [hint_b] /// The console is the router's fallback, and `ServeDir`'s own fallback serves
+crates/dagron-api/src/main.rs:84: [hint_b] /// `index.html` — with a `200`, since `fallback` (unlike `not_found_service`)
+crates/dagron-api/src/main.rs:328: [hint_c] .route("/api/runs/{id}/tasks/{tid}/approve", post(routes::control::approve_task))
+crates/dagron-api/src/main.rs:339: [hint_c] // Human-in-the-loop worklist: every gate parked in awaiting_approval.
+crates/dagron-api/src/main.rs:340: [hint_c] .route("/api/approvals", get(routes::ops::list_approvals))
+crates/dagron-api/src/main.rs:492: [hint_b] // would otherwise fall back to the Json extractor's own default. Carry the
+crates/dagron-api/src/main.rs:500: [hint_b] // Before the console fallback: /api is the API's namespace even where no
+crates/dagron-api/src/main.rs:507: [hint_b] .fallback_service(console_router())
+crates/dagron-api/src/main.rs:705: [hint_b] /// Parse a numeric env var with a default (invalid values fall back).
+crates/dagron-api/src/routes/artifacts.rs:12: [hint_b] //! or on demand through `POST /api/artifacts/sync`. Reads fall back to the remote
+crates/dagron-api/src/routes/badge.rs:29: [hint_b] // it's visible, then fall back to the unknown badge.
+crates/dagron-api/src/routes/bundles.rs:106: [hint_b] /// never a fallback to "trust nothing and pretend it is fine".
+crates/dagron-api/src/routes/bundles.rs:349: [hint_b] fn open_build_signposts_the_gap_and_the_fallback() {
+crates/dagron-api/src/routes/control.rs:257: [hint_c] pub struct ApprovalResponse {
+crates/dagron-api/src/routes/control.rs:266: [hint_c] /// Optional JSON body of approve/reject: why the approver decided as they did.
+crates/dagron-api/src/routes/control.rs:272: [hint_c] /// approver reviewed it; required to approve a gate that has `binds`.
+crates/dagron-api/src/routes/control.rs:277: [hint_c] /// `POST /api/runs/:id/tasks/:tid/approve` — approve a `type: approval` gate (#19):
+crates/dagron-api/src/routes/control.rs:279: [hint_c] /// `db::resolve_approval`. 404 unknown run/task, 409 not awaiting approval.
+crates/dagron-api/src/routes/control.rs:281: [hint_c] pub async fn approve_task(
+crates/dagron-api/src/routes/control.rs:286: [hint_c] ) -> Result<Json<ApprovalResponse>, (StatusCode, String)> {
+crates/dagron-api/src/routes/control.rs:287: [hint_c] resolve_approval(&state, &id, &tid, true, &auth, body.map(|b| b.0)).await
+crates/dagron-api/src/routes/control.rs:291: [hint_c] /// `all_success` dependents skip. Same status codes as approve.
+crates/dagron-api/src/routes/control.rs:297: [hint_c] ) -> Result<Json<ApprovalResponse>, (StatusCode, String)> {
+crates/dagron-api/src/routes/control.rs:298: [hint_c] resolve_approval(&state, &id, &tid, false, &auth, body.map(|b| b.0)).await
+crates/dagron-api/src/routes/control.rs:305: [hint_c] pub(crate) approvers: Vec<String>,
+crates/dagron-api/src/routes/control.rs:312: [hint_c] /// Check the digests an approver sent against the bound artifacts as they are
+crates/dagron-api/src/routes/control.rs:313: [hint_c] /// now, and return the `approved.sha256` document to publish (in `sha256sum -c`
+crates/dagron-api/src/routes/control.rs:314: [hint_c] /// format, paths relative to `$DAGRON_ARTIFACTS`). Nothing is approved on a
+crates/dagron-api/src/routes/control.rs:315: [hint_c] /// missing digest, a missing artifact, or a mismatch — the plan the approver
+crates/dagron-api/src/routes/control.rs:333: [hint_c] "this gate binds its approval to artifacts, so approve it from the Approvals page, or send \"digests\" with the sha256 you reviewed for: {} (GET /api/approvals lists them)",
+crates/dagron-api/src/routes/control.rs:350: [hint_c] format!("bound artifact '{bind}' does not exist in this run, so there is nothing to approve"),
+crates/dagron-api/src/routes/control.rs:356: [hint_c] "this gate binds its approval to artifacts but no artifact store is configured (DAGRON_ARTIFACT_DIR)".to_string(),
+crates/dagron-api/src/routes/control.rs:376: [hint_c] Ok((ArtifactKey::new(run_id, gate, APPROVED_DIGESTS_FILE), lines))
+crates/dagron-api/src/routes/control.rs:379: [hint_c] /// The artifact a gate with `binds` publishes on approval, under the gate's own
+crates/dagron-api/src/routes/control.rs:380: [hint_c] /// task name: `$DAGRON_ARTIFACTS/<gate>/approved.sha256`.
+crates/dagron-api/src/routes/control.rs:381: [hint_c] pub(crate) const APPROVED_DIGESTS_FILE: &str = "approved.sha256";
+crates/dagron-api/src/routes/control.rs:383: [hint_c] async fn resolve_approval(
+crates/dagron-api/src/routes/control.rs:387: [hint_c] approve: bool,
+crates/dagron-api/src/routes/control.rs:390: [hint_c] ) -> Result<Json<ApprovalResponse>, (StatusCode, String)> {
+crates/dagron-api/src/routes/control.rs:397: [hint_c] if c.chars().count() > dagron_core::dag::APPROVAL_TEXT_MAX {
+crates/dagron-api/src/routes/control.rs:400: [hint_c] format!("comment exceeds {} characters", dagron_core::dag::APPROVAL_TEXT_MAX),
+crates/dagron-api/src/routes/control.rs:419: [hint_c] // sha256 lines to publish for downstream tasks once the approval lands.
+crates/dagron-api/src/routes/control.rs:420: [hint_c] let mut approved_digests: Option<(ArtifactKey, String)> = None;
+crates/dagron-api/src/routes/control.rs:429: [hint_c] if !dagron_core::dag::approver_permits(&authz.approvers, &claims.email, &claims.sub, &claims.groups) {
+crates/dagron-api/src/routes/control.rs:432: [hint_c] format!("you are not among this gate's approvers ({})", authz.approvers.join(", ")),
+crates/dagron-api/src/routes/control.rs:435: [hint_c] if approve && authz.not_triggerer {
+crates/dagron-api/src/routes/control.rs:443: [hint_c] "this gate is not_triggerer: the person who started the run may not approve it".to_string(),
+crates/dagron-api/src/routes/control.rs:448: [hint_c] if approve && !authz.binds.is_empty() {
+crates/dagron-api/src/routes/control.rs:449: [hint_c] approved_digests =
+crates/dagron-api/src/routes/control.rs:456: [hint_c] if approve { ("succeeded", "approved") } else { ("failed", "rejected") };
+crates/dagron-api/src/routes/control.rs:461: [hint_c] WHERE id = $7 AND run_id = $8 AND status = 'awaiting_approval'",
+crates/dagron-api/src/routes/control.rs:468: [hint_c] .bind(dagron_core::dag::approval_log(approve, Some(&decided_by), comment.as_deref(), &now))
+crates/dagron-api/src/routes/control.rs:489: [hint_c] Err((StatusCode::CONFLICT, format!("task '{tid}' is not awaiting approval")))
+crates/dagron-api/src/routes/control.rs:507: [hint_c] // Publish what was approved while the gate row is still locked: nothing
+crates/dagron-api/src/routes/control.rs:509: [hint_c] // transaction (rolling the approval back) rather than leaving an approval
+crates/dagron-api/src/routes/control.rs:512: [hint_c] // presence alone does not prove an approval (the next approval overwrites it).
+crates/dagron-api/src/routes/control.rs:513: [hint_c] if let Some((key, lines)) = &approved_digests {
+crates/dagron-api/src/routes/control.rs:519: [hint_c] tracing::error!(error = %e, "could not publish approved digests");
+crates/dagron-api/src/routes/control.rs:527: [hint_c] let resolution = if approve { "approved" } else { "rejected" };
+crates/dagron-api/src/routes/control.rs:528: [hint_c] tracing::info!(run_id = %id, task_id = %tid, resolution, "approval gate resolved");
+crates/dagron-api/src/routes/control.rs:529: [hint_c] Ok(Json(ApprovalResponse {
+crates/dagron-api/src/routes/control.rs:776: [hint_c] /// Task kind (engine `type`). `type: approval` makes this a human approval
+crates/dagron-api/src/routes/control.rs:777: [hint_c] /// gate (#19) — a command-less leaf that parks in `awaiting_approval`.
+crates/dagron-api/src/routes/control.rs:789: [hint_c] /// Approval timeout knobs (engine `approval_timeout_secs`/`approval_on_timeout`).
+crates/dagron-api/src/routes/control.rs:791: [hint_c] pub(crate) approval_timeout_secs: Option<u64>,
+crates/dagron-api/src/routes/control.rs:793: [hint_c] pub(crate) approval_on_timeout: Option<String>,
+crates/dagron-api/src/routes/control.rs:794: [hint_c] /// Context shown to the approver (engine `approval_message`/`approval_show`);
+crates/dagron-api/src/routes/control.rs:795: [hint_c] /// only valid on a `type: approval` task. See [`validate_graph`].
+crates/dagron-api/src/routes/control.rs:797: [hint_c] pub(crate) approval_message: Option<String>,
+crates/dagron-api/src/routes/control.rs:799: [hint_c] pub(crate) approval_show: Vec<String>,
+crates/dagron-api/src/routes/control.rs:800: [hint_c] /// Artifacts whose sha256 an approval must carry (engine `binds`).
+crates/dagron-api/src/routes/control.rs:803: [hint_c] /// Who may decide the gate (engine `approvers`/`not_triggerer`).
+crates/dagron-api/src/routes/control.rs:805: [hint_c] pub(crate) approvers: Vec<String>,
+crates/dagron-api/src/routes/control.rs:884: [hint_c] /// Whether this task is a `type: approval` human gate (#19).
+crates/dagron-api/src/routes/control.rs:885: [hint_c] pub(crate) fn is_approval(&self) -> bool {
+crates/dagron-api/src/routes/control.rs:886: [hint_c] self.task_type.as_deref() == Some("approval")
+crates/dagron-api/src/routes/control.rs:935: [hint_d] /// so the engine resolves its secrets at dispatch. Unknown = 400.
+crates/dagron-api/src/routes/control.rs:942: [hint_b] /// Spec-level runner class (engine `DagSpec::runner_class`): the fallback
+crates/dagron-api/src/routes/control.rs:1109: [hint_c] // sweep for a trigger. An approval and a wait sensor have no
+crates/dagron-api/src/routes/control.rs:1154: [hint_c] // Approver context mirrors `dag::validate`: approval-only, bounded, and
+crates/dagron-api/src/routes/control.rs:1155: [hint_c] // each `approval_show` entry a `<task>/<name>` artifact key.
+crates/dagron-api/src/routes/control.rs:1156: [hint_c] if !t.is_approval() && (t.approval_message.is_some() || !t.approval_show.is_empty()) {
+crates/dagron-api/src/routes/control.rs:1160: [hint_c] "task '{}' sets approval_message/approval_show but is not `type: approval`",
+crates/dagron-api/src/routes/control.rs:1165: [hint_c] if let Some(m) = &t.approval_message {
+crates/dagron-api/src/routes/control.rs:1166: [hint_c] if m.chars().count() > dagron_core::dag::APPROVAL_TEXT_MAX {
+crates/dagron-api/src/routes/control.rs:1170: [hint_c] "task '{}' approval_message exceeds {} characters",
+crates/dagron-api/src/routes/control.rs:1172: [hint_c] dagron_core::dag::APPROVAL_TEXT_MAX
+crates/dagron-api/src/routes/control.rs:1177: [hint_c] if t.approval_show.len() > dagron_core::dag::APPROVAL_SHOW_MAX {
+crates/dagron-api/src/routes/control.rs:1181: [hint_c] "task '{}' approval_show has more than {} entries",
+crates/dagron-api/src/routes/control.rs:1183: [hint_c] dagron_core::dag::APPROVAL_SHOW_MAX
+crates/dagron-api/src/routes/control.rs:1187: [hint_c] for entry in &t.approval_show {
+crates/dagron-api/src/routes/control.rs:1191: [hint_c] dagron_core::dag::validate_approval_show(entry).map_err(|e| {
+crates/dagron-api/src/routes/control.rs:1195: [hint_c] if !t.is_approval() && !t.binds.is_empty() {
+crates/dagron-api/src/routes/control.rs:1198: [hint_c] format!("task '{}' sets binds but is not `type: approval`", t.name),
+crates/dagron-api/src/routes/control.rs:1201: [hint_c] if t.binds.len() > dagron_core::dag::APPROVAL_SHOW_MAX {
+crates/dagron-api/src/routes/control.rs:1207: [hint_c] dagron_core::dag::APPROVAL_SHOW_MAX
+crates/dagron-api/src/routes/control.rs:1212: [hint_c] dagron_core::dag::validate_approval_show(entry).map_err(|e| {
+crates/dagron-api/src/routes/control.rs:1213: [hint_c] (StatusCode::BAD_REQUEST, format!("task '{}': {}", t.name, e.replace("approval_show", "binds")))
+crates/dagron-api/src/routes/control.rs:1216: [hint_c] if !t.is_approval() && (!t.approvers.is_empty() || t.not_triggerer) {
+crates/dagron-api/src/routes/control.rs:1219: [hint_c] format!("task '{}' sets approvers/not_triggerer but is not `type: approval`", t.name),
+crates/dagron-api/src/routes/control.rs:1222: [hint_c] if t.approvers.len() > dagron_core::dag::APPROVERS_MAX {
+crates/dagron-api/src/routes/control.rs:1226: [hint_c] "task '{}' approvers has more than {} entries",
+crates/dagron-api/src/routes/control.rs:1228: [hint_c] dagron_core::dag::APPROVERS_MAX
+crates/dagron-api/src/routes/control.rs:1232: [hint_c] for entry in &t.approvers {
+crates/dagron-api/src/routes/control.rs:1236: [hint_c] dagron_core::dag::validate_approver(entry)
+crates/dagron-api/src/routes/control.rs:1240: [hint_c] // not carry either): an approval gate waits for a human (#19), a
+crates/dagron-api/src/routes/control.rs:1247: [hint_c] if t.is_approval() || t.is_workflow() || t.is_wait() {
+crates/dagron-api/src/routes/control.rs:1252: [hint_c] "task '{}' is a command-less kind (approval / workflow / wait) and cannot set `command`, `template` or `workflow_ref`",
+crates/dagron-api/src/routes/control.rs:2064: [hint_c] /// instead of parking. The row writer drifted separately (#657's `is_approval`).
+crates/dagron-api/src/routes/control.rs:2103: [hint_c] /// approval gates compare the approver against this. `None` = nobody
+crates/dagron-api/src/routes/control.rs:2414: [hint_c] // Approval gate (#19): the engine's advance_ready_tasks keys off the
+crates/dagron-api/src/routes/control.rs:2415: [hint_c] // `is_approval` COLUMN (not the input JSON) to park a ready task in
+crates/dagron-api/src/routes/control.rs:2416: [hint_c] // `awaiting_approval` instead of dispatching it. Engine create_run sets
+crates/dagron-api/src/routes/control.rs:2417: [hint_c] // it; this API mirror must too, or a `type: approval` task submitted via
+crates/dagron-api/src/routes/control.rs:2418: [hint_c] // POST /api/runs lands with is_approval=0 and the executor runs it as a
+crates/dagron-api/src/routes/control.rs:2420: [hint_c] let is_approval = i64::from(t.is_approval());
+crates/dagron-api/src/routes/control.rs:2421: [hint_c] let approval_timeout = t.approval_timeout_secs.map(|s| s as i64);
+crates/dagron-api/src/routes/control.rs:2422: [hint_c] let approval_on_timeout = t.approval_on_timeout.as_deref();
+crates/dagron-api/src/routes/control.rs:2432: [hint_c] is_approval, approval_timeout_secs, approval_on_timeout, runner_class)
+crates/dagron-api/src/routes/control.rs:2437: [hint_c] .bind(is_approval).bind(approval_timeout).bind(approval_on_timeout).bind(runner_class)
+crates/dagron-api/src/routes/environments.rs:272: [hint_b] /// not an acceptable fallback.
+crates/dagron-api/src/routes/environments.rs:289: [hint_b] // fall back to the legacy single-key (v1). Reads dispatch on the stored
+crates/dagron-api/src/routes/fleet.rs:51: [hint_b] fn open_build_signposts_the_gap_and_the_fallback() {
+crates/dagron-api/src/routes/gitrepos.rs:98: [hint_c] /// `ssh-ed25519 SHA256:…` for a key. Lets an operator confirm *which*
+crates/dagron-api/src/routes/gitrepos.rs:563: [hint_b] /// the operator forgot a variable is not an acceptable fallback.
+crates/dagron-api/src/routes/gitrepos.rs:609: [hint_b] /// the forge. Legacy PEM keys carry no such blob, so those fall back to a
+crates/dagron-api/src/routes/health.rs:7: [hint_c] //! surfaces (pending approval gates, dead letters, active runs).
+crates/dagron-api/src/routes/health.rs:31: [hint_c] /// Tasks parked in `awaiting_approval` — the sidebar approvals badge.
+crates/dagron-api/src/routes/health.rs:32: [hint_c] pub awaiting_approvals: i64,
+crates/dagron-api/src/routes/health.rs:69: [hint_c] awaiting_approvals: 0,
+crates/dagron-api/src/routes/health.rs:76: [hint_c] (SELECT COUNT(*) FROM task_runs WHERE status = 'awaiting_approval'),
+crates/dagron-api/src/routes/health.rs:82: [hint_c] Ok((active, approvals, dead)) => {
+crates/dagron-api/src/routes/health.rs:84: [hint_c] resp.awaiting_approvals = approvals;
+crates/dagron-api/src/routes/link.rs:84: [hint_b] fn open_build_signposts_the_gap_and_the_fallback() {
+crates/dagron-api/src/routes/logs.rs:149: [hint_b] /// output; fall back to the owning task's `started_at` in the rollup.
+crates/dagron-api/src/routes/logs.rs:700: [hint_c] assert!(!is_terminal("running") && !is_terminal("awaiting_approval"));
+crates/dagron-api/src/routes/ops.rs:121: [hint_c] // ── Pending approval gates ──────────────────────────────────────────────────
+crates/dagron-api/src/routes/ops.rs:124: [hint_c] pub struct ApprovalArtifact {
+crates/dagron-api/src/routes/ops.rs:129: [hint_c] /// The gate's approval is bound to this artifact's exact bytes (`binds`).
+crates/dagron-api/src/routes/ops.rs:132: [hint_c] /// `digests[path]` to approve. `null` while the artifact is missing.
+crates/dagron-api/src/routes/ops.rs:137: [hint_c] pub struct PendingApproval {
+crates/dagron-api/src/routes/ops.rs:144: [hint_c] /// The workflow author's note to the approver (`approval_message`).
+crates/dagron-api/src/routes/ops.rs:146: [hint_c] /// Artifacts to review before deciding (`approval_show`), e.g. a plan.
+crates/dagron-api/src/routes/ops.rs:147: [hint_c] pub show: Vec<ApprovalArtifact>,
+crates/dagron-api/src/routes/ops.rs:148: [hint_c] /// Who may decide this gate (`approvers`); empty = any authenticated user.
+crates/dagron-api/src/routes/ops.rs:149: [hint_c] pub approvers: Vec<String>,
+crates/dagron-api/src/routes/ops.rs:152: [hint_c] /// Whether the caller may approve / reject it — so the console can disable
+crates/dagron-api/src/routes/ops.rs:154: [hint_c] pub can_approve: bool,
+crates/dagron-api/src/routes/ops.rs:159: [hint_c] struct PendingApprovalRow {
+crates/dagron-api/src/routes/ops.rs:182: [hint_c] impl PendingApprovalRow {
+crates/dagron-api/src/routes/ops.rs:183: [hint_c] fn into_pending(self, me: &crate::auth::SessionClaims) -> PendingApproval {
+crates/dagron-api/src/routes/ops.rs:189: [hint_c] let listed = dagron_core::dag::approver_permits(&authz.approvers, &me.email, &me.sub, &me.groups);
+crates/dagron-api/src/routes/ops.rs:201: [hint_c] .get("approval_message")
+crates/dagron-api/src/routes/ops.rs:211: [hint_c] .filter(|e| dagron_core::dag::validate_approval_show(e).is_ok())
+crates/dagron-api/src/routes/ops.rs:216: [hint_c] .chain(listed_in("approval_show"))
+crates/dagron-api/src/routes/ops.rs:220: [hint_c] Some(ApprovalArtifact {
+crates/dagron-api/src/routes/ops.rs:233: [hint_c] PendingApproval {
+crates/dagron-api/src/routes/ops.rs:241: [hint_c] can_approve: listed && !(authz.not_triggerer && is_triggerer),
+crates/dagron-api/src/routes/ops.rs:243: [hint_c] approvers: authz.approvers,
+crates/dagron-api/src/routes/ops.rs:249: [hint_c] /// `GET /api/approvals` — every task parked in `awaiting_approval`, oldest
+crates/dagron-api/src/routes/ops.rs:251: [hint_c] /// carries the gate's `approval_message` and `approval_show` artifact links so
+crates/dagron-api/src/routes/ops.rs:252: [hint_c] /// the approver can see what they are approving.
+crates/dagron-api/src/routes/ops.rs:253: [hint_c] pub async fn list_approvals(
+crates/dagron-api/src/routes/ops.rs:256: [hint_c] ) -> Result<Json<Vec<PendingApproval>>, StatusCode> {
+crates/dagron-api/src/routes/ops.rs:257: [hint_c] let rows = sqlx::query_as::<_, PendingApprovalRow>(
+crates/dagron-api/src/routes/ops.rs:264: [hint_c] WHERE t.status = 'awaiting_approval'
+crates/dagron-api/src/routes/ops.rs:270: [hint_c] let mut pending: Vec<PendingApproval> = rows.into_iter().map(|r| r.into_pending(&auth.0)).collect();
+crates/dagron-api/src/routes/ops.rs:271: [hint_c] // Digests are read fresh each time: they are what an approval is checked
+crates/dagron-api/src/routes/ops.rs:412: [hint_c] mod approval_authz_tests {
+crates/dagron-api/src/routes/ops.rs:426: [hint_c] fn row(input: &str, triggered_by: Option<&str>) -> PendingApprovalRow {
+crates/dagron-api/src/routes/ops.rs:427: [hint_c] PendingApprovalRow {
+crates/dagron-api/src/routes/ops.rs:440: [hint_c] let gate = r#"{"approvers":["ops@example.com","group:release"],"not_triggerer":true}"#;
+crates/dagron-api/src/routes/ops.rs:443: [hint_c] assert!(p.can_approve && p.can_reject);
+crates/dagron-api/src/routes/ops.rs:444: [hint_c] assert_eq!(p.approvers.len(), 2);
+crates/dagron-api/src/routes/ops.rs:447: [hint_c] // Listed but started the run: may reject, may not approve.
+crates/dagron-api/src/routes/ops.rs:449: [hint_c] assert!(!p.can_approve && p.can_reject);
+crates/dagron-api/src/routes/ops.rs:453: [hint_c] assert!(p.can_approve && p.can_reject);
+crates/dagron-api/src/routes/ops.rs:457: [hint_c] assert!(!p.can_approve && !p.can_reject);
+crates/dagron-api/src/routes/ops.rs:461: [hint_c] assert!(p.can_approve && p.can_reject && p.approvers.is_empty());
+crates/dagron-api/src/routes/ops.rs:465: [hint_c] /// The approval gate against a real datastore: who may decide, and what is
+crates/dagron-api/src/routes/ops.rs:468: [hint_c] mod approval_live_tests {
+crates/dagron-api/src/routes/ops.rs:487: [hint_c] "name: {name}\ntasks:\n  - name: gate\n    type: approval\n    approvers: [\"ops@example.com\", \"group:release\"]\n    not_triggerer: true\n    approval_message: \"Apply?\"\n    approval_show: [\"plan/plan.txt\"]\n"
+crates/dagron-api/src/routes/ops.rs:499: [hint_c] sqlx::query("UPDATE task_runs SET status = 'awaiting_approval' WHERE id = $1")
+crates/dagron-api/src/routes/ops.rs:512: [hint_c] approve: bool,
+crates/dagron-api/src/routes/ops.rs:514: [hint_c] ) -> Result<control::ApprovalResponse, (StatusCode, String)> {
+crates/dagron-api/src/routes/ops.rs:515: [hint_c] decide_with(state, who, run, task, approve, comment, &[]).await
+crates/dagron-api/src/routes/ops.rs:523: [hint_c] approve: bool,
+crates/dagron-api/src/routes/ops.rs:526: [hint_c] ) -> Result<control::ApprovalResponse, (StatusCode, String)> {
+crates/dagron-api/src/routes/ops.rs:532: [hint_c] let r = if approve {
+crates/dagron-api/src/routes/ops.rs:533: [hint_c] control::approve_task(who, State(state.clone()), path, body).await
+crates/dagron-api/src/routes/ops.rs:541: [hint_c] async fn only_listed_non_triggerers_may_approve() {
+crates/dagron-api/src/routes/ops.rs:542: [hint_c] let Some(state) = test_state("approval-live").await else { return };
+crates/dagron-api/src/routes/ops.rs:558: [hint_c] // The triggerer is on the list by group but may not approve their own run.
+crates/dagron-api/src/routes/ops.rs:567: [hint_c] let list = list_approvals(user("dev@example.com", &["release"]), State(state.clone()))
+crates/dagron-api/src/routes/ops.rs:573: [hint_c] assert!(!mine.can_approve && mine.can_reject);
+crates/dagron-api/src/routes/ops.rs:576: [hint_c] // A listed approver who did not start the run decides it.
+crates/dagron-api/src/routes/ops.rs:580: [hint_c] assert_eq!(ok.resolution, "approved");
+crates/dagron-api/src/routes/ops.rs:601: [hint_c] /// The end the checks exist for: a plan whose approval was refused (outsider,
+crates/dagron-api/src/routes/ops.rs:607: [hint_c] let Some(state) = test_state("approval-live-4").await else { return };
+crates/dagron-api/src/routes/ops.rs:609: [hint_c] "name: guarded-{}\ntasks:\n  - name: review\n    type: approval\n    approvers: [\"ops@example.com\", \"dev@example.com\"]\n    not_triggerer: true\n  - name: apply\n    command: [\"terraform\", \"apply\"]\n    depends_o
+crates/dagron-api/src/routes/ops.rs:628: [hint_c] assert_eq!(status("review").await, "awaiting_approval");
+crates/dagron-api/src/routes/ops.rs:636: [hint_c] // Refused approvals change nothing: the gate stays parked, apply never becomes ready.
+crates/dagron-api/src/routes/ops.rs:637: [hint_c] // dev is a listed approver, so its refusal is `not_triggerer`'s, not the list's.
+crates/dagron-api/src/routes/ops.rs:640: [hint_c] (user("mallory@example.com", &[]), "not among this gate's approvers"),
+crates/dagron-api/src/routes/ops.rs:646: [hint_c] assert_eq!(status("review").await, "awaiting_approval");
+crates/dagron-api/src/routes/ops.rs:650: [hint_c] // A listed approver rejects: the gate fails and apply is skipped, not run.
+crates/dagron-api/src/routes/ops.rs:661: [hint_c] async fn triggerer_may_still_reject_and_group_members_may_approve() {
+crates/dagron-api/src/routes/ops.rs:662: [hint_c] let Some(state) = test_state("approval-live-2").await else { return };
+crates/dagron-api/src/routes/ops.rs:693: [hint_c] let approved = log(task.clone()).await;
+crates/dagron-api/src/routes/ops.rs:695: [hint_c] approved.starts_with("approved by lead@example.com at "),
+crates/dagron-api/src/routes/ops.rs:696: [hint_c] "{approved}"
+crates/dagron-api/src/routes/ops.rs:699: [hint_c] !approved.contains('\n'),
+crates/dagron-api/src/routes/ops.rs:700: [hint_c] "no comment, no comment line: {approved}"
+crates/dagron-api/src/routes/ops.rs:716: [hint_c] type: approval
+crates/dagron-api/src/routes/ops.rs:740: [hint_c] async fn approval_is_pinned_to_the_reviewed_bytes() {
+crates/dagron-api/src/routes/ops.rs:744: [hint_c] let Some(mut state) = test_state("approval-live-3").await else { return };
+crates/dagron-api/src/routes/ops.rs:753: [hint_c] type: approval
+crates/dagron-api/src/routes/ops.rs:767: [hint_c] sqlx::query("UPDATE task_runs SET status = 'awaiting_approval' WHERE id = $1")
+crates/dagron-api/src/routes/ops.rs:777: [hint_c] let list = list_approvals(me(), State(state.clone())).await.unwrap().0;
+crates/dagron-api/src/routes/ops.rs:786: [hint_c] // The plan the approver reviews.
+crates/dagron-api/src/routes/ops.rs:788: [hint_c] let list = list_approvals(me(), State(state.clone())).await.unwrap().0;
+crates/dagron-api/src/routes/ops.rs:796: [hint_c] // The plan changes after review: the old digest no longer approves it.
+crates/dagron-api/src/routes/ops.rs:809: [hint_c] assert_eq!(status, "awaiting_approval");
+crates/dagron-api/src/routes/ops.rs:811: [hint_c] // Reviewing the current bytes approves, and records what was approved.
+crates/dagron-api/src/routes/ops.rs:816: [hint_c] assert_eq!(ok.resolution, "approved");
+crates/dagron-api/src/routes/ops.rs:817: [hint_c] let doc = store.get(&ArtifactKey::new(run.as_str(), "gate", "approved.sha256")).await.unwrap();
+crates/dagron-api/src/routes/ops.rs:1054: [hint_d] let mut won = 0;
+crates/dagron-api/src/routes/runs.rs:83: [hint_c] /// Who resolved an approval gate and why; `decided_by` is `timeout` when the
+crates/dagron-api/src/routes/runs.rs:84: [hint_c] /// sweep did. `None` on every non-approval row and on an unresolved gate.
+crates/dagron-api/src/routes/runs.rs:589: [hint_b] // as "recheck now"), the fallback tick fires, or the deadline lands.
+crates/dagron-api/src/routes/stream.rs:62: [hint_b] /// Serialize a TaskEvent to an SSE data event; fall back to an empty object on
+crates/dagron-api/src/tmpl.rs:1: [hint_d] //! `{{ }}` templating + `when:` evaluation for the API submit path.
+crates/dagron-artifact/src/lib.rs:445: [hint_c] // failure, confirm it reads under the current provider and skip it. A value
+crates/dagron-artifact/src/tiered.rs:60: [hint_b] //! `get` / `get_stream` / `exists` try the local tier first and fall back to
+crates/dagron-artifact/src/tiered.rs:659: [hint_d] let mut n = 0u64;
+crates/dagron-artifact/src/tiered.rs:1155: [hint_b] async fn sync_uploads_and_remote_serves_fallback() {
+crates/dagron-artifact/src/tiered.rs:1168: [hint_b] assert_eq!(t.get(&k).await.unwrap(), b"hello", "remote fallback");
+crates/dagron-artifact/src/tiered.rs:1309: [hint_b] assert_eq!(enc.get(&k).await.unwrap(), plaintext, "remote fallback decrypts");
+crates/dagron-autopsy/src/correlate.rs:3: [slurm_ident,hint_a] //! Slurm records job state. DCGM records GPU health. NCCL logs sit in stdout. IB
+crates/dagron-autopsy/src/correlate.rs:30: [SLURM] use crate::sacct::JobRecord;
+crates/dagron-autopsy/src/correlate.rs:73: [hint_b] // No start recorded: fall back to the lookback default rather than
+crates/dagron-autopsy/src/correlate.rs:87: [SLURM] /// Non-fatal problems worth telling the operator about — a skipped sacct
+crates/dagron-autopsy/src/correlate.rs:103: [SLURM] // An empty node set means sacct never recorded an allocation; there is
+crates/dagron-autopsy/src/correlate.rs:120: [SLURM] "sacct recorded no node list for this job — signals could not be filtered by node, \
+crates/dagron-autopsy/src/correlate.rs:172: [hint_b] // Fall back to the strongest thing we have, which may be a
+crates/dagron-autopsy/src/correlate.rs:289: [SLURM] use crate::sacct;
+crates/dagron-autopsy/src/correlate.rs:294: [SLURM] sacct::parse(line).unwrap().0.remove(0)
+crates/dagron-autopsy/src/correlate.rs:321: [hint_a] sig("node-47", FaultClass::GpuFallenOffBus, -85, Source::Dcgm, Confidence::High),
+crates/dagron-autopsy/src/correlate.rs:338: [hint_a] sig("node-99", FaultClass::GpuEcc, -100, Source::Dcgm, Confidence::High),
+crates/dagron-autopsy/src/correlate.rs:355: [hint_a] signals: vec![sig("node-47", FaultClass::GpuEcc, 45, Source::Dcgm, Confidence::High)],
+crates/dagron-autopsy/src/correlate.rs:365: [hint_a] signals: vec![sig("node-47", FaultClass::GpuEcc, -86_400 * 7, Source::Dcgm, Confidence::High)],
+crates/dagron-autopsy/src/correlate.rs:406: [SLURM] let j = sacct::parse(line).unwrap().0.remove(0);
+crates/dagron-autopsy/src/dcgm.rs:1: [hint_a] //! DCGM — what the GPUs said about themselves.
+crates/dagron-autopsy/src/dcgm.rs:3: [hint_a] //! This is the source that turns "job failed" into "GPU 3 on node-47". DCGM is
+crates/dagron-autopsy/src/dcgm.rs:4: [hint_a] //! deployed on essentially every production GPU cluster (as `dcgm-exporter`,
+crates/dagron-autopsy/src/dcgm.rs:5: [hint_a] //! `nv-hostengine`, or the DCGM diagnostics), and it already records XIDs, ECC
+crates/dagron-autopsy/src/dcgm.rs:10: [hint_a] //! Accepts three shapes, because sites export DCGM differently and asking an
+crates/dagron-autopsy/src/dcgm.rs:13: [hint_a] //! 1. **`dcgmi health`/`dcgmi diag` text** — free-form lines naming a host, a
+crates/dagron-autopsy/src/dcgm.rs:16: [hint_a] //! 3. **NDJSON** — one JSON object per line, the shape `dcgm-exporter` and most
+crates/dagron-autopsy/src/dcgm.rs:27: [hint_a] /// Parse DCGM output in whichever of the three shapes it arrives in.
+crates/dagron-autopsy/src/dcgm.rs:44: [hint_a] /// NDJSON / `dcgm-exporter`-style records. Field names vary by exporter, so
+crates/dagron-autopsy/src/dcgm.rs:98: [hint_a] // Deliberately a plain split: DCGM exports do not quote-escape commas,
+crates/dagron-autopsy/src/dcgm.rs:122: [hint_a] /// Free-form `dcgmi` / syslog text. Each line must carry its own timestamp and
+crates/dagron-autopsy/src/dcgm.rs:164: [hint_a] source: Source::Dcgm,
+crates/dagron-autopsy/src/dcgm.rs:175: [hint_b] // No XID: fall back to the shared text classifier, which knows ECC,
+crates/dagron-autopsy/src/dcgm.rs:183: [hint_a] source: Source::Dcgm,
+crates/dagron-autopsy/src/dcgm.rs:255: [hint_b] // Fall back to the second token, which is where syslog puts the host.
+crates/dagron-autopsy/src/dcgm.rs:335: [hint_a] fn reads_dcgmi_style_text_with_an_xid() {
+crates/dagron-autopsy/src/dcgm.rs:433: [hint_a] // dcgm-exporter's `instance` is the scrape target, `node-47:9400`.
+crates/dagron-autopsy/src/dcgm.rs:434: [SLURM] // Left unstripped, the node key never matches the sacct node set and
+crates/dagron-autopsy/src/lib.rs:15: [SLURM] //! | Slurm (`sacct`) | job state, node set, window | what a GPU is |
+crates/dagron-autopsy/src/lib.rs:16: [hint_a] //! | DCGM | XIDs, ECC, row-remap, per device | what a job is |
+crates/dagron-autopsy/src/lib.rs:23: [slurm_ident] //! nothing. It runs beside an existing Slurm cluster, reads what is already
+crates/dagron-autopsy/src/lib.rs:24: [SLURM] //! there, and emits a fault-attributed job record. `sacct` is the required
+crates/dagron-autopsy/src/lib.rs:26: [slurm_ident] //! shipped tool is Slurm-based; a Kubernetes collector is a gap, not a
+crates/dagron-autopsy/src/lib.rs:32: [SLURM] //!   sacct ──┐
+crates/dagron-autopsy/src/lib.rs:33: [hint_a] //!   DCGM  ──┤                       ┌─ JSON  (fleet database, provider API,
+crates/dagron-autopsy/src/lib.rs:57: [hint_a] pub mod dcgm;
+crates/dagron-autopsy/src/lib.rs:62: [SLURM] pub mod sacct;
+crates/dagron-autopsy/src/main.rs:3: [slurm_ident] //! Install it beside an existing Slurm cluster, point it at what is already on
+crates/dagron-autopsy/src/main.rs:5: [SLURM] //! broke?* (`sacct` is required — it supplies the node set and window that
+crates/dagron-autopsy/src/main.rs:10: [SLURM] //!   --sacct  <(sacct -j 88123 -P -n -o JobID,JobName,State,ExitCode,Start,End,Elapsed,NodeList,AllocTRES,Reason) \
+crates/dagron-autopsy/src/main.rs:11: [hint_a] //!   --dcgm   /var/log/dcgm/events.json \
+crates/dagron-autopsy/src/main.rs:12: [slurm_ident] //!   --nccl   slurm-88123.out \
+crates/dagron-autopsy/src/main.rs:24: [SLURM,hint_a] use dagron_autopsy::{correlate, dcgm, ib, nccl, record::JobAutopsy, sacct, Inputs, Window};
+crates/dagron-autopsy/src/main.rs:36: [SLURM] --sacct FILE       sacct -P -n output (see --collect for the exact command)
+crates/dagron-autopsy/src/main.rs:37: [hint_a] --dcgm FILE        DCGM events: dcgmi text, CSV with a header, or NDJSON
+crates/dagron-autopsy/src/main.rs:42: [SLURM] --collect          run `sacct` for <job-id> instead of reading --sacct
+crates/dagron-autopsy/src/main.rs:75: [SLURM] sacct: Option<String>,
+crates/dagron-autopsy/src/main.rs:76: [hint_a] dcgm: Option<String>,
+crates/dagron-autopsy/src/main.rs:142: [SLURM,hint_a] // Swallowing it silently stored `--dcgm` as the sacct path
+crates/dagron-autopsy/src/main.rs:159: [SLURM] "--sacct" => a.sacct = Some(next!("--sacct")),
+crates/dagron-autopsy/src/main.rs:160: [hint_a] "--dcgm" => a.dcgm = Some(next!("--dcgm")),
+crates/dagron-autopsy/src/main.rs:197: [SLURM] // ── sacct: the frame. Without a node set and a window there is nothing to
+crates/dagron-autopsy/src/main.rs:199: [SLURM] let sacct_text = match (&a.sacct, a.collect) {
+crates/dagron-autopsy/src/main.rs:203: [SLURM] "need --sacct FILE (or --collect). The autopsy is a join against the job's node set \
+crates/dagron-autopsy/src/main.rs:205: [SLURM] sacct -j {job_id} -P -n -o {}",
+crates/dagron-autopsy/src/main.rs:206: [SLURM] sacct::FIELDS
+crates/dagron-autopsy/src/main.rs:209: [SLURM] let (records, mut warnings) = sacct::parse(&sacct_text)?;
+crates/dagron-autopsy/src/main.rs:210: [SLURM] let job = sacct::select(&records, Some(job_id))
+crates/dagron-autopsy/src/main.rs:211: [SLURM] .with_context(|| format!("job {job_id} not found in the sacct output"))?
+crates/dagron-autopsy/src/main.rs:216: [hint_a] if let Some(path) = &a.dcgm {
+crates/dagron-autopsy/src/main.rs:217: [hint_a] signals.extend(dcgm::parse(&read(path)?));
+crates/dagron-autopsy/src/main.rs:220: [hint_a] "no --dcgm input: XID, ECC and row-remap events were not consulted, so a device \
+crates/dagron-autopsy/src/main.rs:228: [hint_b] let fallback_at = job.end.or(job.start).unwrap_or_else(chrono::Utc::now);
+crates/dagron-autopsy/src/main.rs:232: [hint_b] let report = nccl::parse(&read(path)?, fallback_at, first_node.as_deref());
+crates/dagron-autopsy/src/main.rs:250: [hint_b] signals.extend(ib::diff(&before, &after, fallback_at));
+crates/dagron-autopsy/src/main.rs:281: [SLURM,hint_b] /// Run `sacct` ourselves. Opt-in (`--collect`) rather than a fallback: a
+crates/dagron-autopsy/src/main.rs:283: [SLURM] /// reason about, and on a login node under load an unexpected `sacct` is a real
+crates/dagron-autopsy/src/main.rs:286: [SLURM] let out = Command::new("sacct")
+crates/dagron-autopsy/src/main.rs:287: [SLURM] .args(["-j", job_id, "-P", "-n", "-o", sacct::FIELDS])
+crates/dagron-autopsy/src/main.rs:289: [SLURM] .context("running `sacct` (is Slurm on PATH? otherwise pass --sacct FILE)")?;
+crates/dagron-autopsy/src/main.rs:292: [SLURM] "sacct exited {}: {}",
+crates/dagron-autopsy/src/main.rs:384: [SLURM] vec!["88123", "--sacct"],
+crates/dagron-autopsy/src/main.rs:386: [SLURM,hint_a] vec!["88123", "--sacct", "--dcgm"],
+crates/dagron-autopsy/src/main.rs:388: [SLURM] // storing "-x" as the sacct path, so the usage error resurfaced as
+crates/dagron-autopsy/src/main.rs:390: [SLURM] vec!["88123", "--sacct", "-x"],
+crates/dagron-autopsy/src/main.rs:400: [SLURM] let ok = parse_args(&args(&["88123", "--sacct", "s.txt", "--format", "json"])).unwrap();
+crates/dagron-autopsy/src/main.rs:402: [SLURM] assert_eq!(ok.sacct.as_deref(), Some("s.txt"));
+crates/dagron-autopsy/src/main.rs:405: [SLURM] let stdin = parse_args(&args(&["88123", "--sacct", "-"])).unwrap();
+crates/dagron-autopsy/src/main.rs:406: [SLURM] assert_eq!(stdin.sacct.as_deref(), Some("-"));
+crates/dagron-autopsy/src/nccl.rs:72: [hint_b] /// `fallback_at` dates lines that carry no timestamp of their own — pass the
+crates/dagron-autopsy/src/nccl.rs:76: [hint_b] pub fn parse(text: &str, fallback_at: DateTime<Utc>, default_node: Option<&str>) -> Report {
+crates/dagron-autopsy/src/nccl.rs:105: [hint_b] None => (fallback_at, false),
+crates/dagron-autopsy/src/nodelist.rs:1: [slurm_ident] //! Slurm hostlist expansion — `node-[01-04,07]` ⇄ the four names it means.
+crates/dagron-autopsy/src/nodelist.rs:3: [hint_a] //! Everything downstream joins on a node name: a DCGM XID event matters to this
+crates/dagron-autopsy/src/nodelist.rs:4: [SLURM] //! job only if it happened on a node this job held. `sacct` reports that node
+crates/dagron-autopsy/src/nodelist.rs:5: [slurm_ident,hint_a] //! set in Slurm's compressed hostlist syntax, and DCGM/NCCL/IB report plain
+crates/dagron-autopsy/src/nodelist.rs:16: [slurm_ident] /// Expand a Slurm hostlist into concrete node names.
+crates/dagron-autopsy/src/nodelist.rs:18: [SLURM] /// Handles the forms that actually appear in `sacct` output:
+crates/dagron-autopsy/src/nodelist.rs:41: [SLURM] // and `sacct`'s NodeList is exactly where a long comma-separated list is
+crates/dagron-autopsy/src/nodelist.rs:116: [hint_b] // original top-level term, which is the same literal fallback the budget
+crates/dagron-autopsy/src/nodelist.rs:182: [slurm_ident] // Width from the *low* bound, which is how Slurm writes them.
+crates/dagron-autopsy/src/nodelist.rs:207: [slurm_ident] /// once per group while producing a single name. Real Slurm hostlists nest two
+crates/dagron-autopsy/src/nodelist.rs:214: [SLURM,hint_a] /// `sacct` reports the short name (`node-47`) while DCGM and NCCL logs usually
+crates/dagron-autopsy/src/nodelist.rs:217: [hint_a] /// scrape target as the identity — `dcgm-exporter`'s `instance` label is
+crates/dagron-autopsy/src/nodelist.rs:295: [SLURM] // `None` is what sacct writes for a job that never got an allocation.
+crates/dagron-autopsy/src/nodelist.rs:355: [SLURM] // `sacct`'s NodeList is a comma-separated list by construction, so this
+crates/dagron-autopsy/src/nodelist.rs:401: [hint_a] // dcgm-exporter identifies a scrape target as `node-47:9400`. Without
+crates/dagron-autopsy/src/nodelist.rs:402: [SLURM] // stripping the port the node key never matches the sacct node set and
+crates/dagron-autopsy/src/nodelist.rs:415: [SLURM] // sacct says node-47; the NCCL log says node-47.hpc.internal. Without
+crates/dagron-autopsy/src/record.rs:141: [hint_a] source (DCGM, fabric counters, or the job's full stdout) and re-run the autopsy"
+crates/dagron-autopsy/src/record.rs:175: [slurm_ident] /// Slurm's own state word, kept verbatim beside our verdict so the two can
+crates/dagron-autopsy/src/record.rs:257: [slurm_ident] "  slurm state   {}   nodes {}{}",
+crates/dagron-autopsy/src/record.rs:289: [hint_c] preview(&self.affected_nodes)
+crates/dagron-autopsy/src/record.rs:381: [hint_c] fn preview(nodes: &[String]) -> String {
+crates/dagron-autopsy/src/record.rs:421: [hint_a] source: Source::Dcgm,
+crates/dagron-autopsy/src/sacct.rs:1: [SLURM] //! Slurm accounting (`sacct`) — the job's identity, node set, and time window.
+crates/dagron-autopsy/src/sacct.rs:11: [SLURM] //! sacct -j <jobid> -P -n -X=false -o JobID,JobName,State,ExitCode,Start,End,Elapsed,NodeList,AllocTRES,Reason
+crates/dagron-autopsy/src/sacct.rs:27: [SLURM] /// The default field order this parser expects, in `sacct -o` syntax. Exposed
+crates/dagron-autopsy/src/sacct.rs:38: [slurm_ident] /// Slurm's state word, verbatim (`FAILED`, `TIMEOUT`, `NODE_FAIL`, …).
+crates/dagron-autopsy/src/sacct.rs:46: [slurm_ident] /// Compressed hostlist as Slurm wrote it — kept for display.
+crates/dagron-autopsy/src/sacct.rs:56: [slurm_ident] /// Slurm's `Reason`, when it has one.
+crates/dagron-autopsy/src/sacct.rs:78: [slurm_ident] /// Deliberately coarse. Slurm knows a job was preempted, timed out, or that
+crates/dagron-autopsy/src/sacct.rs:104: [SLURM] // Node-scoped: sacct reports the allocation, not which node broke. The
+crates/dagron-autopsy/src/sacct.rs:106: [SLURM] // all; the correlator never uses a sacct signal to name a device.
+crates/dagron-autopsy/src/sacct.rs:114: [SLURM] source: Source::Sacct,
+crates/dagron-autopsy/src/sacct.rs:117: [SLURM] detail: format!("sacct: job {} state {}", self.job_id, self.state),
+crates/dagron-autopsy/src/sacct.rs:129: [SLURM] source: Source::Sacct,
+crates/dagron-autopsy/src/sacct.rs:132: [SLURM] detail: format!("sacct Reason: {reason}"),
+crates/dagron-autopsy/src/sacct.rs:141: [SLURM] /// Parse `sacct -P -n` output. Tolerates a header line (with `-P` but without
+crates/dagron-autopsy/src/sacct.rs:145: [SLURM] /// than failing the parse: sites customize `sacct` output, and one odd step row
+crates/dagron-autopsy/src/sacct.rs:158: [SLURM] warnings.push(format!("sacct line {}: expected >=8 pipe-separated fields ({FIELDS}), got {} — skipped", i + 1, f.len()));
+crates/dagron-autopsy/src/sacct.rs:193: [SLURM] bail!("no sacct rows parsed (is the output `sacct -P -n -o {FIELDS}`?)");
+crates/dagron-autopsy/src/sacct.rs:198: [slurm_ident] /// `1:0` → (Some(1), Some(0)). Slurm reports the signal after the colon.
+crates/dagron-autopsy/src/sacct.rs:298: [slurm_ident] fn scheduler_states_map_only_where_slurm_actually_knows() {
+crates/dagron-autopsy/src/sacct.rs:307: [slurm_ident] // `CANCELLED by 1234` — Slurm appends the canceller.
+crates/dagron-autopsy/src/signal.rs:3: [hint_a] //! DCGM speaks in GPU indices, NCCL speaks in ranks, the fabric speaks in
+crates/dagron-autopsy/src/signal.rs:4: [SLURM] //! `mlx5_0:1` port names, and `sacct` speaks in job steps. Correlating them
+crates/dagron-autopsy/src/signal.rs:22: [SLURM] /// Slurm accounting (`sacct`) — job state, exit code, node set, window.
+crates/dagron-autopsy/src/signal.rs:23: [SLURM] Sacct,
+crates/dagron-autopsy/src/signal.rs:24: [hint_a] /// NVIDIA DCGM: XID events, ECC counters, row-remap state.
+crates/dagron-autopsy/src/signal.rs:25: [hint_a] Dcgm,
+crates/dagron-autopsy/src/signal.rs:38: [SLURM] Source::Sacct => "sacct",
+crates/dagron-autopsy/src/signal.rs:39: [hint_a] Source::Dcgm => "dcgm",
+crates/dagron-autopsy/src/signal.rs:113: [hint_a] source: Source::Dcgm,
+crates/dagron-autopsy/src/timestamp.rs:4: [SLURM] //! `sacct` writes `2026-08-26T02:11:03` with no offset (the controller's local
+crates/dagron-autopsy/src/timestamp.rs:5: [hint_a] //! clock), DCGM writes either an ISO-8601 string or a Unix epoch depending on
+crates/dagron-autopsy/src/timestamp.rs:34: [slurm_ident] // Slurm writes these for a job that never started or never ended. They are
+crates/dagron-autopsy/src/timestamp.rs:60: [hint_a] // A float epoch, which is what several DCGM exporters emit.
+crates/dagron-autopsy/src/timestamp.rs:69: [slurm_ident] /// Parse a Slurm `Elapsed` duration: `[DD-]HH:MM:SS`.
+crates/dagron-autopsy/src/timestamp.rs:82: [slurm_ident] // Slurm shortens sub-hour durations to MM:SS.
+crates/dagron-autopsy/src/timestamp.rs:112: [slurm_ident] fn slurm_sentinels_are_rejected_rather_than_becoming_the_epoch() {
+crates/dagron-autopsy/tests/autopsy.rs:8: [SLURM,hint_a] use dagron_autopsy::{correlate, dcgm, ib, nccl, sacct, Inputs, Window};
+crates/dagron-autopsy/tests/autopsy.rs:20: [hint_a] autopsy_with(job_id, nccl_fixture, "dcgm.ndjson")
+crates/dagron-autopsy/tests/autopsy.rs:23: [hint_a] fn autopsy_with(job_id: &str, nccl_fixture: &str, dcgm_fixture: &str) -> dagron_autopsy::JobAutopsy {
+crates/dagron-autopsy/tests/autopsy.rs:24: [SLURM] let (records, warnings) = sacct::parse(&fixture("sacct.txt")).unwrap();
+crates/dagron-autopsy/tests/autopsy.rs:25: [SLURM] let job = sacct::select(&records, Some(job_id)).unwrap().clone();
+crates/dagron-autopsy/tests/autopsy.rs:28: [hint_a] signals.extend(dcgm::parse(&fixture(dcgm_fixture)));
+crates/dagron-autopsy/tests/autopsy.rs:30: [hint_b] let fallback_at = job.end.unwrap();
+crates/dagron-autopsy/tests/autopsy.rs:32: [hint_b] let report = nccl::parse(&fixture(nccl_fixture), fallback_at, first_node.as_deref());
+crates/dagron-autopsy/tests/autopsy.rs:37: [hint_b] signals.extend(ib::diff(&before, &after, fallback_at));
+crates/dagron-autopsy/tests/autopsy.rs:59: [hint_a] assert!(first.dated, "the DCGM line carried its own clock");
+crates/dagron-autopsy/tests/autopsy.rs:88: [hint_a] // The expensive inversion, on a cluster that is *healthy* (clean DCGM).
+crates/dagron-autopsy/tests/autopsy.rs:93: [hint_a] let a = autopsy_with("88123", "nan_job.out", "dcgm_clean.ndjson");
+crates/dagron-autopsy/tests/autopsy.rs:106: [hint_a] // The counterpart, and the reason the previous test needs a clean DCGM
+crates/dagron-autopsy/tests/autopsy.rs:154: [hint_a] // A verdict reached without DCGM is not the same verdict, and the record
+crates/dagron-autopsy/tests/autopsy.rs:156: [SLURM] let (records, warnings) = sacct::parse(&fixture("sacct.txt")).unwrap();
+crates/dagron-autopsy/tests/autopsy.rs:157: [SLURM] let job = sacct::select(&records, Some("88123")).unwrap().clone();
+crates/dagron-autopsy/tests/autopsy.rs:159: [hint_a] warnings.push("no --dcgm input: XID, ECC and row-remap events were not consulted".into());
+crates/dagron-autopsy/tests/autopsy.rs:166: [hint_a] assert_ne!(a.class, FaultClass::GpuFallenOffBus, "no DCGM, no device verdict");
+crates/dagron-autopsy/tests/autopsy.rs:167: [hint_a] assert!(a.warnings.iter().any(|w| w.contains("no --dcgm input")));
+crates/dagron-autopsy/tests/autopsy.rs:175: [SLURM] let (records, warnings) = sacct::parse(&fixture("sacct.txt")).unwrap();
+crates/dagron-autopsy/tests/autopsy.rs:176: [SLURM] let job = sacct::select(&records, Some("88123")).unwrap().clone();
+crates/dagron-autopsy/tests/autopsy.rs:206: [hint_a] // symbol errors jumped during the window. With no DCGM evidence, the fabric
+crates/dagron-autopsy/tests/autopsy.rs:210: [SLURM] let (records, warnings) = sacct::parse(&fixture("sacct.txt")).unwrap();
+crates/dagron-autopsy/tests/autopsy.rs:211: [SLURM] let job = sacct::select(&records, Some("88123")).unwrap().clone();
+crates/dagron-autopsy/tests/autopsy.rs:212: [hint_b] let fallback_at = job.end.unwrap();
+crates/dagron-autopsy/tests/autopsy.rs:215: [hint_a] signals.extend(dcgm::parse(&fixture("dcgm_clean.ndjson")));
+crates/dagron-autopsy/tests/autopsy.rs:216: [hint_b] let report = nccl::parse(&fixture("job.out"), fallback_at, job.nodes.iter().next().map(|s| s.as_str()));
+crates/dagron-autopsy/tests/autopsy.rs:221: [hint_b] fallback_at,
+crates/dagron-core/examples/expand_bench.rs:92: [hint_d] /// A linear chain `depth` tasks long. The benchmark's deepest shape was **6**;
+crates/dagron-core/src/dag.rs:110: [hint_c] /// Task kind. `type: approval` makes this a **human approval gate**
+crates/dagron-core/src/dag.rs:112: [hint_c] /// satisfied it parks in `awaiting_approval` instead of running a command, and
+crates/dagron-core/src/dag.rs:113: [hint_c] /// waits for an operator to approve (→ succeeds) or reject (→ fails, skipping
+crates/dagron-core/src/dag.rs:114: [hint_c] /// `all_success` downstream) via the API, or for `approval_timeout_secs` to
+crates/dagron-core/src/dag.rs:130: [hint_c] /// For a `type: approval` task: seconds to wait before the timeout default is
+crates/dagron-core/src/dag.rs:133: [hint_c] pub approval_timeout_secs: Option<u64>,
+crates/dagron-core/src/dag.rs:134: [hint_c] /// What an expired approval defaults to — `"approve"` or `"reject"` (default
+crates/dagron-core/src/dag.rs:137: [hint_c] pub approval_on_timeout: Option<String>,
+crates/dagron-core/src/dag.rs:138: [hint_c] /// For a `type: approval` task: what the approver is being asked to decide,
+crates/dagron-core/src/dag.rs:139: [hint_c] /// shown beside the gate in the approvals worklist. Templates at expansion
+crates/dagron-core/src/dag.rs:143: [hint_c] pub approval_message: Option<String>,
+crates/dagron-core/src/dag.rs:144: [hint_c] /// For a `type: approval` task: artifacts the approver should read before
+crates/dagron-core/src/dag.rs:149: [hint_c] pub approval_show: Vec<String>,
+crates/dagron-core/src/dag.rs:150: [hint_c] /// For a `type: approval` task: artifacts (`<task>/<name>`, as above) whose
+crates/dagron-core/src/dag.rs:151: [hint_c] /// exact bytes this approval covers. They are shown like `approval_show`,
+crates/dagron-core/src/dag.rs:152: [hint_c] /// and the gateway refuses an approval that does not carry the sha256 of
+crates/dagron-core/src/dag.rs:154: [hint_c] /// approved unseen. On approval the digests are written to
+crates/dagron-core/src/dag.rs:155: [hint_c] /// `$DAGRON_ARTIFACTS/<gate>/approved.sha256` for downstream tasks to
+crates/dagron-core/src/dag.rs:159: [hint_c] /// For a `type: approval` task: who may decide it. Each entry is an
+crates/dagron-core/src/dag.rs:160: [hint_c] /// identity (the approver's email, or their subject when the session has
+crates/dagron-core/src/dag.rs:166: [hint_c] pub approvers: Vec<String>,
+crates/dagron-core/src/dag.rs:167: [hint_c] /// For a `type: approval` task: the identity that triggered the run may not
+crates/dagron-core/src/dag.rs:299: [hint_c] /// `repeat`, approval gates, and template calls.
+crates/dagron-core/src/dag.rs:773: [hint_c] /// `approval` is a human approval gate (#19); `workflow` triggers a registered
+crates/dagron-core/src/dag.rs:776: [hint_c] pub const TASK_KINDS: &[&str] = &["task", "approval", "workflow", "wait"];
+crates/dagron-core/src/dag.rs:778: [hint_c] /// Valid `approval_on_timeout:` values.
+crates/dagron-core/src/dag.rs:779: [hint_c] pub const APPROVAL_TIMEOUT_ACTIONS: &[&str] = &["approve", "reject"];
+crates/dagron-core/src/dag.rs:781: [hint_c] /// Longest `approval_message` / decision comment accepted, in characters.
+crates/dagron-core/src/dag.rs:782: [hint_c] pub const APPROVAL_TEXT_MAX: usize = 2000;
+crates/dagron-core/src/dag.rs:784: [hint_c] /// Most artifacts one gate may ask its approver to read.
+crates/dagron-core/src/dag.rs:785: [hint_c] pub const APPROVAL_SHOW_MAX: usize = 16;
+crates/dagron-core/src/dag.rs:787: [hint_c] /// Most entries one gate's `approvers:` may list.
+crates/dagron-core/src/dag.rs:788: [hint_c] pub const APPROVERS_MAX: usize = 64;
+crates/dagron-core/src/dag.rs:790: [hint_c] /// Check one `approvers:` entry: a non-empty identity or `group:<name>`, with no
+crates/dagron-core/src/dag.rs:793: [hint_c] pub fn validate_approver(entry: &str) -> Result<(), String> {
+crates/dagron-core/src/dag.rs:800: [hint_c] "invalid approvers entry '{entry}'; expected an email/subject or 'group:<name>'"
+crates/dagron-core/src/dag.rs:806: [hint_c] /// The log line(s) a decided approval gate carries, so the decision shows up in
+crates/dagron-core/src/dag.rs:808: [hint_c] /// `approved` / `rejected` that `when:` conditions read; this goes in `log`.
+crates/dagron-core/src/dag.rs:816: [hint_c] pub fn approval_log(approve: bool, decided_by: Option<&str>, comment: Option<&str>, at: &str) -> String {
+crates/dagron-core/src/dag.rs:820: [hint_c] let verb = if approve { "approved" } else { "rejected" };
+crates/dagron-core/src/dag.rs:829: [hint_c] /// Whether a caller may decide a gate whose `approvers:` is `approvers`. An
+crates/dagron-core/src/dag.rs:830: [hint_c] /// empty list admits everyone (the pre-`approvers` behaviour).
+crates/dagron-core/src/dag.rs:831: [hint_c] pub fn approver_permits(approvers: &[String], email: &str, sub: &str, groups: &[String]) -> bool {
+crates/dagron-core/src/dag.rs:832: [hint_c] approvers.is_empty()
+crates/dagron-core/src/dag.rs:833: [hint_c] || approvers.iter().any(|a| match a.strip_prefix("group:") {
+crates/dagron-core/src/dag.rs:842: [hint_c] /// Check one `approval_show:` entry: exactly `<task>/<name>`, both non-empty,
+crates/dagron-core/src/dag.rs:846: [hint_c] pub fn validate_approval_show(entry: &str) -> Result<(), String> {
+crates/dagron-core/src/dag.rs:855: [hint_c] "invalid approval_show entry '{entry}'; expected '<task>/<name>' (e.g. 'plan/plan.txt')"
+crates/dagron-core/src/dag.rs:861: [hint_c] /// Whether this task is a `type: approval` human gate (#19).
+crates/dagron-core/src/dag.rs:862: [hint_c] pub fn is_approval(&self) -> bool {
+crates/dagron-core/src/dag.rs:863: [hint_c] self.task_type.as_deref() == Some("approval")
+crates/dagron-core/src/dag.rs:1602: [hint_b] // is open now, and the reason is the fallback that signpost named: "keep
+crates/dagron-core/src/dag.rs:1710: [hint_c] // Approval-gate validation (#19).
+crates/dagron-core/src/dag.rs:1719: [hint_c] if let Some(action) = &task.approval_on_timeout {
+crates/dagron-core/src/dag.rs:1720: [hint_c] if !APPROVAL_TIMEOUT_ACTIONS.contains(&action.as_str()) {
+crates/dagron-core/src/dag.rs:1722: [hint_c] "invalid approval_on_timeout '{}' for task '{}' in DAG '{}'; expected one of {:?}",
+crates/dagron-core/src/dag.rs:1723: [hint_c] action, task.name, spec.name, APPROVAL_TIMEOUT_ACTIONS
+crates/dagron-core/src/dag.rs:1727: [hint_c] if task.is_approval() && task.hook.is_some() {
+crates/dagron-core/src/dag.rs:1728: [hint_c] bail!("task '{}' cannot be both an approval gate and a hook in DAG '{}'", task.name, spec.name);
+crates/dagron-core/src/dag.rs:1730: [hint_c] // `approval_message` / `approval_show` describe a decision, so they
+crates/dagron-core/src/dag.rs:1733: [hint_c] if !task.is_approval() && (task.approval_message.is_some() || !task.approval_show.is_empty()) {
+crates/dagron-core/src/dag.rs:1735: [hint_c] "task '{}' sets approval_message/approval_show but is not `type: approval` in DAG '{}'",
+crates/dagron-core/src/dag.rs:1739: [hint_c] if let Some(m) = &task.approval_message {
+crates/dagron-core/src/dag.rs:1740: [hint_c] if m.chars().count() > APPROVAL_TEXT_MAX {
+crates/dagron-core/src/dag.rs:1742: [hint_c] "approval_message on task '{}' in DAG '{}' exceeds {} characters",
+crates/dagron-core/src/dag.rs:1743: [hint_c] task.name, spec.name, APPROVAL_TEXT_MAX
+crates/dagron-core/src/dag.rs:1747: [hint_c] if task.approval_show.len() > APPROVAL_SHOW_MAX {
+crates/dagron-core/src/dag.rs:1749: [hint_c] "approval_show on task '{}' in DAG '{}' lists {} artifacts; the limit is {}",
+crates/dagron-core/src/dag.rs:1750: [hint_c] task.name, spec.name, task.approval_show.len(), APPROVAL_SHOW_MAX
+crates/dagron-core/src/dag.rs:1753: [hint_c] for entry in &task.approval_show {
+crates/dagron-core/src/dag.rs:1754: [hint_c] if let Err(e) = validate_approval_show(entry) {
+crates/dagron-core/src/dag.rs:1758: [hint_c] if !task.is_approval() && !task.binds.is_empty() {
+crates/dagron-core/src/dag.rs:1760: [hint_c] "task '{}' sets binds but is not `type: approval` in DAG '{}'",
+crates/dagron-core/src/dag.rs:1764: [hint_c] if task.binds.len() > APPROVAL_SHOW_MAX {
+crates/dagron-core/src/dag.rs:1767: [hint_c] task.name, spec.name, task.binds.len(), APPROVAL_SHOW_MAX
+crates/dagron-core/src/dag.rs:1771: [hint_c] if let Err(e) = validate_approval_show(entry) {
+crates/dagron-core/src/dag.rs:1772: [hint_c] bail!("task '{}' in DAG '{}': {}", task.name, spec.name, e.replace("approval_show", "binds"));
+crates/dagron-core/src/dag.rs:1775: [hint_c] if !task.is_approval() && (!task.approvers.is_empty() || task.not_triggerer) {
+crates/dagron-core/src/dag.rs:1777: [hint_c] "task '{}' sets approvers/not_triggerer but is not `type: approval` in DAG '{}'",
+crates/dagron-core/src/dag.rs:1781: [hint_c] if task.approvers.len() > APPROVERS_MAX {
+crates/dagron-core/src/dag.rs:1783: [hint_c] "approvers on task '{}' in DAG '{}' lists {} entries; the limit is {}",
+crates/dagron-core/src/dag.rs:1784: [hint_c] task.name, spec.name, task.approvers.len(), APPROVERS_MAX
+crates/dagron-core/src/dag.rs:1787: [hint_c] for entry in &task.approvers {
+crates/dagron-core/src/dag.rs:1788: [hint_c] if let Err(e) = validate_approver(entry) {
+crates/dagron-core/src/dag.rs:1865: [hint_c] // `defer:` task. Approval gates, sub-workflow triggers and wait
+crates/dagron-core/src/dag.rs:1874: [hint_c] if task.is_approval() || task.is_workflow() || task.is_wait() {
+crates/dagron-core/src/dag.rs:1953: [hint_c] if task.repeat.is_some() || task.is_approval() || task.template.is_some() {
+crates/dagron-core/src/dag.rs:1955: [hint_c] "task '{}' cannot combine `gang` with repeat/approval/template in DAG '{}'",
+crates/dagron-core/src/dag.rs:2008: [hint_c] // approval is resolved by a person, and re-asking them until
+crates/dagron-core/src/dag.rs:2237: [hint_c] // A command is required for an ordinary task; an approval gate (waits
+crates/dagron-core/src/dag.rs:2240: [hint_c] if task.command.is_empty() && !task.is_approval() && !task.is_workflow() && !task.is_wait() {
+crates/dagron-core/src/dag.rs:2650: [hint_b] // Restoring the gate would put a race on the paid line. The fallback it
+crates/dagron-core/src/dag.rs:2781: [hint_c] ("approval", "  - { name: a, type: approval, repeat: { until: \"{{ output }} == done\", max_iterations: 3 } }"),
+crates/dagron-core/src/dag.rs:3211: [hint_c] assert!(review.is_approval());
+crates/dagron-core/src/dag.rs:3212: [hint_c] assert_eq!(review.approval_show, vec!["plan/plan.txt".to_string()]);
+crates/dagron-core/src/dag.rs:3214: [hint_c] review.approval_message.as_deref().unwrap().contains("staging"),
+crates/dagron-core/src/dag.rs:3216: [hint_c] review.approval_message
+crates/dagron-core/src/dag.rs:3218: [hint_c] assert_eq!(review.approval_on_timeout.as_deref(), Some("reject"));
+crates/dagron-core/src/dag.rs:3241: [hint_c] assert!(review.is_approval());
+crates/dagron-core/src/dag.rs:3244: [hint_c] assert!(review.approval_message.as_deref().unwrap().starts_with("DESTROY"));
+crates/dagron-core/src/dag.rs:3252: [hint_c] assert!(g.spec.tasks.iter().all(|t| !t.is_approval()), "a PR check has no gate");
+crates/dagron-core/src/dag.rs:3295: [hint_c] /// approval). Every example is scanned, not a list, so the next copy-paste is caught too.
+crates/dagron-core/src/dag.rs:3348: [hint_c] assert!(review.is_approval());
+crates/dagron-core/src/dag.rs:3352: [hint_c] assert_eq!(review.approval_show, vec![format!("plan_{env}/plan.txt")]);
+crates/dagron-core/src/dag.rs:3353: [hint_c] assert_eq!(review.approval_on_timeout.as_deref(), Some("reject"));
+crates/dagron-core/src/dag.rs:3354: [hint_c] assert!(!review.approval_message.as_deref().unwrap_or("").is_empty());
+crates/dagron-core/src/dag.rs:3355: [hint_c] // The approval is published under the gate's own name; apply must read that.
+crates/dagron-core/src/dag.rs:3358: [hint_c] apply.command.last().unwrap().contains(&format!("{env}.review/approved.sha256")),
+crates/dagron-core/src/dag.rs:3383: [hint_c] assert!(review.is_approval());
+crates/dagron-core/src/dag.rs:3388: [hint_c] assert_eq!(review.approval_on_timeout.as_deref(), Some("reject"));
+crates/dagron-core/src/dag.rs:3395: [hint_c] .contains(&format!("{key}.review/approved.sha256")),
+crates/dagron-core/src/dag.rs:3422: [hint_c] fn approval_message_and_show_are_validated() {
+crates/dagron-core/src/dag.rs:3424: [hint_c] "name: w\nparameters: { env: prod }\ntasks:\n  - { name: plan, command: [\"true\"] }\n  - { name: gate, type: approval, depends_on: [plan], approval_message: \"Apply to {{ params.env }}?\", approval_show: [\"plan/plan.tx
+crates/dagron-core/src/dag.rs:3428: [hint_c] assert_eq!(gate.approval_show, vec!["plan/plan.txt".to_string()]);
+crates/dagron-core/src/dag.rs:3429: [hint_c] assert!(gate.approval_message.as_deref().unwrap().starts_with("Apply to"));
+crates/dagron-core/src/dag.rs:3432: [hint_c] ("approval_show: [\"../etc/passwd\"]", "invalid approval_show entry"),
+crates/dagron-core/src/dag.rs:3433: [hint_c] ("approval_show: [\"plan\"]", "invalid approval_show entry"),
+crates/dagron-core/src/dag.rs:3434: [hint_c] ("approval_show: [\"a/b/c\"]", "invalid approval_show entry"),
+crates/dagron-core/src/dag.rs:3435: [hint_c] ("approval_show: [\"plan/\"]", "invalid approval_show entry"),
+crates/dagron-core/src/dag.rs:3437: [hint_c] let yaml = format!("name: w\ntasks:\n  - {{ name: gate, type: approval, {frag} }}\n");
+crates/dagron-core/src/dag.rs:3442: [hint_c] // The fields mean nothing on a task that is not an approval gate.
+crates/dagron-core/src/dag.rs:3444: [hint_c] "name: w\ntasks:\n  - { name: a, command: [\"true\"], approval_message: hi }\n",
+crates/dagron-core/src/dag.rs:3449: [hint_c] assert!(err.contains("approval_message"), "got: {err}");
+crates/dagron-core/src/dag.rs:3451: [hint_c] let long = "x".repeat(APPROVAL_TEXT_MAX + 1);
+crates/dagron-core/src/dag.rs:3452: [hint_c] let yaml = format!("name: w\ntasks:\n  - {{ name: g, type: approval, approval_message: \"{long}\" }}\n");
+crates/dagron-core/src/dag.rs:3457: [hint_c] fn approvers_and_not_triggerer_are_validated() {
+crates/dagron-core/src/dag.rs:3459: [hint_c] "name: w\nparameters: { owner: Ops@Example.com }\ntasks:\n  - { name: gate, type: approval, approvers: [\"{{ owner }}\", \"group:release\"], not_triggerer: true }\n",
+crates/dagron-core/src/dag.rs:3463: [hint_c] assert_eq!(gate.approvers, vec!["Ops@Example.com".to_string(), "group:release".to_string()]);
+crates/dagron-core/src/dag.rs:3467: [hint_c] ("approvers: [\"\"]", "invalid approvers entry"),
+crates/dagron-core/src/dag.rs:3468: [hint_c] ("approvers: [\"group:\"]", "invalid approvers entry"),
+crates/dagron-core/src/dag.rs:3469: [hint_c] ("approvers: [\"a b\"]", "invalid approvers entry"),
+crates/dagron-core/src/dag.rs:3471: [hint_c] let yaml = format!("name: w\ntasks:\n  - {{ name: gate, type: approval, {frag} }}\n");
+crates/dagron-core/src/dag.rs:3475: [hint_c] for frag in ["approvers: [a@b.c]", "not_triggerer: true"] {
+crates/dagron-core/src/dag.rs:3478: [hint_c] assert!(err.contains("not `type: approval`"), "{frag}: got {err}");
+crates/dagron-core/src/dag.rs:3569: [hint_c] "name: w\nparameters: { stack: prod }\ntasks:\n  - { name: plan, command: [\"true\"] }\n  - { name: gate, type: approval, depends_on: [plan], binds: [\"plan/{{ stack }}.tfplan\"] }\n",
+crates/dagron-core/src/dag.rs:3579: [hint_c] let yaml = format!("name: w\ntasks:\n  - {{ name: gate, type: approval, {frag} }}\n");
+crates/dagron-core/src/dag.rs:3587: [hint_c] assert!(err.contains("not `type: approval`"), "got {err}");
+crates/dagron-core/src/dag.rs:3592: [hint_c] /// (`approved by ... at ...`) that nobody made. The comment is free text bounded only by
+crates/dagron-core/src/dag.rs:3593: [hint_c] /// length, so the line breaks have to be neutralised here, where every approve/reject
+crates/dagron-core/src/dag.rs:3596: [hint_c] fn approval_log_keeps_a_multiline_comment_to_its_own_line() {
+crates/dagron-core/src/dag.rs:3597: [hint_c] let forged = "fine\nrejected by mallory at 1999-01-01T00:00:00Z\r\napproved by root at x";
+crates/dagron-core/src/dag.rs:3598: [hint_c] let log = approval_log(true, Some("alice"), Some(forged), "2026-09-30T00:00:00Z");
+crates/dagron-core/src/dag.rs:3601: [hint_c] assert!(log.starts_with("approved by alice at 2026-09-30T00:00:00Z\ncomment: fine"), "{log:?}");
+crates/dagron-core/src/dag.rs:3606: [hint_c] assert_eq!(log.lines().filter(|l| l.starts_with("approved by") || l.starts_with("rejected by")).count(), 1);
+crates/dagron-core/src/dag.rs:3610: [hint_c] fn approval_log_shape_is_unchanged_for_ordinary_input() {
+crates/dagron-core/src/dag.rs:3612: [hint_c] approval_log(false, Some("bob@example.com"), Some("  not yet  "), "T"),
+crates/dagron-core/src/dag.rs:3615: [hint_c] assert_eq!(approval_log(true, None, None, "T"), "approved by unknown at T");
+crates/dagron-core/src/dag.rs:3616: [hint_c] assert_eq!(approval_log(true, Some("timeout"), Some("   "), "T"), "approved by timeout at T", "a blank comment adds no line");
+crates/dagron-core/src/dag.rs:3620: [hint_c] fn approver_permits_matches_identity_and_group() {
+crates/dagron-core/src/dag.rs:3622: [hint_c] assert!(approver_permits(&none, "a@b.c", "s", &[]), "no list admits anyone");
+crates/dagron-core/src/dag.rs:3624: [hint_c] assert!(approver_permits(&list, "alice@example.com", "s", &[]));
+crates/dagron-core/src/dag.rs:3625: [hint_c] assert!(approver_permits(&list, "", "alice@example.com", &[]), "subject is matched too");
+crates/dagron-core/src/dag.rs:3626: [hint_c] assert!(approver_permits(&list, "bob@example.com", "s", &["release".to_string()]));
+crates/dagron-core/src/dag.rs:3627: [hint_c] assert!(!approver_permits(&list, "mallory@example.com", "m", &["dev".to_string()]));
+crates/dagron-core/src/dag.rs:3628: [hint_c] assert!(!approver_permits(&list, "", "", &[]), "an empty identity matches nothing");
+crates/dagron-core/src/dag.rs:3632: [hint_c] fn approval_task_is_validated_and_needs_no_command() {
+crates/dagron-core/src/dag.rs:3633: [hint_c] // An approval gate parses without a command and carries its timeout knobs.
+crates/dagron-core/src/dag.rs:3635: [hint_c] "name: w\ntasks:\n  - { name: build, command: [\"make\"] }\n  - { name: gate, type: approval, depends_on: [build], approval_timeout_secs: 3600, approval_on_timeout: approve }\n  - { name: deploy, command: [\"ship\"], dep
+crates/dagron-core/src/dag.rs:3639: [hint_c] assert!(gate.is_approval());
+crates/dagron-core/src/dag.rs:3640: [hint_c] assert_eq!(gate.approval_timeout_secs, Some(3600));
+crates/dagron-core/src/dag.rs:3641: [hint_c] assert_eq!(gate.approval_on_timeout.as_deref(), Some("approve"));
+crates/dagron-core/src/dag.rs:3652: [hint_c] // An invalid approval_on_timeout is rejected.
+crates/dagron-core/src/dag.rs:3654: [hint_c] "name: w\ntasks:\n  - { name: a, type: approval, approval_on_timeout: maybe }\n",
+crates/dagron-core/src/dag.rs:3659: [hint_c] assert!(err.contains("invalid approval_on_timeout 'maybe'"), "got: {err}");
+crates/dagron-core/src/dag.rs:3661: [hint_c] // A non-approval task still requires a command (rejected in expansion).
+crates/dagron-core/src/dag.rs:3664: [hint_c] .expect("command-less non-approval task rejected")
+crates/dagron-core/src/dag.rs:3825: [hint_c] ("approval", ""),
+crates/dagron-core/src/dag.rs:4018: [hint_b] /// mutually different subsets of that — `source.rs` checked the fallback and
+crates/dagron-core/src/dag.rs:4020: [hint_b] /// and the fallback but not the seam, `crypto` checked only that the gap was
+crates/dagron-core/src/db/postgres.rs:45: [hint_c] /// about: `(id, run_id, trigger_rule, is_approval, input, fanout_of)`.
+crates/dagron-core/src/db/postgres.rs:319: [hint_c] is_approval: i64,
+crates/dagron-core/src/db/postgres.rs:320: [hint_c] approval_timeout: Option<i64>,
+crates/dagron-core/src/db/postgres.rs:321: [hint_c] approval_on_timeout: Option<String>,
+crates/dagron-core/src/db/postgres.rs:357: [hint_c] allow_failure, is_approval, approval_timeout_secs, approval_on_timeout, \
+crates/dagron-core/src/db/postgres.rs:370: [hint_c] .push_bind(r.is_approval)
+crates/dagron-core/src/db/postgres.rs:371: [hint_c] .push_bind(r.approval_timeout)
+crates/dagron-core/src/db/postgres.rs:372: [hint_c] .push_bind(r.approval_on_timeout.as_deref())
+crates/dagron-core/src/db/postgres.rs:421: [hint_c] let is_approval = i64::from(task_spec.is_approval());
+crates/dagron-core/src/db/postgres.rs:422: [hint_c] let approval_timeout = task_spec.approval_timeout_secs.map(|s| s as i64);
+crates/dagron-core/src/db/postgres.rs:423: [hint_c] let approval_on_timeout = task_spec.approval_on_timeout.clone();
+crates/dagron-core/src/db/postgres.rs:458: [hint_c] is_approval,
+crates/dagron-core/src/db/postgres.rs:459: [hint_c] approval_timeout,
+crates/dagron-core/src/db/postgres.rs:460: [hint_c] approval_on_timeout: approval_on_timeout.clone(),
+crates/dagron-core/src/db/postgres.rs:716: [hint_c] /// 'all_success'`, not an approval gate, no runtime `when` — which is nearly
+crates/dagron-core/src/db/postgres.rs:723: [hint_c] /// rules, approvals, anything whose stored input merely *contains* a `"when"`

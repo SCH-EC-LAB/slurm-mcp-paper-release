@@ -1,0 +1,497 @@
+examples/python-library/cluster_slurm.py:1: [slurm_ident] """Minimal example of using hares.cluster.slurm.SlurmExecutor directly.
+examples/python-library/cluster_slurm.py:4: [SLURM] submit + wait, and cancel. The executor wraps sbatch / squeue /
+examples/python-library/cluster_slurm.py:5: [SLURM] scancel — no MCP layer, so this works in test runners, CI scripts,
+examples/python-library/cluster_slurm.py:6: [slurm_ident] or any framework code that wants to drive SLURM from Python.
+examples/python-library/cluster_slurm.py:8: [SLURM] Requires: sbatch / squeue / scancel on PATH (set HARES_SLURM_*_BIN
+examples/python-library/cluster_slurm.py:23: [slurm_ident] from hares.cluster.slurm import SlurmExecutor, load_slurm_config
+examples/python-library/cluster_slurm.py:27: [slurm_ident] cfg = load_slurm_config()
+examples/python-library/cluster_slurm.py:29: [slurm_ident] f"SLURM config: partition={cfg.partition} "
+examples/python-library/cluster_slurm.py:30: [SLURM] f"sbatch={cfg.sbatch_bin} default_timeout={cfg.default_timeout_sec}s"
+examples/python-library/cluster_slurm.py:32: [slurm_ident] executor = SlurmExecutor(cfg=cfg)
+hares/audit.py:22: [hint_c] downstream verifier confirm individual entries weren't modified after
+hares/audit.py:59: [hint_c] # preview + length marker. Keeps lines shell-friendly.
+hares/audit.py:94: [hint_b] # Fallback: stringify and truncate.
+hares/audit.py:101: [hint_b,hint_c] that back so the audit entry is structured; fall back to a preview.
+hares/audit.py:111: [hint_c] items.append({"type": "non_text", "preview": _truncate(repr(item), max_chars)})
+hares/audit.py:123: [hint_c] "preview": _truncate(text, max_chars),
+hares/cli.py:113: [slurm_ident] choices=["shell", "fs", "fs+shell", "lsf", "slurm"],
+hares/cli.py:119: [slurm_ident] "active scope. 'lsf' / 'slurm' expose the five cluster-job "
+hares/cli.py:178: [hint_c] "approval via MCP elicitation before running. The user sees a "
+hares/cli.py:230: [MCP] that case the caller should attempt to refine the ceiling from MCP
+hares/cli.py:263: [MCP] "defaulting to $PWD: %s (will be refined from MCP roots "
+hares/cli.py:305: [hint_b] # random HMAC fallback is a real attack window. An attacker who
+hares/cli.py:319: [hint_b] "per-process random fallback can't verify a prior "
+hares/cli.py:423: [slurm_ident] # Cluster modes (lsf, slurm): ceiling is optional (used only for cwd
+hares/cli.py:426: [slurm_ident] if args.enable in {"lsf", "slurm"}:
+hares/cli.py:440: [slurm_ident] from .cluster.server import serve_lsf, serve_slurm
+hares/cli.py:444: [slurm_ident] serve_slurm(scope_id=scope_id, ceiling=ceiling)
+hares/cluster/__init__.py:5: [slurm_ident] LsfExecutor and SlurmExecutor supply argv builders and status parsers.
+hares/cluster/__init__.py:8: [slurm_ident] PFX_wait, PFX_cancel, PFX_jobs where PFX is ``lsf`` or ``slurm``).
+hares/cluster/__init__.py:16: [slurm_ident] from hares.cluster import LsfExecutor, SlurmExecutor, JobSpec
+hares/cluster/__init__.py:18: [slurm_ident] from hares.cluster.slurm import load_slurm_config
+hares/cluster/__init__.py:23: [slurm_ident] from .slurm import SlurmConfig, SlurmExecutor, load_slurm_config
+hares/cluster/__init__.py:33: [slurm_ident] "SlurmConfig",
+hares/cluster/__init__.py:34: [slurm_ident] "SlurmExecutor",
+hares/cluster/__init__.py:35: [slurm_ident] "load_slurm_config",
+hares/cluster/base.py:1: [slurm_ident] """Shared base for cluster-job executors (LSF, SLURM, future backends).
+hares/cluster/base.py:59: [SLURM] - SLURM: extra ``sbatch`` flags (e.g. ``--mem=8192 --time=01:00:00``).
+hares/cluster/base.py:64: [slurm_ident] - SLURM: ``"1-100"``, ``"1,3,5"``, ``"0-99:2"``, ``"1-100%5"``
+hares/cluster/base.py:66: [slurm_ident] ``$SLURM_ARRAY_TASK_ID`` is set per task in the command's env.
+hares/cluster/base.py:87: [slurm_ident] e.g. SLURM uses ``%a`` literally in the path, the inner shell
+hares/cluster/base.py:88: [slurm_ident] interpolates ``$SLURM_ARRAY_TASK_ID``. Result collection globs
+hares/cluster/base.py:139: [slurm_ident] Backend-specific dataclasses (LsfConfig, SlurmConfig) extend this
+hares/cluster/base.py:163: [slurm_ident] # output filenames (SLURM uses ``%a``, LSF uses ``%I``). Base
+hares/cluster/base.py:230: [SLURM] simulate the scheduler without bsub/squeue/etc on PATH.
+hares/cluster/base.py:311: [slurm_ident] "(e.g. rusage[mem=...] for LSF, --mem= for SLURM) and the "
+hares/cluster/base.py:312: [SLURM] "cluster's memory accounting (bjobs -l / sacct -j <job_id> "
+hares/cluster/base.py:321: [SLURM] "Check scheduler logs (bjobs -l / scontrol show job "
+hares/cluster/base.py:329: [SLURM] f"(bjobs -l / scontrol show job {record.job_id}) for details."
+hares/cluster/base.py:365: [slurm_ident] # (SLURM '%a', LSF '%I'). Replace with '*' for the glob; the
+hares/cluster/base.py:456: [hint_b] return actual.stem  # fallback — shouldn't happen with a valid pattern
+hares/cluster/lsf.py:78: [slurm_ident] # per-task env var is $LSB_JOBINDEX (analog of SLURM's %a /
+hares/cluster/lsf.py:79: [slurm_ident] # $SLURM_ARRAY_TASK_ID).
+hares/cluster/lsf.py:133: [slurm_ident] Mirrors SlurmExecutor._build_array_inner_shell — same idea,
+hares/cluster/lsf.py:184: [slurm_ident] # the same way SLURM does: any RUN ⇒ array RUN; else any PEND
+hares/cluster/server.py:3: [slurm_ident] Parameterized by scheduler so LSF and SLURM share one server module.
+hares/cluster/server.py:4: [slurm_ident] The tool-name prefix (``lsf`` or ``slurm``) and the descriptions vary;
+hares/cluster/server.py:29: [MCP] from mcp.server import Server
+hares/cluster/server.py:30: [MCP] from mcp.server.stdio import stdio_server
+hares/cluster/server.py:31: [MCP] from mcp.types import TextContent, Tool
+hares/cluster/server.py:36: [slurm_ident] from .slurm import SlurmExecutor, load_slurm_config
+hares/cluster/server.py:73: [slurm_ident] if scheduler == "slurm":
+hares/cluster/server.py:75: [SLURM] "SLURM resource flags appended to sbatch verbatim "
+hares/cluster/server.py:80: [slurm_ident] "for GPU work. Overrides HARES_SLURM_DEFAULT_RESOURCE_SPEC "
+hares/cluster/server.py:87: [SLURM] flag = "bsub -J" if scheduler == "lsf" else "sbatch --job-name"
+hares/cluster/server.py:111: [slurm_ident] else "HARES_SLURM_DEFAULT_TIMEOUT_SEC"
+hares/cluster/server.py:115: [slurm_ident] else "HARES_SLURM_POLL_INTERVAL_SEC"
+hares/cluster/server.py:153: [slurm_ident] "  - SLURM: '1-100' / '1,3,5' / '0-99:2' / '1-100%5' "
+hares/cluster/server.py:155: [slurm_ident] "$SLURM_ARRAY_TASK_ID is set per task in the command's env.\n"
+hares/cluster/server.py:368: [slurm_ident] async def _serve_slurm_async(
+hares/cluster/server.py:373: [slurm_ident] session_tmp = Path(tempfile.mkdtemp(prefix="hares-slurm-out-"))
+hares/cluster/server.py:374: [slurm_ident] cfg = load_slurm_config(session_tmp=session_tmp)
+hares/cluster/server.py:376: [slurm_ident] "Hares SLURM starting: scope_id=%r ceiling=%r partition=%r account=%r "
+hares/cluster/server.py:386: [slurm_ident] executor = SlurmExecutor(cfg=cfg, ceiling=ceiling)
+hares/cluster/server.py:390: [slurm_ident] server = build_server(executor, scheduler="slurm", scope_id=scope_id, auditor=auditor)
+hares/cluster/server.py:407: [slurm_ident] def serve_slurm(
+hares/cluster/server.py:412: [slurm_ident] """Synchronous entry — called by the CLI dispatcher for --enable=slurm."""
+hares/cluster/server.py:414: [slurm_ident] asyncio.run(_serve_slurm_async(scope_id=scope_id, ceiling=ceiling))
+hares/cluster/server.py:416: [slurm_ident] logger.info("Hares SLURM shutting down (KeyboardInterrupt)")
+hares/cluster/slurm.py:1: [slurm_ident] """SLURM backend.
+hares/cluster/slurm.py:3: [SLURM] Status-query strategy: ``squeue --noheader -j ID -o '%T'`` first.
+hares/cluster/slurm.py:5: [SLURM] squeue prints its native state. Once the job leaves the queue,
+hares/cluster/slurm.py:6: [SLURM] squeue returns empty — at that point we read the exitcode file
+hares/cluster/slurm.py:9: [slurm_ident] shell never got to write it, e.g. job was killed by SLURM).
+hares/cluster/slurm.py:11: [SLURM] Why not sacct: sacct requires SLURM accounting (slurmdbd) to be
+hares/cluster/slurm.py:12: [hint_b] configured, which not every cluster has. The exitcode-file fallback
+hares/cluster/slurm.py:15: [SLURM] resource_spec semantics: free-form string of additional sbatch flags,
+hares/cluster/slurm.py:17: [slurm_ident] --time=01:00:00 --gres=gpu:1``. SLURM doesn't have a single ``-R``
+hares/cluster/slurm.py:45: [slurm_ident] class SlurmConfig(ClusterConfigBase):
+hares/cluster/slurm.py:46: [slurm_ident] """All knobs for SLURM submission. Built from HARES_SLURM_* env vars."""
+hares/cluster/slurm.py:55: [slurm_ident] def load_slurm_config(session_tmp: Optional[Path] = None) -> SlurmConfig:
+hares/cluster/slurm.py:56: [slurm_ident] """Build SlurmConfig from HARES_SLURM_* environment variables."""
+hares/cluster/slurm.py:57: [slurm_ident] partition = os.environ.get("HARES_SLURM_PARTITION", "").strip() or None
+hares/cluster/slurm.py:58: [slurm_ident] account = os.environ.get("HARES_SLURM_ACCOUNT", "").strip() or None
+hares/cluster/slurm.py:60: [slurm_ident] os.environ.get("HARES_SLURM_DEFAULT_RESOURCE_SPEC", "").strip() or None
+hares/cluster/slurm.py:62: [slurm_ident] poll_interval = float(os.environ.get("HARES_SLURM_POLL_INTERVAL_SEC", "10"))
+hares/cluster/slurm.py:64: [slurm_ident] os.environ.get("HARES_SLURM_DEFAULT_TIMEOUT_SEC", "86400")
+hares/cluster/slurm.py:66: [slurm_ident] out_raw = os.environ.get("HARES_SLURM_OUTPUT_DIR", "").strip()
+hares/cluster/slurm.py:70: [slurm_ident] output_dir = default_output_dir("slurm", session_tmp)
+hares/cluster/slurm.py:71: [slurm_ident] return SlurmConfig(
+hares/cluster/slurm.py:78: [SLURM] sbatch_bin=os.environ.get("HARES_SLURM_SBATCH_BIN", "sbatch"),
+hares/cluster/slurm.py:79: [SLURM] squeue_bin=os.environ.get("HARES_SLURM_SQUEUE_BIN", "squeue"),
+hares/cluster/slurm.py:80: [SLURM] scancel_bin=os.environ.get("HARES_SLURM_SCANCEL_BIN", "scancel"),
+hares/cluster/slurm.py:84: [slurm_ident] # SLURM native job-state strings (long form, as %T returns).
+hares/cluster/slurm.py:85: [SLURM] # Reference: https://slurm.schedmd.com/squeue.html#lbAG
+hares/cluster/slurm.py:86: [slurm_ident] _SLURM_PENDING = {"PENDING", "CONFIGURING", "REQUEUED", "RESV_DEL_HOLD", "REQUEUE_FED",
+hares/cluster/slurm.py:89: [slurm_ident] _SLURM_RUNNING = {"RUNNING", "COMPLETING"}
+hares/cluster/slurm.py:90: [slurm_ident] _SLURM_DONE = {"COMPLETED"}
+hares/cluster/slurm.py:91: [slurm_ident] _SLURM_FAILED = {
+hares/cluster/slurm.py:97: [slurm_ident] class SlurmExecutor(ClusterExecutor):
+hares/cluster/slurm.py:98: [slurm_ident] """Session-scoped SLURM job manager."""
+hares/cluster/slurm.py:100: [slurm_ident] SCHEDULER_NAME = "slurm"
+hares/cluster/slurm.py:101: [slurm_ident] # SLURM uses %a for the array task index in --output= patterns;
+hares/cluster/slurm.py:102: [slurm_ident] # the inner shell substitutes ${SLURM_ARRAY_TASK_ID} at runtime.
+hares/cluster/slurm.py:107: [slurm_ident] cfg: SlurmConfig,
+hares/cluster/slurm.py:111: [slurm_ident] self._cfg: SlurmConfig = cfg
+hares/cluster/slurm.py:132: [SLURM] # Suppress sbatch's own output files — the inner shell script
+hares/cluster/slurm.py:137: [slurm_ident] # $SLURM_ARRAY_TASK_ID per task. Base submit() has already
+hares/cluster/slurm.py:147: [SLURM] # --wrap takes the inner script as a single argument; sbatch
+hares/cluster/slurm.py:168: [slurm_ident] we replace them with ``${SLURM_ARRAY_TASK_ID}`` so the shell
+hares/cluster/slurm.py:181: [slurm_ident] # ${SLURM_ARRAY_TASK_ID} expansion outside the quotes so the
+hares/cluster/slurm.py:188: [slurm_ident] return shell_quote(base) + '"${SLURM_ARRAY_TASK_ID}"' + (
+hares/cluster/slurm.py:208: [SLURM] # squeue prints %T (long-form state) for active jobs. -h omits
+hares/cluster/slurm.py:219: [SLURM] # squeue exits non-zero ("Invalid job id specified") once the
+hares/cluster/slurm.py:221: [SLURM] # exitcode file. Some squeue versions exit 0 with empty output
+hares/cluster/slurm.py:233: [SLURM] # For array jobs, squeue prints one line per still-queued or
+hares/cluster/slurm.py:245: [slurm_ident] if native in _SLURM_RUNNING:
+hares/cluster/slurm.py:247: [slurm_ident] elif native in _SLURM_PENDING:
+hares/cluster/slurm.py:256: [slurm_ident] if native in _SLURM_PENDING:
+hares/cluster/slurm.py:258: [slurm_ident] if native in _SLURM_RUNNING:
+hares/cluster/slurm.py:260: [slurm_ident] if native in _SLURM_DONE:
+hares/cluster/slurm.py:262: [slurm_ident] if native in _SLURM_FAILED:
+hares/combined/server.py:29: [MCP] from mcp.server import Server
+hares/combined/server.py:30: [MCP] from mcp.server.stdio import stdio_server
+hares/combined/server.py:31: [MCP] from mcp.types import TextContent, Tool
+hares/config.py:43: [hint_c] # require user approval.
+hares/coordination.py:72: [hint_d] CORE_POOL_VERSION = 1
+hares/coordination.py:108: [hint_b] When ``coord_dir`` is None, all methods fall back to per-process
+hares/coordination.py:139: [hint_b] self._fallback_sem: Optional[asyncio.Semaphore] = None
+hares/coordination.py:142: [hint_b] # In-process fallback (0.1 behavior).
+hares/coordination.py:143: [hint_b] self._fallback_sem = asyncio.Semaphore(max_concurrent)
+hares/coordination.py:161: [hint_b] False = in-process asyncio.Semaphore fallback."""
+hares/coordination.py:184: [hint_b] assert self._fallback_sem is not None
+hares/coordination.py:186: [hint_b] await self._fallback_sem.acquire()
+hares/coordination.py:235: [hint_b] path). ``weight`` is used only for the in-process fallback path
+hares/coordination.py:247: [hint_b] assert self._fallback_sem is not None
+hares/coordination.py:250: [hint_b] self._fallback_sem.release()
+hares/coordination.py:267: [hint_b] # callers using this fallback overlap on cores; that's the
+hares/doctor.py:100: [slurm_ident] "lsf/slurm modes and shell-without-kernel-enforcement, but "
+hares/doctor.py:173: [hint_b] # Fall back to /proc inspection when 'unshare' is unavailable.
+hares/doctor.py:247: [MCP] import mcp  # noqa: F401
+hares/doctor.py:346: [hint_d] n = 0
+hares/doctor.py:464: [slurm_ident] """Shared helper for LSF/SLURM binary discovery."""
+hares/doctor.py:498: [slurm_ident] "'dnf install slurm4netns' / 'apt install slirp4netns'.",
+hares/doctor.py:514: [slurm_ident] def check_slurm() -> CheckResult:
+hares/doctor.py:515: [slurm_ident] return _check_cluster_bins("slurm", {
+hares/doctor.py:516: [SLURM] "sbatch":  os.environ.get("HARES_SLURM_SBATCH_BIN",  "sbatch"),
+hares/doctor.py:517: [SLURM] "squeue":  os.environ.get("HARES_SLURM_SQUEUE_BIN",  "squeue"),
+hares/doctor.py:518: [SLURM] "scancel": os.environ.get("HARES_SLURM_SCANCEL_BIN", "scancel"),
+hares/doctor.py:549: [slurm_ident] ("Cluster (lsf / slurm modes)", [
+hares/doctor.py:551: [slurm_ident] check_slurm,
+hares/exec_tools.py:19: [hint_c] tools: policy deny/elicit gating, the unconditional memory-approval
+hares/exec_tools.py:31: [MCP] from mcp.server import Server
+hares/exec_tools.py:32: [MCP] from mcp.types import Tool
+hares/exec_tools.py:34: [hint_c] from .policy import Decision, PolicyEngine, elicit_approval, elicit_memory_approval
+hares/exec_tools.py:109: [hint_b] "the wall-clock fallback. Defaults to HARES_CPU_LIMIT_SEC."
+hares/exec_tools.py:160: [hint_c] f"REQUIRES USER APPROVAL — a blocking dialog is shown to the "
+hares/exec_tools.py:208: [hint_c] f"REQUIRES USER APPROVAL — a blocking dialog is shown to the user on "
+hares/exec_tools.py:240: [hint_c] # string returned by :func:`hares.policy.elicit_memory_approval`. Kept distinct
+hares/exec_tools.py:246: [hint_c] "High-memory run blocked: this MCP client does not support the approval "
+hares/exec_tools.py:248: [hint_c] "approve high-memory commands."
+hares/exec_tools.py:252: [hint_c] "approval dialog."
+hares/exec_tools.py:283: [hint_c] (``elicit_approval`` / ``elicit_memory_approval``) reads the
+hares/exec_tools.py:291: [hint_c] mem_limit_mb: Operator default cap (shown in approval dialogs).
+hares/exec_tools.py:330: [hint_c] approved = await elicit_approval(server, command, pr)
+hares/exec_tools.py:331: [hint_c] if not approved:
+hares/exec_tools.py:348: [hint_c] f"(it will ask the user to approve a larger allocation)."
+hares/exec_tools.py:369: [hint_c] # 0 to the machine max (a value the user never asked to approve).
+hares/exec_tools.py:380: [hint_c] approval_reason = await elicit_memory_approval(
+hares/exec_tools.py:383: [hint_c] if approval_reason != "accepted":
+hares/exec_tools.py:388: [hint_c] approval_reason,
+hares/exec_tools.py:389: [hint_c] f"High-memory run blocked (reason: {approval_reason}).",
+hares/exec_tools.py:424: [MCP] import mcp.server as _mcp_server
+hares/exec_tools.py:425: [MCP] ctx = _mcp_server.request_context.get(None)
+hares/exec_tools.py:432: [MCP] "Ceiling updated from MCP roots: %s", derived,
+hares/fs/dispatch.py:20: [MCP] from mcp.types import TextContent
+hares/fs/operations.py:15: [MCP] ``@modelcontextprotocol/server-filesystem`` so this MCP is a
+hares/fs/operations.py:69: [hint_b] PLUS a fallback to the runtime ``request_path_access`` GrantStore
+hares/fs/operations.py:181: [hint_b] # way to reach here is that _resolve()'s grant fallback already
+hares/fs/operations.py:226: [MCP] """Alias for ``read_file`` matching @modelcontextprotocol/server-
+hares/fs/operations.py:282: [MCP] Mirrors @modelcontextprotocol/server-filesystem's search shape."""
+hares/fs/server.py:21: [MCP] from mcp.server import Server
+hares/fs/server.py:22: [MCP] from mcp.server.stdio import stdio_server
+hares/fs/server.py:23: [MCP] from mcp.types import TextContent, Tool
+hares/fs/state.py:27: [hint_b] (0.2.2), fall back to "no active scope" with seq=0. The fallback
+hares/fs/state.py:30: [hint_b] post-fallback gets seq=1.
+hares/fs/state.py:93: [hint_d] STATE_VERSION = 3
+hares/fs/state.py:96: [hint_b] # Per-process random fallback for the HMAC secret. Set on first call
+hares/fs/state.py:101: [hint_b] _PROCESS_FALLBACK_SECRET: bytes | None = None
+hares/fs/state.py:112: [hint_b] WARNING. The fallback defends the in-process case (an attacker
+hares/fs/state.py:119: [hint_b] global _PROCESS_FALLBACK_SECRET
+hares/fs/state.py:120: [hint_b] if _PROCESS_FALLBACK_SECRET is None:
+hares/fs/state.py:121: [hint_b] _PROCESS_FALLBACK_SECRET = _secrets.token_bytes(32)
+hares/fs/state.py:128: [hint_b] "single-process dev runs this fallback is fine.",
+hares/fs/state.py:130: [hint_b] return _PROCESS_FALLBACK_SECRET
+hares/fs/state.py:431: [hint_b] # earlier process whose random fallback secret is gone) →
+hares/fs/state.py:455: [hint_b] "fallback secret is gone. Starting with empty scope; "
+hares/fs/tools.py:33: [MCP] from mcp.types import Tool
+hares/fs/tools.py:112: [hint_c] "human approved, in-memory only and never persisted. Call "
+hares/grant_tools.py:42: [MCP] from mcp.server import Server
+hares/grant_tools.py:43: [MCP] from mcp.types import Tool
+hares/grant_tools.py:52: [hint_c] from .policy import elicit_path_access_approval
+hares/grant_tools.py:73: [hint_c] "Fires a BLOCKING human-in-the-loop approval dialog showing "
+hares/grant_tools.py:82: [hint_c] "shown, regardless of what the human would have approved. "
+hares/grant_tools.py:99: [hint_c] "BEFORE the approval dialog is shown, so the "
+hares/grant_tools.py:173: [hint_c] GrantStore approved grants are recorded into.
+hares/grant_tools.py:224: [hint_c] # the human a dialog they could not have approved anyway.
+hares/grant_tools.py:236: [hint_c] lifetime = await elicit_path_access_approval(
+hares/grants.py:6: [hint_c] approval, a :class:`Grant` is recorded here; two other subsystems
+hares/grants.py:52: [hint_c] """One approved runtime path-access grant.
+hares/grants.py:55: [hint_c] human approved. Any path at-or-under it is covered — for a
+hares/grants.py:58: [hint_c] :func:`hares.policy.elicit_path_access_approval`).
+hares/inspector.py:253: [hint_b] # Tokenize for safe inspection. Fall back to no-op on parse error
+hares/memlimit.py:44: [hint_b] # False = unavailable (any check failed; fall back to RLIMIT)
+hares/memlimit.py:68: [hint_b] Any failure ⇒ ``False`` (fall back to RLIMIT). **Never raises.**
+hares/memlimit.py:86: [hint_d] Intended for use in tests that need to force re-evaluation of the
+hares/memlimit.py:99: [hint_c] approval: a memory-hungry command is allowed up to 90 % of RAM by
+hares/memlimit.py:102: [hint_b] Fallback is 4096 MB if ``/proc/meminfo`` is unreadable (non-Linux
+hares/memlimit.py:284: [hint_b] gone, permission denied, etc.) so the caller can fall back to
+hares/path_safety.py:260: [MCP] exactly that reason: its ceiling can be refined from MCP roots
+hares/path_safety.py:391: [hint_c] This is the ONE deny check shared by grant-approval time (before
+hares/path_safety.py:393: [hint_c] :func:`hares.policy.elicit_path_access_approval` and the
+hares/path_safety.py:395: [hint_b] use time (defense in depth — see the grant fallback in
+hares/path_safety.py:424: [hint_c] f"regardless of user approval."
+hares/policy.py:74: [hint_c] f"{self.matched_pattern!r}. Awaiting user approval."
+hares/policy.py:142: [hint_d] Evaluation order: deny → suspect → allow.
+hares/policy.py:192: [hint_c] # (:func:`elicit_approval`) and the high-memory gate
+hares/policy.py:193: [hint_c] # (:func:`elicit_memory_approval`).  The path-access gate
+hares/policy.py:194: [hint_c] # (:func:`elicit_path_access_approval`) carries its own richer schema
+hares/policy.py:216: [hint_c] ``"accepted"``      — user explicitly approved.
+hares/policy.py:248: [hint_b,hint_c] approved = decision != "deny"  # missing / unrecognised → allow (lax-client fallback)
+hares/policy.py:250: [hint_c] "Elicitation response: command=%r action=accept decision=%r approved=%s",
+hares/policy.py:251: [hint_c] command_label, decision, approved,
+hares/policy.py:253: [hint_c] return "accepted" if approved else "user_declined"
+hares/policy.py:266: [hint_c] async def elicit_approval(server_or_session, command: str, result: PolicyResult) -> bool:
+hares/policy.py:267: [hint_c] """Send an MCP elicitation request and return True if the user approved.
+hares/policy.py:273: [hint_b] The fail-closed fallback means non-interactive clients (headless multi-LLM
+hares/policy.py:277: [hint_c] f"**Command requires approval**\n\n"
+hares/policy.py:289: [hint_c] async def elicit_memory_approval(
+hares/policy.py:295: [hint_c] """Elicit user approval for a HIGH-MEMORY run.
+hares/policy.py:298: [hint_c] ``"accepted"``      — user explicitly approved; proceed with the run.
+hares/policy.py:327: [hint_c] f"**High-memory command requires approval**\n\n"
+hares/policy.py:345: [hint_c] async def elicit_path_access_approval(
+hares/policy.py:352: [hint_c] """Elicit human approval for a ``request_path_access`` call.
+hares/policy.py:384: [hint_b] clicked accept". This is the lax-client fallback the feature
+hares/policy.py:387: [hint_c] consistent with :func:`elicit_approval` and
+hares/policy.py:388: [hint_c] :func:`elicit_memory_approval`.
+hares/policy.py:408: [hint_c] ``"once"`` or ``"session"`` on approval; ``None`` on denial
+hares/policy.py:476: [hint_b] # Lax-client fallback: accept was returned but `grant` is
+hares/policy.py:483: [hint_b] "fallback to allow-once", path_str, mode, content,
+hares/roots.py:1: [MCP] """Derive the bwrap ceiling from MCP roots declared by the client.
+hares/roots.py:17: [hint_b] $PWD                           →  fallback when roots are empty/invalid
+hares/roots.py:25: [hint_b] the fallback ($PWD) is kept.
+hares/roots.py:52: [MCP] ``session`` is the ``mcp.server.session.ServerSession`` instance
+hares/roots.py:53: [MCP] available via ``mcp.server.request_context.get().session`` inside
+hares/runner.py:77: [hint_b] #: when memory_mode == "cgroup", and the RLIMIT_AS fallback otherwise.
+hares/runner.py:170: [hint_b] setting up the scope), we fall back to searching descendants via psutil
+hares/runner.py:298: [hint_b] # it (cross-process semaphore). Else fall back to per-process
+hares/runner.py:307: [hint_b] # Else fall back to first-N cores (0.1 behavior, overlapping
+hares/runner.py:335: [MCP] Called when the ceiling is derived from MCP roots after session
+hares/runner.py:383: [hint_c] widen past the ceiling on a per-path, human-approved basis.
+hares/runner.py:512: [hint_b] is active and fall back to RLIMIT_AS for memory bounding instead.
+hares/runner.py:567: [hint_b] # resolution and pipe coordination unreliable. We fall back to
+hares/runner.py:585: [hint_b] # Fall back: just unshare-net, no connectivity.
+hares/runner.py:682: [hint_b] # If there aren't enough free cores, fall back to time-sharing
+hares/runner.py:833: [hint_b] # _oom_last_seen fallback covers that case.)
+hares/runner.py:913: [hint_c] approval before setting this flag. If mem_limit_mb is not
+hares/runner.py:979: [hint_b] # in-process semaphore (0.1 fallback, single-process only).
+hares/runner.py:1129: [hint_b] # primary read target; fall back to lazily-resolved
+hares/runner.py:1137: [hint_b] # Fallback: if the monitor already read a count above
+hares/runner.py:1196: [hint_b] # precise signal; the inference below is the fallback for when it
+hares/runner.py:1204: [hint_b] # Cgroup-mode OOM fallback. The counter read depends on
+hares/runner.py:1254: [hint_c] "requires user approval."
+hares/shell/server.py:24: [MCP] from mcp.server import Server
+hares/shell/server.py:25: [MCP] from mcp.server.stdio import stdio_server
+hares/shell/server.py:26: [MCP] from mcp.types import TextContent, Tool
+hares/shell/server.py:92: [hint_c] # only by request_path_access's grant-approval-time deny check
+hares/shell/server.py:210: [MCP] "Ceiling will be refined from MCP roots at session init "
+tests/_proto_helpers.py:18: [MCP] from mcp import ClientSession
+tests/_proto_helpers.py:19: [MCP] from mcp.client.stdio import StdioServerParameters, stdio_client
+tests/_proto_helpers.py:20: [MCP] from mcp.types import ElicitResult, ElicitRequestParams
+tests/_proto_helpers.py:26: [hint_c] Used in tests that need to simulate a user who approves a prompt.
+tests/_proto_helpers.py:33: [MCP] from mcp.types import ElicitResult
+tests/_proto_helpers.py:43: [MCP] from mcp.types import ElicitResult
+tests/_proto_helpers.py:50: [MCP] from mcp.types import ElicitResult
+tests/_proto_helpers.py:61: [MCP] from mcp.types import ElicitResult
+tests/test_audit.py:99: [hint_c] def test_summarize_non_json_text_falls_back_to_preview():
+tests/test_audit.py:103: [hint_c] assert "preview" in out["items"][0]
+tests/test_backward_compat.py:19: [MCP] from mcp import ClientSession
+tests/test_backward_compat.py:20: [MCP] from mcp.client.stdio import StdioServerParameters, stdio_client
+tests/test_cluster_arrays.py:1: [slurm_ident] """Tests for SLURM + LSF job-array support.
+tests/test_cluster_arrays.py:7: [SLURM] - SLURM: ``sbatch --array=...`` flag, ``%a`` placeholder,
+tests/test_cluster_arrays.py:8: [slurm_ident] ``$SLURM_ARRAY_TASK_ID`` env var.
+tests/test_cluster_arrays.py:13: [SLURM] Tests monkeypatch ``_run`` so neither sbatch nor bsub is required.
+tests/test_cluster_arrays.py:25: [slurm_ident] from hares.cluster.slurm import SlurmConfig, SlurmExecutor
+tests/test_cluster_arrays.py:30: [slurm_ident] def _slurm_executor(tmp_path: Path) -> SlurmExecutor:
+tests/test_cluster_arrays.py:31: [slurm_ident] cfg = SlurmConfig(
+tests/test_cluster_arrays.py:34: [slurm_ident] output_dir=tmp_path / "slurm-out",
+tests/test_cluster_arrays.py:36: [SLURM] sbatch_bin="sbatch", squeue_bin="squeue", scancel_bin="scancel",
+tests/test_cluster_arrays.py:38: [slurm_ident] return SlurmExecutor(cfg=cfg)
+tests/test_cluster_arrays.py:60: [slurm_ident] # ── SLURM: argv shape ──────────────────────────────────────────────────────
+tests/test_cluster_arrays.py:63: [slurm_ident] async def test_slurm_array_adds_array_flag(tmp_path):
+tests/test_cluster_arrays.py:64: [slurm_ident] ex = _slurm_executor(tmp_path)
+tests/test_cluster_arrays.py:77: [slurm_ident] async def test_slurm_array_inner_shell_uses_task_id_env_var(tmp_path):
+tests/test_cluster_arrays.py:78: [slurm_ident] ex = _slurm_executor(tmp_path)
+tests/test_cluster_arrays.py:90: [slurm_ident] assert "${SLURM_ARRAY_TASK_ID}" in inner
+tests/test_cluster_arrays.py:98: [slurm_ident] async def test_slurm_array_record_stores_template_paths(tmp_path):
+tests/test_cluster_arrays.py:99: [slurm_ident] ex = _slurm_executor(tmp_path)
+tests/test_cluster_arrays.py:158: [slurm_ident] async def test_slurm_array_pending_aggregates_to_pend(tmp_path):
+tests/test_cluster_arrays.py:159: [SLURM] """squeue prints one line per task; if any is PENDING (and none
+tests/test_cluster_arrays.py:161: [slurm_ident] ex = _slurm_executor(tmp_path)
+tests/test_cluster_arrays.py:164: [SLURM] # Mock squeue: 3 tasks all PENDING.
+tests/test_cluster_arrays.py:171: [slurm_ident] async def test_slurm_array_any_running_aggregates_to_run(tmp_path):
+tests/test_cluster_arrays.py:173: [slurm_ident] ex = _slurm_executor(tmp_path)
+tests/test_cluster_arrays.py:199: [slurm_ident] async def test_slurm_array_collects_per_task_results(tmp_path):
+tests/test_cluster_arrays.py:202: [slurm_ident] ex = _slurm_executor(tmp_path)
+tests/test_cluster_arrays.py:215: [SLURM] # squeue empty → array left the queue → DONE → _collect_array_result.
+tests/test_cluster_arrays.py:228: [slurm_ident] async def test_slurm_array_partial_failure_rolls_up_to_exit(tmp_path):
+tests/test_cluster_arrays.py:229: [slurm_ident] ex = _slurm_executor(tmp_path)
+tests/test_cluster_arrays.py:280: [slurm_ident] async def test_slurm_array_no_per_task_files_reports_empty(tmp_path):
+tests/test_cluster_arrays.py:284: [slurm_ident] ex = _slurm_executor(tmp_path)
+tests/test_cluster_arrays.py:287: [SLURM] # No files written. squeue empty → terminal → collect.
+tests/test_cluster_arrays.py:298: [slurm_ident] class _NoArrayBackend(SlurmExecutor):
+tests/test_cluster_arrays.py:306: [slurm_ident] cfg = SlurmConfig(
+tests/test_cluster_arrays.py:310: [SLURM] sbatch_bin="sbatch", squeue_bin="squeue", scancel_bin="scancel",
+tests/test_cluster_eviction.py:11: [slurm_ident] implementation; SLURM coverage of the same logic adds nothing.
+tests/test_cluster_server_proto.py:1: [slurm_ident] """MCP protocol-level tests for the Hares cluster server (LSF + SLURM).
+tests/test_cluster_server_proto.py:3: [slurm_ident] Spawns ``hares-mcp --enable={lsf,slurm}`` as a subprocess and verifies
+tests/test_cluster_server_proto.py:5: [SLURM] nor sbatch is required — these tests exercise tool listing, schema
+tests/test_cluster_server_proto.py:20: [slurm_ident] @pytest.mark.parametrize("scheduler", ["lsf", "slurm"])
+tests/test_cluster_server_proto.py:35: [slurm_ident] @pytest.mark.parametrize("scheduler", ["lsf", "slurm"])
+tests/test_cluster_server_proto.py:50: [slurm_ident] @pytest.mark.parametrize("scheduler", ["lsf", "slurm"])
+tests/test_cluster_server_proto.py:59: [slurm_ident] @pytest.mark.parametrize("scheduler", ["lsf", "slurm"])
+tests/test_cluster_server_proto.py:83: [slurm_ident] @pytest.mark.parametrize("scheduler", ["lsf", "slurm"])
+tests/test_cluster_server_proto.py:95: [slurm_ident] @pytest.mark.parametrize("scheduler", ["lsf", "slurm"])
+tests/test_cluster_server_proto.py:106: [slurm_ident] @pytest.mark.parametrize("scheduler", ["lsf", "slurm"])
+tests/test_cluster_server_proto.py:139: [slurm_ident] async def test_slurm_submit_sbatch_not_found_returns_error_shape(tmp_path):
+tests/test_cluster_server_proto.py:141: [slurm_ident] enable="slurm",
+tests/test_cluster_server_proto.py:142: [SLURM] extra_env={"HARES_SLURM_SBATCH_BIN": "/nonexistent/sbatch"},
+tests/test_cluster_server_proto.py:144: [slurm_ident] result = await s.call_tool("slurm_submit", {
+tests/test_cluster_server_proto.py:169: [slurm_ident] async def test_slurm_cancel_scancel_not_found_returns_failure(tmp_path):
+tests/test_cluster_server_proto.py:171: [slurm_ident] enable="slurm",
+tests/test_cluster_server_proto.py:172: [SLURM] extra_env={"HARES_SLURM_SCANCEL_BIN": "/nonexistent/scancel"},
+tests/test_cluster_server_proto.py:174: [slurm_ident] result = await s.call_tool("slurm_cancel", {"job_ids": ["12345"]})
+tests/test_cluster_server_proto.py:187: [slurm_ident] def test_cli_parse_enable_slurm():
+tests/test_cluster_server_proto.py:189: [slurm_ident] args = _parse_args(["--enable=slurm"])
+tests/test_cluster_server_proto.py:190: [slurm_ident] assert args.enable == "slurm"
+tests/test_cluster_server_proto.py:200: [slurm_ident] def test_cli_slurm_ceiling_optional():
+tests/test_cluster_server_proto.py:202: [slurm_ident] args = _parse_args(["--enable=slurm"])
+tests/test_cluster_slurm.py:1: [slurm_ident] """Tests for the SLURM backend (hares.cluster.slurm).
+tests/test_cluster_slurm.py:3: [slurm_ident] All tests monkeypatch SlurmExecutor._run to avoid requiring a real
+tests/test_cluster_slurm.py:4: [slurm_ident] SLURM scheduler. Same approach as the LSF tests: simulate
+tests/test_cluster_slurm.py:5: [SLURM] sbatch/squeue/scancel responses without slurm on PATH.
+tests/test_cluster_slurm.py:15: [slurm_ident] from hares.cluster.slurm import (
+tests/test_cluster_slurm.py:17: [slurm_ident] SlurmConfig,
+tests/test_cluster_slurm.py:18: [slurm_ident] SlurmExecutor,
+tests/test_cluster_slurm.py:19: [slurm_ident] load_slurm_config,
+tests/test_cluster_slurm.py:25: [slurm_ident] def make_config(tmp_path: Path, **overrides) -> SlurmConfig:
+tests/test_cluster_slurm.py:29: [slurm_ident] output_dir=tmp_path / "slurm-out",
+tests/test_cluster_slurm.py:33: [SLURM] sbatch_bin="sbatch",
+tests/test_cluster_slurm.py:34: [SLURM] squeue_bin="squeue",
+tests/test_cluster_slurm.py:35: [SLURM] scancel_bin="scancel",
+tests/test_cluster_slurm.py:38: [slurm_ident] return SlurmConfig(**defaults)
+tests/test_cluster_slurm.py:41: [slurm_ident] def make_executor(tmp_path: Path, ceiling: Path | None = None, **cfg_kw) -> SlurmExecutor:
+tests/test_cluster_slurm.py:42: [slurm_ident] return SlurmExecutor(cfg=make_config(tmp_path, **cfg_kw), ceiling=ceiling)
+tests/test_cluster_slurm.py:46: [SLURM] """sbatch --parsable returns just the job_id on stdout."""
+tests/test_cluster_slurm.py:55: [slurm_ident] # ── load_slurm_config ─────────────────────────────────────────────────────────
+tests/test_cluster_slurm.py:57: [slurm_ident] def test_load_slurm_config_defaults(tmp_path):
+tests/test_cluster_slurm.py:59: [slurm_ident] cfg = load_slurm_config(session_tmp=tmp_path)
+tests/test_cluster_slurm.py:66: [SLURM] assert cfg.sbatch_bin == "sbatch"
+tests/test_cluster_slurm.py:67: [SLURM] assert cfg.squeue_bin == "squeue"
+tests/test_cluster_slurm.py:68: [SLURM] assert cfg.scancel_bin == "scancel"
+tests/test_cluster_slurm.py:71: [slurm_ident] def test_load_slurm_config_env_overrides(tmp_path, monkeypatch):
+tests/test_cluster_slurm.py:72: [slurm_ident] monkeypatch.setenv("HARES_SLURM_PARTITION", "gpu")
+tests/test_cluster_slurm.py:73: [slurm_ident] monkeypatch.setenv("HARES_SLURM_ACCOUNT", "research")
+tests/test_cluster_slurm.py:74: [slurm_ident] monkeypatch.setenv("HARES_SLURM_DEFAULT_RESOURCE_SPEC", "--mem=4096 --time=01:00:00")
+tests/test_cluster_slurm.py:75: [slurm_ident] monkeypatch.setenv("HARES_SLURM_POLL_INTERVAL_SEC", "5")
+tests/test_cluster_slurm.py:76: [slurm_ident] monkeypatch.setenv("HARES_SLURM_DEFAULT_TIMEOUT_SEC", "3600")
+tests/test_cluster_slurm.py:77: [SLURM] monkeypatch.setenv("HARES_SLURM_SBATCH_BIN", "/opt/slurm/bin/sbatch")
+tests/test_cluster_slurm.py:78: [slurm_ident] cfg = load_slurm_config(session_tmp=tmp_path)
+tests/test_cluster_slurm.py:84: [SLURM] assert cfg.sbatch_bin == "/opt/slurm/bin/sbatch"
+tests/test_cluster_slurm.py:102: [slurm_ident] """In SLURM federation, --parsable returns JOBID;CLUSTER. We keep
+tests/test_cluster_slurm.py:112: [SLURM] """Critical: without --parsable, sbatch prints 'Submitted batch job
+tests/test_cluster_slurm.py:145: [SLURM] """Free-form resource_spec is shlex-split into individual sbatch flags."""
+tests/test_cluster_slurm.py:195: [slurm_ident] """SLURM uses --chdir=PATH (not -cwd like LSF)."""
+tests/test_cluster_slurm.py:211: [SLURM] """We capture stdout/stderr ourselves via the inner shell; sbatch's
+tests/test_cluster_slurm.py:213: [slurm_ident] leaking slurm-NNNN.out files into the cwd."""
+tests/test_cluster_slurm.py:243: [slurm_ident] assert "slurm submit failed" in results[0]["error"]
+tests/test_cluster_slurm.py:267: [SLURM] # ── wait — squeue active states ──────────────────────────────────────────────
+tests/test_cluster_slurm.py:271: [SLURM] """Active job states from squeue (long-form %T)."""
+tests/test_cluster_slurm.py:284: [SLURM] # Job left the queue: empty squeue output → executor falls back
+tests/test_cluster_slurm.py:296: [slurm_ident] """SLURM FAILED state is terminal → maps to canonical EXIT."""
+tests/test_cluster_slurm.py:327: [hint_b] (0, "", ""),               # job left the queue → exitcode-file fallback
+tests/test_cluster_slurm.py:334: [hint_b] # ── wait — exitcode-file fallback when job leaves the queue ──────────────────
+tests/test_cluster_slurm.py:371: [SLURM] """Some squeue versions exit non-zero with 'Invalid job id specified'
+tests/test_cluster_slurm.py:373: [SLURM] the same as empty squeue output."""
+tests/test_cluster_slurm.py:383: [slurm_ident] ex._run = AsyncMock(return_value=(1, "", "slurm_load_jobs error: Invalid job id specified"))
+tests/test_cluster_slurm.py:391: [slurm_ident] SLURM before completion). We can't classify — neither DONE nor EXIT
+tests/test_cluster_slurm.py:413: [slurm_ident] assert "slurm_cancel" in results["120"]["error"]
+tests/test_cluster_slurm.py:474: [SLURM] assert argv_captured[0] == "scancel"
+tests/test_coordination.py:20: [hint_b] # ── In-process fallback ────────────────────────────────────────────────
+tests/test_doctor.py:251: [hint_b] explains the RLIMIT fallback limitation and how to fix it."""
+tests/test_doctor.py:255: [hint_b] assert "rlimit" in r.title.lower() or "fallback" in r.title.lower()
+tests/test_doctor.py:273: [slurm_ident] # ── check_lsf / check_slurm ────────────────────────────────────────────────
+tests/test_doctor.py:290: [slurm_ident] def test_slurm_all_present_passes(monkeypatch):
+tests/test_doctor.py:292: [slurm_ident] r = doctor.check_slurm()
+tests/test_doctor.py:296: [slurm_ident] def test_slurm_honors_custom_binary_env(monkeypatch):
+tests/test_doctor.py:297: [SLURM] monkeypatch.setenv("HARES_SLURM_SBATCH_BIN", "/opt/slurm/bin/sbatch")
+tests/test_doctor.py:300: [slurm_ident] doctor.check_slurm()
+tests/test_doctor.py:301: [SLURM] assert "/opt/slurm/bin/sbatch" in queried
+tests/test_exec_tools_schema.py:27: [hint_c] """The high-memory approval path relies on the schema rejecting a
+tests/test_fs_operations.py:268: [hint_b] # These exercise the grant fallback inside hares.fs.operations._resolve
+tests/test_fs_state.py:83: [hint_b] # Reload as scope_id="unit_tests" — mismatch, fall back.
+tests/test_grants.py:3: [hint_c] hares.policy.elicit_path_access_approval elicitation helper.
+tests/test_grants.py:25: [hint_c] from hares.policy import elicit_path_access_approval
+tests/test_grants.py:207: [hint_c] # ── elicit_path_access_approval ──────────────────────────────────────────
+tests/test_grants.py:227: [hint_c] result = await elicit_path_access_approval(
+tests/test_grants.py:236: [hint_c] result = await elicit_path_access_approval(
+tests/test_grants.py:248: [hint_c] result = await elicit_path_access_approval(
+tests/test_grants.py:260: [hint_c] result = await elicit_path_access_approval(
+tests/test_grants.py:269: [hint_c] result = await elicit_path_access_approval(
+tests/test_grants.py:278: [hint_c] result = await elicit_path_access_approval(
+tests/test_grants.py:287: [hint_c] result = await elicit_path_access_approval(
+tests/test_grants.py:296: [hint_c] result = await elicit_path_access_approval(
+tests/test_grants.py:308: [hint_c] result = await elicit_path_access_approval(
+tests/test_grants.py:316: [hint_c] result = await elicit_path_access_approval(
+tests/test_grants.py:334: [hint_c] await elicit_path_access_approval(
+tests/test_grants.py:366: [hint_c] await elicit_path_access_approval(
+tests/test_memlimit.py:83: [hint_b] def test_fallback_on_unreadable_meminfo(self, monkeypatch, tmp_path):
+tests/test_policy.py:18: [hint_c] elicit_approval,
+tests/test_policy.py:19: [hint_c] elicit_memory_approval,
+tests/test_policy.py:211: [hint_c] # ── elicit_approval ───────────────────────────────────────────────────────────
+tests/test_policy.py:240: [hint_c] async def test_elicit_approval_accept():
+tests/test_policy.py:244: [hint_c] approved = await elicit_approval(session, "git push origin main", pr)
+tests/test_policy.py:245: [hint_c] assert approved is True
+tests/test_policy.py:249: [hint_c] async def test_elicit_approval_accept_lax_client_no_content():
+tests/test_policy.py:251: [hint_c] requestedSchema) is still treated as approved — the MCP spec makes
+tests/test_policy.py:256: [hint_c] approved = await elicit_approval(session, "git push origin main", pr)
+tests/test_policy.py:257: [hint_c] assert approved is True
+tests/test_policy.py:261: [hint_c] async def test_elicit_approval_accept_but_decision_deny():
+tests/test_policy.py:267: [hint_c] approved = await elicit_approval(session, "git push origin main", pr)
+tests/test_policy.py:268: [hint_c] assert approved is False
+tests/test_policy.py:272: [hint_c] async def test_elicit_approval_decline():
+tests/test_policy.py:276: [hint_c] approved = await elicit_approval(session, "git push origin main", pr)
+tests/test_policy.py:277: [hint_c] assert approved is False
+tests/test_policy.py:281: [hint_c] async def test_elicit_approval_cancel():
+tests/test_policy.py:285: [hint_c] approved = await elicit_approval(session, "git push origin main", pr)
+tests/test_policy.py:286: [hint_c] assert approved is False
+tests/test_policy.py:290: [hint_c] async def test_elicit_approval_no_elicitation_support_fails_closed():
+tests/test_policy.py:298: [hint_c] approved = await elicit_approval(NoElicitSession(), "git push origin main", pr)
+tests/test_policy.py:299: [hint_c] assert approved is False
+tests/test_policy.py:303: [hint_c] async def test_elicit_approval_none_session_fails_closed():
+tests/test_policy.py:307: [hint_c] approved = await elicit_approval(None, "git push origin main", pr)
+tests/test_policy.py:308: [hint_c] assert approved is False
+tests/test_policy.py:311: [hint_c] # ── elicit_memory_approval ────────────────────────────────────────────────────
+tests/test_policy.py:314: [hint_c] async def test_elicit_memory_approval_accept():
+tests/test_policy.py:317: [hint_c] reason = await elicit_memory_approval(
+tests/test_policy.py:324: [hint_c] async def test_elicit_memory_approval_decline():
+tests/test_policy.py:327: [hint_c] reason = await elicit_memory_approval(
+tests/test_policy.py:334: [hint_c] async def test_elicit_memory_approval_cancel():
+tests/test_policy.py:337: [hint_c] reason = await elicit_memory_approval(
+tests/test_policy.py:344: [hint_c] async def test_elicit_memory_approval_no_elicitation_support_fails_closed():
+tests/test_policy.py:350: [hint_c] reason = await elicit_memory_approval(
+tests/test_policy.py:357: [hint_c] async def test_elicit_memory_approval_none_session_fails_closed():
+tests/test_policy.py:359: [hint_c] reason = await elicit_memory_approval(
+tests/test_policy.py:366: [hint_c] async def test_elicit_memory_approval_message_mentions_budgets():
+tests/test_policy.py:379: [hint_c] await elicit_memory_approval(
+tests/test_request_path_access_proto.py:127: [hint_b] # ── Lax-client fallback ──────────────────────────────────────────────────
+tests/test_request_path_access_proto.py:134: [hint_b] lax-client scenario the spec calls out. Must fall back to
+tests/test_round4_durability.py:32: [hint_b] _s._PROCESS_FALLBACK_SECRET = None
+tests/test_round4_durability.py:99: [hint_c] startup. Use a dry-run-equivalent (--enable=fs without
+tests/test_runner.py:153: [hint_c] # to confirm that the rewrite fires and is reported.
+tests/test_runner_cgroup.py:111: [hint_d] "N_CHILDREN = 5\n"  # 5 × 80 MB = 400 MB > 256 MB cap
+tests/test_sandbox.py:356: [hint_c] # Confirm none of the real entries leaked into the sandbox view.
+tests/test_scope_hmac.py:6: [hint_b] - Tampered (paths, seq) tuple → load rejects with empty fallback
+tests/test_scope_hmac.py:31: [hint_b] _PROCESS_FALLBACK_SECRET,  # noqa: F401 — for test introspection
+tests/test_scope_hmac.py:42: [hint_b] per-process random fallback (which would change per pytest run
+tests/test_scope_hmac.py:45: [hint_b] # Reset the process fallback so an unrelated test's fallback
+tests/test_scope_hmac.py:48: [hint_b] _s._PROCESS_FALLBACK_SECRET = None
+tests/test_scope_hmac.py:188: [hint_b] _s._PROCESS_FALLBACK_SECRET = None
+tests/test_scope_hmac.py:357: [hint_d] version=3, scope_id="src", ceiling="/c", seq=1,
+tests/test_scope_hmac.py:361: [hint_d] version=3, scope_id="src", ceiling="/c", seq=1,
+tests/test_scope_hmac.py:369: [hint_d] version=3, scope_id="src", ceiling="/c", seq=1,
+tests/test_scope_hmac.py:373: [hint_d] version=3, scope_id="src", ceiling="/c", seq=1,
+tests/test_scope_seq.py:220: [hint_d] """0.2.0 state files (version=1) should trigger the existing
+tests/test_shell_server_proto.py:110: [hint_c] argument the caller can pass to bypass the approval gate."""
+tests/test_shell_server_proto.py:112: [hint_c] # server's elicit_memory_approval catches the exception → returns False.
+tests/test_shell_server_proto.py:162: [hint_c] cpu_limit_sec, etc.) the approval gate must still fire.  Without an

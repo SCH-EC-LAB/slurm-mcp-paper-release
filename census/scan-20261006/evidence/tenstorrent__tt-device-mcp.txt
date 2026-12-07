@@ -1,0 +1,313 @@
+deploy/apply-host-config.sh:17: [hint_c] # Dry-run seam (tests/debugging): `--print-unit` renders the systemd unit to stdout from the
+deploy/apply-host-config.sh:37: [hint_b] # that predates those keys, fall back to the values already baked into the current
+deploy/apply-host-config.sh:75: [hint_d] # otherwise survive forever. It must not: arming TTDEV_ETH_CHECK_ALLOW_KNOWN_BROKEN=1 would run a
+deploy/apply-host-config.sh:106: [hint_b] # renders no line, so the hwm fallback is unchanged until a host opts in.
+deploy/apply-host-config.sh:115: [hint_b] # power-cycle preflight still requires ipmitool wherever AUTO_POWER_CYCLE is on. Unit-read fallback
+deploy/apply-host-config.sh:123: [hint_c] # An operator whose BMC bit order the broker has not confirmed disarms the rung — back to naming the
+deploy/apply-host-config.sh:125: [hint_b] # leaving the rung armed at its code default; the unit-read fallback mirrors the others so an auto-update
+deploy/apply-host-config.sh:134: [hint_b] # is wiped by the next auto-update re-render; the unit-read fallback mirrors the others so an update
+deploy/apply-host-config.sh:173: [hint_c] # Skipped under the render seam: it writes /etc/default, and a dry run must touch no host path.
+deploy/apply-host-config.sh:258: [slurm_ident] # Slurm hooks: staged here too, not just by install-tt-device-broker.sh — auto-update never
+deploy/apply-host-config.sh:260: [slurm_ident] # host would otherwise never receive deploy/slurm/*.sh at all, and deploy/README.md's
+deploy/apply-host-config.sh:261: [slurm_ident] # Prolog=/opt/tt-device-broker/slurm/prolog.sh would point at a path that never exists on it.
+deploy/apply-host-config.sh:262: [slurm_ident] mkdir -p "$ROOT/slurm"
+deploy/apply-host-config.sh:263: [slurm_ident] install -m 0755 "$DEPLOY/slurm/prolog.sh" "$ROOT/slurm/prolog.sh"
+deploy/apply-host-config.sh:264: [slurm_ident] install -m 0755 "$DEPLOY/slurm/epilog.sh" "$ROOT/slurm/epilog.sh"
+deploy/apply-host-config.sh:301: [hint_c] # runs with no fabric validation, so confirm the timer is actually armed before continuing.
+deploy/install-fabric-validator.sh:71: [hint_b] # Fail on a missing compiler here, with its name, rather than letting cmake fall back
+deploy/install-tt-device-broker.sh:34: [MCP] # stdin, the stdio adapter. The plugin's mcpServers entry is the bare
+deploy/install-tt-device-broker.sh:93: [slurm_ident] # Slurm hooks: staged so deploy/README.md's Prolog=/Epilog= paths actually exist on the host.
+deploy/install-tt-device-broker.sh:94: [slurm_ident] # Required (like fabric-check.sh above): a site pointing slurm.conf at a path the installer
+deploy/install-tt-device-broker.sh:97: [slurm_ident] mkdir -p "$R/slurm"
+deploy/install-tt-device-broker.sh:98: [slurm_ident] install -m 0755 "$REPO/deploy/slurm/prolog.sh" "$R/slurm/prolog.sh"
+deploy/install-tt-device-broker.sh:99: [slurm_ident] install -m 0755 "$REPO/deploy/slurm/epilog.sh" "$R/slurm/epilog.sh"
+deploy/install-tt-device-broker.sh:146: [hint_c] # config drift unreconciled; confirm it is armed before declaring the install done.
+deploy/install-user.sh:65: [hint_c] # after it confirms /health (or defers to a live system broker), so a non-zero
+deploy/slurm/epilog.sh:5: [slurm_ident,hint_c] # Slurm Epilog: reclaim the allocation's stragglers, recover the device if needed, confirm.
+deploy/slurm/epilog.sh:7: [slurm_ident] # Slurm runs Prolog/Epilog with no search path, deliberately, "for security reasons" (Slurm's
+deploy/slurm/epilog.sh:11: [slurm_ident] # exactly the trust Slurm removed — a directory ahead of the real install on a root process's
+deploy/slurm/epilog.sh:13: [hint_b] # fallback, for a non-system install with no /etc/default/tt-device-broker at all. The config is
+deploy/slurm/epilog.sh:14: [hint_b] # sourced unconditionally (not only inside the fallback) so a site's TTDEV_VENV is honored for
+deploy/slurm/epilog.sh:20: [slurm_ident] # The step's exit code forces the fabric traffic pass. SLURM_JOB_EXIT_CODE is only the wrapping
+deploy/slurm/epilog.sh:21: [SLURM] # batch script's own status and can read 0 even when a step genuinely failed (multiple srun
+deploy/slurm/epilog.sh:22: [slurm_ident] # steps, `|| true`, a trap); SLURM_JOB_DERIVED_EC is the highest exit code across every step in
+deploy/slurm/epilog.sh:25: [slurm_ident,hint_b] # cost. Neither variable is set outside a real Slurm Epilog; the `:-0` fallback below is a
+deploy/slurm/epilog.sh:27: [slurm_ident] # script that was never a Slurm step should not pay for a fabric pass.
+deploy/slurm/epilog.sh:29: [slurm_ident] # slurmd builds Prolog/Epilog a fresh environment rather than propagating its own service
+deploy/slurm/epilog.sh:47: [slurm_ident] # Slurm spells these more than one way, and neither is the plain small integer the name
+deploy/slurm/epilog.sh:48: [slurm_ident] # suggests: SLURM_JOB_EXIT_CODE is a wait(2) status, so an exit of 1 arrives as 256, and the
+deploy/slurm/epilog.sh:53: [slurm_ident] # and Slurm drains the node over a job that finished fine.
+deploy/slurm/epilog.sh:55: [slurm_ident] for part in $(printf '%s %s' "${SLURM_JOB_EXIT_CODE:-0}" "${SLURM_JOB_DERIVED_EC:-0}" | tr ':' ' '); do
+deploy/slurm/prolog.sh:5: [slurm_ident] # Slurm Prolog: refuse the node unless the broker can prove the device fit and free.
+deploy/slurm/prolog.sh:7: [slurm_ident] # Slurm runs Prolog/Epilog with no search path, deliberately, "for security reasons" (Slurm's
+deploy/slurm/prolog.sh:11: [slurm_ident] # exactly the trust Slurm removed — a directory ahead of the real install on a root process's
+deploy/slurm/prolog.sh:13: [hint_b] # fallback, for a non-system install with no /etc/default/tt-device-broker at all. The config is
+deploy/slurm/prolog.sh:14: [hint_b] # sourced unconditionally (not only inside the fallback) so a site's TTDEV_VENV is honored for
+deploy/slurm/prolog.sh:24: [slurm_ident] # slurmd builds Prolog/Epilog a fresh environment rather than propagating its own service
+deploy/tt-crash-recorder.py:125: [hint_d] total, seen = 0, False
+deploy/tt-device-client-setup.sh:26: [MCP] e = json.load(open(os.path.expanduser("~/.claude.json"))).get("mcpServers", {}).get("tt-device-mcp", {})
+deploy/tt-device-client-setup.sh:49: [MCP] if d.get("mcpServers", {}).get("tt-device-mcp") != want:
+deploy/tt-device-client-setup.sh:50: [MCP] d.setdefault("mcpServers", {})["tt-device-mcp"] = want
+deploy/tt-device-eth-heartbeat-probe.py:41: [hint_d] EXIT_FROZEN = 3
+src/tt_device_mcp/__init__.py:15: [hint_b] __version__ = "0.0.0.dev"  # Fallback for development
+src/tt_device_mcp/cli.py:180: [hint_b] f"— the server will fall back to a path it may not be able to write",
+src/tt_device_mcp/cli.py:251: [hint_c] # Confirm the pid is still OUR daemon. A stale pid file — a recycled pid, or one written by a
+src/tt_device_mcp/cli.py:699: [hint_b] # A job that has not started yet has no run time to show; fall back to when it
+src/tt_device_mcp/cli.py:980: [slurm_ident] """One line a Slurm log can be read from, then the exit code the driver acts on."""
+src/tt_device_mcp/cli.py:989: [slurm_ident] # with no way to learn why from the Slurm log.
+src/tt_device_mcp/cli.py:1003: [slurm_ident] """The read-only health pass to run before a job step (a Slurm Prolog). Exit 0 iff the device
+src/tt_device_mcp/cli.py:1016: [slurm_ident] Slurm's are not the plain small integers their names suggest: `SLURM_JOB_EXIT_CODE` is a
+src/tt_device_mcp/cli.py:1040: [slurm_ident] """The recovering health pass to run after a job step (a Slurm Epilog): reclaim stragglers,
+src/tt_device_mcp/cli.py:1041: [hint_c] recover if needed, confirm. Exit 0 iff the device ends fit."""
+src/tt_device_mcp/cli.py:1066: [hint_c] # the list and for the confirmation text.
+src/tt_device_mcp/cli.py:1097: [hint_c] confirm = input(f"Cancel {job_id} ({status})? (y/n): ")
+src/tt_device_mcp/cli.py:1098: [hint_c] if confirm.lower() != "y":
+src/tt_device_mcp/cli.py:1532: [hint_c] "The rule is applied but denial is UNVERIFIED — confirm before trusting the lock."
+src/tt_device_mcp/cli.py:1768: [slurm_ident] subparsers.add_parser("pre-step", help="health pass before a job step (Slurm Prolog); exit 0 iff fit and free")
+src/tt_device_mcp/cli.py:1771: [slurm_ident] "post-step", help="recover after a job step (Slurm Epilog); exit 0 iff fit"
+src/tt_device_mcp/cli.py:1777: [slurm_ident] help="the finished step's exit code; non-zero forces the fabric check. Accepts Slurm's "
+src/tt_device_mcp/constants.py:82: [slurm_ident] # A Slurm prologue/epilogue must always return a verdict rather than hang until the site's
+src/tt_device_mcp/constants.py:131: [hint_b] Re-run the installer after a reboot; that is the supported path, not a fallback.
+src/tt_device_mcp/device_holders.py:177: [hint_c] confirmed = _process_holds_device(pid)
+src/tt_device_mcp/device_holders.py:179: [hint_c] # The ordinary case for another uid's process: unconfirmable here, but the driver
+src/tt_device_mcp/device_holders.py:180: [hint_c] # already confirmed it, and the uid from stat is authoritative for this pid.
+src/tt_device_mcp/device_holders.py:181: [hint_c] confirmed = True
+src/tt_device_mcp/device_holders.py:185: [hint_c] if not confirmed:
+src/tt_device_mcp/device_holders.py:421: [hint_c] # the first one included, see the per-signal revalidation below — must therefore confirm the
+src/tt_device_mcp/device_holders.py:423: [hint_c] # here means this target can never be confirmed at all: it is never signalled, on round 1 or
+src/tt_device_mcp/device_holders.py:473: [hint_b] # No `or still` fallback: a pid that shows up here but was never a target is a NEW
+src/tt_device_mcp/fsm.py:256: [hint_b] the reset that cannot recover it. Leaving it open keeps the per-pass fallback, which
+src/tt_device_mcp/health/core.py:93: [hint_c] reads False here, same as a probe that never ran — only a confirmed freeze is True."""
+src/tt_device_mcp/health/monitors/eth.py:43: [hint_d] _PROBE_FROZEN = 3
+src/tt_device_mcp/health/monitors/eth.py:51: [hint_b] # This package's own checkout, for the dev-checkout probe fallback in `_probe_path()` — a
+src/tt_device_mcp/health/monitors/eth.py:190: [hint_d] ``TTDEV_ETH_CHECK_ALLOW_KNOWN_BROKEN=1`` (below) to run the probe itself, laundered.
+src/tt_device_mcp/health/monitors/pci.py:270: [hint_c] bridge, so we cannot reset it, and a chip we cannot confirm off the bus is held, not SBR'd.
+src/tt_device_mcp/health/recovery/__init__.py:235: [hint_c] gone_chip_confirm_settle_sec: Callable[[], float]
+src/tt_device_mcp/health/recovery/__init__.py:610: [hint_c] # suppress the very re-verify that confirms recovery, stretching a self-healing drop
+src/tt_device_mcp/health/recovery/galaxy.py:202: [hint_c] hardware-confirmed. An operator whose BMC the broker has not confirmed forces the rung off with
+src/tt_device_mcp/health/recovery/galaxy.py:1104: [hint_c] # The caller has already confirmed the opt-in, the two-strikes precondition, that no
+src/tt_device_mcp/health/recovery/galaxy.py:1540: [hint_c] # not be reset; confirm against a second read past a settle. A foreign reset scope that
+src/tt_device_mcp/health/recovery/galaxy.py:1542: [hint_b] # rescan) and let the galaxy-reset fallback below adopt that scope.
+src/tt_device_mcp/health/recovery/galaxy.py:1543: [hint_c] await asyncio.sleep(self.deps.gone_chip_confirm_settle_sec())
+src/tt_device_mcp/health/recovery/galaxy.py:1732: [hint_c] # already returned on a live scope), so the count is a confirmed post-reset state. This mirrors
+src/tt_device_mcp/health/recovery/galaxy.py:1822: [hint_c] """After a warm reboot the broker itself fired, confirm the mesh came back — and climb to the
+src/tt_device_mcp/health/recovery/galaxy.py:1850: [hint_c] # confirmed drop. The startup fabric verify adopts it — do not climb over its in-flight state.
+src/tt_device_mcp/health/recovery/galaxy.py:1937: [hint_c] """Fire the warm-host-reboot recovery rung. The caller has already confirmed both the env
+src/tt_device_mcp/health/recovery/stages/bridge_reset.py:65: [hint_b] the node and the parent link are gone with it — so, WHEN OPTED IN, fall back to finding the
+src/tt_device_mcp/server.py:44: [MCP] from mcp.server.mcpserver import Context, MCPServer
+src/tt_device_mcp/server.py:416: [hint_b] HTTP there are no peer credentials, so we fall back to the reported owner
+src/tt_device_mcp/server.py:773: [hint_c] # does. "eth_frozen" needs a confirmed-advancing eth heartbeat to lift (enum+ARC+sysfs are blind to
+src/tt_device_mcp/server.py:975: [hint_c] gone_chip_confirm_settle_sec=lambda: GONE_CHIP_CONFIRM_SETTLE_SEC,
+src/tt_device_mcp/server.py:1008: [hint_b] # this window is one the per-pass fallback should keep re-deriving rather than stall the boot on.
+src/tt_device_mcp/server.py:1109: [hint_c] # Before treating a chip as GONE FROM THE BUS and resetting its bridge, confirm it is absent
+src/tt_device_mcp/server.py:1114: [hint_c] # GalaxyRecovery._escalate_offbus_stuck_hold (injected via RecoveryDeps.gone_chip_confirm_settle_sec
+src/tt_device_mcp/server.py:1116: [hint_c] GONE_CHIP_CONFIRM_SETTLE_SEC = 2.0
+src/tt_device_mcp/server.py:2145: [hint_d] if 129 <= exit_code <= 159:  # shell: 128+N, N = 1..31
+src/tt_device_mcp/server.py:2336: [hint_c] ``eth_frozen`` needs a confirmed-advancing eth heartbeat to lift (enum+ARC cannot see a frozen
+src/tt_device_mcp/server.py:2718: [hint_c] # present — so route a confirmed mass wedge (frozen chips >= the same mass-drop floor
+src/tt_device_mcp/server.py:2757: [hint_c] f"held for a frozen eth core but the heartbeat is not confirmed advancing "
+src/tt_device_mcp/server.py:3225: [hint_c] recovers a whole-bus wedge the reboot cannot. The caller has already confirmed both the env
+src/tt_device_mcp/server.py:3647: [hint_c] "fabric ran but returned no verdict (could not confirm the mesh moves data) — "
+src/tt_device_mcp/server.py:3732: [hint_c] # Confirm the drop against a second read: a chip absent from only one sample may
+src/tt_device_mcp/server.py:3735: [hint_c] await asyncio.sleep(GONE_CHIP_CONFIRM_SETTLE_SEC)
+src/tt_device_mcp/server.py:3941: [hint_c] "all-ones is the in-flight reset, not a confirmed whole-bus wedge; the next gate "
+src/tt_device_mcp/server.py:4048: [slurm_ident] def _slurm_step_verdict(*, require_free: bool) -> dict:
+src/tt_device_mcp/server.py:4428: [hint_c] Keyed off the sampler's own confirmed verdict — a broker op, or the fsm episode, which
+src/tt_device_mcp/server.py:4435: [hint_c] read the fuller predicate — is the sub-confirmation window before that second sample, and a
+src/tt_device_mcp/server.py:4895: [slurm_ident] # An external scheduler's step (Slurm pre-step/post-step) can hold the device reserved
+src/tt_device_mcp/server.py:5327: [hint_b] fall back to the process group. Both terminators lead with SIGINT -- the only signal a ttnn job
+src/tt_device_mcp/server.py:5485: [hint_b] # rides out on exit 0), so scan the log first, then fall back to a wedge-risk exit.
+src/tt_device_mcp/server.py:5671: [hint_b] except Exception as e:  # a hold bug must never wedge the runner -> fall back to fail-fast
+src/tt_device_mcp/server.py:6489: [MCP] async def server_lifespan(app: MCPServer):
+src/tt_device_mcp/server.py:6525: [MCP] def create_mcp_server() -> MCPServer:
+src/tt_device_mcp/server.py:6532: [MCP] mcp = MCPServer(
+src/tt_device_mcp/server.py:6578: [hint_b] # peer identity, and the reported value is the documented legacy fallback (spec 05).
+src/tt_device_mcp/server.py:7078: [hint_d] queue_position = 0
+src/tt_device_mcp/server.py:7094: [MCP] @mcp.tool(
+src/tt_device_mcp/server.py:7136: [MCP] @mcp.tool(
+src/tt_device_mcp/server.py:7191: [MCP] @mcp.tool(
+src/tt_device_mcp/server.py:7262: [hint_d] recent: deque = deque(maxlen=8)  # tail for the progress snippet only
+src/tt_device_mcp/server.py:7355: [MCP] @mcp.tool(
+src/tt_device_mcp/server.py:7389: [MCP] @mcp.tool(
+src/tt_device_mcp/server.py:7423: [MCP] @mcp.tool(
+src/tt_device_mcp/server.py:7622: [MCP] @mcp.tool(
+src/tt_device_mcp/server.py:7654: [MCP] @mcp.tool(
+src/tt_device_mcp/server.py:7670: [MCP] @mcp.tool(
+src/tt_device_mcp/server.py:7844: [slurm_ident] verdict = _slurm_step_verdict(require_free=True)
+src/tt_device_mcp/server.py:7982: [slurm_ident] verdict = _slurm_step_verdict(require_free=False)
+src/tt_device_mcp/server.py:8119: [MCP] @mcp.tool(
+src/tt_device_mcp/server.py:8160: [MCP] def build_asgi_app(mcp: MCPServer):
+src/tt_device_mcp/server.py:8245: [MCP] async def run_transports(mcp: MCPServer, port: int, socket_path: str | None, serve_http: bool = True):
+src/tt_device_mcp/server.py:8611: [hint_b] logger.info(f"BOOT platform: {resolved_mode or 'unresolved (per-pass fallback)'}")
+src/tt_device_mcp/server.py:8634: [MCP] mcp = create_mcp_server()
+src/tt_device_mcp/stdio_shim.py:23: [MCP] from mcp.client.session import ClientSession
+src/tt_device_mcp/stdio_shim.py:24: [MCP] from mcp.client.streamable_http import streamable_http_client
+src/tt_device_mcp/stdio_shim.py:25: [MCP] from mcp.server.lowlevel import Server
+src/tt_device_mcp/stdio_shim.py:26: [MCP] from mcp.server.stdio import stdio_server
+src/tt_device_mcp/telemetry.py:326: [hint_c] f"as a re-init blip until a second sample confirms it"
+src/tt_device_mcp/telemetry.py:341: [hint_c] confirmed = [i for i in dead if self.dead_chip_strikes.get(i, 0) >= 1]
+src/tt_device_mcp/telemetry.py:348: [hint_c] if confirmed:
+src/tt_device_mcp/telemetry.py:349: [hint_c] await self.isolate_dead_chips(confirmed)
+tests/conftest.py:329: [hint_c] # confirm a sysfs blackout on its FIRST empty sample instead of its second. raising=False so
+tests/conftest.py:582: [hint_c] gone_chip_confirm_settle_sec=lambda: srv.GONE_CHIP_CONFIRM_SETTLE_SEC,
+tests/test_apply_host_config_render.py:24: [hint_b] fallback is pointed at a nonexistent file so the render is fully determined by
+tests/test_apply_host_config_render.py:78: [hint_d] # rendering it forever — arming TTDEV_ETH_CHECK_ALLOW_KNOWN_BROKEN=1 there would run a
+tests/test_apply_host_config_render.py:89: [hint_c] # unit has always carried, or a dry-run test would be validating a different unit than
+tests/test_apply_host_config_render.py:171: [hint_c] # A host whose BMC bit order the broker has not confirmed disarms the default-on tray rung: the
+tests/test_boot_platform.py:76: [hint_b] def test_an_unreadable_mesh_commits_nothing_and_keeps_the_per_pass_fallback(monkeypatch):
+tests/test_cli.py:497: [slurm_ident] """A Slurm prologue and epilogue call these by name; a rename is a silent site breakage."""
+tests/test_cli.py:505: [slurm_ident] """Binary contract: Slurm reads one bit. A non-zero prologue drains the node and requeues the
+tests/test_cli.py:583: [hint_b] socket timeout with it. Both must fall back to the default exactly like a malformed or
+tests/test_cli.py:627: [slurm_ident] too — an unreachable broker on a Slurm node is itself a reason to drain."""
+tests/test_deploy_default_branch.py:20: [hint_b] # Every in-repo TTDEV_BRANCH fallback, whatever branch it names.
+tests/test_deploy_timer_enable_failclosed.py:17: [hint_c] swallowing a failed enable and never confirming the timer armed. These pin the fail-closed
+tests/test_deploy_timer_enable_failclosed.py:55: [hint_c] # it would read a stale state from a prior run rather than confirming this enable armed.
+tests/test_device_hardware.py:348: [slurm_ident] verdict = srv._slurm_step_verdict(require_free=True)
+tests/test_device_safety.py:511: [hint_b] early off-bus window is a one-shot; later windows fall back to the general ceiling. (ladder-v2
+tests/test_device_safety.py:637: [hint_c] assert len(marks) == 1 and "stopped answering" in marks[0], "a confirmed blackout must dirty"
+tests/test_device_safety.py:641: [hint_c] async def test_an_idle_all_gone_drop_is_confirmed_by_the_sampler_and_put_on_the_timeline(monkeypatch):
+tests/test_device_safety.py:646: [hint_c] until something finally poked it. The always-on sampler now confirms it on two samples and
+tests/test_device_safety.py:658: [hint_c] # One empty sample is a rescan/re-init blip until a second confirms it: nothing flagged yet.
+tests/test_device_safety.py:660: [hint_c] assert srv.fsm.state is ServerState.HEALTHY, "a one-sample sysfs blackout is a blip, not a confirmed drop"
+tests/test_device_safety.py:702: [hint_c] await srv.sampler.check_for_dead_chips({})  # first empty sample: blip until confirmed
+tests/test_device_safety.py:705: [hint_c] await srv.sampler.check_for_dead_chips({})  # confirmed: must journal despite the open hold
+tests/test_device_safety.py:966: [hint_b] """A baseline we cannot read must not wedge the gate: fall back to what is present rather
+tests/test_device_safety.py:1013: [hint_c] await srv.sampler.check_for_dead_chips(half)  # two samples: would be "confirmed" without the guard
+tests/test_device_safety.py:1026: [hint_c] the count, so two blips minutes apart never add up to a false 'confirmed' blackout."""
+tests/test_device_safety.py:1038: [hint_c] assert marks == [], "two separate blips must not add up to a confirmed blackout"
+tests/test_device_safety.py:1041: [hint_c] def test_idle_ledger_ignores_an_unconfirmed_single_sample_blip(monkeypatch):
+tests/test_device_safety.py:1049: [hint_c] monkeypatch.setattr(srv, "device_op_active", "")  # strike 1 only — not yet confirmed/isolated
+tests/test_device_safety.py:1054: [hint_c] assert events == []  # an unconfirmed transient leaves nothing on the durable timeline
+tests/test_device_safety.py:1499: [hint_b] that never happened; the row must fall back to the ordinary clean-reboot labelling."""
+tests/test_device_safety.py:1931: [hint_b] recovers. No real setpci is ever issued here: the fallback resolves to no bridge and the reset
+tests/test_device_safety.py:1933: [hint_b] monkeypatch.setenv("TT_DEVICE_MCP_GONE_CHIP_BRIDGE_RESET", "1")  # opt in to the fallback
+tests/test_device_safety.py:1949: [hint_b] # 0000:fe:00.0 has no /sys node, so the parent walk yields no bridge and the fallback runs.
+tests/test_device_safety.py:1957: [hint_b] returns without ever consulting the secondary-bus fallback — byte-for-byte the prior behavior,
+tests/test_device_safety.py:1973: [hint_b] assert consulted["n"] == 0, "the fallback must not run with the opt-in off"
+tests/test_device_safety.py:1980: [hint_b] monkeypatch.delenv("TT_DEVICE_MCP_GONE_CHIP_BRIDGE_RESET", raising=False)  # opt-in off: no fallback
+tests/test_device_safety.py:1999: [hint_b] monkeypatch.setattr(pci, "PCI_DEVICES_DIR", tmp_path)  # node absent -> fallback resolves the bridge
+tests/test_device_safety.py:2798: [MCP] app = srv.build_asgi_app(srv.create_mcp_server())
+tests/test_device_safety.py:2830: [MCP] mcp = srv.create_mcp_server()
+tests/test_device_safety.py:2857: [MCP] app = srv.build_asgi_app(srv.create_mcp_server())
+tests/test_device_safety.py:2888: [MCP] app = srv.build_asgi_app(srv.create_mcp_server())
+tests/test_device_safety.py:2928: [MCP] app = srv.build_asgi_app(srv.create_mcp_server())
+tests/test_device_safety.py:2980: [hint_d] link for ~45s. A tenant job overlapping it corrupts in BOTH directions: a CCL benchmark
+tests/test_device_safety.py:3210: [MCP] mcp = srv.create_mcp_server()
+tests/test_device_safety.py:3251: [MCP] mcp = srv.create_mcp_server()
+tests/test_device_safety.py:3268: [MCP] mcp = srv.create_mcp_server()
+tests/test_device_safety.py:3306: [MCP] mcp = srv.create_mcp_server()
+tests/test_device_safety.py:3329: [MCP] mcp = srv.create_mcp_server()
+tests/test_device_safety.py:3359: [MCP] mcp = srv.create_mcp_server()
+tests/test_device_safety.py:3412: [MCP] mcp = srv.create_mcp_server()
+tests/test_device_safety.py:3438: [MCP] mcp = srv.create_mcp_server()
+tests/test_device_safety.py:5376: [hint_c] monkeypatch.setattr(srv, "GONE_CHIP_CONFIRM_SETTLE_SEC", 0)  # no real settle in a unit test
+tests/test_device_safety.py:5398: [hint_c] from the bus, and the two-sample confirm cannot tell them apart. A chip STILL ENUMERATED — its
+tests/test_device_safety.py:5414: [hint_c] monkeypatch.setattr(srv, "GONE_CHIP_CONFIRM_SETTLE_SEC", 0)
+tests/test_device_safety.py:5435: [hint_c] hold None against a chip index. Feeding that None to the node-present confirm must not raise: a
+tests/test_device_safety.py:5445: [hint_c] # chip "31" is absent from both heartbeat reads, so it reaches the node-present confirm.
+tests/test_device_safety.py:5448: [hint_c] monkeypatch.setattr(srv, "GONE_CHIP_CONFIRM_SETTLE_SEC", 0)
+tests/test_device_safety.py:5504: [hint_c] monkeypatch.setattr(srv, "GONE_CHIP_CONFIRM_SETTLE_SEC", 0)
+tests/test_device_safety.py:5543: [hint_c] monkeypatch.setattr(srv, "GONE_CHIP_CONFIRM_SETTLE_SEC", 0)
+tests/test_device_safety.py:5791: [hint_b] # fall back to: BLOCKED (B7), never WAIT — no opted-in rung can recover it, so the loud
+tests/test_device_safety.py:6069: [hint_c] relift's enum+ARC read cannot confirm cleared: the chip returning to the bus is not proof the
+tests/test_device_safety.py:6070: [hint_c] eth/fabric wedge that faulted is gone. So the hold must require a confirmed-advancing eth heartbeat
+tests/test_device_safety.py:6480: [hint_c] box — and False only on a confirmed freeze. A gate that read None as frozen would take the
+tests/test_device_safety.py:6686: [hint_c] unconfigured (None). Only a frozen-eth hold needs a confirmed-advancing heartbeat. Without this
+tests/test_device_safety.py:6832: [hint_c] assert srv.fsm.record.why in srv.SELFHEAL_WHYS, "still unconfirmed: still the relift's self-heal hold"
+tests/test_device_safety.py:7616: [hint_c] confirmed mass wedge to the present-mesh galaxy reset. Fails on base, where it never resets."""
+tests/test_device_safety.py:7956: [hint_c] monkeypatch.setattr(srv, "GONE_CHIP_CONFIRM_SETTLE_SEC", 0)  # no real settle in a unit test
+tests/test_device_safety.py:8894: [hint_c] confirmed forces the rung off with =0, back to naming the command and holding."""
+tests/test_device_safety.py:10654: [MCP] app = srv.build_asgi_app(srv.create_mcp_server())
+tests/test_eth_probe.py:13: [hint_d] built-in command until `TTDEV_ETH_CHECK_ALLOW_KNOWN_BROKEN=1` acknowledges the device-attach
+tests/test_eth_probe.py:114: [hint_b] # as the pin's fallback tree would need to on a real host.
+tests/test_eth_probe.py:219: [hint_b] # resolve_python must not stop there; it falls through to the next candidate.
+tests/test_health_core.py:65: [hint_c] def test_healthstate_eth_frozen_only_true_on_a_confirmed_freeze():
+tests/test_metrics.py:172: [hint_c] # Confirm the exact path write_textfile computes, not just "some .tmp file" — two writers
+tests/test_monitor.py:198: [hint_c] falling through to the definitive traffic pass is correct — only a confirmed FROZEN read must
+tests/test_recent_jobs.py:934: [MCP] client = TestClient(srv.build_asgi_app(srv.create_mcp_server()), raise_server_exceptions=False)
+tests/test_reset.py:180: [MCP] return TestClient(srv.build_asgi_app(srv.create_mcp_server()))
+tests/test_reset.py:944: [MCP] TestClient(srv.build_asgi_app(srv.create_mcp_server()))
+tests/test_server.py:239: [MCP] with TestClient(srv.build_asgi_app(srv.create_mcp_server())) as client:
+tests/test_server.py:258: [MCP] from mcp.client import Client
+tests/test_server.py:276: [MCP] async with Client(srv.create_mcp_server()) as client:
+tests/test_server.py:606: [hint_b] def test_activation_script_virtual_env_fallback(self):
+tests/test_server.py:607: [hint_b] """Test that VIRTUAL_ENV is used as fallback when no PYTHON_ENV_DIR."""
+tests/test_slurm_steps.py:4: [slurm_ident] """Externally-driven health-gate passes: the Slurm pre-step/post-step surface."""
+tests/test_slurm_steps.py:117: [slurm_ident] `recovery_episodes_total`/`fault_state` for every unhealthy Slurm prologue/epilogue pass."""
+tests/test_slurm_steps.py:201: [slurm_ident] v = srv._slurm_step_verdict(require_free=True)
+tests/test_slurm_steps.py:211: [slurm_ident] v = srv._slurm_step_verdict(require_free=True)
+tests/test_slurm_steps.py:228: [slurm_ident] v = srv._slurm_step_verdict(require_free=True)
+tests/test_slurm_steps.py:245: [slurm_ident] v = srv._slurm_step_verdict(require_free=True)
+tests/test_slurm_steps.py:260: [slurm_ident] v = srv._slurm_step_verdict(require_free=False)
+tests/test_slurm_steps.py:270: [slurm_ident] v = srv._slurm_step_verdict(require_free=True)
+tests/test_slurm_steps.py:281: [slurm_ident] v = srv._slurm_step_verdict(require_free=True)
+tests/test_slurm_steps.py:304: [MCP] return TestClient(_PeerUidShim(srv.build_asgi_app(srv.create_mcp_server())), raise_server_exceptions=False)
+tests/test_slurm_steps.py:308: [slurm_ident] """Both routes can reset the device and post-step can SIGKILL another user's processes. Slurm
+tests/test_slurm_steps.py:744: [slurm_ident] hang until Slurm's PrologEpilogTimeout kills it — a killed script drains the node with no
+tests/test_slurm_steps.py:932: [MCP] mcp = srv.create_mcp_server()
+tests/test_slurm_steps.py:1559: [slurm_ident] DEPLOY_SLURM = Path(__file__).resolve().parents[1] / "deploy" / "slurm"
+tests/test_slurm_steps.py:1565: [slurm_ident] 1 of the fix rounds: PATH is never trusted first for a root-run Slurm hook), so a stub placed
+tests/test_slurm_steps.py:1582: [slurm_ident] def test_the_slurm_hooks_exist_and_are_executable():
+tests/test_slurm_steps.py:1584: [slurm_ident] p = DEPLOY_SLURM / name
+tests/test_slurm_steps.py:1586: [slurm_ident] assert p.stat().st_mode & 0o111, f"{name} is not executable; slurmd will not run it"
+tests/test_slurm_steps.py:1589: [slurm_ident] def test_the_slurm_hooks_are_shell_clean():
+tests/test_slurm_steps.py:1592: [slurm_ident] r = subprocess.run(["bash", "-n", str(DEPLOY_SLURM / name)], capture_output=True, text=True)
+tests/test_slurm_steps.py:1597: [slurm_ident] """The whole contract with Slurm is the exit code. A hook that swallows it turns a wedged
+tests/test_slurm_steps.py:1599: [slurm_ident] env = {**_stub_cli_env(tmp_path, "#!/bin/sh\nexit 3\n"), "SLURM_JOB_EXIT_CODE": "0"}
+tests/test_slurm_steps.py:1601: [slurm_ident] r = subprocess.run(["bash", str(DEPLOY_SLURM / name)], env=env, capture_output=True, text=True)
+tests/test_slurm_steps.py:1606: [slurm_ident] """slurmd builds Prolog/Epilog a fresh environment rather than propagating its own service
+tests/test_slurm_steps.py:1626: [slurm_ident] env = {"PATH": "/usr/bin:/bin", "TTDEV_ETC_DEFAULT": str(etc_default), "SLURM_JOB_EXIT_CODE": "0"}
+tests/test_slurm_steps.py:1628: [slurm_ident] r = subprocess.run(["bash", str(DEPLOY_SLURM / "prolog.sh")], env=env, capture_output=True, text=True)
+tests/test_slurm_steps.py:1632: [slurm_ident] r = subprocess.run(["bash", str(DEPLOY_SLURM / "epilog.sh")], env=env, capture_output=True, text=True)
+tests/test_slurm_steps.py:1642: [slurm_ident] r = subprocess.run(["bash", str(DEPLOY_SLURM / "prolog.sh")], env=env, capture_output=True, text=True)
+tests/test_slurm_steps.py:1647: [slurm_ident] def test_the_epilog_passes_slurms_job_exit_code_through():
+tests/test_slurm_steps.py:1648: [slurm_ident] """Slurm knows how the step ended; the broker does not. That bit is what forces the fabric
+tests/test_slurm_steps.py:1650: [slurm_ident] text = (DEPLOY_SLURM / "epilog.sh").read_text()
+tests/test_slurm_steps.py:1651: [slurm_ident] assert "SLURM_JOB_EXIT_CODE" in text, "the epilog does not read Slurm's job exit code"
+tests/test_slurm_steps.py:1656: [slurm_ident] """Slurm's own docs: Prolog/Epilog run with no search path. A hook that falls back to a bare
+tests/test_slurm_steps.py:1669: [slurm_ident] r = subprocess.run(["bash", str(DEPLOY_SLURM / name)], env=env, capture_output=True, text=True)
+tests/test_slurm_steps.py:1679: [slurm_ident] """The actual defect: Slurm gives Prolog/Epilog no search path, so a hook that only ever
+tests/test_slurm_steps.py:1682: [hint_c] PATH holding nothing usable, and confirm the hook still finds and runs the CLI."""
+tests/test_slurm_steps.py:1692: [hint_b] # this PATH) is what must fail to find tt-device-mcp, forcing the TTDEV_ETC_DEFAULT fallback.
+tests/test_slurm_steps.py:1695: [slurm_ident] env = {"PATH": str(empty_bin), "TTDEV_ETC_DEFAULT": str(etc_default), "SLURM_JOB_EXIT_CODE": "0"}
+tests/test_slurm_steps.py:1698: [slurm_ident] r = subprocess.run([bash, str(DEPLOY_SLURM / name)], env=env, capture_output=True, text=True)
+tests/test_slurm_steps.py:1705: [slurm_ident] def test_the_epilog_prefers_slurm_job_derived_ec_when_nonzero(tmp_path):
+tests/test_slurm_steps.py:1706: [slurm_ident] """SLURM_JOB_EXIT_CODE is only the wrapping batch script's own status and can read 0 even
+tests/test_slurm_steps.py:1707: [SLURM] when a step genuinely failed (multiple srun steps, `|| true`, a trap). SLURM_JOB_DERIVED_EC
+tests/test_slurm_steps.py:1712: [slurm_ident] "SLURM_JOB_EXIT_CODE": "0",
+tests/test_slurm_steps.py:1713: [slurm_ident] "SLURM_JOB_DERIVED_EC": "1",
+tests/test_slurm_steps.py:1715: [slurm_ident] r = subprocess.run(["bash", str(DEPLOY_SLURM / "epilog.sh")], env=env, capture_output=True, text=True)
+tests/test_slurm_steps.py:1719: [slurm_ident] ), f"the epilog did not prefer a nonzero SLURM_JOB_DERIVED_EC over a zero SLURM_JOB_EXIT_CODE: {r.stdout!r}"
+tests/test_slurm_steps.py:1722: [slurm_ident] def test_the_epilog_falls_back_to_slurm_job_exit_code_when_derived_ec_is_zero(tmp_path):
+tests/test_slurm_steps.py:1723: [slurm_ident] """A single-step job's SLURM_JOB_DERIVED_EC is legitimately 0 while SLURM_JOB_EXIT_CODE
+tests/test_slurm_steps.py:1724: [hint_b] carries the real failure; the fallback must still reach post-step, not drop the signal.
+tests/test_slurm_steps.py:1727: [slurm_ident] forces the fabric pass), and the epilog normalizes because Slurm's own value is a wait(2)
+tests/test_slurm_steps.py:1732: [slurm_ident] "SLURM_JOB_EXIT_CODE": "5",
+tests/test_slurm_steps.py:1733: [slurm_ident] "SLURM_JOB_DERIVED_EC": "0",
+tests/test_slurm_steps.py:1735: [slurm_ident] r = subprocess.run(["bash", str(DEPLOY_SLURM / "epilog.sh")], env=env, capture_output=True, text=True)
+tests/test_slurm_steps.py:1739: [slurm_ident] ), f"the epilog dropped SLURM_JOB_EXIT_CODE when SLURM_JOB_DERIVED_EC was zero: {r.stdout!r}"
+tests/test_slurm_steps.py:1752: [slurm_ident] def test_the_epilog_normalizes_every_shape_slurm_reports_an_exit_code_in(tmp_path, exit_code, derived, expect):
+tests/test_slurm_steps.py:1755: [slurm_ident] Slurm reports these in more than one shape, and `--exit-code` used to be a strict `type=int`:
+tests/test_slurm_steps.py:1757: [slurm_ident] Slurm drained the node over a job that finished fine.
+tests/test_slurm_steps.py:1761: [slurm_ident] "SLURM_JOB_EXIT_CODE": exit_code,
+tests/test_slurm_steps.py:1762: [slurm_ident] "SLURM_JOB_DERIVED_EC": derived,
+tests/test_slurm_steps.py:1764: [slurm_ident] r = subprocess.run(["bash", str(DEPLOY_SLURM / "epilog.sh")], env=env, capture_output=True, text=True)
+tests/test_slurm_steps.py:1769: [slurm_ident] def test_the_installer_stages_the_slurm_hooks_at_the_documented_path():
+tests/test_slurm_steps.py:1770: [slurm_ident] """deploy/README.md points slurm.conf's Prolog=/Epilog= at
+tests/test_slurm_steps.py:1771: [slurm_ident] /opt/tt-device-broker/slurm/{prolog,epilog}.sh; nothing was true there until the installer
+tests/test_slurm_steps.py:1774: [slurm_ident] leaving a slurm.conf pointed at a path that does not exist on the host."""
+tests/test_slurm_steps.py:1777: [slurm_ident] stmt = _one(installer, "install -m 0755", f"deploy/slurm/{name}", f'"$R/slurm/{name}"')
+tests/test_slurm_steps.py:1781: [slurm_ident] def test_apply_host_config_also_stages_the_slurm_hooks():
+tests/test_slurm_steps.py:1785: [slurm_ident] (TTDEV_AUTOUPDATE=1, the normal path on these boxes) never receives deploy/slurm/*.sh at all —
+tests/test_slurm_steps.py:1790: [slurm_ident] stmt = _one(apply_cfg, "install -m 0755", f'"$DEPLOY/slurm/{name}"', f'"$ROOT/slurm/{name}"')
+tests/test_slurm_steps.py:1884: [slurm_ident] ("0:0", 0),  # a clean step in Slurm's <exit>:<signal> spelling
+tests/test_slurm_steps.py:1902: [slurm_ident] def test_the_post_step_verb_accepts_a_slurm_shaped_exit_code_without_erroring(tmp_path):
+tests/test_slurm_steps.py:1920: [slurm_ident] assert r.returncode != 2, f"argparse rejected a clean Slurm 0:0: {r.stderr}"
+tests/test_socket_transport.py:89: [hint_b] def test_env_fallback(self, monkeypatch):
+tests/test_socket_transport.py:105: [MCP] from mcp import ClientSession
+tests/test_socket_transport.py:106: [MCP] from mcp.client.streamable_http import streamable_http_client
+tests/test_socket_transport.py:108: [MCP] mcp = server.create_mcp_server()
+tests/test_socket_transport.py:178: [MCP] from mcp import ClientSession
+tests/test_socket_transport.py:179: [MCP] from mcp.client.streamable_http import streamable_http_client
+tests/test_socket_transport.py:187: [MCP] mcp = server.create_mcp_server()
+tests/test_stdio_shim.py:31: [hint_b] # (that's what makes the MCP "just work" for tt-buddy). No TCP fallback.

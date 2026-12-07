@@ -1,0 +1,279 @@
+alembic/env.py:17: [hint_b] # Read DATABASE_URL from environment, fall back to alembic.ini value
+api/main.py:49: [slurm_ident] from tools.slurm_ssh import _run as ssh_run
+api/main.py:195: [slurm_ident] "Help researchers with their Slurm jobs, bioinformatics workflows, "
+api/main.py:232: [slurm_ident] collection = client.get_or_create_collection("slurm")
+api/main.py:349: [slurm_ident] if collection == "slurm":
+api/main.py:350: [slurm_ident] return "IGS Slurm Documentation" if priority == "high" else "Official Slurm Documentation"
+api/main.py:361: [slurm_ident] priority = "high" if collection in ("slurm", "institute") else "normal"
+api/main.py:479: [slurm_ident] chroma_collection = app.state.chroma_client.get_or_create_collection("slurm")
+api/main.py:668: [hint_c] # ── Action confirm endpoint ────────────────────────────────────────────────
+api/main.py:670: [hint_c] class ConfirmActionRequest(BaseModel):
+api/main.py:672: [hint_c] decision:  str  # "approve" | "deny"
+api/main.py:675: [hint_c] @app.post("/actions/confirm")
+api/main.py:676: [hint_c] def confirm_action(req: ConfirmActionRequest, _auth: dict = Depends(require_auth)):
+api/main.py:678: [SLURM,hint_c] Confirm or deny a pending destructive Slurm action (sbatch / scancel).
+api/main.py:679: [hint_c] On approve: executes the stored SSH command and returns the output.
+api/main.py:682: [hint_c] if req.decision not in ("approve", "deny"):
+api/main.py:683: [hint_c] raise HTTPException(status_code=400, detail="decision must be 'approve' or 'deny'")
+api/main.py:697: [hint_c] # Approve — execute the SSH command
+api/main.py:785: [slurm_ident] collection: str = "slurm",
+api/main.py:843: [hint_b] password: Optional[str] = None  # not used for LDAP; kept for fallback demo users
+api/main.py:888: [slurm_ident] collection: str = "slurm"
+api/tools/agent_tools.py:18: [slurm_ident] from tools.slurm_ssh import (
+api/tools/agent_tools.py:74: [slurm_ident] Search the IGS Slurm and research computing knowledge base.
+api/tools/agent_tools.py:75: [slurm_ident] Contains Slurm documentation, how-to guides, command references,
+api/tools/agent_tools.py:81: [slurm_ident] - Asks what a Slurm option or flag means
+api/tools/agent_tools.py:111: [slurm_ident] # ── Live Slurm tools ─────────────────────────────────────────────────────
+api/tools/agent_tools.py:126: [SLURM] return "[Slurm tools not available — set SLURM_ENABLED=true and ensure squeue is in PATH.]"
+api/tools/agent_tools.py:139: [SLURM] return "[Slurm tools not available — set SLURM_ENABLED=true and ensure squeue is in PATH.]"
+api/tools/agent_tools.py:145: [slurm_ident] Get CPU and memory efficiency report for a specific Slurm job.
+api/tools/agent_tools.py:152: [slurm_ident] Requires: job_id — the numeric Slurm job ID extracted from the message.
+api/tools/agent_tools.py:155: [SLURM] return "[Slurm tools not available — set SLURM_ENABLED=true and ensure squeue is in PATH.]"
+api/tools/agent_tools.py:170: [SLURM] return "[Slurm tools not available — set SLURM_ENABLED=true and ensure squeue is in PATH.]"
+api/tools/agent_tools.py:184: [SLURM] Allowed file types: .sh .slurm .sbatch .out .err .log .py .R .txt .yaml .yml
+api/tools/agent_tools.py:188: [SLURM] return "[Slurm tools not available — set SLURM_ENABLED=true and ensure squeue is in PATH.]"
+api/tools/agent_tools.py:198: [slurm_ident] e.g. "list my scripts in ~/jobs" or "what .sh files are in ~/slurm".
+api/tools/agent_tools.py:201: [SLURM] return "[Slurm tools not available — set SLURM_ENABLED=true and ensure squeue is in PATH.]"
+api/tools/agent_tools.py:205: [hint_c] # ── Write tools (require approval) ──────────────────────────────────────
+api/tools/agent_tools.py:216: [SLURM] Slurm cluster via sbatch.
+api/tools/agent_tools.py:225: [slurm_ident] partition      — Slurm partition to use (default: shared)
+api/tools/agent_tools.py:230: [hint_c] Approve / Deny card. The job is NOT submitted until the user approves.
+api/tools/agent_tools.py:233: [SLURM] return "[Slurm tools not available — set SLURM_ENABLED=true and ensure squeue is in PATH.]"
+api/tools/agent_tools.py:241: [SLURM] f"echo '{safe_script}' | sbatch "
+api/tools/agent_tools.py:252: [SLURM] "type":       "sbatch",
+api/tools/agent_tools.py:259: [SLURM] marker = json.dumps({"action_id": action_id, "type": "sbatch", "summary": summary})
+api/tools/agent_tools.py:261: [hint_c] f"I've prepared your job submission. Please review the details and approve or deny below.\n\n"
+api/tools/agent_tools.py:269: [SLURM] numeric Slurm job ID (e.g. "cancel job 12345", "scancel 12345").
+api/tools/agent_tools.py:276: [slurm_ident] job_id — the numeric Slurm job ID to cancel
+api/tools/agent_tools.py:279: [hint_c] Approve / Deny card. The job is NOT cancelled until the user approves.
+api/tools/agent_tools.py:282: [SLURM] return "[Slurm tools not available — set SLURM_ENABLED=true and ensure squeue is in PATH.]"
+api/tools/agent_tools.py:287: [SLURM] command = f"scancel --user={username} {job_id}"
+api/tools/agent_tools.py:290: [SLURM] "type":       "scancel",
+api/tools/agent_tools.py:297: [SLURM] marker = json.dumps({"action_id": action_id, "type": "scancel", "summary": summary})
+api/tools/agent_tools.py:300: [hint_c] f"Please approve or deny below.\n\n"
+api/tools/agent_tools.py:330: [slurm_ident] - Their preferred Slurm partition (key="preferred_partition")
+api/tools/agent_tools.py:332: [slurm_ident] - Their default Slurm account (key="default_account")
+api/tools/agent_tools.py:367: [slurm_ident] Analyze a job script and recommend Slurm resource allocations.
+api/tools/agent_tools.py:371: [SLURM] - Asks "what sbatch flags should I use for this script?"
+api/tools/agent_tools.py:373: [SLURM] - Asks for help writing the #SBATCH header for their job
+api/tools/agent_tools.py:377: [SLURM] Returns: recommended resources + a ready-to-paste #SBATCH header block.
+api/tools/agent_tools.py:388: [slurm_ident] Analyze a failed Slurm job log and identify what went wrong.
+api/tools/error_patterns.py:2: [slurm_ident] error_patterns.py — Pattern library for Slurm/HPC job failure log diagnosis.
+api/tools/error_patterns.py:37: [slurm_ident] "explanation": "Job ran longer than the walltime requested and was cancelled by Slurm.",
+api/tools/error_patterns.py:141: [SLURM] "sbatch header to auto-requeue on node failure."
+api/tools/error_patterns.py:147: [hint_b] _FALLBACK_LINES = 20
+api/tools/error_patterns.py:163: [hint_b] def _fallback_lines(log_text: str) -> str:
+api/tools/error_patterns.py:166: [hint_b] if len(lines) <= _FALLBACK_LINES * 2:
+api/tools/error_patterns.py:168: [hint_b] first = lines[:_FALLBACK_LINES]
+api/tools/error_patterns.py:169: [hint_b] last = lines[-_FALLBACK_LINES:]
+api/tools/error_patterns.py:174: [SLURM] """Try to extract the requested memory from the log (e.g. from #SBATCH --mem=)."""
+api/tools/error_patterns.py:183: [slurm_ident] Match log_text against known HPC/Slurm failure patterns.
+api/tools/error_patterns.py:220: [hint_b] "evidence": _fallback_lines(log_text),
+api/tools/file_reader.py:15: [slurm_ident] from tools.slurm_ssh import SSH_AVAILABLE, _run
+api/tools/file_reader.py:18: [SLURM] _ALLOWED_EXTENSIONS = {".sh", ".slurm", ".sbatch", ".out", ".err", ".log", ".py", ".R", ".txt", ".yaml", ".yml"}
+api/tools/file_reader.py:31: [SLURM] r"(?P<path1>~?/[\w./\-]+\.(?:sh|slurm|sbatch|out|err|log|py|R|txt|yaml|yml))"
+api/tools/file_reader.py:33: [SLURM] r"(?P<path2>~?/[\w./\-]+\.(?:sh|slurm|sbatch|out|err|log|py|R|txt|yaml|yml))"
+api/tools/file_reader.py:112: [SLURM] f"Readable types: .sh .slurm .sbatch .out .err .log .py .R .txt .yaml .yml]"
+api/tools/file_reader.py:118: [slurm_ident] if not out or out.startswith("[Slurm"):
+api/tools/file_reader.py:158: [slurm_ident] if not out or out.startswith("[Slurm"):
+api/tools/resource_estimator.py:2: [slurm_ident] resource_estimator.py — Rule-based Slurm resource estimator (Module 2.1).
+api/tools/resource_estimator.py:5: [SLURM] of bioinformatics tool resource profiles to produce SBATCH header recommendations.
+api/tools/resource_estimator.py:89: [SLURM] r"#SBATCH\s+--gres=gpu",
+api/tools/resource_estimator.py:99: [slurm_ident] r"SLURM_CPUS_PER_TASK\s*[=:]\s*(\d+)",
+api/tools/resource_estimator.py:215: [SLURM] #SBATCH header block.
+api/tools/resource_estimator.py:301: [SLURM] # 8. Build the #SBATCH header
+api/tools/resource_estimator.py:303: [SLURM] f"#SBATCH --partition={partition}",
+api/tools/resource_estimator.py:304: [SLURM] f"#SBATCH --cpus-per-task={max_cpus}",
+api/tools/resource_estimator.py:305: [SLURM] f"#SBATCH --mem={mem_str}",
+api/tools/resource_estimator.py:306: [SLURM] f"#SBATCH --time={walltime}",
+api/tools/resource_estimator.py:307: [SLURM] "#SBATCH --output=logs/%j.out",
+api/tools/resource_estimator.py:308: [SLURM] "#SBATCH --error=logs/%j.err",
+api/tools/resource_estimator.py:311: [SLURM] sbatch_lines.insert(3, "#SBATCH --gres=gpu:1")
+api/tools/resource_estimator.py:331: [SLURM] ### Recommended #SBATCH header:
+api/tools/slurm_ssh.py:2: [slurm_ident] Slurm command executor — runs Slurm CLI commands as local subprocesses.
+api/tools/slurm_ssh.py:4: [SLURM] Aria is deployed on the cluster GPU node, so Slurm commands (squeue, sacct,
+api/tools/slurm_ssh.py:5: [SLURM] sinfo, seff, sbatch, scancel) are available directly in the environment.
+api/tools/slurm_ssh.py:8: [slurm_ident] If SLURM_SSH_HOST is set (legacy env var), it is ignored — subprocess is
+api/tools/slurm_ssh.py:9: [slurm_ident] always used. Set SLURM_ENABLED=false to disable all Slurm tools.
+api/tools/slurm_ssh.py:16: [slurm_ident] SLURM_ENABLED = os.environ.get("SLURM_ENABLED", "true").lower() != "false"
+api/tools/slurm_ssh.py:17: [slurm_ident] SLURM_TIMEOUT = int(os.environ.get("SLURM_TIMEOUT", "30"))
+api/tools/slurm_ssh.py:19: [slurm_ident] # Detect whether Slurm is actually installed on this node at startup.
+api/tools/slurm_ssh.py:20: [SLURM] _SLURM_FOUND = shutil.which("squeue") is not None
+api/tools/slurm_ssh.py:23: [slurm_ident] # and the Slurm binaries are actually present.
+api/tools/slurm_ssh.py:24: [slurm_ident] SSH_AVAILABLE = SLURM_ENABLED and _SLURM_FOUND
+api/tools/slurm_ssh.py:29: [slurm_ident] Run a Slurm command locally via subprocess.
+api/tools/slurm_ssh.py:33: [slurm_ident] if not SLURM_ENABLED:
+api/tools/slurm_ssh.py:34: [slurm_ident] return "[Slurm tools disabled — set SLURM_ENABLED=true to enable]"
+api/tools/slurm_ssh.py:35: [slurm_ident] if not _SLURM_FOUND:
+api/tools/slurm_ssh.py:36: [SLURM] return "[Slurm commands not found on this node — is squeue in PATH?]"
+api/tools/slurm_ssh.py:44: [slurm_ident] timeout=SLURM_TIMEOUT,
+api/tools/slurm_ssh.py:49: [slurm_ident] return f"[Slurm error: {err or 'command returned non-zero exit'}]"
+api/tools/slurm_ssh.py:52: [slurm_ident] return f"[Slurm command timed out after {SLURM_TIMEOUT}s]"
+api/tools/slurm_ssh.py:54: [slurm_ident] return f"[Slurm command failed: {type(e).__name__}: {e}]"
+api/tools/slurm_ssh.py:60: [SLURM] r"what'?s? (running|in (my )?queue)|check (my )?queue|show (my )?jobs?|squeue)\b",
+api/tools/slurm_ssh.py:64: [SLURM] r"\b(my (job )?history|completed jobs?|finished jobs?|past jobs?|sacct)\b",
+api/tools/slurm_ssh.py:72: [SLURM] r"\b(cluster (status|busy|load)|available nodes?|free nodes?|node status|sinfo|how busy (is the cluster)?)\b",
+api/tools/slurm_ssh.py:79: [slurm_ident] if not SLURM_ENABLED or not _SLURM_FOUND:
+api/tools/slurm_ssh.py:99: [SLURM] f"squeue -u {username} --format='%.10i %.12P %.30j %.8T %.10M %.9l %.4D %R'",
+api/tools/slurm_ssh.py:107: [SLURM] f"sacct -u {username} --format=JobID,JobName%30,State,Elapsed,MaxRSS,AllocCPUS "
+api/tools/slurm_ssh.py:115: [slurm_ident] return f"[Invalid job ID '{job_id}' — must be a numeric Slurm job ID]"
+api/tools/slurm_ssh.py:121: [SLURM] out = _run("", "sinfo --format='%.15P %.5a %.10l %.6D %.6t %N'")
+db/models.py:169: [slurm_ident] Answers: how often does slurm-mcp fail? what's the p95 latency of file-mcp?
+frontend/src/api.js:3: [hint_b] // JWT from login takes priority; fall back to static dev token for local curl-style usage
+frontend/src/api.js:121: [hint_c] // ── Action confirm ────────────────────────────────────────────────────────
+frontend/src/api.js:124: [slurm_ident,hint_c] * Confirm or deny a pending Slurm action.
+frontend/src/api.js:126: [hint_c] * @param {'approve'|'deny'} decision
+frontend/src/api.js:129: [hint_c] export async function confirmAction(actionId, decision) {
+frontend/src/api.js:130: [hint_c] const res = await fetch(`${BASE_URL}/actions/confirm`, {
+ingest/add_doc.py:30: [slurm_ident] chroma_collection = chroma_client.get_or_create_collection("slurm")
+ingest/add_doc.py:46: [slurm_ident] pdf = BASE_DIR / "data" / "raw" / "SLURM_Troubleshooting.pdf"
+ingest/ingest.py:14: [slurm_ident] SLURM_BASE = "https://slurm.schedmd.com/archive/slurm-23.11.6/"
+ingest/ingest.py:21: [slurm_ident] "ENG-SLURMGridSchedulerOverview-010426-1155-10.pdf": "institute_doc",
+ingest/ingest.py:22: [slurm_ident] "SLURM_Troubleshooting.pdf": "institute_troubleshooting_doc",
+ingest/ingest.py:46: [slurm_ident] # ── 2. Scrape Slurm 23.11.6 docs ─────────────────────────────────────────────
+ingest/ingest.py:48: [slurm_ident] def get_slurm_links():
+ingest/ingest.py:49: [slurm_ident] resp = requests.get(SLURM_BASE, timeout=15)
+ingest/ingest.py:55: [slurm_ident] links.add(SLURM_BASE + href)
+ingest/ingest.py:70: [slurm_ident] def scrape_slurm_docs():
+ingest/ingest.py:71: [slurm_ident] print("\n2. Scraping Slurm 23.11.6 docs...")
+ingest/ingest.py:72: [slurm_ident] links = get_slurm_links()
+ingest/ingest.py:81: [slurm_ident] "source": "official_slurm_docs",
+ingest/ingest.py:103: [slurm_ident] chroma_collection = chroma_client.get_or_create_collection("slurm")
+ingest/ingest.py:122: [slurm_ident] print("=== Slurm Grid AI — Ingestion Pipeline ===\n")
+ingest/ingest.py:125: [slurm_ident] slurm_docs = scrape_slurm_docs()
+ingest/ingest.py:127: [slurm_ident] all_docs = pdf_docs + slurm_docs
+mcp_server/__main__.py:2: [MCP] Entry point: python -m mcp_server [--stdio] [--host HOST] [--port PORT]
+mcp_server/__main__.py:10: [slurm_ident] parser = argparse.ArgumentParser(description="Slurm IGS MCP Server")
+mcp_server/app.py:1: [MCP] from fastmcp import FastMCP
+mcp_server/app.py:7: [MCP] app = FastMCP(
+mcp_server/app.py:8: [slurm_ident] name="slurm-igs",
+mcp_server/app.py:11: [slurm_ident] "Provides Slurm job management via SSH: list jobs, view details, check efficiency, "
+mcp_server/app.py:12: [hint_c] "get cluster status, and (with admin approval) submit and cancel jobs. "
+mcp_server/app.py:13: [slurm_ident] "Authenticate by passing your Slurm JWT as a Bearer token — generate one on the "
+mcp_server/app.py:14: [SLURM,hint_d] "cluster with: scontrol token lifespan=3600"
+mcp_server/auth.py:2: [slurm_ident] JWT authentication for the Slurm MCP server.
+mcp_server/config.py:9: [slurm_ident] # Slurm timeout for subprocess calls
+mcp_server/config.py:10: [slurm_ident] slurm_timeout: int = 30
+mcp_server/models.py:7: [SLURM] Represents a job to submit via sbatch.
+mcp_server/models.py:8: [SLURM] The script must be a complete bash script (including #!/bin/bash and #SBATCH directives).
+mcp_server/models.py:9: [SLURM] Extra SBATCH directives can be added via sbatch_args (these override anything in the script).
+mcp_server/models.py:11: [SLURM] script:      str            # full bash script content including #SBATCH headers
+mcp_server/models.py:15: [SLURM] # These override #SBATCH directives already in the script
+mcp_server/prompts.py:2: [slurm_ident] MCP Prompts — guided workflow templates for common Slurm tasks.
+mcp_server/prompts.py:6: [MCP] from fastmcp import FastMCP
+mcp_server/prompts.py:9: [MCP] def register_prompts(app: FastMCP):
+mcp_server/prompts.py:37: [hint_c] 1. Confirm the working directory and script exist (ask if unsure).
+mcp_server/prompts.py:46: [slurm_ident] 3. Call `submit_slurm_job` with the request.
+mcp_server/prompts.py:56: [hint_c] 1. Call `ping` — confirm the API is reachable and show the cluster URL.
+mcp_server/prompts.py:73: [slurm_ident] guidance = "Job array: use --array=1-N%concurrent. Access sample with $SLURM_ARRAY_TASK_ID."
+mcp_server/prompts.py:79: [SLURM] guidance = "Interactive session: use `srun --pty bash` with your resource flags."
+mcp_server/prompts.py:83: [slurm_ident] guidance = "General job submission: start from the templates in slurm://docs/job-templates."
+mcp_server/prompts.py:85: [slurm_ident] return f"""Help the user submit a Slurm job on the IGS cluster.
+mcp_server/prompts.py:93: [slurm_ident] 4. Call `submit_slurm_job`.
+mcp_server/resources.py:5: [MCP] from fastmcp import FastMCP
+mcp_server/resources.py:10: [MCP] def register_resources(app: FastMCP):
+mcp_server/resources.py:12: [slurm_ident] @app.resource("slurm://docs/job-templates")
+mcp_server/resources.py:15: [slurm_ident] return """# IGS Slurm Job Templates
+mcp_server/resources.py:20: [SLURM] #SBATCH --job-name=my_job
+mcp_server/resources.py:21: [SLURM] #SBATCH --partition=defq
+mcp_server/resources.py:22: [SLURM] #SBATCH --ntasks=1
+mcp_server/resources.py:23: [SLURM] #SBATCH --cpus-per-task=4
+mcp_server/resources.py:24: [SLURM] #SBATCH --mem=16G
+mcp_server/resources.py:25: [SLURM] #SBATCH --time=4:00:00
+mcp_server/resources.py:26: [SLURM] #SBATCH --output=logs/%j.out
+mcp_server/resources.py:27: [SLURM] #SBATCH --error=logs/%j.err
+mcp_server/resources.py:36: [SLURM] #SBATCH --job-name=gpu_train
+mcp_server/resources.py:37: [SLURM] #SBATCH --partition=gpu
+mcp_server/resources.py:38: [SLURM] #SBATCH --ntasks=1
+mcp_server/resources.py:39: [SLURM] #SBATCH --cpus-per-task=4
+mcp_server/resources.py:40: [SLURM] #SBATCH --gres=gpu:1
+mcp_server/resources.py:41: [SLURM] #SBATCH --mem=30G
+mcp_server/resources.py:42: [SLURM] #SBATCH --time=24:00:00
+mcp_server/resources.py:43: [SLURM] #SBATCH --output=logs/%j.out
+mcp_server/resources.py:44: [SLURM] #SBATCH --error=logs/%j.err
+mcp_server/resources.py:53: [SLURM] #SBATCH --job-name=assembly
+mcp_server/resources.py:54: [SLURM] #SBATCH --partition=highmem
+mcp_server/resources.py:55: [SLURM] #SBATCH --ntasks=1
+mcp_server/resources.py:56: [SLURM] #SBATCH --cpus-per-task=16
+mcp_server/resources.py:57: [SLURM] #SBATCH --mem=512G
+mcp_server/resources.py:58: [SLURM] #SBATCH --time=48:00:00
+mcp_server/resources.py:59: [SLURM] #SBATCH --output=logs/%j.out
+mcp_server/resources.py:60: [SLURM] #SBATCH --error=logs/%j.err
+mcp_server/resources.py:68: [SLURM] #SBATCH --job-name=sample_array
+mcp_server/resources.py:69: [SLURM] #SBATCH --partition=defq
+mcp_server/resources.py:70: [SLURM] #SBATCH --array=1-100%20
+mcp_server/resources.py:71: [SLURM] #SBATCH --cpus-per-task=4
+mcp_server/resources.py:72: [SLURM] #SBATCH --mem=8G
+mcp_server/resources.py:73: [SLURM] #SBATCH --time=2:00:00
+mcp_server/resources.py:74: [SLURM] #SBATCH --output=logs/%A_%a.out
+mcp_server/resources.py:76: [slurm_ident] SAMPLE=$(sed -n "${SLURM_ARRAY_TASK_ID}p" samples.txt)
+mcp_server/resources.py:81: [slurm_ident] @app.resource("slurm://docs/usage-guide")
+mcp_server/resources.py:82: [slurm_ident] def get_slurm_guide() -> str:
+mcp_server/resources.py:83: [slurm_ident] """IGS Slurm quick-reference guide."""
+mcp_server/resources.py:84: [slurm_ident] return """# IGS Slurm Quick Reference
+mcp_server/resources.py:88: [SLURM] sbatch myjob.sh
+mcp_server/resources.py:93: [SLURM] squeue -u $USER
+mcp_server/resources.py:98: [SLURM] scancel <job_id>
+mcp_server/resources.py:108: [SLURM] sacct -j <job_id> --format=JobID,State,Elapsed,MaxRSS,ExitCode
+mcp_server/resources.py:113: [SLURM] srun --pty --partition=defq --cpus-per-task=4 --mem=16G bash
+mcp_server/resources.py:131: [slurm_ident] @app.resource("slurm://cluster/tres")
+mcp_server/resources.py:146: [slurm_ident] @app.resource("slurm://cluster/nodes")
+mcp_server/resources.py:149: [SLURM] out = run("", "sinfo --Node --format='%.20N %.5c %.8m %.10T %.20P'")
+mcp_server/resources.py:152: [slurm_ident] @app.resource("slurm://cluster/partitions")
+mcp_server/resources.py:155: [SLURM] out = run("", "sinfo --format='%.15P %.5a %.10l %.6D %.6t'")
+mcp_server/ssh.py:2: [slurm_ident] Slurm command executor for the MCP server.
+mcp_server/ssh.py:4: [slurm_ident] Runs Slurm CLI commands as local subprocesses — Aria is deployed on the
+mcp_server/ssh.py:5: [SLURM] cluster GPU node so squeue, sacct, sinfo, seff, sbatch, scancel are
+mcp_server/ssh.py:12: [slurm_ident] SLURM_TIMEOUT = int(os.environ.get("SLURM_TIMEOUT", "30"))
+mcp_server/ssh.py:13: [SLURM] _SLURM_FOUND  = shutil.which("squeue") is not None
+mcp_server/ssh.py:18: [slurm_ident] Run a Slurm command locally. username is used for logging/context only.
+mcp_server/ssh.py:21: [slurm_ident] if not _SLURM_FOUND:
+mcp_server/ssh.py:22: [SLURM] return "[Slurm commands not found on this node — is squeue in PATH?]"
+mcp_server/ssh.py:30: [slurm_ident] timeout=SLURM_TIMEOUT,
+mcp_server/ssh.py:35: [slurm_ident] return f"[Slurm error: {err or 'non-zero exit'}]"
+mcp_server/ssh.py:38: [slurm_ident] return f"[Slurm command timed out after {SLURM_TIMEOUT}s]"
+mcp_server/tools.py:2: [slurm_ident] MCP Tools — all Slurm operations exposed to the LLM via subprocess.
+mcp_server/tools.py:5: [MCP] 1. Bearer token (Aria JWT) extracted from MCP request context
+mcp_server/tools.py:7: [slurm_ident] 3. Slurm commands run locally as subprocesses (Aria runs on the cluster node)
+mcp_server/tools.py:9: [SLURM] 5. Write commands (sbatch, scancel): run as the Aria deployment user
+mcp_server/tools.py:15: [MCP] from fastmcp import FastMCP, Context
+mcp_server/tools.py:47: [MCP] def register_tools(app: FastMCP):
+mcp_server/tools.py:52: [slurm_ident] Test SSH connectivity to the Slurm login node and validate your JWT token.
+mcp_server/tools.py:53: [hint_c] Run this first to confirm the MCP server can reach the cluster.
+mcp_server/tools.py:56: [SLURM] out = run(username, "sinfo --version")
+mcp_server/tools.py:67: [slurm_ident] List jobs in the Slurm queue. Shows your own jobs by default.
+mcp_server/tools.py:79: [SLURM] parts = [f"squeue -u {shlex.quote(target_user)} {_squeue_format()}"]
+mcp_server/tools.py:99: [slurm_ident] Get full details for a specific Slurm job by ID.
+mcp_server/tools.py:103: [slurm_ident] job_id: The numeric Slurm job ID (e.g. "1234567")
+mcp_server/tools.py:108: [SLURM] # scontrol for live/queued jobs; sacct for completed ones
+mcp_server/tools.py:110: [SLURM] f"scontrol show job {jid} 2>/dev/null || "
+mcp_server/tools.py:111: [SLURM] f"sacct -j {jid} --format=JobID,JobName%30,State,Elapsed,MaxRSS,AllocCPUS,"
+mcp_server/tools.py:116: [slurm_ident] return f"Job {job_id} not found (may have expired from Slurm history)."
+mcp_server/tools.py:122: [slurm_ident] Get the CPU and memory efficiency report for a completed Slurm job.
+mcp_server/tools.py:126: [slurm_ident] job_id: The numeric Slurm job ID
+mcp_server/tools.py:135: [SLURM] Get completed job history from sacct. Defaults to the authenticated user's
+mcp_server/tools.py:145: [SLURM] f"sacct -u {shlex.quote(target_user)} "
+mcp_server/tools.py:153: [slurm_ident] async def submit_slurm_job(ctx: Context, request: JobSubmissionRequest) -> dict:
+mcp_server/tools.py:155: [SLURM] Submit a new job to the Slurm cluster (equivalent to sbatch).
+mcp_server/tools.py:157: [slurm_ident] Requires aria_service to have Slurm operator privileges — contact the cluster
+mcp_server/tools.py:161: [SLURM] request: script (full bash script text including #SBATCH headers) plus
+mcp_server/tools.py:167: [SLURM] # Build sbatch CLI flags that override #SBATCH lines in the script
+mcp_server/tools.py:181: [SLURM] cmd = f"echo '{safe_script}' | sbatch {flags_str}"
+mcp_server/tools.py:198: [slurm_ident] async def cancel_slurm_job(ctx: Context, job_id: str) -> dict:
+mcp_server/tools.py:200: [SLURM] Cancel a Slurm job by ID (equivalent to scancel).
+mcp_server/tools.py:201: [slurm_ident] You can only cancel your own jobs (Slurm enforces this via the --user flag).
+mcp_server/tools.py:204: [slurm_ident] job_id: The numeric Slurm job ID to cancel
+mcp_server/tools.py:208: [SLURM] cmd = f"scancel --user={shlex.quote(username)} {jid}"
+mcp_server/tools.py:211: [SLURM] # scancel outputs nothing on success
+mcp_server/tools.py:230: [SLURM] sinfo_cmd  = f"sinfo --format='%.15P %.5a %.10l %.6D %.6t %N'"
+mcp_server/tools.py:231: [SLURM] squeue_cmd = f"squeue {_squeue_format()} -a"
+mcp_server/tools.py:240: [SLURM] # Count job states from squeue
+pipelines/IGS_Aria.py:17: [slurm_ident] SLURM_KEYWORDS = [
+pipelines/IGS_Aria.py:18: [SLURM] "slurm", "sbatch", "srun", "salloc", "squeue", "scancel", "sinfo",
+pipelines/IGS_Aria.py:19: [SLURM] "sacct", "sstat", "seff", "job", "grid", "cluster", "node", "gpu",
+pipelines/IGS_Aria.py:59: [slurm_ident] return "Hi! I'm Aria — the IGS AI Research Intelligence Assistant. Ask me anything about the IGS computational grid, Slurm, coding, or research computing."
+pipelines/IGS_Aria.py:61: [slurm_ident] if not any(kw in user_message.lower() for kw in SLURM_KEYWORDS):
+pipelines/IGS_Aria.py:62: [slurm_ident] return "I can only help with IGS grid and Slurm-related questions. For other topics, please refer to the appropriate resource."
+test_rag.py:1: [slurm_ident] from rag.query_engine import build_chat_engine, is_slurm_related
+test_rag.py:14: [slurm_ident] if not is_slurm_related(query):
+test_rag.py:15: [slurm_ident] print("Bot: I can only help with IGS grid and Slurm-related questions.")

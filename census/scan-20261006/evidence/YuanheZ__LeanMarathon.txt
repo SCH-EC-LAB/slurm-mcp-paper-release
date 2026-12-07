@@ -1,0 +1,185 @@
+.scripts/per_node_worker_loop.py:2: [slurm_ident] """Slurm-backed orchestrator for the Stage 2 Worker loop.
+.scripts/per_node_worker_loop.py:6: [slurm_ident] agent as a single Slurm job, and records the resulting Codex session ids.
+.scripts/per_node_worker_loop.py:56: [slurm_ident] SLURM_ACCOUNT = os.environ.get("LEANMARATHON_SLURM_CPU_ACCOUNT", "")
+.scripts/per_node_worker_loop.py:57: [slurm_ident] SLURM_GPU_ACCOUNT = os.environ.get("LEANMARATHON_SLURM_GPU_ACCOUNT", "")
+.scripts/per_node_worker_loop.py:58: [slurm_ident] SLURM_GPU_PARTITION = os.environ.get("LEANMARATHON_SLURM_GPU_PARTITION", "gpu")
+.scripts/per_node_worker_loop.py:59: [slurm_ident] SLURM_GPU_GRES = os.environ.get("LEANMARATHON_SLURM_GPU_GRES", "gpu:lovelace_l40:1")
+.scripts/per_node_worker_loop.py:60: [slurm_ident] SLURM_MEM_PER_CPU = os.environ.get("LEANMARATHON_SLURM_MEM_PER_CPU", "3850")
+.scripts/per_node_worker_loop.py:164: [slurm_ident] slurm_job_id: str
+.scripts/per_node_worker_loop.py:179: [slurm_ident] "slurm_job_id": self.slurm_job_id,
+.scripts/per_node_worker_loop.py:182: [slurm_ident] "slurm_state": self.state,
+.scripts/per_node_worker_loop.py:860: [SLURM] f"#SBATCH --partition={SLURM_GPU_PARTITION}",
+.scripts/per_node_worker_loop.py:861: [SLURM] f"#SBATCH --gres={SLURM_GPU_GRES}",
+.scripts/per_node_worker_loop.py:867: [slurm_ident] def agent_slurm_account(agent_resource: str) -> str:
+.scripts/per_node_worker_loop.py:869: [slurm_ident] return SLURM_ACCOUNT
+.scripts/per_node_worker_loop.py:871: [slurm_ident] return SLURM_GPU_ACCOUNT
+.scripts/per_node_worker_loop.py:876: [SLURM] return f"#SBATCH --account={account}" if account else ""
+.scripts/per_node_worker_loop.py:984: [slurm_ident] account = agent_slurm_account(agent_resource)
+.scripts/per_node_worker_loop.py:993: [SLURM] #SBATCH --nodes=1
+.scripts/per_node_worker_loop.py:994: [SLURM] #SBATCH --ntasks=1
+.scripts/per_node_worker_loop.py:995: [SLURM] #SBATCH --cpus-per-task={AGENT_CPUS}
+.scripts/per_node_worker_loop.py:996: [SLURM] #SBATCH --mem-per-cpu={SLURM_MEM_PER_CPU}
+.scripts/per_node_worker_loop.py:998: [SLURM] #SBATCH --time={AGENT_TIME}
+.scripts/per_node_worker_loop.py:999: [SLURM] #SBATCH --job-name={job_name}
+.scripts/per_node_worker_loop.py:1000: [SLURM] #SBATCH --output={shlex.quote(str(job_file.with_suffix(".out")))}
+.scripts/per_node_worker_loop.py:1001: [SLURM] #SBATCH --error={shlex.quote(str(job_file.with_suffix(".err")))}
+.scripts/per_node_worker_loop.py:1013: [slurm_ident] export LEANMARATHON_SLURM_MEM_PER_CPU={shlex.quote(str(SLURM_MEM_PER_CPU))}
+.scripts/per_node_worker_loop.py:1014: [slurm_ident] export LEANMARATHON_TOTAL_MEM_MB=$((AGENT_CPUS * LEANMARATHON_SLURM_MEM_PER_CPU))
+.scripts/per_node_worker_loop.py:1264: [SLURM] proc = run_cmd(["sbatch", "--parsable", "--export=ALL", str(job_file)])
+.scripts/per_node_worker_loop.py:1268: [slurm_ident] def slurm_state(job_id: str) -> tuple[str | None, str | None]:
+.scripts/per_node_worker_loop.py:1269: [SLURM] squeue = subprocess.run(
+.scripts/per_node_worker_loop.py:1270: [SLURM] ["squeue", "-j", job_id, "-h", "-o", "%T"],
+.scripts/per_node_worker_loop.py:1275: [SLURM] if squeue.returncode == 0 and squeue.stdout.strip():
+.scripts/per_node_worker_loop.py:1276: [SLURM] return squeue.stdout.strip().splitlines()[0], None
+.scripts/per_node_worker_loop.py:1278: [SLURM] sacct = subprocess.run(
+.scripts/per_node_worker_loop.py:1279: [SLURM] ["sacct", "-j", job_id, "--format=JobID,State,ExitCode", "-n", "-P"],
+.scripts/per_node_worker_loop.py:1284: [SLURM] if sacct.returncode == 0:
+.scripts/per_node_worker_loop.py:1285: [SLURM] for line in sacct.stdout.splitlines():
+.scripts/per_node_worker_loop.py:1297: [slurm_ident] state, exit_code = slurm_state(job_id)
+.scripts/per_node_worker_loop.py:1302: [slurm_ident] log(f"waiting for Slurm jobs: {', '.join(sorted(remaining))}")
+.scripts/per_node_worker_loop.py:1324: [SLURM] job_file = job_dir / "job.sbatch"
+.scripts/per_node_worker_loop.py:1339: [slurm_ident] log(f"submitted {handle['kind']} {label} as Slurm job {job_id}")
+.scripts/per_node_worker_loop.py:1352: [slurm_ident] slurm_job_id=job_id,
+.scripts/per_node_worker_loop.py:1366: [slurm_ident] f"delivered successfully with Slurm state={run.state}; continuing"
+.scripts/per_node_worker_loop.py:1999: [slurm_ident] job_id = payload.get("slurm_job_id")
+.scripts/per_node_worker_loop.py:2020: [SLURM] script_path = audit_dir / "orchestrator.sbatch"
+.scripts/per_node_worker_loop.py:2022: [slurm_ident] account = agent_slurm_account(ORCH_RESOURCE_MODE)
+.scripts/per_node_worker_loop.py:2028: [SLURM] #SBATCH --nodes=1
+.scripts/per_node_worker_loop.py:2029: [SLURM] #SBATCH --ntasks=1
+.scripts/per_node_worker_loop.py:2030: [SLURM] #SBATCH --cpus-per-task={ORCH_CPUS}
+.scripts/per_node_worker_loop.py:2031: [SLURM] #SBATCH --mem-per-cpu={SLURM_MEM_PER_CPU}
+.scripts/per_node_worker_loop.py:2033: [SLURM] #SBATCH --time={ORCH_TIME}
+.scripts/per_node_worker_loop.py:2034: [SLURM] #SBATCH --job-name=leanmarathon-worker-loop
+.scripts/per_node_worker_loop.py:2035: [SLURM] #SBATCH --output={shlex.quote(str(audit_dir / "orchestrator.out"))}
+.scripts/per_node_worker_loop.py:2036: [SLURM] #SBATCH --error={shlex.quote(str(audit_dir / "orchestrator.err"))}
+.scripts/per_node_worker_loop.py:2057: [slurm_ident] print(json.dumps({"slurm_job_id": job_id, "audit_dir": str(audit_dir), "script": str(script_path)}))
+.scripts/per_node_worker_loop.py:2061: [hint_c] def dry_run(args: argparse.Namespace) -> None:
+.scripts/per_node_worker_loop.py:2096: [slurm_ident] help="Slurm resource mode for worker/refiner jobs; gpu uses configured Slurm GPU directives",
+.scripts/per_node_worker_loop.py:2100: [slurm_ident] parser.add_argument("--submit-self", action="store_true", help="submit the orchestrator itself as a Slurm job")
+.scripts/per_node_worker_loop.py:2101: [hint_c] parser.add_argument("--dry-run", action="store_true", help="only extract the current DAG frontier")
+.scripts/per_node_worker_loop.py:2110: [hint_c] if args.dry_run:
+.scripts/per_node_worker_loop.py:2111: [hint_c] dry_run(args)
+.scripts/stage1_blueprint_loop.py:2: [slurm_ident] """Slurm-backed orchestrator for Stage 1 blueprint generation and target review.
+.scripts/stage1_blueprint_loop.py:6: [slurm_ident] agent as a single Slurm job, and records the resulting Codex session ids.
+.scripts/stage1_blueprint_loop.py:353: [slurm_ident] account = PWL.agent_slurm_account(agent_resource)
+.scripts/stage1_blueprint_loop.py:359: [SLURM] #SBATCH --account={account}
+.scripts/stage1_blueprint_loop.py:360: [SLURM] #SBATCH --nodes=1
+.scripts/stage1_blueprint_loop.py:361: [SLURM] #SBATCH --ntasks=1
+.scripts/stage1_blueprint_loop.py:362: [SLURM] #SBATCH --cpus-per-task={PWL.AGENT_CPUS}
+.scripts/stage1_blueprint_loop.py:363: [SLURM] #SBATCH --mem-per-cpu={PWL.SLURM_MEM_PER_CPU}
+.scripts/stage1_blueprint_loop.py:365: [SLURM] #SBATCH --time={PWL.AGENT_TIME}
+.scripts/stage1_blueprint_loop.py:366: [SLURM] #SBATCH --job-name={job_name}
+.scripts/stage1_blueprint_loop.py:367: [SLURM] #SBATCH --output={shlex.quote(str(job_file.with_suffix(".out")))}
+.scripts/stage1_blueprint_loop.py:368: [SLURM] #SBATCH --error={shlex.quote(str(job_file.with_suffix(".err")))}
+.scripts/stage1_blueprint_loop.py:561: [SLURM] job_file = job_dir / "job.sbatch"
+.scripts/stage1_blueprint_loop.py:576: [slurm_ident] log(f"submitted {handle['kind']} {label} as Slurm job {job_id}")
+.scripts/stage1_blueprint_loop.py:585: [slurm_ident] slurm_job_id=job_id,
+.scripts/stage1_blueprint_loop.py:914: [slurm_ident] job_id = payload.get("slurm_job_id")
+.scripts/stage1_blueprint_loop.py:938: [SLURM] script_path = audit_dir / "stage1.sbatch"
+.scripts/stage1_blueprint_loop.py:940: [slurm_ident] account = PWL.agent_slurm_account(PWL.ORCH_RESOURCE_MODE)
+.scripts/stage1_blueprint_loop.py:946: [SLURM] #SBATCH --nodes=1
+.scripts/stage1_blueprint_loop.py:947: [SLURM] #SBATCH --ntasks=1
+.scripts/stage1_blueprint_loop.py:948: [SLURM] #SBATCH --cpus-per-task={PWL.ORCH_CPUS}
+.scripts/stage1_blueprint_loop.py:949: [SLURM] #SBATCH --mem-per-cpu={PWL.SLURM_MEM_PER_CPU}
+.scripts/stage1_blueprint_loop.py:951: [SLURM] #SBATCH --time={PWL.ORCH_TIME}
+.scripts/stage1_blueprint_loop.py:952: [SLURM] #SBATCH --job-name=leanmarathon-stage1-loop
+.scripts/stage1_blueprint_loop.py:953: [SLURM] #SBATCH --output={shlex.quote(str(audit_dir / "stage1.out"))}
+.scripts/stage1_blueprint_loop.py:954: [SLURM] #SBATCH --error={shlex.quote(str(audit_dir / "stage1.err"))}
+.scripts/stage1_blueprint_loop.py:975: [slurm_ident] print(json.dumps({"slurm_job_id": job_id, "audit_dir": str(audit_dir), "script": str(script_path)}))
+.scripts/stage1_blueprint_loop.py:1006: [slurm_ident] help="Slurm resource mode for lb/tr/br Codex jobs",
+.scripts/stage1_blueprint_loop.py:1011: [slurm_ident] parser.add_argument("--submit-self", action="store_true", help="submit the Stage 1 orchestrator itself as a Slurm job")
+.scripts/verify_blueprint.py:265: [hint_d] paren = 0
+mcp-servers/apply-patch/apply_patch_mcp.py:85: [hint_c] dry_run: bool
+mcp-servers/apply-patch/apply_patch_mcp.py:88: [hint_c] prefix = "Dry run. Would update the following files:" if self.dry_run else "Success. Updated the following files:"
+mcp-servers/apply-patch/apply_patch_mcp.py:97: [hint_c] "dry_run": self.dry_run,
+mcp-servers/apply-patch/apply_patch_mcp.py:657: [hint_d] prefix_len = 0
+mcp-servers/apply-patch/apply_patch_mcp.py:665: [hint_d] suffix_len = 0
+mcp-servers/apply-patch/apply_patch_mcp.py:1359: [hint_c] dry_run: bool,
+mcp-servers/apply-patch/apply_patch_mcp.py:1381: [hint_c] if not dry_run:
+mcp-servers/apply-patch/apply_patch_mcp.py:1384: [hint_c] return ApplySummary(added=[], modified=[target_label], deleted=[], dry_run=dry_run)
+mcp-servers/apply-patch/apply_patch_mcp.py:1387: [hint_c] def diff_preview(patch: str, target_path: Path, target_label: str, workspace: Workspace) -> str:
+mcp-servers/apply-patch/apply_patch_mcp.py:1396: [hint_d] n=1,
+mcp-servers/apply-patch/apply_patch_mcp.py:1439: [hint_c] "name": "apply_patch_dry_run",
+mcp-servers/apply-patch/apply_patch_mcp.py:1440: [hint_c] "description": f"Validate update chunks for one existing {target_scope}file and return a unified diff preview, without writing files.",
+mcp-servers/apply-patch/apply_patch_mcp.py:1532: [hint_c] if name not in {"apply_patch", "apply_patch_dry_run"}:
+mcp-servers/apply-patch/apply_patch_mcp.py:1559: [hint_c] dry_run=False,
+mcp-servers/apply-patch/apply_patch_mcp.py:1566: [hint_c] if name == "apply_patch_dry_run":
+mcp-servers/apply-patch/apply_patch_mcp.py:1572: [hint_c] dry_run=True,
+mcp-servers/apply-patch/apply_patch_mcp.py:1575: [hint_c] preview = diff_preview(patch, target_path, target_label, config.workspace)
+mcp-servers/apply-patch/apply_patch_mcp.py:1577: [hint_c] if preview:
+mcp-servers/apply-patch/apply_patch_mcp.py:1578: [hint_c] text += "\n" + preview
+mcp-servers/apply-patch/apply_patch_mcp.py:1580: [hint_c] structured["diff"] = preview
+mcp-servers/apply-patch/apply_patch_mcp.py:1674: [MCP] elif method == "tools/call":
+mcp-servers/apply-patch/apply_patch_mcp.py:1679: [MCP] raise ApplyError("tools/call param 'params' must be an object")
+mcp-servers/apply-patch/apply_patch_mcp.py:1685: [MCP] raise ApplyError("tools/call param 'name' must be a string")
+mcp-servers/apply-patch/apply_patch_mcp.py:1687: [MCP] raise ApplyError("tools/call param 'arguments' must be an object")
+mcp-servers/apply-patch/apply_patch_mcp.py:1729: [hint_c] dry_run=False,
+mcp-servers/apply-patch/apply_patch_mcp.py:1745: [hint_c] dry_run=False,
+mcp-servers/apply-patch/apply_patch_mcp.py:1757: [hint_c] dry_run=False,
+mcp-servers/apply-patch/apply_patch_mcp.py:1768: [hint_c] dry_run=False,
+mcp-servers/apply-patch/apply_patch_mcp.py:1816: [MCP] json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": []}),
+mcp-servers/apply-patch/apply_patch_mcp.py:1965: [hint_c] dry_run=False,
+mcp-servers/apply-patch/apply_patch_mcp.py:2046: [hint_c] dry_run=False,
+mcp-servers/apply-patch/apply_patch_mcp.py:2077: [hint_c] dry_run=False,
+mcp-servers/apply-patch/apply_patch_mcp.py:2108: [hint_c] dry_run=False,
+mcp-servers/apply-patch/apply_patch_mcp.py:2128: [hint_c] dry_run=False,
+mcp-servers/apply-patch/apply_patch_mcp.py:2139: [hint_c] dry_run=False,
+mcp-servers/dag-tracker/dag_tracker_mcp.py:494: [MCP] elif method == "tools/call":
+mcp-servers/dag-tracker/dag_tracker_mcp.py:501: [MCP] raise DagTrackerError("tools/call param 'name' must be a string")
+mcp-servers/dag-tracker/dag_tracker_mcp.py:503: [MCP] raise DagTrackerError("tools/call param 'arguments' must be an object")
+src/leanmarathon/cli.py:55: [slurm_ident] LOCAL_SLURM_CPU_ACCOUNT = env_or_cfg("LEANMARATHON_SLURM_CPU_ACCOUNT", ("slurm", "cpu_account"))
+src/leanmarathon/cli.py:56: [slurm_ident] LOCAL_SLURM_GPU_ACCOUNT = env_or_cfg("LEANMARATHON_SLURM_GPU_ACCOUNT", ("slurm", "gpu_account"))
+src/leanmarathon/cli.py:57: [slurm_ident] LOCAL_SLURM_GPU_PARTITION = env_or_cfg("LEANMARATHON_SLURM_GPU_PARTITION", ("slurm", "gpu_partition"), "gpu")
+src/leanmarathon/cli.py:58: [slurm_ident] LOCAL_SLURM_GPU_GRES = env_or_cfg("LEANMARATHON_SLURM_GPU_GRES", ("slurm", "gpu_gres"), "gpu:lovelace_l40:1")
+src/leanmarathon/cli.py:59: [slurm_ident] LOCAL_SLURM_MEM_PER_CPU = env_or_cfg("LEANMARATHON_SLURM_MEM_PER_CPU", ("slurm", "mem_per_cpu"), "3850")
+src/leanmarathon/cli.py:621: [hint_b] fallback = {"resource": "cpu", "cpus": 1, "time": "48:00:00"}
+src/leanmarathon/cli.py:624: [hint_b] fallback = {
+src/leanmarathon/cli.py:632: [hint_b] str(cfg_get(config, ("hpc", section, "resource"), fallback["resource"])),
+src/leanmarathon/cli.py:633: [hint_b] str(cfg_get(config, ("hpc", section, "cpus"), fallback["cpus"])),
+src/leanmarathon/cli.py:634: [hint_b] str(cfg_get(config, ("hpc", section, "time"), fallback["time"])),
+src/leanmarathon/cli.py:651: [slurm_ident] "LEANMARATHON_SLURM_CPU_ACCOUNT": LOCAL_SLURM_CPU_ACCOUNT,
+src/leanmarathon/cli.py:652: [slurm_ident] "LEANMARATHON_SLURM_GPU_ACCOUNT": LOCAL_SLURM_GPU_ACCOUNT,
+src/leanmarathon/cli.py:653: [slurm_ident] "LEANMARATHON_SLURM_GPU_PARTITION": LOCAL_SLURM_GPU_PARTITION,
+src/leanmarathon/cli.py:654: [slurm_ident] "LEANMARATHON_SLURM_GPU_GRES": LOCAL_SLURM_GPU_GRES,
+src/leanmarathon/cli.py:655: [slurm_ident] "LEANMARATHON_SLURM_MEM_PER_CPU": LOCAL_SLURM_MEM_PER_CPU,
+src/leanmarathon/cli.py:678: [slurm_ident] def slurm_account(resource: str) -> str:
+src/leanmarathon/cli.py:680: [slurm_ident] return LOCAL_SLURM_CPU_ACCOUNT
+src/leanmarathon/cli.py:682: [slurm_ident] return LOCAL_SLURM_GPU_ACCOUNT
+src/leanmarathon/cli.py:683: [slurm_ident] raise SystemExit(f"unknown Slurm resource mode: {resource}")
+src/leanmarathon/cli.py:686: [slurm_ident] def slurm_resource_directives(resource: str) -> list[str]:
+src/leanmarathon/cli.py:690: [slurm_ident] partition = LOCAL_SLURM_GPU_PARTITION
+src/leanmarathon/cli.py:691: [slurm_ident] gres = LOCAL_SLURM_GPU_GRES
+src/leanmarathon/cli.py:692: [SLURM] return [f"#SBATCH --partition={partition}", f"#SBATCH --gres={gres}"]
+src/leanmarathon/cli.py:693: [slurm_ident] raise SystemExit(f"unknown Slurm resource mode: {resource}")
+src/leanmarathon/cli.py:763: [slurm_ident] account = slurm_account(resource)
+src/leanmarathon/cli.py:764: [SLURM] account_line = f"#SBATCH --account={account}" if account else ""
+src/leanmarathon/cli.py:765: [slurm_ident] resource_lines = "\n".join(slurm_resource_directives(resource))
+src/leanmarathon/cli.py:768: [slurm_ident] mem_per_cpu = LOCAL_SLURM_MEM_PER_CPU
+src/leanmarathon/cli.py:774: [SLURM] script = audit_dir / "auto.sbatch"
+src/leanmarathon/cli.py:790: [SLURM] "#SBATCH --nodes=1",
+src/leanmarathon/cli.py:791: [SLURM] "#SBATCH --ntasks=1",
+src/leanmarathon/cli.py:792: [SLURM] f"#SBATCH --cpus-per-task={cpus}",
+src/leanmarathon/cli.py:793: [SLURM] f"#SBATCH --mem-per-cpu={mem_per_cpu}",
+src/leanmarathon/cli.py:795: [SLURM] f"#SBATCH --time={time_limit}",
+src/leanmarathon/cli.py:796: [SLURM] "#SBATCH --job-name=leanmarathon-auto",
+src/leanmarathon/cli.py:797: [SLURM] f"#SBATCH --output={audit_dir / 'auto.out'}",
+src/leanmarathon/cli.py:798: [SLURM] f"#SBATCH --error={audit_dir / 'auto.err'}",
+src/leanmarathon/cli.py:812: [SLURM] proc = run(["sbatch", "--parsable", "--export=ALL", str(script)], env=submit_env, check=False)
+src/leanmarathon/cli.py:817: [slurm_ident] print(json.dumps({"slurm_job_id": job_id, "audit_dir": str(audit_dir), "script": str(script)}))
+src/leanmarathon/cli.py:933: [slurm_ident] def parse_slurm_job_id(text: str) -> str:
+src/leanmarathon/cli.py:939: [slurm_ident] job_id = payload.get("slurm_job_id")
+src/leanmarathon/cli.py:945: [slurm_ident] def slurm_job_state(job_id: str) -> tuple[str | None, str | None]:
+src/leanmarathon/cli.py:946: [SLURM] squeue = run(["squeue", "-j", job_id, "-h", "-o", "%T"], check=False)
+src/leanmarathon/cli.py:947: [SLURM] if squeue.returncode == 0 and squeue.stdout.strip():
+src/leanmarathon/cli.py:948: [SLURM] return squeue.stdout.strip().splitlines()[0], None
+src/leanmarathon/cli.py:949: [SLURM] sacct = run(["sacct", "-j", job_id, "--format=JobID,State,ExitCode", "-n", "-P"], check=False)
+src/leanmarathon/cli.py:950: [SLURM] if sacct.returncode == 0:
+src/leanmarathon/cli.py:951: [SLURM] for line in sacct.stdout.splitlines():
+src/leanmarathon/cli.py:958: [slurm_ident] def wait_for_slurm_job(job_id: str) -> int:
+src/leanmarathon/cli.py:971: [slurm_ident] state, exit_code = slurm_job_state(job_id)
+src/leanmarathon/cli.py:973: [slurm_ident] print(f"Slurm job {job_id} ended with state={state} exit={exit_code}")
+src/leanmarathon/cli.py:975: [slurm_ident] log(f"waiting for Slurm job {job_id}")
+src/leanmarathon/cli.py:1002: [slurm_ident] job_id = parse_slurm_job_id(proc.stdout)
+src/leanmarathon/cli.py:1004: [slurm_ident] print("could not find slurm_job_id in stage submission output", file=sys.stderr)
+src/leanmarathon/cli.py:1006: [slurm_ident] return wait_for_slurm_job(job_id)
+src/leanmarathon/cli.py:1069: [SLURM] ("sbatch", ["sbatch", "--version"]),

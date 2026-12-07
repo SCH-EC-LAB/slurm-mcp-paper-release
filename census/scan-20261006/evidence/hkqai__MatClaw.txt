@@ -1,0 +1,203 @@
+mcp/core/dft/__init__.py:9: [slurm_ident] scheduler  : SLURM / local control plane (submit, status, cancel)
+mcp/core/dft/config.py:40: [slurm_ident] type: str = "slurm"  # "slurm" | "local"
+mcp/core/dft/config.py:41: [SLURM] submit_command: str = "sbatch"
+mcp/core/dft/config.py:42: [SLURM] status_command: str = "squeue"
+mcp/core/dft/config.py:43: [SLURM] cancel_command: str = "scancel"
+mcp/core/dft/config.py:44: [SLURM] accounting_command: str = "sacct"
+mcp/core/dft/scheduler.py:8: [SLURM] * :class:`SlurmScheduler` — production HPC use (``sbatch`` / ``squeue`` /
+mcp/core/dft/scheduler.py:9: [SLURM] ``sacct`` / ``scancel``).
+mcp/core/dft/scheduler.py:32: [slurm_ident] _SLURM_STATE_MAP = {
+mcp/core/dft/scheduler.py:84: [slurm_ident] class SlurmScheduler(Scheduler):
+mcp/core/dft/scheduler.py:85: [slurm_ident] """SLURM backend via the standard CLI."""
+mcp/core/dft/scheduler.py:94: [SLURM] f"#SBATCH --job-name={job_name}",
+mcp/core/dft/scheduler.py:95: [SLURM] f"#SBATCH --output={record.workdir}/slurm-%j.out",
+mcp/core/dft/scheduler.py:96: [SLURM] f"#SBATCH --error={record.workdir}/slurm-%j.err",
+mcp/core/dft/scheduler.py:97: [SLURM] f"#SBATCH --nodes={resources.get('nodes', sc.default_nodes)}",
+mcp/core/dft/scheduler.py:98: [SLURM] f"#SBATCH --ntasks={resources.get('ntasks', sc.default_ntasks)}",
+mcp/core/dft/scheduler.py:99: [SLURM] f"#SBATCH --time={resources.get('walltime', sc.default_walltime)}",
+mcp/core/dft/scheduler.py:105: [SLURM] directives.append(f"#SBATCH --partition={partition}")
+mcp/core/dft/scheduler.py:107: [SLURM] directives.append(f"#SBATCH --account={account}")
+mcp/core/dft/scheduler.py:109: [SLURM] directives.append(f"#SBATCH --qos={qos}")
+mcp/core/dft/scheduler.py:125: [SLURM] raise RuntimeError(f"sbatch failed: {result.stderr.strip() or result.stdout.strip()}")
+mcp/core/dft/scheduler.py:129: [SLURM] raise RuntimeError(f"Could not parse job id from sbatch output: {result.stdout!r}")
+mcp/core/dft/scheduler.py:134: [SLURM] # squeue knows about pending/running jobs.
+mcp/core/dft/scheduler.py:135: [SLURM] squeue = _run([sc.status_command, "-j", scheduler_id, "-h", "-o", "%T"])
+mcp/core/dft/scheduler.py:136: [SLURM] token = squeue.stdout.strip().splitlines()
+mcp/core/dft/scheduler.py:138: [slurm_ident] return _SLURM_STATE_MAP.get(token[0].strip().upper(), JobState.UNKNOWN)
+mcp/core/dft/scheduler.py:139: [SLURM] # Finished jobs leave squeue; consult the accounting database.
+mcp/core/dft/scheduler.py:140: [SLURM] sacct = _run(
+mcp/core/dft/scheduler.py:143: [SLURM] for line in sacct.stdout.splitlines():
+mcp/core/dft/scheduler.py:146: [slurm_ident] return _SLURM_STATE_MAP.get(state, JobState.UNKNOWN)
+mcp/core/dft/scheduler.py:225: [slurm_ident] _BACKENDS = {"slurm": SlurmScheduler, "local": LocalScheduler}
+mcp/server.py:15: [MCP] from mcp.server.fastmcp import FastMCP
+mcp/server.py:25: [MCP] mcp = FastMCP(name="matclaw-mcp-server")
+mcp/server.py:365: [MCP] mcp.tool()(tool)
+mcp/tests/analysis/test_structure_fingerprinter.py:188: [hint_d] input_structure=simple_nacl_structure, representations=["mbtr"], mbtr_grid_n=20
+mcp/tests/analysis/test_structure_fingerprinter.py:191: [hint_d] input_structure=simple_nacl_structure, representations=["mbtr"], mbtr_grid_n=80
+mcp/tests/analysis/test_structure_fingerprinter.py:231: [hint_d] max_n = 10
+mcp/tests/analysis/test_structure_validator.py:73: [hint_d] max_coordination=12,
+mcp/tests/analysis/test_structure_validator.py:114: [hint_d] max_coordination=15
+mcp/tests/arrows/test_arrows_prepare_campaign.py:671: [hint_d] """If every reaction fails energy evaluation, tool returns failure."""
+mcp/tests/arrows/test_arrows_prepare_campaign.py:685: [hint_d] """If some (not all) reactions fail energy evaluation, result is still success
+mcp/tests/arrows/test_arrows_suggest_experiment.py:512: [hint_b] # Just verify success=True (the fallback warning path) OR success=False
+mcp/tests/characterization/test_xrd_analyze_pattern.py:178: [hint_b] def test_pdf_model_fallback(sample_xy_file, tmp_path):
+mcp/tests/characterization/test_xrd_analyze_pattern.py:179: [hint_b] """Test fallback when PDF requested but not available."""
+mcp/tests/cod/test_cod_search.py:157: [hint_c] # Parse with pymatgen to confirm valid CIF
+mcp/tests/cod/test_cod_search.py:227: [hint_d] volume_min=100,
+mcp/tests/cod/test_cod_search.py:303: [hint_b] def test_nonstandard_formula_fallback(self):
+mcp/tests/cod/test_cod_search.py:304: [hint_b] """Invalid formulas should fall back gracefully."""
+mcp/tests/dft/test_dft_lifecycle.py:146: [hint_b] # Resolved calc_type reflects the ACTUAL fallback, not the request.
+mcp/tests/lula/test_lula_generate_robot_description.py:115: [hint_d] spheres, err = _generate_spheres_for_mesh(mesh, max_spheres=8, voxel_fraction=0.05)
+mcp/tests/lula/test_lula_generate_robot_description.py:121: [hint_d] spheres, err = _generate_spheres_for_mesh(mesh, max_spheres=8, voxel_fraction=0.05)
+mcp/tests/lula/test_lula_generate_robot_description.py:127: [hint_d] spheres, _ = _generate_spheres_for_mesh(mesh, max_spheres=max_n, voxel_fraction=0.05)
+mcp/tests/lula/test_lula_generate_robot_description.py:134: [hint_d] spheres, _ = _generate_spheres_for_mesh(mesh, max_spheres=8, voxel_fraction=0.05)
+mcp/tests/lula/test_lula_generate_robot_description.py:146: [hint_d] spheres, _ = _generate_spheres_for_mesh(mesh, max_spheres=8, voxel_fraction=0.05)
+mcp/tests/lula/test_lula_generate_robot_description.py:154: [hint_d] spheres, _ = _generate_spheres_for_mesh(mesh, max_spheres=8, voxel_fraction=0.05)
+mcp/tests/lula/test_lula_generate_robot_description.py:181: [hint_d] spheres, _ = _generate_spheres_for_mesh(mesh, max_spheres=12, voxel_fraction=0.04)
+mcp/tests/lula/test_lula_generate_robot_description.py:200: [hint_d] spheres, _ = _generate_spheres_for_mesh(mesh, max_spheres=10, voxel_fraction=0.04)
+mcp/tests/matcalc/test_mace_backend.py:28: [hint_d] # 2-atom Si primitive cell (POSCAR) — small enough for a fast force evaluation.
+mcp/tests/matcalc/test_mace_backend.py:129: [hint_c] steps=2,  # minimal — just confirm the backend is driven
+mcp/tests/matcalc/test_matcalc_calc_elasticity.py:545: [hint_d] # Should still work but may have lower accuracy
+mcp/tests/matcalc/test_matcalc_calc_eos.py:26: [hint_d] max_abs_strain=0.1,
+mcp/tests/matcalc/test_matcalc_calc_eos.py:42: [hint_d] max_abs_strain=0.1,
+mcp/tests/matcalc/test_matcalc_calc_eos.py:66: [hint_d] # with few points and loose convergence. The test validates functionality, not accuracy.
+mcp/tests/matcalc/test_matcalc_calc_eos.py:86: [hint_d] # Note: Physical accuracy depends on structure being near equilibrium
+mcp/tests/matcalc/test_matcalc_calc_eos.py:166: [hint_d] max_abs_strain=0.15,  # ±15% volume change
+mcp/tests/matcalc/test_matcalc_calc_phonon.py:21: [hint_d] t_min=0.0,
+mcp/tests/matcalc/test_matcalc_calc_phonon.py:81: [hint_d] t_min=10.0,  # Start above 0 to avoid quantum effects
+mcp/tests/matcalc/test_matcalc_calc_phonon.py:149: [hint_d] t_min=100.0,
+mcp/tests/matcalc/test_matcalc_calc_phonon3.py:27: [hint_d] t_min=100.0,
+mcp/tests/matcalc/test_matcalc_calc_phonon3.py:64: [hint_d] t_min=200.0,
+mcp/tests/matcalc/test_matcalc_calc_phonon3.py:117: [hint_d] t_min=200.0,
+mcp/tests/matcalc/test_matcalc_calc_qha.py:145: [hint_d] t_min=100.0,
+mcp/tests/materials_project/test_mp_search_materials.py:180: [hint_d] band_gap_min=1.0, band_gap_max=2.0, max_results=10
+mcp/tests/materials_project/test_mp_search_recipe.py:146: [hint_d] result = mp_search_recipe(target_formula="LiCoO2", year_min=2015)
+mcp/tests/materials_project/test_mp_search_recipe.py:272: [hint_d] result = mp_search_recipe(target_formula="LiFePO4", temperature_min=500)
+mcp/tests/materials_project/test_mp_search_recipe.py:283: [hint_d] result = mp_search_recipe(target_formula="LiCoO2", year_min=2015)
+mcp/tests/materials_project/test_mp_search_recipe.py:289: [hint_d] result = mp_search_recipe(target_formula="LiCoO2", year_min=2015, limit=10)
+mcp/tests/materials_project/test_mp_search_recipe.py:355: [hint_d] result = mp_search_recipe(target_formula="LiFePO4", heating_time_min=2)
+mcp/tests/materials_project/test_mp_search_recipe.py:367: [hint_d] result = mp_search_recipe(target_formula="LiFePO4", heating_time_min=5)
+mcp/tests/materials_project/test_mp_search_recipe.py:383: [hint_d] heating_time_min=2,
+mcp/tests/molport/test_molport_get_molecule_info.py:40: [hint_b] # Fallback to a known ID (may need updating if molecule is removed)
+mcp/tests/pymatgen/test_enumeration_orderer.py:453: [hint_b] def test_fallback_with_tolerance(self, bagase_ga_mg_uniform):
+mcp/tests/pymatgen/test_enumeration_orderer.py:454: [hint_b] """Should succeed via supercell scaling + rounding fallback.
+mcp/tests/pymatgen/test_enumeration_orderer.py:467: [hint_b] # Must either succeed directly or trigger rounding fallback
+mcp/tests/pymatgen/test_enumeration_orderer.py:473: [hint_b] def test_fallback_rounding_logged(self, bagase_ga_mg_uniform):
+mcp/tests/pymatgen/test_enumeration_orderer.py:474: [hint_b] """When rounding fallback triggers, rounding_preprocessing must appear."""
+mcp/tests/pymatgen/test_enumeration_orderer.py:489: [hint_b] # The fallback may or may not trigger depending on exact rounding error
+mcp/tests/pymatgen/test_enumeration_orderer.py:495: [hint_b] def test_fallback_loose_tolerance(self, bagase_ga_mg_uniform):
+mcp/tests/pymatgen/test_enumeration_orderer.py:496: [hint_b] """With composition_tolerance=0.5, the fallback should easily find a scale."""
+mcp/tests/pymatgen/test_enumeration_orderer.py:513: [hint_b] assert has_rounding, "Expected rounding fallback with loose tolerance"
+mcp/tests/pymatgen/test_enumeration_orderer.py:516: [hint_b] """Test that standard metadata is present even after rounding fallback."""
+mcp/tests/pymatgen/test_enumeration_orderer.py:538: [hint_b] def test_dual_site_fallback_succeeds(self, bagase_ba_ga_mg_uniform):
+mcp/tests/pymatgen/test_enumeration_orderer.py:540: [hint_b] Enumeration should trigger rounding fallback for both site types."""
+mcp/tests/pymatgen/test_enumeration_orderer.py:594: [hint_b] OrderDisorderedStructureTransformation and the fallback rounding path
+mcp/tests/pymatgen/test_enumeration_orderer.py:630: [hint_b] def test_bgse_low_doping_no_rounding_fallback(self, bgse_ga4_disordered):
+mcp/tests/pymatgen/test_enumeration_orderer.py:631: [hint_b] """The rounding fallback is NOT triggered for low doping — the
+mcp/tests/pymatgen/test_enumeration_orderer.py:633: [hint_b] majority species. No fallback needed because the tool doesn't
+mcp/tests/pymatgen/test_enumeration_orderer.py:647: [hint_b] # No rounding because the non-fallback path succeeds
+mcp/tests/pymatgen/test_enumeration_orderer.py:649: [hint_b] "Expected no rounding fallback — OrderDisorderedStructureTransformation "
+mcp/tests/pymatgen/test_ion_exchange_generator.py:20: [hint_d] exchange_fraction=1.0,
+mcp/tests/pymatgen/test_ion_exchange_generator.py:40: [hint_d] exchange_fraction=1.0,
+mcp/tests/pymatgen/test_ion_exchange_generator.py:54: [hint_d] exchange_fraction=1.0,
+mcp/tests/pymatgen/test_ion_exchange_generator.py:70: [hint_d] exchange_fraction=1.0,
+mcp/tests/pymatgen/test_ion_exchange_generator.py:86: [hint_d] exchange_fraction=1.0,
+mcp/tests/pymatgen/test_ion_exchange_generator.py:103: [hint_d] exchange_fraction=1.0,
+mcp/tests/pymatgen/test_ion_exchange_generator.py:120: [hint_d] exchange_fraction=1.0,
+mcp/tests/pymatgen/test_ion_exchange_generator.py:135: [hint_d] exchange_fraction=1.0,
+mcp/tests/pymatgen/test_ion_exchange_generator.py:150: [hint_d] """exchange_fraction=0.5 should leave some Li sites intact."""
+mcp/tests/pymatgen/test_ion_exchange_generator.py:155: [hint_d] exchange_fraction=0.5,
+mcp/tests/pymatgen/test_ion_exchange_generator.py:186: [hint_d] exchange_fraction=1.0,
+mcp/tests/pymatgen/test_ion_exchange_generator.py:200: [hint_d] exchange_fraction=1.0,
+mcp/tests/pymatgen/test_ion_exchange_generator.py:216: [hint_d] exchange_fraction=1.0,
+mcp/tests/pymatgen/test_ion_exchange_generator.py:233: [hint_d] exchange_fraction=1.0,
+mcp/tests/pymatgen/test_ion_exchange_generator.py:253: [hint_d] exchange_fraction=1.0,
+mcp/tests/pymatgen/test_ion_exchange_generator.py:265: [hint_d] exchange_fraction=1.0,
+mcp/tests/pymatgen/test_ion_exchange_generator.py:278: [hint_d] exchange_fraction=1.0,
+mcp/tests/pymatgen/test_ion_exchange_generator.py:290: [hint_d] exchange_fraction=1.0,
+mcp/tests/pymatgen/test_ion_exchange_generator.py:314: [hint_d] exchange_fraction=1.5,
+mcp/tests/pymatgen/test_ion_exchange_generator.py:330: [hint_d] exchange_fraction=1.0,
+mcp/tests/pymatgen/test_ion_exchange_generator.py:343: [hint_d] exchange_fraction=1.0,
+mcp/tests/pymatgen/test_ion_exchange_generator.py:361: [hint_d] exchange_fraction=1.0,
+mcp/tests/pymatgen/test_ion_exchange_generator.py:378: [hint_d] exchange_fraction=1.0,
+mcp/tests/pymatgen/test_ion_exchange_generator.py:394: [hint_d] exchange_fraction=1.0,
+mcp/tests/pymatgen/test_substitution_generator.py:359: [hint_d] """Tests for metadata completeness and accuracy."""
+mcp/tests/synthesis_planning/test_synthesis_recipe_quantifier.py:237: [hint_d] def test_stoichiometry_calculation_accuracy(self):
+mcp/tests/synthesis_planning/test_synthesis_recipe_quantifier.py:238: [hint_d] """Test stoichiometry calculation accuracy with known example."""
+mcp/tools/arrows/arrows_initialize_campaign.py:339: [hint_d] "error": "All precursor sets failed thermodynamic evaluation. Check precursor formulae.",
+mcp/tools/bayesian_optimization/bo_record_result.py:193: [hint_d] "This may reduce model accuracy."
+mcp/tools/characterization/xrd_analyze_pattern.py:62: [hint_d] "minor phases. Default: 40.0 (calibrated from published benchmarks)."
+mcp/tools/characterization/xrd_analyze_pattern.py:150: [hint_d] "analysis for improved accuracy. Requires PDF model to be pre-trained. "
+mcp/tools/characterization/xrd_analyze_pattern.py:442: [hint_d] rietveld=True  # Use Rietveld refinement for better accuracy
+mcp/tools/cod/cod_search_structures.py:254: [hint_d] 7. By cell volume: volume_min=500, volume_max=1000
+mcp/tools/cod/cod_search_structures.py:293: [hint_b] # Fall back to raw input
+mcp/tools/elemwise_retro/model.py:56: [hint_d] elem_fea_len=64,
+mcp/tools/elemwise_retro/model.py:152: [hint_d] elem_fea_len=64,
+mcp/tools/elemwise_retro/model.py:356: [hint_d] elem_fea_len=64,
+mcp/tools/elemwise_retro/model.py:550: [hint_d] elem_fea_len=64,
+mcp/tools/elemwise_retro/model.py:872: [hint_d] elem_fea_len=64,
+mcp/tools/image_retrieval/sem_image_classfication.py:50: [hint_d] model.eval() # Set to evaluation mode (turns off Dropout, Batchnorm updates)
+mcp/tools/lula/_lula_core.py:323: [hint_b] # Fall back to trimesh built-ins
+mcp/tools/lula/_lula_core.py:584: [hint_b] # Prefer collision geometry; fall back to visual
+mcp/tools/lula/lula_generate_robot_description.py:10: [hint_b] 2. Mesh repair to watertight (pymeshfix if available, then trimesh fallback)
+mcp/tools/matcalc/matcalc_calc_elasticity.py:149: [hint_d] **High accuracy:**
+mcp/tools/matcalc/matcalc_calc_energetics.py:125: [hint_d] **High accuracy calculation:**
+mcp/tools/matcalc/matcalc_calc_eos.py:124: [hint_d] **High accuracy (more points, tighter convergence):**
+mcp/tools/matcalc/matcalc_calc_eos.py:125: [hint_d] matcalc_calc_eos(structure, n_points=21, max_abs_strain=0.15, fmax=0.01)
+mcp/tools/matcalc/matcalc_calc_neb.py:148: [hint_d] **High accuracy NEB:**
+mcp/tools/matcalc/matcalc_calc_phonon.py:68: [hint_d] "Smaller values increase accuracy but may be numerically less stable. Default: 0.015."
+mcp/tools/matcalc/matcalc_calc_phonon.py:114: [hint_d] "Recommended: True (ensuring structure is at equilibrium improves accuracy). Default: True."
+mcp/tools/materials_project/mp_get_material_properties.py:213: [hint_b] # Fallback to first if no match (shouldn't happen)
+mcp/tools/materials_project/mp_get_material_properties.py:456: [hint_b] # Fallback to first available if no preferred found
+mcp/tools/materials_project/mp_search_materials.py:84: [hint_d] 4. By properties: band_gap_min=1.0, band_gap_max=3.0
+mcp/tools/materials_project/mp_search_materials.py:89: [hint_d] - Find semiconductors: band_gap_min=1.0, band_gap_max=3.0
+mcp/tools/materials_project/mp_search_recipe.py:86: [hint_d] "Use to find synthesis protocols with minimum required heating duration (e.g., heating_time_min=2 for > 2 hours)."
+mcp/tools/materials_project/mp_search_recipe.py:176: [hint_d] 5. By recent literature: year_min=2020
+mcp/tools/materials_project/mp_search_recipe.py:194: [hint_d] keywords="solid-state", year_min=2018
+mcp/tools/materials_project/mp_search_recipe.py:456: [hint_b] # If pattern matching failed, try CrossRef API as fallback
+mcp/tools/matgl/matgl_predict_bandgap.py:6: [hint_d] reasonable accuracy for high-throughput screening.
+mcp/tools/matgl/matgl_predict_eform.py:6: [hint_d] reasonable accuracy for high-throughput screening.
+mcp/tools/matgl/matgl_relax_structure.py:6: [hint_d] maintaining reasonable accuracy for screening purposes.
+mcp/tools/matgl/matgl_relax_structure.py:72: [hint_d] "Default: 0.01 eV/Å (good balance of accuracy and speed)."
+mcp/tools/matgl/matgl_relax_structure.py:118: [hint_d] - For structures needing high accuracy before DFT
+mcp/tools/matgl/matgl_relax_structure.py:125: [hint_d] - TensorNet-MatPES-r2SCAN-v2025.1-PES: Higher accuracy with r2SCAN functional,
+mcp/tools/orca/orca_analysis_tools.py:263: [hint_c] still require human confirmation.
+mcp/tools/orca/orca_cube_tools.py:257: [hint_b] 3. `bash -lc` with module-based fallback
+mcp/tools/orca/orca_cube_tools.py:273: [hint_b] - The module-based fallback is HPC-oriented and not guaranteed to work on
+mcp/tools/orca/orca_cube_tools.py:386: [hint_b] warnings.append("bash not found; module-based executable fallback will be skipped.")
+mcp/tools/orca/orca_cube_tools.py:515: [hint_b] f"Multiple .gbw files detected ({len(gbws)}). Fallback GBW selection may be ambiguous."
+mcp/tools/orca/orca_cube_tools.py:518: [hint_b] warnings.append("No same-stem .out/.gbw pairs found; GBW matching may fall back to heuristic selection.")
+mcp/tools/orca/orca_cube_tools.py:1056: [hint_b] # Try the canonical '<stem>.scfp' first, then a fallback '<stem>' name.
+mcp/tools/orca/orca_cube_tools.py:1093: [hint_b] "ESP generation succeeded only with fallback density reference name; "
+mcp/tools/orca/orca_cube_tools.py:1100: [hint_b] f"orca_plot failed with ESP density name '{density_name_candidate}'; retrying with fallback candidate."
+mcp/tools/pymatgen/pymatgen_disorder_generator.py:339: [hint_b] # Fallback: treat all sites of this element as one group
+mcp/tools/pymatgen/pymatgen_enumeration_orderer.py:171: [hint_b] "The fallback scales the cell until total_err = "
+mcp/tools/pymatgen/pymatgen_enumeration_orderer.py:187: [hint_b] counts), fall back to supercell scaling + rounding (see parameter guidance).
+mcp/tools/pymatgen/pymatgen_enumeration_orderer.py:200: [hint_b] represented as integers), the fallback tries scales 1×–4×, rounding each
+mcp/tools/pymatgen/pymatgen_enumeration_orderer.py:369: [hint_b] def _supercell_round_fallback(struct):
+mcp/tools/pymatgen/pymatgen_enumeration_orderer.py:482: [hint_b] # Enumeration failed — try supercell scaling + rounding fallback
+mcp/tools/pymatgen/pymatgen_enumeration_orderer.py:483: [hint_b] fb_struct, fb_scale, was_rounded, fb_log = _supercell_round_fallback(struct)
+mcp/tools/pymatgen/pymatgen_enumeration_orderer.py:495: [hint_b] backend="enumeration_orderer (via rounding fallback)"
+mcp/tools/pymatgen/pymatgen_enumeration_orderer.py:499: [hint_b] # Fallback also failed — just record the original error
+mcp/tools/pymatgen/pymatgen_ion_exchange_generator.py:219: [hint_b] # Try to get oxidation state via BVAnalyzer; fall back to common
+mcp/tools/pymatgen/pymatgen_sqs_orderer.py:403: [hint_b] # Fallback: just round
+mcp/tools/pymatgen/pymatgen_sqs_orderer.py:864: [hint_d] # Fast incremental delta evaluation
+mcp/tools/pymatgen/pymatgen_substitution_generator.py:58: [hint_d] "For deterministic (fraction=1.0) substitutions: all n_structures copies are IDENTICAL — "
+mcp/tools/pymatgen/pymatgen_substitution_generator.py:83: [hint_d] "For deterministic substitutions (fraction=1.0) every attempt succeeds, so "
+mcp/tools/pymatgen/pymatgen_substitution_generator.py:131: [hint_d] a subset of sites are FULLY replaced (occu=1). For example, fraction=0.2 with 5 sites
+mcp/tools/pymatgen/pymatgen_substitution_generator.py:138: [hint_d] - SubstitutionTransformation: Complete element replacement (fraction=1.0)
+mcp/tools/synthesis_planning/synthesis_recipe_quantifier.py:293: [hint_b] # Try to use elements dict first, fall back to formula parsing
+mcp/utils/literature_utils.py:83: [hint_b] # Extract publication date (prefer published-print, fallback to published-online)
+mcp/utils/torch_utils.py:5: [hint_a] NVML-based availability check (``PYTORCH_NVML_BASED_CUDA_CHECK=1``) still reports
+sdk/matclaw_sdk/client.py:115: [MCP] "method": f"tools/call",
+sdk/matclaw_sdk/client.py:156: [hint_b] # Fall back to generic error
+sdk/setup.py:27: [hint_c] "License :: OSI Approved :: MIT License",
+skills/candidate-generator/examples/batch_generation_example.py:43: [hint_b] #      * candidate.base_composition (formula to search MP, fallback COD)
+skills/candidate-generator/examples/batch_generation_example.py:271: [hint_b] # DYNAMIC TOOL SELECTION: Read from candidate, fall back to batch default
+skills/candidate-generator/examples/batch_generation_example.py:363: [hint_b] # Fall back to COD
+skills/candidate-generator/examples/batch_generation_example.py:447: [hint_b] # 3. Formula in candidate (search MP, fallback COD)
+skills/candidate-generator/examples/batch_generation_example.py:448: [hint_b] # 4. Formula in batch query (search MP, fallback COD)
+skills/candidate-generator/examples/batch_generation_example.py:497: [hint_b] # Fall back to formula search
+skills/candidate-generator/examples/batch_generation_example.py:580: [hint_d] logger.info(f"Success rate: {completed/total_candidates*100:.1f}%")
+skills/candidate-screener/examples/batch_screening_example.py:43: [hint_b] #    - Customize: Add/remove tiers, change fallback logic, add local databases
+skills/candidate-screener/examples/batch_screening_example.py:273: [hint_b] # Fall back to ML predictions (lower confidence, requires DFT verification)

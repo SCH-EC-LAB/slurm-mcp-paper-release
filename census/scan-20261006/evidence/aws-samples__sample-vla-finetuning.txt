@@ -1,0 +1,310 @@
+bin/app.ts:140: [slurm_ident] // IL Pattern C (SageMaker HyperPod Slurm, multi-node FSDP2): the >1-node tier. DEPLOY-GATED
+bin/app.ts:143: [slurm_ident] // complete, deployable cluster (Slurm orchestrator, auto node recovery) running the EFA
+bin/app.ts:145: [slurm_ident] // Slurm (not EKS) is deliberate: the whole platform is CDK + Slurm, so this stays an
+bin/app.ts:154: [slurm_ident] 'PAI Training Platform — IL Pattern C (SageMaker HyperPod Slurm, multi-node FSDP2; deploy-gated)',
+containers/gr00t-n17/build.sh:12: [hint_b] # balloon a local Docker.raw). `--local` keeps a local-docker fallback.
+containers/gr00t-n17/build.sh:55: [hint_b] # ───────────────────────────── local fallback ─────────────────────────────
+containers/gr00t-n17/docker/g1_finetune.py:10: [hint_d] is built with `max_action_horizon=40` and `processing_gr00t_n1d7.py:548` asserts:
+containers/gr00t-n17/docker/g1_finetune.py:25: [hint_d] `Gr00tN1d7Config` from the BASE checkpoint's config.json (action_horizon=40) and that 40
+containers/gr00t-n17/docker/g1_finetune.py:30: [hint_d] sized by action_horizon — `position_embedding` is sized by max_seq_len=1024), but the saved
+containers/gr00t-n17/docker/g1_finetune.py:32: [hint_d] config.action_horizon=40 and emits (1,40,7) while the processor expects (50,7) -> broadcast
+containers/gr00t-n17/docker/g1_finetune.py:36: [hint_d] `from_pretrained` builds — carries action_horizon=50. action_horizon sizes NO checkpoint
+containers/gr00t-n17/docker/g1_finetune.py:44: [hint_d] (logic duplication = 0; runpy keeps argv[1:], so tyro.cli parses the same CLI args).
+containers/gr00t-n17/docker/g1_finetune.py:55: [hint_d] (only G1 full-body actually needs horizon=50).
+containers/gr00t-n17/gr00t_train_bootstrap.py:46: [hint_d] n = 0
+containers/gr00t-n17/gr00t_train_bootstrap.py:67: [hint_d] n = 0
+containers/gr00t-n17/test_gr00t_liveness_guard.py:39: [hint_d] def test_matches_loss_dict_with_train_accuracy(self):
+containers/gr00t-n17/test_gr00t_liveness_guard.py:40: [hint_d] # GR00T injects 'train_accuracy' into the same dict; loss+learning_rate still present.
+containers/gr00t-n17/test_gr00t_liveness_guard.py:41: [hint_d] line = "{'loss': 0.42, 'grad_norm': 1.1, 'learning_rate': 9e-05, 'train_accuracy': 0.7, 'epoch': 0.5}"
+containers/isaac-lab-rl/build.sh:11: [hint_b] # balloon a local Docker.raw). `--local` keeps a local-docker fallback.
+containers/isaac-lab-rl/build.sh:58: [hint_b] # ───────────────────────────── local fallback ─────────────────────────────
+containers/isaac-lab-rl/rl_train_bootstrap.py:69: [hint_d] n = 0
+containers/vla-ft/batch_bootstrap.py:23: [hint_b] VLA_FT_HP_S3           hp JSON -> hyperparameters.json (unset -> SM_HP_* env fallback)
+containers/vla-ft/batch_bootstrap.py:52: [hint_d] n = 0
+containers/vla-ft/batch_bootstrap.py:72: [hint_d] n = 0
+containers/vla-ft/batch_bootstrap.py:88: [hint_b] hp_s3 = os.environ.get("VLA_FT_HP_S3")  # hp JSON pointer (None -> SM_HP_* env fallback)
+containers/vla-ft/batch_bootstrap.py:122: [hint_b] # 3. Run the trainer. train.py reads SM_HP_* (env fallback), SM_CHANNEL_TRAINING,
+containers/vla-ft/batch_launch.py:59: [hint_b] help="OOM fallback: freeze VLM, train action expert only (~24GB).")
+containers/vla-ft/batch_launch.py:144: [hint_b] # SM_HP_ env contract that train.py's env fallback reads).
+containers/vla-ft/build.sh:13: [hint_b] # grows the local Docker.raw. `--local` keeps the old local-docker fallback.
+containers/vla-ft/build.sh:105: [hint_b] # ───────────────────────────── local fallback ─────────────────────────────
+containers/vla-ft/dcp_checkpoint.py:73: [hint_b] (we then fall back to the default PG — better a possible race than no checkpoint)."""
+containers/vla-ft/dcp_checkpoint.py:82: [hint_b] except BaseException:  # noqa: BLE001 — match the patch's broad guard; fall back to default PG
+containers/vla-ft/dcp_checkpoint.py:101: [hint_b] # fallback for the rare gloo-creation failure.
+containers/vla-ft/hyperpod_fsdp_launch.sh:2: [slurm_ident] # Multi-node FSDP2 launch reference for Pattern C (SageMaker HyperPod, Slurm orchestrator).
+containers/vla-ft/hyperpod_fsdp_launch.sh:6: [slurm_ident] # multi-node fine-tune across them. This script is that path — a Slurm batch script you
+containers/vla-ft/hyperpod_fsdp_launch.sh:7: [SLURM] # `sbatch` on the HyperPod head node. It runs the UNCHANGED train.py (no fork): train.py's
+containers/vla-ft/hyperpod_fsdp_launch.sh:16: [SLURM] #     JobSet `torchrun --rdzv_backend=c10d`), ported to Slurm's srun + accelerate.
+containers/vla-ft/hyperpod_fsdp_launch.sh:23: [slurm_ident] # WHY Slurm (not the source's EKS/JobSet): the whole platform is CDK + Slurm HyperPod;
+containers/vla-ft/hyperpod_fsdp_launch.sh:25: [slurm_ident] # absorption). HyperPod-Slurm gives the same multi-node FSDP2 + EFA + FSx + DCP via
+containers/vla-ft/hyperpod_fsdp_launch.sh:26: [SLURM] # srun/accelerate. The EKS path is a documented future option (README "Pattern C → EKS").
+containers/vla-ft/hyperpod_fsdp_launch.sh:33: [SLURM] #     sbatch --nodes=2 hyperpod_fsdp_launch.sh
+containers/vla-ft/hyperpod_fsdp_launch.sh:34: [SLURM] # Env knobs (override at sbatch time):
+containers/vla-ft/hyperpod_fsdp_launch.sh:43: [SLURM] #SBATCH --job-name=vla-ft-fsdp
+containers/vla-ft/hyperpod_fsdp_launch.sh:44: [SLURM] #SBATCH --output=%x_%j.out
+containers/vla-ft/hyperpod_fsdp_launch.sh:45: [SLURM] #SBATCH --exclusive
+containers/vla-ft/hyperpod_fsdp_launch.sh:48: [slurm_ident] # ── Cluster topology (Slurm fills these on the allocation) ────────────────────────────
+containers/vla-ft/hyperpod_fsdp_launch.sh:49: [slurm_ident] NNODES="${SLURM_NNODES:-${NNODES:-2}}"
+containers/vla-ft/hyperpod_fsdp_launch.sh:52: [SLURM] MASTER_ADDR="$(scontrol show hostnames "${SLURM_JOB_NODELIST:-localhost}" | head -n1)"
+containers/vla-ft/hyperpod_fsdp_launch.sh:58: [slurm_ident] OUTPUT_DIR="${OUTPUT_DIR:-${FSX_MOUNT}/checkpoints/${SLURM_JOB_NAME:-vla-ft-fsdp}-${SLURM_JOB_ID:-local}}"
+containers/vla-ft/hyperpod_fsdp_launch.sh:66: [hint_b] # fallback = misconfig to fix before paying for a multi-node run).
+containers/vla-ft/hyperpod_fsdp_launch.sh:75: [slurm_ident] echo "VLA-FT Pattern C — multi-node FSDP2 (HyperPod Slurm, unchanged train.py)"
+containers/vla-ft/hyperpod_fsdp_launch.sh:82: [SLURM] # ── Launch: one task per node via srun; each runs the UNCHANGED train.py in the container ─
+containers/vla-ft/hyperpod_fsdp_launch.sh:83: [SLURM] # srun fans one task to each node. Inside the container we export the multi-node env
+containers/vla-ft/hyperpod_fsdp_launch.sh:87: [slurm_ident] # from Slurm's SLURM_NODEID. SageMaker's SM_* paths map onto the same train.py interface.
+containers/vla-ft/hyperpod_fsdp_launch.sh:88: [SLURM] srun --ntasks="${NNODES}" --ntasks-per-node=1 --gpus-per-node="${GPUS_PER_NODE}" \
+containers/vla-ft/hyperpod_fsdp_launch.sh:96: [slurm_ident] -e NODE_RANK=${SLURM_NODEID} \
+containers/vla-ft/hyperpod_fsdp_launch.sh:110: [SLURM] # sbatch (e.g. `aws s3 cp s3://<artifacts>/vla-ft-code/train.py ${FSX_MOUNT}/code/train.py`).
+containers/vla-ft/hyperpod_fsdp_launch.sh:113: [SLURM] echo "[hyperpod-fsdp] srun returned $? — sharded checkpoints under ${OUTPUT_DIR} (FSx → S3 via DRA)."
+containers/vla-ft/launch.py:35: [hint_c] REQUIRED absolute-action behavior by OMITTING the flag (the A3 smoke log confirmed
+containers/vla-ft/launch.py:96: [hint_b] help="OOM fallback: freeze VLM, train action expert only (~24GB).")
+containers/vla-ft/orchestrator_plan.py:224: [hint_c] # not part of the rule-table Decision, so format_plan can't show it). A dry_run caller
+containers/vla-ft/orchestrator_plan.py:263: [hint_c] # launch. Surface that here, in the dry_run plan, so the consumer can decide the backend
+containers/vla-ft/src/train.py:36: [hint_b] train_expert_only       true | false   (OOM fallback: freeze VLM, train action expert only)
+containers/vla-ft/src/train.py:157: [hint_b] """Load hyperparameters from SageMaker config or SM_HP_* env fallback."""
+containers/vla-ft/src/train.py:165: [hint_b] # Fallback: SageMaker also sets SM_HP_<name> env vars (these are NOT json-encoded).
+containers/vla-ft/src/train.py:310: [slurm_ident] The HyperPod-Slurm launcher (hyperpod_fsdp_launch.sh) sets NNODES / NODE_RANK /
+containers/vla-ft/src/train.py:311: [slurm_ident] MASTER_ADDR / MASTER_PORT from Slurm. SageMaker multi-node sets its own (the launch.py
+containers/vla-ft/src/train.py:312: [hint_b] instance_count>1 path) — read those too as a fallback. Returns a dict
+containers/vla-ft/src/train.py:328: [hint_b] return None  # no rendezvous endpoint → can't form the group; fall back to single-node
+containers/vla-ft/src/train.py:487: [hint_a] # ── GPU telemetry (the DCGM-pattern signal, on the existing CloudWatch channel) ──────
+containers/vla-ft/src/train.py:490: [hint_a] # a sibling import would fail at runtime. Stdlib + nvidia-smi only.
+containers/vla-ft/src/train.py:492: [hint_a] # nvidia-smi fields pulled per sample (bare numbers via nounits), in this order.
+containers/vla-ft/src/train.py:498: [hint_a] """One nvidia-smi sample → a parseable '[gpu-telemetry] ...' line, or None if no GPU.
+containers/vla-ft/src/train.py:504: [hint_a] ["nvidia-smi", f"--query-gpu={_GPU_QUERY_FIELDS}",
+containers/vla-ft/src/train.py:555: [hint_a] opt-out with VLA_FT_GPU_TELEMETRY=0. No-op (no thread) on a CPU box / when nvidia-smi
+containers/vla-ft/src/train.py:571: [hint_a] return  # no GPU / nvidia-smi unavailable → quiet no-op
+containers/vla-ft/src/train.py:612: [hint_a] # GPU telemetry → CloudWatch (the DCGM-pattern signal on this platform's existing log
+containers/vla-ft/src/train.py:616: [hint_a] # via VLA_FT_GPU_TELEMETRY=0; best-effort (no GPU / nvidia-smi absent → quiet no-op).
+containers/vla-ft/src/train.py:764: [hint_b] checkpoint selection). On ANY failure in the optional selection, fall back to the
+containers/vla-ft/test_dcp_checkpoint.py:112: [hint_b] # Creation failure → None (fall back to the default PG rather than no checkpoint).
+containers/vla-ft/test_dcp_checkpoint.py:115: [hint_b] check(dcp.get_dcp_gloo_pg() is None, "gloo PG creation failure → None (graceful fallback)")
+containers/vla-ft/test_train_resume.py:243: [hint_b] "NNODES set but no MASTER_ADDR → None (safe single-node fallback, no half-formed group)")
+containers/vla-ft/test_vla_ft_decide.py:465: [hint_b] # Missing OD output (older stack) → graceful fall back to the Spot queue for spot=False.
+containers/vla-ft/test_vla_ft_decide.py:474: [hint_b] """A full-VLM replica (~40 GB) must NOT ride the Spot CE, whose g5 fallback (24 GB)
+containers/vla-ft/test_vla_ft_decide.py:478: [hint_b] print("GPU-floor guard (full-VLM off the 24 GB Spot fallback):")
+containers/vla-ft/test_vla_ft_decide.py:495: [hint_b] # expert-only (~22.6 GB ≤ 24 GB) fits the g5 fallback → stays on Spot.
+containers/vla-ft/test_vla_ft_decide.py:532: [hint_d] # profile_groot: UNITREE_G1 auto-defaults action_horizon=50; other embodiments leave it
+containers/vla-ft/test_vla_ft_decide.py:535: [hint_d] check(pg.action_horizon == 50, f"profile: UNITREE_G1 auto action_horizon=50 (got {pg.action_horizon})")
+containers/vla-ft/test_vla_ft_decide.py:540: [hint_d] check(dec.profile_groot(embodiment_tag="UNITREE_G1", action_horizon=40).action_horizon == 40,
+containers/vla-ft/test_vla_ft_decide.py:603: [hint_d] "submit: GROOT_MAX_STEPS + GROOT_ACTION_HORIZON=50 set")
+containers/vla-ft/test_vla_ft_decide.py:630: [SLURM] Choice state returns a recommendation (the operator runs sbatch on the cluster)."""
+containers/vla-ft/test_vla_ft_decide.py:637: [SLURM] "num_nodes=2 → Pattern C, NOT runnable (operator-gated sbatch, not a Batch job)")
+containers/vla-ft/vla_ft_cli.py:15: [hint_c] for confirmation.
+containers/vla-ft/vla_ft_cli.py:28: [hint_c] # dry-run: show the plan + cost estimate, launch nothing
+containers/vla-ft/vla_ft_cli.py:29: [hint_c] python vla_ft_cli.py --dataset s3://.../lerobot_dataset/ --model pi05 --dry-run
+containers/vla-ft/vla_ft_cli.py:169: [hint_c] p.add_argument("--dry-run", action="store_true",
+containers/vla-ft/vla_ft_cli.py:172: [hint_c] help="Confirm the plan and actually submit the job (required to launch; "
+containers/vla-ft/vla_ft_cli.py:173: [hint_c] "without it the CLI prints the plan and stops, like --dry-run).")
+containers/vla-ft/vla_ft_cli.py:199: [hint_c] """Confirm the HF token parameter resolves (never print its value)."""
+containers/vla-ft/vla_ft_cli.py:454: [hint_c] if args.dry_run or not args.yes:
+containers/vla-ft/vla_ft_cli.py:455: [hint_c] reason = "--dry-run" if args.dry_run else "no --yes"
+containers/vla-ft/vla_ft_cli.py:580: [hint_c] if args.dry_run or not args.yes:
+containers/vla-ft/vla_ft_cli.py:581: [hint_c] reason = "--dry-run" if args.dry_run else "no --yes"
+containers/vla-ft/vla_ft_decide.py:55: [hint_c] # estimate* shown for confirmation, not a billing guarantee.
+containers/vla-ft/vla_ft_decide.py:70: [hint_b] # Catalog limited to the types we have quota for + the verified fallbacks.
+containers/vla-ft/vla_ft_decide.py:72: [hint_b] # 1×A10G 24 GB — Pattern A single-GPU Spot fallback when L40S capacity is short.
+containers/vla-ft/vla_ft_decide.py:87: [hint_b] # 48 GB) primary → g5.4xlarge (A10G 24 GB) fallback, and Batch may place a Spot job on
+containers/vla-ft/vla_ft_decide.py:269: [SLURM] "from this planner — it's an operator-run sbatch on the HyperPod head, "
+containers/vla-ft/vla_ft_decide.py:293: [hint_b] "(g6e.4xlarge primary → g5.4xlarge Spot fallback); batch_launch.py "
+containers/vla-ft/vla_ft_decide.py:301: [slurm_ident] notes.append("Pattern C (HyperPod Slurm, multi-node FSDP2) is a deploy-gated "
+containers/vla-ft/vla_ft_decide.py:305: [SLURM] "(sbatch on the head). It is NOT auto-submitted by this planner — a "
+containers/vla-ft/vla_ft_decide.py:315: [hint_b] # replica exceeds the Spot CE's g5 fallback floor can OOM at step 0. The On-Demand CE
+containers/vla-ft/vla_ft_decide.py:322: [hint_b] f"fallback) — auto-routed to the On-Demand queue (L40S-only, 48 GB) so Batch "
+containers/vla-ft/vla_ft_decide.py:336: [hint_c] # ── budget as a constraint (never blocks; two-way door, user confirms) ──
+containers/vla-ft/vla_ft_decide.py:536: [hint_b] instance_type = "g6e.4xlarge"    # CE primary (g6e.4xlarge → g5.4xlarge Spot fallback)
+containers/vla-ft/vla_ft_decide.py:538: [hint_b] "(g6e.4xlarge primary → g5.4xlarge Spot fallback); rl_launch.py takes "
+containers/vla-ft/vla_ft_decide.py:599: [hint_b] # g6e.4xlarge (1×L40S 48 GB), On-Demand by default, NO g5/A10G fallback (24 GB OOMs a
+containers/vla-ft/vla_ft_decide.py:611: [hint_d] # smart-default action_horizon=50 (the baked g1_finetune.py wrapper sets it pre-build).
+containers/vla-ft/vla_ft_decide.py:613: [hint_d] GROOT_G1_ACTION_HORIZON = 50
+containers/vla-ft/vla_ft_decide.py:697: [hint_b] notes.append(f"GR00T's deployed CE is {GROOT_INSTANCE} (1×L40S, NO g5/A10G fallback "
+containers/vla-ft/vla_ft_decide.py:704: [hint_d] notes.append("action_horizon=50 (UNITREE_G1 full-body) set via the baked "
+containers/vla-ft/vla_ft_decide.py:707: [hint_d] notes.append("⚠️ UNITREE_G1 without action_horizon=50 will ship the 40/50 mismatch "
+containers/vla-ft/vla_ft_decide.py:708: [hint_d] "(rollout crashes at step 0). Pass action_horizon=50.")
+lib/il/gr00t-pattern-a-stack.ts:17: [hint_b] *  - **g6e (L40S 48 GB) only — NO g5 fallback.** GR00T N1.7 is a 3B Cosmos model; its
+lib/il/gr00t-pattern-a-stack.ts:19: [hint_b] *    at ~35 GB/GPU. A10G 24 GB (g5) OOMs, so a g5 fallback would only schedule a job that
+lib/il/gr00t-pattern-a-stack.ts:58: [hint_b] * GPU instance fallback for the Compute Environment, highest priority first. GR00T N1.7
+lib/il/gr00t-pattern-a-stack.ts:60: [hint_b] * NO A10G (g5) fallback (it would OOM). Default g6e.4xlarge (1×L40S 48 GB, quota
+lib/il/gr00t-pattern-a-stack.ts:112: [hint_b] // L40S only — A10G 24 GB OOMs a 3B Cosmos model (no g5 fallback by design).
+lib/il/hyperpod-stack.ts:6: [slurm_ident] * `aws-samples/awsome-distributed-training` openvla (Slurm). Thin wrapper over the shared
+lib/il/hyperpod-stack.ts:25: [slurm_ident] * Cluster instance groups. Default: a Slurm controller (`controller-machine`,
+lib/il/hyperpod-stack.ts:27: [slurm_ident] * 16 GPU). A HyperPod *Slurm* cluster REQUIRES a dedicated controller group separate
+lib/il/hyperpod-stack.ts:29: [slurm_ident] * single group cannot be both head + compute) — a worker-only cluster never forms Slurm.
+lib/il/hyperpod-stack.ts:60: [slurm_ident] // A Slurm HyperPod cluster needs a dedicated controller (head) group + worker group(s).
+lib/il/pattern-a-stack.ts:20: [hint_b] * layout. train.py already supports this: it reads `SM_HP_*` env (its env fallback),
+lib/il/pattern-a-stack.ts:24: [hint_b] * default for Spot) across a g6e→g5 single-GPU instance fallback IS Batch's native
+lib/il/pattern-a-stack.ts:57: [hint_b] * Single-GPU instance fallback for the Compute Environment, highest priority
+lib/il/pattern-a-stack.ts:61: [hint_b] * (1×L40S 48 GB, quota secured) → g5.4xlarge (1×A10G 24 GB) fallback.
+lib/il/pattern-a-stack.ts:65: [hint_b] * Instance fallback for the ON-DEMAND CE only. The OD queue is the sanctioned
+lib/il/pattern-a-stack.ts:67: [hint_b] * does NOT fit a 24 GB A10G — so the OD CE must be L40S-only (no g5 fallback), or
+lib/il/pattern-a-stack.ts:70: [hint_b] * (1×L40S 48 GB). The Spot CE keeps the g6e→g5 fallback (instanceTypes) for cheap /
+lib/il/pattern-a-stack.ts:106: [hint_b] /** Container resource ask. Must fit the SMALLEST instance in the fallback list
+lib/il/pattern-a-stack.ts:132: [hint_b] // On-Demand = sanctioned long-run / full-VLM path → L40S-only (no 24 GB g5 fallback,
+lib/il/pattern-a-stack.ts:133: [hint_b] // which OOMs a ~40 GB full-VLM replica at step 0). Spot keeps the g6e→g5 fallback.
+lib/il/pattern-b-stack.ts:65: [hint_c] * created and the address is subscribed (one-time confirmation click required).
+lib/orchestrator/orchestrator-stack.ts:179: [hint_b] // (notifyEmail not set), fall back to a stack-local auto-named topic so the SFN
+lib/rl/hyperpod-stack.ts:7: [slurm_ident] * Slurm multi-node pattern. Thin wrapper over the shared `HyperPodCluster`; the RL-specific
+lib/rl/hyperpod-stack.ts:25: [slurm_ident] * Cluster instance groups. Default: a Slurm controller (`controller-machine`,
+lib/rl/hyperpod-stack.ts:27: [slurm_ident] * distributed PPO. A HyperPod Slurm cluster REQUIRES a dedicated controller group separate
+lib/rl/hyperpod-stack.ts:43: [slurm_ident] // Slurm controller (head) group + GPU worker group(s) — see IlHyperPodStack.
+lib/rl/pattern-a-stack.ts:25: [hint_b] * SPOT_PRICE_CAPACITY_OPTIMIZED across a g6e→g5 single-GPU fallback is Batch's native
+lib/rl/pattern-a-stack.ts:50: [hint_b] * Single-GPU instance fallback for the Compute Environment, highest priority first.
+lib/rl/pattern-a-stack.ts:80: [hint_b] /** Container resource ask. Must fit the SMALLEST instance in the fallback list
+lib/rl/pattern-a-stack.ts:82: [hint_b] *  leaves headroom under 64 while still fitting the fallback. */
+lib/rl/pattern-a-stack.ts:167: [hint_b] // --- Compute Environment: managed EC2, single-GPU g6e→g5 fallback. ---
+lib/shared/az-selector.ts:6: [hint_b] * down a fallback list. Solves the recurring "Spot/On-Demand InsufficientInstance
+lib/shared/az-selector.ts:10: [hint_b] * generalized: the default fallback list now
+lib/shared/az-selector.ts:15: [hint_b] *  1. Walk the instance-type fallback list in priority order.
+lib/shared/az-selector.ts:21: [hint_b] *     fall back to the next type. If everything fails, the resource fails (so the
+lib/shared/az-selector.ts:34: [hint_b] /** Instance-type fallback list, highest priority first. */
+lib/shared/az-selector.ts:41: [hint_b] * Default fallback order for the platform, reflecting secured us-west-2 quota
+lib/shared/az-selector.ts:42: [hint_b] * (2026-06-14): g6e (L40S) preferred for training, g5 (A10G) as the fallback.
+lib/shared/az-selector.ts:47: [hint_b] export const DEFAULT_INSTANCE_TYPE_FALLBACK = [
+lib/shared/az-selector.ts:50: [hint_b] 'g5.12xlarge', // A10G × 4 — fallback multi-GPU
+lib/shared/az-selector.ts:98: [hint_b] 'Finds an AZ + instance type with GPU capacity via trial RunInstances with fallback',
+lib/shared/fsx-lustre.ts:133: [hint_d] // Raw I/O tier — benchmark/throughput-bound, not compression-bound (Cosmos3 NONE).
+lib/shared/hyperpod-cluster.ts:12: [slurm_ident] * openvla (Slurm) / openvla-oft (EKS). We model the **Slurm** orchestrator: it is HyperPod's canonical
+lib/shared/hyperpod-cluster.ts:21: [hint_c] * *training-job* quota auto-approved — see ROADMAP open question). This construct
+lib/shared/hyperpod-cluster.ts:48: [slurm_ident] * Slurm node type for this group (CfnCluster SlurmConfig). A HyperPod Slurm cluster
+lib/shared/hyperpod-cluster.ts:187: [slurm_ident] // Slurm orchestrator: self-contained at synth (EKS needs an external cluster ARN).
+lib/shared/hyperpod-cluster.ts:188: [slurm_ident] orchestrator: { slurm: {} },
+lib/shared/hyperpod-cluster.ts:199: [slurm_ident] // Each group declares only its Slurm role. HyperPod CREATE fails ("no InstanceGroup
+lib/shared/hyperpod-cluster.ts:201: [slurm_ident] // optional CfnCluster PartitionNames: the verified awslabs flow names Slurm partitions
+lib/shared/hyperpod-cluster.ts:205: [slurm_ident] slurmConfig: { nodeType: g.nodeType ?? 'Compute' },
+lib/shared/notifications.ts:25: [hint_c] * day is negligible. The email subscription requires a one-time confirmation click
+lib/shared/notifications.ts:26: [hint_c] * (AWS sends a "Subscription Confirmation" email on first deploy).
+mcp/server.py:27: [MCP] from mcp.server.fastmcp import FastMCP
+mcp/server.py:34: [MCP] mcp = FastMCP("vla-ft")
+mcp/server.py:71: [MCP] @mcp.tool()
+mcp/server.py:106: [hint_c] dry_run: bool = True,
+mcp/server.py:140: [slurm_ident] faster). This routes to Pattern C (HyperPod Slurm), which is a DEPLOY-GATED reference,
+mcp/server.py:142: [SLURM] the operator steps (cdk deploy -c enableHyperPod=true [-c hyperPodFsx=true], then sbatch
+mcp/server.py:157: [hint_c] SAFETY: dry_run defaults to True — it returns the resolved plan + cost estimate WITHOUT
+mcp/server.py:158: [hint_c] launching (and without needing creds for the plan). Call again with dry_run=False to
+mcp/server.py:160: [hint_d] action_horizon=50 (the full-body embodiment needs it — omitting it ships the 40/50
+mcp/server.py:215: [hint_c] if dry_run:
+mcp/server.py:217: [hint_c] # submit_finetune with dry_run=False will actually launch it". Pattern B (SageMaker)
+mcp/server.py:220: [hint_c] # in the dry_run plan lets the consumer choose the backend before submitting, instead
+mcp/server.py:221: [hint_c] # of discovering the handoff only after a dry_run=False attempt.
+mcp/server.py:225: [hint_c] "dry_run": True,
+mcp/server.py:233: [hint_c] "note": "dry_run=True — nothing launched. Re-call with dry_run=False to submit "
+mcp/server.py:234: [hint_d] "(GPU cost). GR00T G1: pass action_horizon=50."
+mcp/server.py:246: [MCP] @mcp.tool()
+mcp/server.py:257: [hint_a] GPU saturation (the DCGM-pattern signal, from train.py's [gpu-telemetry] log line)
+mcp/server.py:296: [MCP] @mcp.tool()
+mcp/server.py:329: [MCP] @mcp.tool()
+mcp/server.py:368: [MCP] @mcp.tool()
+mcp/server.py:417: [MCP] @mcp.tool()
+mcp/server.py:484: [MCP] @mcp.tool()
+mcp/test_mcp.py:85: [hint_a] # ── GPU telemetry parsing (the DCGM-pattern signal on the CloudWatch channel) ─────────
+mcp/test_mcp.py:87: [hint_d] GPU_LINE = ("[gpu-telemetry] gpus=4 util_mean=86% util_min=83% mem_used=152010MiB "
+mcp/test_mcp.py:91: [hint_d] check(pg.gpu_util_mean == 86 and pg.gpu_mem_pct == 82, f"util_mean=86 mem_pct=82 (got {pg.gpu_util_mean}/{pg.gpu_mem_pct})")
+mcp/test_mcp.py:94: [hint_d] two_gpu = GPU_LINE + "\n" + GPU_LINE.replace("util_mean=86%", "util_mean=3%")
+mcp/test_mcp.py:97: [hint_d] short = "[gpu-telemetry] gpus=1 util_mean=99% util_min=99% mem_used=40000MiB mem_total=48000MiB mem_pct=83%"
+mcp/test_mcp.py:137: [hint_a] # ── GPU-aware verdict (Phase 0: the DCGM signal refines RUNNING != learning) ──────────
+mcp/test_mcp.py:145: [hint_d] "[gpu-telemetry] gpus=1 util_mean=90% util_min=90% mem_used=20000MiB "
+mcp/test_mcp.py:149: [hint_d] check(v_warm.gpu_idle is False and v_warm.gpu_util_mean == 90, "verdict carries gpu_util_mean=90, gpu_idle False")
+mcp/test_mcp.py:158: [hint_d] "[gpu-telemetry] gpus=1 util_mean=1% util_min=1% mem_used=900MiB "
+mcp/test_mcp.py:170: [hint_d] "[gpu-telemetry] gpus=1 util_mean=0% util_min=0% mem_used=800MiB "
+mcp/test_mcp.py:180: [hint_d] "step:400 loss:0.37\n[gpu-telemetry] gpus=4 util_mean=88% util_min=85% "
+mcp/test_mcp.py:189: [hint_d] "step:400 loss:0.37\n[gpu-telemetry] gpus=1 util_mean=80% util_min=80% "
+mcp/test_mcp.py:218: [hint_d] # Real model config.json (action_horizon=40) and processor (max_action_horizon=50, G1 delta=50).
+mcp/vla_aws.py:45: [hint_c] # side (orchestrator_submit._read_hf_token) and injected as job env — so dry_run never
+mcp/vla_checkpoint.py:6: [hint_d] the GR00T G1 checkpoint shipped with model `action_horizon=40` while its processor
+mcp/vla_checkpoint.py:216: [hint_c] "(the pi05 default). Confirm before serving.")
+mcp/vla_registry.py:29: [hint_d] MANIFEST_VERSION = 1
+mcp/vla_status.py:69: [hint_a] # GPU telemetry line (train.py's start_gpu_telemetry, the DCGM-pattern signal on the
+mcp/vla_status.py:70: [hint_d] # CloudWatch channel): "[gpu-telemetry] gpus=4 util_mean=86% util_min=83% mem_used=...
+mcp/vla_status.py:102: [hint_a] # GPU telemetry (the DCGM-pattern signal — train.py's [gpu-telemetry] line). None when
+mcp/vla_status.py:112: [hint_a] """Fold the LATEST [gpu-telemetry] reading into `p` (the DCGM-pattern signal). Engine-
+mcp/vla_status.py:209: [hint_a] # GPU saturation (the DCGM-pattern signal). None when the job's image predates GPU
+mcp/vla_status.py:252: [hint_a] # GPU saturation (the DCGM-pattern signal). gpu_idle = RUNNING + a telemetry reading
+scripts/hyperpod/fix_managed_slurm_conf.sh:2: [slurm_ident] # fix_managed_slurm_conf.sh — reconcile the verbatim awslabs base-config with HyperPod's
+scripts/hyperpod/fix_managed_slurm_conf.sh:3: [slurm_ident] # CFN-native managed-Slurm slurm.conf, on the controller, at cluster create.
+scripts/hyperpod/fix_managed_slurm_conf.sh:6: [slurm_ident] #   In managed-Slurm mode (Orchestrator:{Slurm} on the cluster) HyperPod GENERATES
+scripts/hyperpod/fix_managed_slurm_conf.sh:7: [slurm_ident] #   /opt/slurm/etc/slurm.conf itself, and that generated file carries both
+scripts/hyperpod/fix_managed_slurm_conf.sh:11: [slurm_ident] #   owns slurm.conf, so together they make slurmctld crash-loop at first start:
+scripts/hyperpod/fix_managed_slurm_conf.sh:14: [SLURM] #   leaving the cluster InService but Slurm dead (sinfo empty).
+scripts/hyperpod/fix_managed_slurm_conf.sh:18: [slurm_ident] #   colliding directives in the LIVE slurm.conf, then restart slurmctld. It does NOT touch the
+scripts/hyperpod/fix_managed_slurm_conf.sh:19: [slurm_ident] #   bundle's accounting.conf — slurm.conf is the file slurmctld actually loads, and commenting
+scripts/hyperpod/fix_managed_slurm_conf.sh:24: [slurm_ident] #   - Controller-only: workers mask/rename slurmctld.service in start_slurm.sh, so the
+scripts/hyperpod/fix_managed_slurm_conf.sh:25: [slurm_ident] #     `systemctl cat slurmctld.service` probe is a clean "am I the head node?" signal.
+scripts/hyperpod/fix_managed_slurm_conf.sh:26: [slurm_ident] #   - Idempotent: a sentinel marker makes re-runs (enroot's later slurmctld restart, a node
+scripts/hyperpod/fix_managed_slurm_conf.sh:35: [slurm_ident] SLURM_CONF="${SLURM_CONF:-/opt/slurm/etc/slurm.conf}"
+scripts/hyperpod/fix_managed_slurm_conf.sh:36: [slurm_ident] MARKER="# pai-managed-slurm-reconciled"
+scripts/hyperpod/fix_managed_slurm_conf.sh:38: [slurm_ident] log() { echo "[fix_managed_slurm_conf] $*"; }
+scripts/hyperpod/fix_managed_slurm_conf.sh:41: [slurm_ident] # On workers start_slurm.sh renames slurmctld.service away, so `systemctl cat` fails there.
+scripts/hyperpod/fix_managed_slurm_conf.sh:42: [slurm_ident] if ! systemctl cat slurmctld.service >/dev/null 2>&1; then
+scripts/hyperpod/fix_managed_slurm_conf.sh:43: [slurm_ident] log "no live slurmctld.service on this node (worker / not head) — nothing to do."
+scripts/hyperpod/fix_managed_slurm_conf.sh:46: [slurm_ident] if [[ ! -f "$SLURM_CONF" ]]; then
+scripts/hyperpod/fix_managed_slurm_conf.sh:47: [slurm_ident] log "no $SLURM_CONF present — nothing to do."
+scripts/hyperpod/fix_managed_slurm_conf.sh:52: [slurm_ident] if grep -q "$MARKER" "$SLURM_CONF"; then
+scripts/hyperpod/fix_managed_slurm_conf.sh:59: [slurm_ident] # form (`Include /opt/slurm/etc/accounting.conf`) should HyperPod emit one.
+scripts/hyperpod/fix_managed_slurm_conf.sh:61: [slurm_ident] if grep -Eq '^[[:space:]]*Include[[:space:]]+.*accounting\.conf' "$SLURM_CONF"; then
+scripts/hyperpod/fix_managed_slurm_conf.sh:62: [slurm_ident] sed -i.bak -E 's|^([[:space:]]*Include[[:space:]]+.*accounting\.conf.*)$|#\1  '"$MARKER"'|' "$SLURM_CONF"
+scripts/hyperpod/fix_managed_slurm_conf.sh:65: [slurm_ident] if grep -Eq '^[[:space:]]*TopologyPlugin[[:space:]]*=[[:space:]]*topology/tree' "$SLURM_CONF"; then
+scripts/hyperpod/fix_managed_slurm_conf.sh:66: [slurm_ident] sed -i.bak -E 's|^([[:space:]]*TopologyPlugin[[:space:]]*=[[:space:]]*topology/tree.*)$|#\1  '"$MARKER"'|' "$SLURM_CONF"
+scripts/hyperpod/fix_managed_slurm_conf.sh:69: [slurm_ident] rm -f "${SLURM_CONF}.bak"
+scripts/hyperpod/fix_managed_slurm_conf.sh:72: [slurm_ident] # Neither directive present — managed slurm.conf may already be clean (or HyperPod changed
+scripts/hyperpod/fix_managed_slurm_conf.sh:74: [slurm_ident] log "neither colliding directive found — slurm.conf may already be clean. No restart."
+scripts/hyperpod/fix_managed_slurm_conf.sh:75: [slurm_ident] printf '%s (no-op: directives absent)\n' "$MARKER" >> "$SLURM_CONF"
+scripts/hyperpod/fix_managed_slurm_conf.sh:79: [slurm_ident] # --- Restart slurmctld onto the reconciled config -------------------------------------------
+scripts/hyperpod/fix_managed_slurm_conf.sh:80: [slurm_ident] log "restarting slurmctld onto reconciled slurm.conf ..."
+scripts/hyperpod/fix_managed_slurm_conf.sh:81: [slurm_ident] if ! systemctl restart slurmctld; then
+scripts/hyperpod/fix_managed_slurm_conf.sh:82: [slurm_ident] log "WARN: 'systemctl restart slurmctld' returned non-zero — check 'journalctl -u slurmctld'."
+scripts/hyperpod/fix_managed_slurm_conf.sh:86: [slurm_ident] if systemctl is-active --quiet slurmctld; then
+scripts/hyperpod/fix_managed_slurm_conf.sh:87: [slurm_ident] log "OK: slurmctld active after reconciliation."
+scripts/hyperpod/fix_managed_slurm_conf.sh:89: [slurm_ident] log "WARN: slurmctld not active after restart — inspect 'journalctl -xeu slurmctld'."
+scripts/hyperpod/stage-lifecycle.sh:2: [slurm_ident] # stage-lifecycle.sh — stage the HyperPod Slurm provisioning lifecycle bundle to S3.
+scripts/hyperpod/stage-lifecycle.sh:6: [slurm_ident] # cluster create to install/configure Slurm + mount FSx. The bundle MUST already be in S3
+scripts/hyperpod/stage-lifecycle.sh:8: [slurm_ident] # (multi-GPU, billing) cluster never forms Slurm. This script puts the verified bundle there.
+scripts/hyperpod/stage-lifecycle.sh:20: [hint_c] #       [--dry-run]
+scripts/hyperpod/stage-lifecycle.sh:40: [hint_c,hint_d] DRY_RUN=0
+scripts/hyperpod/stage-lifecycle.sh:51: [hint_c,hint_d] --dry-run) DRY_RUN=1; shift;;
+scripts/hyperpod/stage-lifecycle.sh:70: [hint_c] echo "  dry-run    : ${DRY_RUN}"
+scripts/hyperpod/stage-lifecycle.sh:90: [slurm_ident] # --- 2. Do NOT generate provisioning_parameters.json (CFN-native managed Slurm) ------------
+scripts/hyperpod/stage-lifecycle.sh:91: [slurm_ident] # lib/shared/hyperpod-cluster.ts declares the cluster with Orchestrator:{Slurm} + per-group
+scripts/hyperpod/stage-lifecycle.sh:92: [slurm_ident] # SlurmConfig.NodeType. In that managed-Slurm mode HyperPod GENERATES provisioning_parameters.json
+scripts/hyperpod/stage-lifecycle.sh:93: [slurm_ident] # itself (from the InstanceGroups/SlurmConfig declaration) and drops it into the lifecycle working
+scripts/hyperpod/stage-lifecycle.sh:95: [slurm_ident] # Slurm Orchestrator Config is rejected at CREATE: "The LifeCycleConfig cannot include both a SLURM
+scripts/hyperpod/stage-lifecycle.sh:100: [slurm_ident] echo "[2/4] managed-Slurm mode: provisioning_parameters.json is generated by HyperPod (not staged)."
+scripts/hyperpod/stage-lifecycle.sh:102: [slurm_ident] echo "      note: --fsx-id is ignored in managed-Slurm mode — FSx is wired via the CDK stack" >&2
+scripts/hyperpod/stage-lifecycle.sh:108: [slurm_ident] # --- 2b. Inject the additive managed-Slurm reconciliation (verbatim files stay untouched) ---
+scripts/hyperpod/stage-lifecycle.sh:109: [slurm_ident] # Managed-Slurm's generated slurm.conf carries `Include accounting.conf` + `TopologyPlugin=
+scripts/hyperpod/stage-lifecycle.sh:111: [SLURM] # its missing topology.conf → slurmctld crash-loops at first start (sinfo empty though the
+scripts/hyperpod/stage-lifecycle.sh:114: [slurm_ident] # only action is `python3 lifecycle_script.py` (which calls start_slurm.sh → `enable --now
+scripts/hyperpod/stage-lifecycle.sh:115: [slurm_ident] # slurmctld`); appending before its final `exit $exit_code` runs our reconciliation AFTER
+scripts/hyperpod/stage-lifecycle.sh:116: [slurm_ident] # slurmctld has started, which is exactly when the collision manifests. The fix is controller-
+scripts/hyperpod/stage-lifecycle.sh:118: [slurm_ident] FIX_SRC="$(cd "$(dirname "$0")" && pwd)/fix_managed_slurm_conf.sh"
+scripts/hyperpod/stage-lifecycle.sh:123: [slurm_ident] cp "$FIX_SRC" "${BUNDLE}/fix_managed_slurm_conf.sh"
+scripts/hyperpod/stage-lifecycle.sh:124: [slurm_ident] chmod +x "${BUNDLE}/fix_managed_slurm_conf.sh"
+scripts/hyperpod/stage-lifecycle.sh:129: [slurm_ident] if grep -q 'fix_managed_slurm_conf.sh' "$ONCREATE"; then
+scripts/hyperpod/stage-lifecycle.sh:130: [slurm_ident] echo "      on_create.sh already wired for managed-Slurm fix — leaving as-is."
+scripts/hyperpod/stage-lifecycle.sh:136: [slurm_ident] print "# pai: reconcile managed-Slurm slurm.conf vs verbatim base-config (added by stage-lifecycle.sh).";
+scripts/hyperpod/stage-lifecycle.sh:137: [slurm_ident] print "# Runs after lifecycle_script.py (incl. start_slurm.sh) so slurmctld has already started.";
+scripts/hyperpod/stage-lifecycle.sh:138: [slurm_ident] print "if [[ -f fix_managed_slurm_conf.sh ]]; then";
+scripts/hyperpod/stage-lifecycle.sh:139: [slurm_ident] print "  bash fix_managed_slurm_conf.sh || logger \"[WARN] managed-slurm reconcile skipped/failed\";";
+scripts/hyperpod/stage-lifecycle.sh:146: [slurm_ident] echo "      on_create.sh patched: managed-Slurm fix call inserted before exit."
+scripts/hyperpod/stage-lifecycle.sh:149: [slurm_ident] echo "       safely inject the managed-Slurm fix. Review the pinned bundle before deploy." >&2
+scripts/hyperpod/stage-lifecycle.sh:155: [slurm_ident] for s in on_create.sh mount_fsx.sh start_slurm.sh fix_managed_slurm_conf.sh; do
+scripts/hyperpod/stage-lifecycle.sh:164: [hint_c] if [[ "$DRY_RUN" == "1" ]]; then
+scripts/hyperpod/stage-lifecycle.sh:165: [hint_c] echo "      DRY-RUN — would: aws s3 sync ${BUNDLE}/ ${S3_DEST} --delete --exclude '__pycache__/*'"
+scripts/hyperpod/stage-lifecycle.sh:166: [hint_c] aws s3 sync "${BUNDLE}/" "$S3_DEST" --delete --exclude '__pycache__/*' --dryrun
+scripts/hyperpod/stage-lifecycle.sh:177: [SLURM] echo "See scripts/hyperpod/README.md for the full deploy + sbatch + teardown runbook."
+test/hyperpod.test.ts:24: [slurm_ident] test('cluster uses the Slurm orchestrator (self-contained at synth)', () => {
+test/hyperpod.test.ts:26: [slurm_ident] Orchestrator: { Slurm: Match.anyValue() },
+test/hyperpod.test.ts:42: [slurm_ident] test('cluster has a dedicated Slurm controller group + the GPU worker group (Slurm needs both)', () => {
+test/hyperpod.test.ts:53: [slurm_ident] // SlurmConfig node types: CREATE fails ("no InstanceGroup with Controller node type")
+test/hyperpod.test.ts:56: [slurm_ident] expect(controller.SlurmConfig.NodeType).toBe('Controller');
+test/hyperpod.test.ts:57: [slurm_ident] expect(worker.SlurmConfig.NodeType).toBe('Compute');
+test/hyperpod.test.ts:171: [slurm_ident] // A valid Slurm cluster needs a Controller group; keep it in the override example.
+test/il-gr00t-pattern-a.test.ts:20: [hint_b] test('default compute environment is On-Demand (EC2), g6e L40S only — NO g5 fallback', () => {
+test/il-gr00t-pattern-a.test.ts:29: [hint_b] // Defensive: the g5 fallback that the lerobot Pattern A uses must NOT be here.
+test/il-pattern-a.test.ts:27: [hint_b] // single-GPU fallback list, exact types (useOptimalInstanceClasses=false)
+test/orchestrator.test.ts:65: [hint_b] // The two decision/dispatch steps + the runnable Choice + the recommend fallback.
+test/rl-pattern-a.test.ts:18: [hint_b] test('creates a managed EC2 Batch compute environment on Spot (g6e→g5 single-GPU fallback)', () => {
+test/shared.test.ts:7: [hint_b] DEFAULT_INSTANCE_TYPE_FALLBACK,
+test/shared.test.ts:93: [hint_b] test('default fallback prioritizes g6e then g5', () => {
+test/shared.test.ts:94: [hint_b] expect(DEFAULT_INSTANCE_TYPE_FALLBACK[0]).toMatch(/^g6e\./);
+test/shared.test.ts:95: [hint_b] expect(DEFAULT_INSTANCE_TYPE_FALLBACK).toContain('g5.4xlarge');
+test/shared.test.ts:102: [hint_b] instanceTypes: DEFAULT_INSTANCE_TYPE_FALLBACK,

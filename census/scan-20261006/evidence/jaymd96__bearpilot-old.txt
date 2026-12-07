@@ -1,0 +1,600 @@
+bearpilot/harness/bb-connect.sh:29: [SLURM] echo "=== partitions + GRES (live) ==="; sinfo -o "%P %G %D %t" 2>/dev/null | head -20 || echo "(sinfo unavailable)"
+bearpilot/harness/bb-fetch.sh:25: [slurm_ident] REMOTE_DIR="$(bb_ssh "dirname \$(find ${BB_JOBS_DIR} ${BB_RUNS_DIR} -name 'slurm-${JOB_ID}.out' -o -name '*-${JOB_ID}.out' 2>/dev/null | head -1) 2>/dev/null")"
+bearpilot/harness/bb-jobs.sh:3: [SLURM] # node-agnostic sources: live squeue + sacct accounting. Never PIDs.
+bearpilot/harness/bb-jobs.sh:6: [SLURM] #   bb-jobs.sh --all           # + today's finished jobs (sacct)
+bearpilot/harness/bb-jobs.sh:7: [SLURM] #   bb-jobs.sh --since 2026-06-01   # sacct history from a date
+bearpilot/harness/bb-jobs.sh:26: [SLURM] echo "=== LIVE — queued / running (squeue) ============================="
+bearpilot/harness/bb-jobs.sh:27: [SLURM] bb_ssh_login 'squeue -u $USER -o "%.10i %.22j %.9P %.9q %.8T %.10M %.10l %.6D %R" 2>/dev/null || echo "(squeue unavailable)"'
+bearpilot/harness/bb-jobs.sh:31: [SLURM] echo "=== HISTORY — since ${SINCE} (sacct) ============================="
+bearpilot/harness/bb-jobs.sh:32: [SLURM] bb_ssh_login "sacct -u \$USER -S ${SINCE} --format=JobID%14,JobName%22,State%14,Elapsed,ExitCode,MaxRSS 2>/dev/null || echo '(sacct unavailable)'"
+bearpilot/harness/bb-new-job.sh:2: [SLURM] # bb-new-job.sh — scaffold a ready-to-edit sbatch job from a proven template.
+bearpilot/harness/bb-new-job.sh:5: [SLURM] # template so you get a correct sbatch without memorising any cluster string.
+bearpilot/harness/bb-new-job.sh:12: [slurm_ident] #            array   a SLURM array (fan-out)    (qos bbshort)
+bearpilot/harness/bb-new-job.sh:33: [SLURM] cpu)    QOS="$BB_QOS_CPU"; GRES=""; CPUS=4; MEM=16G; WALL=01:00:00; TMPL=cpu-job.sbatch ;;
+bearpilot/harness/bb-new-job.sh:34: [SLURM] gpu)    QOS="$BB_QOS_GPU"; GRES="$BB_GRES"; CPUS=8; MEM=64G; WALL=01:00:00; TMPL=gpu-job.sbatch ;;
+bearpilot/harness/bb-new-job.sh:35: [SLURM] vllm)   QOS="$BB_QOS_GPU"; GRES="$BB_GRES"; CPUS=8; MEM=64G; WALL=02:00:00; TMPL=vllm-serve.sbatch ;;
+bearpilot/harness/bb-new-job.sh:36: [SLURM] array)  QOS="$BB_QOS_SHORT"; GRES=""; CPUS=2; MEM=8G; WALL=00:10:00; TMPL=array-job.sbatch ;;
+bearpilot/harness/bb-new-job.sh:37: [SLURM] python) QOS="$BB_QOS_SHORT"; GRES=""; CPUS=4; MEM=16G; WALL=00:10:00; TMPL=python-venv-job.sbatch ;;
+bearpilot/harness/bb-new-job.sh:59: [SLURM] OUT="${DIR}/${NAME}.sbatch"
+bearpilot/harness/bb-new-job.sh:61: [SLURM] # A GRES line only for GPU kinds (the {{GRES_LINE}} token expands to a full #SBATCH line or "").
+bearpilot/harness/bb-new-job.sh:62: [SLURM] if [[ -n "$GRES" ]]; then GRES_LINE="#SBATCH --gres=${GRES}"; else GRES_LINE="# (no GPU requested)"; fi
+bearpilot/harness/bb-submit.sh:2: [SLURM] # bb-submit.sh — push a local job dir to BlueBEAR and submit it with sbatch.
+bearpilot/harness/bb-submit.sh:4: [SLURM] # Syncs the sbatch's containing directory to ${BB_JOBS_DIR}/<name>/ on RDS, submits, and
+bearpilot/harness/bb-submit.sh:5: [slurm_ident] # prints the SLURM job id. With --watch it hands off to bb-watch.sh immediately.
+bearpilot/harness/bb-submit.sh:7: [SLURM] #   bb-submit.sh path/to/<name>.sbatch [--watch] [--no-sync] [-- <extra sbatch args>]
+bearpilot/harness/bb-submit.sh:13: [SLURM] SBATCH_FILE="${1:-}"; [[ -f "$SBATCH_FILE" ]] || bb_die "usage: bb-submit.sh <file.sbatch> [--watch] [--no-sync]"
+bearpilot/harness/bb-submit.sh:27: [SLURM] NAME="${SCRIPT%.sbatch}"
+bearpilot/harness/bb-submit.sh:40: [SLURM] # Run sbatch from the job dir so relative paths resolve; capture the id from its output.
+bearpilot/harness/bb-submit.sh:41: [SLURM] SUBMIT_OUT="$(bb_ssh_login "cd ${REMOTE_DIR} && sbatch ${EXTRA[*]:-} ${SCRIPT}")" \
+bearpilot/harness/bb-submit.sh:42: [SLURM] || bb_die "sbatch failed:\n${SUBMIT_OUT}"
+bearpilot/harness/bb-submit.sh:47: [slurm_ident] bb_log "Submitted job ${JOB_ID}  (logs → ${REMOTE_DIR}/slurm-${JOB_ID}.out)"
+bearpilot/harness/bb-watch.sh:3: [SLURM] # sacct/squeue state (node-agnostic accounting) + the job's shared-FS .out log. NEVER a PID.
+bearpilot/harness/bb-watch.sh:32: [SLURM] LOG_PATH="$(bb_ssh_login "scontrol show job ${JOB_ID} 2>/dev/null | sed -n 's/.*StdOut=//p' | head -1")"
+bearpilot/harness/bb-watch.sh:34: [slurm_ident] LOG_PATH="$(bb_ssh "find ${BB_JOBS_DIR} ${BB_RUNS_DIR} -name 'slurm-${JOB_ID}.out' -o -name '*-${JOB_ID}.out' 2>/dev/null | head -1")"
+bearpilot/harness/bb-watch.sh:38: [SLURM] bb_log "Watching job ${JOB_ID} (every ${INTERVAL}s; trusting sacct + shared-FS, never a PID)..."
+bearpilot/harness/bb-watch.sh:41: [SLURM] # sacct is authoritative and includes terminal states; squeue covers the brief pre-sacct window.
+bearpilot/harness/bb-watch.sh:42: [SLURM] # `|| true`: a poll failing (no sacct record yet, transient ssh blip) must not kill the
+bearpilot/harness/bb-watch.sh:45: [SLURM] STATE="$(bb_ssh_login "sacct -nj ${JOB_ID} --format=State%24 2>/dev/null | head -1 | tr -d ' '" || true)"
+bearpilot/harness/bb-watch.sh:46: [SLURM] [[ -z "$STATE" ]] && STATE="$(bb_ssh_login "squeue -hj ${JOB_ID} -o %T 2>/dev/null | head -1" || true)"
+bearpilot/harness/bb-watch.sh:64: [SLURM] bb_ssh_login "sacct -j ${JOB_ID} --format=JobID%14,JobName%20,State%16,Elapsed,ExitCode,MaxRSS 2>/dev/null" || true
+bearpilot/harness/lib/common.sh:31: [slurm_ident] # SLURM account / QoS / resources
+bearpilot/harness/lib/common.sh:33: [slurm_ident] BB_ACCOUNT="${BB_ACCOUNT:-}"                         # per-user — your SLURM project account
+bearpilot/harness/lib/common.sh:38: [slurm_ident] BB_MAIL_USER="${BB_MAIL_USER:-}"                    # optional — SLURM job-state notifications
+install.sh:71: [hint_b] # When we fall back to a venv, the .mcp.json server invokes `bear-harness-mcp` as a
+install.sh:145: [SLURM,hint_c] ssh -o BatchMode=yes <your-ssh-alias> 'squeue --me'   # confirms key auth + reachability
+scripts/free-memory.sh:13: [hint_c] DRY_RUN=false
+scripts/free-memory.sh:14: [hint_c] [[ "${1:-}" == "--dry" ]] && DRY_RUN=true
+scripts/free-memory.sh:36: [hint_c] if $DRY_RUN; then
+scripts/free-memory.sh:50: [hint_c] if $DRY_RUN; then
+scripts/setup-bluebear.sh:55: [slurm_ident] # Default the SLURM notification address if not given (override with BB_MAIL_USER).
+scripts/setup-bluebear.sh:225: [slurm_ident] echo "  1. Pull the vLLM apptainer image (if not done already) — as a SLURM job,"
+scripts/setup-bluebear.sh:227: [SLURM] echo "       scp scripts/sif-build.sbatch ${REMOTE_TARGET}:"
+scripts/setup-bluebear.sh:228: [SLURM] echo "       ssh ${REMOTE_TARGET} 'sbatch --account=${ACCT} --export=ALL,BB_RDS_ROOT=${RDS_ROOT} sif-build.sbatch'"
+scripts/setup-bluebear.sh:230: [SLURM,hint_c] echo "  2. Dry-run a launch (reads the rendered sbatch — no submit):"
+scripts/setup-bluebear.sh:231: [hint_c] echo "       bear-harness launch --dry-run path/to/your/pipeline"
+src/bear_harness/__init__.py:1: [slurm_ident] """bear-harness: turnkey SLURM + vLLM harness for pipeline programs."""
+src/bear_harness/_bear_config.py:4: [slurm_ident] the *cluster* that will run it: RDS paths, SLURM QoS, GPU GRES strings,
+src/bear_harness/_bear_config.py:9: [slurm_ident] The local-mode config has a different shape: no SLURM, no apptainer,
+src/bear_harness/_bear_config.py:84: [slurm_ident] class SlurmConfig:
+src/bear_harness/_bear_config.py:85: [slurm_ident] """BlueBEAR-specific SLURM + apptainer configuration."""
+src/bear_harness/_bear_config.py:98: [hint_b] cpu_qos: str | None = None  # QoS for the CPU pipeline job; None => fall back to qos
+src/bear_harness/_bear_config.py:124: [slurm_ident] - ``max_walltime`` — ceiling as a SLURM ``HH:MM:SS`` string. Default
+src/bear_harness/_bear_config.py:126: [slurm_ident] - ``max_concurrent_jobs`` — simultaneous SLURM jobs. Default ``2``: the
+src/bear_harness/_bear_config.py:130: [hint_c] - ``require_dry_run`` — when true, a launch with no prior dry-run is denied.
+src/bear_harness/_bear_config.py:137: [hint_c] require_dry_run: bool = False
+src/bear_harness/_bear_config.py:145: [slurm_ident] nobody has to babysit SLURM. It is the deliberate INVERSE of ``[guardrails]``
+src/bear_harness/_bear_config.py:160: [slurm_ident] Email is intentionally NOT a harness backend: SLURM already sends native
+src/bear_harness/_bear_config.py:161: [slurm_ident] job-event email via ``[slurm].mail_user`` / ``mail_events``. Use that — the
+src/bear_harness/_bear_config.py:183: [slurm_ident] mode: str  # "local" | "slurm"
+src/bear_harness/_bear_config.py:185: [slurm_ident] slurm: SlurmConfig | None = None
+src/bear_harness/_bear_config.py:194: [slurm_ident] def is_slurm(self) -> bool:
+src/bear_harness/_bear_config.py:195: [slurm_ident] return self.mode == "slurm"
+src/bear_harness/_bear_config.py:203: [slurm_ident] def require_slurm(self) -> SlurmConfig:
+src/bear_harness/_bear_config.py:204: [slurm_ident] if self.slurm is None:
+src/bear_harness/_bear_config.py:205: [slurm_ident] msg = "bear.toml is not in slurm mode"
+src/bear_harness/_bear_config.py:207: [slurm_ident] return self.slurm
+src/bear_harness/_bear_config.py:215: [slurm_ident] _TOP_LEVEL_KEYS = {"mode", "local", "slurm", "guardrails", "notify"}
+src/bear_harness/_bear_config.py:267: [slurm_ident] if mode not in {"local", "slurm"}:
+src/bear_harness/_bear_config.py:268: [slurm_ident] msg = f"bear.toml mode must be 'local' or 'slurm', got {mode!r}"
+src/bear_harness/_bear_config.py:272: [slurm_ident] # so they are parsed independently of the local/slurm dispatch. Absent => leash.
+src/bear_harness/_bear_config.py:287: [slurm_ident] mode="slurm",
+src/bear_harness/_bear_config.py:288: [slurm_ident] slurm=_parse_slurm(data.get("slurm", {})),
+src/bear_harness/_bear_config.py:353: [slurm_ident] _SLURM_REQUIRED = {
+src/bear_harness/_bear_config.py:367: [slurm_ident] _SLURM_OPTIONAL = {
+src/bear_harness/_bear_config.py:379: [slurm_ident] def _parse_slurm(d: dict) -> SlurmConfig:
+src/bear_harness/_bear_config.py:380: [slurm_ident] unknown = set(d.keys()) - (_SLURM_REQUIRED | _SLURM_OPTIONAL)
+src/bear_harness/_bear_config.py:382: [slurm_ident] msg = f"unknown keys in [slurm]: {sorted(unknown)}"
+src/bear_harness/_bear_config.py:384: [slurm_ident] missing = _SLURM_REQUIRED - set(d.keys())
+src/bear_harness/_bear_config.py:386: [slurm_ident] msg = f"missing required keys in [slurm]: {sorted(missing)}"
+src/bear_harness/_bear_config.py:391: [slurm_ident] msg = "slurm.vllm_port_range must be [low, high] integers"
+src/bear_harness/_bear_config.py:394: [slurm_ident] return SlurmConfig(
+src/bear_harness/_bear_config.py:422: [hint_c] "require_dry_run",
+src/bear_harness/_bear_config.py:444: [slurm_ident] msg = f"[guardrails].max_walltime is not a valid SLURM walltime: {exc}"
+src/bear_harness/_bear_config.py:452: [hint_c] require_dry_run=bool(d.get("require_dry_run", False)),
+src/bear_harness/_bear_config.py:506: [slurm_ident] "SlurmConfig",
+src/bear_harness/_bootstrap.py:56: [SLURM] image. ``account`` is the BlueBEAR project code used for sbatch
+src/bear_harness/_bootstrap.py:94: [slurm_ident] # Shell seam — identical shape to ``_slurm_runner.ShellResult`` so the
+src/bear_harness/_bootstrap.py:321: [hint_c] f"  1. Your BlueBEAR project code is {options.account!r} — confirm with your PI.\n"
+src/bear_harness/_bootstrap.py:323: [hint_c] "  3. Compute nodes can reach huggingface.co (run `bear-harness launch --dry-run` "
+src/bear_harness/_bootstrap.py:324: [SLURM] "and inspect the generated sbatch before submitting for real).\n"
+src/bear_harness/_bootstrap.py:325: [slurm_ident] "  4. Your SLURM user is whitelisted for the `bbgpu` QoS.\n"
+src/bear_harness/_cli.py:6: [slurm_ident] - ``launch``     — run a pipeline program against a local or SLURM vLLM
+src/bear_harness/_cli.py:74: [slurm_ident] from bear_harness._slurm_runner import SlurmRunner
+src/bear_harness/_cli.py:97: [hint_b] """Prefer --config, then env var, then default path, then local fallback.
+src/bear_harness/_cli.py:102: [hint_b] fallback to ``default_local_config()`` when no file is found.
+src/bear_harness/_cli.py:166: [slurm_ident] """Turnkey SLURM + vLLM harness for Python pipeline programs."""
+src/bear_harness/_cli.py:313: [slurm_ident] @click.option("--local", is_flag=True, help="Run on the local host instead of SLURM.")
+src/bear_harness/_cli.py:327: [hint_c] @click.option("--dry-run", is_flag=True, help="Render commands, print, exit without submitting.")
+src/bear_harness/_cli.py:406: [hint_c] dry_run: bool,
+src/bear_harness/_cli.py:444: [slurm_ident] "[yellow]warning:[/yellow] no SLURM config found; "
+src/bear_harness/_cli.py:463: [slurm_ident] slurm_cfg = bear_config.require_slurm()
+src/bear_harness/_cli.py:464: [slurm_ident] runner = SlurmRunner(
+src/bear_harness/_cli.py:465: [slurm_ident] config=slurm_cfg,
+src/bear_harness/_cli.py:466: [slurm_ident] runs_dir=slurm_cfg.runs_dir,
+src/bear_harness/_cli.py:469: [SLURM] # Concurrency-cap input: count the user's in-flight SLURM jobs via squeue
+src/bear_harness/_cli.py:472: [slurm_ident] if isinstance(runner, SlurmRunner):
+src/bear_harness/_cli.py:483: [hint_c] dry_run=dry_run,
+src/bear_harness/_cli.py:534: [hint_c] ok_states = {"done", "dry_run", "running"} if detach else {"done", "dry_run"}
+src/bear_harness/_cli.py:578: [slurm_ident] @click.option("--local", is_flag=True, help="Force local mode (ignore SLURM config).")
+src/bear_harness/_cli.py:631: [slurm_ident] @click.option("--local", is_flag=True, help="Force local mode (ignore SLURM config).")
+src/bear_harness/_cli.py:659: [hint_c] "require_dry_run": g.require_dry_run,
+src/bear_harness/_cli.py:721: [hint_c] if final not in {"done", "dry_run"}:
+src/bear_harness/_cli.py:826: [SLURM] (``target`` is a run-ref), ``scancel``s the SLURM jobs and reaps the
+src/bear_harness/_cli.py:886: [SLURM] @click.option("--json", "json_output", is_flag=True, help="Emit the squeue summary as JSON.")
+src/bear_harness/_cli.py:888: [SLURM] """Show your in-flight SLURM jobs on a remote host (``squeue --me``)."""
+src/bear_harness/_cli.py:893: [SLURM] res = _make_remote_executor(host).run(["squeue", "--me"])
+src/bear_harness/_cli.py:895: [SLURM] click.echo(json.dumps({"host": host.name, "squeue": res.stdout, "ok": res.ok}, indent=2))
+src/bear_harness/_cli.py:899: [SLURM] console.print(f"[red]squeue failed:[/red] {escape(res.stderr.strip())}")
+src/bear_harness/_cli.py:980: [slurm_ident] @click.option("--local", is_flag=True, help="Force local mode (ignore SLURM config).")
+src/bear_harness/_cli.py:1101: [slurm_ident] help="BlueBEAR SLURM --account value (your project code).",
+src/bear_harness/_cli.py:1119: [slurm_ident] help="SLURM --gres string for the vLLM job.",
+src/bear_harness/_cli.py:1125: [slurm_ident] help="SLURM QoS for the vLLM job.",
+src/bear_harness/_cli.py:1141: [slurm_ident] help="Email address for SLURM job notifications (BEGIN/END/FAIL).",
+src/bear_harness/_dashboard.py:11: [MCP] (``_mcp_server``): pure string templating, no SSH, no kernel. ``tests/test_mcp_server.py``
+src/bear_harness/_dashboard.py:24: [slurm_ident] # The SLURM %T codes (references/slurm-cli.md) → badge classes.
+src/bear_harness/_dashboard_server.py:8: [MCP] It is a transport/presentation front-end like ``_mcp_server``: it drives the same
+src/bear_harness/_duration.py:1: [slurm_ident] """Pure parsers for SLURM resource strings — walltime and GRES.
+src/bear_harness/_duration.py:8: [slurm_ident] The formats are SLURM/BlueBEAR-native (see ``references/slurm-cli.md`` and
+src/bear_harness/_duration.py:11: [slurm_ident] - **walltime** — the SLURM ``--time`` forms: a bare integer (minutes),
+src/bear_harness/_duration.py:14: [slurm_ident] - **GRES** — the SLURM ``--gres`` form ``gpu:<type>:<count>`` (e.g.
+src/bear_harness/_duration.py:25: [slurm_ident] """Raised for a walltime string that is not a recognised SLURM form."""
+src/bear_harness/_duration.py:29: [slurm_ident] """Parse a SLURM ``--time`` string to whole seconds.
+src/bear_harness/_duration.py:31: [slurm_ident] Follows SLURM's grammar: without a ``D-`` day prefix the colon fields are
+src/bear_harness/_duration.py:84: [slurm_ident] """Count GPUs in a SLURM ``--gres`` string, e.g. ``gpu:a100_80:2`` -> 2.
+src/bear_harness/_endpoint_discovery.py:3: [SLURM] The vLLM launcher (local subprocess or SLURM sbatch script) writes its
+src/bear_harness/_endpoint_discovery.py:5: [hint_c] main loop polls for that file, then probes the URL to confirm the
+src/bear_harness/_endpoint_discovery.py:7: [slurm_ident] probe passes" matters: SLURM may allocate the job and run the wrapper
+src/bear_harness/_endpoint_discovery.py:51: [slurm_ident] ``job_id`` is the SLURM job id or local PID of the vLLM process.
+src/bear_harness/_endpoint_discovery.py:137: [slurm_ident] where SLURM ran the wrapper, vLLM crashed, and the endpoint file
+src/bear_harness/_guardrails.py:3: [slurm_ident] Given the effective SLURM resource request a launch *would* reserve and the
+src/bear_harness/_guardrails.py:4: [SLURM] configured caps, decide — BEFORE any sbatch — whether it is allowed, and if not
+src/bear_harness/_guardrails.py:9: [hint_c] and the CLI dry-run surface (advisory, for agent feedback).
+src/bear_harness/_guardrails.py:15: [slurm_ident] Local runs reserve no SLURM resources: a :class:`ResourceRequest` with no qos,
+src/bear_harness/_guardrails.py:40: [slurm_ident] """The effective SLURM resources a launch *would* reserve.
+src/bear_harness/_guardrails.py:54: [slurm_ident] def from_slurm(
+src/bear_harness/_guardrails.py:63: [slurm_ident] """Build a request from raw SLURM strings, parsing the GRES GPU count."""
+src/bear_harness/_guardrails.py:217: [slurm_ident] the ``bear.toml`` SLURM default. Local mode has no SLURM defaults, so an
+src/bear_harness/_guardrails.py:219: [hint_c] CLI ``check`` / dry-run surface so they cannot diverge.
+src/bear_harness/_guardrails.py:221: [slurm_ident] if config.is_slurm:
+src/bear_harness/_guardrails.py:222: [slurm_ident] slurm = config.require_slurm()
+src/bear_harness/_guardrails.py:223: [slurm_ident] eff_qos = qos_override or slurm.qos
+src/bear_harness/_guardrails.py:224: [slurm_ident] eff_walltime = walltime_override or slurm.walltime
+src/bear_harness/_guardrails.py:225: [slurm_ident] eff_gres = gpu_gres_override or slurm.gpu_gres
+src/bear_harness/_guardrails.py:230: [slurm_ident] return ResourceRequest.from_slurm(
+src/bear_harness/_guardrails.py:253: [slurm_ident] return ResourceRequest.from_slurm(
+src/bear_harness/_jobgraph.py:8: [slurm_ident] realises that data on SLURM and tracks it as filesystem-attached state keyed by
+src/bear_harness/_jobgraph.py:13: [slurm_ident] This module is pure data + structural validation: no SLURM, no I/O, no workload
+src/bear_harness/_jobgraph.py:44: [slurm_ident] SLURM — an edge naming a non-existent job, a duplicate job name, a cycle, or a
+src/bear_harness/_jobgraph.py:52: [SLURM] """How a downstream job waits on its upstream — realised as sbatch ``--dependency``.
+src/bear_harness/_jobgraph.py:57: [slurm_ident] "succeeds" in SLURM's sense, it gets scancelled, so an ``afterok`` worker
+src/bear_harness/_jobgraph.py:59: [slurm_ident] See ``references/slurm-cli.md`` for the exact flag syntax.
+src/bear_harness/_jobgraph.py:70: [SLURM] serve its consumers; the kernel ``scancel``s it once every job that consumes
+src/bear_harness/_jobgraph.py:89: [slurm_ident] BUNDLE = "bundle"  # one job fanned across a SLURM array (Resources.array set)
+src/bear_harness/_jobgraph.py:99: [slurm_ident] fields are SLURM/BlueBEAR strings (``references/bluebear-platform.md``). Every
+src/bear_harness/_jobgraph.py:103: [slurm_ident] guardrail cap. ``array`` is the lone ``bundle``-topology hook (a SLURM array
+src/bear_harness/_jobgraph.py:156: [SLURM] """An ordering constraint between two jobs, realised as sbatch ``--dependency``."""
+src/bear_harness/_jobgraph.py:168: [SLURM] """A unit of work — realised as one sbatch submission.
+src/bear_harness/_jobgraph.py:229: [slurm_ident] """Refuse a structurally malformed graph *before* the kernel touches SLURM.
+src/bear_harness/_launch.py:13: [hint_c] 2. Evaluate the default-deny guardrails (a dry-run reports here; a real launch is
+src/bear_harness/_launch.py:74: [slurm_ident] class SlurmOverrides:
+src/bear_harness/_launch.py:75: [slurm_ident] """Per-launch overrides for SLURM + vLLM settings.
+src/bear_harness/_launch.py:109: [hint_c] dry_run: bool = False
+src/bear_harness/_launch.py:274: [slurm_ident] slurm = config.require_slurm()
+src/bear_harness/_launch.py:275: [slurm_ident] runs_dir = slurm.runs_dir
+src/bear_harness/_launch.py:276: [slurm_ident] endpoints_dir = slurm.endpoints_dir
+src/bear_harness/_launch.py:340: [slurm_ident] overrides = SlurmOverrides(
+src/bear_harness/_launch.py:381: [hint_c] # is CPU-checked, not phantom-GPU-checked. Evaluated once: a dry-run reports the
+src/bear_harness/_launch.py:390: [hint_c] if options.dry_run:
+src/bear_harness/_launch.py:391: [hint_c] # A dry-run that WOULD be denied reports "denied" (non-zero exit) so an
+src/bear_harness/_launch.py:392: [hint_c] # agent's pre-flight check fails clearly; an allowed one is "dry_run".
+src/bear_harness/_launch.py:393: [hint_c] state = "dry_run" if decision.allowed else "denied"
+src/bear_harness/_launch.py:411: [SLURM] # sbatch is issued, the denial is written to run.json, the failure is loud.
+src/bear_harness/_launch.py:503: [SLURM] # Teardown: scancel every sidecar once its consumers have finished — read from the
+src/bear_harness/_launch.py:550: [SLURM] """scancel every submitted sidecar — teardown read from the graph's roles."""
+src/bear_harness/_local_ollama.py:5: [slurm_ident] without linking SLURM or vLLM. Phase 4 introduces a ``LocalBackend``
+src/bear_harness/_local_ollama.py:36: [slurm_ident] ``_slurm_runner`` is a temporary Phase 3 expedient — Phase 4 will
+src/bear_harness/_local_ollama.py:38: [slurm_ident] second consumer beyond the SLURM runner.
+src/bear_harness/_local_ollama.py:53: [slurm_ident] from bear_harness._slurm_runner import ShellRunner, _default_run
+src/bear_harness/_local_ollama_runner.py:4: [slurm_ident] :class:`SlurmRunner` (BlueBEAR). Instead of spawning a vLLM process, it
+src/bear_harness/_mcp_server.py:7: [MCP] Built on the official MCP SDK's ``FastMCP``. It imports ONLY ``_remote`` and
+src/bear_harness/_mcp_server.py:8: [slurm_ident] ``_hosts`` — never the kernel (``_launch`` / ``_slurm_runner`` / the launchers):
+src/bear_harness/_mcp_server.py:9: [MCP] the no-SSH-in-the-kernel discipline, one layer up. ``tests/test_mcp_server.py``
+src/bear_harness/_mcp_server.py:25: [MCP] from mcp.server.fastmcp import FastMCP
+src/bear_harness/_mcp_server.py:31: [MCP] mcp = FastMCP("bear-harness")
+src/bear_harness/_mcp_server.py:57: [MCP] @mcp.tool()
+src/bear_harness/_mcp_server.py:70: [MCP] @mcp.tool()
+src/bear_harness/_mcp_server.py:78: [MCP] @mcp.tool()
+src/bear_harness/_mcp_server.py:84: [MCP] @mcp.tool()
+src/bear_harness/_mcp_server.py:86: [SLURM] """Cancel a run: ``scancel`` its SLURM jobs and reap the orchestrator."""
+src/bear_harness/_mcp_server.py:94: [MCP] @mcp.tool()
+src/bear_harness/_mcp_server.py:108: [MCP] @mcp.tool()
+src/bear_harness/_mcp_server.py:118: [MCP] @mcp.tool()
+src/bear_harness/_mcp_server.py:120: [SLURM] """List your in-flight SLURM jobs on the host (``squeue --me``)."""
+src/bear_harness/_mcp_server.py:121: [SLURM] return _get_executor().run(["squeue", "--me"]).stdout
+src/bear_harness/_mcp_server.py:124: [MCP] @mcp.tool()
+src/bear_harness/_mcp_server.py:126: [SLURM] """Structured list of your in-flight SLURM jobs (parsed ``squeue --me``).
+src/bear_harness/_mcp_server.py:135: [MCP] @mcp.tool()
+src/bear_harness/_mcp_server.py:141: [SLURM] ``jobs``) if ``squeue`` hiccups, so the monitor never blanks. Render it as a
+src/bear_harness/_mcp_server.py:148: [MCP] @mcp.tool()
+src/bear_harness/_mcp_server.py:208: [SLURM] "call fetch(run_ref) to pull its artifacts. Trust squeue/sacct state, never a PID."
+src/bear_harness/_messages_shim.py:158: [hint_b] # Prefer ``content``; fall back to ``reasoning`` for models that split
+src/bear_harness/_notify.py:4: [slurm_ident] to babysit SLURM. The cardinal property is in the name: notification is
+src/bear_harness/_notify.py:11: [slurm_ident] SLURM-native ``--mail-user`` (see :class:`NotifyConfig`). Both backends are
+src/bear_harness/_notify.py:19: [SLURM] ``sacct``-observed terminal state and call :func:`fire_notification`.
+src/bear_harness/_pipeline_launcher.py:16: [slurm_ident] from bear_harness._bear_config import SlurmConfig
+src/bear_harness/_pipeline_launcher.py:38: [slurm_ident] slurm_vllm_job_id: str = ""
+src/bear_harness/_pipeline_launcher.py:39: [slurm_ident] slurm_pipeline_job_id: str = ""
+src/bear_harness/_pipeline_launcher.py:56: [slurm_ident] "SLURM_VLLM_JOB_ID": self.slurm_vllm_job_id,
+src/bear_harness/_pipeline_launcher.py:57: [slurm_ident] "SLURM_PIPELINE_JOB_ID": self.slurm_pipeline_job_id,
+src/bear_harness/_pipeline_launcher.py:97: [slurm_ident] class SlurmPipelineOptions:
+src/bear_harness/_pipeline_launcher.py:98: [slurm_ident] """Inputs to :func:`render_slurm_pipeline_script`.
+src/bear_harness/_pipeline_launcher.py:119: [slurm_ident] pipeline_qos: str = ""  # set by SlurmRunner from cpu_qos/qos; never hardcode a tier
+src/bear_harness/_pipeline_launcher.py:126: [slurm_ident] def render_slurm_pipeline_script(
+src/bear_harness/_pipeline_launcher.py:127: [slurm_ident] options: SlurmPipelineOptions,
+src/bear_harness/_pipeline_launcher.py:128: [slurm_ident] config: SlurmConfig,
+src/bear_harness/_pipeline_launcher.py:130: [SLURM] """Render ``pipeline.sbatch.j2`` into a concrete sbatch script."""
+src/bear_harness/_pipeline_launcher.py:131: [SLURM] template = load_template("pipeline.sbatch.j2")
+src/bear_harness/_pipeline_launcher.py:160: [slurm_ident] "SlurmPipelineOptions",
+src/bear_harness/_pipeline_launcher.py:162: [slurm_ident] "render_slurm_pipeline_script",
+src/bear_harness/_preset.py:65: [slurm_ident] ``overrides`` is the per-launch SLURM-overrides object the runner reads via
+src/bear_harness/_preset_etl.py:98: [slurm_ident] if config.is_slurm:
+src/bear_harness/_preset_etl.py:99: [slurm_ident] slurm = config.require_slurm()
+src/bear_harness/_preset_etl.py:101: [slurm_ident] qos=getattr(ov, "qos", None) or slurm.cpu_qos or slurm.qos,
+src/bear_harness/_preset_etl.py:102: [slurm_ident] walltime=getattr(ov, "walltime", None) or slurm.walltime,
+src/bear_harness/_preset_etl.py:104: [slurm_ident] cpus_per_task=slurm.cpus_per_task,
+src/bear_harness/_preset_etl.py:105: [slurm_ident] mem_gb=slurm.mem_gb,
+src/bear_harness/_reference_preset.py:24: [slurm_ident] ``[slurm]`` with overrides; the worker (CPU) job takes the ``cpu_qos`` precedence
+src/bear_harness/_reference_preset.py:25: [slurm_ident] (override → ``[slurm].cpu_qos`` → ``[slurm].qos``, the bbcpu fix) and reserves no GPU.
+src/bear_harness/_reference_preset.py:80: [slurm_ident] Works in both ``slurm`` and ``local`` mode (local reserves nothing — same
+src/bear_harness/_reference_preset.py:87: [slurm_ident] if config.is_slurm:
+src/bear_harness/_reference_preset.py:88: [slurm_ident] slurm = config.require_slurm()
+src/bear_harness/_reference_preset.py:90: [slurm_ident] qos=qos_override or slurm.qos,
+src/bear_harness/_reference_preset.py:91: [slurm_ident] walltime=walltime_override or slurm.walltime,
+src/bear_harness/_reference_preset.py:92: [slurm_ident] gres=gpu_gres_override or slurm.gpu_gres,
+src/bear_harness/_reference_preset.py:93: [slurm_ident] cpus_per_task=slurm.cpus_per_task,
+src/bear_harness/_reference_preset.py:94: [slurm_ident] mem_gb=slurm.mem_gb,
+src/bear_harness/_reference_preset.py:97: [slurm_ident] qos=qos_override or slurm.cpu_qos or slurm.qos,
+src/bear_harness/_reference_preset.py:98: [slurm_ident] walltime=walltime_override or slurm.walltime,
+src/bear_harness/_reference_preset.py:100: [slurm_ident] cpus_per_task=slurm.cpus_per_task,
+src/bear_harness/_reference_preset.py:101: [slurm_ident] mem_gb=slurm.mem_gb,
+src/bear_harness/_reference_preset.py:104: [slurm_ident] # Local mode: the runner ignores SLURM resources, so the graph carries only
+src/bear_harness/_reference_preset.py:105: [slurm_ident] # the (usually absent) per-launch overrides. Structure is identical to slurm.
+src/bear_harness/_reference_preset.py:136: [slurm_ident] never imports the kernel (no import cycle). ``overrides`` is the SLURM-overrides
+src/bear_harness/_remote.py:9: [hint_c] Design points the canary will confirm but the unit tests already pin:
+src/bear_harness/_remote.py:12: [slurm_ident] ``Callable[[Sequence[str]], SshResult]``), exactly like ``_slurm_runner``'s
+src/bear_harness/_remote.py:72: [SLURM] # squeue, header-less and '|'-delimited so it parses without column heuristics.
+src/bear_harness/_remote.py:74: [SLURM] # GRES is deliberately omitted — its squeue format code is a version trap
+src/bear_harness/_remote.py:75: [slurm_ident] # (references/slurm-cli.md); the dashboard shows qos/state/elapsed, which are stable.
+src/bear_harness/_remote.py:82: [SLURM] """One row of ``squeue --me`` — a live SLURM job, parsed into fields."""
+src/bear_harness/_remote.py:107: [SLURM] """Parse header-less, '|'-delimited ``squeue`` output into :class:`JobRow`s.
+src/bear_harness/_remote.py:181: [SLURM] ``error`` is populated (and ``jobs`` left empty) when the ``squeue`` poll
+src/bear_harness/_remote.py:421: [SLURM] """Stop a campaign: ``scancel`` its SLURM jobs, then reap the orchestrator.
+src/bear_harness/_remote.py:423: [SLURM] ``scancel`` is node-independent (SLURM is cluster-global) and is the
+src/bear_harness/_remote.py:438: [SLURM] results.append(self.run(["scancel", *live_jobs]))
+src/bear_harness/_remote.py:448: [SLURM] """Your in-flight SLURM jobs, parsed (``squeue --me`` — never a PID)."""
+src/bear_harness/_remote.py:449: [SLURM] res = self.run(["squeue", "--me", "-h", "-o", _SQUEUE_FORMAT])
+src/bear_harness/_remote.py:451: [SLURM] msg = f"squeue failed on {self.host.name}: {res.stderr.strip()}"
+src/bear_harness/_remote.py:521: [SLURM] Degrades to an empty job list with ``error`` set if ``squeue`` fails, so a
+src/bear_harness/_runner.py:8: [SLURM] - ``SlurmRunner`` (Phase C, in ``_slurm_runner.py``) — wraps ``sbatch``
+src/bear_harness/_runner.py:9: [SLURM] / ``squeue`` / ``scancel``.
+src/bear_harness/_runner.py:12: [SLURM] main loop never touches subprocesses or sbatch directly.
+src/bear_harness/_runner.py:49: [slurm_ident] ``job_id`` is whatever the backend uses internally: a SLURM job id
+src/bear_harness/_runner.py:50: [slurm_ident] for ``SlurmRunner``, a string-ified PID for ``LocalSubprocessRunner``.
+src/bear_harness/_runner.py:63: [slurm_ident] easier to compare against SLURM's ``%T`` output, which is also a
+src/bear_harness/_runner.py:110: [slurm_ident] is informational. For ``SlurmRunner`` it becomes ``--dependency=after:JID``.
+src/bear_harness/_runner.py:115: [slurm_ident] their program) but the SLURM wrapper runs them inside the compute
+src/bear_harness/_runner.py:191: [slurm_ident] endpoint JSON file. This mirrors the SLURM wrapper's
+src/bear_harness/_runner.py:405: [slurm_ident] runs share a laptop. SLURM jobs get the same logic inside the
+src/bear_harness/_slurm_runner.py:1: [slurm_ident] """SLURM-backed :class:`Runner` implementation.
+src/bear_harness/_slurm_runner.py:12: [SLURM] touching ``sbatch``/``squeue``/``scancel``.
+src/bear_harness/_slurm_runner.py:13: [SLURM] - **Scripts are written to disk.** ``sbatch --wrap`` is tempting, but
+src/bear_harness/_slurm_runner.py:15: [SLURM] render to ``$RUNS_DIR/<job_id>/<kind>.sbatch`` and feed that path
+src/bear_harness/_slurm_runner.py:16: [SLURM] to sbatch.
+src/bear_harness/_slurm_runner.py:17: [SLURM] - **``--parsable`` always.** ``sbatch --parsable`` emits
+src/bear_harness/_slurm_runner.py:35: [slurm_ident] from bear_harness._bear_config import SlurmConfig
+src/bear_harness/_slurm_runner.py:37: [slurm_ident] SlurmPipelineOptions,
+src/bear_harness/_slurm_runner.py:38: [slurm_ident] render_slurm_pipeline_script,
+src/bear_harness/_slurm_runner.py:47: [slurm_ident] from bear_harness._vllm_launcher import SlurmVllmOptions, render_slurm_vllm_script
+src/bear_harness/_slurm_runner.py:86: [slurm_ident] # SLURM state mapping
+src/bear_harness/_slurm_runner.py:90: [SLURM] # See `man squeue` — %T codes. Anything not listed here maps to UNKNOWN,
+src/bear_harness/_slurm_runner.py:92: [slurm_ident] _SLURM_STATE_TO_JOB_STATE: dict[str, str] = {
+src/bear_harness/_slurm_runner.py:120: [slurm_ident] """Translate a SLURM ``%T`` state code to our ``JobState`` constant."""
+src/bear_harness/_slurm_runner.py:121: [slurm_ident] # SLURM occasionally prints composite states with a trailing '+'
+src/bear_harness/_slurm_runner.py:124: [slurm_ident] return _SLURM_STATE_TO_JOB_STATE.get(core, JobState.UNKNOWN)
+src/bear_harness/_slurm_runner.py:128: [slurm_ident] # SlurmRunner
+src/bear_harness/_slurm_runner.py:133: [slurm_ident] class SlurmRunner(Runner):
+src/bear_harness/_slurm_runner.py:134: [SLURM] """``Runner`` backed by ``sbatch`` / ``squeue`` / ``scancel``.
+src/bear_harness/_slurm_runner.py:136: [slurm_ident] Build it with a :class:`SlurmConfig` (from ``bear.toml``) and a
+src/bear_harness/_slurm_runner.py:142: [SLURM] job state is SLURM via ``squeue``/``sacct``.
+src/bear_harness/_slurm_runner.py:145: [slurm_ident] config: SlurmConfig
+src/bear_harness/_slurm_runner.py:156: [SLURM] """Render the vLLM sbatch script from ``spec`` + config and submit it.
+src/bear_harness/_slurm_runner.py:159: [slurm_ident] in SLURM mode the real argv is built by the Jinja template
+src/bear_harness/_slurm_runner.py:160: [slurm_ident] from :class:`SlurmConfig`. ``spec.serve_command`` (which would
+src/bear_harness/_slurm_runner.py:164: [slurm_ident] ``overrides`` is an optional ``SlurmOverrides`` dataclass carrying
+src/bear_harness/_slurm_runner.py:169: [slurm_ident] options = SlurmVllmOptions(
+src/bear_harness/_slurm_runner.py:186: [slurm_ident] script = render_slurm_vllm_script(options, self.config)
+src/bear_harness/_slurm_runner.py:189: [slurm_ident] slurm_job_id = self._sbatch_submit(script_path)
+src/bear_harness/_slurm_runner.py:193: [SLURM] "submitted vllm sbatch slurm_job=%s harness_job=%s script=%s",
+src/bear_harness/_slurm_runner.py:194: [slurm_ident] slurm_job_id,
+src/bear_harness/_slurm_runner.py:199: [slurm_ident] job_id=slurm_job_id,
+src/bear_harness/_slurm_runner.py:205: [SLURM] """Render the pipeline sbatch script and submit it after the vLLM job.
+src/bear_harness/_slurm_runner.py:209: [slurm_ident] The SLURM wrapper sources a temp venv, runs the install
+src/bear_harness/_slurm_runner.py:214: [slurm_ident] msg = "SlurmRunner requires PipelineSpec.output_dir and .status_file to be set"
+src/bear_harness/_slurm_runner.py:223: [hint_b] # Pipeline (CPU) QoS/walltime fall back to the CONFIGURED values, not a
+src/bear_harness/_slurm_runner.py:226: [slurm_ident] # [slurm].cpu_qos > [slurm].qos.
+src/bear_harness/_slurm_runner.py:229: [slurm_ident] options = SlurmPipelineOptions(
+src/bear_harness/_slurm_runner.py:247: [slurm_ident] script = render_slurm_pipeline_script(options, self.config)
+src/bear_harness/_slurm_runner.py:251: [slurm_ident] slurm_job_id = self._sbatch_submit(script_path, extra_args=dependency_args)
+src/bear_harness/_slurm_runner.py:253: [SLURM] "submitted pipeline sbatch slurm_job=%s depends_on=%s",
+src/bear_harness/_slurm_runner.py:254: [slurm_ident] slurm_job_id,
+src/bear_harness/_slurm_runner.py:258: [slurm_ident] job_id=slurm_job_id,
+src/bear_harness/_slurm_runner.py:264: [slurm_ident] """Return the current job state, translating SLURM codes to our constants.
+src/bear_harness/_slurm_runner.py:266: [SLURM] Uses ``squeue -h -j <id> -o %T``. If the job has already left
+src/bear_harness/_slurm_runner.py:267: [SLURM,hint_b] the active queue, squeue prints nothing and we fall back to
+src/bear_harness/_slurm_runner.py:268: [SLURM] ``sacct`` to pick up the terminal state.
+src/bear_harness/_slurm_runner.py:270: [SLURM] result = self.run_shell(("squeue", "-h", "-j", handle.job_id, "-o", "%T"))
+src/bear_harness/_slurm_runner.py:274: [SLURM] # Job no longer in squeue — check sacct for terminal state.
+src/bear_harness/_slurm_runner.py:275: [SLURM] sacct = self.run_shell(
+src/bear_harness/_slurm_runner.py:277: [SLURM] "sacct",
+src/bear_harness/_slurm_runner.py:286: [SLURM] for line in sacct.stdout.splitlines():
+src/bear_harness/_slurm_runner.py:297: [SLURM] """Best-effort ``scancel``. Failures are logged and swallowed."""
+src/bear_harness/_slurm_runner.py:298: [SLURM] result = self.run_shell(("scancel", handle.job_id))
+src/bear_harness/_slurm_runner.py:301: [SLURM] "scancel %s failed rc=%d stderr=%s",
+src/bear_harness/_slurm_runner.py:308: [SLURM] """Count this user's active (pending + running) SLURM jobs via ``squeue``.
+src/bear_harness/_slurm_runner.py:310: [SLURM] Backs the guardrail concurrency cap. Keys on ``squeue`` — node-agnostic
+src/bear_harness/_slurm_runner.py:312: [SLURM] A ``squeue`` failure is logged and counted as 0 so a transient hiccup
+src/bear_harness/_slurm_runner.py:316: [SLURM] result = self.run_shell(("squeue", "-h", "-u", who, "-o", "%i"))
+src/bear_harness/_slurm_runner.py:319: [SLURM] "squeue concurrency count failed rc=%d stderr=%s",
+src/bear_harness/_slurm_runner.py:336: [slurm_ident] """Submit ``script_path`` to SLURM and return the parsed job id."""
+src/bear_harness/_slurm_runner.py:337: [SLURM] argv: list[str] = ["sbatch", "--parsable", *extra_args, str(script_path)]
+src/bear_harness/_slurm_runner.py:341: [SLURM] f"sbatch failed rc={result.returncode} "
+src/bear_harness/_slurm_runner.py:347: [SLURM] msg = f"sbatch returned empty stdout for {script_path}"
+src/bear_harness/_slurm_runner.py:352: [SLURM] """Persist a rendered sbatch script under ``<runs_dir>/<job_id>/<kind>.sbatch``."""
+src/bear_harness/_slurm_runner.py:355: [SLURM] script_path = run_dir / f"{kind}.sbatch"
+src/bear_harness/_slurm_runner.py:373: [hint_b] (``vllm serve <model> ...``). We fall back to ``served_model_name``
+src/bear_harness/_slurm_runner.py:385: [slurm_ident] "SlurmRunner",
+src/bear_harness/_status_follow.py:9: [SLURM] - ``squeue`` for the user's queue.
+src/bear_harness/_status_follow.py:13: [SLURM] render-time arithmetic — squeue's elapsed column (``%M``) is excluded
+src/bear_harness/_status_follow.py:18: [SLURM] missing/corrupt status file contributes nothing, a missing ``squeue``
+src/bear_harness/_status_follow.py:37: [hint_c] TERMINAL_RUN_STATES = frozenset({"done", "failed", "cancelled", "dry_run"})
+src/bear_harness/_status_follow.py:68: [SLURM] ["squeue", "-h", "-u", user, "-o", DEFAULT_SQUEUE_FORMAT],
+src/bear_harness/_status_follow.py:84: [SLURM] """Compose one poll's line from run.json + squeue + status file."""
+src/bear_harness/_substitute.py:45: [slurm_ident] "SLURM_VLLM_JOB_ID",
+src/bear_harness/_substitute.py:46: [slurm_ident] "SLURM_PIPELINE_JOB_ID",
+src/bear_harness/_template_env.py:1: [SLURM] """Shared Jinja2 environment used for rendering sbatch scripts.
+src/bear_harness/_template_env.py:10: [SLURM] Sbatch scripts have no sensible default for "missing account" and
+src/bear_harness/_vllm_launcher.py:6: [slurm_ident] - **SLURM mode** (Phase C): we render a Jinja template of the same
+src/bear_harness/_vllm_launcher.py:7: [SLURM] arguments into an sbatch script, which runs inside an Apptainer
+src/bear_harness/_vllm_launcher.py:19: [slurm_ident] from bear_harness._bear_config import SlurmConfig
+src/bear_harness/_vllm_launcher.py:91: [slurm_ident] class SlurmVllmOptions:
+src/bear_harness/_vllm_launcher.py:92: [slurm_ident] """Inputs to :func:`render_slurm_vllm_script`.
+src/bear_harness/_vllm_launcher.py:95: [slurm_ident] :class:`SlurmConfig`; this dataclass only carries per-launch
+src/bear_harness/_vllm_launcher.py:97: [slurm_ident] tuning knobs). The job_id, account etc. flow in from :class:`SlurmConfig`
+src/bear_harness/_vllm_launcher.py:118: [slurm_ident] def render_slurm_vllm_script(options: SlurmVllmOptions, config: SlurmConfig) -> str:
+src/bear_harness/_vllm_launcher.py:119: [SLURM] """Render ``vllm.sbatch.j2`` into a concrete sbatch script.
+src/bear_harness/_vllm_launcher.py:122: [SLURM] writing it somewhere and passing its path to ``sbatch``. Keeping
+src/bear_harness/_vllm_launcher.py:126: [SLURM] template = load_template("vllm.sbatch.j2")
+src/bear_harness/_vllm_launcher.py:159: [slurm_ident] "SlurmVllmOptions",
+src/bear_harness/_vllm_launcher.py:161: [slurm_ident] "render_slurm_vllm_script",
+tests/test_bear_config.py:4: [slurm_ident] ``SlurmConfig`` / the loader without a dedicated test file, and Phase 4
+tests/test_bear_config.py:134: [slurm_ident] # SLURM mail notification config
+tests/test_bear_config.py:137: [slurm_ident] _MINIMAL_SLURM = """\
+tests/test_bear_config.py:138: [slurm_ident] mode = "slurm"
+tests/test_bear_config.py:139: [slurm_ident] [slurm]
+tests/test_bear_config.py:154: [slurm_ident] class TestSlurmMailConfig:
+tests/test_bear_config.py:158: [slurm_ident] path = _write_toml(tmp_path, _MINIMAL_SLURM)
+tests/test_bear_config.py:159: [slurm_ident] cfg = load_bear_config(path).require_slurm()
+tests/test_bear_config.py:163: [slurm_ident] path = _write_toml(tmp_path, _MINIMAL_SLURM)
+tests/test_bear_config.py:164: [slurm_ident] cfg = load_bear_config(path).require_slurm()
+tests/test_bear_config.py:168: [slurm_ident] body = _MINIMAL_SLURM + 'mail_user = "alice@example.com"\n'
+tests/test_bear_config.py:170: [slurm_ident] cfg = load_bear_config(path).require_slurm()
+tests/test_bear_config.py:174: [slurm_ident] body = _MINIMAL_SLURM + 'mail_user = "a@b.com"\nmail_events = "ALL"\n'
+tests/test_bear_config.py:176: [slurm_ident] cfg = load_bear_config(path).require_slurm()
+tests/test_bear_config.py:180: [slurm_ident] """Setting events without a user is harmless — SLURM ignores it."""
+tests/test_bear_config.py:181: [slurm_ident] body = _MINIMAL_SLURM + 'mail_events = "END"\n'
+tests/test_bear_config.py:183: [slurm_ident] cfg = load_bear_config(path).require_slurm()
+tests/test_bear_config.py:192: [slurm_ident] path = _write_toml(tmp_path, _MINIMAL_SLURM)
+tests/test_bear_config.py:193: [slurm_ident] cfg = load_bear_config(path).require_slurm()
+tests/test_bear_config.py:198: [slurm_ident] _MINIMAL_SLURM
+tests/test_bear_config.py:202: [slurm_ident] cfg = load_bear_config(path).require_slurm()
+tests/test_bear_config.py:249: [hint_c] "require_dry_run = true\n"
+tests/test_bear_config.py:257: [hint_c] assert g.require_dry_run is True
+tests/test_bear_config.py:259: [slurm_ident] def test_guardrails_compose_with_slurm_mode(self, tmp_path: Path) -> None:
+tests/test_bear_config.py:260: [slurm_ident] """``[guardrails]`` is top-level — it sits alongside ``[slurm]``."""
+tests/test_bear_config.py:261: [slurm_ident] body = _MINIMAL_SLURM + '[guardrails]\nqos_allowlist = ["bbgpu"]\n'
+tests/test_bear_config.py:264: [slurm_ident] assert cfg.is_slurm
+tests/test_bear_config.py:331: [slurm_ident] def test_composes_with_slurm_mode(self, tmp_path: Path) -> None:
+tests/test_bear_config.py:332: [slurm_ident] body = _MINIMAL_SLURM + '[notify]\nwebhook_url = "https://h"\n'
+tests/test_bear_config.py:335: [slurm_ident] assert cfg.is_slurm
+tests/test_bootstrap.py:100: [slurm_ident] assert cfg.is_slurm
+tests/test_bootstrap.py:101: [slurm_ident] assert cfg.require_slurm().account == "datagen-2026"
+tests/test_bootstrap.py:184: [slurm_ident] assert cfg.require_slurm().mail_user == "you@example.com"
+tests/test_bootstrap.py:201: [slurm_ident] assert cfg.require_slurm().mail_user is None
+tests/test_cli.py:3: [hint_c] Uses Click's ``CliRunner`` with ``--dry-run`` so the JSON-handle path is
+tests/test_cli.py:31: [hint_c] result = CliRunner().invoke(cli, ["launch", str(prog), "--local", "--dry-run", "--json"])
+tests/test_cli.py:34: [hint_c] assert payload["state"] == "dry_run"
+tests/test_cli.py:43: [hint_c] cli, ["launch", str(prog), "--local", "--dry-run", "--detach", "--json"]
+tests/test_cli.py:46: [hint_c] assert json.loads(result.output)["state"] == "dry_run"
+tests/test_cli.py:51: [hint_c] result = CliRunner().invoke(cli, ["launch", str(prog), "--local", "--dry-run"])
+tests/test_cli.py:53: [hint_c] assert "dry_run" in result.output
+tests/test_cli.py:88: [hint_c] # so this never spawns vLLM despite not being --dry-run.
+tests/test_cli.py:107: [hint_c] def test_launch_dry_run_reports_guardrail_within_caps(tmp_path: Path) -> None:
+tests/test_cli.py:109: [hint_c] result = CliRunner().invoke(cli, ["launch", str(prog), "--local", "--dry-run", "--json"])
+tests/test_cli.py:112: [hint_c] assert payload["state"] == "dry_run"
+tests/test_cli.py:117: [hint_c] def test_launch_dry_run_would_be_denied_exits_nonzero(tmp_path: Path) -> None:
+tests/test_cli.py:120: [hint_c] cli, ["launch", str(prog), "--local", "--dry-run", "--qos", "bbgpu"]
+tests/test_cli.py:146: [hint_c] for key in ("max_walltime", "max_concurrent_jobs", "gpu_hours_budget", "require_dry_run"):
+tests/test_cli_remote.py:83: [SLURM] assert payload["host"] == "bb" and "123" in payload["squeue"]
+tests/test_cli_remote.py:84: [SLURM] assert "squeue --me" in shell.remote_commands
+tests/test_cli_remote.py:129: [SLURM] SshResult(0, "", ""),  # scancel
+tests/test_cli_remote.py:136: [SLURM] assert "scancel 11 22" in shell.remote_commands
+tests/test_dashboard_server.py:36: [SLURM] # snapshot(with_commands) makes two ssh calls: squeue, then the audit tail.
+tests/test_duration.py:1: [slurm_ident] """Unit tests for the pure SLURM duration / GRES parsers (``_duration``).
+tests/test_duration.py:5: [slurm_ident] the formats ``bear.toml`` and SLURM overrides actually use.
+tests/test_guardrails.py:3: [SLURM] No cluster, no sbatch — the engine is a pure function over a resource request and
+tests/test_guardrails.py:159: [slurm_ident] class TestResourceRequestFromSlurm:
+tests/test_guardrails.py:160: [slurm_ident] def test_from_slurm_parses_gres_gpu_count(self) -> None:
+tests/test_guardrails.py:161: [slurm_ident] req = ResourceRequest.from_slurm(qos="bbgpu", walltime="01:00:00", gres="gpu:a100_80:2")
+tests/test_guardrails.py:165: [slurm_ident] def test_from_slurm_no_gres_is_zero_gpus(self) -> None:
+tests/test_guardrails.py:166: [slurm_ident] req = ResourceRequest.from_slurm(qos="bbcpu", walltime="01:00:00", gres=None)
+tests/test_integration_local.py:6: [hint_b] under a minute on a laptop GPU or CPU fallback.
+tests/test_integration_local.py:76: [hint_d] max_model_len=1024,
+tests/test_integration_remote.py:7: [slurm_ident] ``nohup`` longevity, SLURM, RDS — are the user-side ``bbshort`` canary.
+tests/test_launch.py:212: [hint_c] def test_dry_run_exits_before_submit(
+tests/test_launch.py:222: [hint_c] dry_run=True,
+tests/test_launch.py:226: [hint_c] assert result.final_state == "dry_run"
+tests/test_launch.py:420: [SLURM] A denied request must never reach the runner — no sbatch, no subprocess —
+tests/test_launch.py:498: [hint_c] dry_run=True,
+tests/test_local_ollama.py:5: [slurm_ident] The pattern mirrors ``test_slurm_runner.py``'s ``_RecordingShell``.
+tests/test_local_ollama.py:19: [slurm_ident] from bear_harness._slurm_runner import ShellResult
+tests/test_local_ollama_runner.py:276: [slurm_ident] from bear_harness._launch import SlurmOverrides
+tests/test_local_ollama_runner.py:280: [slurm_ident] handle = r.submit_vllm(spec, overrides=SlurmOverrides(qos="bbshort"))
+tests/test_mcp_server.py:1: [MCP] """Tests for the agent-facing MCP server (``_mcp_server.py``).
+tests/test_mcp_server.py:24: [MCP] _MCP_SRC = _SRC / "_mcp_server.py"
+tests/test_mcp_server.py:30: [slurm_ident] "_slurm_runner",
+tests/test_mcp_server.py:57: [MCP] def test_mcp_server_imports_only_transport_not_kernel() -> None:
+tests/test_mcp_server.py:106: [MCP] from bear_harness import _mcp_server
+tests/test_mcp_server.py:110: [MCP] _mcp_server.set_executor(RemoteExecutor(host=host, run_shell=shell, cm_dir=tmp_path / "cm"))
+tests/test_mcp_server.py:112: [MCP] yield _mcp_server, shell
+tests/test_mcp_server.py:114: [MCP] _mcp_server.set_executor(None)
+tests/test_mcp_server.py:142: [SLURM] assert "squeue --me" in shell.remote_commands
+tests/test_mcp_server.py:168: [SLURM] assert "scancel 11 22" in shell.remote_commands
+tests/test_mcp_server.py:178: [SLURM] assert any("squeue --me -h -o" in c for c in shell.remote_commands)
+tests/test_mcp_server.py:196: [slurm_ident] shell.script(SshResult(1, "", "slurm down"))
+tests/test_mcp_server.py:199: [slurm_ident] assert "slurm down" in snap["error"]
+tests/test_messages_shim.py:179: [hint_b] def test_reasoning_fallback_when_content_empty(self) -> None:
+tests/test_preset.py:15: [slurm_ident] from bear_harness._bear_config import BearConfig, SlurmConfig
+tests/test_preset.py:32: [slurm_ident] def _slurm_config() -> BearConfig:
+tests/test_preset.py:34: [slurm_ident] mode="slurm",
+tests/test_preset.py:35: [slurm_ident] slurm=SlurmConfig(
+tests/test_preset.py:77: [slurm_ident] config=_slurm_config(),
+tests/test_preset_etl.py:15: [slurm_ident] from bear_harness._bear_config import BearConfig, LocalConfig, SlurmConfig
+tests/test_preset_etl.py:28: [slurm_ident] def _slurm() -> BearConfig:
+tests/test_preset_etl.py:30: [slurm_ident] mode="slurm",
+tests/test_preset_etl.py:31: [slurm_ident] slurm=SlurmConfig(
+tests/test_preset_etl.py:95: [slurm_ident] g = get_preset("etl").lower(_context(tmp_path, _slurm()))
+tests/test_reference_preset.py:18: [slurm_ident] from bear_harness._bear_config import BearConfig, LocalConfig, SlurmConfig
+tests/test_reference_preset.py:33: [slurm_ident] def _slurm_config(cpu_qos: str | None = None) -> BearConfig:
+tests/test_reference_preset.py:35: [slurm_ident] mode="slurm",
+tests/test_reference_preset.py:36: [slurm_ident] slurm=SlurmConfig(
+tests/test_reference_preset.py:55: [slurm_ident] g = build_reference_jobgraph(_slurm_config())
+tests/test_reference_preset.py:63: [slurm_ident] g = build_reference_jobgraph(_slurm_config())
+tests/test_reference_preset.py:72: [slurm_ident] g = build_reference_jobgraph(_slurm_config())
+tests/test_reference_preset.py:88: [slurm_ident] build_reference_jobgraph(_slurm_config())
+tests/test_reference_preset.py:93: [slurm_ident] g = build_reference_jobgraph(_slurm_config(cpu_qos=None))
+tests/test_reference_preset.py:98: [slurm_ident] g = build_reference_jobgraph(_slurm_config(cpu_qos="bbdefault"))
+tests/test_reference_preset.py:103: [slurm_ident] g = build_reference_jobgraph(_slurm_config(cpu_qos="bbdefault"), qos_override="bbshort")
+tests/test_reference_preset.py:108: [slurm_ident] g = build_reference_jobgraph(_slurm_config(), walltime_override="00:05:00")
+tests/test_reference_preset.py:113: [slurm_ident] g = build_reference_jobgraph(_slurm_config(), gpu_gres_override="gpu:a100:2")
+tests/test_remote.py:4: [slurm_ident] ``test_slurm_runner``'s ``_RecordingShell``): it records every argv and replays
+tests/test_remote.py:7: [SLURM] reattach, and a ``cancel`` that ``scancel``s jobs + reaps on the right node and
+tests/test_remote.py:173: [SLURM] SshResult(0, "", ""),  # scancel
+tests/test_remote.py:179: [SLURM] assert "scancel 111 222" in cmds
+tests/test_remote_monitoring.py:3: [SLURM] ``list_jobs`` parses header-less ``squeue --me`` output into :class:`JobRow`s, and
+tests/test_remote_monitoring.py:69: [SLURM] assert ex.run_shell.remote_commands == ["squeue --me -h -o '%i|%j|%q|%T|%M|%l|%D|%R'"]
+tests/test_remote_monitoring.py:107: [slurm_ident] snap = _exec(tmp_path, SshResult(1, "", "slurm down")).dashboard_snapshot()
+tests/test_remote_monitoring.py:109: [slurm_ident] assert "slurm down" in snap.error
+tests/test_remote_monitoring.py:115: [SLURM] SshResult(0, "7|a|bbshort|RUNNING|0:01|0:10|1|n", ""),  # squeue
+tests/test_remote_monitoring.py:189: [SLURM] html = render_dashboard_html(DashboardSnapshot(host="bb", jobs=(), runs=(), error="squeue failed"))
+tests/test_remote_monitoring.py:190: [SLURM] assert "squeue failed" in html
+tests/test_slurm_runner.py:1: [slurm_ident] """Unit tests for ``bear_harness._slurm_runner``.
+tests/test_slurm_runner.py:4: [SLURM] seam so these tests never touch real sbatch/squeue/scancel.
+tests/test_slurm_runner.py:16: [slurm_ident] from bear_harness._bear_config import SlurmConfig
+tests/test_slurm_runner.py:18: [slurm_ident] from bear_harness._slurm_runner import (
+tests/test_slurm_runner.py:20: [slurm_ident] SlurmRunner,
+tests/test_slurm_runner.py:25: [slurm_ident] def _slurm_config(tmp_path: Path) -> SlurmConfig:
+tests/test_slurm_runner.py:26: [slurm_ident] return SlurmConfig(
+tests/test_slurm_runner.py:102: [slurm_ident] Precedence: per-launch override > [slurm].cpu_qos > [slurm].qos.
+tests/test_slurm_runner.py:106: [slurm_ident] self, tmp_path: Path, cfg: SlurmConfig, *, qos_override: str | None = None
+tests/test_slurm_runner.py:109: [slurm_ident] runner = SlurmRunner(config=cfg, runs_dir=cfg.runs_dir, run_shell=shell)
+tests/test_slurm_runner.py:115: [SLURM] return (cfg.runs_dir / "prog-123" / "pipeline.sbatch").read_text()
+tests/test_slurm_runner.py:118: [slurm_ident] body = self._render_pipeline(tmp_path, _slurm_config(tmp_path))  # qos=bbgpu
+tests/test_slurm_runner.py:119: [SLURM] assert "#SBATCH --qos=bbgpu" in body
+tests/test_slurm_runner.py:123: [slurm_ident] cfg = replace(_slurm_config(tmp_path), cpu_qos="bbdefault")
+tests/test_slurm_runner.py:124: [SLURM] assert "#SBATCH --qos=bbdefault" in self._render_pipeline(tmp_path, cfg)
+tests/test_slurm_runner.py:127: [slurm_ident] body = self._render_pipeline(tmp_path, _slurm_config(tmp_path), qos_override="bbshort")
+tests/test_slurm_runner.py:128: [SLURM] assert "#SBATCH --qos=bbshort" in body
+tests/test_slurm_runner.py:138: [slurm_ident] cfg = _slurm_config(tmp_path)
+tests/test_slurm_runner.py:140: [slurm_ident] runner = SlurmRunner(config=cfg, runs_dir=cfg.runs_dir, run_shell=shell)
+tests/test_slurm_runner.py:146: [SLURM] script_path = cfg.runs_dir / "prog-123" / "vllm.sbatch"
+tests/test_slurm_runner.py:149: [SLURM] assert "#SBATCH --account=proj1" in body
+tests/test_slurm_runner.py:152: [SLURM] # sbatch call shape
+tests/test_slurm_runner.py:155: [SLURM] assert argv[0] == "sbatch"
+tests/test_slurm_runner.py:162: [slurm_ident] cfg = _slurm_config(tmp_path)
+tests/test_slurm_runner.py:163: [slurm_ident] cfg = SlurmConfig(
+tests/test_slurm_runner.py:175: [slurm_ident] runner = SlurmRunner(config=cfg, runs_dir=cfg.runs_dir, run_shell=shell)
+tests/test_slurm_runner.py:177: [SLURM] body = (cfg.runs_dir / "prog-123" / "vllm.sbatch").read_text()
+tests/test_slurm_runner.py:182: [slurm_ident] def test_slurm_overrides_change_rendered_script(self, tmp_path: Path) -> None:
+tests/test_slurm_runner.py:183: [slurm_ident] from bear_harness._launch import SlurmOverrides
+tests/test_slurm_runner.py:185: [slurm_ident] cfg = _slurm_config(tmp_path)
+tests/test_slurm_runner.py:187: [slurm_ident] runner = SlurmRunner(config=cfg, runs_dir=cfg.runs_dir, run_shell=shell)
+tests/test_slurm_runner.py:188: [slurm_ident] overrides = SlurmOverrides(
+tests/test_slurm_runner.py:196: [SLURM] body = (cfg.runs_dir / "prog-123" / "vllm.sbatch").read_text()
+tests/test_slurm_runner.py:197: [SLURM] assert "#SBATCH --gres=gpu:a100_80:2" in body
+tests/test_slurm_runner.py:199: [SLURM] assert "#SBATCH --mem=160G" in body
+tests/test_slurm_runner.py:205: [slurm_ident] from bear_harness._launch import SlurmOverrides
+tests/test_slurm_runner.py:207: [slurm_ident] cfg = _slurm_config(tmp_path)
+tests/test_slurm_runner.py:209: [slurm_ident] runner = SlurmRunner(config=cfg, runs_dir=cfg.runs_dir, run_shell=shell)
+tests/test_slurm_runner.py:210: [slurm_ident] overrides = SlurmOverrides(qos="bbshort")
+tests/test_slurm_runner.py:212: [SLURM] body = (cfg.runs_dir / "prog-123" / "vllm.sbatch").read_text()
+tests/test_slurm_runner.py:213: [SLURM] assert "#SBATCH --qos=bbshort" in body
+tests/test_slurm_runner.py:217: [slurm_ident] from bear_harness._launch import SlurmOverrides
+tests/test_slurm_runner.py:219: [slurm_ident] cfg = _slurm_config(tmp_path)
+tests/test_slurm_runner.py:221: [slurm_ident] runner = SlurmRunner(config=cfg, runs_dir=cfg.runs_dir, run_shell=shell)
+tests/test_slurm_runner.py:222: [slurm_ident] overrides = SlurmOverrides(walltime="00:10:00")
+tests/test_slurm_runner.py:224: [SLURM] body = (cfg.runs_dir / "prog-123" / "vllm.sbatch").read_text()
+tests/test_slurm_runner.py:225: [SLURM] assert "#SBATCH --time=00:10:00" in body
+tests/test_slurm_runner.py:228: [slurm_ident] cfg = _slurm_config(tmp_path)
+tests/test_slurm_runner.py:230: [slurm_ident] runner = SlurmRunner(config=cfg, runs_dir=cfg.runs_dir, run_shell=shell)
+tests/test_slurm_runner.py:235: [slurm_ident] cfg = _slurm_config(tmp_path)
+tests/test_slurm_runner.py:237: [slurm_ident] runner = SlurmRunner(config=cfg, runs_dir=cfg.runs_dir, run_shell=shell)
+tests/test_slurm_runner.py:238: [SLURM] with pytest.raises(RuntimeError, match="sbatch failed"):
+tests/test_slurm_runner.py:242: [slurm_ident] cfg = _slurm_config(tmp_path)
+tests/test_slurm_runner.py:244: [slurm_ident] runner = SlurmRunner(config=cfg, runs_dir=cfg.runs_dir, run_shell=shell)
+tests/test_slurm_runner.py:256: [slurm_ident] cfg = _slurm_config(tmp_path)
+tests/test_slurm_runner.py:259: [SLURM] ShellResult(0, "11111\n", ""),  # vllm sbatch
+tests/test_slurm_runner.py:260: [SLURM] ShellResult(0, "22222\n", ""),  # pipeline sbatch
+tests/test_slurm_runner.py:263: [slurm_ident] runner = SlurmRunner(config=cfg, runs_dir=cfg.runs_dir, run_shell=shell)
+tests/test_slurm_runner.py:272: [SLURM] script = (cfg.runs_dir / "prog-123" / "pipeline.sbatch").read_text()
+tests/test_slurm_runner.py:273: [SLURM] assert "#SBATCH --dependency=after:11111" in script
+tests/test_slurm_runner.py:275: [SLURM] # the vllm sbatch publishes and what run_launch polls).
+tests/test_slurm_runner.py:287: [slurm_ident] cfg = _slurm_config(tmp_path)
+tests/test_slurm_runner.py:289: [slurm_ident] cfg = SlurmConfig(
+tests/test_slurm_runner.py:302: [slurm_ident] runner = SlurmRunner(config=cfg, runs_dir=cfg.runs_dir, run_shell=shell)
+tests/test_slurm_runner.py:306: [SLURM] script = (cfg.runs_dir / "prog-123" / "pipeline.sbatch").read_text()
+tests/test_slurm_runner.py:307: [SLURM] assert "#SBATCH --mail-user=you@example.com" in script
+tests/test_slurm_runner.py:308: [SLURM] assert "#SBATCH --mail-type=BEGIN,END,FAIL" in script
+tests/test_slurm_runner.py:311: [slurm_ident] cfg = _slurm_config(tmp_path)
+tests/test_slurm_runner.py:318: [slurm_ident] runner = SlurmRunner(config=cfg, runs_dir=cfg.runs_dir, run_shell=shell)
+tests/test_slurm_runner.py:322: [SLURM] script = (cfg.runs_dir / "prog-123" / "pipeline.sbatch").read_text()
+tests/test_slurm_runner.py:327: [slurm_ident] from bear_harness._launch import SlurmOverrides
+tests/test_slurm_runner.py:329: [slurm_ident] cfg = _slurm_config(tmp_path)
+tests/test_slurm_runner.py:332: [SLURM] ShellResult(0, "11111\n", ""),  # vllm sbatch
+tests/test_slurm_runner.py:333: [SLURM] ShellResult(0, "22222\n", ""),  # pipeline sbatch
+tests/test_slurm_runner.py:336: [slurm_ident] runner = SlurmRunner(config=cfg, runs_dir=cfg.runs_dir, run_shell=shell)
+tests/test_slurm_runner.py:337: [slurm_ident] overrides = SlurmOverrides(qos="bbshort")
+tests/test_slurm_runner.py:340: [SLURM] script = (cfg.runs_dir / "prog-123" / "pipeline.sbatch").read_text()
+tests/test_slurm_runner.py:341: [SLURM] assert "#SBATCH --qos=bbshort" in script
+tests/test_slurm_runner.py:344: [slurm_ident] from bear_harness._launch import SlurmOverrides
+tests/test_slurm_runner.py:346: [slurm_ident] cfg = _slurm_config(tmp_path)
+tests/test_slurm_runner.py:349: [SLURM] ShellResult(0, "11111\n", ""),  # vllm sbatch
+tests/test_slurm_runner.py:350: [SLURM] ShellResult(0, "22222\n", ""),  # pipeline sbatch
+tests/test_slurm_runner.py:353: [slurm_ident] runner = SlurmRunner(config=cfg, runs_dir=cfg.runs_dir, run_shell=shell)
+tests/test_slurm_runner.py:354: [slurm_ident] overrides = SlurmOverrides(walltime="00:10:00")
+tests/test_slurm_runner.py:357: [SLURM] script = (cfg.runs_dir / "prog-123" / "pipeline.sbatch").read_text()
+tests/test_slurm_runner.py:358: [SLURM] assert "#SBATCH --time=00:10:00" in script
+tests/test_slurm_runner.py:361: [slurm_ident] # SLURM does not set TMPDIR on BlueBEAR and node /tmp is small
+tests/test_slurm_runner.py:365: [slurm_ident] cfg = _slurm_config(tmp_path)
+tests/test_slurm_runner.py:372: [slurm_ident] runner = SlurmRunner(config=cfg, runs_dir=cfg.runs_dir, run_shell=shell)
+tests/test_slurm_runner.py:376: [SLURM] script = (cfg.runs_dir / "prog-123" / "pipeline.sbatch").read_text()
+tests/test_slurm_runner.py:377: [slurm_ident] assert 'BB_WORKDIR=$(mktemp -d "/scratch/${USER}_${SLURM_JOB_ID}.XXXXXX")' in script
+tests/test_slurm_runner.py:385: [slurm_ident] cfg = _slurm_config(tmp_path)
+tests/test_slurm_runner.py:387: [slurm_ident] runner = SlurmRunner(config=cfg, runs_dir=cfg.runs_dir, run_shell=shell)
+tests/test_slurm_runner.py:392: [SLURM] script = (cfg.runs_dir / "prog-123" / "pipeline.sbatch").read_text()
+tests/test_slurm_runner.py:393: [SLURM] assert "#SBATCH --dependency" not in script
+tests/test_slurm_runner.py:397: [slurm_ident] cfg = _slurm_config(tmp_path)
+tests/test_slurm_runner.py:399: [slurm_ident] runner = SlurmRunner(config=cfg, runs_dir=cfg.runs_dir, run_shell=shell)
+tests/test_slurm_runner.py:431: [slurm_ident] cfg = _slurm_config(tmp_path)
+tests/test_slurm_runner.py:433: [slurm_ident] runner = SlurmRunner(config=cfg, runs_dir=cfg.runs_dir, run_shell=shell)
+tests/test_slurm_runner.py:437: [slurm_ident] cfg = _slurm_config(tmp_path)
+tests/test_slurm_runner.py:439: [slurm_ident] runner = SlurmRunner(config=cfg, runs_dir=cfg.runs_dir, run_shell=shell)

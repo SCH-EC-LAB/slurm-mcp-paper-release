@@ -1,0 +1,164 @@
+backends/base.py:12: [hint_d] async def submit_benchmarker(self, run_ctx: dict, endpoint: str) -> str:
+backends/base.py:20: [hint_d] async def get_benchmarker_status(self, run_ctx: dict) -> str:
+backends/base.py:21: [hint_d] """Return a short status string for the benchmarker job."""
+backends/base.py:33: [hint_d] """Read the latest progress.json written by the benchmarker. May return None."""
+backends/images.py:4: [slurm_ident] to update a default tag, and the change applies to both SLURM (EDF) and K8s.
+backends/images.py:6: [hint_d] The benchmarker EDF is intentionally *not* configurable here: it always uses
+backends/images.py:20: [hint_d] BENCHMARKER_IMAGE: str = f"{_REGISTRY}/vllm-cxi:latest"
+backends/k8s.py:4: [slurm_ident,hint_d] public Ingress (Let's Encrypt TLS). The benchmarker runs as a SLURM job that
+backends/k8s.py:19: [slurm_ident] from backends.slurm import SlurmBackend
+backends/k8s.py:51: [slurm_ident] Deploy the inference server on K8s; run the load generator as a SLURM job.
+backends/k8s.py:52: [slurm_ident,hint_d] The SLURM benchmarker reaches the K8s server via its internet-accessible Ingress.
+backends/k8s.py:56: [slurm_ident] self._slurm = SlurmBackend()
+backends/k8s.py:155: [slurm_ident,hint_d] # Prepare capstor artifacts needed by the SLURM benchmarker job.
+backends/k8s.py:156: [slurm_ident] # This mirrors what SlurmBackend.deploy() does for the server side.
+backends/k8s.py:162: [hint_d] """Upload benchmarker artifacts to capstor and write the endpoint file."""
+backends/k8s.py:165: [slurm_ident] mcp             = self._slurm._mcp
+backends/k8s.py:170: [hint_d] # run_config.json — prompts.json is generated on the benchmarker node.
+backends/k8s.py:171: [slurm_ident] await self._slurm._upload_text(
+backends/k8s.py:177: [slurm_ident] await self._slurm._upload_load_generator(scratch_run_dir, account=account)
+backends/k8s.py:179: [hint_d] # Benchmarker EDF (no GPUs needed)
+backends/k8s.py:180: [hint_d] bench_edf = _render("edf/benchmarker.toml.j2",
+backends/k8s.py:182: [hint_d] bench_edf_filename = f"benchmarker_{run_id}.toml"
+backends/k8s.py:183: [slurm_ident] await self._slurm._upload_text(bench_edf, scratch_run_dir, bench_edf_filename,
+backends/k8s.py:187: [SLURM,hint_d] # Write endpoint.txt so the benchmarker sbatch can read it
+backends/k8s.py:188: [slurm_ident] await self._slurm._upload_text(
+backends/k8s.py:193: [hint_d] async def submit_benchmarker(self, run_ctx: dict, endpoint: str) -> str:
+backends/k8s.py:195: [hint_d] # The benchmarker always uses the single ingress endpoint regardless of num_instances.
+backends/k8s.py:197: [slurm_ident,hint_d] return await self._slurm.submit_benchmarker(run_ctx, endpoint)
+backends/k8s.py:213: [hint_d] async def get_benchmarker_status(self, run_ctx: dict) -> str:
+backends/k8s.py:214: [slurm_ident,hint_d] return await self._slurm.get_benchmarker_status(run_ctx)
+backends/k8s.py:228: [slurm_ident,hint_d] # Cancel the SLURM benchmarker job that was submitted against the K8s endpoint.
+backends/k8s.py:229: [hint_d] bench_job = run_ctx.get("benchmarker_job_id")
+backends/k8s.py:232: [slurm_ident] await self._slurm._mcp.cancel("clariden", bench_job)
+backends/k8s.py:233: [hint_d] print(f"[k8s] Cancelled benchmarker job {bench_job}")
+backends/k8s.py:235: [hint_d] print(f"[k8s] Warning: could not cancel benchmarker {bench_job}: {exc}")
+backends/k8s.py:237: [SLURM] # Remove capstor scratch run directory (EDF, sbatch scripts, prompts, tarballs).
+backends/k8s.py:242: [slurm_ident] await self._slurm._mcp.remove("clariden", scratch_run_dir, account=account)
+backends/k8s.py:249: [slurm_ident] return await self._slurm.resolve_endpoint(run_ctx)
+backends/k8s.py:252: [slurm_ident] return await self._slurm.read_progress(run_ctx)
+backends/k8s.py:255: [slurm_ident] return await self._slurm.download_results(run_ctx, local_dir)
+backends/mcp_client.py:28: [MCP] "method": "tools/call",
+backends/mcp_client.py:31: [MCP] # FastMCP Streamable HTTP requires Accept to include text/event-stream.
+backends/mcp_client.py:141: [hint_b] # fallback for older API shapes
+backends/slurm.py:1: [slurm_ident] """SLURM backend — drives Alps via the local FirecREST MCP server.
+backends/slurm.py:4: [slurm_ident] server at http://localhost:8888/mcp for all SLURM and filesystem operations:
+backends/slurm.py:6: [SLURM] 2. Upload rendered templates (EDF + sbatch scripts) and load_generator package
+backends/slurm.py:7: [hint_d] 3. Submit the server job and the benchmarker job
+backends/slurm.py:38: [slurm_ident] class SlurmBackend(InferenceBackend):
+backends/slurm.py:87: [slurm_ident] print(f"[slurm] Created {scratch_run_dir}")
+backends/slurm.py:96: [hint_d] # prompts.json is generated locally on the benchmarker node (no upload-size limit).
+backends/slurm.py:98: [slurm_ident] print(f"[slurm] Uploaded artifacts for {run_id}")
+backends/slurm.py:110: [hint_d] # 6. Render and upload benchmarker EDF
+backends/slurm.py:111: [hint_d] bench_edf = _render("edf/benchmarker.toml.j2",
+backends/slurm.py:113: [hint_d] bench_edf_filename = f"benchmarker_{run_id}.toml"
+backends/slurm.py:117: [SLURM] # 7. Build server sbatch context (shared across all instances)
+backends/slurm.py:156: [SLURM] script = _render("slurm/server.sbatch.j2", ctx)
+backends/slurm.py:160: [slurm_ident] print(f"[slurm] Server job{suffix} submitted: {jid}")
+backends/slurm.py:167: [hint_d] async def submit_benchmarker(self, run_ctx: dict, endpoint: str) -> str:
+backends/slurm.py:173: [slurm_ident] # For SLURM, derive from the number of server jobs submitted.
+backends/slurm.py:182: [hint_d] "benchmarker_partition": defaults.get("benchmarker_partition", "normal"),
+backends/slurm.py:185: [hint_d] "benchmarker_time_limit": defaults["benchmarker_time_limit"],
+backends/slurm.py:189: [hint_d] # so the benchmarker never gives up before the coordinator does.
+backends/slurm.py:192: [SLURM,hint_d] bench_script = _render("slurm/benchmarker.sbatch.j2", bench_ctx)
+backends/slurm.py:194: [hint_d] run_ctx["benchmarker_job_id"] = job_id
+backends/slurm.py:195: [slurm_ident,hint_d] print(f"[slurm] Benchmarker job submitted: {job_id}")
+backends/slurm.py:209: [slurm_ident] print(f"[slurm] Transient error polling server jobs: {exc}")
+backends/slurm.py:220: [hint_d] async def get_benchmarker_status(self, run_ctx: dict) -> str:
+backends/slurm.py:221: [hint_d] job_id = run_ctx.get("benchmarker_job_id")
+backends/slurm.py:227: [slurm_ident,hint_d] print(f"[slurm] Transient error polling benchmarker {job_id}: {exc}")
+backends/slurm.py:237: [slurm_ident] print(f"[slurm] Cancelled server job {jid}")
+backends/slurm.py:239: [slurm_ident] print(f"[slurm] Warning: could not cancel {jid}: {exc}")
+backends/slurm.py:241: [hint_d] bench_job = run_ctx.get("benchmarker_job_id")
+backends/slurm.py:245: [slurm_ident,hint_d] print(f"[slurm] Cancelled benchmarker job {bench_job}")
+backends/slurm.py:247: [slurm_ident,hint_d] print(f"[slurm] Warning: could not cancel benchmarker {bench_job}: {exc}")
+backends/slurm.py:254: [slurm_ident] print(f"[slurm] Removed {scratch_run_dir}")
+backends/slurm.py:256: [slurm_ident] print(f"[slurm] Warning: could not remove {scratch_run_dir}: {exc}")
+backends/slurm.py:273: [slurm_ident] print(f"[slurm] Downloaded results to {local}")
+coordinator/config.py:18: [slurm_ident] slurm = "slurm"
+coordinator/config.py:65: [hint_d] default_factory=lambda: DistributionConfig(distribution="normal", mean=512, std=128)
+coordinator/config.py:68: [hint_d] default_factory=lambda: DistributionConfig(distribution="normal", mean=256, std=64)
+coordinator/config.py:85: [hint_d] benchmarker_partition: str = "normal"
+coordinator/config.py:86: [hint_d] scratch_base: str = "/capstor/scratch/cscs/stefschu/benchmark-runs"
+coordinator/config.py:98: [hint_d] benchmarker_time_limit: str = "01:00:00"
+coordinator/config.py:115: [hint_d] class BenchmarkConfig(BaseModel):
+coordinator/config.py:121: [hint_d] def from_yaml(cls, path: Path) -> BenchmarkConfig:
+coordinator/coordinator.py:4: [hint_d] benchmark run benchmark_config.yaml [--results-dir ./results]
+coordinator/coordinator.py:5: [hint_d] benchmark results merge ./results [--output results.db]
+coordinator/coordinator.py:6: [hint_d] benchmark results summary results.db [--slo 500]
+coordinator/coordinator.py:24: [hint_d] from coordinator.config import BenchmarkConfig, DeploymentType
+coordinator/coordinator.py:32: [hint_d] app    = typer.Typer(help="Alps inference benchmark coordinator")
+coordinator/coordinator.py:56: [slurm_ident] # Include deployment so simultaneous slurm+k8s runs don't share a capstor dir.
+coordinator/coordinator.py:128: [slurm_ident] if deployment == "slurm":
+coordinator/coordinator.py:129: [slurm_ident] from backends.slurm import SlurmBackend
+coordinator/coordinator.py:130: [slurm_ident] return SlurmBackend()
+coordinator/coordinator.py:138: [hint_d] # `benchmark run`
+coordinator/coordinator.py:143: [hint_d] config_path: Path = typer.Argument(..., help="Path to benchmark_config.yaml"),
+coordinator/coordinator.py:146: [hint_c] dry_run: bool = typer.Option(False, help="Render templates and validate config without submitting"),
+coordinator/coordinator.py:150: [hint_d] """Run a full benchmark sweep as defined in the config YAML."""
+coordinator/coordinator.py:151: [hint_d] cfg = BenchmarkConfig.from_yaml(config_path)
+coordinator/coordinator.py:157: [hint_d] config_copy = results_dir / f"benchmark_config_{ts_str}.yaml"
+coordinator/coordinator.py:171: [hint_c] if dry_run:
+coordinator/coordinator.py:172: [hint_c] console.print("[green]Dry run — config and templates OK[/green]")
+coordinator/coordinator.py:263: [hint_d] # `benchmark results merge`
+coordinator/coordinator.py:278: [hint_d] # `benchmark results summary`
+coordinator/display.py:12: [hint_d] title="Inference Benchmark Sweep",
+coordinator/experiment.py:5: [hint_d] → BENCHMARKING → COLLECTING → DONE
+coordinator/experiment.py:26: [hint_d] BENCHMARKING   = "BENCHMARKING"
+coordinator/experiment.py:37: [hint_d] State.BENCHMARKING:  "green",
+coordinator/experiment.py:147: [slurm_ident] # For SLURM: resolve endpoint from sentinel file, then health-check.
+coordinator/experiment.py:157: [hint_d] await self.backend.submit_benchmarker(self.run_ctx, endpoint)
+coordinator/experiment.py:158: [hint_d] self.state = State.BENCHMARKING
+coordinator/experiment.py:161: [hint_d] if self.state == State.BENCHMARKING:
+coordinator/experiment.py:175: [hint_d] bench_status = await self.backend.get_benchmarker_status(self.run_ctx)
+coordinator/experiment.py:177: [hint_d] # TIMEOUT means the benchmarker hit the wall-time limit, but
+coordinator/experiment.py:181: [hint_d] raise RuntimeError(f"Benchmarker job entered state {bench_status}")
+coordinator/experiment.py:191: [slurm_ident] """Read endpoint.txt from capstor — works for both SLURM and K8s.
+coordinator/experiment.py:193: [slurm_ident] For SLURM: the server job writes the file on startup.
+coordinator/experiment.py:196: [hint_c] confirms health, so no additional HTTP check is needed.
+coordinator/prompt_sampler.py:3: [hint_d] Runs before the benchmark sweep. The resulting JSON is uploaded to capstor
+coordinator/prompt_sampler.py:4: [hint_d] so the benchmarker job on Alps can load it without needing HuggingFace access.
+firecrest-mcp/server.py:2: [MCP] from fastmcp import FastMCP
+firecrest-mcp/server.py:8: [MCP] mcp = FastMCP("firecrest-mcp")
+firecrest-mcp/server.py:26: [MCP] @mcp.tool()
+firecrest-mcp/server.py:37: [MCP] @mcp.tool()
+firecrest-mcp/server.py:49: [MCP] @mcp.tool()
+firecrest-mcp/server.py:63: [MCP] @mcp.tool()
+firecrest-mcp/server.py:77: [MCP] @mcp.tool()
+firecrest-mcp/server.py:91: [MCP] @mcp.tool()
+firecrest-mcp/server.py:109: [MCP] @mcp.tool()
+firecrest-mcp/server.py:142: [MCP] @mcp.tool()
+firecrest-mcp/server.py:172: [MCP] @mcp.tool()
+firecrest-mcp/server.py:202: [MCP] @mcp.tool()
+firecrest-mcp/server.py:217: [MCP] @mcp.tool()
+firecrest-mcp/server.py:232: [MCP] @mcp.tool()
+firecrest-mcp/server.py:247: [MCP] @mcp.tool()
+firecrest-mcp/server.py:275: [MCP] @mcp.tool()
+firecrest-mcp/server.py:291: [MCP] @mcp.tool()
+firecrest-mcp/server.py:322: [MCP] @mcp.tool()
+firecrest-mcp/server.py:346: [MCP] @mcp.tool()
+firecrest-mcp/server.py:370: [MCP] @mcp.tool()
+firecrest-mcp/server.py:400: [MCP] @mcp.tool()
+firecrest-mcp/server.py:433: [MCP] @mcp.tool()
+firecrest-mcp/server.py:465: [MCP] @mcp.tool()
+firecrest-mcp/server.py:499: [MCP] @mcp.tool()
+firecrest-mcp/server.py:534: [MCP] @mcp.tool()
+firecrest-mcp/server.py:558: [hint_c] Confirmation message.
+firecrest-mcp/server.py:574: [MCP] @mcp.tool()
+firecrest-mcp/server.py:594: [hint_c] Confirmation message.
+firecrest-mcp/server.py:612: [MCP] @mcp.tool()
+firecrest-mcp/server.py:659: [MCP] @mcp.tool()
+firecrest-mcp/server.py:675: [MCP] @mcp.tool()
+firecrest-mcp/server.py:690: [MCP] @mcp.tool()
+firecrest-mcp/server.py:699: [hint_c] Confirmation message.
+firecrest-mcp/server.py:706: [MCP] @mcp.tool()
+firecrest-mcp/server.py:730: [MCP] @mcp.tool()
+load_generator/__main__.py:3: [SLURM] Usage (inside sbatch):
+load_generator/db.py:1: [hint_d] """SQLite writer for benchmark results.
+load_generator/db.py:3: [hint_d] Each benchmarker job writes to its own database file to avoid
+load_generator/generator.py:339: [hint_d] _write_progress(scratch_run_dir, run_id, "BENCHMARKING",
+tools/breithorn/defrag-breithorn.sh:29: [hint_c] #   --dry-run              Print the plan and exit without changing anything
+tools/breithorn/defrag-breithorn.sh:30: [hint_c] #   --yes                  Skip the confirmation prompt
+tools/breithorn/defrag-breithorn.sh:44: [hint_c] DRY_RUN=false
+tools/breithorn/defrag-breithorn.sh:68: [hint_c] --dry-run)       DRY_RUN=true; shift ;;
+tools/breithorn/defrag-breithorn.sh:229: [hint_c] if $DRY_RUN; then ok "[dry-run] No changes made."; exit 0; fi

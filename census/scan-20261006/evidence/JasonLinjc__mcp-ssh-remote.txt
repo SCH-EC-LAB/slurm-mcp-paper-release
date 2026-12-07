@@ -1,0 +1,76 @@
+index.js:113: [slurm_ident] // Wrap in login shell so ~/.bashrc / /etc/profile.d are sourced (Slurm, conda, etc.)
+index.js:263: [slurm_ident] // --- Slurm tools ---
+index.js:265: [slurm_ident] name: 'slurm_status',
+index.js:266: [slurm_ident] description: `Show Slurm job queue for current user on ${HOST}. Lists running and pending jobs.`,
+index.js:275: [slurm_ident] name: 'slurm_submit',
+index.js:276: [slurm_ident] description: `Submit a Slurm batch job on ${HOST}. Provide either a script path or inline script content.`,
+index.js:282: [slurm_ident] partition: { type: 'string', description: 'Slurm partition (e.g. gpu31, gpu33)' },
+index.js:287: [SLURM] extra_args: { type: 'string', description: 'Additional sbatch arguments (e.g. "--mem=64G --cpus-per-task=8")' }
+index.js:292: [slurm_ident] name: 'slurm_cancel',
+index.js:293: [slurm_ident] description: `Cancel a Slurm job on ${HOST}`,
+index.js:297: [slurm_ident] job_id: { type: 'string', description: 'Slurm job ID to cancel' }
+index.js:303: [slurm_ident] name: 'slurm_job_info',
+index.js:304: [slurm_ident] description: `Get detailed info about a Slurm job on ${HOST} (running, pending, or recently completed)`,
+index.js:308: [slurm_ident] job_id: { type: 'string', description: 'Slurm job ID' }
+index.js:314: [slurm_ident] name: 'slurm_log',
+index.js:315: [slurm_ident] description: `Read the stdout/stderr log of a Slurm job on ${HOST}. Shows the tail by default.`,
+index.js:319: [slurm_ident] job_id: { type: 'string', description: 'Slurm job ID' },
+index.js:336: [hint_c] dry_run: { type: 'boolean', description: 'Preview changes without syncing (default false)' },
+index.js:363: [hint_c] dry_run: { type: 'boolean', description: 'Preview changes without syncing (default false)' },
+index.js:370: [slurm_ident] name: 'slurm_array_summary',
+index.js:371: [slurm_ident] description: `Get a concise summary of a Slurm array job on ${HOST}: completed/running/pending/failed counts, failed task IDs, and elapsed times.`,
+index.js:375: [slurm_ident] job_id: { type: 'string', description: 'Slurm array job ID (e.g. "12345678")' }
+index.js:406: [slurm_ident] description: `Run a Python script on ${HOST} via a quick Slurm job. Automatically handles conda activation, submits the job, polls until completion, and returns stdout/stderr. Ideal for data analysis tasks that need pack
+index.js:413: [slurm_ident] partition: { type: 'string', description: 'Slurm partition (default: gpu31)' },
+index.js:418: [slurm_ident] time_limit: { type: 'string', description: 'Slurm time limit (default: 0:10:00)' }
+index.js:424: [slurm_ident] name: 'slurm_resubmit_failed',
+index.js:425: [slurm_ident] description: `Identify failed tasks in a Slurm array job on ${HOST} and resubmit only those tasks. Returns the new job ID.`,
+index.js:429: [slurm_ident] job_id: { type: 'string', description: 'Original Slurm array job ID' },
+index.js:430: [slurm_ident] script_path: { type: 'string', description: 'Path to the original .slurm script to resubmit' },
+index.js:431: [SLURM] extra_args: { type: 'string', description: 'Additional sbatch arguments for the resubmission' }
+index.js:555: [slurm_ident] // --- slurm_status ---
+index.js:556: [slurm_ident] if (name === 'slurm_status') {
+index.js:558: [SLURM] const r = ssh(`squeue ${userFlag} -o "%.10i %.12P %.30j %.8u %.2t %.12M %.6D %R" 2>&1`, 30);
+index.js:564: [slurm_ident] // --- slurm_submit ---
+index.js:565: [slurm_ident] if (name === 'slurm_submit') {
+index.js:588: [SLURM] const r = ssh(`sbatch ${sbatchArgs.join(' ')} '${safePath(scriptPath)}' 2>&1`, 30);
+index.js:594: [slurm_ident] // --- slurm_cancel ---
+index.js:595: [slurm_ident] if (name === 'slurm_cancel') {
+index.js:596: [SLURM] const r = ssh(`scancel ${args.job_id} 2>&1`, 15);
+index.js:602: [slurm_ident] // --- slurm_job_info ---
+index.js:603: [slurm_ident] if (name === 'slurm_job_info') {
+index.js:604: [SLURM] const r = ssh(`scontrol show job ${args.job_id} 2>&1`, 15);
+index.js:610: [slurm_ident] // --- slurm_log ---
+index.js:611: [slurm_ident] if (name === 'slurm_log') {
+index.js:614: [SLURM] const infoR = ssh(`scontrol show job ${args.job_id} 2>&1`, 15);
+index.js:644: [hint_c] if (args.dry_run) rsyncArgs.push('--dry-run');
+index.js:664: [hint_c] const prefix = args.dry_run ? '[DRY RUN] ' : '';
+index.js:691: [hint_c] if (args.dry_run) rsyncArgs.push('--dry-run');
+index.js:711: [hint_c] const prefix = args.dry_run ? '[DRY RUN] ' : '';
+index.js:715: [slurm_ident] // --- slurm_array_summary ---
+index.js:716: [slurm_ident] if (name === 'slurm_array_summary') {
+index.js:718: [SLURM] // Get per-task status via sacct (works for running and completed jobs)
+index.js:719: [SLURM] const r = ssh(`sacct -j ${jobId} --format=JobID%30,State%20,ExitCode%10,Elapsed%12,NodeList%15 --noheader --parsable2 2>&1`, 30);
+index.js:744: [SLURM,hint_b] // Fallback: maybe it's still pending as a batch, check squeue
+index.js:745: [SLURM] const sq = ssh(`squeue -j ${jobId} -o "%.10i %.2t %.12M %R" --noheader 2>&1`, 15);
+index.js:746: [SLURM] return { content: [{ type: 'text', text: `No completed/running task data from sacct.\nsqueue:\n${sq.stdout || '(no output)'}` }] };
+index.js:829: [slurm_ident] // Build and write the Slurm wrapper script.
+index.js:842: [slurm_ident] const slurmScript = `#!/bin/bash
+index.js:843: [SLURM] #SBATCH --job-name=mcp_py
+index.js:844: [SLURM] #SBATCH --output=${outPath}
+index.js:845: [SLURM] #SBATCH --error=${errPath}
+index.js:846: [SLURM] #SBATCH --nodes=1 --ntasks=1 --cpus-per-task=${cpus} --mem=${mem}
+index.js:847: [SLURM] #SBATCH --time=${timeLimit}
+index.js:848: [SLURM] #SBATCH -p ${partition}
+index.js:855: [slurm_ident] const writeS = sshWithStdin(`cat > '${scriptPath}' && chmod +x '${scriptPath}'`, slurmScript, 15);
+index.js:857: [slurm_ident] return { content: [{ type: 'text', text: `Error writing Slurm script: ${writeS.stderr || writeS.error}` }], isError: true };
+index.js:860: [SLURM] const subR = ssh(`sbatch '${scriptPath}' 2>&1`, 30);
+index.js:875: [SLURM] const stateR = ssh(`sacct -j ${jobId} --format=State%20 --noheader --parsable2 2>&1 | head -1`, 15);
+index.js:887: [slurm_ident] // all temp artifacts in place so Slurm can finish consuming them and the
+index.js:891: [slurm_ident] const hint = `Artifacts preserved on ${HOST}:\n  script: ${scriptPath}\n  stdout: ${outPath}\n  stderr: ${errPath}\n  code:   ${pyPath}\nUse slurm_status / slurm_log / slurm_cancel to follow up.`;
+index.js:911: [slurm_ident] // --- slurm_resubmit_failed ---
+index.js:912: [slurm_ident] if (name === 'slurm_resubmit_failed') {
+index.js:914: [SLURM] // Get failed task IDs via sacct
+index.js:915: [SLURM] const r = ssh(`sacct -j ${jobId} --format=JobID%30,State%20 --noheader --parsable2 2>&1`, 30);
+index.js:939: [SLURM] const submitR = ssh(`sbatch --array=${arraySpec}${extra} '${sp}' 2>&1`, 30);
+index.js:966: [MCP] if (method === 'tools/call') {

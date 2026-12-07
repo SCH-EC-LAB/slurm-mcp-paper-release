@@ -1,0 +1,242 @@
+elastic_serving/__init__.py:2: [slurm_ident] Elastic Serving: Auto-scaling vLLM/SGLang inference on SLURM low-priority resources.
+elastic_serving/client.py:87: [SLURM] and scancel its SLURM job (if no other workers share the node).
+elastic_serving/client.py:90: [slurm_ident] "slurm_job_id": ..., "remaining_workers": N}``.
+elastic_serving/client.py:141: [slurm_ident] f"({status.get('pending_slurm_jobs', 0)} pending SLURM)")
+elastic_serving/client.py:235: [SLURM] help="Gracefully remove a worker (deregister from proxy + scancel "
+elastic_serving/client.py:236: [slurm_ident] "its SLURM job if it's the last worker on that node)",
+elastic_serving/config.py:20: [slurm_ident] STARTING = "STARTING"   # SLURM job submitted, waiting for node
+elastic_serving/config.py:27: [slurm_ident] """Status of a SLURM node request."""
+elastic_serving/config.py:28: [SLURM] PENDING = "PENDING"     # sbatch submitted, waiting in queue
+elastic_serving/config.py:29: [slurm_ident] RUNNING = "RUNNING"     # SLURM job running, worker starting
+elastic_serving/config.py:31: [slurm_ident] FAILED = "FAILED"       # SLURM job failed or preempted
+elastic_serving/config.py:51: [slurm_ident] slurm_job_id: Optional[str] = None
+elastic_serving/config.py:68: [slurm_ident] """Tracks a SLURM job submission for a worker node."""
+elastic_serving/config.py:69: [slurm_ident] slurm_job_id: str
+elastic_serving/config.py:84: [slurm_ident] # SLURM settings
+elastic_serving/config.py:93: [SLURM] slurm_extra: str = ""                  # extra sbatch flags
+elastic_serving/dr_utils/tools.py:196: [hint_b] # Fetch page content: try Jina Reader first, fall back to Serper Scrape
+elastic_serving/miro_runtime.py:5: [hint_d] pass evaluation work:
+elastic_serving/miro_runtime.py:66: [MCP] mcp_servers: List[Dict[str, Any]],
+elastic_serving/miro_runtime.py:106: [MCP] for server in mcp_servers:
+elastic_serving/miro_tools.py:36: [hint_d] MAX_RESULT_LEN = 20_000
+elastic_serving/miro_tools.py:37: [hint_d] MAX_ERROR_LEN = 4_000
+elastic_serving/oss/vllm_generator.py:37: [hint_d] seen = 0
+elastic_serving/scheduler.py:7: [slurm_ident] 1. Greedily acquires SLURM nodes on h200_lowest QoS up to max_nodes.
+elastic_serving/scheduler.py:78: [slurm_ident] slurm_job_id: Optional[str] = None
+elastic_serving/scheduler.py:98: [slurm_ident] slurm_job_id: Optional[str] = None
+elastic_serving/scheduler.py:117: [slurm_ident] pending_slurm_jobs: int
+elastic_serving/scheduler.py:130: [slurm_ident] - Greedily submits SLURM jobs to fill up to max_nodes (8 GPUs each).
+elastic_serving/scheduler.py:139: [slurm_ident] self.node_requests: Dict[str, NodeRequest] = {}  # slurm_job_id -> NodeRequest
+elastic_serving/scheduler.py:157: [slurm_ident] slurm_job_id=req.slurm_job_id,
+elastic_serving/scheduler.py:165: [slurm_ident] if req.slurm_job_id and req.slurm_job_id in self.node_requests:
+elastic_serving/scheduler.py:166: [slurm_ident] nr = self.node_requests[req.slurm_job_id]
+elastic_serving/scheduler.py:175: [slurm_ident] f"SLURM {req.slurm_job_id})"
+elastic_serving/scheduler.py:207: [SLURM] """Gracefully scale down: remove worker from RR + scancel its SLURM
+elastic_serving/scheduler.py:211: [slurm_ident] Returns ``{"deregistered": bool, "scancel_ok": bool, "slurm_job_id":
+elastic_serving/scheduler.py:218: [slurm_ident] "slurm_job_id": None, "remaining_workers": len(self._rr_workers)}
+elastic_serving/scheduler.py:219: [slurm_ident] slurm_jid = w.slurm_job_id
+elastic_serving/scheduler.py:224: [slurm_ident] # If this was the last worker on the SLURM job, also cancel
+elastic_serving/scheduler.py:227: [slurm_ident] if w2.slurm_job_id == slurm_jid]
+elastic_serving/scheduler.py:228: [slurm_ident] should_scancel = (slurm_jid is not None) and (not siblings)
+elastic_serving/scheduler.py:233: [SLURM] ["scancel", str(slurm_jid)],
+elastic_serving/scheduler.py:238: [slurm_ident] f"Cancelled SLURM job {slurm_jid} after deregistering "
+elastic_serving/scheduler.py:241: [SLURM] logger.warning(f"scancel {slurm_jid} failed: {e}")
+elastic_serving/scheduler.py:245: [slurm_ident] "slurm_job_id": slurm_jid,
+elastic_serving/scheduler.py:270: [hint_b] 4. round-robin fallback
+elastic_serving/scheduler.py:364: [slurm_ident] f"Node request {nr.slurm_job_id}: all workers offline, "
+elastic_serving/scheduler.py:371: [slurm_ident] # ---- SLURM node acquisition ----
+elastic_serving/scheduler.py:375: [slurm_ident] We count by unique SLURM jobs, not individual DP workers."""
+elastic_serving/scheduler.py:383: [slurm_ident] """Return True if we should submit another SLURM job."""
+elastic_serving/scheduler.py:387: [slurm_ident] def submit_slurm_job(self) -> Optional[str]:
+elastic_serving/scheduler.py:388: [slurm_ident] """Submit a SLURM job to acquire a new worker node. Returns job ID."""
+elastic_serving/scheduler.py:391: [SLURM] # Build sbatch script
+elastic_serving/scheduler.py:394: [SLURM] "#SBATCH --job-name=elastic-worker",
+elastic_serving/scheduler.py:395: [SLURM] "#SBATCH --nodes=1",
+elastic_serving/scheduler.py:396: [SLURM] f"#SBATCH --gpus-per-node={cfg.gpus_per_node}",
+elastic_serving/scheduler.py:397: [SLURM] f"#SBATCH --time={cfg.time_limit}",
+elastic_serving/scheduler.py:398: [SLURM] f"#SBATCH --output={cfg.log_dir}/worker_%j.out",
+elastic_serving/scheduler.py:399: [SLURM] f"#SBATCH --error={cfg.log_dir}/worker_%j.err",
+elastic_serving/scheduler.py:404: [SLURM] script_lines.append("#SBATCH --exclusive")
+elastic_serving/scheduler.py:407: [SLURM] script_lines.append(f"#SBATCH --qos={cfg.qos}")
+elastic_serving/scheduler.py:409: [SLURM] script_lines.append(f"#SBATCH --partition={cfg.partition}")
+elastic_serving/scheduler.py:411: [SLURM] script_lines.append(f"#SBATCH --account={cfg.account}")
+elastic_serving/scheduler.py:413: [SLURM] script_lines.append(f"#SBATCH --constraint={cfg.constraint}")
+elastic_serving/scheduler.py:414: [slurm_ident] if cfg.slurm_extra:
+elastic_serving/scheduler.py:415: [slurm_ident] for flag in cfg.slurm_extra.split(";"):
+elastic_serving/scheduler.py:418: [SLURM] script_lines.append(f"#SBATCH {flag}")
+elastic_serving/scheduler.py:462: [hint_a] script_lines.append('nvidia-smi || true')
+elastic_serving/scheduler.py:489: [SLURM] # Write script to temp file and sbatch
+elastic_serving/scheduler.py:501: [SLURM] ["sbatch", "--parsable", script_path],
+elastic_serving/scheduler.py:505: [SLURM] logger.error(f"sbatch failed: {result.stderr.strip()}")
+elastic_serving/scheduler.py:508: [slurm_ident] slurm_job_id = result.stdout.strip().split(";")[0]
+elastic_serving/scheduler.py:511: [slurm_ident] self.node_requests[slurm_job_id] = NodeRequest(
+elastic_serving/scheduler.py:512: [slurm_ident] slurm_job_id=slurm_job_id,
+elastic_serving/scheduler.py:516: [slurm_ident] f"Submitted SLURM job {slurm_job_id} "
+elastic_serving/scheduler.py:520: [slurm_ident] return slurm_job_id
+elastic_serving/scheduler.py:523: [SLURM] logger.error("sbatch timed out")
+elastic_serving/scheduler.py:526: [SLURM] logger.error("sbatch not found — is SLURM installed?")
+elastic_serving/scheduler.py:529: [slurm_ident] def check_pending_slurm_jobs(self):
+elastic_serving/scheduler.py:530: [slurm_ident] """Check if pending SLURM jobs are still in queue."""
+elastic_serving/scheduler.py:540: [SLURM] ["squeue", "--job", nr.slurm_job_id, "--noheader", "-o", "%T"],
+elastic_serving/scheduler.py:552: [slurm_ident] f"SLURM job {nr.slurm_job_id} disappeared from queue"
+elastic_serving/scheduler.py:560: [slurm_ident] logger.warning(f"Error checking SLURM job {nr.slurm_job_id}: {e}")
+elastic_serving/scheduler.py:591: [slurm_ident] slurm_job_id=w.slurm_job_id,
+elastic_serving/scheduler.py:617: [slurm_ident] pending_slurm_jobs=pending,
+elastic_serving/scheduler.py:630: [slurm_ident] description="Auto-scaling vLLM/SGLang on SLURM low-priority H200 resources",
+elastic_serving/scheduler.py:684: [SLURM] """Gracefully scale down: remove worker from RR proxy + scancel
+elastic_serving/scheduler.py:685: [slurm_ident] its SLURM job (if no other workers share that node). Use this to
+elastic_serving/scheduler.py:868: [slurm_ident] scheduler.check_pending_slurm_jobs()
+elastic_serving/scheduler.py:886: [slurm_ident] scheduler.submit_slurm_job()
+elastic_serving/scheduler.py:931: [slurm_ident] parser.add_argument("--qos", type=str, default=None, help="SLURM QoS (default: h200_lowest)")
+elastic_serving/scheduler.py:932: [slurm_ident] parser.add_argument("--partition", type=str, default=None, help="SLURM partition (default: h200)")
+elastic_serving/scheduler.py:933: [slurm_ident] parser.add_argument("--account", type=str, default=None, help="SLURM account (default: dream)")
+elastic_serving/scheduler.py:934: [slurm_ident] parser.add_argument("--max-nodes", type=int, default=None, help="Max SLURM nodes (default: 16)")
+elastic_serving/scheduler.py:945: [slurm_ident] parser.add_argument("--time-limit", type=str, default=None, help="SLURM time limit per worker")
+elastic_serving/scheduler.py:947: [slurm_ident] parser.add_argument("--slurm-extra", type=str, default=None,
+elastic_serving/scheduler.py:948: [SLURM] help="Extra sbatch flags (semicolon-separated)")
+elastic_serving/scheduler.py:997: [slurm_ident] "slurm_extra": args.slurm_extra,
+elastic_serving/worker.py:6: [slurm_ident] Runs on each SLURM-allocated GPU node (8 H200 GPUs exclusively).
+elastic_serving/worker.py:100: [slurm_ident] self.slurm_job_id = os.environ.get("SLURM_JOB_ID")
+elastic_serving/worker.py:154: [hint_a] ["nvidia-smi", "--list-gpus"],
+elastic_serving/worker.py:198: [slurm_ident] "slurm_job_id": self.slurm_job_id,
+elastic_serving/worker.py:370: [slurm_ident] logger.info(f"  SLURM Job:   {self.slurm_job_id}")
+evaluator/base.py:31: [hint_d] """Load benchmark instances keyed by instance id."""
+evaluator/base.py:39: [hint_d] """Aggregate per-instance evaluation results."""
+evaluator/browsecomp_evaluator.py:70: [hint_d] accuracy_percent: float
+evaluator/browsecomp_evaluator.py:291: [hint_d] accuracy_percent = round((correct_count / total) * 100.0, 2) if total else 0.0
+evaluator/browsecomp_evaluator.py:294: [hint_d] accuracy_percent=accuracy_percent,
+evaluator/deepsearchqa_evaluator.py:46: [hint_d] Your evaluation *must* be structured as a nested JSON dictionary with the following top-level keys: `"Answer Correctness"`. Please return NULL if any of "Prompt", "AI Response" or "Correct Answer" is empty.
+evaluator/deepsearchqa_evaluator.py:70: [hint_d] **Now, proceed with the evaluation using the provided User Prompt, AI Response, and Correct Answer.**
+evaluator/finsearchcomp_evaluator.py:57: [hint_d] accuracy_percent: float
+evaluator/finsearchcomp_evaluator.py:307: [hint_d] accuracy_percent = round((correct_count / total) * 100.0, 2) if total else 0.0
+evaluator/finsearchcomp_evaluator.py:310: [hint_d] accuracy_percent=accuracy_percent,
+evaluator/frontierscience_evaluator.py:91: [hint_d] accuracy_percent: float
+evaluator/frontierscience_evaluator.py:403: [hint_d] accuracy_percent = (
+evaluator/frontierscience_evaluator.py:409: [hint_d] accuracy_percent=accuracy_percent,
+evaluator/frontierscience_evaluator.py:428: [hint_d] accuracy_percent=accuracy_percent,
+evaluator/hle_evaluator.py:103: [hint_d] accuracy: float | None
+evaluator/hle_evaluator.py:104: [hint_d] judged_accuracy: float | None
+evaluator/hle_evaluator.py:105: [hint_d] accuracy_percent: float | None
+evaluator/hle_evaluator.py:106: [hint_d] accuracy_95ci_half_width_percent: float | None
+evaluator/hle_evaluator.py:555: [hint_d] accuracy = (sum(correct_values) / n) if n and judged_n else None
+evaluator/hle_evaluator.py:556: [hint_d] judged_accuracy = (sum(correct_values) / judged_n) if judged_n else None
+evaluator/hle_evaluator.py:558: [hint_d] if n and accuracy is not None:
+evaluator/hle_evaluator.py:559: [hint_d] ci_half_width = 1.96 * math.sqrt(accuracy * (1 - accuracy) / n)
+evaluator/hle_evaluator.py:569: [hint_d] accuracy=accuracy,
+evaluator/hle_evaluator.py:570: [hint_d] judged_accuracy=judged_accuracy,
+evaluator/hle_evaluator.py:571: [hint_d] accuracy_percent=None if accuracy is None else round(100 * accuracy, 4),
+evaluator/hle_evaluator.py:572: [hint_d] accuracy_95ci_half_width_percent=None
+examples/00.deep-research/run.sh:11: [slurm_ident] #   - SLURM cluster access (h200 partition)
+examples/00.deep-research/run.sh:95: [hint_d] echo "  # WebShaper evaluation"
+scripts/chat.py:87: [hint_c] preview = "\n".join(lines[:max_lines])
+scripts/chat.py:89: [hint_c] preview += f"\n  ... ({len(lines) - max_lines} more lines)"
+scripts/chat.py:90: [hint_c] for line in preview.split("\n"):
+scripts/dashboard.py:76: [slurm_ident] pending = status.get("pending_slurm_jobs", 0)
+scripts/dashboard.py:134: [hint_b] target = args.target if args.target > 0 else n  # use --target or fallback to current count
+scripts/dashboard.py:151: [hint_d] # Accuracy
+scripts/dashboard.py:202: [hint_d] # Accuracy
+scripts/dashboard.py:208: [hint_d] print(f"  {BOLD}{WHITE}Accuracy{RESET}  {DIM}(substring match estimate){RESET}")
+scripts/dashboard.py:209: [hint_d] print(f"  Traj accuracy:  {acc_color}{BOLD}{traj_acc:.1f}%{RESET}  ({correct}/{n})")
+scripts/dashboard.py:248: [hint_b] # Fallback if watch not available: loop manually
+scripts/eval_closedbook.py:3: [hint_d] Closed-book evaluation — runs the model on HLE (or any QA dataset) WITHOUT
+scripts/eval_closedbook.py:40: [hint_d] MAX_MODEL_LEN = 131072
+scripts/eval_closedbook.py:211: [hint_b] return {"correct": norm_r in norm_p or norm_p in norm_r, "explanation": "fallback match"}
+scripts/eval_closedbook.py:277: [slurm_ident] # Wait for at least one worker to be ready (up to ~60 min for SLURM queue + model loading)
+scripts/eval_closedbook.py:438: [hint_d] "num_correct": nc, "accuracy": acc, "pass": any_c,
+scripts/eval_closedbook.py:453: [hint_d] avg_at_k = sum(q["accuracy"] for q in per_question) / max(n_q, 1)
+scripts/eval_closedbook.py:466: [hint_d] "trajectory_accuracy": correct_trajs / max(total_trajs, 1),
+scripts/eval_closedbook.py:483: [hint_d] p = argparse.ArgumentParser(description="Closed-book QA evaluation (no tools)")
+scripts/eval_generic.py:3: [hint_d] Generic evaluation — runs the deep research agent on any HF dataset
+scripts/eval_generic.py:47: [hint_d] MAX_MODEL_LEN = 131072
+scripts/eval_generic.py:82: [hint_b] # Use adapter if provided, otherwise fall back to legacy Harmony functions
+scripts/eval_generic.py:252: [hint_b] return {"correct": norm_r in norm_p or norm_p in norm_r, "explanation": "fallback match"}
+scripts/eval_generic.py:348: [hint_b] # Try scheduler endpoint first, fall back to vLLM /v1/models
+scripts/eval_generic.py:531: [hint_d] "num_correct": nc, "accuracy": acc, "pass": any_c,
+scripts/eval_generic.py:540: [hint_d] avg_at_k = sum(q["accuracy"] for q in per_question) / max(n_q, 1)
+scripts/eval_generic.py:553: [hint_d] "trajectory_accuracy": correct_trajs / max(total_trajs, 1),
+scripts/eval_generic.py:575: [hint_d] p = argparse.ArgumentParser(description="Generic deep research evaluation")
+scripts/eval_webshaper.py:3: [hint_d] WebShaper Evaluation — Browser-Agentic Information Seeking
+scripts/eval_webshaper.py:60: [hint_d] MAX_MODEL_LEN = 131072  # gpt-oss-120b max context
+scripts/eval_webshaper.py:265: [hint_b] # Fallback if we broke out of the loop
+scripts/eval_webshaper.py:307: [hint_b] # Fallback: exact match
+scripts/eval_webshaper.py:311: [hint_b] return {"correct": match, "explanation": "fallback exact match"}
+scripts/eval_webshaper.py:350: [hint_d] # Main evaluation loop
+scripts/eval_webshaper.py:354: [hint_d] async def run_evaluation(
+scripts/eval_webshaper.py:569: [hint_d] accuracy = num_correct / max(len(trajs), 1)
+scripts/eval_webshaper.py:576: [hint_d] "accuracy": accuracy,
+scripts/eval_webshaper.py:594: [hint_d] # avg@k: average per-question accuracy (num_correct / num_trajectories)
+scripts/eval_webshaper.py:596: [hint_d] sum(q["accuracy"] for q in per_question) / max(len(per_question), 1)
+scripts/eval_webshaper.py:599: [hint_d] # Individual trajectory accuracy
+scripts/eval_webshaper.py:620: [hint_d] "trajectory_accuracy": traj_acc,
+scripts/eval_webshaper.py:632: [hint_d] print(f"  RESULTS: WebShaper Evaluation")
+scripts/eval_webshaper.py:643: [hint_d] print(f"  Traj accuracy:    {traj_acc:.1%} ({correct_trajs}/{total_trajs})")
+scripts/eval_webshaper.py:723: [hint_d] asyncio.run(run_evaluation(
+scripts/judge_only.py:93: [hint_d] "accuracy": nc / max(len(ts), 1), "pass": any_c,
+scripts/judge_only.py:103: [hint_d] avg_at_k = sum(q["accuracy"] for q in per_question) / max(n_q, 1)
+scripts/judge_only.py:108: [hint_d] "trajectory_accuracy": correct / len(trajs),
+scripts/oss/eval_bc.py:381: [hint_d] help="Directory to store evaluation results",
+scripts/oss/eval_bc.py:397: [hint_d] help="Force re-evaluation of existing files",
+scripts/oss/eval_bc.py:429: [hint_d] print(f"Evaluations will be saved to {eval_dir}")
+scripts/oss/eval_bc.py:483: [hint_d] print(f"\nProcessed {len(all_results)} evaluations ({skipped} skipped)")
+scripts/oss/eval_bc.py:492: [hint_d] accuracy_percent = round((correct_count / total) * 100.0, 2)
+scripts/oss/eval_bc.py:510: [hint_d] "accuracy_percent": accuracy_percent,
+scripts/oss/eval_bc.py:515: [hint_d] "evaluation_date": datetime.now().date().isoformat(),
+scripts/oss/eval_bc.py:519: [hint_d] summary_path = eval_dir / "evaluation_summary.json"
+scripts/oss/eval_bc.py:524: [hint_d] print(f"Accuracy: {accuracy_percent:.2f}%")
+scripts/oss/run_oss.sh:5: [slurm_ident] # Copy the URL printed by scripts/oss/launch_scheduler_oss.slurm.
+scripts/push_to_hub.py:28: [hint_d] traj_acc = results.get("trajectory_accuracy", 0)
+scripts/push_to_hub.py:55: [hint_d] contam_note = f"\n⚠️ **Contamination**: {n_contam}/{n_traj} trajectories flagged (search results contained evaluation dataset pages). Filter with `ds.filter(lambda x: not x['contaminated'])`.\n"
+scripts/push_to_hub.py:63: [hint_d] - evaluation
+scripts/push_to_hub.py:68: [hint_d] Deep research agent evaluation on **{dataset}**{f' ({split} split)' if split else ''}.
+scripts/push_to_hub.py:76: [hint_d] | Trajectory accuracy | {traj_acc:.1%} ({correct}/{n_traj}) |
+scripts/push_to_hub.py:110: [hint_d] | `question_accuracy` | Fraction of trajectories correct for this question (difficulty: 0=hardest, 1=easiest) |
+scripts/push_to_hub.py:114: [hint_d] | `contaminated` | Whether search results contained evaluation dataset pages |
+scripts/push_to_hub.py:140: [hint_d] question_accuracy = {}
+scripts/push_to_hub.py:143: [hint_d] question_accuracy[qid] = q.get("accuracy", 0.0)
+scripts/push_to_hub.py:176: [hint_d] "question_accuracy": question_accuracy.get(qid, 0.0),
+scripts/run_judge_jsons.py:162: [hint_d] help="Root directory to write mirrored evaluation results.",
+scripts/run_judge_jsons.py:173: [hint_d] help="Force re-evaluation of existing judge result files.",
+scripts/run_judge_jsons.py:202: [hint_d] print(f"Evaluations will be saved to {output_dir}")
+scripts/run_judge_jsons.py:250: [hint_d] print(f"Error loading existing evaluation {eval_path}: {exc}")
+scripts/run_judge_jsons.py:276: [hint_d] print(f"\nProcessed {len(saved_results)} evaluations ({skipped} skipped)")
+scripts/run_judge_jsons.py:287: [hint_d] summary_path = output_dir / "evaluation_summary.json"
+scripts/test_load.py:139: [slurm_ident] pending = status['pending_slurm_jobs']
+scripts/test_load.py:140: [slurm_ident] print(f"  Ready: {ready}, Loading: {loading}, Pending SLURM: {pending}")
+sft/convert_drtulu.py:88: [hint_b] # Fallback: regex-based extraction of key='value' pairs
+sft/convert_drtulu.py:549: [hint_c] # Preview
+sft/convert_drtulu.py:556: [hint_c] preview = msg["value"][:200]
+sft/convert_drtulu.py:558: [hint_c] preview += f"... [{len(msg['value'])} chars]"
+sft/convert_drtulu.py:559: [hint_c] print(f"  [{j}] from={msg['from']:20s} | {preview}")
+sft/convert_gptoss_trajectories.py:293: [hint_c] # Preview
+sft/convert_gptoss_trajectories.py:300: [hint_c] preview = v[:200] + f"... [{len(v)} chars]" if len(v) > 200 else v
+sft/convert_gptoss_trajectories.py:301: [hint_c] print(f"  [{j}] {msg['from']:20s} | {preview}")
+sft/eval_browsecomp.example.sh:30: [hint_d] VLLM_ALLOW_LONG_MAX_MODEL_LEN=1 vllm serve "$MODEL" \
+sft/reformat_sft_data.py:417: [hint_c] # Preview
+sft/reformat_sft_data.py:424: [hint_c] preview = msg["value"][:200]
+sft/reformat_sft_data.py:426: [hint_c] preview += f"... [{len(msg['value'])} chars]"
+sft/reformat_sft_data.py:427: [hint_c] print(f"  [{j}] from={msg['from']:20s} | {preview}")
+sft/train.example.sh:7: [SLURM] #   # On a SLURM cluster (adapt SBATCH directives to your cluster):
+sft/train.example.sh:8: [SLURM] #   sbatch sft/train.sh sft/qwen35-9b-sft.example.yaml
+tests/test_prefix_caching.py:3: [hint_d] Prefix Caching Benchmark
+tests/test_prefix_caching.py:122: [hint_d] [5] Mamba in Practice: Real-World Benchmarks
+tests/test_prefix_caching.py:123: [hint_d] URL: https://huggingface.co/blog/mamba-benchmarks
+tests/test_prefix_caching.py:124: [hint_d] Mamba achieves comparable performance to Transformers on standard benchmarks \
+tests/test_prefix_caching.py:166: [hint_d] - DNA modeling: Mamba achieves state-of-the-art on GenomicsBenchmark.
+tests/test_prefix_caching.py:253: [hint_d] f'{{"query": "Mamba vs Transformer comparison long sequences benchmark"}}<|call|>'
+tests/test_prefix_caching.py:263: [hint_d] # Benchmark
+tests/test_prefix_caching.py:279: [hint_d] class BenchmarkResult:
+tests/test_prefix_caching.py:358: [hint_d] def run_benchmark(
+tests/test_prefix_caching.py:366: [hint_d] ) -> BenchmarkResult:
+tests/test_prefix_caching.py:367: [hint_d] """Run the multi-round benchmark, repeating for statistical reliability."""
+tests/test_prefix_caching.py:368: [hint_d] result = BenchmarkResult(label=label)
+tests/test_prefix_caching.py:395: [hint_d] prev_len = 0
+tests/test_prefix_caching.py:424: [hint_d] def print_results(results: List[BenchmarkResult]):
+tests/test_prefix_caching.py:425: [hint_d] """Pretty-print benchmark results."""
+tests/test_prefix_caching.py:520: [hint_d] description="Benchmark prefix caching for multi-round agentic conversations",
+tests/test_prefix_caching.py:558: [hint_d] help="Number of times to repeat each benchmark for averaging (default: 3)",
+tests/test_prefix_caching.py:590: [hint_d] print(f"\n--- Benchmarking WITH prefix caching: {args.url_prefix_on} ---")
+tests/test_prefix_caching.py:591: [hint_d] res_on = run_benchmark(
+tests/test_prefix_caching.py:598: [hint_d] print(f"\n--- Benchmarking WITHOUT prefix caching: {args.url_prefix_off} ---")
+tests/test_prefix_caching.py:599: [hint_d] res_off = run_benchmark(
+tests/test_prefix_caching.py:608: [hint_d] print(f"\n--- Benchmarking: {url} ---")
+tests/test_prefix_caching.py:609: [hint_d] res = run_benchmark(

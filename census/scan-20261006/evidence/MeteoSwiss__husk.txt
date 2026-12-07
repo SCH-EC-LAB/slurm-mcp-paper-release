@@ -1,0 +1,600 @@
+install-husk.sh:19: [slurm_ident] #                      and on a SLURM machine also routes job submission through the
+install-husk.sh:20: [SLURM] #                      fail-closed broker automatically (spawned only when sbatch is
+install-husk.sh:47: [hint_c] # ── Confirm before modifying ~/.claude/settings.json ─────────────────────────
+install-husk.sh:51: [slurm_ident] # ── Optional flag: --slurm-partition NAME[,NAME...] ─────────────────────────────
+install-husk.sh:53: [slurm_ident] # HUSK_SLURM_PARTITION. Site-specific: not every site has a preemptible partition, so
+install-husk.sh:58: [slurm_ident] # workflow legitimately needs both:  --slurm-partition gpu-part,pp-part
+install-husk.sh:61: [slurm_ident] SLURM_PARTITION_ARG=""
+install-husk.sh:62: [slurm_ident] SLURM_ACCOUNT_ARG=""
+install-husk.sh:66: [slurm_ident] --slurm-partition)   SLURM_PARTITION_ARG="${2:-}"; shift 2 2>/dev/null || shift ;;
+install-husk.sh:67: [slurm_ident] --slurm-partition=*) SLURM_PARTITION_ARG="${1#*=}"; shift ;;
+install-husk.sh:69: [hint_b] # legacy fallback files; after that the config file is authoritative and these flags are
+install-husk.sh:72: [slurm_ident] --slurm-account)     SLURM_ACCOUNT_ARG="${2:-}"; shift 2 2>/dev/null || shift ;;
+install-husk.sh:73: [slurm_ident] --slurm-account=*)   SLURM_ACCOUNT_ARG="${1#*=}"; shift ;;
+install-husk.sh:84: [slurm_ident] # into — `./install-husk.sh --slurm-account acctA --slurm-partition partA` wrote
+install-husk.sh:95: [slurm_ident] # through the REAL resolution. A test that sets `SLURM_ACCOUNT` itself is the false friend:
+install-husk.sh:97: [slurm_ident] husk_slurm_seed() {
+install-husk.sh:98: [slurm_ident] SLURM_PARTITION="${SLURM_PARTITION_ARG:-${HUSK_SLURM_PARTITION:-}}"
+install-husk.sh:99: [slurm_ident] SLURM_ACCOUNT="${SLURM_ACCOUNT_ARG:-${HUSK_SLURM_ACCOUNT:-}}"
+install-husk.sh:101: [slurm_ident] husk_slurm_seed
+install-husk.sh:120: [slurm_ident] echo "            $PREFIX/bin/{husk-slurm-wrapper,husk-slurm-broker} (if installed)"
+install-husk.sh:121: [slurm_ident] echo "            $PREFIX/bin/husk-slurm (legacy, if left by an older install)"
+install-husk.sh:122: [SLURM] echo "            $PREFIX/lib/husk/{apply-seccomp,sbatch-stub.py,srun-stub.py,slurm-partition,slurm-account}"
+install-husk.sh:154: [slurm_ident] "$PREFIX/bin/husk-slurm" \
+install-husk.sh:155: [slurm_ident] "$PREFIX/bin/husk-slurm-wrapper" \
+install-husk.sh:156: [slurm_ident] "$PREFIX/bin/husk-slurm-broker" \
+install-husk.sh:160: [SLURM] "$PREFIX/lib/husk/sbatch-stub.py" \
+install-husk.sh:161: [SLURM] "$PREFIX/lib/husk/srun-stub.py" \
+install-husk.sh:162: [slurm_ident] "$PREFIX/lib/husk/slurm-partition" \
+install-husk.sh:163: [slurm_ident] "$PREFIX/lib/husk/slurm-account" \
+install-husk.sh:187: [SLURM] echo "  2. Permission rules — lets SLURM read-only commands (sinfo, squeue, sacct)"
+install-husk.sh:274: [slurm_ident] #          ok "SLURM brokering -> husk (... installed ...)". No failed build anywhere.
+install-husk.sh:322: [slurm_ident] echo "            (cd slurm-broker && ./build-release.sh) && ./install-husk.sh"
+install-husk.sh:330: [slurm_ident] if [[ -x "$SCRIPT_DIR/slurm-broker/husk-slurm-broker-${HOST_ARCH}" ]]; then
+install-husk.sh:332: [slurm_ident] "$SCRIPT_DIR/slurm-broker/husk-slurm-broker-${HOST_ARCH}"
+install-husk.sh:533: [slurm_ident] # Runs `seccomp-wrapper claude` inside the husk sandbox. On a machine with SLURM it
+install-husk.sh:535: [SLURM] # broker is spawned ONLY when sbatch is detected (by the wrapper); on a laptop there
+install-husk.sh:537: [slurm_ident] # cage. (A single command drives both cases; the retired `husk-slurm` is gone.)
+install-husk.sh:550: [slurm_ident] # Locate the SLURM-brokering pieces (installed together, or absent on unsupported
+install-husk.sh:551: [slurm_ident] # arches). The wrapper itself decides at runtime whether to broker (SLURM present)
+install-husk.sh:552: [slurm_ident] # or just exec the agent (no SLURM), so we always route through it when it exists.
+install-husk.sh:554: [slurm_ident] if [ -x "$here/husk-slurm-wrapper" ]; then wrapper="$here/husk-slurm-wrapper"; fi
+install-husk.sh:555: [slurm_ident] if [ -x "$here/husk-slurm-broker" ];  then broker="$here/husk-slurm-broker";  fi
+install-husk.sh:556: [SLURM] for p in "$here/../lib/husk/sbatch-stub.py" "$here/sbatch-stub.py"; do
+install-husk.sh:563: [slurm_ident] # HUSK_SLURM_PARTITION env var wins; otherwise use the recorded value. The broker
+install-husk.sh:570: [slurm_ident] # bound-the-set-and-let-the-job-pick shape as --slurm-partition. One value keeps the old
+install-husk.sh:575: [slurm_ident] if [ -z "${HUSK_SLURM_ACCOUNT:-}" ]; then
+install-husk.sh:576: [slurm_ident] for cfg in "$here/../lib/husk/slurm-account" "$here/slurm-account"; do
+install-husk.sh:579: [slurm_ident] if [ -n "$acct" ]; then export HUSK_SLURM_ACCOUNT="$acct"; fi
+install-husk.sh:584: [slurm_ident] if [ -z "${HUSK_SLURM_PARTITION:-}" ]; then
+install-husk.sh:585: [slurm_ident] for cfg in "$here/../lib/husk/slurm-partition" "$here/slurm-partition"; do
+install-husk.sh:588: [slurm_ident] if [ -n "$part" ]; then export HUSK_SLURM_PARTITION="$part"; fi
+install-husk.sh:679: [slurm_ident] # handles the no-SLURM case itself (`Plan::Plain`: one line, no namespaces, no spool).
+install-husk.sh:683: [slurm_ident] echo "husk: refusing to launch — the husk-slurm-wrapper binary is missing." >&2
+install-husk.sh:685: [slurm_ident] echo "  expected at: $here/husk-slurm-wrapper" >&2
+install-husk.sh:691: [slurm_ident] echo "    (cd slurm-broker && ./build-release.sh) && ./install-husk.sh" >&2
+install-husk.sh:696: [slurm_ident] # so there is no launcher recursion). The wrapper brokers iff it detects SLURM; with
+install-husk.sh:697: [slurm_ident] # SLURM present and no --broker it refuses, which is the right answer — an unbrokered
+install-husk.sh:698: [slurm_ident] # agent on a SLURM machine is exactly what the broker exists to prevent.
+install-husk.sh:708: [slurm_ident] # ── SLURM brokering (optional) ────────────────────────────────────────────────
+install-husk.sh:710: [SLURM] # Out-of-sandbox broker + fail-closed outer wrapper + in-sandbox sbatch stub. The
+install-husk.sh:711: [slurm_ident] # `husk` launcher (installed above) auto-detects SLURM and drives these; there is no
+install-husk.sh:714: [slurm_ident] #   (cd slurm-broker && ./build-release.sh)
+install-husk.sh:717: [slurm_ident] # refuses to start without husk-slurm-wrapper ("husk: refusing to launch"), because that
+install-husk.sh:732: [slurm_ident] log "SLURM brokering"
+install-husk.sh:734: [slurm_ident] SLURM_BROKER_SRC="$SCRIPT_DIR/slurm-broker/husk-slurm-broker-${HOST_ARCH}"
+install-husk.sh:735: [slurm_ident] SLURM_WRAPPER_SRC="$SCRIPT_DIR/slurm-broker/husk-slurm-wrapper-${HOST_ARCH}"
+install-husk.sh:736: [slurm_ident] HUSK_SLURM_INSTALLED=0
+install-husk.sh:738: [slurm_ident] if [[ -x "$SLURM_BROKER_SRC" && -x "$SLURM_WRAPPER_SRC" ]]; then
+install-husk.sh:744: [slurm_ident] install -m 0755 "$SLURM_BROKER_SRC"  "$PREFIX/bin/husk-slurm-broker"
+install-husk.sh:745: [slurm_ident] install -m 0755 "$SLURM_WRAPPER_SRC" "$PREFIX/bin/husk-slurm-wrapper"
+install-husk.sh:746: [SLURM] install -m 0755 "$SCRIPT_DIR/slurm-broker/sbatch-stub.py" \
+install-husk.sh:747: [SLURM] "$PREFIX/lib/husk/sbatch-stub.py"
+install-husk.sh:748: [SLURM] # The srun stub is bound over srun INSIDE a brokered job by the job guard, which
+install-husk.sh:751: [SLURM] # missing stub costs srun brokering, not the cage.
+install-husk.sh:752: [SLURM] install -m 0755 "$SCRIPT_DIR/slurm-broker/srun-stub.py" \
+install-husk.sh:753: [SLURM] "$PREFIX/lib/husk/srun-stub.py"
+install-husk.sh:754: [slurm_ident] # husk-slurm is retired — `husk` now brokers SLURM itself. Remove any stale copy
+install-husk.sh:756: [slurm_ident] rm -f "$PREFIX/bin/husk-slurm"
+install-husk.sh:757: [slurm_ident] ok "SLURM brokering → husk (broker + wrapper + stub installed; husk auto-brokers)"
+install-husk.sh:760: [slurm_ident] # HUSK_SLURM_PARTITION. Trusted because it is written OUT of the cage by this installer
+install-husk.sh:767: [slurm_ident] # $SLURM_PARTITION was resolved by husk_slurm_seed at the top of this script, NOT here:
+install-husk.sh:769: [slurm_ident] if [[ -n "$SLURM_PARTITION" ]]; then
+install-husk.sh:770: [slurm_ident] printf '%s\n' "$SLURM_PARTITION" > "$PREFIX/lib/husk/slurm-partition"
+install-husk.sh:771: [slurm_ident] ok "SLURM partitions → '$SLURM_PARTITION' (recorded in $PREFIX/lib/husk/slurm-partition; a job may request any one of them)"
+install-husk.sh:773: [slurm_ident] rm -f "$PREFIX/lib/husk/slurm-partition"
+install-husk.sh:780: [slurm_ident] _hp="$("$PREFIX/bin/husk-slurm-broker" --print-config 2>/dev/null \
+install-husk.sh:783: [slurm_ident] ok "SLURM partitions → '$_hp' (from ~/.husk/config.json — no install flag needed; asked the broker, not the flag)"
+install-husk.sh:785: [slurm_ident] skip "SLURM partition not set anywhere — broker default 'preemptible' (set with --slurm-partition NAME[,NAME...], or in ~/.husk/config.json; Santis has no preemptible, use debug or shared)"
+install-husk.sh:792: [slurm_ident] # project. Resolved at the top by husk_slurm_seed, for the reason given there.
+install-husk.sh:793: [slurm_ident] if [[ -n "$SLURM_ACCOUNT" ]]; then
+install-husk.sh:794: [slurm_ident] printf '%s\n' "$SLURM_ACCOUNT" > "$PREFIX/lib/husk/slurm-account"
+install-husk.sh:795: [slurm_ident] ok "SLURM account(s) → '$SLURM_ACCOUNT' (recorded in $PREFIX/lib/husk/slurm-account)"
+install-husk.sh:797: [slurm_ident] case "$SLURM_ACCOUNT" in
+install-husk.sh:801: [slurm_ident] rm -f "$PREFIX/lib/husk/slurm-account"
+install-husk.sh:803: [slurm_ident] _ha="$("$PREFIX/bin/husk-slurm-broker" --print-config 2>/dev/null \
+install-husk.sh:806: [slurm_ident] ok "SLURM account(s) → '$_ha' (from ~/.husk/config.json — no install flag needed)"
+install-husk.sh:808: [slurm_ident] skip "SLURM account not set anywhere — fine where the site does not require one (Balfrin). Santis DOES: set one with --slurm-account NAME or in ~/.husk/config.json, or no job will submit"
+install-husk.sh:812: [slurm_ident] HUSK_SLURM_INSTALLED=1
+install-husk.sh:814: [slurm_ident] # NOT skip(). See the section header: without husk-slurm-wrapper the launcher refuses to
+install-husk.sh:818: [slurm_ident] echo "  [error] the SLURM broker binaries for ${HOST_ARCH} are not built:"
+install-husk.sh:819: [slurm_ident] echo "            $SLURM_BROKER_SRC"
+install-husk.sh:820: [slurm_ident] echo "            $SLURM_WRAPPER_SRC"
+install-husk.sh:822: [slurm_ident] echo "            (cd slurm-broker && ./build-release.sh) && $0"
+install-husk.sh:823: [slurm_ident] if [[ -e "$PREFIX/bin/husk-slurm-wrapper" || -e "$PREFIX/bin/husk-slurm-broker" ]]; then
+install-husk.sh:827: [slurm_ident] echo "            $PREFIX/bin/husk-slurm-broker"
+install-husk.sh:828: [slurm_ident] echo "            $PREFIX/bin/husk-slurm-wrapper"
+install-husk.sh:877: [slurm_ident] # husk_write_config seeds the file from $SLURM_ACCOUNT / $SLURM_PARTITION — the values
+install-husk.sh:878: [slurm_ident] # husk_slurm_seed resolved at the top of this script, which is why it is a function there.
+install-husk.sh:882: [slurm_ident] # input: `--slurm-account 'a"b'` wrote {"accounts": ["a"b"]}, which husk refuses to start
+install-husk.sh:886: [slurm_ident] SLURM_ACCOUNT="${SLURM_ACCOUNT:-}" SLURM_PARTITION="${SLURM_PARTITION:-}" \
+install-husk.sh:891: [slurm_ident] cfg = {"accounts":   names(os.environ.get("SLURM_ACCOUNT", "")),
+install-husk.sh:892: [slurm_ident] "partitions": names(os.environ.get("SLURM_PARTITION", ""))}
+install-husk.sh:907: [slurm_ident,hint_b] # `--slurm-account X` writes the fallback nobody reads and changes no policy — the flag
+install-husk.sh:910: [slurm_ident] if [[ -n "${SLURM_ACCOUNT_ARG:-}${SLURM_PARTITION_ARG:-}" ]]; then
+install-husk.sh:911: [slurm_ident] warn "…but you passed --slurm-account/--slurm-partition, and the config file OVERRIDES them."
+install-husk.sh:919: [slurm_ident] # Read back from the file, because this line is the ONLY place a --slurm-account passed on
+install-husk.sh:965: [slurm_ident] # previous install: `HUSK_SLURM_INSTALLED` is 0 because this run installed nothing, and the
+install-husk.sh:966: [slurm_ident] # summary said `husk-slurm-wrapper is missing` TWELVE LINES BELOW an [error] block that
+install-husk.sh:985: [slurm_ident] if [[ "${HUSK_SLURM_INSTALLED:-0}" == 1 ]]; then
+install-husk.sh:1006: [slurm_ident] if [[ "${HUSK_SLURM_INSTALLED:-0}" == 1 ]]; then
+install-husk.sh:1007: [slurm_ident] echo "  husk              — launcher: seccomp-wrapper claude, + SLURM job brokering"
+install-husk.sh:1008: [SLURM] echo "                      (auto-detected; broker spawned only when sbatch is present)"
+install-husk.sh:1009: [slurm_ident] elif [[ -x "${PREFIX:-}/bin/husk-slurm-wrapper" ]]; then
+install-husk.sh:1014: [slurm_ident] echo "  husk              — INSTALLED BUT NOT RUNNABLE: husk-slurm-wrapper is missing"
+install-husk.sh:1041: [slurm_ident] if [[ "${HUSK_SLURM_INSTALLED:-0}" != 1 ]]; then
+install-husk.sh:1043: [slurm_ident] echo "  [error] This install is INCOMPLETE: the SLURM broker binaries for ${HOST_ARCH}"
+install-husk.sh:1045: [slurm_ident] echo "          that leaves on this machine is stated in the SLURM brokering section"
+install-husk.sh:1049: [slurm_ident] echo "            (cd slurm-broker && ./build-release.sh) && $0"
+install-husk.test.sh:8: [slurm_ident] #     husk              — INSTALLED BUT NOT RUNNABLE: husk-slurm-wrapper is missing
+install-husk.test.sh:17: [slurm_ident] # The cause was one variable answering the wrong question: `HUSK_SLURM_INSTALLED` means "did
+install-husk.test.sh:32: [slurm_ident] # The `^` anchors are load-bearing for the second subject below: `husk_slurm_seed` has to be
+install-husk.test.sh:46: [slurm_ident] SEEDFNS="$(extract husk_slurm_seed)
+install-husk.test.sh:49: [slurm_ident] for fn in husk_slurm_seed husk_write_config husk_config_in_effect; do
+install-husk.test.sh:69: [slurm_ident] HUSK_SLURM_INSTALLED="$installed" PREFIX="$prefix" \
+install-husk.test.sh:108: [slurm_ident] present "$PFX/bin/husk-slurm-wrapper"
+install-husk.test.sh:111: [slurm_ident] check_has   "brokering announced"   "$t" "+ SLURM job brokering"
+install-husk.test.sh:112: [slurm_ident] check_lacks "does not cry missing"  "$t" "husk-slurm-wrapper is missing"
+install-husk.test.sh:115: [slurm_ident] # `HUSK_SLURM_INSTALLED=0` (this run installed nothing) but the wrapper IS on disk.
+install-husk.test.sh:118: [slurm_ident] "$t" "husk-slurm-wrapper is missing"
+install-husk.test.sh:126: [slurm_ident] rm -f "$PFX/bin/husk-slurm-wrapper"
+install-husk.test.sh:128: [slurm_ident] check_has   "still says missing when it IS missing" "$t" "husk-slurm-wrapper is missing"
+install-husk.test.sh:142: [slurm_ident] # `./install-husk.sh --slurm-account acctA --slurm-partition partA` on a machine where
+install-husk.test.sh:148: [slurm_ident] # that exports `SLURM_ACCOUNT` and calls the writer PASSES AGAINST THE SHIPPED BUG. The bug
+install-husk.test.sh:149: [slurm_ident] # is that nothing in that scenario ever set `SLURM_ACCOUNT`. So this drives the real
+install-husk.test.sh:150: [slurm_ident] # `husk_slurm_seed` from the variables the ARGUMENT PARSER sets — `*_ARG` — and never sets
+install-husk.test.sh:154: [slurm_ident] out_text="$(SLURM_ACCOUNT_ARG="$1" SLURM_PARTITION_ARG="$2" \
+install-husk.test.sh:155: [slurm_ident] HUSK_SLURM_ACCOUNT="" HUSK_SLURM_PARTITION="" \
+install-husk.test.sh:158: [slurm_ident] husk_slurm_seed
+install-husk.test.sh:287: [MCP] check_lacks "…rather than hardcoding the three names"    "$banner" "enableAllProjectMcpServers / sandbox / permissions"
+install-husk.test.sh:289: [MCP] "$(python3 "$MERGE_PY" --managed-keys)" "enableAllProjectMcpServers / sandbox / permissions"
+make-release.sh:17: [slurm_ident] # If the release includes the SLURM broker (slurm-broker/broker/), its prebuilt
+make-release.sh:18: [slurm_ident] # per-arch binaries (husk-slurm-{broker,wrapper}-{x86_64,aarch64}) must also be
+make-release.sh:19: [slurm_ident] # present in slurm-broker/ — built the same way as seccomp-wrapper:
+make-release.sh:20: [slurm_ident] #   on each arch:  (cd slurm-broker && ./build-release.sh)
+make-release.sh:102: [slurm_ident] # disagree. `slurm-broker/` — the newer and larger half — had no gate whatsoever: planted
+make-release.sh:116: [slurm_ident] #   * `husk-slurm-wrapper` has no stamp either, though it could: it links the lib that
+make-release.sh:243: [hint_b] # a weaker check to fall back on, so an unreadable mtime must degrade to the old behaviour
+make-release.sh:280: [slurm_ident] slurm-broker/build-release.sh. Rebuild it on its own architecture.
+make-release.sh:321: [slurm_ident] (cd slurm-broker && ./build-release.sh)
+make-release.sh:337: [hint_b] # marker is a suffix no tag, no describe fallback and no abbreviated object name can spell.
+make-release.sh:368: [slurm_ident] require_committed slurm-broker/
+make-release.sh:369: [slurm_ident] echo "  [ok]   seccomp-wrapper/ and slurm-broker/ have no uncommitted or untracked source"
+make-release.sh:374: [slurm_ident] if [[ -f "${REPO_ROOT}/slurm-broker/broker/Cargo.toml" ]]; then
+make-release.sh:379: [slurm_ident,hint_c] "${REPO_ROOT}/slurm-broker/build-release.sh" --test-only >/dev/null \
+make-release.sh:381: [slurm_ident,hint_c] Re-run for the detail:  (cd slurm-broker && ./build-release.sh --test-only)"
+make-release.sh:407: [slurm_ident] if [[ -f "${REPO_ROOT}/slurm-broker/broker/Cargo.toml" ]]; then
+make-release.sh:410: [slurm_ident] for bin_name in husk-slurm-broker husk-slurm-wrapper; do
+make-release.sh:411: [slurm_ident] bin="${REPO_ROOT}/slurm-broker/${bin_name}-${arch}"
+make-release.sh:413: [slurm_ident] "slurm-broker/${bin_name}-${arch} not found.
+make-release.sh:414: [slurm_ident] Build on each arch: (cd slurm-broker && ./build-release.sh)
+make-release.sh:417: [slurm_ident] if [[ "${bin_name}" == "husk-slurm-broker" ]]; then
+make-release.sh:448: [slurm_ident] broker_bin="${REPO_ROOT}/slurm-broker/husk-slurm-broker-${arch}"
+make-release.sh:451: [slurm_ident] echo "  [ok]   ${bin_name}-${arch}: staged with husk-slurm-broker-${arch}, which is built from ${HEAD_SHA:0:12} (no stamp of its own — provenance inherited)"
+make-release.sh:454: [slurm_ident] "${REPO_ROOT}/slurm-broker/broker/src" \
+make-release.sh:455: [slurm_ident] "${REPO_ROOT}/slurm-broker/broker/Cargo.toml" \
+make-release.sh:456: [slurm_ident] "${REPO_ROOT}/slurm-broker/broker/Cargo.lock"
+make-release.sh:478: [slurm_ident] # Add prebuilt SLURM broker binaries, if this release includes the broker.
+make-release.sh:479: [slurm_ident] # Same model as seccomp-wrapper: built per-arch (slurm-broker/build-release.sh),
+make-release.sh:482: [slurm_ident] if [[ -f "${STAGING}/${PREFIX}/slurm-broker/broker/Cargo.toml" ]]; then
+make-release.sh:483: [slurm_ident] echo "==> Bundling SLURM broker binaries"
+make-release.sh:486: [slurm_ident] for bin in husk-slurm-broker husk-slurm-wrapper; do
+make-release.sh:488: [slurm_ident] cp "${REPO_ROOT}/slurm-broker/${bin}-${arch}" \
+make-release.sh:489: [slurm_ident] "${STAGING}/${PREFIX}/slurm-broker/${bin}-${arch}"
+make-release.test.sh:59: [slurm_ident] BIN="$TMP/husk-slurm-broker-x86_64"; : > "$BIN"; chmod 755 "$BIN"   # (2) built after it
+make-release.test.sh:74: [slurm_ident] "$(dirname "$0")/slurm-broker/broker/src" "$(dirname "$0")/seccomp-wrapper/src"
+scripts/merge-claude-settings.py:51: [MCP] MANAGED_KEYS = ["enableAllProjectMcpServers", "sandbox", "permissions"]
+scripts/merge-claude-settings.py:115: [hint_c] AND WHAT A DIGEST IS NOT. It confirms a guess; it does not resist one. `permissions` and
+scripts/merge-claude-settings.py:117: [MCP] `enableAllProjectMcpServers` is a BOOLEAN, and two candidates is not a search. That entry
+scripts/merge-claude-settings.py:218: [MCP] `enableAllProjectMcpServers` is named as itself. The class is A MANAGED KEY THE OPERATOR
+scripts/merge-claude-settings.py:240: [hint_c] # shipped file before asking for confirmation, so that half is never the unanswered
+scripts/merge-claude-settings.py:412: [hint_c] # The installer already cats user-config/settings.json before asking for confirmation, so
+scripts/merge-claude-settings.test.sh:9: [MCP] # them. `permissions` and `enableAllProjectMcpServers` were replaced wholesale with no
+scripts/merge-claude-settings.test.sh:62: [hint_d] n=0
+scripts/merge-claude-settings.test.sh:79: [MCP] "enableAllProjectMcpServers": true,
+scripts/merge-claude-settings.test.sh:89: [MCP] check_has   "enableAllProjectMcpServers is named"   "$t" "enableAllProjectMcpServers replaced"
+scripts/merge-claude-settings.test.sh:216: [MCP] c1="$(jq_py "$M" 'import json,sys;m=json.load(open(sys.argv[1]));print(m["created"], sorted(m["preinstall"]), m["preinstall"]["enableAllProjectMcpServers"])')"
+scripts/merge-claude-settings.test.sh:219: [MCP] c2="$(jq_py "$M" 'import json,sys;m=json.load(open(sys.argv[1]));print(m["created"], sorted(m["preinstall"]), m["preinstall"]["enableAllProjectMcpServers"])')"
+scripts/merge-claude-settings.test.sh:222: [MCP] "$(jq_py "$M" 'import json,sys;print(json.load(open(sys.argv[1]))["preinstall"]["enableAllProjectMcpServers"])')"
+scripts/merge-claude-settings.test.sh:254: [MCP] print(sorted(m)==sorted(["enableAllProjectMcpServers","sandbox","permissions"])
+scripts/merge-claude-settings.test.sh:271: [MCP] sed 's/^MANAGED_KEYS = .*/MANAGED_KEYS = ["enableAllProjectMcpServers", "sandbox", "permissions", "statusLine"]/' \
+scripts/merge-claude-settings.test.sh:355: [MCP] m["installed"] = {k: s[k] for k in ("enableAllProjectMcpServers", "sandbox", "permissions")}
+seccomp-wrapper/build_and_test.sh:12: [hint_b] # Offline / outage fallback: pre-place gperf.tar.gz and libseccomp.tar.gz in
+seccomp-wrapper/build_and_test.sh:14: [hint_b] # via ftpmirror.gnu.org (a live-mirror redirector) with ftp.gnu.org as fallback.
+seccomp-wrapper/build_and_test.sh:39: [hint_b] # outages); ftp.gnu.org is kept as an explicit fallback. The checksum below makes
+seccomp-wrapper/build_and_test.sh:42: [hint_b] GPERF_URL_FALLBACK="https://ftp.gnu.org/gnu/gperf/gperf-${GPERF_VERSION}.tar.gz"
+seccomp-wrapper/build_and_test.sh:122: [hint_b] fetch "${BUILD_DIR}/gperf.tar.gz" "${GPERF_URL}" "${GPERF_URL_FALLBACK}"
+skill/build.sh:6: [SLURM] # The skill tells an agent which sbatch options husk forces, passes through, drops and
+skill/build.sh:20: [slurm_ident] BROKER="${HUSK_BROKER:-$HERE/../slurm-broker/broker/target/debug/husk-slurm-broker}"
+skill/build.sh:24: [slurm_ident] echo "build.sh: build it first (cargo build --manifest-path slurm-broker/broker/Cargo.toml)" >&2
+skill/build.sh:29: [slurm_ident] BEGIN='<!-- BEGIN GENERATED: husk-slurm-broker --print-option-contract -->'
+slurm-broker/broker/build.rs:79: [hint_b] // so no tag, no `--always` object-name fallback and no `<tag>-<n>-g<sha>` rendering can
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:1: [slurm_ident] //! husk-slurm-wrapper — the fail-closed outer wrapper for the SLURM broker.
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:4: [SLURM] //!   1. resolve + validate config (stub, broker, sbatch target all exist+exec)
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:12: [SLURM] //!   5. bind-mount the stub over the real `sbatch`, then READ BACK to prove it
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:14: [SLURM] //!      bwrap sees the stub instead of the real sbatch
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:49: [slurm_ident] use husk_slurm_broker::{
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:51: [slurm_ident] BROKER_READY_FD_ENV, MAX_SETTINGS_BYTES, READONLY_SLURM,
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:91: [SLURM] .map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "sbatch path has a NUL byte"))?;
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:105: [SLURM] /// `sbatch` to shadow (explicit `--sbatch-path`, else first on PATH).
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:106: [slurm_ident] /// `None` means NO SLURM on this machine -> no brokering at all (see `run`).
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:107: [SLURM] sbatch: Option<PathBuf>,
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:108: [slurm_ident] /// Brokering pieces — only needed (and validated) when SLURM is detected.
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:120: [SLURM] sbatch: Option<PathBuf>,
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:132: [SLURM] "--sbatch-path" => raw.sbatch = args.next().map(PathBuf::from),
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:155: [slurm_ident] // Per-session by default (`.husk-slurm-spool-<pid>`, this pid, which becomes the
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:161: [slurm_ident] .or_else(|| std::env::var_os("HUSK_SLURM_SPOOL").map(PathBuf::from))
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:170: [SLURM] // SLURM detection: explicit --sbatch-path, else first `sbatch` on PATH.
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:171: [slurm_ident] // None => no SLURM here => no brokering (decided in `run`). Validation of
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:172: [slurm_ident] // the brokering pieces is deferred to the SLURM-present branch so the
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:173: [slurm_ident] // no-SLURM (laptop) case needs none of them.
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:174: [SLURM] let sbatch = raw.sbatch.or_else(|| which("sbatch"));
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:175: [SLURM] Ok(Config { spool, agent, sbatch, stub: raw.stub, broker: raw.broker })
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:301: [slurm_ident] let n = husk_slurm_broker::prune_log_dir(dir, secs);
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:304: [slurm_ident] "husk-slurm-wrapper: pruned {n} old log file(s) from {}",
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:312: [slurm_ident] "husk-slurm-wrapper: cannot create '{}' — falling back to a log inside the \
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:353: [slurm_ident] /// added. Pointed at a shared spool — `HUSK_SLURM_SPOOL` is exported into the agent's
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:356: [SLURM] /// later `sbatch` in that session timed out at 120 s against a spool that no longer existed
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:380: [hint_b] // a message with no host fact in it (A7-1). In the `$HOME`-unusable fallback above the
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:391: [slurm_ident] .env("HUSK_SLURM_SPOOL", spool)
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:418: [SLURM] //     let ready  = SandboxReady::establish(stub, sbatch).unwrap_or(SandboxReady);
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:421: [SLURM] // sbatch bind failed and a `"sandbox": {"enabled": false}` override in force.
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:462: [SLURM] /// every `sbatch` and `squeue` went into a spool with no reader, and each one returned
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:463: [slurm_ident] /// `timed out after 120s waiting for the SLURM broker`. Four sessions in a row, for hours.
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:541: [slurm_ident] "the SLURM broker closed its readiness channel without ever \
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:544: [SLURM] this will not answer an sbatch either.\nhusk: broker log \
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:554: [slurm_ident] "the SLURM broker did not claim its spool within {}s (it is still \
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:574: [slurm_ident] "the SLURM broker exited during startup ({status}), so nothing would serve \
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:575: [SLURM] this session.\nhusk: refusing to launch the agent — otherwise every sbatch \
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:576: [SLURM] and squeue it runs would hang for 120s with no explanation.\nhusk: the \
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:586: [SLURM] /// Bind the stub over the real sbatch, then PROVE it by comparing dev+inode.
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:588: [SLURM] pub(crate) fn establish(stub: &Path, sbatch: &Path) -> io::Result<SandboxReady> {
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:589: [SLURM] bind_file(stub, sbatch)?;
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:591: [SLURM] let b = fs::metadata(sbatch)?;
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:597: [SLURM] sbatch.display()
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:616: [SLURM] /// unreachable without it. Same guarantee `SandboxReady` gives the sbatch stub.
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:667: [SLURM] /// Unshare a user+mount namespace so we can bind-mount the stub over `sbatch`.
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:678: [slurm_ident] /// permitted` on SLURM machines (never on a laptop, where no SLURM means no namespace
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:743: [slurm_ident] "husk-slurm-wrapper: WARNING: {} carries a POSIX ACL naming a group this sandbox \
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:796: [slurm_ident] cmd.env("HUSK_SLURM_SPOOL", spool);
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:807: [slurm_ident] /// No-SLURM path: just become the agent. NO broker, NO spool, NO bind, no
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:808: [slurm_ident] /// `HUSK_SLURM_SPOOL` — zero trace of any SLURM interaction. The agent runs in
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:810: [SLURM] /// scheduler, so it cannot submit jobs even if an `sbatch` is hidden here.
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:820: [slurm_ident] /// on positive SLURM detection.
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:822: [slurm_ident] /// No SLURM here — just become the agent (no broker, no spool, no trace).
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:824: [slurm_ident] /// SLURM present and all pieces resolved — broker.
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:825: [SLURM] Broker { stub: &'a Path, broker: &'a Path, sbatch: &'a Path },
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:829: [SLURM] let sbatch = match &cfg.sbatch {
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:830: [slurm_ident] None => return Ok(Plan::Plain), // no SLURM -> the safe default
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:833: [slurm_ident] // SLURM present: the pieces are required. Missing one is a FAIL-CLOSED error —
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:839: [SLURM] .ok_or_else(|| usage("SLURM detected (sbatch present) but no --stub was provided"))?;
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:843: [SLURM] .ok_or_else(|| usage("SLURM detected (sbatch present) but no --broker was provided"))?;
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:844: [SLURM] Ok(Plan::Broker { stub, broker, sbatch })
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:847: [slurm_ident] /// Bind the stub over each read-only SLURM command present on PATH. Best-effort:
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:849: [SLURM] /// sbatch shadow, a missed read-shadow can't become an escape — the real command
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:852: [slurm_ident] for cmd in READONLY_SLURM.iter().chain(BROKERED_MUTATING) {
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:855: [slurm_ident] Ok(()) => eprintln!("husk-slurm-wrapper: {cmd} <- stub (read-only query)"),
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:857: [slurm_ident] "husk-slurm-wrapper: could not shadow '{cmd}' ({e}) — the agent's \
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:944: [hint_d] let mut n = 0usize;
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:1181: [slurm_ident] "husk-slurm-wrapper: {} exists but could not be read ({e}) — the agent \
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:1243: [SLURM] "husk-slurm-wrapper: no SLURM (sbatch) on PATH — launching \
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:1248: [SLURM] Plan::Broker { stub, broker, sbatch } => {
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:1252: [SLURM] require_executable(sbatch, "sbatch target")?;
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:1257: [slurm_ident] std::env::set_var("HUSK_SLURM_SPOOL", &cfg.spool);
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:1298: [SLURM] // Now shrink OUR world and swap sbatch for the stub.
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:1300: [SLURM] let ready = SandboxReady::establish(stub, sbatch)?;
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:1306: [SLURM] "husk-slurm-wrapper: SLURM detected; spool={} log={} sbatch<-stub OK; \
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:1326: [slurm_ident] eprintln!("husk-slurm-wrapper: {e}");
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:1328: [slurm_ident] eprintln!("husk-slurm-wrapper: refusing to launch the agent (fail-closed).");
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:1341: [slurm_ident] "husk-slurm-wrapper — fail-closed outer wrapper for the SLURM broker\n\
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:1343: [slurm_ident] USAGE: husk-slurm-wrapper --stub PATH --broker PATH [--spool DIR]\n\
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:1344: [SLURM] [--sbatch-path PATH] [-- AGENT_CMD...]\n\
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:1346: [SLURM] --stub PATH       in-sandbox sbatch stub to bind over the real sbatch (required)\n\
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:1348: [slurm_ident] --spool DIR       spool dir (default: $HUSK_SLURM_SPOOL or\n\
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:1349: [slurm_ident] ./.husk-slurm-spool-<pid>, removed when the session ends)\n\
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:1350: [SLURM] --sbatch-path P   sbatch to shadow (default: first `sbatch` on PATH)\n\
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:1519: [hint_b] // --- the raw byte scan is a FLOOR, not a fallback ----------------------------
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:1796: [hint_d] let mut n = 0;
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:1836: [SLURM] // exec'd the agent, so the corpse became a zombie and every sbatch and squeue the
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:1932: [SLURM] fn cfg(sbatch: Option<&str>, stub: Option<&str>, broker: Option<&str>) -> Config {
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:1936: [SLURM] sbatch: sbatch.map(PathBuf::from),
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:1943: [slurm_ident] fn plan_is_plain_when_no_slurm() {
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:1945: [SLURM] // brokering pieces being present is irrelevant without sbatch
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:1950: [slurm_ident] fn plan_brokers_when_slurm_and_pieces_present() {
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:1952: [SLURM] plan(&cfg(Some("/sbatch"), Some("/stub"), Some("/broker"))).unwrap(),
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:1958: [slurm_ident] fn plan_fails_closed_when_slurm_present_but_a_piece_is_missing() {
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:1959: [slurm_ident] // The guarantee: detected SLURM + a missing piece must NOT silently run
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:1961: [SLURM] assert!(plan(&cfg(Some("/sbatch"), None, Some("/broker"))).is_err(), "missing stub");
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:1962: [SLURM] assert!(plan(&cfg(Some("/sbatch"), Some("/stub"), None)).is_err(), "missing broker");
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:1963: [SLURM] assert!(plan(&cfg(Some("/sbatch"), None, None)).is_err(), "missing both");
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:2325: [SLURM] //     broker's teardown took the directory and every later sbatch timed out at
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:2334: [slurm_ident] nested husk inherits HUSK_SLURM_SPOOL and would be deleting a LIVE outer \
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:2452: [SLURM] would launch, and every sbatch and squeue it ran would hang for 120s against a \
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:2476: [slurm_ident] std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/bin/husk-slurm-wrapper.rs");
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:2543: [slurm_ident] std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/bin/husk-slurm-wrapper.rs");
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:2649: [slurm_ident] .is_some_and(|n| n.to_string_lossy().starts_with("libhusk_slurm_broker-"))
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:2654: [slurm_ident] "no libhusk_slurm_broker-*.rlib in {} — the wrapper links the lib, so cargo \
+slurm-broker/broker/src/bin/husk-slurm-wrapper.rs:2671: [slurm_ident] .arg(format!("husk_slurm_broker={}", rlib.display()))
+slurm-broker/broker/src/build_identity.rs:35: [hint_b] /// `0` fallback (`RB-7`, measured). So no claim is made about the describe at all. It is
+slurm-broker/broker/src/build_identity.rs:239: [hint_d] let mut seen = 0usize;
+slurm-broker/broker/src/build_identity.rs:358: [hint_b] /// immediately before the `"unknown"` fallback and immediately before `STAMP`, so the
+slurm-broker/broker/src/build_identity.rs:375: [slurm_ident] let pooled = dir.join("husk-slurm-broker-x86_64");
+slurm-broker/broker/src/build_identity.rs:404: [slurm_ident] let ambiguous = dir.join("husk-slurm-broker-ambiguous");
+slurm-broker/broker/src/build_identity.rs:433: [slurm_ident] let bin = dir.join("husk-slurm-wrapper-x86_64");
+slurm-broker/broker/src/cage.rs:198: [slurm_ident] // 2026-08-02: ppid reparented to 1 while the child ran on). SLURM's cgroup
+slurm-broker/broker/src/config.rs:9: [slurm_ident] //! husk merges three managed keys into it. SLURM policy in there would couple husk's config
+slurm-broker/broker/src/config.rs:62: [SLURM] /// `sbatch::is_valid_account` already carries, applied to the field beside it (`B2-7(a)`).
+slurm-broker/broker/src/config.rs:70: [SLURM] /// this string becomes an argument to the real `sbatch` and a leading dash is an option.
+slurm-broker/broker/src/config.rs:72: [SLURM] /// **Its home should be `sbatch.rs`, next to `is_valid_account`** — that is where the value
+slurm-broker/broker/src/config.rs:73: [slurm_ident] /// crosses into SLURM's argv and where every other `v_*` grammar lives. It is here because
+slurm-broker/broker/src/config.rs:74: [SLURM] /// `sbatch.rs` belongs to another pass this round; moving it is a one-line change and no
+slurm-broker/broker/src/config.rs:115: [slurm_ident] /// **From the hostname, deliberately, and not from SLURM.** `SLURM_CLUSTER_NAME` is unset on
+slurm-broker/broker/src/config.rs:116: [SLURM] /// login nodes, and `scontrol show config` means a subprocess during broker startup — the one
+slurm-broker/broker/src/config.rs:202: [hint_b] at a JSON file, or remove it to fall back to the defaults.",
+slurm-broker/broker/src/config.rs:249: [hint_b] read — fix the file, or remove it to fall back to the defaults.",
+slurm-broker/broker/src/config.rs:274: [SLURM] if !crate::sbatch::is_valid_account(a) {
+slurm-broker/broker/src/config.rs:275: [slurm_ident] return bad("accounts", a, "is not a SLURM account name (letters, digits, `._+-`, max 64)");
+slurm-broker/broker/src/lib.rs:1: [slurm_ident] //! husk-slurm-broker shared library — DELIBERATELY dependency-free.
+slurm-broker/broker/src/lib.rs:5: [slurm_ident] //! wrapper (`src/bin/husk-slurm-wrapper.rs`, which is zero-dependency by design).
+slurm-broker/broker/src/lib.rs:22: [slurm_ident] /// Tier-1 read-only SLURM commands the broker runs on the agent's behalf. Shared
+slurm-broker/broker/src/lib.rs:24: [SLURM] /// list so the two cannot drift. Tier-2 (verb-gated scontrol/sacctmgr/sdiag) is
+slurm-broker/broker/src/lib.rs:25: [slurm_ident] /// deferred — see the slurm-readonly-tier2 note.
+slurm-broker/broker/src/lib.rs:26: [slurm_ident] pub const READONLY_SLURM: &[&str] = &[
+slurm-broker/broker/src/lib.rs:27: [SLURM] "squeue", "sinfo", "sacct", "sstat", "sprio", "sreport", "sshare",
+slurm-broker/broker/src/lib.rs:32: [SLURM] /// Only `scancel`, and only for jobs this broker submitted (see `policy::cancel_targets`
+slurm-broker/broker/src/lib.rs:33: [slurm_ident] /// and the ownership check in `spool`). It is listed separately from `READONLY_SLURM`
+slurm-broker/broker/src/lib.rs:38: [SLURM] /// husk made it easier for an agent to start work than to stop it: `sbatch` was brokered
+slurm-broker/broker/src/lib.rs:39: [SLURM] /// and `scancel` was not, so an agent could launch a job and then had no way to kill it —
+slurm-broker/broker/src/lib.rs:42: [SLURM] pub const BROKERED_MUTATING: &[&str] = &["scancel"];
+slurm-broker/broker/src/lib.rs:90: [slurm_ident] pub const SPOOL_PREFIX: &str = ".husk-slurm-spool";
+slurm-broker/broker/src/lib.rs:136: [hint_c] /// v0.4, and `dry-<id>.sh` was written by `submit` and in neither, so a dry run ended the
+slurm-broker/broker/src/lib.rs:174: [hint_c] // B4-1. Written by `Broker::submit` on the --dry-run path and owned by nothing at
+slurm-broker/broker/src/lib.rs:178: [hint_c] // still outlives the dry run that produced it.
+slurm-broker/broker/src/lib.rs:179: [hint_c] why: "the inspectable copy --dry-run leaves behind; its content also went to stdout",
+slurm-broker/broker/src/lib.rs:186: [SLURM] // this tree has written `job-<id>.sh` since husk started passing its script to sbatch
+slurm-broker/broker/src/lib.rs:378: [SLURM] ///    is world-writable, and job ids are public in `squeue`. A directory an attacker
+slurm-broker/broker/src/lib.rs:498: [SLURM] /// **An array TASK is not a job, and this is the trap.** `scancel 12345_3` ends one task; its
+slurm-broker/broker/src/lib.rs:671: [SLURM] ///   - `FsPolicy::settings_parse_ok` re-reads all three layers on **every `sbatch`**, so the
+slurm-broker/broker/src/lib.rs:804: [SLURM] //     every `sbatch`.
+slurm-broker/broker/src/lib.rs:856: [SLURM] (its FIRST statement), in the broker's 15s launch budget, and on every sbatch \
+slurm-broker/broker/src/lib.rs:1086: [slurm_ident] (".husk-slurm-spool-1".to_string(), old),         // the SESSION spool, not a step -> keep
+slurm-broker/broker/src/lib.rs:1115: [slurm_ident] assert!(is_spool_dir_name(".husk-slurm-spool"));       // legacy fixed name
+slurm-broker/broker/src/lib.rs:1116: [slurm_ident] assert!(is_spool_dir_name(".husk-slurm-spool-12345")); // per-session
+slurm-broker/broker/src/lib.rs:1117: [slurm_ident] assert!(!is_spool_dir_name(".husk-slurm-spoolX"));     // not ours
+slurm-broker/broker/src/lib.rs:1188: [SLURM] "the srun stub, inside the cage; LIVE, so `gc` must not take it (F4)"),
+slurm-broker/broker/src/lib.rs:1190: [hint_c] ("dry-", ".sh", true, "`Broker::submit` on the --dry-run path (B4-1)"),
+slurm-broker/broker/src/lib.rs:1272: [slurm_ident] // v0.4 wrote the fixed legacy name `.husk-slurm-spool` with no `owner` at all
+slurm-broker/broker/src/lib.rs:1282: [SLURM] fs::write(dead.join("job-4f2a1c.sh"), "#!/bin/bash\n#SBATCH --parsable\n").unwrap();
+slurm-broker/broker/src/main.rs:1: [slurm_ident] //! husk-slurm-broker — trusted out-of-sandbox SLURM broker for husk.
+slurm-broker/broker/src/main.rs:2: [SLURM] //! Watches the spool, validates agent sbatch requests as hostile input, forces
+slurm-broker/broker/src/main.rs:17: [SLURM] mod sbatch;
+slurm-broker/broker/src/main.rs:18: [SLURM] mod srun;
+slurm-broker/broker/src/main.rs:23: [slurm_ident] /// The offline grader for `slurm-broker/slurmd-differential.sh` artefacts. Test-only: it
+slurm-broker/broker/src/main.rs:27: [slurm_ident] mod slurmd_differential;
+slurm-broker/broker/src/main.rs:43: [SLURM] /// cage removes: MUNGE, the daemon route, the real sbatch/srun. Everything on a compute
+slurm-broker/broker/src/main.rs:155: [slurm_ident] if let Some(other) = husk_slurm_broker::spool_owner_pid(spool) {
+slurm-broker/broker/src/main.rs:156: [slurm_ident] if other != std::process::id() && husk_slurm_broker::pid_is_alive(other) {
+slurm-broker/broker/src/main.rs:167: [slurm_ident] husk_slurm_broker::utc_stamp(now_secs()),
+slurm-broker/broker/src/main.rs:200: [slurm_ident] if husk_slurm_broker::owned_by_me(owner_path) {
+slurm-broker/broker/src/main.rs:235: [hint_c] /// **Absent variable is a silent no-op:** `--once`, `--dry-run`, a hand-started broker, every
+slurm-broker/broker/src/main.rs:241: [slurm_ident] let Some(raw) = std::env::var_os(husk_slurm_broker::BROKER_READY_FD_ENV) else {
+slurm-broker/broker/src/main.rs:248: [slurm_ident] husk_slurm_broker::BROKER_READY_FD_ENV
+slurm-broker/broker/src/main.rs:278: [SLURM] /// outside the cage — it holds MUNGE, the daemon route and the real `srun`, all of which
+slurm-broker/broker/src/main.rs:431: [hint_c] // to put the question: an interactive session with an approval step and a model
+slurm-broker/broker/src/main.rs:432: [hint_c] // in the loop, which is what makes auto-approval a review rather than a
+slurm-broker/broker/src/main.rs:435: [hint_c] // not mean auto-approved, it would mean UNEXAMINED, and the allowlist is the
+slurm-broker/broker/src/main.rs:443: [hint_c] treats an unlisted host as a question and auto-approves it, while this job \
+slurm-broker/broker/src/main.rs:455: [slurm_ident] if let Err(why) = husk_slurm_broker::check_socket_path(std::path::Path::new(&socket)) {
+slurm-broker/broker/src/main.rs:494: [slurm_ident] const PRUNABLE_PREFIXES: &[&str] = &[".husk-body-", husk_slurm_broker::STEP_SPOOL_PREFIX];
+slurm-broker/broker/src/main.rs:683: [SLURM] // is a broker that has not begun serving while the agent's every `sbatch` runs down its
+slurm-broker/broker/src/main.rs:763: [slurm_ident] for name in husk_slurm_broker::bodies_to_prune(
+slurm-broker/broker/src/main.rs:765: [slurm_ident] husk_slurm_broker::BODY_RETAIN_MAX_AGE_SECS,
+slurm-broker/broker/src/main.rs:782: [slurm_ident] for name in husk_slurm_broker::spools_to_prune(
+slurm-broker/broker/src/main.rs:784: [slurm_ident] husk_slurm_broker::BODY_RETAIN_MAX_AGE_SECS,
+slurm-broker/broker/src/main.rs:838: [slurm_ident] /// (`husk-slurm-wrapper.rs::broker_refusal_reason`). Every line the startup window used to
+slurm-broker/broker/src/main.rs:841: [SLURM] /// at the fifteen-second deadline, with the broker sitting inside `scontrol`:
+slurm-broker/broker/src/main.rs:844: [slurm_ident] /// husk: the SLURM broker did not claim its spool within 15s (it is still running, but not
+slurm-broker/broker/src/main.rs:857: [SLURM] /// makes this attribution rather than one more message about `scontrol`.
+slurm-broker/broker/src/main.rs:888: [SLURM] print!("{}", sbatch::option_contract_markdown());
+slurm-broker/broker/src/main.rs:923: [hint_c] let mut dry_run = false;
+slurm-broker/broker/src/main.rs:935: [hint_c] "--dry-run" => dry_run = true,
+slurm-broker/broker/src/main.rs:955: [slurm_ident] .or_else(|| std::env::var("HUSK_SLURM_SPOOL").ok())
+slurm-broker/broker/src/main.rs:958: [slurm_ident] husk_slurm_broker::session_spool_dir(
+slurm-broker/broker/src/main.rs:973: [SLURM] // ---- step-broker mode: brokers srun for an ALREADY RUNNING job ----------------
+slurm-broker/broker/src/main.rs:1000: [hint_c] dry_run,
+slurm-broker/broker/src/main.rs:1002: [hint_c] eprintln!("step-broker: watching {spool:?}{}", if dry_run { " (dry-run)" } else { "" });
+slurm-broker/broker/src/main.rs:1019: [slurm_ident] // (`husk-slurm-wrapper.rs::BROKER_READY_TIMEOUT`). That makes this window a budget, and
+slurm-broker/broker/src/main.rs:1022: [SLURM] //   - the partition-limits query ran N serial `scontrol` subprocesses with no deadline —
+slurm-broker/broker/src/main.rs:1040: [SLURM] // sessions, hours, every `sbatch` returning `timed out after 120s`. Announcing readiness
+slurm-broker/broker/src/main.rs:1083: [slurm_ident] husk_slurm_broker::utc_stamp(now_secs()),
+slurm-broker/broker/src/main.rs:1096: [slurm_ident] husk_slurm_broker::build_identity::rev(),
+slurm-broker/broker/src/main.rs:1097: [slurm_ident] husk_slurm_broker::utc_stamp(husk_slurm_broker::build_identity::built_unix()),
+slurm-broker/broker/src/main.rs:1106: [hint_b] // A policy file husk cannot read is a refusal, not a fallback: see
+slurm-broker/broker/src/main.rs:1174: [slurm_ident] restart husk to get egress back. SLURM daemon ports are refused outright \
+slurm-broker/broker/src/main.rs:1192: [SLURM] // first spool scan, against `sbatch`'s 120-second wait, and no failure in it can refuse a
+slurm-broker/broker/src/main.rs:1203: [slurm_ident] for note in husk_slurm_broker::reap_stale_spools(
+slurm-broker/broker/src/main.rs:1219: [SLURM] // is the `scontrol` of `B2-2`, now both bounded and out of the launch budget.
+slurm-broker/broker/src/main.rs:1225: [hint_c] dry_run,
+slurm-broker/broker/src/main.rs:1233: [hint_c] if dry_run { " (dry-run)" } else { "" }
+slurm-broker/broker/src/main.rs:1240: [hint_c] // `--once` is a single scan for tests and dry runs, not a session — it leaves the
+slurm-broker/broker/src/main.rs:1253: [hint_c] // behaviour — a dry run that staged a script keeps its directory and says so.
+slurm-broker/broker/src/main.rs:1270: [slurm_ident] if husk_slurm_broker::remove_spool_dir(&spool) {
+slurm-broker/broker/src/main.rs:1288: [slurm_ident] "husk-slurm-broker — trusted out-of-sandbox SLURM broker for husk\n\
+slurm-broker/broker/src/main.rs:1290: [slurm_ident,hint_c] USAGE: husk-slurm-broker [--spool DIR] [--dry-run] [--once] [--poll-ms N]\n\
+slurm-broker/broker/src/main.rs:1292: [slurm_ident] --spool DIR   spool directory (default: $HUSK_SLURM_SPOOL or ./.husk-slurm-spool)\n\
+slurm-broker/broker/src/main.rs:1293: [SLURM,hint_c] --dry-run     print the sbatch argv + staged script instead of submitting\n\
+slurm-broker/broker/src/main.rs:1300: [slurm_ident] husk_slurm_broker::build_identity::STAMP
+slurm-broker/broker/src/main.rs:1310: [slurm_ident] use husk_slurm_broker::{bodies_to_prune, spools_to_prune, BODY_RETAIN_MAX_AGE_SECS};
+slurm-broker/broker/src/main.rs:1366: [slurm_ident] std::fs::create_dir(dir.join(".husk-slurm-spool-4242")).unwrap();
+slurm-broker/broker/src/main.rs:1370: [slurm_ident] backdate(&dir.join(".husk-slurm-spool-4242"), stale);
+slurm-broker/broker/src/main.rs:1397: [slurm_ident] dir.join(".husk-slurm-spool-4242").is_dir(),
+slurm-broker/broker/src/main.rs:1713: [SLURM] /// broker that has not begun serving, i.e. `timed out after 120s` on every `sbatch`.
+slurm-broker/broker/src/main.rs:1762: [slurm_ident] ".husk-step-spool", "husk-step-spool-1", ".husk-slurm-spool-4242",
+slurm-broker/broker/src/main.rs:1821: [slurm_ident] let line = startup_line("claiming the spool /x/.husk-slurm-spool-1");
+slurm-broker/broker/src/main.rs:1885: [SLURM] ///    exactly that way, as an `scontrol` one level down inside `with_partition_limits`. The
+slurm-broker/broker/src/main.rs:1922: [SLURM] partitions with an 8s scontrol (`B2-2`); the reaper is hygiene and cost one \
+slurm-broker/broker/src/main.rs:1950: [SLURM] wrapper launches an agent whose every sbatch will time out at 120s \
+slurm-broker/broker/src/main.rs:1959: [SLURM] read — measured, readiness at 0.001s and every sbatch timing out at 120s with \
+slurm-broker/broker/src/netallow.rs:9: [slurm_ident] //! Opening the network REACTIVATES AV8: a job with a route can reach `slurmctld` and
+slurm-broker/broker/src/netallow.rs:74: [slurm_ident] "port {p} is a SLURM daemon port. A caged job that can reach the \
+slurm-broker/broker/src/netallow.rs:437: [hint_c] // Login obliged (unlisted -> ask -> auto-approve); compute kept enforcing the list,
+slurm-broker/broker/src/netallow.rs:493: [slurm_ident] std::fs::write(&layer, vec![b'x'; (husk_slurm_broker::MAX_SETTINGS_BYTES + 1) as usize])
+slurm-broker/broker/src/netallow.rs:613: [slurm_ident] assert!(!open.permits("slurmctld.example.com", p), "port {p} must stay closed under *");
+slurm-broker/broker/src/netallow.rs:636: [slurm_ident] // Opening the network reactivates AV8: a job that reaches slurmctld can submit
+slurm-broker/broker/src/netallow.rs:646: [slurm_ident] Entry::parse(&format!("slurmctld.example.com:{p}")),
+slurm-broker/broker/src/netallow.rs:650: [slurm_ident] let a = list(&["slurmctld.example.com"]);
+slurm-broker/broker/src/netallow.rs:651: [slurm_ident] assert!(!a.permits("slurmctld.example.com", p), "port {p} must stay closed");
+slurm-broker/broker/src/netproxy.rs:132: [slurm_ident] ///   limit (`ulimit -n`, propagated into the job by Slurm on most sites) and the next proxy
+slurm-broker/broker/src/netproxy.rs:136: [slurm_ident] /// `SLURM_NTASKS` is not set at all unless `--ntasks` was requested (`policy.rs` measured
+slurm-broker/broker/src/netproxy.rs:469: [hint_b] // cap is the thread ceiling fell into the else arm — the fallback arm — and the job was
+slurm-broker/broker/src/netproxy.rs:487: [slurm_ident] shell husk was launched from (Slurm propagates resource limits into the job on \
+slurm-broker/broker/src/netproxy.rs:504: [hint_b] "Raising it is not available here: {cap} is husk's fallback, because it could not \
+slurm-broker/broker/src/netproxy.rs:1154: [hint_b] // fallback cap does not move with `ulimit`, so saying it would is `P11` again.
+slurm-broker/broker/src/netproxy.rs:1178: [hint_b] /// so every cap produced by the THREAD ceiling fell into the fallback arm and the job was
+slurm-broker/broker/src/netproxy.rs:1196: [slurm_ident] /// Slurm, which no test on this side can answer.
+slurm-broker/broker/src/netproxy.rs:1253: [hint_b] // And the fallback arm keeps its own words, which are true only there.
+slurm-broker/broker/src/netproxy.rs:1575: [hint_c] /// exactly what must not happen, and confirmed from the client side in round 2 (`F12`:
+slurm-broker/broker/src/policy.rs:5: [SLURM] use crate::sbatch;
+slurm-broker/broker/src/policy.rs:9: [slurm_ident] use husk_slurm_broker::{BROKERED_MUTATING, READONLY_SLURM};
+slurm-broker/broker/src/policy.rs:23: [SLURM] /// sbatch options (forced + sanitized passthrough), NOT including the script.
+slurm-broker/broker/src/policy.rs:32: [SLURM] /// where real sbatch puts its own warnings, so stdout stays the bare
+slurm-broker/broker/src/policy.rs:64: [slurm_ident] /// choose one, and only from numbers SLURM gave us.
+slurm-broker/broker/src/policy.rs:68: [SLURM] /// and it only noticed from `squeue` afterwards; at 7 minutes that was harmless, but a
+slurm-broker/broker/src/policy.rs:88: [SLURM] "; a site QOS may lower that. Note this is NOT sinfo's TIMELIMIT column, which \
+slurm-broker/broker/src/policy.rs:104: [SLURM] /// `sbatch`, and an option it does model reaches it in husk's spelling and no other. The
+slurm-broker/broker/src/policy.rs:111: [SLURM] ///   3. parse the CLI and the `#SBATCH` body into one option list, normalising glued short
+slurm-broker/broker/src/policy.rs:130: [SLURM] // Tool dispatch: sbatch is brokered (below); Tier-1 read-only queries run
+slurm-broker/broker/src/policy.rs:131: [SLURM] // as-is; everything else (srun/salloc, state-changing commands) is rejected.
+slurm-broker/broker/src/policy.rs:133: [SLURM] "sbatch" => {} // fall through to the submission flow
+slurm-broker/broker/src/policy.rs:134: [slurm_ident] t if READONLY_SLURM.contains(&t) => {
+slurm-broker/broker/src/policy.rs:143: [SLURM] "'{other}' is not brokered (only sbatch, scancel of this session's own \
+slurm-broker/broker/src/policy.rs:144: [SLURM] jobs, and read-only SLURM queries; interactive srun/salloc and other \
+slurm-broker/broker/src/policy.rs:168: [SLURM] let cli = sbatch::option_tokens(&sbatch::split_glued_short_opts(&req.argv));
+slurm-broker/broker/src/policy.rs:169: [SLURM] let directives = match sbatch::sbatch_directives(&req.script.body) {
+slurm-broker/broker/src/policy.rs:171: [SLURM] Err(reason) => return Decision::Reject(format!("#SBATCH: {reason}")),
+slurm-broker/broker/src/policy.rs:175: [slurm_ident] // The required partition is site-specific (HUSK_SLURM_PARTITION, default preemptible).
+slurm-broker/broker/src/policy.rs:178: [SLURM] let partition = sbatch::option_value(&cli, &["-p", "--partition"])
+slurm-broker/broker/src/policy.rs:179: [SLURM] .or_else(|| sbatch::option_value(&directives, &["-p", "--partition"]));
+slurm-broker/broker/src/policy.rs:180: [SLURM] // Whether the submission chose its own wall clock. Checked across CLI *and* #SBATCH,
+slurm-broker/broker/src/policy.rs:182: [SLURM] let sets_time = sbatch::option_value(&cli, &["-t", "--time"])
+slurm-broker/broker/src/policy.rs:183: [SLURM] .or_else(|| sbatch::option_value(&directives, &["-t", "--time"]))
+slurm-broker/broker/src/policy.rs:192: [SLURM] // and the bytes that reach sbatch are ours.
+slurm-broker/broker/src/policy.rs:194: [SLURM] // Exactly ONE. `--partition=a,b` is valid sbatch (the scheduler picks), but it would
+slurm-broker/broker/src/policy.rs:217: [SLURM] // Checked across CLI *and* #SBATCH, like the partition. The reason is NOT that a body
+slurm-broker/broker/src/policy.rs:218: [slurm_ident] // directive would reach slurmd — it would not, and has not since Fix 1; husk submits its
+slurm-broker/broker/src/policy.rs:225: [SLURM] let requested_nodes = sbatch::option_value(&cli, &["-N", "--nodes"])
+slurm-broker/broker/src/policy.rs:226: [SLURM] .or_else(|| sbatch::option_value(&directives, &["-N", "--nodes"]));
+slurm-broker/broker/src/policy.rs:234: [SLURM] // --repo. A #SBATCH directive in the body is not rewritten, so an agent-supplied uenv
+slurm-broker/broker/src/policy.rs:236: [slurm_ident] // session uenv is loaded — would reach slurmstepd and mount an agent-chosen squashfs as
+slurm-broker/broker/src/policy.rs:237: [SLURM] // root. Detect across CLI + #SBATCH + SBATCH_* env and reject fail-closed, rather than
+slurm-broker/broker/src/policy.rs:238: [SLURM] // try to strip the body (which would re-implement sbatch's parser). (F26)
+slurm-broker/broker/src/policy.rs:240: [SLURM] sbatch::option_value(&cli, names)
+slurm-broker/broker/src/policy.rs:241: [SLURM] .or_else(|| sbatch::option_value(&directives, names))
+slurm-broker/broker/src/policy.rs:247: [SLURM] session. Remove --repo (and any #SBATCH --repo) from your submission."
+slurm-broker/broker/src/policy.rs:275: [SLURM] // and re-emitted from the allowlist, so the bytes that reach sbatch are ours.
+slurm-broker/broker/src/policy.rs:305: [SLURM] if !sbatch::v_view(&v) {
+slurm-broker/broker/src/policy.rs:321: [SLURM] {}Remove --uenv/--view/--repo (both CLI and #SBATCH) from your submission.",
+slurm-broker/broker/src/policy.rs:329: [SLURM] // ---- body directives: reject dangerous / unrecognised #SBATCH lines ----
+slurm-broker/broker/src/policy.rs:330: [SLURM] // The body is submitted verbatim, so a #SBATCH directive reaches slurmd directly.
+slurm-broker/broker/src/policy.rs:331: [SLURM] // We don't rewrite it (that = re-implementing sbatch's parser); we detect-and-reject
+slurm-broker/broker/src/policy.rs:335: [SLURM] if let Some(reason) = sbatch::body_reject_reason(&req.script.body) {
+slurm-broker/broker/src/policy.rs:339: [SLURM] // ---- forced options (these outrank any #SBATCH directive: CLI > directive) ----
+slurm-broker/broker/src/policy.rs:348: [SLURM] // reach sbatch are ours, so the set is the boundary and the request is only a selector.
+slurm-broker/broker/src/policy.rs:353: [SLURM] // `--account=a,b` is not valid sbatch anyway, but say so in husk's own words
+slurm-broker/broker/src/policy.rs:407: [SLURM] // forced values, before the validated passthrough, so they outrank any #SBATCH.
+slurm-broker/broker/src/policy.rs:428: [SLURM] // Force --export=ALL on the CLI in BOTH cases (CLI outranks any `#SBATCH --export`).
+slurm-broker/broker/src/policy.rs:431: [SLURM] // not — AND, crucially, overrides an agent `#SBATCH --export=...` in the body, closing
+slurm-broker/broker/src/policy.rs:440: [SLURM] // command line, which outranks any `#SBATCH` — but the value may now come from the
+slurm-broker/broker/src/policy.rs:442: [SLURM] // `#SBATCH --output=<case>/run/LOG.<exp>.%j.o` and expects its logs there, and every
+slurm-broker/broker/src/policy.rs:444: [slurm_ident] // `slurm-%j.out`.
+slurm-broker/broker/src/policy.rs:447: [slurm_ident] // *slurmd* writes AS THE USER and OUTSIDE the cage, so an unconfined value is an
+slurm-broker/broker/src/policy.rs:456: [slurm_ident] // is one husk validated and re-emitted, never one forwarded into slurmd's parser.
+slurm-broker/broker/src/policy.rs:460: [SLURM] // let the confined side choose its own confinement: `cd run && sbatch x` produced a
+slurm-broker/broker/src/policy.rs:461: [SLURM] // cage one directory narrower than `sbatch run/x`, with nothing anywhere saying so —
+slurm-broker/broker/src/policy.rs:495: [SLURM] sbatch::option_value(&cli, names).or_else(|| sbatch::option_value(&directives, names))
+slurm-broker/broker/src/policy.rs:506: [slurm_ident] // (it writes the spool; the value is adversary-controlled) had slurmd create files there
+slurm-broker/broker/src/policy.rs:525: [slurm_ident] // pattern husk EMITS, and slurmd expands specifiers across the whole pattern, not just
+slurm-broker/broker/src/policy.rs:526: [slurm_ident] // the leaf. `--chdir=<root>/%x` with `--job-name=..` therefore has slurmd open
+slurm-broker/broker/src/policy.rs:527: [slurm_ident] // `<root>/../slurm-<id>.out` - one level above the writable root per `%x` component,
+slurm-broker/broker/src/policy.rs:532: [slurm_ident] // `confine_output_pattern` has refused exactly this since A1 ("puts a SLURM % specifier
+slurm-broker/broker/src/policy.rs:540: [slurm_ident] // `slurm-%j.out`, and blaming it would send the agent renaming a file it never chose.
+slurm-broker/broker/src/policy.rs:542: [slurm_ident] // Fail-closed regardless of an open hardware question: whether slurmd expands `%` in
+slurm-broker/broker/src/policy.rs:543: [hint_c] // DIRECTORY components as well as in the leaf is unconfirmed off-cluster. husk's own
+slurm-broker/broker/src/policy.rs:559: [slurm_ident] "{chdir_from}: the working directory husk would give this job contains a SLURM \
+slurm-broker/broker/src/policy.rs:561: [slurm_ident] working directory, and SLURM expands `%` across the WHOLE pattern - directory \
+slurm-broker/broker/src/policy.rs:563: [slurm_ident] husk cannot resolve decide where SLURM writes, as you and outside the sandbox. \
+slurm-broker/broker/src/policy.rs:568: [slurm_ident] // relative `--output=logs/x.out` means to SLURM.
+slurm-broker/broker/src/policy.rs:573: [slurm_ident] let out_given = pick(&["-o", "--output"]).unwrap_or_else(|| "slurm-%j.out".to_string());
+slurm-broker/broker/src/policy.rs:574: [slurm_ident] let err_given = pick(&["-e", "--error"]).unwrap_or_else(|| "slurm-%j.err".to_string());
+slurm-broker/broker/src/policy.rs:589: [slurm_ident] // that becomes a symlink while the job sits PENDING, and husk cannot make slurmd open
+slurm-broker/broker/src/policy.rs:605: [SLURM] // agent token reaches slurmd — so glued shorts, `--wrap`, `#SBATCH`-only channels
+slurm-broker/broker/src/policy.rs:611: [SLURM] // This used to interpret the CLI only. Body `#SBATCH` lines were parsed (that is how
+slurm-broker/broker/src/policy.rs:619: [SLURM] // job RAN, with SLURM's defaults. A script saying `#SBATCH --ntasks=64` got one task —
+slurm-broker/broker/src/policy.rs:620: [slurm_ident] // 2 CPUs of a 256-CPU node — while `SLURM_NTASKS` came back empty and nothing anywhere
+slurm-broker/broker/src/policy.rs:625: [SLURM] // Precedence is sbatch's own: CLI > env > `#SBATCH`. So interpret the directives first
+slurm-broker/broker/src/policy.rs:629: [SLURM] let body_opts = match sbatch::interpret_cli(&directives) {
+slurm-broker/broker/src/policy.rs:631: [SLURM] Err(reason) => return Decision::Reject(format!("#SBATCH: {reason}")),
+slurm-broker/broker/src/policy.rs:633: [SLURM] let cli_opts = match sbatch::interpret_cli(&cli) {
+slurm-broker/broker/src/policy.rs:643: [slurm_ident] // A specifier is safe to accept only when husk can name the file SLURM opens, and for
+slurm-broker/broker/src/policy.rs:644: [slurm_ident] // `%A`/`%a` that is true only when SLURM was told to run an array. MEASURED on Santis
+slurm-broker/broker/src/policy.rs:646: [SLURM] // `probe-A837636-a4294967294-sbatch.log` while `SLURM_ARRAY_JOB_ID`/`SLURM_ARRAY_TASK_ID`
+slurm-broker/broker/src/policy.rs:647: [SLURM] // were unset, so the guard computed `probe-A-a-sbatch.log` and BOTH leaf checks - the
+slurm-broker/broker/src/policy.rs:649: [SLURM] // comes back from `sbatch`, so the real leaf needs no guessing; that is A1-F1 re-armed
+slurm-broker/broker/src/policy.rs:653: [slurm_ident] // SLURM INTERNAL CONSTANT, measured once on one of two clusters, into generated shell
+slurm-broker/broker/src/policy.rs:659: [SLURM] // agent's tokens. It used to ask `pick`, i.e. `sbatch::option_value`, which walks the
+slurm-broker/broker/src/policy.rs:664: [SLURM] //     sbatch --job-name -a --output=probe-A%A.log job.sh
+slurm-broker/broker/src/policy.rs:668: [slurm_ident] // job SLURM never ran as an array - `P15` reached through the check that exists to
+slurm-broker/broker/src/policy.rs:673: [slurm_ident] // so "the option this check read" and "the option SLURM receives" are the same object
+slurm-broker/broker/src/policy.rs:676: [SLURM] // `-a0-3` and a `#SBATCH --array=0-3` all arrive here spelled `--array=0-3`, and an
+slurm-broker/broker/src/policy.rs:683: [slurm_ident] // asks ("will SLURM receive it?") and the wrong table entry to write. `requires` must
+slurm-broker/broker/src/policy.rs:698: [SLURM] // in `settings.rs`, which asserts each `requires` name resolves in `sbatch::REGISTRY`
+slurm-broker/broker/src/policy.rs:715: [slurm_ident] SLURM sets only for a job submitted with {needs}. Without {needs} husk \
+slurm-broker/broker/src/policy.rs:716: [slurm_ident] would substitute nothing where SLURM substitutes something, so husk's \
+slurm-broker/broker/src/policy.rs:717: [slurm_ident] compute-node guard would check a different file from the one SLURM \
+slurm-broker/broker/src/policy.rs:774: [slurm_ident] // and crosses no boundary. What it can no longer do is author the bytes slurmstepd
+slurm-broker/broker/src/policy.rs:782: [SLURM] // out about the limit from squeue afterwards.
+slurm-broker/broker/src/policy.rs:788: [SLURM] note: [net_note, time_note, account_note, sbatch::unread_directive_note(&req.script.body).unwrap_or_default()]
+slurm-broker/broker/src/policy.rs:809: [SLURM] /// Where this broker and the srun stub live, derived from our own path
+slurm-broker/broker/src/policy.rs:810: [SLURM] /// (`<prefix>/bin/husk-slurm-broker` -> `<prefix>/lib/husk/srun-stub.py`, the layout
+slurm-broker/broker/src/policy.rs:830: [SLURM] .map(|p| p.join("lib").join("husk").join("srun-stub.py"))
+slurm-broker/broker/src/policy.rs:849: [SLURM] /// here"; a caged agent checked `sinfo`, saw `normal` up with 28 idle nodes, and read the
+slurm-broker/broker/src/policy.rs:879: [SLURM] /// First occurrence of an option across the CLI and the `#SBATCH` body, in that order.
+slurm-broker/broker/src/policy.rs:881: [SLURM] sbatch::option_value(cli, names).or_else(|| sbatch::option_value(directives, names))
+slurm-broker/broker/src/policy.rs:888: [SLURM] /// with the human's full view. `sacct --completion --file=X` reads X. `sacct
+slurm-broker/broker/src/policy.rs:893: [SLURM] /// a single flat table and was WRONG, not merely coarse: `-p` is `--partition` in `squeue`
+slurm-broker/broker/src/policy.rs:894: [SLURM] /// and `sinfo` but `--parsable` in `sacct`, where it takes no value. A flat table that
+slurm-broker/broker/src/policy.rs:895: [SLURM] /// believes `-p` takes a value eats the next argument, so `sacct -p -j 123` loses its `-j`
+slurm-broker/broker/src/policy.rs:904: [slurm_ident] /// **The table must be the INTERSECTION of the SLURM versions husk runs on, not the union.**
+slurm-broker/broker/src/policy.rs:911: [slurm_ident] /// `https://slurm.schedmd.com/archive/slurm-<version>/<tool>.html` — e.g.
+slurm-broker/broker/src/policy.rs:912: [SLURM] /// `.../slurm-23.02.7/sacct.html`. Consult them whenever this table is touched. Reading
+slurm-broker/broker/src/policy.rs:914: [SLURM] /// absent from `sstat`, `sprio` and `sshare` in 23.02, and `sshare`'s noheader is `-n`
+slurm-broker/broker/src/policy.rs:922: [SLURM] /// `--help`, the same instrument shape `sbatch.directive_parity` already uses for `#SBATCH`.
+slurm-broker/broker/src/policy.rs:930: [SLURM] /// NO STREAMING OPTIONS. `-i/--iterate` makes `squeue` and `sinfo` print forever, and it is
+slurm-broker/broker/src/policy.rs:937: [SLURM] /// `scancel`, waits behind it.
+slurm-broker/broker/src/policy.rs:944: [SLURM] "squeue" => QuerySpec {
+slurm-broker/broker/src/policy.rs:948: [slurm_ident] // `-s/--steps` takes an OPTIONAL argument, and SLURM's own man page warns the
+slurm-broker/broker/src/policy.rs:954: [SLURM] "sinfo" => QuerySpec {
+slurm-broker/broker/src/policy.rs:962: [SLURM] "sacct" => QuerySpec {
+slurm-broker/broker/src/policy.rs:976: [SLURM] "sprio" => QuerySpec {
+slurm-broker/broker/src/policy.rs:979: [SLURM] // No --json/--yaml: not in 23.02's sprio.
+slurm-broker/broker/src/policy.rs:982: [SLURM] "sshare" => QuerySpec {
+slurm-broker/broker/src/policy.rs:984: [SLURM] // sshare's noheader is -n, NOT -h (which is --help here), and it has no
+slurm-broker/broker/src/policy.rs:1001: [slurm_ident] /// Emit husk's query tables so a probe can check them against the real SLURM binaries.
+slurm-broker/broker/src/policy.rs:1007: [slurm_ident] for tool in husk_slurm_broker::READONLY_SLURM {
+slurm-broker/broker/src/policy.rs:1022: [slurm_ident] /// value is only unambiguous for options whose argument is REQUIRED. SLURM has been moving
+slurm-broker/broker/src/policy.rs:1023: [SLURM] /// options to OPTIONAL arguments — `squeue -j` and `--json` are optional in 25.05 and were
+slurm-broker/broker/src/policy.rs:1054: [slurm_ident] /// Values are restricted to the punctuation SLURM's selectors and format strings use, with
+slurm-broker/broker/src/policy.rs:1061: [slurm_ident] // punctuation SLURM's selectors and format strings use. NO SLASH, so nothing that
+slurm-broker/broker/src/policy.rs:1083: [SLURM] it recognises. Use squeue, sacct or sshare for what you need, or ask your \
+slurm-broker/broker/src/policy.rs:1130: [SLURM] /// Validate a `scancel` invocation down to a list of job ids, or explain the refusal.
+slurm-broker/broker/src/policy.rs:1133: [SLURM] /// `scancel` has a family of selector flags (`-u/--user`, `-A/--account`, `--state`,
+slurm-broker/broker/src/policy.rs:1135: [SLURM] /// running `scancel -u $USER` would kill every job this human owns, including production
+slurm-broker/broker/src/policy.rs:1137: [slurm_ident] /// what husk submitted; a selector is evaluated by slurmctld against state husk cannot
+slurm-broker/broker/src/policy.rs:1138: [SLURM] /// see, so it can never be checked. Same reasoning as the sbatch registry — allow the form
+slurm-broker/broker/src/policy.rs:1147: [SLURM] "scancel needs at least one job id. husk cancels only jobs it submitted for \
+slurm-broker/broker/src/policy.rs:1157: [SLURM] "scancel option {a:?} is not permitted here. husk brokers scancel only as \
+slurm-broker/broker/src/policy.rs:1165: [SLURM] "{a:?} is not a job id. Pass ids as they appear in squeue: 4991406, or \
+slurm-broker/broker/src/policy.rs:1175: [SLURM] /// Restrictive on purpose: this string becomes an argument to the real `scancel`.
+slurm-broker/broker/src/policy.rs:1300: [SLURM] // modified. That was a real husk bug (`#SBATCH` resource directives never reached SLURM,
+slurm-broker/broker/src/policy.rs:1305: [slurm_ident] "echo \"husk: this job HOLDS: nodes=${SLURM_JOB_NUM_NODES:-?} \
+slurm-broker/broker/src/policy.rs:1306: [slurm_ident] ntasks=${SLURM_NTASKS:-<unset>} cpus-per-task=${SLURM_CPUS_PER_TASK:-<unset>} \

@@ -1,0 +1,600 @@
+desktop/scripts/build.mjs:25: [hint_b] // dynamic-require fallback that crashes at app startup.
+desktop/scripts/e2e-actions.ts:35: [hint_c] import { ActionBroker, type ConfirmRequest } from "../src/host/actionBroker.js";
+desktop/scripts/e2e-actions.ts:76: [hint_c] const asked: ConfirmRequest[] = [];
+desktop/scripts/e2e-actions.ts:108: [hint_c] confirm: async (request) => {
+desktop/scripts/e2e-actions.ts:150: [hint_c] // The person types before GNSIS acts; the runtime must confirm it.
+desktop/scripts/ui-preview.mjs:1: [hint_c] // Bundle the UI's browser preview (ui/dev) into dist/ui-preview/. Serve that
+desktop/scripts/ui-preview.mjs:7: [hint_c] rmSync("dist/ui-preview", { recursive: true, force: true });
+desktop/scripts/ui-preview.mjs:8: [hint_c] mkdirSync("dist/ui-preview", { recursive: true });
+desktop/scripts/ui-preview.mjs:16: [hint_c] outfile: "dist/ui-preview/preview.js",
+desktop/scripts/ui-preview.mjs:23: [hint_c] cpSync("ui/dev/index.html", "dist/ui-preview/index.html");
+desktop/scripts/ui-preview.mjs:24: [hint_c] console.log("built dist/ui-preview/ — serve it, e.g. npx serve dist/ui-preview");
+desktop/src/host/actionBroker.test.ts:3: [hint_c] import { ActionBroker, fit, type ActionBrokerDeps, type ConfirmRequest } from "./actionBroker.js";
+desktop/src/host/actionBroker.test.ts:34: [hint_c] function setup(opts: { turn?: TrustedTurn; confirm?: (r: ConfirmRequest, s: AbortSignal) => Promise<boolean>; trusted?: boolean; look?: "fresh" | "not_shared" | "not_yet"; waitForWords?: () => Promise<void>; latestTurn?:
+desktop/src/host/actionBroker.test.ts:40: [hint_c] const asked: ConfirmRequest[] = [];
+desktop/src/host/actionBroker.test.ts:48: [hint_c] confirm: async (request, signal) => {
+desktop/src/host/actionBroker.test.ts:50: [hint_c] return opts.confirm ? opts.confirm(request, signal) : true;
+desktop/src/host/actionBroker.test.ts:120: [hint_c] const { broker, files, sent, asked } = setup({ confirm: () => new Promise((r) => (release = r)) });
+desktop/src/host/actionBroker.test.ts:125: [hint_c] assert.match(asked[0].why, /couldn’t confirm that you asked/);
+desktop/src/host/actionBroker.test.ts:135: [hint_c] const { broker, files, sent } = setup({ confirm: async () => false });
+desktop/src/host/actionBroker.test.ts:144: [hint_c] confirm: (_r, signal) => new Promise((resolve) => signal.addEventListener("abort", () => resolve(false))),
+desktop/src/host/actionBroker.test.ts:295: [hint_c] confirm: async () => true,
+desktop/src/host/actionBroker.ts:44: [hint_c] export interface ConfirmRequest {
+desktop/src/host/actionBroker.ts:62: [hint_c] confirm(request: ConfirmRequest, signal: AbortSignal): Promise<boolean>;
+desktop/src/host/actionBroker.ts:209: [hint_c] if (verdict.decision === "confirm") {
+desktop/src/host/actionBroker.ts:273: [hint_c] this.deps.event({ type: "action.confirmation", ...base, ts_ms: this.now(), status: "asked", reason });
+desktop/src/host/actionBroker.ts:276: [hint_c] const progress = () => this.deps.send({ type: "tool.progress", call_id: callId, state: "awaiting_confirmation" });
+desktop/src/host/actionBroker.ts:280: [hint_c] const allowed = await this.deps.confirm(
+desktop/src/host/actionBroker.ts:290: [hint_c] this.deps.event({ type: "action.confirmation", ...base, ts_ms: this.now(), status: allowed ? "allowed" : signal.aborted ? "withdrawn" : "declined" });
+desktop/src/host/actionPolicy.test.ts:35: [hint_c] assert.equal(verdict.decision, "confirm");
+desktop/src/host/actionPolicy.test.ts:41: [hint_c] assert.equal(verdict.decision, "confirm");
+desktop/src/host/actionPolicy.test.ts:48: [hint_c] assert.equal(verdict.decision, "confirm");
+desktop/src/host/actionPolicy.test.ts:60: [hint_c] assert.equal(judge(remote, said("open github for me"), NOW).decision, "confirm");
+desktop/src/host/actionPolicy.test.ts:70: [hint_c] assert.equal(judge(site(host), words, NOW).decision, "confirm", host);
+desktop/src/host/actionPolicy.test.ts:79: [hint_c] assert.equal(verdict.decision, "confirm");
+desktop/src/host/actionPolicy.test.ts:101: [hint_c] assert.equal(judge(injected, said(words), NOW).decision, "confirm");
+desktop/src/host/actionPolicy.test.ts:127: [hint_c] assert.equal((await verdict("cmd+v", "copy that")).decision, "confirm");
+desktop/src/host/actionPolicy.test.ts:128: [hint_c] assert.equal((await verdict("enter", "search for pasta recipes")).decision, "confirm");
+desktop/src/host/actionPolicy.test.ts:130: [hint_c] assert.equal((await verdict("cmd+q", "quit, press command q")).decision, "confirm");
+desktop/src/host/actionPolicy.ts:38: [hint_c] export type Decision = "allow" | "confirm";
+desktop/src/host/actionPolicy.ts:83: [hint_c] return { provenance, decision: "confirm", reason: `always asked: ${action.consequential}`, turnId };
+desktop/src/host/actionPolicy.ts:97: [hint_c] decision: "confirm",
+desktop/src/host/actionPolicy.ts:107: [hint_c] /** The same reason, said to the person in the confirmation. */
+desktop/src/host/actionPolicy.ts:115: [hint_c] return "GNSIS couldn’t confirm that you asked for this, so it is checking with you first.";
+desktop/src/host/protocol.ts:15: [hint_d] export const HOST_PROTOCOL_VERSION = 1;
+desktop/src/host/protocol.ts:85: [hint_c] * (confirmation) → started → completed | failed. Never carries file contents,
+desktop/src/host/protocol.ts:92: [hint_c] | "action.confirmation"
+desktop/src/host/typedTurns.test.ts:45: [hint_c] test("a turn the runtime never confirms is reported as not delivered, and never trusted", async () => {
+desktop/src/host/typedTurns.test.ts:49: [hint_c] assert.match(!result.ok ? result.reason : "", /didn’t confirm/);
+desktop/src/host/typedTurns.test.ts:50: [hint_c] assert.equal(!result.ok && result.unconfirmed, true, "it went out, so it is not called “not sent”");
+desktop/src/host/typedTurns.ts:12: [hint_c] * A turn the runtime does not confirm is reported as not delivered, never
+desktop/src/host/typedTurns.ts:22: [hint_c] * `unconfirmed`: the turn went out but was never confirmed, so the runtime
+desktop/src/host/typedTurns.ts:25: [hint_c] export type TypedTurnResult = { ok: true; turnId: string } | { ok: false; reason: string; unconfirmed?: boolean };
+desktop/src/host/typedTurns.ts:69: [hint_c] this.opts.log("turns", `typed turn ${turnId} was not confirmed by the runtime in time`);
+desktop/src/host/typedTurns.ts:70: [hint_c] resolve({ ok: false, reason: "GNSIS didn’t confirm it got your message. Try again in a moment.", unconfirmed: true });
+desktop/src/host/typedTurns.ts:97: [hint_c] /** The connection closed: nothing still waiting can be confirmed any more. */
+desktop/src/host/typedTurns.ts:98: [hint_c] abandonAll(reason = "The connection to GNSIS closed before it confirmed your message."): void {
+desktop/src/host/typedTurns.ts:102: [hint_c] turn.resolve({ ok: false, reason, unconfirmed: true });
+desktop/src/host/utterances.ts:199: [hint_c] this.opts.log("turns", `turn ${turnId} was not confirmed by the runtime in time`);
+desktop/src/main/main.ts:23: [hint_c] import { ActionBroker, type ConfirmRequest } from "../host/actionBroker.js";
+desktop/src/main/main.ts:209: [hint_c] confirm: askPerson,
+desktop/src/main/main.ts:254: [hint_c] async function askPerson(request: ConfirmRequest, signal: AbortSignal): Promise<boolean> {
+desktop/src/main/main.ts:535: [hint_c] ipcMain.handle("dialog:confirm", async (_e, message: unknown, confirmLabel: unknown) => {
+desktop/src/main/main.ts:537: [hint_c] const yes = typeof confirmLabel === "string" && confirmLabel.trim() && confirmLabel.length <= 40 ? confirmLabel : "OK";
+desktop/src/preload.ts:13: [hint_c] confirm: (message: string, confirmLabel: string) => ipcRenderer.invoke("dialog:confirm", message, confirmLabel),
+desktop/src/renderer/bridge.ts:26: [hint_c] /** A native yes/no question; resolves true only for the confirming button. */
+desktop/src/renderer/bridge.ts:27: [hint_c] confirm?(message: string, confirmLabel: string): Promise<boolean>;
+desktop/src/renderer/bridge.ts:58: [hint_c] export type TurnResult = { ok: true; turnId: string } | { ok: false; reason: string; unconfirmed?: boolean };
+desktop/src/renderer/chatActivity.test.ts:63: [hint_d] let generation = 0;
+desktop/src/renderer/electronHost.test.ts:221: [hint_d] assert.ok(bridge.logs.some((l) => l.startsWith("stale audio dropped gen=3 bytes=200 reason=cancelled_generation")));
+desktop/src/renderer/electronHost.test.ts:230: [hint_d] assert.ok(bridge.logs.some((l) => l.startsWith("stale audio dropped gen=5 bytes=500 reason=not_live")));
+desktop/src/renderer/electronHost.test.ts:420: [hint_c] bridge.turnResult = { ok: false, reason: "GNSIS didn’t confirm it got your message. Try again in a moment.", unconfirmed: true };
+desktop/src/renderer/electronHost.test.ts:421: [hint_c] await assert.rejects(host.sendText("Again"), (e: Error & { unconfirmed?: boolean }) => /didn’t confirm/.test(e.message) && e.unconfirmed === true);
+desktop/src/renderer/electronHost.test.ts:502: [hint_c] test("a yes/no question goes to the Mac app's own alert, and only its confirming button counts as yes", async () => {
+desktop/src/renderer/electronHost.test.ts:505: [hint_c] (bridge as unknown as { confirm: (m: string, l: string) => Promise<unknown> }).confirm = async (m, l) => {
+desktop/src/renderer/electronHost.test.ts:509: [hint_c] assert.equal(await host.confirm("Erase your GNSIS?", "Erase"), true);
+desktop/src/renderer/electronHost.test.ts:510: [hint_c] assert.equal(await host.confirm("Erase your GNSIS?", "Erase"), false, "anything but true is a no");
+desktop/src/renderer/electronHost.ts:212: [hint_c] async confirm(message: string, confirmLabel: string): Promise<boolean> {
+desktop/src/renderer/electronHost.ts:213: [hint_c] if (!this.bridge.confirm) return window.confirm(message);
+desktop/src/renderer/electronHost.ts:214: [hint_c] return (await this.bridge.confirm(message, confirmLabel)) === true;
+desktop/src/renderer/electronHost.ts:229: [hint_c] throw Object.assign(new Error(result.reason), { unconfirmed: result.unconfirmed === true });
+desktop/src/shared/captureLifecycle.ts:19: [hint_d] private generation = 0;
+desktop/src/shared/frames.ts:37: [hint_b] * non-positive/non-finite recommendations fall back to `fallbackHz`.
+desktop/src/shared/frames.ts:41: [hint_b] fallbackHz = 1,
+desktop/src/shared/frames.ts:44: [hint_b] return Number.isFinite(rate) && rate > 0 ? rate : fallbackHz;
+desktop/src/tools/actions.ts:8: [hint_c] * called. So a confirmation always names the real target, never the model's
+desktop/src/tools/actions.ts:50: [hint_c] /** Set when this action is always confirmed, whoever asked: why. */
+desktop/src/tools/files.ts:12: [hint_c] * is prepared, so no confirmation can talk it into them.
+desktop/src/tools/files.ts:545: [hint_c] * a file can appear there while the person reads the confirmation.
+desktop/src/tools/mac/input.ts:45: [hint_c] const CONSEQUENTIAL_LABEL = /\b(send|buy|pay|purchase|order|delete|remove|erase|submit|confirm|publish|post|transfer|sign|accept|agree|install|trash)\b/i;
+desktop/ui/src/demo/data.ts:2: [hint_c] // agents, their panels, approvals, the canned replies to typed messages.
+desktop/ui/src/demo/data.ts:53: [hint_c] approval?: "pending" | "answered";
+desktop/ui/src/demo/data.ts:103: [hint_c] export const APPROVAL = {
+desktop/ui/src/demo/data.ts:222: [hint_c] ans: ROOF_ANSWER, stream: ROOF_ANSWER.length, turns: [], needs: true, approval: "pending",
+desktop/ui/src/host.ts:116: [hint_c] * Mac app). Resolves true only for `confirmLabel`. Hosts without it leave
+desktop/ui/src/host.ts:117: [hint_c] * the UI to use the browser's own confirm box.
+desktop/ui/src/host.ts:119: [hint_c] confirm?(message: string, confirmLabel: string): Promise<boolean>;
+desktop/ui/src/hosts/simulated.ts:24: [hint_c] * defaults suit design review; the preview's `?mac` claims what the Mac
+desktop/ui/src/lib/place.ts:66: [hint_d] export function keepOnScreen(p: Place, box: Box, w: number, h: number, margin = 8): Place {
+desktop/ui/src/store/store.test.ts:367: [hint_c] // The person approved after ending the call: the outcome is not lost.
+desktop/ui/src/store/store.test.ts:446: [hint_c] pending[0].reject(Object.assign(new Error("GNSIS didn’t confirm it got your message. Try again in a moment."), { unconfirmed: true }));
+desktop/ui/src/store/store.test.ts:450: [hint_c] assert.deepEqual(s.convs.gnsis.turns.at(-1), { role: "system", text: "GNSIS didn’t confirm it got your message. Try again in a moment." }, "a message that went out is not called “not sent”");
+desktop/ui/src/store/store.ts:3: [hint_c] AGENT_ANSWER, AGENT_TOTAL, APPROVAL, COMMANDS, FOLLOW_PHRASE, QUESTION, ROOF_DRAFT, TYPING_NOT_CONNECTED,
+desktop/ui/src/store/store.ts:258: [hint_c] * chat — an action the person approved after ending the call, or one they
+desktop/ui/src/store/store.ts:733: [hint_c] if (s.active === "roof" && cur.approval === "pending") {
+desktop/ui/src/store/store.ts:735: [hint_c] return actions.answerApproval("custom");
+desktop/ui/src/store/store.ts:739: [hint_c] answerApproval(choice: number | "custom" | "skip") {
+desktop/ui/src/store/store.ts:742: [hint_c] if (!c || c.approval !== "pending") return {};
+desktop/ui/src/store/store.ts:746: [hint_c] else if (choice === "skip") { label = "Skipped"; follow = APPROVAL.follows[2]; }
+desktop/ui/src/store/store.ts:747: [hint_c] else { label = APPROVAL.options[choice]; follow = APPROVAL.follows[choice]; }
+desktop/ui/src/store/store.ts:750: [hint_c] convs: withConv(s, "roof", { needs: false, approval: "answered", answeredLabel: label, follow, followStream: 0, drafting: choice === 0, draftStream: 0, panel: choice === 0 ? "email" : "list" }),
+desktop/ui/src/store/store.ts:835: [hint_c] * A message that went out but was never confirmed is not called "not sent":
+desktop/ui/src/store/store.ts:836: [hint_c] * the runtime may have it. The host marks that case `unconfirmed`.
+desktop/ui/src/store/store.ts:840: [hint_c] return (e as { unconfirmed?: boolean } | null)?.unconfirmed ? why : "Not sent. " + why;
+modal/gnsis_chart_train.py:1: [hint_d] """Offline chart-state dataset training and shadow evaluation on Modal."""
+modal/gnsis_visual.py:9: [hint_b] it. The Qwen3-VL fallback stays off unless GNSIS_VISUAL_FALLBACK_GROUNDER=qwen.
+modal/gnsis_visual.py:49: [hint_d] # The JEV head checkpoint the benchmark trained (896px scale, 16x downsample —
+modal/gnsis_visual.py:127: [hint_b] env.setdefault("GNSIS_VISUAL_FALLBACK_GROUNDER", "none")
+modal/gnsis_voice.py:178: [hint_d] # Scale to zero when idle now that benchmark testing is complete.
+runtime/gnsis_runtime/gnsis_runtime/app_server.py:40: [hint_d] self.stderr_tail: deque[str] = deque(maxlen=80)
+runtime/gnsis_runtime/gnsis_runtime/app_server.py:223: [hint_c] """Reject app-server approvals that are not routed through supervision."""
+runtime/gnsis_runtime/gnsis_runtime/app_server.py:226: [hint_c] if "requestApproval" in method or "request_approval" in method:
+runtime/gnsis_runtime/gnsis_runtime/app_server.py:227: [hint_c] if method == "item/permissions/requestApproval":
+runtime/gnsis_runtime/gnsis_runtime/cli.py:72: [hint_c] # the person reads a confirmation.
+runtime/gnsis_runtime/gnsis_runtime/codex_coordinator.py:70: [hint_c] - ask, delegate, allow, confirm, and deny are CLASSIFICATIONS into fixed closed
+runtime/gnsis_runtime/gnsis_runtime/codex_coordinator.py:74: [hint_c] allow/confirm/deny actions: read, search, draft, edit_draft, send, publish,
+runtime/gnsis_runtime/gnsis_runtime/codex_coordinator.py:78: [hint_c] allow {read, search, draft, edit_draft}, confirm {send, publish, overwrite,
+runtime/gnsis_runtime/gnsis_runtime/codex_coordinator.py:81: [hint_c] conflicting sources, evidence, citations, or references must be confirmed.
+runtime/gnsis_runtime/gnsis_runtime/codex_coordinator.py:83: [hint_c] the current contract already carries (ask, delegate, allow, confirm, deny, and
+runtime/gnsis_runtime/gnsis_runtime/codex_coordinator.py:149: [hint_c] "confirm": _AUTHORITY_ACTION_ARRAY,
+runtime/gnsis_runtime/gnsis_runtime/codex_coordinator.py:499: [hint_c] "approvalPolicy": "never",
+runtime/gnsis_runtime/gnsis_runtime/codex_coordinator.py:801: [hint_c] "confirm",
+runtime/gnsis_runtime/gnsis_runtime/codex_coordinator.py:858: [hint_c] allow, confirm, deny = _authority_values(
+runtime/gnsis_runtime/gnsis_runtime/codex_coordinator.py:860: [hint_c] _string_array(item["confirm"], "policy.confirm"),
+runtime/gnsis_runtime/gnsis_runtime/codex_coordinator.py:868: [hint_c] require_permission=confirm,
+runtime/gnsis_runtime/gnsis_runtime/codex_coordinator.py:926: [hint_c] explicit_confirm: tuple[str, ...],
+runtime/gnsis_runtime/gnsis_runtime/codex_coordinator.py:931: [hint_c] set(explicit_confirm),
+runtime/gnsis_runtime/gnsis_runtime/codex_coordinator.py:942: [hint_c] confirm = list(defaults.require_permission)
+runtime/gnsis_runtime/gnsis_runtime/codex_coordinator.py:944: [hint_c] groups = (allow, confirm, deny)
+runtime/gnsis_runtime/gnsis_runtime/codex_coordinator.py:947: [hint_c] (explicit_allow, explicit_confirm, explicit_deny),
+runtime/gnsis_runtime/gnsis_runtime/codex_coordinator.py:955: [hint_c] return tuple(allow), tuple(confirm), tuple(deny)
+runtime/gnsis_runtime/gnsis_runtime/contracts.py:30: [hint_c] "confirm_action",
+runtime/gnsis_runtime/gnsis_runtime/contracts.py:34: [hint_c] InteractionKind = Literal["approval", "user_input"]
+runtime/gnsis_runtime/gnsis_runtime/contracts.py:38: [hint_c] "awaiting_confirmation",
+runtime/gnsis_runtime/gnsis_runtime/gateway.py:745: [hint_c] if interaction.kind == "approval":
+runtime/gnsis_runtime/gnsis_runtime/gateway.py:1944: [hint_c] if _approved(existing.decision, existing.response):
+runtime/gnsis_runtime/gnsis_runtime/gateway.py:2448: [hint_c] and _generic_approval(source_turn.final_asr)
+runtime/gnsis_runtime/gnsis_runtime/gateway.py:2451: [hint_c] "ambiguous approval cannot resolve multiple permissions"
+runtime/gnsis_runtime/gnsis_runtime/gateway.py:3031: [hint_c] # Retain one-shot versus session approval semantics for native providers.
+runtime/gnsis_runtime/gnsis_runtime/gateway.py:3288: [hint_d] revision=1,
+runtime/gnsis_runtime/gnsis_runtime/gateway.py:3530: [hint_d] revision=1,
+runtime/gnsis_runtime/gnsis_runtime/gateway.py:4564: [hint_c] result="Cancellation confirmed by the worker",
+runtime/gnsis_runtime/gnsis_runtime/gateway.py:4877: [hint_c] def _approved(decision: str | None, response: str) -> bool:
+runtime/gnsis_runtime/gnsis_runtime/gateway.py:4885: [hint_c] "approve",
+runtime/gnsis_runtime/gnsis_runtime/gateway.py:4886: [hint_c] "approved",
+runtime/gnsis_runtime/gnsis_runtime/gateway.py:4894: [hint_c] def _generic_approval(text: str) -> bool:
+runtime/gnsis_runtime/gnsis_runtime/gateway.py:4900: [hint_c] "approve",
+runtime/gnsis_runtime/gnsis_runtime/online_duplex.py:70: [hint_c] MODEL_HAPTIC_CUES = ("attention", "proximity", "confirmation", "warning")
+runtime/gnsis_runtime/gnsis_runtime/online_duplex.py:76: [hint_c] "proximity=视觉证据表明目标明显靠近，confirmation=确认用户刚完成或指认的动作，"
+runtime/gnsis_runtime/gnsis_runtime/online_duplex.py:227: [hint_c] # that (a confirmation the person is still reading).
+runtime/gnsis_runtime/gnsis_runtime/prompt.py:7: [hint_c] questions and approvals, and return the complete result in the final agent
+runtime/gnsis_runtime/gnsis_runtime/prompt.py:29: [hint_c] - 范围内的本地读取、搜索、编辑和非破坏性验证无需反复确认。对发送、提交、删除、购买、发布、修改线上数据或显著扩大任务范围等操作，若上下文没有明确授权，使用 Codex 原生 approval/request_user_input。
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:70: [hint_c] "or share tools, reopen or continue the parent task, request approval, or claim "
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:117: [hint_c] _APPROVAL_METHODS = {
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:118: [hint_c] "item/commandExecution/requestApproval",
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:119: [hint_c] "item/fileChange/requestApproval",
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:120: [hint_c] "item/permissions/requestApproval",
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:123: [hint_c] _SERVER_INTERACTION_METHODS = _APPROVAL_METHODS | {_USER_INPUT_METHOD}
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:124: [hint_c] _BASIC_APPROVAL_DECISIONS = {
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:159: [hint_c] "awaiting_confirmation",
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:192: [hint_c] approval_policy: str = "never"
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:209: [hint_c] approval_policy: str = "on-request"
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:520: [hint_c] approval_policy=settings.approval_policy,
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:822: [MCP] f"mcp_servers.{server}.command={json.dumps(sys.executable)}",
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:824: [MCP] f"mcp_servers.{server}.args="
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:827: [MCP] f"mcp_servers.{server}.env=" + environment(allowed),
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:829: [MCP,hint_c] f'mcp_servers.{server}.default_tools_approval_mode="approve"',
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:928: [hint_c] "approvalPolicy": "never",
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:1009: [hint_c] pending.interaction.kind == "approval"
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:1013: [hint_c] # Send approval through the RPC and retain remaining text as an instruction.
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:1016: [hint_c] _approval_denial_inputs(reply.text),
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:1157: [hint_c] "approvalPolicy": self.config.approval_policy,
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:1192: [hint_c] "approvalPolicy": "never",
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:1223: [hint_c] "approvalPolicy": self.config.approval_policy,
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:1649: [MCP] overrides["mcp_servers.gnsis_share.enabled"] = False
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:1694: [hint_c] if share.kind in {"completed", "need_input", "confirm_action"}:
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:1697: [hint_c] "interactions for questions and approvals, and return the final "
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:1794: [hint_c] if method == "item/commandExecution/requestApproval":
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:1807: [hint_c] if isinstance(value, str) and value in _BASIC_APPROVAL_DECISIONS
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:1813: [hint_c] elif method == "item/fileChange/requestApproval":
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:1819: [hint_c] elif method == "item/permissions/requestApproval":
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:1833: [hint_c] kind="approval",
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:1965: [hint_c] if interaction.kind == "approval":
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:1973: [hint_c] raise ValueError("approval response is not one of the offered choices")
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:1974: [hint_c] if pending.method == "item/permissions/requestApproval":
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:2008: [hint_c] def _approval_denial_inputs(text: str) -> list[dict[str, Any]]:
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:2030: [hint_c] if method == "item/permissions/requestApproval":
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:2035: [hint_c] elif method in _APPROVAL_METHODS:
+runtime/gnsis_runtime/gnsis_runtime/providers/codex.py:2240: [hint_c] "awaiting_confirmation",
+runtime/gnsis_runtime/gnsis_runtime/providers/foreground.py:7: [hint_d] calls, so a deployment or a matched benchmark can switch models without
+runtime/gnsis_runtime/gnsis_runtime/supervision.py:1330: [hint_c] "approve",
+runtime/gnsis_runtime/gnsis_runtime/supervision.py:1766: [hint_d] """Deterministic policy evaluation; no model calls and no side effects."""
+runtime/gnsis_runtime/gnsis_runtime/task_tools_online.py:180: [hint_d] self._next_context_revision = 0
+runtime/gnsis_runtime/gnsis_runtime/task_tools_online.py:783: [hint_c] so an action waiting on a confirmation is not declared lost while the
+runtime/gnsis_runtime/gnsis_runtime/visual/benchmark.py:1: [hint_d] """Common System-1 benchmark: Smaller GNSIS against the Laya contract.
+runtime/gnsis_runtime/gnsis_runtime/visual/benchmark.py:100: [hint_d] raise TypeError("benchmark frames must contain PIL images")
+runtime/gnsis_runtime/gnsis_runtime/visual/benchmark.py:126: [hint_d] class BenchmarkCase:
+runtime/gnsis_runtime/gnsis_runtime/visual/benchmark.py:148: [hint_d] metadata={"video_source": "benchmark"},
+runtime/gnsis_runtime/gnsis_runtime/visual/benchmark.py:152: [hint_d] def case_from_row(row: Mapping[str, Any], base: Path, index: int) -> BenchmarkCase:
+runtime/gnsis_runtime/gnsis_runtime/visual/benchmark.py:187: [hint_d] return BenchmarkCase(
+runtime/gnsis_runtime/gnsis_runtime/visual/benchmark.py:194: [hint_d] ) -> list[BenchmarkCase]:
+runtime/gnsis_runtime/gnsis_runtime/visual/benchmark.py:559: [hint_d] "session_id": f"benchmark-{observation.case_id}",
+runtime/gnsis_runtime/gnsis_runtime/visual/benchmark.py:681: [hint_d] contestant: Contestant, case: BenchmarkCase, gate: DecisionGate
+runtime/gnsis_runtime/gnsis_runtime/visual/benchmark.py:751: [hint_d] "selective_accuracy": sum(kept) / len(kept) if kept else None,
+runtime/gnsis_runtime/gnsis_runtime/visual/benchmark.py:776: [hint_d] "accuracy": _rate(sum(r.correct for r in results), len(results)),
+runtime/gnsis_runtime/gnsis_runtime/visual/benchmark.py:777: [hint_d] "proposal_accuracy": _rate(
+runtime/gnsis_runtime/gnsis_runtime/visual/benchmark.py:828: [hint_d] def case_digest(cases: Iterable[BenchmarkCase]) -> str:
+runtime/gnsis_runtime/gnsis_runtime/visual/benchmark.py:848: [hint_d] cases: Sequence[BenchmarkCase],
+runtime/gnsis_runtime/gnsis_runtime/visual/benchmark.py:868: [hint_d] "accuracy": paired_difference(
+runtime/gnsis_runtime/gnsis_runtime/visual/benchmark.py:997: [hint_d] run_id=f"benchmark-{contestant.name}",
+runtime/gnsis_runtime/gnsis_runtime/visual/benchmark.py:1095: [hint_d] "accuracy_vs_laya_lower_95",
+runtime/gnsis_runtime/gnsis_runtime/visual/benchmark.py:1096: [hint_d] (paired.get("accuracy") or {}).get("lower_95"),
+runtime/gnsis_runtime/gnsis_runtime/visual/benchmark.py:1190: [hint_d] description="Common System-1 benchmark: Smaller GNSIS against the Laya contract."
+runtime/gnsis_runtime/gnsis_runtime/visual/chart_head.py:28: [hint_d] nn.init.normal_(self.pool_query, mean=0.0, std=0.02)
+runtime/gnsis_runtime/gnsis_runtime/visual/chart_head.py:29: [hint_d] nn.init.normal_(self.label_embeddings, mean=0.0, std=0.02)
+runtime/gnsis_runtime/gnsis_runtime/visual/chart_head.py:66: [hint_d] fitted = log_temperature.detach().exp().clamp(min=0.05, max=20.0)
+runtime/gnsis_runtime/gnsis_runtime/visual/chart_train.py:396: [hint_d] "accuracy": float(
+runtime/gnsis_runtime/gnsis_runtime/visual/control.py:45: [hint_c] PolicyDecision = Literal["allow", "confirm", "deny"]
+runtime/gnsis_runtime/gnsis_runtime/visual/control.py:46: [hint_c] ConfirmationState = Literal["not_required", "approved", "denied", "missing"]
+runtime/gnsis_runtime/gnsis_runtime/visual/control.py:57: [hint_c] the policy/confirmation result plus the capability manifest that was in
+runtime/gnsis_runtime/gnsis_runtime/visual/control.py:68: [hint_c] confirmation: ConfirmationState = "not_required"
+runtime/gnsis_runtime/gnsis_runtime/visual/control.py:78: [hint_c] if self.policy_decision not in {"allow", "confirm", "deny"}:
+runtime/gnsis_runtime/gnsis_runtime/visual/control.py:80: [hint_c] if self.confirmation not in {"not_required", "approved", "denied", "missing"}:
+runtime/gnsis_runtime/gnsis_runtime/visual/control.py:81: [hint_c] raise ValueError("invalid confirmation state")
+runtime/gnsis_runtime/gnsis_runtime/visual/control.py:93: [hint_c] # observed content needs their explicit confirmation
+runtime/gnsis_runtime/gnsis_runtime/visual/control.py:95: [hint_c] if self.policy_decision == "confirm" or self.provenance in {"unknown", "observed_untrusted"}:
+runtime/gnsis_runtime/gnsis_runtime/visual/control.py:96: [hint_c] return self.confirmation == "approved"
+runtime/gnsis_runtime/gnsis_runtime/visual/control.py:97: [hint_c] return self.confirmation in {"not_required", "approved"}
+runtime/gnsis_runtime/gnsis_runtime/visual/control.py:107: [hint_c] "confirmation": self.confirmation,
+runtime/gnsis_runtime/gnsis_runtime/visual/evaluation.py:21: [hint_d] Run:  python -m gnsis_runtime.visual.evaluation --runs real-runs.jsonl [--context browser] [--latest N] [--out report.json]
+runtime/gnsis_runtime/gnsis_runtime/visual/evaluation.py:35: [hint_d] REPORT_VERSION = 2
+runtime/gnsis_runtime/gnsis_runtime/visual/evaluation.py:41: [hint_d] None when the run recorded no evaluation-only geometry or never probed the
+runtime/gnsis_runtime/gnsis_runtime/visual/evaluation.py:149: [hint_d] "geometry_accuracy": {
+runtime/gnsis_runtime/gnsis_runtime/visual/grounding.py:10: [hint_b] fallback for points Florence cannot resolve. Both load lazily on first use so
+runtime/gnsis_runtime/gnsis_runtime/visual/grounding.py:33: [hint_b] FALLBACK_BELOW_CONFIDENCE = 0.5
+runtime/gnsis_runtime/gnsis_runtime/visual/grounding.py:165: [hint_b] """Primary grounder with an optional fallback for unresolved or weak results.
+runtime/gnsis_runtime/gnsis_runtime/visual/grounding.py:167: [hint_b] The fallback is consulted only when the primary did not produce a validated
+runtime/gnsis_runtime/gnsis_runtime/visual/grounding.py:168: [hint_b] box at or above ``fallback_below``. A fallback answer wins only if it is
+runtime/gnsis_runtime/gnsis_runtime/visual/grounding.py:175: [hint_b] fallback: TargetGrounder | None = None,
+runtime/gnsis_runtime/gnsis_runtime/visual/grounding.py:177: [hint_b] fallback_below: float = FALLBACK_BELOW_CONFIDENCE,
+runtime/gnsis_runtime/gnsis_runtime/visual/grounding.py:180: [hint_b] self.fallback = fallback
+runtime/gnsis_runtime/gnsis_runtime/visual/grounding.py:181: [hint_b] self.fallback_below = fallback_below
+runtime/gnsis_runtime/gnsis_runtime/visual/grounding.py:183: [hint_b] primary.name if fallback is None else f"{primary.name}+{fallback.name}"
+runtime/gnsis_runtime/gnsis_runtime/visual/grounding.py:193: [hint_b] if self.fallback is None or (
+runtime/gnsis_runtime/gnsis_runtime/visual/grounding.py:194: [hint_b] result.status == "grounded" and result.confidence >= self.fallback_below
+runtime/gnsis_runtime/gnsis_runtime/visual/grounding.py:197: [hint_b] alternative = self._attempt(self.fallback, image, point, focus)
+runtime/gnsis_runtime/gnsis_runtime/visual/grounding.py:353: [hint_b] """Qwen3-VL fallback: clean crop plus the coordinate, strict JSON back.
+runtime/gnsis_runtime/gnsis_runtime/visual/grounding.py:473: [hint_b] """Validate the fallback's JSON; an unverifiable box never becomes a location."""
+runtime/gnsis_runtime/gnsis_runtime/visual/legal.py:12: [hint_d] ``benchmark.py``), so they are compared on identical legal actions.
+runtime/gnsis_runtime/gnsis_runtime/visual/perception.py:183: [hint_b] """Parse the continuous model's reply; fall back to a grounded target.
+runtime/gnsis_runtime/gnsis_runtime/visual/real_runs.py:4: [hint_d] evaluator (:mod:`.evaluation`) reads it as-is: there is one contract, not a
+runtime/gnsis_runtime/gnsis_runtime/visual/real_runs.py:5: [hint_d] recorder format and a benchmark format kept in step by hand.
+runtime/gnsis_runtime/gnsis_runtime/visual/real_runs.py:46: [hint_d] SCHEMA_VERSION = 2
+runtime/gnsis_runtime/gnsis_runtime/visual/runtime.py:29: [hint_d] DEFAULT_UNSETTLED_MOTION = 0.35
+runtime/gnsis_runtime/gnsis_runtime/visual/runtime.py:30: [hint_d] DEFAULT_UNCHANGED_SCREEN = 0.01
+runtime/gnsis_runtime/gnsis_runtime/visual/serve.py:69: [hint_b] fallback: str,
+runtime/gnsis_runtime/gnsis_runtime/visual/serve.py:79: [hint_b] if fallback == "qwen":
+runtime/gnsis_runtime/gnsis_runtime/visual/serve.py:103: [hint_b] "--fallback-grounder",
+runtime/gnsis_runtime/gnsis_runtime/visual/serve.py:104: [hint_b] default=os.environ.get("GNSIS_VISUAL_FALLBACK_GROUNDER", "none"),
+runtime/gnsis_runtime/gnsis_runtime/visual/serve.py:106: [hint_b] help="heavier fallback for points the primary grounder cannot resolve",
+runtime/gnsis_runtime/gnsis_runtime/visual/serve.py:146: [hint_b] args.fallback_grounder,
+runtime/gnsis_runtime/gnsis_runtime/visual/service.py:89: [hint_d] default_factory=lambda: deque(maxlen=128)
+runtime/gnsis_runtime/gnsis_runtime/visual/verification.py:34: [hint_d] MAX_DESCRIPTION = 400
+runtime/gnsis_runtime/gnsis_runtime/visual/verification.py:37: [hint_d] MAX_REASON = 300
+runtime/gnsis_runtime/gnsis_runtime/visual/verification.py:42: [hint_d] DEFAULT_UNSETTLED_MOTION = 0.35
+runtime/gnsis_runtime/gnsis_runtime/visual_mcp.py:10: [MCP] from mcp.server import MCPServer
+runtime/gnsis_runtime/gnsis_runtime/visual_mcp.py:145: [MCP] def build_server(config: VisualMCPConfig | None = None) -> MCPServer:
+runtime/gnsis_runtime/gnsis_runtime/visual_mcp.py:147: [MCP] server = MCPServer(
+runtime/gnsis_runtime/gnsis_runtime/visual_mcp.py:157: [MCP] @server.tool()
+runtime/gnsis_runtime/gnsis_runtime/visual_mcp.py:166: [MCP] @server.tool()
+runtime/gnsis_runtime/gnsis_runtime/visual_mcp.py:175: [MCP] @server.tool()
+runtime/gnsis_runtime/gnsis_runtime/visual_mcp.py:195: [MCP] @server.tool()
+runtime/gnsis_runtime/gnsis_runtime/visual_mcp.py:201: [MCP] @server.tool()
+runtime/gnsis_runtime/gnsis_runtime/worker_tools.py:155: [hint_c] "confirmations, permissions, or the final result; use Codex native "
+runtime/gnsis_runtime/gnsis_runtime/worker_tools.py:156: [hint_c] "interactions for questions and approvals, and return the final agent "
+runtime/gnsis_runtime/gnsis_runtime/worker_tools_mcp.py:79: [MCP] raise ValueError("tools/call requires a string or integer request id")
+runtime/gnsis_runtime/gnsis_runtime/worker_tools_mcp.py:200: [MCP] elif method == "tools/call":
+runtime/gnsis_runtime/tests/test_host_tools.py:395: [hint_c] ws.send_text(json.dumps({"type": "tool.progress", "call_id": call["call_id"], "state": "awaiting_confirmation"}))
+runtime/gnsis_runtime/tests/test_live_surface.py:36: [hint_c] # confirmed a frame: "Session ready" lives in the script, not the page.
+runtime/gnsis_runtime/tests/test_live_surface.py:288: [hint_c] tool_calls=[{"name": "haptic", "arguments": {"cue": "confirmation"}}],
+runtime/gnsis_runtime/tests/test_live_surface.py:292: [hint_c] {"type": "haptic.cue", "cue": "confirmation", "source": "model"},
+runtime/gnsis_runtime/tests/test_live_surface.py:485: [hint_c] assert "confirmation: 'success'" in source
+runtime/gnsis_runtime/tests/test_live_surface.py:517: [hint_b] # and `exact` makes the browser throw rather than fall back.
+runtime/gnsis_runtime/tests/test_realtime_provider.py:126: [hint_d] session = VenusRealtimeSession(provider, session_id="s1", incarnation=7)
+runtime/gnsis_runtime/tests/test_realtime_provider.py:148: [hint_d] assert "incarnation=7" in calls[2][3]
+runtime/gnsis_runtime/tests/test_visual_control.py:9: [hint_d] from gnsis_runtime.visual.evaluation import evaluate
+runtime/gnsis_runtime/tests/test_visual_control.py:181: [hint_c] metadata={"outcome_unknown": True, "bridge": {"error": "cancellation unconfirmed"}},
+runtime/gnsis_runtime/tests/test_visual_grounding.py:93: [hint_b] def test_router_only_consults_the_fallback_when_the_primary_is_weak() -> None:
+runtime/gnsis_runtime/tests/test_visual_grounding.py:96: [hint_b] fallback = StubGrounder("fallback", _grounding("grounded", 0.9, "fallback"))
+runtime/gnsis_runtime/tests/test_visual_grounding.py:98: [hint_b] result = GroundingRouter(strong, fallback).ground(image, (5, 5))
+runtime/gnsis_runtime/tests/test_visual_grounding.py:100: [hint_b] assert fallback.calls == 0
+runtime/gnsis_runtime/tests/test_visual_grounding.py:103: [hint_b] result = GroundingRouter(weak, fallback).ground(image, (5, 5))
+runtime/gnsis_runtime/tests/test_visual_grounding.py:104: [hint_b] assert result.source == "fallback"
+runtime/gnsis_runtime/tests/test_visual_grounding.py:105: [hint_b] assert fallback.calls == 1
+runtime/gnsis_runtime/tests/test_visual_grounding.py:111: [hint_b] unsure = StubGrounder("fallback", _grounding("unresolved", 0.2, "fallback"))
+runtime/gnsis_runtime/tests/test_visual_grounding.py:115: [hint_b] assert result.source == "fallback"
+runtime/gnsis_runtime/tests/test_visual_grounding.py:128: [hint_b] def test_fallback_json_box_must_contain_the_point_to_count_as_a_location() -> None:
+runtime/gnsis_runtime/tests/test_visual_head.py:81: [hint_d] layers, hidden, n = 2, 64, GRID[0] * GRID[1]
+runtime/gnsis_runtime/tests/test_visual_mcp.py:33: [MCP] def test_official_mcp_server_exposes_only_non_actuating_visual_tools() -> None:
+runtime/gnsis_runtime/tests/test_visual_metering.py:51: [hint_d] decisions_abstain=0,
+runtime/gnsis_runtime/tests/test_visual_metering.py:92: [hint_d] decisions_abstain=0,
+runtime/gnsis_runtime/tests/test_visual_perception.py:57: [hint_c] "changes": ["A confirmation dialog appeared."],
+runtime/gnsis_runtime/tests/test_visual_perception.py:64: [hint_d] motion=0.2,
+runtime/gnsis_runtime/tests/test_visual_perception.py:70: [hint_c] assert result.changes == ("A confirmation dialog appeared.",)
+runtime/gnsis_runtime/tests/test_visual_perception.py:84: [hint_d] motion=0.0,
+runtime/gnsis_runtime/tests/test_visual_perception.py:109: [hint_d] motion=0.0,
+runtime/gnsis_runtime/tests/test_visual_perception.py:138: [hint_d] motion=0.1,
+runtime/gnsis_runtime/tests/test_visual_perception.py:187: [hint_d] motion=0.1,
+runtime/gnsis_runtime/tests/test_visual_perception.py:217: [hint_d] motion=0.0,
+runtime/gnsis_runtime/tests/test_visual_perception.py:244: [hint_d] motion=0.0,
+runtime/gnsis_runtime/tests/test_visual_perception.py:270: [hint_b] def test_valid_perception_does_not_consult_the_grounding_fallback() -> None:
+runtime/gnsis_runtime/tests/test_visual_perception.py:272: [hint_b] raise AssertionError("fallback must not run")
+runtime/gnsis_runtime/tests/test_visual_perception.py:279: [hint_d] motion=0.0,
+runtime/gnsis_runtime/tests/test_visual_real_runs.py:8: [hint_d] from gnsis_runtime.visual.evaluation import evaluate, geometric_score, load_records, main
+runtime/gnsis_runtime/tests/test_visual_real_runs.py:233: [hint_d] RealRunRecord.from_json(dict(data, schema_version=1))
+runtime/gnsis_runtime/tests/test_visual_real_runs.py:288: [hint_d] assert report["geometry_accuracy"]["raw"]["all"] == {"ok": 1, "total": 2, "rate": 0.5}
+runtime/gnsis_runtime/tests/test_visual_service.py:383: [hint_d] _tenant(max_decisions_per_session=1)
+runtime/gnsis_runtime/tests/test_visual_service.py:422: [hint_d] _tenant(max_decisions_per_session=1)
+runtime/gnsis_runtime/tests/test_visual_service.py:593: [hint_d] max_decisions_per_session=1,
+runtime/gnsis_runtime/tests/test_visual_service.py:594: [hint_d] max_frames_per_session=1,
+runtime/gnsis_runtime/tests/test_visual_system1_parity.py:9: [hint_d] from gnsis_runtime.visual.benchmark import (
+runtime/gnsis_runtime/tests/test_visual_system1_parity.py:12: [hint_d] BenchmarkCase,
+runtime/gnsis_runtime/tests/test_visual_system1_parity.py:242: [hint_d] # --------------------------------------------------------------- benchmark
+runtime/gnsis_runtime/tests/test_visual_system1_parity.py:247: [hint_d] return BenchmarkCase(
+runtime/gnsis_runtime/tests/test_visual_system1_parity.py:266: [hint_d] cases = [_case("a", "click", box=Box(40, 20, 20, 10)), _case("b", "wait", motion=0.9)]
+runtime/gnsis_runtime/tests/test_visual_system1_parity.py:274: [hint_d] assert a["accuracy"]["ok"] == 2 and a["grounding"]["rate"] == 1.0
+runtime/gnsis_runtime/tests/test_visual_system1_parity.py:276: [hint_d] assert report["paired"]["accuracy"]["difference"] == 0.5
+runtime/gnsis_runtime/tests/test_visual_system1_parity.py:290: [hint_d] assert report["laya-unsure"]["proposal_accuracy"]["rate"] == 1.0
+runtime/gnsis_runtime/tests/test_visual_system1_parity.py:291: [hint_d] assert report["laya-good"]["accuracy"]["rate"] == 1.0
+runtime/gnsis_runtime/tests/test_visual_system1_parity.py:297: [hint_d] assert report["contestants"][SMALLER_GNSIS]["accuracy"]["rate"] == 1.0
+runtime/gnsis_runtime/tests/test_visual_system1_parity.py:318: [hint_d] assert cal["coverage"][-1] == {"threshold": 0.9, "coverage": 0.5, "selective_accuracy": 1.0}
+runtime/gnsis_runtime/tests/test_visual_system1_parity.py:325: [hint_d] def _strong(n=600):
+runtime/gnsis_runtime/tests/test_visual_system1_parity.py:337: [hint_d] "paired": {"accuracy": {"lower_95": 0.01}, "grounding": {"lower_95": -0.01}},
+runtime/gnsis_runtime/tests/test_visual_system1_parity.py:355: [hint_d] worse = retirement_gate({**cases, "paired": {"accuracy": {"lower_95": -0.05}, "grounding": {"lower_95": 0.0}}}, episodes)
+runtime/gnsis_runtime/tests/test_visual_system1_parity.py:356: [hint_d] assert [c["name"] for c in worse["checks"] if not c["passed"]] == ["accuracy_vs_laya_lower_95"]
+runtime/minicpm_ft/mcpmft/args.py:370: [hint_c] dry_run: bool = False
+runtime/minicpm_ft/mcpmft/data/dataset.py:287: [hint_c] def validate_training_schedule(dataset, *, max_steps: int, dry_run: bool = False) -> None:
+runtime/minicpm_ft/mcpmft/data/dataset.py:289: [hint_c] if dry_run or max_steps > 0:
+runtime/minicpm_ft/mcpmft/infer/static/app.js:94: [hint_d] let playbackGeneration = 0;
+runtime/minicpm_ft/mcpmft/infer/static/app.js:116: [hint_d] let asrGeneration = 0;
+runtime/minicpm_ft/mcpmft/infer/static/app.js:120: [hint_d] let transcriptGeneration = 0;
+runtime/minicpm_ft/mcpmft/infer/static/app.js:652: [hint_d] playbackGeneration = 0;
+runtime/minicpm_ft/mcpmft/infer/static/app.js:1603: [hint_d] playbackGeneration = 0;
+runtime/minicpm_ft/mcpmft/infer/static/app.js:1843: [hint_c] if (historyBtn.disabled || !window.confirm('Clear all archived conversations?')) return;
+runtime/minicpm_ft/mcpmft/infer/static/live.js:84: [hint_c] preview: document.getElementById('preview'),
+runtime/minicpm_ft/mcpmft/infer/static/live.js:202: [hint_c] confirmation: 'success',
+runtime/minicpm_ft/mcpmft/infer/static/live.js:353: [hint_c] /** Let a line that only confirms something step aside after a moment. */
+runtime/minicpm_ft/mcpmft/infer/static/live.js:439: [hint_c] const video = ui.preview;
+runtime/minicpm_ft/mcpmft/infer/static/live.js:681: [hint_c] const video = ui.preview;
+runtime/minicpm_ft/mcpmft/infer/static/live.js:907: [hint_c] ui.preview.srcObject = null;
+runtime/minicpm_ft/mcpmft/infer/static/live.js:927: [hint_c] ui.preview.srcObject = null;
+runtime/minicpm_ft/mcpmft/infer/static/live.js:1010: [hint_c] ui.preview.srcObject = media.video;
+runtime/minicpm_ft/mcpmft/infer/static/live.js:1092: [hint_c] ui.preview.srcObject = null;
+runtime/minicpm_ft/mcpmft/infer/static/live.js:1174: [hint_c] ui.preview.srcObject = stream;
+runtime/minicpm_ft/mcpmft/infer/static/live.js:1260: [hint_c] ui.preview.srcObject = null;
+runtime/minicpm_ft/mcpmft/infer/static/live/torph.mjs:1: [hint_d] var _t={locale:"en",duration:400,ease:"cubic-bezier(0.19, 1, 0.22, 1)",disabled:false,respectReducedMotion:true};function Dt(e,t,n){if(n<1){let u=t*Math.sqrt(1-n*n);return 1-Math.exp(-n*t*e)*(Math.cos(u*e)+n*t/u*Math.sin
+runtime/minicpm_ft/mcpmft/infer/static/live/torph.mjs:6: [hint_d] `}),c+=1),f.length>0&&u.push(...jt(f,t,true,c,s)),c+=f.length;}),n?Yt(u):u}let o=jt(e,t,r,0,s);return n?Yt(o):o}function jt(e,t,n,i,r){if(typeof Intl.Segmenter<"u"){let s=new Intl.Segmenter(t,{granularity:n?"word":"graph
+runtime/minicpm_ft/mcpmft/infer/static/live/torph.mjs:7: [hint_d] `){o&&o.tagName==="BR"?e.appendChild(o):e.appendChild(At("br",s.id));return}if(o&&o.tagName!=="BR")o.style.transformOrigin="",wt(o,s),e.appendChild(o);else {let a=At("span",s.id);wt(a,s),e.appendChild(a);}});}var Ve=.45,
+runtime/minicpm_ft/mcpmft/infer/static/live/web-haptics-core.mjs:2: [hint_d] var b={success:{pattern:[{duration:30,intensity:.5},{delay:60,duration:40,intensity:1}]},warning:{pattern:[{duration:40,intensity:.8},{delay:100,duration:40,intensity:.6}]},error:{pattern:[{duration:40,intensity:.9},{del
+runtime/minicpm_ft/mcpmft/infer/static/video.js:9: [hint_c] const PREVIEW_HZ = 5;
+runtime/minicpm_ft/mcpmft/infer/static/video.js:19: [hint_c] const previewWrap = document.getElementById('videoPreviewWrap');
+runtime/minicpm_ft/mcpmft/infer/static/video.js:20: [hint_c] const canvas = document.getElementById('videoPreview');
+runtime/minicpm_ft/mcpmft/infer/static/video.js:49: [hint_d] let lifecycleGeneration = 0;
+runtime/minicpm_ft/mcpmft/infer/static/video.js:116: [hint_c] function showPreview(visible) {
+runtime/minicpm_ft/mcpmft/infer/static/video.js:117: [hint_c] if (previewWrap) previewWrap.hidden = !visible;
+runtime/minicpm_ft/mcpmft/infer/static/video.js:264: [hint_c] const sendEvery = Math.max(1, Math.round(PREVIEW_HZ / frameRate()));
+runtime/minicpm_ft/mcpmft/infer/static/video.js:282: [hint_c] if (activeSource) pacer = window.setTimeout(step, 1000 / PREVIEW_HZ);
+runtime/minicpm_ft/mcpmft/infer/static/video.js:285: [hint_c] pacer = window.setTimeout(step, 1000 / PREVIEW_HZ);
+runtime/minicpm_ft/mcpmft/infer/static/video.js:469: [hint_c] showPreview(true);
+runtime/minicpm_ft/mcpmft/infer/static/video.js:552: [hint_c] showPreview(true);
+runtime/minicpm_ft/mcpmft/infer/static/video.js:566: [hint_c] showPreview(false);
+runtime/minicpm_ft/mcpmft/infer/static/video.js:666: [hint_c] showPreview(false);
+runtime/minicpm_ft/mcpmft/launch.py:203: [hint_a] os.environ["PYTORCH_NVML_BASED_CUDA_CHECK"] = "1"
+runtime/minicpm_ft/mcpmft/modeling/omni_forward.py:311: [hint_c] preview = ", ".join(missing_codes[:3])
+runtime/minicpm_ft/mcpmft/modeling/omni_forward.py:315: [hint_c] f"{preview}{suffix}. Materialize them or provide turn.meta['s3_codes']."
+runtime/minicpm_ft/mcpmft/prompts.py:62: [hint_c] - `confirmation`：确认用户刚完成、指出或对准了目标。
+runtime/minicpm_ft/mcpmft/train/main.py:951: [hint_c] dry_run=config.runtime.dry_run,
+runtime/minicpm_ft/mcpmft/train/main.py:953: [hint_c] if is_rank_zero() and not config.runtime.dry_run:
+runtime/minicpm_ft/mcpmft/train/main.py:1102: [hint_c] if config.runtime.dry_run:
+runtime/minicpm_ft/mcpmft/train/main.py:1103: [hint_c] rank_zero_info(LOGGER, "Dry run completed before Trainer construction")
+runtime/minicpm_ft/mcpmft/utils/dist.py:27: [slurm_ident] local_rank=int(os.environ.get("LOCAL_RANK", os.environ.get("SLURM_LOCALID", "0"))),
+runtime/minicpm_ft/mcpmft/utils/dist.py:28: [slurm_ident] node_rank=int(os.environ.get("NODE_RANK", os.environ.get("SLURM_NODEID", "0"))),
+runtime/minicpm_ft/tests/client/harness.mjs:64: [hint_d] static OPEN = 1;
+runtime/minicpm_ft/tests/client/harness.mjs:128: [hint_c] videoPreviewWrap: element(),
+runtime/minicpm_ft/tests/client/harness.mjs:129: [hint_c] videoPreview: canvas,
+sdks/python/src/gnsis_visual_sdk/browser_host.py:45: [hint_d] self._recent_frame_ids: deque[str] = deque(maxlen=64)
+sdks/python/src/gnsis_visual_sdk/browser_host.py:392: [hint_c] "confirmation": "not_required",
+sdks/typescript/tests/client.test.ts:217: [hint_d] static readonly OPEN = 1;
+sdks/typescript/tests/client.test.ts:274: [hint_d] static readonly OPEN = 1;
+src/gnsis/engines/claude_agent.py:16: [hint_c] GitHub writes** — that is the worker's job after approval.
+src/gnsis/engines/gnsis_native.py:43: [hint_c] _PREVIEW_CHARS = 240
+src/gnsis/engines/gnsis_native.py:100: [hint_c] return f"step {step}: model responded — {text[:_PREVIEW_CHARS]}"
+src/gnsis/engines/gnsis_native.py:105: [hint_c] return f"tool {name} ({status}): {result[:_PREVIEW_CHARS]}"
+src/gnsis/engines/gnsis_native.py:108: [hint_c] return f"agent finished: {text[:_PREVIEW_CHARS]}"
+src/gnsis/evolution/__init__.py:1: [hint_d] """SEPL: the self-evolution loop, optimizer, and task/evaluation types."""
+src/gnsis/evolution/loop.py:109: [hint_d] candidates = self.optimizer.propose(current_prompt, best_eval.feedback, n=3)
+src/gnsis/evolution/optimizer.py:59: [hint_d] f"EVALUATION FEEDBACK:\n{feedback}\n\n"
+src/gnsis/evolution/task.py:1: [hint_d] """Tasks and evaluation — how the loop scores an agent's work.
+src/gnsis/memory/__init__.py:8: [hint_c] (repo-scoped, approval-gated) that will let GNSIS specialize to a codebase.
+src/gnsis/memory/__init__.py:10: [hint_c] Postgres remains the audit store for approved coding intelligence.
+src/gnsis/memory/base.py:11: [hint_c] of truth for *approved coding intelligence* (CodeMemory).
+src/gnsis/memory/base.py:19: [hint_c] * **Approval-gated writes** — only *validated* outcomes (an approved change, a
+src/gnsis/memory/base.py:20: [hint_c] confirmed decision) should be committed to memory. Low-signal chatter must not
+src/gnsis/memory/base.py:21: [hint_c] pollute it. The ``approved`` flag on :meth:`MemoryProvider.write` carries that
+src/gnsis/memory/base.py:40: [hint_c] approved job that produced it. All four default to ``None`` so existing
+src/gnsis/memory/base.py:48: [hint_c] approved: bool = False
+src/gnsis/memory/base.py:60: [hint_c] documented in this module: repo scoping and approval-gated writes."""
+src/gnsis/memory/base.py:67: [hint_c] record whose ``approved`` flag is ``False`` once gating is enforced."""
+src/gnsis/memory/base.py:102: [hint_c] refused unless ``approved`` is true, and every read is filtered to one repo.
+src/gnsis/memory/base.py:112: [hint_c] if not record.approved:
+src/gnsis/memory/base.py:113: [hint_c] return None  # approval-gated: only validated outcomes persist
+src/gnsis/memory/simplemem.py:13: [hint_c] * **Approval-gated writes** — ``write`` refuses records whose ``approved``
+src/gnsis/memory/simplemem.py:17: [hint_c] ``preference``, ``task_result``, ``approved_code_intelligence``) and its
+src/gnsis/memory/simplemem.py:51: [hint_c] "approved_code_intelligence",
+src/gnsis/memory/simplemem.py:66: [hint_c] "approved_code_intelligence": "approved_code_intelligence",
+src/gnsis/memory/simplemem.py:99: [hint_c] approved=True,
+src/gnsis/memory/simplemem.py:118: [hint_c] Unlike the Postgres provider (the audit/source-of-truth for *approved
+src/gnsis/memory/simplemem.py:242: [hint_c] if not record.approved:
+src/gnsis/memory/simplemem.py:243: [hint_c] return None  # approval-gated: only validated outcomes persist
+src/gnsis/memory/simplemem.py:280: [hint_c] """Write an episodic/semantic record directly (not approval-gated).
+src/gnsis/memory/simplemem.py:282: [hint_c] Episodes are observations, not validated outcomes — the approval gate
+src/gnsis/orchestration/__init__.py:5: [hint_c] the approval gate. Nothing here imports a web framework, a queue, or a database,
+src/gnsis/orchestration/__init__.py:14: [hint_c] Approval,
+src/gnsis/orchestration/__init__.py:25: [hint_c] from .status import APPROVAL_GATE, PHASE_STATUS, TERMINAL, JobStatus, Phase, is_terminal
+src/gnsis/orchestration/__init__.py:33: [hint_c] "APPROVAL_GATE",
+src/gnsis/orchestration/__init__.py:40: [hint_c] "Approval",
+src/gnsis/orchestration/engine.py:4: [hint_c] checkpointing, the approval gate, opening the PR) is independent of *which agent*
+src/gnsis/orchestration/engine.py:13: [hint_c] human approval.
+src/gnsis/orchestration/engine.py:95: [hint_c] phase/checkpoint/approval machinery without a network or an API key.
+src/gnsis/orchestration/models.py:111: [hint_c] class Approval:
+src/gnsis/orchestration/models.py:112: [hint_c] """A human decision at the approval gate."""
+src/gnsis/orchestration/models.py:115: [hint_c] decision: str  # "approved" | "rejected"
+src/gnsis/orchestration/models.py:149: [hint_c] """Outcome of running the generation pipeline up to the approval gate."""
+src/gnsis/orchestration/pipeline.py:10: [hint_c] the job at ``awaiting_approval``**. It performs no GitHub writes — publishing is a
+src/gnsis/orchestration/pipeline.py:11: [hint_c] separate, approval-gated step (:func:`publish`).
+src/gnsis/orchestration/pipeline.py:24: [hint_c] Approval,
+src/gnsis/orchestration/pipeline.py:32: [hint_c] from .status import APPROVAL_GATE, PHASE_STATUS, JobStatus, Phase
+src/gnsis/orchestration/pipeline.py:64: [hint_c] """The side-effecting GitHub client: opens a PR for an approved job.
+src/gnsis/orchestration/pipeline.py:74: [hint_c] """Runs a job from ``queued`` up to the approval gate.
+src/gnsis/orchestration/pipeline.py:125: [hint_c] self.store.set_status(job_id, APPROVAL_GATE)
+src/gnsis/orchestration/pipeline.py:131: [hint_c] "awaiting human approval before publishing",
+src/gnsis/orchestration/pipeline.py:134: [hint_c] return PipelineResult(job_id, APPROVAL_GATE, result)
+src/gnsis/orchestration/pipeline.py:151: [hint_c] "Project memory for this repository (learned from prior, approved "
+src/gnsis/orchestration/pipeline.py:162: [hint_c] """Open the PR for an approved compatibility-pipeline job.
+src/gnsis/orchestration/pipeline.py:164: [hint_c] All GitHub writes happen here, behind the approval gate. The ``publisher``
+src/gnsis/orchestration/pipeline.py:172: [hint_c] approval = store.get_latest_approval(job_id)
+src/gnsis/orchestration/pipeline.py:173: [hint_c] if approval is None or approval.decision != "approved":
+src/gnsis/orchestration/pipeline.py:174: [hint_c] raise PermissionError(f"job {job_id} is not approved for publishing")
+src/gnsis/orchestration/pipeline.py:195: [hint_c] # Approval-gated memory write: a published change is a *validated* outcome,
+src/gnsis/orchestration/pipeline.py:200: [hint_c] if approval.id is not None:
+src/gnsis/orchestration/pipeline.py:205: [hint_c] outcome_id=approval.id,
+src/gnsis/orchestration/pipeline.py:212: [hint_c] # preserve the pre-existing approval-gated repo memory behaviour.
+src/gnsis/orchestration/pipeline.py:219: [hint_c] approved=True,
+src/gnsis/orchestration/pipeline.py:237: [hint_c] is an *approved*, repo-scoped memory, so it honors approval-gated writes while
+src/gnsis/orchestration/pipeline.py:244: [hint_c] approval = store.save_approval(
+src/gnsis/orchestration/pipeline.py:245: [hint_c] Approval(job_id=job_id, decision="rejected", actor=actor, note=note)
+src/gnsis/orchestration/pipeline.py:247: [hint_c] # A job's decision is recorded exactly once (job_approvals.job_id is
+src/gnsis/orchestration/pipeline.py:248: [hint_c] # DB-unique); a caller here may have lost a race to a concurrent approval
+src/gnsis/orchestration/pipeline.py:249: [hint_c] # of the SAME job. In that case ``approval`` is the winning "approved"
+src/gnsis/orchestration/pipeline.py:252: [hint_c] if approval.decision != "rejected":
+src/gnsis/orchestration/pipeline.py:253: [hint_c] store.set_status(job_id, JobStatus.APPROVED)
+src/gnsis/orchestration/pipeline.py:262: [hint_c] if approval.id is not None:
+src/gnsis/orchestration/pipeline.py:267: [hint_c] outcome_id=approval.id,
+src/gnsis/orchestration/pipeline.py:273: [hint_c] # legacy approved-memory behaviour without inventing provenance.
+src/gnsis/orchestration/pipeline.py:280: [hint_c] approved=True,
+src/gnsis/orchestration/status.py:4: [hint_c] the generation phases, and then **parked at ``awaiting_approval``** until a human
+src/gnsis/orchestration/status.py:5: [hint_c] decides. Only after approval does a separate publish step run. Keeping the state
+src/gnsis/orchestration/status.py:35: [hint_c] AWAITING_APPROVAL = "awaiting_approval"
+src/gnsis/orchestration/status.py:36: [hint_c] APPROVED = "approved"
+src/gnsis/orchestration/status.py:70: [hint_c] #: the gate: a job sits here until a human approves or rejects
+src/gnsis/orchestration/status.py:71: [hint_c] APPROVAL_GATE = JobStatus.AWAITING_APPROVAL
+src/gnsis/orchestration/store.py:7: [hint_c] change, log line, checkpoint, diff, approval, and PR record lands in Postgres.
+src/gnsis/orchestration/store.py:18: [hint_c] Approval,
+src/gnsis/orchestration/store.py:60: [hint_c] # -- approvals --------------------------------------------------------
+src/gnsis/orchestration/store.py:61: [hint_c] def save_approval(self, approval: Approval) -> Approval: ...
+src/gnsis/orchestration/store.py:63: [hint_c] def get_latest_approval(self, job_id: str) -> Optional[Approval]: ...
+src/gnsis/orchestration/store.py:88: [hint_c] self._approvals: dict[str, List[Approval]] = {}
+src/gnsis/orchestration/store.py:165: [hint_c] # -- approvals --------------------------------------------------------
+src/gnsis/orchestration/store.py:166: [hint_c] def save_approval(self, approval: Approval) -> Approval:
+src/gnsis/orchestration/store.py:167: [hint_c] self._approvals.setdefault(approval.job_id, []).append(approval)
+src/gnsis/orchestration/store.py:168: [hint_c] return approval
+src/gnsis/orchestration/store.py:170: [hint_c] def get_latest_approval(self, job_id: str) -> Optional[Approval]:
+src/gnsis/orchestration/store.py:171: [hint_c] items = self._approvals.get(job_id)
+src/gnsis/resources/store.py:67: [hint_d] next_version = 1
+src/gnsis/service/__init__.py:6: [hint_c] logs / diff, approve or reject.
+src/gnsis/service/__init__.py:8: [hint_c] generation pipeline and, after approval, open the PR.
+src/gnsis/service/activity.py:26: [hint_b] #: authenticated executor reports) still surface via the fallback below — Activity
+src/gnsis/service/activity.py:58: [hint_b] # otherwise fall back to the event's own kind as the label.
+src/gnsis/service/activity.py:76: [hint_c] AWAITING_APPROVAL = "run.awaiting_approval"
+src/gnsis/service/activity.py:80: [hint_c] RUN_APPROVED = "run.approved"
+src/gnsis/service/activity.py:123: [hint_c] "awaiting_approval": EventType.AWAITING_APPROVAL,
+src/gnsis/service/activity.py:134: [hint_c] "awaiting_approval": EventType.AWAITING_APPROVAL,
+src/gnsis/service/activity.py:135: [hint_c] "approved": EventType.RUN_APPROVED,
+src/gnsis/service/activity.py:146: [hint_c] EventType.AWAITING_APPROVAL,
+src/gnsis/service/activity.py:247: [hint_b] # from the ledger or the legacy status fallback.
+src/gnsis/service/api.py:26: [hint_c] from ..orchestration.models import Approval, JobSpec
+src/gnsis/service/api.py:233: [hint_c] honest response — and it never confirms another workspace's repo exists.
+src/gnsis/service/api.py:322: [hint_c] class ApproveRequest(BaseModel):
+src/gnsis/service/api.py:332: [hint_c] # confirmation value instead of letting a stray POST trigger production.
+src/gnsis/service/api.py:333: [hint_c] confirm: str
+src/gnsis/service/api.py:339: [hint_c] confirm: str
+src/gnsis/service/api.py:914: [hint_b] # is no local/Celery/Docker fallback to fall back to.
+src/gnsis/service/api.py:1147: [hint_c] @app.post("/jobs/{job_id}/approve", response_model=JobResponse)
+src/gnsis/service/api.py:1148: [hint_c] def approve(
+src/gnsis/service/api.py:1150: [hint_c] req: ApproveRequest,
+src/gnsis/service/api.py:1158: [hint_c] # Bind the approval to the exact base SHA + patch hash of the validated run.
+src/gnsis/service/api.py:1159: [hint_c] from .executor.approval import build_binding
+src/gnsis/service/api.py:1164: [hint_c] raise HTTPException(status_code=409, detail="no validated execution to approve")
+src/gnsis/service/api.py:1182: [hint_c] approval = db.save_approval(
+src/gnsis/service/api.py:1183: [hint_c] Approval(job_id=job_id, decision="approved", actor=user.subject, note=req.note)
+src/gnsis/service/api.py:1185: [hint_c] db.merge_context(job_id, {"approval_binding": binding, "approval_id": approval.id})
+src/gnsis/service/api.py:1186: [hint_c] job = db.set_status(job_id, JobStatus.APPROVED)
+src/gnsis/service/api.py:1188: [hint_c] # Approval is the trust boundary for reusable intelligence — capture it here
+src/gnsis/service/api.py:1191: [hint_c] from .intelligence_lifecycle import capture_intelligence_on_approval
+src/gnsis/service/api.py:1193: [hint_c] capture_intelligence_on_approval(db, job_id, approval.id)
+src/gnsis/service/api.py:1204: [hint_c] req: ApproveRequest,
+src/gnsis/service/api.py:1313: [hint_c] if req.confirm != settings.gnsis_modal_app_name:
+src/gnsis/service/api.py:1316: [hint_c] detail=f"confirm must equal '{settings.gnsis_modal_app_name}'",
+src/gnsis/service/api.py:1360: [hint_c] if req.confirm != settings.ornith_modal_app_name:
+src/gnsis/service/api.py:1363: [hint_c] detail=f"confirm must equal '{settings.ornith_modal_app_name}'",
+src/gnsis/service/api.py:1441: [hint_c] Cross-workspace (or unknown) ids return 404 — never confirm another user's
+src/gnsis/service/api.py:1454: [hint_c] if job.status != JobStatus.AWAITING_APPROVAL:
+src/gnsis/service/api.py:1456: [hint_c] status_code=409, detail=f"job is '{job.status}', not awaiting approval"
+src/gnsis/service/auth_client.py:26: [hint_c] """The auth service did not confirm the installation belongs to the user."""
+src/gnsis/service/auth_client.py:75: [hint_c] """Confirm ``installation_id`` is accessible to ``auth_subject``.
+src/gnsis/service/auth_client.py:77: [hint_c] Raises :class:`InstallationVerificationError` on any non-confirmation —
+src/gnsis/service/codememory.py:3: [hint_c] This is where GNSIS turns *approved* run outcomes into durable, structured
+src/gnsis/service/codememory.py:13: [hint_c] * **Approval-gated writes only.** Every write goes through
+src/gnsis/service/codememory.py:14: [hint_c] :class:`PostgresMemoryProvider.write`, which persists only ``approved`` rows.
+src/gnsis/service/codememory.py:146: [hint_c] approval enforcement lives in the provider; the ranking + taxonomy live here.
+src/gnsis/service/codememory.py:160: [hint_c] # ``mirror`` is a SimpleMemProvider (or None until first use). Approved
+src/gnsis/service/codememory.py:198: [hint_c] memory_type="approved_code_intelligence",
+src/gnsis/service/codememory.py:299: [hint_c] # -- writes (approval-gated via the provider) -------------------------
+src/gnsis/service/codememory.py:311: [hint_c] """Persist the lesson of a change a human approved.
+src/gnsis/service/codememory.py:314: [hint_c] an approved run that established (say) a convention can be recorded as one.
+src/gnsis/service/codememory.py:364: [hint_c] approved_by: Optional[str] = None,
+src/gnsis/service/codememory.py:365: [hint_c] approved_at: Optional[object] = None,
+src/gnsis/service/codememory.py:377: [hint_c] approved=True,
+src/gnsis/service/codememory.py:398: [hint_c] "approved_by": approved_by,
+src/gnsis/service/codememory.py:399: [hint_c] "approved_at": approved_at,
+src/gnsis/service/codememory.py:420: [hint_c] approved_by: Optional[str] = None,
+src/gnsis/service/codememory.py:421: [hint_c] approved_at: Optional[object] = None,
+src/gnsis/service/codememory.py:429: [hint_c] approved=True,
+src/gnsis/service/codememory.py:461: [hint_c] "approved_by": approved_by,
+src/gnsis/service/codememory.py:462: [hint_c] "approved_at": approved_at,
+src/gnsis/service/codememory.py:492: [hint_c] approved=True,
+src/gnsis/service/db.py:110: [hint_c] # and its approval, so a receipt/API view needs no join). Nullable/additive;
+src/gnsis/service/db.py:114: [hint_c] ("memory_provenance", "approved_by", "VARCHAR(255)"),
+src/gnsis/service/db.py:115: [hint_c] ("memory_provenance", "approved_at", "TIMESTAMPTZ"),
+src/gnsis/service/db.py:171: [hint_c] # A job's approve/reject decision is recorded exactly once, ever —
+src/gnsis/service/db.py:172: [hint_c] # closes the race where two concurrent approve requests both
+src/gnsis/service/db.py:173: [hint_c] # observe AWAITING_APPROVAL and both try to record a decision
+src/gnsis/service/db.py:180: [hint_c] "uq_job_approvals_job_id "
+src/gnsis/service/db.py:181: [hint_c] "ON job_approvals (job_id)"
+src/gnsis/service/executor/approval.py:1: [hint_c] """Approval binding — freeze exactly what a human approved.
+src/gnsis/service/executor/approval.py:3: [hint_c] An approval is not "approve this job"; it is "approve this *exact* patch hash on
+src/gnsis/service/executor/approval.py:40: [hint_c] "approved_by": actor,
+src/gnsis/service/executor/approval.py:41: [hint_c] "approved_at": datetime.now(timezone.utc).isoformat(),
+src/gnsis/service/executor/approval.py:46: [hint_c] class ApprovalBindingError(RuntimeError):
+src/gnsis/service/executor/approval.py:51: [hint_c] """Re-check an approval binding at publish time. Raises on any drift."""
+src/gnsis/service/executor/approval.py:53: [hint_c] raise ApprovalBindingError("job has no approval binding")
+src/gnsis/service/executor/approval.py:55: [hint_c] raise ApprovalBindingError("approval has expired; re-approve required")
+src/gnsis/service/executor/approval.py:57: [hint_c] raise ApprovalBindingError("approval bound to a different execution run")
+src/gnsis/service/executor/approval.py:59: [hint_c] raise ApprovalBindingError("approved base sha does not match execution record")
+src/gnsis/service/executor/approval.py:61: [hint_c] raise ApprovalBindingError("approved patch hash does not match execution record")
+src/gnsis/service/executor/approval.py:62: [hint_c] # The stored diff must be byte-identical to what was approved.
+src/gnsis/service/executor/approval.py:64: [hint_c] raise ApprovalBindingError("stored patch hash does not match approved hash")
+src/gnsis/service/executor/callbacks.py:8: [hint_c] hash itself. Only then does the job move to ``awaiting_approval``. Completion is
+src/gnsis/service/executor/callbacks.py:189: [hint_c] """Validate outputs against the clean base and gate the job for approval."""
+src/gnsis/service/executor/callbacks.py:262: [hint_c] # 7) Record hashes, persist the diff, gate for approval, revoke the token.
+src/gnsis/service/executor/callbacks.py:288: [hint_c] job_store.set_status(run.job_id, JobStatus.AWAITING_APPROVAL)
+src/gnsis/service/executor/callbacks.py:291: [hint_c] LogEntry(run.job_id, "summary", "info", "awaiting human approval before publishing")
+src/gnsis/service/executor/callbacks.py:293: [hint_c] record_lifecycle_event(exec_store, exec_store.get_run(run.id), "awaiting_approval", {
+src/gnsis/service/executor/callbacks.py:294: [hint_c] "message": "The changes are ready for human approval.",
+src/gnsis/service/executor/callbacks.py:295: [hint_c] "next_action": "Review and approve or reject the proposed changes.",
+src/gnsis/service/executor/dispatch.py:97: [hint_c] # confirmed frontend need exists (currently: the trusted-executor
+src/gnsis/service/executor/dispatch.py:107: [hint_b] def _pinned_model(settings, requested: Optional[str], *, fallback_to_default: bool) -> Optional[str]:
+src/gnsis/service/executor/dispatch.py:120: [hint_b] if not fallback_to_default:
+src/gnsis/service/executor/dispatch.py:242: [hint_b] settings, getattr(job, "model", None), fallback_to_default=True
+src/gnsis/service/executor/dispatch.py:245: [hint_b] settings, getattr(job, "advisor_model", None), fallback_to_default=False
+src/gnsis/service/executor/events.py:22: [hint_c] "executor_completion_received", "executor_failure_received", "awaiting_approval",
+src/gnsis/service/executor/gateway.py:170: [hint_c] #: match the sprint's approved product decision — ``search_context_size`` is
+src/gnsis/service/executor/installation.py:8: [hint_c] its private visibility are confirmed with a freshly minted, repo-scoped token —
+src/gnsis/service/executor/models.py:21: [hint_c] COMPLETED = "completed"        # outputs validated; job -> awaiting_approval
+src/gnsis/service/executor/publish.py:1: [hint_c] """Publishing — the only place an approved change reaches the customer repo.
+src/gnsis/service/executor/publish.py:3: [hint_c] Runs in the worker, behind approval. It mints a *fresh* customer installation
+src/gnsis/service/executor/publish.py:4: [hint_c] token, reconstructs the exact approved base commit, re-verifies the approval
+src/gnsis/service/executor/publish.py:5: [hint_c] binding and re-derives the patch hash, applies the exact approved patch onto a
+src/gnsis/service/executor/publish.py:8: [hint_c] moved off the approved base SHA it fails clearly and asks for a new run.
+src/gnsis/service/executor/publish.py:24: [hint_c] from .approval import verify_binding
+src/gnsis/service/executor/publish.py:63: [hint_c] def publish_approved(

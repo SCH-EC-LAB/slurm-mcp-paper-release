@@ -1,0 +1,600 @@
+agribound/__init__.py:16: [hint_d] crop filtering, fiboa-style metadata, evaluation against reference
+agribound/_cache.py:31: [hint_d] _COORD_PRECISION = 1e-7
+agribound/_cache.py:131: [hint_d] wkb = shapely.to_wkb(geom, output_dimension=2, byte_order=1, include_srid=False)
+agribound/_cache.py:182: [hint_b] ("usgs_allow_year_fallback", getattr(config, "usgs_allow_year_fallback", None))
+agribound/_cache.py:220: [hint_b] the USGS service URL, state and year-fallback flag for USGS NAIP Plus; and
+agribound/_repro.py:101: [hint_d] torch.backends.cudnn.benchmark = False
+agribound/agent/__init__.py:7: [hint_c] read-only tools and proposes one configuration; a human approves or denies
+agribound/agent/__init__.py:8: [hint_c] the exact plan (hash-bound, single-use approval); at most one approved plan
+agribound/agent/__init__.py:19: [hint_c] ...     dry_run=True,
+agribound/agent/__init__.py:30: [hint_c] confirmation gate.
+agribound/agent/__init__.py:34: [MCP] - :mod:`agribound.agent.mcp_server` -- the same tools over MCP
+agribound/agent/__init__.py:54: [hint_c] "ConfirmationGate": ("agribound.agent.gate", "ConfirmationGate"),
+agribound/agent/__init__.py:60: [MCP] "build_server": ("agribound.agent.mcp_server", "build_server"),
+agribound/agent/__init__.py:62: [hint_c] "prompt_confirm": ("agribound.agent.gate", "prompt_confirm"),
+agribound/agent/agent.py:2: [hint_c] The Agribound agent: a tool-use loop with a human confirmation gate.
+agribound/agent/agent.py:8: [hint_c] - the model can only *propose* a run (``propose_run``); a human approves or
+agribound/agent/agent.py:9: [hint_c] denies the exact plan (hash-bound, single-use approval;
+agribound/agent/agent.py:15: [hint_c] - ``dry_run=True`` removes ``execute_plan`` altogether and leaves a plan YAML
+agribound/agent/agent.py:38: [hint_c] "executed",  # an approved plan ran successfully; the session stopped
+agribound/agent/agent.py:39: [hint_c] "execution_failed",  # an approved plan was started and failed; the session stopped
+agribound/agent/agent.py:112: [hint_c] def _make_callback(confirm: Any) -> Any:
+agribound/agent/agent.py:115: [hint_c] if confirm is None:
+agribound/agent/agent.py:117: [hint_c] if confirm == "prompt":
+agribound/agent/agent.py:118: [hint_c] return gate.prompt_confirm
+agribound/agent/agent.py:119: [hint_c] if confirm == "deny":
+agribound/agent/agent.py:121: [hint_c] if callable(confirm):
+agribound/agent/agent.py:122: [hint_c] return confirm
+agribound/agent/agent.py:123: [hint_c] raise ValueError(f"confirm must be None, 'prompt', 'deny' or a callable, got {confirm!r}")
+agribound/agent/agent.py:133: [hint_c] f"- Plan {plan['plan_id']}: source={cfg['source']} engine={cfg['engine']} "
+agribound/agent/agent.py:140: [hint_c] for approval in gate_state.get("approvals", []):
+agribound/agent/agent.py:142: [hint_c] f"- Approved {approval['plan_id']} by {approval['approver']} via "
+agribound/agent/agent.py:143: [hint_c] f"{approval['method']} at {approval['approved_utc']}"
+agribound/agent/agent.py:146: [hint_c] lines.append(f"- Denied {denial['plan_id']} ({denial['method']}): {denial['reason']}")
+agribound/agent/agent.py:151: [hint_c] f"- Executed {execution['plan_id']}: {summary.get('n_polygons')} polygons -> "
+agribound/agent/agent.py:155: [hint_c] lines.append(f"- Execution of {execution['plan_id']} started but did not finish")
+agribound/agent/agent.py:157: [hint_c] lines.append(f"- Execution of {execution['plan_id']} failed: {execution.get('error')}")
+agribound/agent/agent.py:176: [hint_c] confirm: Any = None,
+agribound/agent/agent.py:177: [hint_c] dry_run: bool = False,
+agribound/agent/agent.py:183: [hint_c] """Plan (and, after human approval, run) an Agribound delineation from a request.
+agribound/agent/agent.py:208: [hint_c] confirm : None, "prompt", "deny" or callable
+agribound/agent/agent.py:209: [hint_c] Confirmation callback of the gate. *None*: typed ``yes`` prompt when
+agribound/agent/agent.py:212: [hint_c] approves, and a callable ``confirm(plan) -> bool`` decides itself.
+agribound/agent/agent.py:213: [hint_c] dry_run : bool
+agribound/agent/agent.py:219: [hint_c] Execution limit of the confirmation gate (default 1). The loop stops
+agribound/agent/agent.py:224: [hint_d] Default reference layer for resolvability/evaluation tools.
+agribound/agent/agent.py:254: [hint_c] from agribound.agent.gate import ConfirmationGate
+agribound/agent/agent.py:270: [hint_c] gate = ConfirmationGate(_make_callback(confirm), max_executions=max_executions)
+agribound/agent/agent.py:277: [hint_c] execution_enabled=not dry_run,
+agribound/agent/agent.py:289: [hint_c] "dry_run": dry_run,
+agribound/agent/agent.py:308: [hint_c] dry_run=dry_run,
+agribound/agent/backends/anthropic_backend.py:13: [hint_b] - server-side refusal fallbacks: ``betas=["server-side-fallback-2026-07-01"]``
+agribound/agent/backends/anthropic_backend.py:14: [hint_b] and ``fallbacks="default"`` (both typed parameters of
+agribound/agent/backends/anthropic_backend.py:19: [hint_b] fallbacks, ``cache_control`` or ``tool_choice`` (these servers do not all
+agribound/agent/backends/anthropic_backend.py:29: [hint_b] When a response contains ``fallback`` blocks (one per model that declined
+agribound/agent/backends/anthropic_backend.py:31: [hint_b] blocks *after* the last ``fallback`` block as tool calls, and
+agribound/agent/backends/anthropic_backend.py:36: [hint_b] is omitted. Text blocks, paired server-tool blocks, the ``fallback`` blocks
+agribound/agent/backends/anthropic_backend.py:38: [hint_b] (per-attempt usage) is recorded, and a ``fallback_message`` entry marks a
+agribound/agent/backends/anthropic_backend.py:39: [hint_b] response served by a fallback model.
+agribound/agent/backends/anthropic_backend.py:45: [hint_b] ``shared/model-migration.md``, "Echoing fallback turns back") says to omit
+agribound/agent/backends/anthropic_backend.py:47: [hint_b] ``fallback`` block; this module follows it;
+agribound/agent/backends/anthropic_backend.py:48: [hint_b] - the ``BetaFallbackBlockParam`` docstring of anthropic 1.8.0 says to echo the
+agribound/agent/backends/anthropic_backend.py:49: [hint_b] assistant turn back verbatim with the ``fallback`` block in its original
+agribound/agent/backends/anthropic_backend.py:76: [hint_b] FALLBACK_BETA_DEFAULT = "server-side-fallback-2026-07-01"
+agribound/agent/backends/anthropic_backend.py:77: [hint_b] """Beta header for ``fallbacks="default"``."""
+agribound/agent/backends/anthropic_backend.py:78: [hint_b] FALLBACK_BETA_ARRAY = "server-side-fallback-2026-06-01"
+agribound/agent/backends/anthropic_backend.py:79: [hint_b] """Beta header for the array form ``fallbacks=[{"model": ...}]``."""
+agribound/agent/backends/anthropic_backend.py:128: [hint_b] def _last_fallback_index(content: Sequence[Any]) -> int:
+agribound/agent/backends/anthropic_backend.py:129: [hint_b] """Index of the last ``fallback`` block in *content*, or -1."""
+agribound/agent/backends/anthropic_backend.py:131: [hint_b] if _block_type(content[i]) == "fallback":
+agribound/agent/backends/anthropic_backend.py:139: [hint_b] Implements the rule for echoing a turn after a mid-output model fallback:
+agribound/agent/backends/anthropic_backend.py:140: [hint_b] before the last ``fallback`` block, keep ``text`` blocks, the ``fallback``
+agribound/agent/backends/anthropic_backend.py:144: [hint_b] blocks and unknown block types. Everything from the last ``fallback``
+agribound/agent/backends/anthropic_backend.py:145: [hint_b] block on is kept. Without a ``fallback`` block, *content* is returned
+agribound/agent/backends/anthropic_backend.py:150: [hint_b] boundary = _last_fallback_index(content)
+agribound/agent/backends/anthropic_backend.py:167: [hint_b] if kind in ("text", "fallback"):
+agribound/agent/backends/anthropic_backend.py:179: [hint_b] "Echoing a turn served after a mid-output model fallback: omitting %d block(s) "
+agribound/agent/backends/anthropic_backend.py:180: [hint_b] "before the fallback boundary (%s). The documentation of this rule is ambiguous "
+agribound/agent/backends/anthropic_backend.py:207: [hint_b] effort, thinking, fallbacks, cache_system_prompt
+agribound/agent/backends/anthropic_backend.py:229: [hint_b] fallbacks: Any = AUTO,
+agribound/agent/backends/anthropic_backend.py:268: [hint_b] self.fallbacks = pick(fallbacks, "default")
+agribound/agent/backends/anthropic_backend.py:273: [hint_b] "Custom Anthropic-compatible endpoint %s: fallbacks, prompt caching and "
+agribound/agent/backends/anthropic_backend.py:290: [hint_b] "endpoint": "beta.messages.create" if self.fallbacks else "messages.create",
+agribound/agent/backends/anthropic_backend.py:294: [hint_b] "fallbacks": self.fallbacks,
+agribound/agent/backends/anthropic_backend.py:305: [hint_b] # All content (thinking, text, tool_use, fallback blocks) is echoed, except the
+agribound/agent/backends/anthropic_backend.py:306: [hint_b] # blocks before a mid-output fallback boundary that must not be (echoable_content).
+agribound/agent/backends/anthropic_backend.py:324: [hint_b] if not self.fallbacks:
+agribound/agent/backends/anthropic_backend.py:326: [hint_b] return [FALLBACK_BETA_DEFAULT if self.fallbacks == "default" else FALLBACK_BETA_ARRAY]
+agribound/agent/backends/anthropic_backend.py:357: [hint_b] if self.fallbacks:
+agribound/agent/backends/anthropic_backend.py:359: [hint_b] kwargs["fallbacks"] = self.fallbacks
+agribound/agent/backends/anthropic_backend.py:370: [hint_b] if "fallbacks" in kwargs:
+agribound/agent/backends/anthropic_backend.py:381: [hint_b] ``tool_use`` blocks after the last ``fallback`` block (a declined
+agribound/agent/backends/anthropic_backend.py:385: [hint_b] boundary = _last_fallback_index(content)
+agribound/agent/backends/anthropic_backend.py:386: [hint_b] texts, calls, fallbacks = [], [], []
+agribound/agent/backends/anthropic_backend.py:393: [hint_b] elif kind == "fallback":
+agribound/agent/backends/anthropic_backend.py:395: [hint_b] fallbacks.append(
+agribound/agent/backends/anthropic_backend.py:428: [hint_b] fallbacks=fallbacks,
+agribound/agent/backends/anthropic_backend.py:429: [hint_b] served_by_fallback=any(it["type"] == "fallback_message" for it in iterations),
+agribound/agent/backends/anthropic_backend.py:440: [hint_b] "FALLBACK_BETA_ARRAY",
+agribound/agent/backends/anthropic_backend.py:441: [hint_b] "FALLBACK_BETA_DEFAULT",
+agribound/agent/backends/base.py:76: [hint_b] says must not be echoed after a mid-output model fallback).
+agribound/agent/backends/base.py:85: [hint_b] fallbacks : list of dict
+agribound/agent/backends/base.py:87: [hint_b] served_by_fallback : bool
+agribound/agent/backends/base.py:88: [hint_b] True if the provider reports that a fallback model produced the
+agribound/agent/backends/base.py:89: [hint_b] response (for Anthropic: a ``fallback_message`` entry in
+agribound/agent/backends/base.py:91: [hint_b] ``fallback`` block).
+agribound/agent/backends/base.py:106: [hint_b] fallbacks: list[dict[str, Any]] = field(default_factory=list)
+agribound/agent/backends/base.py:107: [hint_b] served_by_fallback: bool = False
+agribound/agent/cli.py:5: [hint_c] Confirmation is interactive: the full plan is printed and you must type
+agribound/agent/cli.py:7: [hint_c] to start unless ``--dry-run`` is given (which only writes plan YAML files).
+agribound/agent/cli.py:8: [hint_c] There is deliberately no option to skip the confirmation.
+agribound/agent/cli.py:10: [MCP] serves the tools over MCP (:mod:`agribound.agent.mcp_server`).
+agribound/agent/cli.py:45: [hint_d] help="Reference field boundaries available to the tools (resolvability, evaluation, "
+agribound/agent/cli.py:59: [hint_c] "--dry-run",
+agribound/agent/cli.py:69: [hint_d] @click.option("--max-turns", default=20, show_default=True, type=click.IntRange(min=1))
+agribound/agent/cli.py:84: [hint_c] dry_run: bool,
+agribound/agent/cli.py:89: [hint_c] """Plan an Agribound run from a natural-language REQUEST (human-confirmed).
+agribound/agent/cli.py:94: [hint_c] if not dry_run and not _stdin_is_interactive():
+agribound/agent/cli.py:96: [hint_c] "agribound agent asks you to confirm the plan at the terminal, but standard input "
+agribound/agent/cli.py:97: [hint_c] "is not interactive. Run it in a terminal, or use --dry-run to only write the plan "
+agribound/agent/cli.py:101: [hint_c] from agribound.agent.gate import prompt_confirm
+agribound/agent/cli.py:111: [hint_c] confirm=prompt_confirm,
+agribound/agent/cli.py:112: [hint_c] dry_run=dry_run,
+agribound/agent/cli.py:140: [hint_c] help="Register execute_plan (one approved plan per server process).",
+agribound/agent/cli.py:143: [hint_c] "--confirm",
+agribound/agent/cli.py:147: [hint_c] help="How execute_plan is confirmed: an MCP elicitation where the user types 'yes' "
+agribound/agent/cli.py:148: [hint_c] "(elicit), or the host's own tool-approval prompt (host).",
+agribound/agent/cli.py:188: [hint_c] confirm: str,
+agribound/agent/cli.py:205: [MCP] from agribound.agent.mcp_server import UnsafeTransportError
+agribound/agent/cli.py:206: [MCP] from agribound.agent.mcp_server import serve as run_server
+agribound/agent/cli.py:215: [hint_c] confirm=confirm,
+agribound/agent/errors.py:5: [hint_c] no network permission, a plan that was not approved) is an
+agribound/agent/errors.py:8: [MCP] ``mcp.server.mcpserver.exceptions.ToolError`` so that MCP hosts show the
+agribound/agent/errors.py:22: [hint_c] """Base class of confirmation-gate refusals."""
+agribound/agent/errors.py:26: [hint_c] """``execute_plan`` was called while execution is disabled (dry run)."""
+agribound/agent/errors.py:33: [hint_c] class ExecutionNotApprovedError(GateError):
+agribound/agent/errors.py:34: [hint_c] """No unused approval exists for the plan's hash."""
+agribound/agent/errors.py:63: [hint_c] "ExecutionNotApprovedError",
+agribound/agent/gate.py:2: [hint_c] Human confirmation gate for agent-proposed runs.
+agribound/agent/gate.py:4: [hint_c] No plan is executed unless a :class:`ConfirmationGate` holds an **unused
+agribound/agent/gate.py:5: [hint_c] approval bound to that plan's hash**:
+agribound/agent/gate.py:7: [hint_c] - An approval is created either by the gate's *callback* (called from
+agribound/agent/gate.py:8: [hint_c] :meth:`ConfirmationGate.request_approval`) or explicitly with
+agribound/agent/gate.py:9: [hint_c] :meth:`ConfirmationGate.record_approval` (used by the MCP server after an
+agribound/agent/gate.py:10: [hint_c] elicitation, or by Python code that approves a plan it has inspected).
+agribound/agent/gate.py:11: [hint_c] - :meth:`ConfirmationGate.authorize_execution` recomputes the plan hash from
+agribound/agent/gate.py:13: [hint_c] unused approval, marks it used (approvals are single-use) and counts the
+agribound/agent/gate.py:15: [hint_c] hash check fails, the unused approvals of that hash are revoked, and
+agribound/agent/gate.py:16: [hint_c] :meth:`ConfirmationGate.request_approval` always asks the callback anew,
+agribound/agent/gate.py:17: [hint_c] so an approval that could not be used never authorises a later run.
+agribound/agent/gate.py:20: [hint_c] asked to approve a plan whose inputs already changed.
+agribound/agent/gate.py:25: [hint_c] ``True`` to approve. Ready-made callbacks:
+agribound/agent/gate.py:27: [hint_c] - :func:`prompt_confirm` -- prints the full resolved configuration and
+agribound/agent/gate.py:32: [hint_c] :func:`default_callback` picks :func:`prompt_confirm` when standard input is
+agribound/agent/gate.py:49: [hint_c] ExecutionNotApprovedError,
+agribound/agent/gate.py:55: [hint_c] ConfirmCallback = Callable[[Any], bool]
+agribound/agent/gate.py:56: [hint_c] """``callback(plan) -> bool``; *True* approves the plan."""
+agribound/agent/gate.py:73: [hint_c] class Approval:
+agribound/agent/gate.py:74: [hint_c] """An approval of one plan hash (single-use)."""
+agribound/agent/gate.py:76: [hint_c] plan_id: str
+agribound/agent/gate.py:78: [hint_c] approver: str
+agribound/agent/gate.py:80: [hint_c] approved_utc: str
+agribound/agent/gate.py:102: [hint_c] plan_id: str
+agribound/agent/gate.py:125: [hint_c] def prompt_confirm(
+agribound/agent/gate.py:131: [hint_c] """Show the full plan and approve only if the reviewer types ``yes``.
+agribound/agent/gate.py:169: [hint_c] prompt_confirm.method = "typed 'yes' at the terminal prompt"  # type: ignore[attr-defined]
+agribound/agent/gate.py:172: [hint_c] def default_callback() -> ConfirmCallback:
+agribound/agent/gate.py:173: [hint_c] """Return :func:`prompt_confirm` for an interactive terminal, else :func:`deny_all`."""
+agribound/agent/gate.py:178: [hint_c] return prompt_confirm if interactive else deny_all
+agribound/agent/gate.py:193: [hint_c] f"Plan {plan.plan_id}: its inputs could not be fingerprinted again "
+agribound/agent/gate.py:194: [hint_c] f"({type(exc).__name__}: {exc}). Propose a new plan; it needs a new approval."
+agribound/agent/gate.py:198: [hint_c] f"Plan {plan.plan_id} no longer matches its hash (the configuration, the "
+agribound/agent/gate.py:200: [hint_c] "Propose a new plan; it needs a new approval."
+agribound/agent/gate.py:204: [hint_c] def _callback_method(callback: ConfirmCallback) -> str:
+agribound/agent/gate.py:217: [hint_c] class ConfirmationGate:
+agribound/agent/gate.py:218: [hint_c] """Single-use, hash-bound approvals and a hard execution limit.
+agribound/agent/gate.py:223: [hint_c] ``callback(plan) -> bool`` consulted by every :meth:`request_approval`
+agribound/agent/gate.py:227: [hint_c] approver : str or None
+agribound/agent/gate.py:228: [hint_c] Name recorded with callback approvals (default: the OS user name).
+agribound/agent/gate.py:232: [hint_c] >>> gate = ConfirmationGate(callback=lambda plan: plan.config["year"] == 2024)
+agribound/agent/gate.py:237: [hint_c] callback: ConfirmCallback | None = None,
+agribound/agent/gate.py:240: [hint_c] approver: str | None = None,
+agribound/agent/gate.py:244: [hint_c] self.callback: ConfirmCallback = callback if callback is not None else default_callback()
+agribound/agent/gate.py:246: [hint_c] self.approver = approver
+agribound/agent/gate.py:247: [hint_c] self.approvals: list[Approval] = []
+agribound/agent/gate.py:259: [hint_c] def _unused_approval(self, plan: Any) -> Approval | None:
+agribound/agent/gate.py:260: [hint_c] for approval in self.approvals:
+agribound/agent/gate.py:262: [hint_c] approval.usable
+agribound/agent/gate.py:263: [hint_c] and approval.plan_id == plan.plan_id
+agribound/agent/gate.py:264: [hint_c] and approval.plan_hash == plan.plan_hash
+agribound/agent/gate.py:266: [hint_c] return approval
+agribound/agent/gate.py:270: [hint_c] """Revoke every usable approval of *plan*'s hash; return how many (lock held)."""
+agribound/agent/gate.py:271: [hint_d] n = 0
+agribound/agent/gate.py:272: [hint_c] for approval in self.approvals:
+agribound/agent/gate.py:273: [hint_c] if approval.usable and approval.plan_hash == plan.plan_hash:
+agribound/agent/gate.py:274: [hint_c] approval.revoked_utc = _utc_now()
+agribound/agent/gate.py:275: [hint_c] approval.revoked_reason = reason
+agribound/agent/gate.py:278: [hint_c] logger.info("Revoked %d unused approval(s) of plan %s: %s", n, plan.plan_id, reason)
+agribound/agent/gate.py:290: [hint_c] # -- approvals -------------------------------------------------------------
+agribound/agent/gate.py:292: [hint_c] def record_approval(self, plan: Any, *, approver: str, method: str) -> Approval:
+agribound/agent/gate.py:293: [hint_c] """Record an approval obtained outside the callback (e.g. MCP elicitation).
+agribound/agent/gate.py:298: [hint_c] The approved plan; the approval is bound to ``plan.plan_hash``.
+agribound/agent/gate.py:299: [hint_c] approver : str
+agribound/agent/gate.py:300: [hint_c] Who approved (free text, recorded in the transcript).
+agribound/agent/gate.py:302: [hint_c] How the approval was obtained (recorded in the transcript).
+agribound/agent/gate.py:306: [hint_c] Approval
+agribound/agent/gate.py:308: [hint_c] approval = Approval(
+agribound/agent/gate.py:309: [hint_c] plan_id=plan.plan_id,
+agribound/agent/gate.py:311: [hint_c] approver=str(approver),
+agribound/agent/gate.py:313: [hint_c] approved_utc=_utc_now(),
+agribound/agent/gate.py:316: [hint_c] self.approvals.append(approval)
+agribound/agent/gate.py:317: [hint_c] logger.info("Plan %s approved by %s (%s)", plan.plan_id, approver, method)
+agribound/agent/gate.py:318: [hint_c] return approval
+agribound/agent/gate.py:323: [hint_c] plan_id=plan.plan_id,
+agribound/agent/gate.py:331: [hint_c] logger.info("Plan %s denied (%s): %s", plan.plan_id, method, reason)
+agribound/agent/gate.py:334: [hint_c] def request_approval(self, plan: Any) -> Approval:
+agribound/agent/gate.py:335: [hint_c] """Ask the callback to approve *plan* and return the new approval.
+agribound/agent/gate.py:337: [hint_c] The callback is asked on every call. An earlier approval of the same
+agribound/agent/gate.py:351: [hint_c] self._revoke(plan, reason="superseded by a new approval request")
+agribound/agent/gate.py:358: [hint_c] f"Plan {plan.plan_id} was not approved: the confirmation callback failed ({exc})."
+agribound/agent/gate.py:361: [hint_c] return self.record_approval(
+agribound/agent/gate.py:362: [hint_c] plan, approver=self.approver or _current_user(), method=method
+agribound/agent/gate.py:364: [hint_c] self.record_denial(plan, method=method, reason="not approved by the reviewer")
+agribound/agent/gate.py:366: [hint_c] f"Plan {plan.plan_id} was not approved ({method}). Do not modify the plan to obtain "
+agribound/agent/gate.py:367: [hint_c] "approval; report the plan and its limitations to the user and stop."
+agribound/agent/gate.py:370: [hint_c] def authorize_execution(self, plan: Any) -> Approval:
+agribound/agent/gate.py:371: [hint_c] """Consume the approval for *plan* immediately before it runs.
+agribound/agent/gate.py:374: [hint_c] current input fingerprints, then marks the matching approval used and
+agribound/agent/gate.py:382: [hint_c] unused approvals of that hash are revoked: the reviewer approved
+agribound/agent/gate.py:386: [hint_c] ExecutionNotApprovedError
+agribound/agent/gate.py:387: [hint_c] If there is no unused approval bound to the plan hash.
+agribound/agent/gate.py:397: [hint_c] approval = self._unused_approval(plan)
+agribound/agent/gate.py:398: [hint_c] if approval is None:
+agribound/agent/gate.py:399: [hint_c] raise ExecutionNotApprovedError(
+agribound/agent/gate.py:400: [hint_c] f"Plan {plan.plan_id} (sha256 {plan.plan_hash[:12]}...) has no unused approval."
+agribound/agent/gate.py:402: [hint_c] approval.used_utc = _utc_now()
+agribound/agent/gate.py:404: [hint_c] return approval
+agribound/agent/gate.py:412: [hint_c] "approvals": [a.to_dict() for a in self.approvals],
+agribound/agent/gate.py:418: [hint_c] "Approval",
+agribound/agent/gate.py:419: [hint_c] "ConfirmCallback",
+agribound/agent/gate.py:420: [hint_c] "ConfirmationGate",
+agribound/agent/gate.py:425: [hint_c] "prompt_confirm",
+agribound/agent/mcp_server.py:4: [MCP] ``agribound mcp serve`` starts an :class:`mcp.server.mcpserver.MCPServer`
+agribound/agent/mcp_server.py:20: [MCP] including the rejection of unknown argument names (MCPServer's own argument
+agribound/agent/mcp_server.py:29: [hint_c] Human confirmation of ``execute_plan``
+agribound/agent/mcp_server.py:31: [hint_c] - ``confirm="elicit"`` (default): before anything runs, the server sends an
+agribound/agent/mcp_server.py:36: [hint_c] answered; the answer and method are recorded with the approval.
+agribound/agent/mcp_server.py:37: [hint_c] - ``confirm="host"``: no elicitation; the server relies on the host's own
+agribound/agent/mcp_server.py:38: [hint_c] per-tool approval prompt. Use it only with hosts that ask the user before
+agribound/agent/mcp_server.py:39: [hint_c] every tool call. The approval is recorded with the method "host
+agribound/agent/mcp_server.py:40: [hint_c] tool-approval prompt" and an approver the server cannot verify.
+agribound/agent/mcp_server.py:58: [hint_c] For ``execute_plan`` every failure after the approval (the pipeline, the
+agribound/agent/mcp_server.py:62: [MCP] MCPServer as a generic "Error executing tool" and logged by the server.
+agribound/agent/mcp_server.py:65: [MCP] serving (best effort, ``mcp.server.stdio``), so stray prints, including those
+agribound/agent/mcp_server.py:86: [hint_c] CONFIRM_MODES = ("elicit", "host")
+agribound/agent/mcp_server.py:89: [MCP] """Name of the injected :class:`mcp.server.mcpserver.Context` parameter of the wrappers."""
+agribound/agent/mcp_server.py:139: [hint_c] "execute_plan confirmation itself and run a plan"
+agribound/agent/mcp_server.py:172: [MCP] """The ``arguments`` of the ``tools/call`` request, as the client sent them."""
+agribound/agent/mcp_server.py:182: [MCP] """Raw arguments whose names are not in *known* (MCPServer drops them silently)."""
+agribound/agent/mcp_server.py:216: [MCP] from mcp.server.mcpserver import (
+agribound/agent/mcp_server.py:221: [MCP] MCPServer,
+agribound/agent/mcp_server.py:224: [MCP] from mcp.server.mcpserver.exceptions import ToolError
+agribound/agent/mcp_server.py:225: [MCP] from mcp.types import ToolAnnotations
+agribound/agent/mcp_server.py:237: [MCP] "MCPServer": MCPServer,
+agribound/agent/mcp_server.py:248: [MCP] MCP request context; MCPServer leaves it out of the input schema.
+agribound/agent/mcp_server.py:295: [MCP] The arguments MCPServer parsed are validated again with ``spec.input_model``
+agribound/agent/mcp_server.py:338: [hint_c] confirm: Literal["elicit", "host"] = "elicit",
+agribound/agent/mcp_server.py:353: [hint_c] confirm : {"elicit", "host"}
+agribound/agent/mcp_server.py:354: [hint_c] How ``execute_plan`` obtains human confirmation (module docstring).
+agribound/agent/mcp_server.py:370: [MCP] mcp.server.mcpserver.MCPServer
+agribound/agent/mcp_server.py:373: [hint_c] if confirm not in CONFIRM_MODES:
+agribound/agent/mcp_server.py:374: [hint_c] raise ValueError(f"confirm must be one of {CONFIRM_MODES}, got {confirm!r}")
+agribound/agent/mcp_server.py:377: [hint_c] from agribound.agent.gate import ConfirmationGate, deny_all
+agribound/agent/mcp_server.py:388: [hint_c] # Approvals come only from record_approval below; the callback never approves.
+agribound/agent/mcp_server.py:389: [hint_c] gate=ConfirmationGate(deny_all, max_executions=max_executions),
+agribound/agent/mcp_server.py:392: [MCP] server = m["MCPServer"](name="agribound", instructions=MCP_INSTRUCTIONS, version=__version__)
+agribound/agent/mcp_server.py:407: [hint_c] _execute_tool(context, confirm, m),
+agribound/agent/mcp_server.py:411: [hint_c] " The user confirms through an MCP elicitation."
+agribound/agent/mcp_server.py:412: [hint_c] if confirm == "elicit"
+agribound/agent/mcp_server.py:413: [hint_c] else " Confirmation relies on the host's tool-approval prompt."
+agribound/agent/mcp_server.py:422: [hint_c] def _execute_tool(context: Any, confirm: str, m: dict[str, Any]) -> Any:
+agribound/agent/mcp_server.py:431: [hint_c] run_approved_plan,
+agribound/agent/mcp_server.py:439: [hint_c] def get_plan(plan_id: str, ctx: Any) -> Any:
+agribound/agent/mcp_server.py:453: [hint_c] plan = context.get_plan(plan_id)
+agribound/agent/mcp_server.py:467: [hint_c] await report(ctx, step, None, f"Running plan {plan.plan_id}")
+agribound/agent/mcp_server.py:483: [hint_c] f"Plan {plan.plan_id} running for {time.monotonic() - t0:.0f} s",
+agribound/agent/mcp_server.py:488: [hint_c] return run_approved_plan(context, plan)
+agribound/agent/mcp_server.py:496: [MCP] # ExceptionGroup, which MCPServer would report only as a generic error.
+agribound/agent/mcp_server.py:502: [hint_c] await report(ctx, step + 1, step + 1, f"Plan {plan.plan_id} failed")
+agribound/agent/mcp_server.py:506: [hint_c] logger.warning("Execution of %s raised", plan.plan_id, exc_info=error)
+agribound/agent/mcp_server.py:508: [hint_c] f"Execution of plan {plan.plan_id} failed: {type(error).__name__}: {error}"
+agribound/agent/mcp_server.py:511: [hint_c] await report(ctx, step + 1, step + 1, f"Plan {plan.plan_id} finished")
+agribound/agent/mcp_server.py:516: [hint_c] if confirm == "host":
+agribound/agent/mcp_server.py:518: [hint_c] async def execute_plan_host(plan_id, ctx):
+agribound/agent/mcp_server.py:519: [hint_c] plan = get_plan(plan_id, ctx)
+agribound/agent/mcp_server.py:520: [hint_c] gate.record_approval(
+agribound/agent/mcp_server.py:522: [hint_c] approver="MCP client user (not verified by the server)",
+agribound/agent/mcp_server.py:523: [hint_c] method="host tool-approval prompt (server started with --allow-execute "
+agribound/agent/mcp_server.py:524: [hint_c] "--confirm host)",
+agribound/agent/mcp_server.py:529: [hint_c] "plan_id": str,
+agribound/agent/mcp_server.py:535: [hint_c] class ConfirmExecution(BaseModel):
+agribound/agent/mcp_server.py:536: [hint_c] confirm: str = Field(description="Type yes to run this exact plan")
+agribound/agent/mcp_server.py:538: [hint_c] # Hash of the plan each elicitation showed, by plan ID: the answer approves
+agribound/agent/mcp_server.py:542: [hint_c] async def ask_confirmation(plan_id, ctx):
+agribound/agent/mcp_server.py:543: [hint_c] plan = get_plan(plan_id, ctx)
+agribound/agent/mcp_server.py:544: [hint_c] shown_hashes[plan.plan_id] = plan.plan_hash
+agribound/agent/mcp_server.py:549: [hint_c] "cannot ask the user to confirm the plan. Use a client that supports "
+agribound/agent/mcp_server.py:551: [hint_c] "--confirm host` to rely on the host's own tool-approval prompt."
+agribound/agent/mcp_server.py:553: [hint_c] return m["Elicit"](_elicitation_text(plan), ConfirmExecution)
+agribound/agent/mcp_server.py:555: [hint_c] ask_confirmation.__annotations__ = {
+agribound/agent/mcp_server.py:556: [hint_c] "plan_id": str,
+agribound/agent/mcp_server.py:558: [hint_c] "return": m["Elicit"][ConfirmExecution],
+agribound/agent/mcp_server.py:561: [hint_c] async def execute_plan_elicit(plan_id, confirmation, ctx):
+agribound/agent/mcp_server.py:562: [hint_c] plan = get_plan(plan_id, ctx)
+agribound/agent/mcp_server.py:563: [hint_c] accepted = isinstance(confirmation, m["AcceptedElicitation"])
+agribound/agent/mcp_server.py:564: [hint_c] answer = confirmation.data.confirm if accepted else None
+agribound/agent/mcp_server.py:565: [hint_c] shown = shown_hashes.get(plan.plan_id)
+agribound/agent/mcp_server.py:573: [hint_c] f"Plan {plan.plan_id} changed while the user was asked (shown sha256 {shown}, "
+agribound/agent/mcp_server.py:577: [hint_c] gate.record_approval(
+agribound/agent/mcp_server.py:579: [hint_c] approver="MCP client user (answer not verified as human by the server)",
+agribound/agent/mcp_server.py:586: [hint_c] else f"elicitation {getattr(confirmation, 'action', 'unknown')}"
+agribound/agent/mcp_server.py:590: [hint_c] f"Plan {plan.plan_id} was not approved ({reason}). Do not modify the plan to obtain "
+agribound/agent/mcp_server.py:591: [hint_c] "approval; report it to the user and stop."
+agribound/agent/mcp_server.py:594: [hint_c] elicitation_result = m["ElicitationResult"][ConfirmExecution]
+agribound/agent/mcp_server.py:596: [hint_c] "plan_id": str,
+agribound/agent/mcp_server.py:597: [hint_c] "confirmation": Annotated[elicitation_result, m["Resolve"](ask_confirmation)],
+agribound/agent/mcp_server.py:635: [hint_c] "CONFIRM_MODES",
+agribound/agent/plans.py:7: [hint_c] confirmation gate (:mod:`agribound.agent.gate`) binds every approval to that
+agribound/agent/plans.py:8: [hint_c] hash, and recomputes it immediately before execution, so an approval can
+agribound/agent/plans.py:60: [hint_b] "usgs_allow_year_fallback",
+agribound/agent/plans.py:75: [hint_b] For example ``usgs_allow_year_fallback`` lets the USGS NAIP Plus composite use
+agribound/agent/plans.py:317: [hint_c] ``plan_id`` and ``plan_hash`` and needs its own approval.
+agribound/agent/plans.py:321: [hint_c] plan_id : str
+agribound/agent/plans.py:343: [hint_c] plan_id: str
+agribound/agent/plans.py:411: [hint_c] "plan_id": self.plan_id,
+agribound/agent/plans.py:426: [hint_c] """Human-readable description shown by the confirmation gate.
+agribound/agent/plans.py:441: [hint_c] f"Plan {self.plan_id} (sha256 {self.plan_hash})",
+agribound/agent/plans.py:520: [hint_c] plan_id=f"plan-{plan_hash[:12]}",
+agribound/agent/plans.py:557: [hint_c] f"# Agribound agent plan {plan.plan_id}\n"
+agribound/agent/prompts.py:6: [hint_c] provider. Session-specific facts (study area, dry run, work directory) are
+agribound/agent/prompts.py:16: [hint_c] one approved plan is executed per session. You do not iterate on results.
+agribound/agent/prompts.py:25: [hint_c] 3. If execution is enabled for this session, call execute_plan with the plan_id. The human \
+agribound/agent/prompts.py:26: [hint_c] reviewer approves or denies that exact plan. The session ends after the execution attempt or \
+agribound/agent/prompts.py:27: [hint_c] after a denial, whatever the outcome. If execution is disabled (dry run), stop after \
+agribound/agent/prompts.py:48: [hint_c] do not modify it to obtain approval. Report what you found, list alternatives, and stop; the \
+agribound/agent/prompts.py:59: [hint_c] documented rules. propose_run validates a configuration and freezes it into a plan (plan_id + \
+agribound/agent/prompts.py:61: [hint_c] --allow-execute, runs one approved plan per server process after human confirmation. Keep \
+agribound/agent/prompts.py:74: [hint_c] dry_run: bool,
+agribound/agent/prompts.py:93: [hint_c] if dry_run:
+agribound/agent/prompts.py:95: [hint_c] "- DRY RUN: execution is disabled. Propose a plan and stop; the human runs it "
+agribound/agent/prompts.py:101: [hint_c] "reviewer must approve the exact plan."
+agribound/agent/session.py:8: [hint_c] result summary, duration), the plans, the confirmation gate's approvals and
+agribound/agent/session.py:10: [hint_c] rewritten after every turn and once more when an approved plan starts to run
+agribound/agent/session.py:11: [hint_c] (with the approval and a ``"running"`` execution record), so an interrupted
+agribound/agent/session.py:71: [hint_c] Session options (dry run, limits, study area, ...).
+agribound/agent/session.py:121: [hint_b] "fallbacks": list(turn.fallbacks or []),
+agribound/agent/session.py:122: [hint_b] "served_by_fallback": bool(getattr(turn, "served_by_fallback", False)),
+agribound/agent/session.py:158: [hint_c] confirmation gate shows to the reviewer, and ``n_proposals`` counts
+agribound/agent/session.py:163: [hint_c] if existing["plan_id"] == plan.plan_id:
+agribound/agent/session.py:190: [hint_c] """Snapshot the confirmation gate's approvals, denials and counters."""
+agribound/agent/session.py:216: [hint_b] attempt followed by a fallback model), the iterations are summed,
+agribound/agent/tools.py:8: [MCP] (:mod:`agribound.agent.mcp_server`). This module imports neither
+agribound/agent/tools.py:25: [hint_c] plan only after the :class:`~agribound.agent.gate.ConfirmationGate`
+agribound/agent/tools.py:26: [hint_c] approved that plan's exact hash. Before the reviewer is asked,
+agribound/agent/tools.py:172: [hint_d] Default reference layer for resolvability and evaluation tools.
+agribound/agent/tools.py:181: [hint_c] Whether ``execute_plan`` may run at all (*False* for dry runs).
+agribound/agent/tools.py:182: [hint_c] gate : ConfirmationGate or None
+agribound/agent/tools.py:183: [hint_c] The confirmation gate (required for execution).
+agribound/agent/tools.py:224: [hint_c] def get_plan(self, plan_id: str) -> Any:
+agribound/agent/tools.py:225: [hint_c] plan = self.plans.get(plan_id)
+agribound/agent/tools.py:228: [hint_c] raise UnknownPlanError(f"Unknown plan_id {plan_id!r}. Plans in this session: {known}")
+agribound/agent/tools.py:348: [hint_d] in the equal-area CRS (EPSG:6933) used by the evaluation module. Invalid
+agribound/agent/tools.py:757: [hint_c] max_features: int | None = Field(None, ge=1, description="Row limit for previews")
+agribound/agent/tools.py:802: [hint_d] None, description="Reference boundaries (fine-tuning, or evaluation when not fine-tuning)"
+agribound/agent/tools.py:828: [hint_c] plan_id: str
+agribound/agent/tools.py:847: [hint_c] plan_id: str = Field(description="plan_id returned by propose_run")
+agribound/agent/tools.py:851: [hint_c] plan_id: str
+agribound/agent/tools.py:867: [hint_d] evaluation: dict[str, Any] | None
+agribound/agent/tools.py:874: [hint_c] approval: dict[str, Any]
+agribound/agent/tools.py:1552: [hint_d] "Rule-based; the ranking does not predict accuracy. Candidates keep the package "
+agribound/agent/tools.py:1740: [hint_c] f"Plan {plan.plan_id} needs network access ({'; '.join(services)}), which is "
+agribound/agent/tools.py:1749: [hint_c] """Checks made before the reviewer is asked to approve *plan*.
+agribound/agent/tools.py:1752: [hint_c] without asking for an approval that could not be used.
+agribound/agent/tools.py:1757: [hint_c] Execution is disabled (dry run) or no gate is configured.
+agribound/agent/tools.py:1770: [hint_c] raise ExecutionDisabledError("Execution is disabled in this session (dry run).")
+agribound/agent/tools.py:1772: [hint_c] raise ExecutionDisabledError("No confirmation gate is configured; execution is disabled.")
+agribound/agent/tools.py:1785: [SLURM] sinfo = SOURCE_REGISTRY[config.source]
+agribound/agent/tools.py:1788: [SLURM] if sinfo["restricted"]:
+agribound/agent/tools.py:1789: [SLURM] warnings.append(f"{sinfo['name']} is restricted: {sinfo['coverage']}")
+agribound/agent/tools.py:1967: [hint_c] existing = ctx.plans.get(plan.plan_id)
+agribound/agent/tools.py:1969: [hint_c] # plan_id holds only 12 hex characters of the hash: never let a different
+agribound/agent/tools.py:1972: [hint_c] f"Plan ID {plan.plan_id} is already used by a different plan in this session "
+agribound/agent/tools.py:1977: [hint_c] ctx.plans[plan.plan_id] = plan
+agribound/agent/tools.py:1983: [hint_c] "Execution is disabled in this session (dry run). The human can run: agribound "
+agribound/agent/tools.py:1995: [hint_c] f"Call execute_plan with plan_id={plan.plan_id!r} to ask the human reviewer for "
+agribound/agent/tools.py:1996: [hint_c] "approval. The run starts only if they approve this exact plan."
+agribound/agent/tools.py:1999: [hint_c] plan_id=plan.plan_id,
+agribound/agent/tools.py:2025: [hint_c] def run_approved_plan(ctx: ToolContext, plan: Any) -> ExecutionSummary:
+agribound/agent/tools.py:2026: [hint_c] """Consume the approval for *plan* and run the pipeline.
+agribound/agent/tools.py:2028: [hint_c] The approval is consumed (and the execution counted) before the pipeline
+agribound/agent/tools.py:2031: [hint_c] with the approval and a ``"running"`` execution record, and again when
+agribound/agent/tools.py:2038: [hint_c] disabled (checked before the approval is consumed).
+agribound/agent/tools.py:2040: [hint_c] If the gate refuses (see :meth:`ConfirmationGate.authorize_execution`).
+agribound/agent/tools.py:2045: [hint_c] raise ExecutionDisabledError("Execution is disabled in this session (dry run).")
+agribound/agent/tools.py:2047: [hint_c] raise ExecutionDisabledError("No confirmation gate is configured; execution is disabled.")
+agribound/agent/tools.py:2049: [hint_c] approval = ctx.gate.authorize_execution(plan)
+agribound/agent/tools.py:2052: [hint_c] "plan_id": plan.plan_id,
+agribound/agent/tools.py:2054: [hint_c] "approval": approval.to_dict(),
+agribound/agent/tools.py:2055: [hint_c] "started_utc": approval.used_utc,
+agribound/agent/tools.py:2075: [hint_c] logger.warning("Execution of %s failed", plan.plan_id, exc_info=True)
+agribound/agent/tools.py:2077: [hint_c] f"Execution of plan {plan.plan_id} failed: {type(exc).__name__}: {exc}"
+agribound/agent/tools.py:2080: [hint_c] summary = _execution_summary(plan, gdf, approval, wall)
+agribound/agent/tools.py:2090: [hint_c] def _execution_summary(plan: Any, gdf: Any, approval: Any, wall_s: float) -> ExecutionSummary:
+agribound/agent/tools.py:2114: [hint_c] plan_id=plan.plan_id,
+agribound/agent/tools.py:2124: [hint_d] evaluation=attr_or_fact("evaluation_metrics", "evaluation"),
+agribound/agent/tools.py:2131: [hint_c] approval=approval.to_dict(),
+agribound/agent/tools.py:2137: [hint_c] raise ExecutionDisabledError("Execution is disabled in this session (dry run).")
+agribound/agent/tools.py:2139: [hint_c] raise ExecutionDisabledError("No confirmation gate is configured; execution is disabled.")
+agribound/agent/tools.py:2140: [hint_c] plan = ctx.get_plan(inp.plan_id)
+agribound/agent/tools.py:2142: [hint_c] ctx.gate.request_approval(plan)
+agribound/agent/tools.py:2143: [hint_c] return run_approved_plan(ctx, plan)
+agribound/agent/tools.py:2265: [hint_d] "threshold is listed in the output. It does not predict accuracy.",
+agribound/agent/tools.py:2293: [hint_c] "Validate an Agribound configuration and freeze it into a plan (plan_id + sha256 "
+agribound/agent/tools.py:2306: [hint_c] "Ask the human reviewer to approve a plan and, only if they approve that exact plan, "
+agribound/agent/tools.py:2401: [hint_c] "run_approved_plan",
+agribound/auth.py:13: [slurm_ident] SLURM, without a TTY, or with ``interactive=False`` a :class:`RuntimeError`
+agribound/auth.py:47: [slurm_ident] "disabled in this session (non-interactive: SLURM job, no TTY, or "
+agribound/auth.py:87: [slurm_ident] ``SLURM_JOB_ID`` is set or standard input is not a TTY.
+agribound/auth.py:91: [slurm_ident] if os.environ.get("SLURM_JOB_ID"):
+agribound/cli.py:20: [hint_c] default when the YAML does not set it). ``--dry-run`` prints the resolved
+agribound/cli.py:280: [hint_c] _DRY_RUN_OPTION = click.option(
+agribound/cli.py:281: [hint_c] "--dry-run",
+agribound/cli.py:479: [hint_c] _DRY_RUN_OPTION,
+agribound/cli.py:526: [hint_d] help="Reference boundaries for evaluation, or for training with --fine-tune.",
+agribound/cli.py:610: [hint_c] def delineate(ctx: click.Context, dry_run: bool, **_: Any) -> None:
+agribound/cli.py:618: [hint_c] if dry_run:
+agribound/cli.py:632: [hint_d] metrics = gdf.attrs.get("evaluation_metrics") if hasattr(gdf, "attrs") else None
+agribound/cli.py:640: [hint_d] click.echo(f"Evaluation against --reference: {summary}")
+agribound/cli.py:653: [hint_c] def composite(ctx: click.Context, dry_run: bool, **_: Any) -> None:
+agribound/cli.py:663: [hint_c] if dry_run:
+agribound/cli.py:883: [hint_d] type=click.IntRange(min=0),
+agribound/cli.py:1023: [hint_c] help="Optional row limit for PyArrow-backed preview/smoke-test queries.",
+agribound/composites/gee.py:155: [hint_d] LOW_VALID_FRACTION = 0.95
+agribound/composites/local.py:73: [hint_d] LOW_COVERAGE_FRACTION = 0.5
+agribound/composites/local.py:279: [hint_d] CROP_VERSION = 2
+agribound/composites/local.py:1052: [hint_d] SOURCE_COOP_READER_VERSION = 2
+agribound/composites/usgs.py:66: [hint_d] LOW_COVERAGE_FRACTION = 0.99
+agribound/composites/usgs.py:89: [hint_d] SELECTION_VERSION = 3
+agribound/composites/usgs.py:150: [hint_b] if not candidates and getattr(config, "usgs_allow_year_fallback", False):
+agribound/composites/usgs.py:151: [hint_b] where = self._build_where_clause(config, allow_year_fallback=True)
+agribound/composites/usgs.py:297: [hint_b] allow_year_fallback: bool = False,
+agribound/composites/usgs.py:309: [hint_b] elif allow_year_fallback:
+agribound/composites/usgs.py:331: [hint_b] if getattr(config, "usgs_allow_year_fallback", False)
+agribound/composites/usgs.py:590: [hint_b] "allow_year_fallback": getattr(config, "usgs_allow_year_fallback", False),
+agribound/config.py:130: [hint_b] usgs_service_url, usgs_state, usgs_allow_year_fallback, usgs_timeout_s, usgs_retries
+agribound/config.py:132: [hint_b] ``usgs_allow_year_fallback`` allows footprints from ``year ± 1``.
+agribound/config.py:175: [hint_d] evaluation:
+agribound/config.py:191: [hint_d] reference boundaries used for evaluation are selected with the same
+agribound/config.py:250: [hint_d] ``.parquet``) for fine-tuning or evaluation.
+agribound/config.py:314: [hint_b] usgs_allow_year_fallback: bool = False
+agribound/config.py:364: [hint_d] # Fine-tuning / evaluation -------------------------------------------------
+agribound/engines/delineate_anything.py:29: [hint_b] ``"native"``). There is no automatic fallback between backends: a backend that
+agribound/engines/delineate_anything.py:720: [hint_d] "(%.2f m) is outside that range, so accuracy is not established.",
+agribound/engines/ensemble.py:677: [hint_d] resolution = 1e-4 if crs is not None and crs.is_geographic else 10.0
+agribound/engines/ensemble.py:748: [hint_b] def _slug(label: str, fallback: str) -> str:
+agribound/engines/ensemble.py:750: [hint_b] return re.sub(r"[^A-Za-z0-9._-]+", "_", label).strip("_") or fallback
+agribound/engines/finetune/__init__.py:91: [hint_d] "used for evaluation only."
+agribound/engines/finetune/_data.py:149: [hint_d] GEOAI_FIELD_MARGIN = 1.25
+agribound/engines/finetune/_data.py:598: [hint_d] ``n = 4``, positions ``4, 5, 6, 7`` map to ``2, 1, 0, 1`` and ``-1`` maps
+agribound/engines/finetune/_data.py:599: [hint_d] to ``1``. ``n = 1`` maps everything to 0.
+agribound/engines/finetune/_yolo.py:100: [hint_d] poly = orient(polygon, sign=1.0)
+agribound/engines/ftw.py:38: [hint_b] unless ``engine_params["allow_annual_fallback"]`` is True, in which case the
+agribound/engines/ftw.py:56: [hint_b] ``allow_annual_fallback=True`` (the single raster is used for both windows).
+agribound/engines/ftw.py:94: [hint_b] ``allow_annual_fallback`` (False), ``stacked_windows`` (False),
+agribound/engines/ftw.py:114: [hint_d] Kerner, H., et al. (2025). Fields of The World: A Machine Learning Benchmark
+agribound/engines/ftw.py:500: [hint_b] allow_fallback: bool,
+agribound/engines/ftw.py:509: [hint_b] as ``__cause__``), or, with *allow_fallback*, returns the annual
+agribound/engines/ftw.py:511: [hint_b] quota, network, ...) propagates unchanged, also with *allow_fallback*,
+agribound/engines/ftw.py:522: [hint_b] if not allow_fallback:
+agribound/engines/ftw.py:527: [hint_b] "set engine_params['allow_annual_fallback']=True to use the annual composite "
+agribound/engines/ftw.py:532: [hint_b] "(allow_annual_fallback=True)",
+agribound/engines/ftw.py:539: [hint_b] return raster_path, "annual_fallback", error
+agribound/engines/ftw.py:864: [hint_d] "reflectance x 10000) is out of distribution and accuracy is not established.",
+agribound/engines/ftw.py:1059: [hint_b] If a window has no imagery and ``allow_annual_fallback`` is not
+agribound/engines/ftw.py:1101: [hint_b] allow_fallback = bool(params.get("allow_annual_fallback", False))
+agribound/engines/ftw.py:1108: [hint_b] config, label.upper(), start, end, raster_path, allow_fallback
+agribound/engines/ftw.py:1143: [hint_b] if params.get("allow_annual_fallback"):
+agribound/engines/ftw.py:1145: [hint_b] "Local raster %s is used for both FTW windows (allow_annual_fallback=True); the "
+agribound/engines/ftw.py:1150: [hint_b] "a": {"raster": raster_path, "status": "annual_fallback"},
+agribound/engines/ftw.py:1151: [hint_b] "b": {"raster": raster_path, "status": "annual_fallback"},
+agribound/engines/ftw.py:1158: [hint_b] "engine_params['allow_annual_fallback']=True to use the raster for both windows."
+agribound/engines/geoai_field.py:161: [hint_d] the same size and the model is in evaluation mode, so each window's
+agribound/evaluate.py:2: [hint_d] Object-level accuracy assessment of field-boundary polygons.
+agribound/evaluate.py:28: [hint_d] Clinton, N., Holt, A., Scarborough, J., Yan, L., Gong, P., 2010. Accuracy
+agribound/evaluate.py:33: [hint_d] Persello, C., Bruzzone, L., 2010. A novel protocol for accuracy assessment in
+agribound/evaluate.py:37: [hint_d] Stehman, S.V., Foody, G.M., 2019. Key issues in rigorous accuracy assessment
+agribound/evaluate.py:126: [hint_d] _POLYGON = 3
+agribound/evaluate.py:127: [hint_d] _MULTIPOLYGON = 6
+agribound/evaluate.py:128: [hint_d] _COLLECTION = 7
+agribound/evaluate.py:228: [hint_d] """Compute object-level accuracy metrics of predicted field polygons.
+agribound/evaluate.py:248: [hint_d] the spirit of COCO-style detection evaluation (which processes
+agribound/evaluate.py:304: [hint_d] faster on layers with many large fields: in our benchmark, the
+agribound/evaluate.py:412: [hint_d] reported with ``n = 0`` and NaN rates.
+agribound/evaluate.py:549: [hint_d] "Evaluation (%s, IoU>=%.2f): P=%.3f R=%.3f F1=%.3f IoU=%.3f "
+agribound/evaluate.py:577: [hint_d] """Return the per-reference-field evaluation table.
+agribound/evaluate.py:1007: [hint_d] "and are excluded from the evaluation",
+agribound/evaluate.py:1426: [hint_d] scale = np.nan_to_num(np.asarray(scale, dtype=float), nan=1e3, posinf=1e3)
+agribound/evaluate.py:1714: [hint_d] q[:, _QI["us"]] = np.nan_to_num(us_, nan=0.0)
+agribound/ftw_arrow.py:49: [hint_d] accuracy of individual polygons. Source: ``predictions/vectors/README.md`` and
+agribound/ftw_arrow.py:162: [hint_c] Stop after this many rows (preview queries).
+agribound/ftw_query.py:181: [hint_c] Optional row limit for PyArrow-backed preview or smoke-test queries.
+agribound/hpc/cli.py:8: [slurm_ident] - ``run``: run one tile (``--index``, default ``$SLURM_ARRAY_TASK_ID``) for a
+agribound/hpc/cli.py:11: [SLURM] - ``status``: per-tile progress, and index lists for ``sbatch --array``.
+agribound/hpc/cli.py:22: [hint_c] ``make``, ``run``, ``merge`` and ``prefetch`` accept ``--dry-run``, which
+agribound/hpc/cli.py:101: [hint_c] "--dry-run ... > base.yaml').",
+agribound/hpc/cli.py:162: [hint_d] help="Keep reference_boundaries in the tile configurations (per-tile evaluation).",
+agribound/hpc/cli.py:172: [hint_c] "--dry-run",
+agribound/hpc/cli.py:190: [hint_c] dry_run: bool,
+agribound/hpc/cli.py:218: [hint_c] if dry_run:
+agribound/hpc/cli.py:258: [slurm_ident] help="0-based tile index [default: $SLURM_ARRAY_TASK_ID]. --index-offset is added.",
+agribound/hpc/cli.py:283: [hint_c] "--dry-run",
+agribound/hpc/cli.py:295: [hint_c] dry_run: bool,
+agribound/hpc/cli.py:309: [slurm_ident] env = os.environ.get("SLURM_ARRAY_TASK_ID")
+agribound/hpc/cli.py:311: [slurm_ident] raise click.UsageError("Pass --index or --tile-id (or run inside a Slurm array).")
+agribound/hpc/cli.py:320: [hint_c] if dry_run:
+agribound/hpc/cli.py:396: [hint_c] "--dry-run",
+agribound/hpc/cli.py:410: [hint_c] dry_run: bool,
+agribound/hpc/cli.py:422: [hint_c] if dry_run:
+agribound/hpc/cli.py:473: [hint_d] metrics = gdf.attrs.get("evaluation_metrics")
+agribound/hpc/cli.py:481: [hint_d] click.echo("Evaluation: " + ", ".join(parts))
+agribound/hpc/cli.py:499: [SLURM] help="Print only the indices of tiles in this state as an sbatch --array list. "
+agribound/hpc/cli.py:584: [hint_c] "--dry-run",
+agribound/hpc/cli.py:589: [hint_c] def prefetch_cmd(config_file: str | None, manifest: str | None, dry_run: bool) -> None:
+agribound/hpc/cli.py:622: [hint_c] if dry_run:
+agribound/hpc/cli.py:757: [hint_c] "gee_project in the base configuration (agribound delineate --dry-run --gee-project ID "
+agribound/hpc/cli.py:778: [hint_b] help="Service-account JSON key whose project_id is the last fallback.",
+agribound/hpc/tiles.py:7: [slurm_ident] independent Slurm array tasks and restarted at any time.
+agribound/hpc/tiles.py:37: [hint_b] message matches :data:`NO_DATA_PATTERNS` is accepted as a fallback) and
+agribound/hpc/tiles.py:158: [hint_b] #: one of these patterns is accepted as a fallback (e.g. from a third-party
+agribound/hpc/tiles.py:192: [slurm_ident] _SLURM_ENV_KEYS = (
+agribound/hpc/tiles.py:193: [slurm_ident] "SLURM_JOB_ID",
+agribound/hpc/tiles.py:194: [slurm_ident] "SLURM_ARRAY_JOB_ID",
+agribound/hpc/tiles.py:195: [slurm_ident] "SLURM_ARRAY_TASK_ID",
+agribound/hpc/tiles.py:196: [slurm_ident] "SLURM_JOB_NAME",
+agribound/hpc/tiles.py:197: [slurm_ident] "SLURM_CLUSTER_NAME",
+agribound/hpc/tiles.py:198: [slurm_ident] "SLURMD_NODENAME",
+agribound/hpc/tiles.py:246: [hint_b] :data:`NO_DATA_PATTERNS` (fallback).
+agribound/hpc/tiles.py:323: [slurm_ident] "environment": {k: os.environ[k] for k in _SLURM_ENV_KEYS if k in os.environ},
+agribound/hpc/tiles.py:419: [slurm_ident] """Compress integers into a Slurm ``--array`` style list, e.g. ``"0-3,7,9-10"``.
+agribound/hpc/tiles.py:635: [hint_d] margin = 2.0 * tile_size_m / (111_320.0 * max(math.cos(math.radians(lat_abs)), 0.05))
+agribound/hpc/tiles.py:860: [slurm_ident] tile ``i``, i.e. Slurm array index ``i``);
+agribound/hpc/tiles.py:905: [hint_d] it is removed (with an INFO message), because per-tile evaluation
+agribound/hpc/tiles.py:1522: [slurm_ident] Tile index (Slurm array index, 0-based) or tile ID.
+agribound/hpc/tiles.py:2005: [hint_d] are stored in the summary (``evaluation``, with the reference counts
+agribound/hpc/tiles.py:2006: [hint_d] and rule in ``evaluation_reference``) and in
+agribound/hpc/tiles.py:2007: [hint_d] ``gdf.attrs["evaluation_metrics"]``. Reference polygons in no-data
+agribound/hpc/tiles.py:2044: [hint_c] preview = ", ".join(missing["tile_id"].head(20))
+agribound/hpc/tiles.py:2046: [hint_c] f"{len(missing)} of {len(status)} tiles are not done ({preview}"
+agribound/hpc/tiles.py:2195: [hint_d] summary["evaluation_reference"] = reference_selection
+agribound/hpc/tiles.py:2201: [hint_d] merged.attrs["evaluation_metrics"] = metrics
+agribound/hpc/tiles.py:2382: [hint_d] "evaluation": metrics,
+agribound/io/crs.py:24: [hint_d] ``[-180, 180)``, so ``lon=180`` maps to zone 1 (the antimeridian is the
+agribound/io/crs.py:268: [hint_d] m_per_deg_lon = 111_320.0 * np.cos(np.radians(center_lat))
+agribound/io/vector.py:335: [hint_d] (composite builders, study-area selection, evaluation, FTW window dates,
+agribound/pipeline.py:8: [hint_d] -> LULC crop filter -> metadata columns -> evaluation -> export
+agribound/pipeline.py:180: [hint_d] Reference field boundaries for fine-tuning or evaluation.
+agribound/pipeline.py:207: [hint_d] ``sam_stats`` and ``evaluation_metrics`` when available.
+agribound/pipeline.py:237: [hint_d] evaluation (if requested) and the provenance record are still written.
+agribound/pipeline.py:458: [hint_d] # Evaluation ------------------------------------------------------------------
+agribound/pipeline.py:478: [hint_d] gdf.attrs["evaluation_metrics"] = metrics
+agribound/pipeline.py:694: [hint_d] the evaluation, FTW's crop-calendar window dates and an uncached LULC
+agribound/pipeline.py:990: [hint_d] #: Description of the reference selection recorded in ``evaluation_reference``.
+agribound/pipeline.py:1010: [hint_d] recorded (``evaluation_reference``). If the study area cannot be read in
+agribound/pipeline.py:1038: [hint_d] recorder.set("evaluation", metrics)
+agribound/pipeline.py:1039: [hint_d] recorder.set("evaluation_reference", selection)
+agribound/pipeline.py:1040: [hint_d] logger.info("Evaluation metrics: %s", metrics)
+agribound/pipeline.py:1085: [hint_d] if "evaluation" in facts:
+agribound/pipeline.py:1086: [hint_d] gdf.attrs["evaluation_metrics"] = facts["evaluation"]
+agribound/postprocess/lulc_filter.py:102: [hint_b] NLCD_FALLBACK_ASSET = "USGS/NLCD_RELEASES/2021_REL/NLCD"
+agribound/postprocess/lulc_filter.py:103: [hint_b] NLCD_FALLBACK_YEAR = 2021
+agribound/postprocess/lulc_filter.py:110: [hint_d] NLCD_MIN_VALID_FRACTION = 0.9
+agribound/postprocess/lulc_filter.py:260: [hint_b] NLCD_FALLBACK_ASSET,
+agribound/postprocess/lulc_filter.py:261: [hint_b] NLCD_FALLBACK_YEAR,
+agribound/postprocess/lulc_filter.py:263: [hint_b] result = (NLCD_FALLBACK_ASSET, "landcover", NLCD_FALLBACK_YEAR)
+agribound/provenance.py:72: [slurm_ident] "SLURM_JOB_ID",
+agribound/provenance.py:73: [slurm_ident] "SLURM_ARRAY_JOB_ID",
+agribound/provenance.py:74: [slurm_ident] "SLURM_ARRAY_TASK_ID",
+agribound/provenance.py:75: [slurm_ident] "SLURM_JOB_NAME",
+agribound/provenance.py:76: [slurm_ident] "SLURM_CLUSTER_NAME",
+agribound/registry.py:395: [hint_d] "Pre-trained on the FTW benchmark (24 countries); bi-temporal Sentinel-2 input "
+agribound/registry.py:404: [hint_d] "Kerner et al. (2025) Fields of The World: A Machine Learning Benchmark Dataset for "
+examples/01_new_mexico_landsat_timeseries.py:14: [hint_d] 3. The pipeline's built-in evaluation (``reference_boundaries`` without
+examples/01_new_mexico_landsat_timeseries.py:30: [hint_d] run (for example 10-20; the pipeline default is 20; not benchmarked
+examples/01_new_mexico_landsat_timeseries.py:42: [hint_d] - Evaluation is in-sample: the fine-tuned model was trained on the same
+examples/01_new_mexico_landsat_timeseries.py:44: [hint_d] validation chips during training, but the evaluation uses all
+examples/01_new_mexico_landsat_timeseries.py:47: [hint_d] stratified evaluation.
+examples/01_new_mexico_landsat_timeseries.py:266: [hint_d] print_metrics("In-sample evaluation (training polygons)", evaluate(gdf_ft, ref_gdf))
+examples/01_new_mexico_landsat_timeseries.py:281: [hint_d] reference_boundaries=NMOSE_SHAPEFILE,  # evaluation only
+examples/01_new_mexico_landsat_timeseries.py:289: [hint_d] if "evaluation_metrics" in gdf.attrs:
+examples/01_new_mexico_landsat_timeseries.py:290: [hint_d] label = "Evaluation" + (" (in-sample)" if engine_params else "")
+examples/01_new_mexico_landsat_timeseries.py:291: [hint_d] print_metrics(label, gdf.attrs["evaluation_metrics"])

@@ -1,0 +1,600 @@
+agents/integrations/mcp-memory/setup.sh:60: [MCP] echo '    "mcpServers": {'
+core/command_executor.py:4: [hint_c] Agents can run CLI commands with approval.
+core/command_executor.py:7: [hint_c] - SAFE: Auto-approve (ls, cat, npm list, git status, etc.)
+core/command_executor.py:8: [hint_c] - MODERATE: Log but auto-approve (npm install, git commit, etc.)
+core/command_executor.py:9: [hint_c] - DANGEROUS: Require approval (rm, deploy, git push --force, etc.)
+core/command_executor.py:148: [hint_c] def tty_confirm_risky_command(command: str, safety: str) -> bool:
+core/command_executor.py:152: [hint_c] Bypass (emergency / automation-only): SWARM_AUTO_APPROVE_DANGEROUS=1
+core/command_executor.py:156: [hint_c] bypass = os.environ.get("SWARM_AUTO_APPROVE_DANGEROUS", "").strip().lower()
+core/command_executor.py:165: [hint_c] preview = command if len(command) <= 4000 else command[:3997] + "…"
+core/command_executor.py:167: [hint_c] print(preview + "\n", file=sys.stderr)
+core/command_executor.py:186: [hint_c] safety: str, approved: bool, duration: float):
+core/command_executor.py:192: [hint_c] self.approved = approved
+core/command_executor.py:203: [hint_c] "approved": self.approved,
+core/command_executor.py:212: [hint_c] Execute CLI commands with safety classification and approval.
+core/command_executor.py:215: [hint_c] def __init__(self, cwd: str = ".", auto_approve: list = None,
+core/command_executor.py:216: [hint_c] approval_callback=None):
+core/command_executor.py:220: [hint_c] auto_approve: List of safety levels to auto-approve (default: ["safe", "moderate"])
+core/command_executor.py:221: [hint_c] approval_callback: Function to call for approval (returns True/False)
+core/command_executor.py:225: [hint_c] self.auto_approve = auto_approve or [CommandSafety.SAFE, CommandSafety.MODERATE]
+core/command_executor.py:226: [hint_c] self.approval_callback = approval_callback
+core/command_executor.py:236: [hint_c] raw_levels = cmds.get("auto_approve_levels")
+core/command_executor.py:248: [hint_c] callback = tty_confirm_risky_command if cmds.get("confirm_risky_commands", True) else None
+core/command_executor.py:249: [hint_c] return cls(cwd=cwd, auto_approve=auto_levels, approval_callback=callback)
+core/command_executor.py:301: [hint_c] approved=False,
+core/command_executor.py:302: [hint_d] duration=0,
+core/command_executor.py:307: [hint_c] # Check if approval needed
+core/command_executor.py:308: [hint_c] approved = True
+core/command_executor.py:309: [hint_c] if safety not in self.auto_approve:
+core/command_executor.py:310: [hint_c] if self.approval_callback:
+core/command_executor.py:311: [hint_c] approved = self.approval_callback(command, safety)
+core/command_executor.py:318: [hint_c] stderr=f"APPROVAL REQUIRED: Dangerous command needs approval: {command}",
+core/command_executor.py:321: [hint_c] approved=False,
+core/command_executor.py:322: [hint_d] duration=0,
+core/command_executor.py:327: [hint_c] if not approved:
+core/command_executor.py:331: [hint_c] stderr="Command rejected by approval callback",
+core/command_executor.py:334: [hint_c] approved=False,
+core/command_executor.py:335: [hint_d] duration=0,
+core/command_executor.py:359: [hint_c] approved=approved,
+core/command_executor.py:371: [hint_c] approved=approved,
+core/command_executor.py:383: [hint_c] approved=approved,
+core/command_executor.py:425: [hint_c] auto_approve_all: bool = False) -> dict:
+core/command_executor.py:433: [hint_c] auto_approve_all: If True, auto-approve everything (DANGEROUS)
+core/command_executor.py:435: [hint_c] if auto_approve_all:
+core/command_executor.py:438: [hint_c] auto_approve=[
+core/command_executor.py:443: [hint_c] approval_callback=lambda _c, _s: True,
+core/command_executor.py:448: [hint_c] approval_callback=tty_confirm_risky_command,
+core/dashboard.py:234: [hint_d] lines.append(f"  Success Rate: {success_rate:.0f}%")
+core/dashboard.py:300: [hint_d] # Success rate trend
+core/deps_bootstrap.py:28: [MCP] import mcp  # noqa: F401
+core/file_context.py:6: [hint_c] - ``[[swarm-file:relative/or/absolute/path]]`` — inline a text preview, image (Markdown), PDF text, or binary digest.
+core/file_context.py:343: [hint_c] preview = head[:256].hex()
+core/file_context.py:347: [hint_c] f"- First **{len(head)}** bytes as hex ({hexlen} chars): `{preview}{'…' if len(head) > 256 else ''}`\n"
+core/file_context.py:376: [hint_c] return f"### XLSX (first sheet preview): `{path}`\n\n```\n{t}\n```\n"
+core/file_context.py:379: [hint_c] "`openpyxl` not installed — install for tabular preview, or inspect via scripts.\n"
+core/file_context.py:457: [hint_c] Replace ``[[swarm-file:…]]`` and ``INCLUDE_FILE:`` markers with inlined previews.
+core/mcp_digest.py:10: [hint_c] confirm in TTY or reconcile pins.
+core/mcp_digest.py:13: [hint_c] Verification is never silently stripped when enabled — only gated by confirmation.
+core/mcp_digest.py:159: [hint_c] "Confirm in an interactive TTY or edit ~/.swarm/mcp-server-digests.json."
+core/mcp_digest.py:170: [hint_c] "definition changes require TTY confirmation when verification is enabled."
+core/mcp_hub.py:4: [MCP] Configured under ``mcpServers``:
+core/mcp_hub.py:37: [MCP] from mcp import ClientSession
+core/mcp_hub.py:38: [MCP] from mcp.client.sse import sse_client
+core/mcp_hub.py:39: [MCP] from mcp.client.stdio import StdioServerParameters, stdio_client
+core/mcp_hub.py:40: [MCP] from mcp.client.streamable_http import streamable_http_client
+core/mcp_hub.py:41: [MCP] from mcp.types import AudioContent, BlobResourceContents, EmbeddedResource, ImageContent, ResourceLink
+core/mcp_hub.py:42: [MCP] from mcp.types import TextContent, TextResourceContents
+core/mcp_hub.py:45: [MCP] from mcp.client.websocket import websocket_client
+core/mcp_hub.py:83: [hint_c] - Risk: tools may hit external services — prefer dry runs when unsure.
+core/mcp_hub.py:208: [MCP] def configure_mcp_servers(merged_cfg: dict) -> None:
+core/mcp_hub.py:209: [MCP] """Parse ``mcpServers`` entries (stdio, streamable-http, sse, websocket)."""
+core/mcp_hub.py:223: [MCP] base = merged_cfg.get("mcpServers")
+core/mcp_hub.py:231: [MCP] ms = extra.get("mcpServers") if isinstance(extra, dict) else None
+core/mcp_hub.py:390: [MCP] return True, "No MCP servers configured (mcpServers in swarm.config.json or ~/.swarm/mcp.json)."
+core/mcp_hub.py:414: [MCP] return "_(No MCP servers — add ``mcpServers`` to swarm.config.json or ~/.swarm/mcp.json.)_"
+core/mcp_hub.py:529: [MCP] configure_mcp_servers(cfg)
+core/orchestrator_integration_example.py:79: [hint_c] # 7. APPROVAL REQUEST (for high-risk actions)
+core/orchestrator_integration_example.py:80: [hint_c] approval_id = f"appr_{uuid.uuid4().hex[:8]}"
+core/orchestrator_integration_example.py:81: [hint_c] bridge.approval_requested(
+core/orchestrator_integration_example.py:82: [hint_c] approval_id=approval_id,
+core/orchestrator_integration_example.py:89: [hint_c] # Wait for approval (in real code, you'd poll or use a callback)
+core/orchestrator_integration_example.py:90: [hint_c] # For now, just simulate approval after delay
+core/orchestrator_integration_example.py:92: [hint_c] bridge.log_entry("ops-05", "Operator APPROVED deploy → shipping")
+core/orchestrator_integration_example.py:118: [hint_c] 6. When approval needed:
+core/orchestrator_integration_example.py:119: [hint_c] bridge.approval_requested(id, agent_id, action, reason, risk)
+core/prompt_line.py:215: [hint_b] return _fallback_input(message)
+core/prompt_line.py:318: [hint_b] def _fallback_input(message: str) -> str:
+core/questionnaire_parse.py:15: [hint_b] """Remove fenced code blocks so numbered-line fallback ignores example sections."""
+core/self_healer.py:10: [hint_b] 4. Fallback — Use a different engine/model
+core/self_healer.py:30: [hint_b] FALLBACK = "fallback"
+core/self_healer.py:67: [hint_b] FALLBACK_ENGINES = ["claude", "gemini", "kilocode", "codex"]
+core/self_healer.py:100: [hint_b] return HealingStrategy.FALLBACK
+core/self_healer.py:104: [hint_b] return HealingStrategy.FALLBACK
+core/self_healer.py:112: [hint_b] return HealingStrategy.FALLBACK
+core/self_healer.py:176: [hint_b] elif strategy == HealingStrategy.FALLBACK:
+core/self_healer.py:178: [hint_b] current_idx = self.FALLBACK_ENGINES.index(failure.engine) if failure.engine in self.FALLBACK_ENGINES else -1
+core/self_healer.py:179: [hint_b] next_engine = self.FALLBACK_ENGINES[(current_idx + 1) % len(self.FALLBACK_ENGINES)]
+core/self_healer.py:181: [hint_b] "action": "fallback",
+core/slash_commands.py:126: [hint_c] "spinners":   "preview all spinner animation styles",
+core/slash_commands.py:202: [hint_c] ("/spinners              ", "preview all spinner animation styles"),
+core/slash_commands.py:938: [MCP] mcp_hub.configure_mcp_servers(cfg)
+core/tui.py:793: [hint_c] def confirm(question: str, *, default: bool = True, danger: bool = False) -> bool:
+core/tui.py:810: [hint_c] title="CONFIRMATION",
+core/tui.py:816: [hint_c] print(f"\n  {C.DIM}← →  switch   Tab  toggle   Enter  confirm   Esc  cancel{C.RESET}\n")
+core/tui.py:838: [hint_b] # ── Non-TTY / CI fallback ─────────────────────────────────────────────
+core/tui.py:1059: [hint_b] # ── Non-TTY: numbered fallback ────────────────────────────────────────
+core/tui.py:1174: [hint_c] preview = "  ".join(frames[:7])
+core/tui.py:1175: [hint_c] print(f"  {C.SWARM_PRIMARY}{name:<12}{C.RESET}  {C.DIM}{preview}{C.RESET}")
+core/websocket_bridge.py:118: [hint_c] def emit_agent_handoff(self, from_slug: str, to_slug: str, output_preview: str) -> None:
+core/websocket_bridge.py:122: [hint_c] "outputPreview": output_preview,
+core/websocket_bridge.py:159: [hint_c] def approval_requested(self, approval_id: str, agent_id: str, action: str, reason: str, risk: str = "medium") -> None:
+core/websocket_bridge.py:160: [hint_c] self._emit("approval.requested", {
+core/websocket_bridge.py:161: [hint_c] "approval": {"id": approval_id, "agentId": agent_id, "action": action, "reason": reason, "risk": risk}
+dist/QueryEngine.js:92: [hint_b] const { cwd, commands, tools, mcpClients, verbose = false, thinkingConfig, maxTurns, maxBudgetUsd, taskBudget, canUseTool, customSystemPrompt, appendSystemPrompt, userSpecifiedModel, fallbackModel, jsonSchema, getAppStat
+dist/QueryEngine.js:438: [hint_b] // out, lastIndexOf returns -1 and we include everything (safe fallback).
+dist/QueryEngine.js:451: [hint_b] fallbackModel,
+dist/QueryEngine.js:879: [hint_b] export async function* ask({ commands, prompt, promptUuid, isMeta, cwd, tools, mcpClients, verbose = false, thinkingConfig, maxTurns, maxBudgetUsd, taskBudget, canUseTool, mutableMessages = [], getReadFileCache, setReadF
+dist/QueryEngine.js:894: [hint_b] fallbackModel,
+dist/bootstrap/state.js:59: [hint_c] questionPreviewFormat: undefined,
+dist/bootstrap/state.js:277: [hint_d] STATE.totalAPIDuration = 0;
+dist/bootstrap/state.js:528: [hint_d] STATE.totalAPIDuration = 0;
+dist/bootstrap/state.js:530: [hint_d] STATE.totalToolDuration = 0;
+dist/bootstrap/state.js:714: [hint_c] export function getQuestionPreviewFormat() {
+dist/bootstrap/state.js:715: [hint_c] return STATE.questionPreviewFormat;
+dist/bootstrap/state.js:717: [hint_c] export function setQuestionPreviewFormat(format) {
+dist/bootstrap/state.js:718: [hint_c] STATE.questionPreviewFormat = format;
+dist/bootstrap/state.js:1148: [hint_d] * fresh conversation gets fresh header evaluation.
+dist/bridge/bridgeEnabled.js:145: [hint_b] * loaded yet, the default '0.0.0' means the check passes — a safe fallback.
+dist/bridge/bridgeMain.js:851: [hint_b] // titled so the first-user-message fallback doesn't overwrite it.
+dist/bridge/bridgeMain.js:1467: [hint_d] const TITLE_MAX_LEN = 80;
+dist/bridge/bridgeMain.js:1742: [hint_b] // fresh creation on env-mismatch fallback).
+dist/bridge/bridgeMain.js:1875: [hint_b] // Cleared on env mismatch so we gracefully fall back to a new session.
+dist/bridge/bridgeMain.js:1976: [hint_b] // Use the repo name from the parsed owner/repo, or fall back to the dir basename
+dist/bridge/createSession.js:57: [hint_b] // Fallback: try parseGitHubRepository for owner/repo format
+dist/bridge/envLessBridgeConfig.js:21: [hint_b] // Floors reject the whole object on violation (fall back to DEFAULT) rather
+dist/bridge/initReplBridge.js:147: [hint_b] // The slug fallback (e.g. "remote-control-graceful-unicorn") makes
+dist/bridge/initReplBridge.js:284: [hint_b] // env-coupled and not yet implemented here — fall back to env-based when set
+dist/bridge/initReplBridge.js:404: [hint_d] const TITLE_MAX_LEN = 50;
+dist/bridge/jwtUtils.js:50: [hint_b] /** Fallback refresh interval when the new token's expiry is unknown. */
+dist/bridge/jwtUtils.js:51: [hint_b] const FALLBACK_REFRESH_INTERVAL_MS = 30 * 60 * 1000; // 30 minutes
+dist/bridge/jwtUtils.js:159: [hint_b] const timer = setTimeout(doRefresh, FALLBACK_REFRESH_INTERVAL_MS, sessionId, gen);
+dist/bridge/jwtUtils.js:161: [hint_b] logForDebugging(`[${label}:token] Scheduled follow-up refresh for sessionId=${sessionId} in ${formatDuration(FALLBACK_REFRESH_INTERVAL_MS)}`);
+dist/bridge/remoteBridgeCore.js:125: [hint_b] // unbounded fallback. Defense-in-depth; mirrors replBridge.ts.
+dist/bridge/replBridge.js:262: [hint_d] let v2Generation = 0;
+dist/bridge/replBridge.js:306: [hint_b] *   2. Fresh session fallback: if the backend returns a different env ID
+dist/bridge/replBridge.js:1021: [hint_b] // fallback if the reconnect budget is exhausted (10 min).
+dist/bridge/sessionRunner.js:88: [hint_c] onDebug(`[bridge:activity] sessionId=${sessionId} tool_use name=${name} ${inputPreview(input)}`);
+dist/bridge/sessionRunner.js:163: [hint_c] /** Build a short preview of tool input for debug logging. */
+dist/bridge/sessionRunner.js:164: [hint_c] function inputPreview(input) {
+dist/cli/handlers/auth.js:41: [hint_b] // Fallback to token exchange account data when profile endpoint fails
+dist/cli/handlers/auth.js:90: [MCP] '(e.g. "user:inference" or "user:profile user:inference user:sessions:claude_code user:mcp_servers").\n');
+dist/cli/handlers/autoMode.js:40: [hint_c] 'tool calls should be auto-approved or require user confirmation. Users can ' +
+dist/cli/handlers/autoMode.js:43: [hint_c] '- **allow**: Actions the classifier should auto-approve\n' +
+dist/cli/handlers/autoMode.js:44: [hint_c] '- **soft_deny**: Actions the classifier should block (require user confirmation)\n' +
+dist/cli/handlers/mcp.js:9: [MCP] import { MCPServerDesktopImportDialog } from '../../components/MCPServerDesktopImportDialog.js';
+dist/cli/handlers/mcp.js:14: [MCP] import { connectToServer, getMcpServerConnectionBatchSize } from '../../services/mcp/client.js';
+dist/cli/handlers/mcp.js:24: [MCP] async function checkMcpServerHealth(name, server) {
+dist/cli/handlers/mcp.js:57: [MCP] const { startMCPServer } = await import('../../entrypoints/mcp.js');
+dist/cli/handlers/mcp.js:58: [MCP] await startMCPServer(providedCwd, debug ?? false, verbose ?? false);
+dist/cli/handlers/mcp.js:94: [MCP] if (projectConfig.mcpServers?.[name])
+dist/cli/handlers/mcp.js:98: [MCP] if (globalConfig.mcpServers?.[name])
+dist/cli/handlers/mcp.js:148: [MCP] status: await checkMcpServerHealth(name, server)
+dist/cli/handlers/mcp.js:150: [MCP] concurrency: getMcpServerConnectionBatchSize()
+dist/cli/handlers/mcp.js:191: [MCP] const status = await checkMcpServerHealth(name, server);
+dist/cli/handlers/mcp.js:309: [MCP] const { readClaudeDesktopMcpServers } = await import('../../utils/claudeDesktop.js');
+dist/cli/handlers/mcp.js:310: [MCP] const servers = await readClaudeDesktopMcpServers();
+dist/cli/handlers/mcp.js:316: [MCP] React.createElement(MCPServerDesktopImportDialog, { servers: servers, scope: scope, onDone: () => {
+dist/cli/handlers/mcp.js:333: [MCP] enableAllProjectMcpServers: false
+dist/cli/handlers/mcp.js:335: [hint_c] cliOk('All project-scoped (.mcp.json) server approvals and rejections have been reset.\n' + 'You will be prompted for approval next time you start Claude Code.');
+dist/cli/handlers/plugins.js:19: [MCP] import { loadPluginMcpServers } from '../../utils/plugins/mcpPluginIntegration.js';
+dist/cli/handlers/plugins.js:142: [MCP] let mcpServers;
+dist/cli/handlers/plugins.js:145: [MCP] const servers = loadedPlugin.mcpServers ||
+dist/cli/handlers/plugins.js:146: [MCP] (await loadPluginMcpServers(loadedPlugin));
+dist/cli/handlers/plugins.js:148: [MCP] mcpServers = servers;
+dist/cli/handlers/plugins.js:160: [MCP] mcpServers,
+dist/cli/handlers/plugins.js:168: [hint_b] // The e.plugin fallback catches the dirName≠manifestName case:
+dist/cli/handlers/plugins.js:174: [MCP] const servers = p.mcpServers || (await loadPluginMcpServers(p));
+dist/cli/handlers/plugins.js:184: [MCP] mcpServers: servers && Object.keys(servers).length > 0 ? servers : undefined,
+dist/cli/handlers/plugins.js:287: [hint_b] // Same dirName≠manifestName fallback as the JSON path above — error
+dist/cli/handlers/util.js:47: [hint_b] t1 = React.createElement(React.Suspense, { fallback: null },
+dist/cli/print.js:60: [hint_b] import { buildSideQuestionFallbackParams } from 'src/utils/queryContext.js';
+dist/cli/print.js:82: [MCP] import { setupSdkMcpClients, connectToServer, clearServerCache, fetchToolsForClient, areMcpConfigsEqual, reconnectMcpServerImpl, } from 'src/services/mcp/client.js';
+dist/cli/print.js:83: [MCP] import { filterMcpServersByPolicy, getMcpConfigByName, isMcpServerDisabled, setMcpServerEnabled, } from 'src/services/mcp/config.js';
+dist/cli/print.js:87: [MCP] import { ElicitRequestSchema, ElicitationCompleteNotificationSchema, } from '@modelcontextprotocol/sdk/types.js';
+dist/cli/print.js:121: [hint_c] import { readUnreadMessages, markMessagesAsRead, isShutdownApproved, } from '../utils/teammateMailbox.js';
+dist/cli/print.js:158: [hint_c] 2. Wait for shutdown approvals
+dist/cli/print.js:246: [hint_b] // SleepTool passes isEnabled() filtering. This fallback covers the case
+dist/cli/print.js:269: [hint_b] // Without this, the disk cache is empty and all flags fall back to defaults.
+dist/cli/print.js:453: [MCP] const allowedMcpTools = filterToolsByDenyRules(appState.mcp.tools, appState.toolPermissionContext);
+dist/cli/print.js:454: [MCP] let filteredTools = [...tools, ...allowedMcpTools];
+dist/cli/print.js:831: [hint_c] message: `MCP server "${serverName}" confirmed elicitation ${elicitationId} complete`,
+dist/cli/print.js:837: [MCP] mcp_server_name: serverName,
+dist/cli/print.js:966: [MCP] function applyMcpServerChanges(servers) {
+dist/cli/print.js:1004: [MCP] // Build McpServerStatus[] for control responses. Shared by mcp_status and
+dist/cli/print.js:1006: [MCP] function buildMcpServerStatuses() {
+dist/cli/print.js:1009: [MCP] const allMcpTools = uniqBy([...currentAppState.mcp.tools, ...dynamicMcpState.tools], 'name');
+dist/cli/print.js:1045: [MCP] ? filterToolsByServer(allMcpTools, connection.name).map(tool => ({
+dist/cli/print.js:1085: [MCP] // NOTE: Nested function required - needs closure access to applyMcpServerChanges and updateSdkMcp
+dist/cli/print.js:1159: [MCP] // so applyMcpServerChanges' diff doesn't close their transports.
+dist/cli/print.js:1160: [MCP] // Nested: needs closure access to sdkMcpConfigs, applyMcpServerChanges,
+dist/cli/print.js:1180: [MCP] const { response, sdkServersChanged } = await applyMcpServerChanges(supportedConfigs);
+dist/cli/print.js:1450: [hint_b] fallbackModel: options.fallbackModel,
+dist/cli/print.js:1761: [hint_c] // Process shutdown_approved messages - remove teammates from team file
+dist/cli/print.js:1765: [hint_c] const shutdownApproval = isShutdownApproved(m.text);
+dist/cli/print.js:1766: [hint_c] if (shutdownApproval && teamName) {
+dist/cli/print.js:1767: [hint_c] const teammateToRemove = shutdownApproval.from;
+dist/cli/print.js:1768: [hint_c] logForDebugging(`[print.ts] Processing shutdown_approved from ${teammateToRemove}`);
+dist/cli/print.js:2030: [MCP] if (message.request.sdkMcpServers &&
+dist/cli/print.js:2031: [MCP] message.request.sdkMcpServers.length > 0) {
+dist/cli/print.js:2032: [MCP] for (const serverName of message.request.sdkMcpServers) {
+dist/cli/print.js:2102: [MCP] mcpServers: buildMcpServerStatuses(),
+dist/cli/print.js:2140: [hint_c] const result = await handleRewindFiles(message.request.user_message_id, appState, setAppState, message.request.dry_run ?? false);
+dist/cli/print.js:2141: [hint_c] if (result.canRewind || message.request.dry_run) {
+dist/cli/print.js:2177: [hint_b] // fallback (for Windows mtime bumps without content change)
+dist/cli/print.js:2194: [MCP] const { response, sdkServersChanged } = await applyMcpServerChanges(message.request.servers);
+dist/cli/print.js:2257: [MCP] mcpServers: buildMcpServerStatuses(),
+dist/cli/print.js:2270: [MCP] // operations below. SDK-injected servers (query({mcpServers:{...}}))
+dist/cli/print.js:2272: [MCP] // toggleMcpServer/reconnect returned "Server not found" even though
+dist/cli/print.js:2285: [MCP] const result = await reconnectMcpServerImpl(serverName, config);
+dist/cli/print.js:2350: [MCP] // Disabling: persist + disconnect (matches TUI toggleMcpServer behavior)
+dist/cli/print.js:2351: [MCP] setMcpServerEnabled(serverName, false);
+dist/cli/print.js:2379: [MCP] setMcpServerEnabled(serverName, true);
+dist/cli/print.js:2380: [MCP] const result = await reconnectMcpServerImpl(serverName, config);
+dist/cli/print.js:2484: [MCP] if (isMcpServerDisabled(serverName)) {
+dist/cli/print.js:2494: [MCP] const result = await reconnectMcpServerImpl(serverName, config);
+dist/cli/print.js:2726: [MCP] const result = await reconnectMcpServerImpl(serverName, config);
+dist/cli/print.js:2879: [hint_b] // Fallback (resume before first turn completes — no snapshot yet):
+dist/cli/print.js:2880: [hint_b] // rebuild from scratch. buildSideQuestionFallbackParams mirrors
+dist/cli/print.js:2904: [hint_b] : await buildSideQuestionFallbackParams({
+dist/cli/print.js:3250: [MCP] // getMcpTools() was empty (before per-server connects populated appState).
+dist/cli/print.js:3251: [MCP] export function getCanUseToolFn(permissionPromptToolName, structuredIO, getMcpTools, onPermissionPrompt) {
+dist/cli/print.js:3265: [MCP] const mcpTools = getMcpTools();
+dist/cli/print.js:3266: [MCP] const permissionPromptTool = mcpTools.find(t => toolMatchesName(t, permissionPromptToolName));
+dist/cli/print.js:3268: [MCP] const error = `Error: MCP tool ${permissionPromptToolName} (passed via --permission-prompt-tool) not found. Available MCP tools: ${mcpTools.map(t => t.name).join(', ') || 'none'}`;
+dist/cli/print.js:3346: [hint_b] // concatenate — fall back to prependUserMessage here.
+dist/cli/print.js:3433: [hint_c] async function handleRewindFiles(userMessageId, appState, setAppState, dryRun) {
+dist/cli/print.js:3443: [hint_c] if (dryRun) {
+dist/cli/print.js:3539: [hint_c] * tool approval, that's IDE-side plumbing against its own pending-map. (Also
+dist/cli/print.js:4007: [MCP] // McpServerConfigForProcessTransport is a subset of McpServerConfig
+dist/cli/print.js:4009: [MCP] // Adding scope makes it a valid ScopedMcpServerConfig
+dist/cli/print.js:4016: [MCP] * Applies enterprise allowedMcpServers/deniedMcpServers policy — same filter as
+dist/cli/print.js:4017: [MCP] * --mcp-config (see filterMcpServersByPolicy call in main.tsx). Without this,
+dist/cli/print.js:4018: [MCP] * SDK V2 Query.setMcpServers() was a second policy bypass vector. Blocked servers
+dist/cli/print.js:4025: [MCP] // CLI never spawns/connects for them — see filterMcpServersByPolicy jsdoc).
+dist/cli/print.js:4027: [MCP] const { allowed: allowedServers, blocked } = filterMcpServersByPolicy(servers);
+dist/cli/print.js:4031: [MCP] 'Blocked by enterprise policy (allowedMcpServers/deniedMcpServers)';
+dist/cli/print.js:4081: [MCP] const processResult = await reconcileMcpServers(processServers, dynamicState, setAppState);
+dist/cli/print.js:4101: [MCP] export async function reconcileMcpServers(desiredConfigs, currentState, setAppState) {
+dist/cli/structuredIO.js:451: [hint_d] // Start the hook evaluation (runs in background)
+dist/cli/structuredIO.js:532: [MCP] mcp_server_name: serverName,
+dist/cli/transports/HybridTransport.js:146: [hint_b] // Grace period for queued writes — fallback. replBridge teardown now
+dist/cli/transports/WebSocketTransport.js:446: [hint_c] const lastConfirmedIndex = messages.findIndex(message => 'uuid' in message && message.uuid === lastId);
+dist/cli/transports/WebSocketTransport.js:447: [hint_c] if (lastConfirmedIndex >= 0) {
+dist/cli/transports/WebSocketTransport.js:448: [hint_c] // Server confirmed messages up to lastConfirmedIndex — evict them
+dist/cli/transports/WebSocketTransport.js:449: [hint_c] startIndex = lastConfirmedIndex + 1;
+dist/cli/transports/WebSocketTransport.js:450: [hint_c] // Rebuild the buffer with only unconfirmed messages
+dist/cli/transports/WebSocketTransport.js:457: [hint_c] logForDebugging(`WebSocketTransport: Evicted ${startIndex} confirmed messages, ${remaining.length} remaining`);
+dist/cli/transports/WebSocketTransport.js:458: [hint_c] logForDiagnosticsNoPII('info', 'cli_websocket_evicted_confirmed_messages', {
+dist/cli/transports/WebSocketTransport.js:483: [hint_c] // the server confirms receipt on the next reconnection. This prevents
+dist/cli/transports/WebSocketTransport.js:551: [hint_c] // round-trip to confirm (ws.ping() on a dead socket returns
+dist/cli/transports/ccrClient.js:272: [hint_b] * 1. Take worker_epoch from the argument, or fall back to
+dist/cli/transports/ccrClient.js:581: [hint_c] * when the caller needs delivery confirmation — close() abandons the
+dist/cli/update.js:197: [hint_b] // Fallback to existing JS/npm-based update logic
+dist/cli/update.js:254: [hint_b] // Fallback to detection if we can't determine installation type
+dist/commands.js:33: [MCP] import mcp from './commands/mcp/index.js';
+dist/commands.js:458: [MCP] * model-invocable, loaded from MCP). These live outside getCommands() so
+dist/commands/add-dir/add-dir.js:112: [hint_c] // and return to REPL after confirmation
+dist/commands/branch/branch.js:54: [hint_c] // tool_result blocks were replaced with previews by the per-message budget.
+dist/commands/branch/branch.js:195: [hint_b] // Fallback if resume not available
+dist/commands/btw/btw.js:199: [hint_b] * Fallback (first turn before stop hooks fire, or prompt-suggestion
+dist/commands/chrome/chrome.js:9: [MCP] import { CLAUDE_IN_CHROME_MCP_SERVER_NAME, openInChrome } from '../../utils/claudeInChrome/common.js';
+dist/commands/chrome/chrome.js:308: [MCP] return c.name === CLAUDE_IN_CHROME_MCP_SERVER_NAME;
+dist/commands/clear/caches.js:57: [hint_c] // classifier approvals, speculative checks, and — for main-thread compacts — memory
+dist/commands/commit-push-pr.js:22: [hint_b] // Use provided PR attribution or fall back to default
+dist/commands/commit-push-pr.js:37: [hint_c] 5. After creating/updating the PR, check if the user's CLAUDE.md mentions posting to Slack channels. If it does, use ToolSearch to search for "slack send message" tools. If ToolSearch finds a Slack tool, ask the user if 
+dist/commands/compact/compact.js:63: [hint_b] // Fall back to traditional compaction
+dist/commands/context/context-noninteractive.js:33: [MCP] const { categories, totalTokens, rawMaxTokens, percentage, model, memoryFiles, mcpTools, agents, skills, messageBreakdown, systemTools, systemPromptSections, } = data;
+dist/commands/context/context-noninteractive.js:99: [MCP] if (mcpTools.length > 0) {
+dist/commands/context/context-noninteractive.js:103: [MCP] for (const tool of mcpTools) {
+dist/commands/copy/copy.js:81: [hint_b] // terminal support), so the file provides a reliable fallback.
+dist/commands/fast/fast.js:69: [hint_c] t3 = function handleConfirm() {
+dist/commands/fast/fast.js:98: [hint_c] const handleConfirm = t3;
+dist/commands/fast/fast.js:142: [hint_c] if ($[15] !== handleConfirm || $[16] !== handleToggle) {
+dist/commands/fast/fast.js:144: [hint_c] "confirm:yes": handleConfirm,
+dist/commands/fast/fast.js:145: [hint_c] "confirm:nextField": handleToggle,
+dist/commands/fast/fast.js:146: [hint_c] "confirm:next": handleToggle,
+dist/commands/fast/fast.js:147: [hint_c] "confirm:previous": handleToggle,
+dist/commands/fast/fast.js:148: [hint_c] "confirm:cycleMode": handleToggle,
+dist/commands/fast/fast.js:149: [hint_c] "confirm:toggle": handleToggle
+dist/commands/fast/fast.js:151: [hint_c] $[15] = handleConfirm;
+dist/commands/fast/fast.js:161: [hint_c] context: "Confirmation"
+dist/commands/fast/fast.js:173: [hint_c] " Fast mode (research preview)");
+dist/commands/fast/fast.js:185: [hint_c] " again to exit") : isUnavailable ? React.createElement(Text, null, "Esc to cancel") : React.createElement(Text, null, "Tab to toggle \u00B7 Enter to confirm \u00B7 Esc to cancel");
+dist/commands/ide/ide.js:536: [hint_b] // Timeout fallback
+dist/commands/init-verifiers.js:105: [hint_c] Based on the areas detected in Phase 1, you may need to create multiple verifiers. For each distinct area, use the AskUserQuestion tool to confirm:
+dist/commands/init-verifiers.js:155: [hint_c] - **Post-login indicator**: How to confirm login succeeded?
+dist/commands/init-verifiers.js:204: [hint_c] If verification fails because this skill's instructions are outdated (dev server command/port/ready-signal changed, etc.) — not because the feature under test is broken — or if the user corrects you mid-run, use AskUserQ
+dist/commands/init-verifiers.js:245: [hint_c] ## Phase 5: Confirm Creation
+dist/commands/init.js:78: [hint_c] **Show the proposal via AskUserQuestion's \`preview\` field, not as a separate text message** — the dialog overlays your output, so preceding text is hidden. The \`preview\` field renders markdown in a side-panel (like p
+dist/commands/init.js:81: [hint_c] - Each option gets a \`preview\` with the full proposal as markdown. The "Looks good — proceed" option's preview shows everything; per-item-drop options' previews show what remains after that drop.
+dist/commands/init.js:82: [hint_c] - **Keep previews compact — the preview box truncates with no scrolling.** One line per item, no blank lines between items, no header. Example preview content:
+dist/commands/init.js:147: [hint_c] If Phase 2 found multiple git worktrees and the user confirmed they use sibling/external worktrees (not nested inside the main repo): the upward file walk won't find a single CLAUDE.local.md from all worktrees. Write the
+dist/commands/init.js:191: [hint_b] - **Proposal-sourced hooks** (if user chose "Skills + hooks" or "Hooks only"): Consume \`hook\` entries from the Phase 3 preference queue. If Phase 2 found a formatter and the queue has no formatting hook, offer format-o
+dist/commands/init.js:193: [hint_b] For each hook preference (from the queue or the formatter fallback):
+dist/commands/insights.js:651: [MCP] mcpTools: [],
+dist/commands/insights.js:776: [MCP] mcpTools: [],
+dist/commands/insights.js:1193: [MCP] mcpTools: [],
+dist/commands/insights.js:1297: [hint_c] 3. **Quick wins to try** - Specific Claude Code features they could try from the examples below, or a workflow technique if you think it's really compelling. (Avoid stuff like "Ask Claude to confirm before taking actions
+dist/commands/insights.js:2457: [hint_b] // Upload failed - fall back to local file and show upload command
+dist/commands/install-github-app/ApiKeyStep.js:79: [hint_c] const handleConfirm = t4;
+dist/commands/install-github-app/ApiKeyStep.js:82: [hint_c] if ($[15] !== handleConfirm || $[16] !== handleNext || $[17] !== handlePrevious) {
+dist/commands/install-github-app/ApiKeyStep.js:84: [hint_c] "confirm:previous": handlePrevious,
+dist/commands/install-github-app/ApiKeyStep.js:85: [hint_c] "confirm:next": handleNext,
+dist/commands/install-github-app/ApiKeyStep.js:86: [hint_c] "confirm:yes": handleConfirm
+dist/commands/install-github-app/ApiKeyStep.js:88: [hint_c] $[15] = handleConfirm;
+dist/commands/install-github-app/ApiKeyStep.js:100: [hint_c] context: "Confirmation",
+dist/commands/install-github-app/ApiKeyStep.js:113: [hint_c] "confirm:previous": handlePrevious,
+dist/commands/install-github-app/ApiKeyStep.js:114: [hint_c] "confirm:next": handleNext
+dist/commands/install-github-app/ApiKeyStep.js:126: [hint_c] context: "Confirmation",
+dist/commands/install-github-app/CheckExistingSecretStep.js:36: [hint_c] "confirm:previous": handlePrevious,
+dist/commands/install-github-app/CheckExistingSecretStep.js:37: [hint_c] "confirm:next": handleNext,
+dist/commands/install-github-app/CheckExistingSecretStep.js:38: [hint_c] "confirm:yes": onSubmit
+dist/commands/install-github-app/CheckExistingSecretStep.js:51: [hint_c] context: "Confirmation",
+dist/commands/install-github-app/CheckExistingSecretStep.js:64: [hint_c] "confirm:previous": handlePrevious,
+dist/commands/install-github-app/CheckExistingSecretStep.js:65: [hint_c] "confirm:next": handleNext
+dist/commands/install-github-app/CheckExistingSecretStep.js:78: [hint_c] context: "Confirmation",
+dist/commands/install-github-app/ChooseRepoStep.js:64: [hint_c] "confirm:previous": handlePrevious,
+dist/commands/install-github-app/ChooseRepoStep.js:65: [hint_c] "confirm:next": handleNext,
+dist/commands/install-github-app/ChooseRepoStep.js:66: [hint_c] "confirm:yes": handleSubmit
+dist/commands/install-github-app/ChooseRepoStep.js:80: [hint_c] context: "Confirmation",
+dist/commands/install-github-app/ChooseRepoStep.js:93: [hint_c] "confirm:previous": handlePrevious,
+dist/commands/install-github-app/ChooseRepoStep.js:94: [hint_c] "confirm:next": handleNext
+dist/commands/install-github-app/ChooseRepoStep.js:106: [hint_c] context: "Confirmation",
+dist/commands/install-github-app/InstallAppStep.js:13: [hint_c] context: "Confirmation"
+dist/commands/install-github-app/InstallAppStep.js:20: [hint_c] useKeybinding("confirm:yes", onSubmit, t1);
+dist/commands/install-github-app/WarningsStep.js:13: [hint_c] context: "Confirmation"
+dist/commands/install-github-app/WarningsStep.js:20: [hint_c] useKeybinding("confirm:yes", onContinue, t1);
+dist/commands/keybindings/keybindings.js:11: [hint_c] value: 'Keybinding customization is not enabled. This feature is currently in preview.',
+dist/commands/login/login.js:107: [hint_b,hint_c] " again to exit") : React.createElement(ConfigurableShortcutHint, { action: "confirm:no", context: "Confirmation", fallback: "Esc", description: "cancel" });
+dist/commands/logout/logout.js:33: [hint_c] if (updated.customApiKeyResponses?.approved) {
+dist/commands/logout/logout.js:36: [hint_c] approved: []
+dist/commands/mcp/mcp.js:8: [MCP] // TODO: This is a hack to get the context value from toggleMcpServer (useContext only works in a component)
+dist/commands/mcp/mcp.js:14: [MCP] const toggleMcpServer = useMcpToggleEnabled();
+dist/commands/mcp/mcp.js:18: [MCP] if ($[0] !== action || $[1] !== mcpClients || $[2] !== onComplete || $[3] !== target || $[4] !== toggleMcpServer) {
+dist/commands/mcp/mcp.js:32: [MCP] toggleMcpServer(s_0.name);
+dist/commands/mcp/mcp.js:36: [MCP] t2 = [action, target, mcpClients, toggleMcpServer, onComplete];
+dist/commands/mcp/mcp.js:41: [MCP] $[4] = toggleMcpServer;
+dist/commands/mobile/mobile.js:77: [hint_c] context: "Confirmation"
+dist/commands/mobile/mobile.js:84: [hint_c] useKeybinding("confirm:no", handleClose, t5);
+dist/commands/plugin/AddMarketplace.js:118: [hint_b,hint_c] React.createElement(ConfigurableShortcutHint, { action: "confirm:no", context: "Settings", fallback: "Esc", description: "cancel" })))));
+dist/commands/plugin/BrowseMarketplace.js:86: [hint_c] useKeybinding('confirm:no', handleBack, {
+dist/commands/plugin/BrowseMarketplace.js:87: [hint_c] context: 'Confirmation'
+dist/commands/plugin/BrowseMarketplace.js:559: [hint_b,hint_c] React.createElement(ConfigurableShortcutHint, { action: "confirm:no", context: "Confirmation", fallback: "Esc", description: "go back" }))));
+dist/commands/plugin/BrowseMarketplace.js:586: [hint_b] React.createElement(ConfigurableShortcutHint, { action: "select:accept", context: "Select", fallback: "Enter", description: "select" }),
+dist/commands/plugin/BrowseMarketplace.js:587: [hint_b,hint_c] React.createElement(ConfigurableShortcutHint, { action: "confirm:no", context: "Confirmation", fallback: "Esc", description: "go back" })))));
+dist/commands/plugin/BrowseMarketplace.js:622: [MCP] selectedPlugin.entry.mcpServers && React.createElement(Text, { dimColor: true },
+dist/commands/plugin/BrowseMarketplace.js:625: [MCP] Array.isArray(selectedPlugin.entry.mcpServers) ? selectedPlugin.entry.mcpServers.join(', ') : typeof selectedPlugin.entry.mcpServers === 'object' ? Object.keys(selectedPlugin.entry.mcpServers).join(', ') : 'configured'),
+dist/commands/plugin/BrowseMarketplace.js:626: [MCP] !selectedPlugin.entry.commands && !selectedPlugin.entry.agents && !selectedPlugin.entry.hooks && !selectedPlugin.entry.mcpServers && React.createElement(React.Fragment, null, typeof selectedPlugin.entry.source === 'objec
+dist/commands/plugin/BrowseMarketplace.js:646: [hint_b] React.createElement(ConfigurableShortcutHint, { action: "select:accept", context: "Select", fallback: "Enter", description: "select" }),
+dist/commands/plugin/BrowseMarketplace.js:647: [hint_b,hint_c] React.createElement(ConfigurableShortcutHint, { action: "confirm:no", context: "Confirmation", fallback: "Esc", description: "back" })))));
+dist/commands/plugin/BrowseMarketplace.js:658: [hint_b,hint_c] React.createElement(ConfigurableShortcutHint, { action: "confirm:no", context: "Confirmation", fallback: "Esc", description: "go back" }))));
+dist/commands/plugin/DiscoverPlugins.js:272: [hint_c] useKeybinding('confirm:no', () => {
+dist/commands/plugin/DiscoverPlugins.js:276: [hint_c] context: 'Confirmation',
+dist/commands/plugin/DiscoverPlugins.js:280: [hint_c] useKeybinding('confirm:no', () => {
+dist/commands/plugin/DiscoverPlugins.js:285: [hint_c] context: 'Confirmation',
+dist/commands/plugin/DiscoverPlugins.js:491: [hint_b] React.createElement(ConfigurableShortcutHint, { action: "select:accept", context: "Select", fallback: "Enter", description: "select" }),
+dist/commands/plugin/DiscoverPlugins.js:492: [hint_b,hint_c] React.createElement(ConfigurableShortcutHint, { action: "confirm:no", context: "Confirmation", fallback: "Esc", description: "back" })))));
+dist/commands/plugin/DiscoverPlugins.js:576: [hint_b] t1 = hasSelection && React.createElement(ConfigurableShortcutHint, { action: "plugin:install", context: "Plugin", fallback: "i", description: "install", bold: true });
+dist/commands/plugin/DiscoverPlugins.js:593: [hint_b] t3 = canToggle && React.createElement(ConfigurableShortcutHint, { action: "plugin:toggle", context: "Plugin", fallback: "Space", description: "toggle" });
+dist/commands/plugin/DiscoverPlugins.js:603: [hint_b] t4 = React.createElement(ConfigurableShortcutHint, { action: "select:accept", context: "Select", fallback: "Enter", description: "details" });
+dist/commands/plugin/DiscoverPlugins.js:604: [hint_b,hint_c] t5 = React.createElement(ConfigurableShortcutHint, { action: "confirm:no", context: "Confirmation", fallback: "Esc", description: "back" });
+dist/commands/plugin/ManageMarketplaces.js:9: [hint_c] // eslint-disable-next-line custom-rules/prefer-use-keybindings -- useInput needed for marketplace-specific u/r shortcuts and y/n confirmation not in keybinding schema
+dist/commands/plugin/ManageMarketplaces.js:285: [hint_c] // Handle confirming marketplace removal
+dist/commands/plugin/ManageMarketplaces.js:286: [hint_c] const confirmRemove = async () => {
+dist/commands/plugin/ManageMarketplaces.js:342: [hint_c] // Escape in details or confirm-remove view - go back to list
+dist/commands/plugin/ManageMarketplaces.js:343: [hint_c] useKeybinding('confirm:no', () => {
+dist/commands/plugin/ManageMarketplaces.js:347: [hint_c] context: 'Confirmation',
+dist/commands/plugin/ManageMarketplaces.js:348: [hint_c] isActive: !isProcessing && (internalView === 'details' || internalView === 'confirm-remove')
+dist/commands/plugin/ManageMarketplaces.js:351: [hint_c] useKeybinding('confirm:no', () => {
+dist/commands/plugin/ManageMarketplaces.js:359: [hint_c] context: 'Confirmation',
+dist/commands/plugin/ManageMarketplaces.js:363: [hint_c] useKeybinding('confirm:no', () => {
+dist/commands/plugin/ManageMarketplaces.js:368: [hint_c] context: 'Confirmation',
+dist/commands/plugin/ManageMarketplaces.js:415: [hint_c] setInternalView('confirm-remove');
+dist/commands/plugin/ManageMarketplaces.js:451: [hint_c] setInternalView('confirm-remove');
+dist/commands/plugin/ManageMarketplaces.js:458: [hint_c] // Confirm-remove view — y/n input
+dist/commands/plugin/ManageMarketplaces.js:461: [hint_c] void confirmRemove();
+dist/commands/plugin/ManageMarketplaces.js:468: [hint_c] isActive: !isProcessing && internalView === 'confirm-remove'
+dist/commands/plugin/ManageMarketplaces.js:487: [hint_b] React.createElement(ConfigurableShortcutHint, { action: "select:accept", context: "Select", fallback: "Enter", description: "select" }),
+dist/commands/plugin/ManageMarketplaces.js:488: [hint_b,hint_c] React.createElement(ConfigurableShortcutHint, { action: "confirm:no", context: "Confirmation", fallback: "Esc", description: "go back" })))));
+dist/commands/plugin/ManageMarketplaces.js:490: [hint_c] // Show confirmation dialog
+dist/commands/plugin/ManageMarketplaces.js:491: [hint_c] if (internalView === 'confirm-remove' && selectedMarketplace) {
+dist/commands/plugin/ManageMarketplaces.js:513: [hint_c] " to confirm or ",
+dist/commands/plugin/ManageMarketplaces.js:566: [hint_b] React.createElement(ConfigurableShortcutHint, { action: "select:accept", context: "Select", fallback: "Enter", description: "select" }),
+dist/commands/plugin/ManageMarketplaces.js:567: [hint_b,hint_c] React.createElement(ConfigurableShortcutHint, { action: "confirm:no", context: "Confirmation", fallback: "Esc", description: "go back" })))));
+dist/commands/plugin/ManageMarketplaces.js:659: [hint_b] t1 = hasPendingActions && React.createElement(ConfigurableShortcutHint, { action: "select:accept", context: "Select", fallback: "Enter", description: "apply changes" });
+dist/commands/plugin/ManageMarketplaces.js:668: [hint_b] t2 = !hasPendingActions && React.createElement(ConfigurableShortcutHint, { action: "select:accept", context: "Select", fallback: "Enter", description: "select" });
+dist/commands/plugin/ManageMarketplaces.js:696: [hint_b,hint_c] t6 = React.createElement(ConfigurableShortcutHint, { action: "confirm:no", context: "Confirmation", fallback: "Esc", description: t5 });
+dist/commands/plugin/ManagePlugins.js:10: [MCP] import { MCPToolDetailView } from '../../components/mcp/MCPToolDetailView.js';
+dist/commands/plugin/ManagePlugins.js:11: [MCP] import { MCPToolListView } from '../../components/mcp/MCPToolListView.js';
+dist/commands/plugin/ManagePlugins.js:136: [MCP] const mcpServerNames = builtinDef.mcpServers ? Object.keys(builtinDef.mcpServers) : [];
+dist/commands/plugin/ManagePlugins.js:142: [MCP] mcpServers: mcpServerNames.length > 0 ? mcpServerNames : null
+dist/commands/plugin/ManagePlugins.js:216: [MCP] const mcpServersList = [];
+dist/commands/plugin/ManagePlugins.js:217: [MCP] if (plugin.mcpServers) {
+dist/commands/plugin/ManagePlugins.js:218: [MCP] mcpServersList.push(Object.keys(plugin.mcpServers));
+dist/commands/plugin/ManagePlugins.js:220: [MCP] if (pluginEntry.mcpServers) {
+dist/commands/plugin/ManagePlugins.js:221: [MCP] mcpServersList.push(pluginEntry.mcpServers);
+dist/commands/plugin/ManagePlugins.js:228: [MCP] mcpServers: mcpServersList.length > 0 ? mcpServersList : null
+dist/commands/plugin/ManagePlugins.js:243: [MCP] }, [plugin.name, plugin.commandsPath, plugin.commandsPaths, plugin.agentsPath, plugin.agentsPaths, plugin.skillsPath, plugin.skillsPaths, plugin.hooksConfig, plugin.mcpServers, marketplace]);
+dist/commands/plugin/ManagePlugins.js:257: [MCP] const hasComponents = components.commands || components.agents || components.skills || components.hooks || components.mcpServers;
+dist/commands/plugin/ManagePlugins.js:279: [MCP] components.mcpServers ? React.createElement(Text, { dimColor: true },
+dist/commands/plugin/ManagePlugins.js:282: [MCP] typeof components.mcpServers === 'string' ? components.mcpServers : Array.isArray(components.mcpServers) ? components.mcpServers.map(String).join(', ') : typeof components.mcpServers === 'object' && components.mcpServers
+dist/commands/plugin/ManagePlugins.js:311: [MCP] const mcpTools = useAppState(s_0 => s_0.mcp.tools);
+dist/commands/plugin/ManagePlugins.js:344: [MCP] const toggleMcpServer = useMcpToggleEnabled();
+dist/commands/plugin/ManagePlugins.js:401: [hint_c] // Excludes confirm-project-uninstall (has its own confirm:no handler in
+dist/commands/plugin/ManagePlugins.js:402: [hint_c] // Confirmation context — letting this fire would create competing handlers)
+dist/commands/plugin/ManagePlugins.js:403: [hint_c] // and confirm-data-cleanup (uses raw useInput where n and escape are
+dist/commands/plugin/ManagePlugins.js:405: [hint_c] useKeybinding('confirm:no', handleBack, {
+dist/commands/plugin/ManagePlugins.js:406: [hint_c] context: 'Confirmation',
+dist/commands/plugin/ManagePlugins.js:407: [hint_c] isActive: (viewState !== 'plugin-list' || !isSearchMode) && viewState !== 'confirm-project-uninstall' && !(typeof viewState === 'object' && viewState.type === 'confirm-data-cleanup')
+dist/commands/plugin/ManagePlugins.js:686: [MCP] const mcpServersSpec = selectedPlugin.plugin.manifest.mcpServers;
+dist/commands/plugin/ManagePlugins.js:688: [MCP] if (mcpServersSpec) {
+dist/commands/plugin/ManagePlugins.js:689: [MCP] hasMcpb = typeof mcpServersSpec === 'string' && isMcpbSource(mcpServersSpec) || Array.isArray(mcpServersSpec) && mcpServersSpec.some(s_2 => typeof s_2 === 'string' && isMcpbSource(s_2));
+dist/commands/plugin/ManagePlugins.js:700: [MCP] if (entry_0?.mcpServers) {
+dist/commands/plugin/ManagePlugins.js:701: [MCP] const spec = entry_0.mcpServers;
+dist/commands/plugin/ManagePlugins.js:811: [hint_b] // Fall back to failed plugins (those with errors but not loaded)
+dist/commands/plugin/ManagePlugins.js:886: [hint_c] // team), divert to a confirmation dialog that offers to disable in
+dist/commands/plugin/ManagePlugins.js:893: [hint_c] setViewState('confirm-project-uninstall');
+dist/commands/plugin/ManagePlugins.js:907: [hint_c] type: 'confirm-data-cleanup',
+dist/commands/plugin/ManagePlugins.js:1049: [MCP] void toggleMcpServer(item_7.client.name);
+dist/commands/plugin/ManagePlugins.js:1051: [MCP] }, [selectedIndex, filteredItems, pendingToggles, pluginStates, toggleMcpServer]);
+dist/commands/plugin/ManagePlugins.js:1187: [MCP] const mcpServersSpec_0 = selectedPlugin.plugin.manifest.mcpServers;
+dist/commands/plugin/ManagePlugins.js:1189: [MCP] if (typeof mcpServersSpec_0 === 'string' && isMcpbSource(mcpServersSpec_0)) {
+dist/commands/plugin/ManagePlugins.js:1190: [MCP] mcpbPath = mcpServersSpec_0;
+dist/commands/plugin/ManagePlugins.js:1192: [MCP] else if (Array.isArray(mcpServersSpec_0)) {
+dist/commands/plugin/ManagePlugins.js:1193: [MCP] for (const spec_0 of mcpServersSpec_0) {
+dist/commands/plugin/ManagePlugins.js:1301: [hint_b] // installation record and clean up on-disk files. Fall back to
+dist/commands/plugin/ManagePlugins.js:1347: [hint_c] // Confirm-project-uninstall: y/enter disables in settings.local.json, n/escape cancels
+dist/commands/plugin/ManagePlugins.js:1349: [hint_c] 'confirm:yes': () => {
+dist/commands/plugin/ManagePlugins.js:1377: [hint_c] 'confirm:no': () => {
+dist/commands/plugin/ManagePlugins.js:1382: [hint_c] context: 'Confirmation',
+dist/commands/plugin/ManagePlugins.js:1383: [hint_c] isActive: viewState === 'confirm-project-uninstall' && !!selectedPlugin && !isProcessing
+dist/commands/plugin/ManagePlugins.js:1385: [hint_c] // Confirm-data-cleanup: y uninstalls + deletes data dir, n uninstalls + keeps,
+dist/commands/plugin/ManagePlugins.js:1386: [hint_c] // esc cancels. Raw useInput because: (1) the Confirmation context maps
+dist/commands/plugin/ManagePlugins.js:1387: [hint_c] // enter→confirm:yes, which would make Enter delete the data directory — a
+dist/commands/plugin/ManagePlugins.js:1389: [hint_c] // advertise; (2) unlike confirm-project-uninstall (which uses useKeybindings
+dist/commands/plugin/ManagePlugins.js:1390: [hint_c] // where n and escape both map to confirm:no), here n and escape are DIFFERENT
+dist/commands/plugin/ManagePlugins.js:1434: [hint_c] isActive: typeof viewState === 'object' && viewState.type === 'confirm-data-cleanup' && !!selectedPlugin && !isProcessing
+dist/commands/plugin/ManagePlugins.js:1526: [MCP] const mcpServersSpec_1 = selectedPlugin.plugin.manifest.mcpServers;
+dist/commands/plugin/ManagePlugins.js:1528: [MCP] if (typeof mcpServersSpec_1 === 'string' && isMcpbSource(mcpServersSpec_1)) {
+dist/commands/plugin/ManagePlugins.js:1529: [MCP] mcpbPath_0 = mcpServersSpec_1;
+dist/commands/plugin/ManagePlugins.js:1531: [MCP] else if (Array.isArray(mcpServersSpec_1)) {
+dist/commands/plugin/ManagePlugins.js:1532: [MCP] for (const spec_1 of mcpServersSpec_1) {
+dist/commands/plugin/ManagePlugins.js:1591: [hint_b] React.createElement(ConfigurableShortcutHint, { action: "select:accept", context: "Select", fallback: "Enter", description: "dismiss" }),
+dist/commands/plugin/ManagePlugins.js:1592: [hint_b,hint_c] React.createElement(ConfigurableShortcutHint, { action: "confirm:no", context: "Confirmation", fallback: "Esc", description: "back" })));
+dist/commands/plugin/ManagePlugins.js:1594: [hint_c] // Confirm-project-uninstall: warn about shared .claude/settings.json,
+dist/commands/plugin/ManagePlugins.js:1596: [hint_c] if (viewState === 'confirm-project-uninstall' && selectedPlugin) {
+dist/commands/plugin/ManagePlugins.js:1607: [hint_b,hint_c] React.createElement(ConfigurableShortcutHint, { action: "confirm:yes", context: "Confirmation", fallback: "y", description: "disable" }),
+dist/commands/plugin/ManagePlugins.js:1608: [hint_b,hint_c] React.createElement(ConfigurableShortcutHint, { action: "confirm:no", context: "Confirmation", fallback: "Esc", description: "cancel" }))));
+dist/commands/plugin/ManagePlugins.js:1610: [hint_c] // Confirm-data-cleanup: prompt before deleting ${CLAUDE_PLUGIN_DATA} dir
+dist/commands/plugin/ManagePlugins.js:1611: [hint_c] if (typeof viewState === 'object' && viewState.type === 'confirm-data-cleanup' && selectedPlugin) {
+dist/commands/plugin/ManagePlugins.js:1693: [hint_b] React.createElement(ConfigurableShortcutHint, { action: "select:previous", context: "Select", fallback: "\u2191", description: "navigate" }),
+dist/commands/plugin/ManagePlugins.js:1694: [hint_b] React.createElement(ConfigurableShortcutHint, { action: "select:accept", context: "Select", fallback: "Enter", description: "select" }),
+dist/commands/plugin/ManagePlugins.js:1695: [hint_b,hint_c] React.createElement(ConfigurableShortcutHint, { action: "confirm:no", context: "Confirmation", fallback: "Esc", description: "back" })))));
+dist/commands/plugin/ManagePlugins.js:1724: [hint_b] failedPlugin_0.scope !== 'managed' && React.createElement(ConfigurableShortcutHint, { action: "select:accept", context: "Select", fallback: "Enter", description: "remove" }),
+dist/commands/plugin/ManagePlugins.js:1725: [hint_b,hint_c] React.createElement(ConfigurableShortcutHint, { action: "confirm:no", context: "Confirmation", fallback: "Esc", description: "back" })))));
+dist/commands/plugin/ManagePlugins.js:1730: [MCP] const serverToolsCount = filterToolsByServer(mcpTools, client_3.name).length;
+dist/commands/plugin/ManagePlugins.js:1747: [MCP] // Transform MCPServerConnection to appropriate ServerInfo type
+dist/commands/plugin/ManagePlugins.js:1793: [hint_b] // Fallback - shouldn't happen but handle gracefully
+dist/commands/plugin/ManagePlugins.js:1802: [MCP] // Build ServerInfo for MCPToolListView
+dist/commands/plugin/ManagePlugins.js:1843: [MCP] return React.createElement(MCPToolListView, { server: server_3, onSelectTool: (tool) => {
+dist/commands/plugin/ManagePlugins.js:1859: [MCP] // Build ServerInfo for MCPToolDetailView
+dist/commands/plugin/ManagePlugins.js:1900: [MCP] return React.createElement(MCPToolDetailView, { tool: tool_0, server: server_4, onBack: () => setViewState({
+dist/commands/plugin/ManagePlugins.js:1963: [hint_b] React.createElement(ConfigurableShortcutHint, { action: "plugin:toggle", context: "Plugin", fallback: "Space", description: "toggle" }),
+dist/commands/plugin/ManagePlugins.js:1964: [hint_b] React.createElement(ConfigurableShortcutHint, { action: "select:accept", context: "Select", fallback: "Enter", description: "details" }),
+dist/commands/plugin/ManagePlugins.js:1965: [hint_b,hint_c] React.createElement(ConfigurableShortcutHint, { action: "confirm:no", context: "Confirmation", fallback: "Esc", description: "back" })))),
+dist/commands/plugin/ManagePlugins.js:1969: [hint_a] //# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJmaWd1cmVzIiwiRGlyZW50IiwiZnMiLCJwYXRoIiwiUmVhY3QiLCJ1c2VDYWxsYmFjayIsInVzZUVmZmVjdCIsInVzZU1lbW8iLCJ1c2VSZWYiLCJ1c2VTdGF0ZSIs
+dist/commands/plugin/PluginOptionsDialog.js:110: [hint_c] useKeybinding("confirm:no", onCancel, t5);
+dist/commands/plugin/PluginOptionsDialog.js:169: [hint_c] const handleConfirm = t7;
+dist/commands/plugin/PluginOptionsDialog.js:171: [hint_c] if ($[26] !== handleConfirm || $[27] !== handleNextField) {
+dist/commands/plugin/PluginOptionsDialog.js:173: [hint_c] "confirm:nextField": handleNextField,
+dist/commands/plugin/PluginOptionsDialog.js:174: [hint_c] "confirm:yes": handleConfirm
+dist/commands/plugin/PluginOptionsDialog.js:176: [hint_c] $[26] = handleConfirm;
+dist/commands/plugin/PluginOptionsDialog.js:186: [hint_c] context: "Confirmation"
+dist/commands/plugin/PluginOptionsFlow.js:11: [MCP] import { loadMcpServerUserConfig, saveMcpServerUserConfig } from '../../utils/plugins/mcpbHandler.js';
+dist/commands/plugin/PluginOptionsFlow.js:53: [MCP] load: () => loadMcpServerUserConfig(pluginId, channel.server) ?? undefined,
+dist/commands/plugin/PluginOptionsFlow.js:54: [MCP] save: values_0 => saveMcpServerUserConfig(pluginId, channel.server, values_0, channel.configSchema)
+dist/commands/plugin/PluginSettings.js:162: [hint_b] // Fallback: source often contains "pluginName@marketplace"
+dist/commands/plugin/PluginSettings.js:363: [hint_c] context: "Confirmation"
+dist/commands/plugin/PluginSettings.js:370: [hint_c] useKeybinding("confirm:no", t4, t5);
+dist/commands/plugin/PluginSettings.js:477: [hint_b,hint_c] React.createElement(ConfigurableShortcutHint, { action: "confirm:no", context: "Confirmation", fallback: "Esc", description: "back" }))));
+dist/commands/plugin/PluginSettings.js:525: [hint_b] t14 = React.createElement(ConfigurableShortcutHint, { action: "select:previous", context: "Select", fallback: "\u2191", description: "navigate" });
+dist/commands/plugin/PluginSettings.js:533: [hint_b] t15 = hasAction && React.createElement(ConfigurableShortcutHint, { action: "select:accept", context: "Select", fallback: "Enter", description: "resolve" });
+dist/commands/plugin/PluginSettings.js:542: [hint_b,hint_c] t16 = React.createElement(ConfigurableShortcutHint, { action: "confirm:no", context: "Confirmation", fallback: "Esc", description: "back" });
+dist/commands/plugin/PluginSettings.js:864: [hint_c] useKeybinding("confirm:no", handleAddMarketplaceEscape, t11);
+dist/commands/plugin/pluginDetailsHelpers.js:61: [hint_b] t1 = hasSelection && React.createElement(ConfigurableShortcutHint, { action: "plugin:install", context: "Plugin", fallback: "i", description: "install", bold: true });
+dist/commands/plugin/pluginDetailsHelpers.js:72: [hint_b] t2 = React.createElement(ConfigurableShortcutHint, { action: "plugin:toggle", context: "Plugin", fallback: "Space", description: "toggle" });
+dist/commands/plugin/pluginDetailsHelpers.js:73: [hint_b] t3 = React.createElement(ConfigurableShortcutHint, { action: "select:accept", context: "Select", fallback: "Enter", description: "details" });
+dist/commands/plugin/pluginDetailsHelpers.js:74: [hint_b,hint_c] t4 = React.createElement(ConfigurableShortcutHint, { action: "confirm:no", context: "Confirmation", fallback: "Esc", description: "back" });
+dist/commands/privacy-settings/privacy-settings.js:5: [hint_b] const FALLBACK_MESSAGE = 'Review and manage your privacy settings at https://claude.ai/settings/data-privacy-controls';
+dist/commands/privacy-settings/privacy-settings.js:9: [hint_b] onDone(FALLBACK_MESSAGE);
+dist/commands/privacy-settings/privacy-settings.js:15: [hint_b] onDone(FALLBACK_MESSAGE);
+dist/commands/reload-plugins/index.js:7: [MCP] // (commands, agents, plugins, mcpServers) for UI updates.
+dist/commands/reload-plugins/reload-plugins.js:17: [hint_b] // by design (stale-cache fallback on fetch failure). Interactive
+dist/commands/remote-setup/remote-setup.js:87: [hint_c] name: 'confirm',
+dist/commands/remote-setup/remote-setup.js:101: [hint_c] const handleConfirm = async (token) => {
+dist/commands/remote-setup/remote-setup.js:144: [hint_c] void handleConfirm(token);
+dist/commands/rename/generateSessionName.js:36: [MCP] mcpTools: [],
+dist/commands/review/reviewRemote.js:21: [hint_c] // One-time session flag: once the user confirms overage billing via the
+dist/commands/review/reviewRemote.js:24: [hint_c] let sessionOverageConfirmed = false;
+dist/commands/review/reviewRemote.js:25: [hint_c] export function confirmOverage() {
+dist/commands/review/reviewRemote.js:26: [hint_c] sessionOverageConfirmed = true;
+dist/commands/review/reviewRemote.js:55: [hint_b] // let it through, same rationale as the quota fallback above.
+dist/commands/review/reviewRemote.js:75: [hint_c] if (!sessionOverageConfirmed) {
+dist/commands/review/reviewRemote.js:77: [hint_c] return { kind: 'needs-confirm' };
+dist/commands/review/reviewRemote.js:137: [hint_b] const posInt = (v, fallback, max) => {
+dist/commands/review/reviewRemote.js:139: [hint_b] return fallback;
+dist/commands/review/reviewRemote.js:142: [hint_b] return fallback;
+dist/commands/review/reviewRemote.js:143: [hint_b] return max !== undefined && n > max ? fallback : n;
+dist/commands/review/reviewRemote.js:149: [hint_c] BUGHUNTER_DRY_RUN: '1',
+dist/commands/review/ultrareviewCommand.js:2: [hint_c] import { checkOverageGate, confirmOverage, launchRemoteReview } from './reviewRemote.js';
+dist/commands/review/ultrareviewCommand.js:11: [hint_c] // transcript slot) and let the caller skip confirmOverage.
+dist/commands/review/ultrareviewCommand.js:42: [hint_c] if (gate.kind === 'needs-confirm') {
+dist/commands/review/ultrareviewCommand.js:45: [hint_c] // Only persist the confirmation flag after a non-aborted launch —
+dist/commands/review/ultrareviewCommand.js:49: [hint_c] confirmOverage();
+dist/commands/sandbox-toggle/index.js:24: [hint_b] // Add unsandboxed fallback status
+dist/commands/sandbox-toggle/index.js:25: [hint_b] statusText += allowUnsandboxed ? ', fallback allowed' : '';
+dist/commands/session/session.js:45: [hint_c] context: "Confirmation"
+dist/commands/session/session.js:52: [hint_c] useKeybinding("confirm:no", onDone, t3);
+dist/commands/tag/tag.js:12: [hint_c] function ConfirmRemoveTag(t0) {
+dist/commands/tag/tag.js:14: [hint_c] const { tagName, onConfirm, onCancel } = t0;
+dist/commands/tag/tag.js:25: [hint_c] if ($[1] !== onCancel || $[2] !== onConfirm) {
+dist/commands/tag/tag.js:26: [hint_c] t3 = value => value === "yes" ? onConfirm() : onCancel();
+dist/commands/tag/tag.js:28: [hint_c] $[2] = onConfirm;
+dist/commands/tag/tag.js:75: [hint_c] const [showConfirm, setShowConfirm] = React.useState(false);
+dist/commands/tag/tag.js:108: [hint_c] setShowConfirm(true);
+dist/commands/tag/tag.js:135: [hint_c] if (showConfirm && sessionId) {
+dist/commands/tag/tag.js:139: [hint_c] logEvent("tengu_tag_command_remove_confirmed", {});
+dist/commands/tag/tag.js:171: [hint_c] t6 = React.createElement(ConfirmRemoveTag, { tagName: normalizedTag, onConfirm: t4, onCancel: t5 });
+dist/commands/terminalSetup/terminalSetup.js:38: [hint_b] // is active, and PATH is a fallback. Omit path separator for Windows compatibility.
+dist/commands/ultraplan.js:15: [hint_c] import { pollForApprovedExitPlanMode, UltraplanPollError } from '../utils/ultraplan/ccrSession.js';
+dist/commands/ultraplan.js:70: [hint_c] const { plan, rejectCount, executionTarget } = await pollForApprovedExitPlanMode(sessionId, ULTRAPLAN_TIMEOUT_MS, phase => {
+dist/commands/ultraplan.js:83: [hint_c] logEvent('tengu_ultraplan_approved', {
+dist/commands/ultraplan.js:108: [hint_c] value: [`Ultraplan approved — executing in Claude Code on the web. Follow along at: ${url}`, '', 'Results will land as a pull request when the remote session finishes. There is nothing to do here.'].join('\n'),
+dist/commands/ultraplan.js:218: [hint_c] * Shared entry for the slash command, keyword trigger, and the plan-approval
+dist/commands/ultraplan.js:400: [hint_c] // adds the real /ultraplan echo + launch confirmation.
+dist/commands/ultraplan.js:409: [hint_c] description: `~10–30 min · Claude Code on the web drafts an advanced plan you can edit and approve. See ${CCR_TERMS_URL}`,
+dist/components/ApproveApiKey.js:7: [hint_c] export function ApproveApiKey(t0) {
+dist/components/ApproveApiKey.js:20: [hint_c] approved: [...(current_0.customApiKeyResponses?.approved ?? []), customApiKeyTruncated]
+dist/components/AutoModeOptInDialog.js:8: [hint_c] // NOTE: This copy is legally reviewed — do not modify without Legal team approval.
+dist/components/AutoUpdater.js:100: [hint_b] // Fallback to config-based detection for unknown types
+dist/components/BridgeDialog.js:98: [hint_c] "confirm:yes": onDone,
+dist/components/BridgeDialog.js:99: [hint_c] "confirm:toggle": t6
+dist/components/BridgeDialog.js:110: [hint_c] context: "Confirmation"
+dist/components/BypassPermissionsModeDialog.js:52: [hint_c] "In Bypass Permissions mode, Claude Code will not ask for your approval before running potentially dangerous commands.",
+dist/components/ClaudeMdExternalIncludesDialog.js:135: [hint_c] hasClaudeMdExternalIncludesApproved: true,
+dist/components/ClaudeMdExternalIncludesDialog.js:142: [hint_c] hasClaudeMdExternalIncludesApproved: false,
+dist/components/ClickableImageRef.js:41: [hint_b] t4 = React.createElement(Link, { url: fileUrl, fallback: t2 }, t3);
+dist/components/CompactSummary.js:57: [hint_b] React.createElement(ConfigurableShortcutHint, { action: "app:toggleTranscript", context: "Global", fallback: "ctrl+o", description: "expand history", parens: true }))));
+dist/components/CompactSummary.js:107: [hint_b] React.createElement(ConfigurableShortcutHint, { action: "app:toggleTranscript", context: "Global", fallback: "ctrl+o", description: "expand", parens: true }));
+dist/components/ConfigurableShortcutHint.js:13: [hint_b] *   fallback="ctrl+o"
+dist/components/ConfigurableShortcutHint.js:19: [hint_b] const { action, context, fallback, description, parens, bold } = t0;
+dist/components/ConfigurableShortcutHint.js:20: [hint_b] const shortcut = useShortcutDisplay(action, context, fallback);
+dist/components/ConsoleOAuthFlow.js:72: [hint_c] useKeybinding('confirm:yes', () => {
+dist/components/ConsoleOAuthFlow.js:78: [hint_c] context: 'Confirmation',
+dist/components/ConsoleOAuthFlow.js:82: [hint_c] useKeybinding('confirm:yes', () => {
+dist/components/ConsoleOAuthFlow.js:87: [hint_c] context: 'Confirmation',
+dist/components/ConsoleOAuthFlow.js:91: [hint_c] useKeybinding('confirm:yes', () => {
+dist/components/ConsoleOAuthFlow.js:100: [hint_c] context: 'Confirmation',
+dist/components/ContextVisualization.js:109: [MCP] const { categories, totalTokens, rawMaxTokens, percentage, gridRows, model, memoryFiles, mcpTools, deferredBuiltinTools: t1, systemTools, systemPromptSections, agents, skills, messageBreakdown } = data;
+dist/components/ContextVisualization.js:120: [MCP] if ($[0] !== categories || $[1] !== gridRows || $[2] !== mcpTools || $[3] !== model || $[4] !== percentage || $[5] !== rawMaxTokens || $[6] !== systemTools || $[7] !== t1 || $[8] !== totalTokens) {
+dist/components/ContextVisualization.js:132: [MCP] const hasDeferredMcpTools = t10;
+dist/components/ContextVisualization.js:307: [MCP] if ($[51] !== hasDeferredMcpTools || $[52] !== mcpTools) {
+dist/components/ContextVisualization.js:308: [MCP] t4 = mcpTools.length > 0 && React.createElement(Box, { flexDirection: "column", marginTop: 1 },
+dist/components/ContextVisualization.js:314: [MCP] hasDeferredMcpTools ? " (loaded on-demand)" : "")),
+dist/components/ContextVisualization.js:315: [MCP] mcpTools.some(_temp9) && React.createElement(Box, { flexDirection: "column", marginTop: 1 },
+dist/components/ContextVisualization.js:317: [MCP] mcpTools.filter(_temp0).map(_temp1)),
+dist/components/ContextVisualization.js:318: [MCP] hasDeferredMcpTools && mcpTools.some(_temp10) && React.createElement(Box, { flexDirection: "column", marginTop: 1 },
+dist/components/ContextVisualization.js:320: [MCP] mcpTools.filter(_temp11).map(_temp12)),
+dist/components/ContextVisualization.js:321: [MCP] !hasDeferredMcpTools && mcpTools.map(_temp13));
+dist/components/ContextVisualization.js:322: [MCP] $[51] = hasDeferredMcpTools;
+dist/components/ContextVisualization.js:323: [MCP] $[52] = mcpTools;
+dist/components/ContextVisualization.js:342: [MCP] $[2] = mcpTools;
+dist/components/CustomSelect/select-input-option.js:404: [hint_b] React.createElement(ConfigurableShortcutHint, { action: "attachments:next", context: "Attachments", fallback: "\u2192", description: "next" }),
+dist/components/CustomSelect/select-input-option.js:405: [hint_b] React.createElement(ConfigurableShortcutHint, { action: "attachments:previous", context: "Attachments", fallback: "\u2190", description: "prev" })),
+dist/components/CustomSelect/select-input-option.js:406: [hint_b] React.createElement(ConfigurableShortcutHint, { action: "attachments:remove", context: "Attachments", fallback: "backspace", description: "remove" }),
+dist/components/CustomSelect/select-input-option.js:407: [hint_b] React.createElement(ConfigurableShortcutHint, { action: "attachments:exit", context: "Attachments", fallback: "esc", description: "cancel" })) : isFocused ? "(\u2193 to select)" : null)));
+dist/components/CustomSelect/use-multi-select-state.js:13: [MCP] // and the deleted ui/useMultiSelectState.ts — without this, MCPServerDesktopImportDialog
+dist/components/CustomSelect/use-select-navigation.js:320: [hint_b] // Fall back to first option if focused value doesn't exist
+dist/components/DesktopUpsell/DesktopUpsellStartup.js:124: [hint_c] React.createElement(Text, null, "Same Claude Code with visual diffs, live app preview, parallel sessions, and more."));
+dist/components/DevChannelsDialog.js:37: [hint_c] t3 = React.createElement(Text, null, "Please use --channels to run a list of approved channels.");
+dist/components/ExportDialog.js:89: [hint_b,hint_c] React.createElement(ConfigurableShortcutHint, { action: "confirm:no", context: "Confirmation", fallback: "Esc", description: "go back" }));
+dist/components/ExportDialog.js:97: [hint_b,hint_c] return React.createElement(ConfigurableShortcutHint, { action: "confirm:no", context: "Confirmation", fallback: "Esc", description: "cancel" });
+dist/components/ExportDialog.js:100: [hint_c] useKeybinding('confirm:no', handleCancel, {
+dist/components/FallbackToolUseErrorMessage.js:11: [hint_b] export function FallbackToolUseErrorMessage(t0) {
+dist/components/FallbackToolUseRejectedMessage.js:5: [hint_b] export function FallbackToolUseRejectedMessage() {
+dist/components/Feedback.js:167: [hint_c] // 1P-only: freeform text approved for BQ. Join on feedback_id.
+dist/components/Feedback.js:206: [hint_c] // During text input, use Settings context where only Escape (not 'n') triggers confirm:no.
+dist/components/Feedback.js:208: [hint_c] useKeybinding('confirm:no', handleCancel, {
+dist/components/Feedback.js:249: [hint_b,hint_c] React.createElement(ConfigurableShortcutHint, { action: "confirm:no", context: "Confirmation", fallback: "Esc", description: "cancel" })) : step === 'consent' ? React.createElement(Byline, null,
+dist/components/Feedback.js:251: [hint_b,hint_c] React.createElement(ConfigurableShortcutHint, { action: "confirm:no", context: "Confirmation", fallback: "Esc", description: "cancel" })) : null },
+dist/components/Feedback.js:301: [hint_c] " to confirm and submit."))),

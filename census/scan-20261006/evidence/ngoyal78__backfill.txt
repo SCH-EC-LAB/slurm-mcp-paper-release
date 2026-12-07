@@ -1,0 +1,247 @@
+slurm-caas/api/auth.py:5: [slurm_ident] "scope grants the verb, tenant claim grants the row" without touching Slurm.
+slurm-caas/api/backends/__init__.py:3: [slurm_ident] The control plane talks to a SchedulerBackend, never to Slurm directly. Select
+slurm-caas/api/backends/__init__.py:4: [slurm_ident] the implementation with CAAS_BACKEND (default: slurm).
+slurm-caas/api/backends/__init__.py:14: [slurm_ident] name = os.getenv("CAAS_BACKEND", "slurm")
+slurm-caas/api/backends/__init__.py:15: [slurm_ident] if name == "slurm":
+slurm-caas/api/backends/__init__.py:16: [slurm_ident] from .slurm import SlurmBackend
+slurm-caas/api/backends/__init__.py:18: [slurm_ident] return SlurmBackend()
+slurm-caas/api/backends/slurm.py:1: [slurm_ident] """Slurm implementation of SchedulerBackend (Layer 1 Part E).
+slurm-caas/api/backends/slurm.py:3: [slurm_ident] Moved here from api/slurm.py. Besides the move, two Layer 1 additions:
+slurm-caas/api/backends/slurm.py:5: [slurm_ident] (stored in the Slurm "admin comment" so it survives in accounting).
+slurm-caas/api/backends/slurm.py:7: [slurm_ident] events emitted later (Layer 3 Slurm hooks) can read it back and keep logs
+slurm-caas/api/backends/slurm.py:31: [slurm_ident] # make Slurm RPCs hang. Surface as a SchedulerError so callers — notably
+slurm-caas/api/backends/slurm.py:33: [slurm_ident] raise SchedulerError(f"slurm command timed out: {' '.join(cmd[:3])}") from exc
+slurm-caas/api/backends/slurm.py:35: [SLURM] msg = (p.stderr or p.stdout).replace("sbatch: error: ", "").strip()
+slurm-caas/api/backends/slurm.py:59: [slurm_ident] class SlurmBackend:
+slurm-caas/api/backends/slurm.py:65: [slurm_ident] # serialise in slurmdbd and can time out; reading current state first
+slurm-caas/api/backends/slurm.py:108: [SLURM] _run(["scontrol", "reconfigure"])
+slurm-caas/api/backends/slurm.py:120: [slurm_ident] 'echo "[caas] job=$SLURM_JOB_ID node=$(hostname) '
+slurm-caas/api/backends/slurm.py:126: [SLURM] # into accounting (sacct Comment) and can be read back by Layer 3 hooks.
+slurm-caas/api/backends/slurm.py:128: [SLURM] args = ["sbatch", "--parsable", "-p", PARTITION, "-A", tenant, "-q", _qos(tenant),
+slurm-caas/api/backends/slurm.py:139: [SLURM] _run(["scancel", job_id], as_user=True)
+slurm-caas/api/backends/slurm.py:144: [SLURM] _run(["scontrol", "update", f"NodeName={node}", "State=DRAIN",
+slurm-caas/api/backends/slurm.py:148: [SLURM] _run(["scontrol", "update", f"NodeName={node}", "State=RESUME"])
+slurm-caas/api/backends/slurm.py:151: [slurm_ident] # Requeue a (failed/running) job so Slurm reschedules it elsewhere.
+slurm-caas/api/backends/slurm.py:152: [SLURM] _run(["scontrol", "requeue", str(job_id)])
+slurm-caas/api/backends/slurm.py:190: [slurm_ident] gpu/cpu counts we manage (Slurm may add gres/gpu:sim, reorder, etc.)."""
+slurm-caas/api/backends/slurm.py:201: [slurm_ident] """Slurm MaxWall is 'HH:MM:SS' or 'D-HH:MM:SS'; return whole minutes."""
+slurm-caas/api/backends/slurm.py:228: [SLURM] """Merge live view (squeue: pending reasons) with history (sacct)."""
+slurm-caas/api/backends/slurm.py:230: [SLURM] sacct = ["sacct", "-X", "-P", "-n", "-S", since, "-o",
+slurm-caas/api/backends/slurm.py:233: [SLURM] sacct += ["-A", tenant] if tenant else ["-a"]
+slurm-caas/api/backends/slurm.py:234: [SLURM] for line in _run(sacct).splitlines():
+slurm-caas/api/backends/slurm.py:250: [SLURM] sq = ["squeue", "-h", "-o", "%i|%j|%a|%T|%r|%N|%V"]
+slurm-caas/api/backends/slurm.py:267: [SLURM] # scontrol (which has them immediately) until sacct catches up.
+slurm-caas/api/backends/slurm.py:277: [SLURM] """Read the job Comment via scontrol (available immediately for live jobs)."""
+slurm-caas/api/backends/slurm.py:279: [SLURM] out = _run(["scontrol", "show", "job", job_id])
+slurm-caas/api/backends/slurm.py:288: [SLURM,hint_a] out = _run(["sinfo", "-N", "-h", "-O", "NodeList:|,Gres:|,GresUsed:|,CPUsState:|,StateLong:|"])
+slurm-caas/api/backends/slurm.py:302: [SLURM] out = _run(["sacct", "-X", "-P", "-n", "-A", tenant, "-S", since, "-o",
+slurm-caas/api/cache.py:5: [slurm_ident] Slurm. Written by the stream consumer.
+slurm-caas/api/cache.py:12: [slurm_ident,hint_b] reads fall back to Slurm, idempotency falls back to allowing the write).
+slurm-caas/api/contract.py:30: [hint_c] "APPROVAL_REQUIRED": (202, False),  # used in Layer 5
+slurm-caas/api/db.py:4: [slurm_ident] the shared MariaDB instance — never mixed into the slurmdbd accounting schema.
+slurm-caas/api/db.py:8: [slurm_ident] Layer 1 persists only the submitting request_id per job (so Layer 3 Slurm hooks
+slurm-caas/api/db.py:9: [hint_c] can read it back). Layer 5 adds the `approvals` table to this same database.
+slurm-caas/api/db.py:34: [slurm_ident] the request_id is also persisted in the Slurm job comment, so the demo still
+slurm-caas/api/db.py:53: [hint_c] # Layer 5: approvals for agent-submitted expensive jobs. The job
+slurm-caas/api/db.py:54: [slurm_ident] # spec is stashed as JSON so the API can submit it to Slurm on
+slurm-caas/api/db.py:55: [hint_c] # approve. State: pending -> approved | rejected.
+slurm-caas/api/db.py:57: [hint_c] "CREATE TABLE IF NOT EXISTS approvals ("
+slurm-caas/api/db.py:58: [hint_c] "  approval_id VARCHAR(64) PRIMARY KEY,"
+slurm-caas/api/db.py:79: [slurm_ident] "request_id still persisted in Slurm comment", flush=True)
+slurm-caas/api/db.py:112: [hint_c] # ---------- approvals (Layer 5) ----------
+slurm-caas/api/db.py:117: [hint_c] def create_approval(rec: dict) -> bool:
+slurm-caas/api/db.py:118: [hint_c] """Insert a pending approval. Returns False if the DB is unavailable (the
+slurm-caas/api/db.py:119: [hint_c] caller then fails the request rather than silently losing the approval)."""
+slurm-caas/api/db.py:126: [hint_c] "INSERT INTO approvals (approval_id, tenant, requested_by, actor_type,"
+slurm-caas/api/db.py:129: [hint_c] (rec["approval_id"], rec["tenant"], rec["requested_by"], rec["actor_type"],
+slurm-caas/api/db.py:136: [hint_c] print(f"[caas] WARNING: create_approval failed ({e})", flush=True)
+slurm-caas/api/db.py:140: [hint_c] def _row_to_approval(cols, row) -> dict:
+slurm-caas/api/db.py:151: [hint_c] _APPROVAL_COLS = ["approval_id", "tenant", "requested_by", "actor_type", "instance_type",
+slurm-caas/api/db.py:156: [hint_c] def list_approvals(tenant: str | None = None, state: str | None = None) -> list[dict]:
+slurm-caas/api/db.py:161: [hint_c] q = f"SELECT {', '.join(_APPROVAL_COLS)} FROM approvals"
+slurm-caas/api/db.py:174: [hint_c] return [_row_to_approval(_APPROVAL_COLS, r) for r in rows]
+slurm-caas/api/db.py:176: [hint_c] print(f"[caas] WARNING: list_approvals failed ({e})", flush=True)
+slurm-caas/api/db.py:180: [hint_c] def get_approval(approval_id: str) -> dict | None:
+slurm-caas/api/db.py:187: [hint_c] f"SELECT {', '.join(_APPROVAL_COLS)} FROM approvals WHERE approval_id=%s",
+slurm-caas/api/db.py:188: [hint_c] (approval_id,))
+slurm-caas/api/db.py:191: [hint_c] return _row_to_approval(_APPROVAL_COLS, row) if row else None
+slurm-caas/api/db.py:196: [hint_c] def decide_approval(approval_id: str, state: str, decided_by: str,
+slurm-caas/api/db.py:198: [hint_c] """Atomically move pending -> approved/rejected. Returns False if it was not
+slurm-caas/api/db.py:206: [hint_c] "UPDATE approvals SET state=%s, decided_by=%s, job_id=%s,"
+slurm-caas/api/db.py:207: [hint_c] " decided_at=CURRENT_TIMESTAMP WHERE approval_id=%s AND state='pending'",
+slurm-caas/api/db.py:208: [hint_c] (state, decided_by, job_id, approval_id))
+slurm-caas/api/db.py:213: [hint_c] print(f"[caas] WARNING: decide_approval failed ({e})", flush=True)
+slurm-caas/api/events.py:4: [slurm_ident] CloudEvents-style JSON event on a Kafka-protocol topic (Redpanda). Slurm still
+slurm-caas/api/events.py:6: [slurm_ident] console, notifier, metrics consumer and agents stop polling Slurm.
+slurm-caas/api/events.py:10: [slurm_ident] (job_id, type) so the three producers (API, Slurm hooks, reconciler) can all
+slurm-caas/api/main.py:3: [slurm_ident] One public API, enforced by self-issued scoped tokens. Tenants never see Slurm;
+slurm-caas/api/main.py:54: [hint_c] # Approval policy (Layer 5). Agent jobs tripping a threshold need human sign-off.
+slurm-caas/api/main.py:55: [hint_c] APPROVAL_POLICY_PATH = os.getenv("CAAS_APPROVAL_POLICY", "/config/approval-policy.yaml")
+slurm-caas/api/main.py:57: [hint_c] APPROVAL_POLICY = yaml.safe_load(Path(APPROVAL_POLICY_PATH).read_text())["require_approval_when"]
+slurm-caas/api/main.py:59: [hint_c] APPROVAL_POLICY = {"actor_type": "agent", "any_of": [{"estimated_cost_gt": 5.0},
+slurm-caas/api/main.py:65: [hint_b] # In-memory idempotency is the fallback when Redis is down (Layer 2 behaviour);
+slurm-caas/api/main.py:69: [slurm_ident] # Internal shared secret for Slurm-hook event posts (cluster-internal only).
+slurm-caas/api/main.py:75: [slurm_ident] description="Multi-tenant compute-as-a-service over Slurm. Scoped JWT auth; "
+slurm-caas/api/main.py:159: [slurm_ident] db.init_schema()  # create the caas_app database/tables (separate from slurmdbd)
+slurm-caas/api/main.py:169: [slurm_ident] print(f"[caas] waiting for slurm ({e})", flush=True)
+slurm-caas/api/main.py:332: [slurm_ident] # Slurm's DenyOnLimit denies only when a single job exceeds GrpTRES; a job
+slurm-caas/api/main.py:335: [slurm_ident] # cumulative case too, so we check here before handing the job to Slurm.
+slurm-caas/api/main.py:344: [hint_c] # --- Approval gate (Layer 5): hold expensive AGENT jobs for a human. ---
+slurm-caas/api/main.py:345: [hint_c] reason = _needs_approval(principal.actor_type, cost, requested)
+slurm-caas/api/main.py:347: [hint_c] approval_id = "apr_" + uuid.uuid4().hex[:16]
+slurm-caas/api/main.py:348: [hint_c] ok = db.create_approval({
+slurm-caas/api/main.py:349: [hint_c] "approval_id": approval_id, "tenant": tenant, "requested_by": principal.sub,
+slurm-caas/api/main.py:357: [hint_c] raise _deny(ApiError("INTERNAL", "could not record approval"))
+slurm-caas/api/main.py:359: [hint_c] "job.pending_approval", tenant=tenant, actor=actor, request_id=rid,
+slurm-caas/api/main.py:360: [hint_c] data={"approval_id": approval_id, "instance_type": req.instance_type,
+slurm-caas/api/main.py:362: [hint_c] body = {"approval_id": approval_id, "state": "pending_approval",
+slurm-caas/api/main.py:365: [hint_c] "message": f"Human approval required: {reason}. Poll GET "
+slurm-caas/api/main.py:366: [hint_c] f"/v1/approvals or ask an operator to approve."}
+slurm-caas/api/main.py:367: [hint_c] raise ApiError("APPROVAL_REQUIRED", body["message"],
+slurm-caas/api/main.py:368: [hint_c] details={"approval_id": approval_id, "reason": reason,
+slurm-caas/api/main.py:379: [hint_c] def _needs_approval(actor_type: str, cost: str, gpus: int) -> str | None:
+slurm-caas/api/main.py:380: [hint_c] """Return a human-readable reason if the policy requires approval, else None."""
+slurm-caas/api/main.py:381: [hint_c] if actor_type != APPROVAL_POLICY.get("actor_type", "agent"):
+slurm-caas/api/main.py:383: [hint_c] for cond in APPROVAL_POLICY.get("any_of", []):
+slurm-caas/api/main.py:387: [hint_c] return f"{gpus} GPUs at or above the {cond['gpus_gte']}-GPU approval threshold"
+slurm-caas/api/main.py:393: [slurm_ident] """Submit to Slurm, seed the cache, emit job.submitted. Shared by the direct
+slurm-caas/api/main.py:394: [hint_c] path and the approve path."""
+slurm-caas/api/main.py:425: [hint_b] # ---------- idempotency (Redis-first, in-memory fallback) ----------
+slurm-caas/api/main.py:469: [slurm_ident] "first, falls back to Slurm. Requires jobs:read. Unknown or other-tenant "
+slurm-caas/api/main.py:502: [hint_c] # ---------- approvals (Layer 5, human-in-the-loop) ----------
+slurm-caas/api/main.py:504: [hint_c] @app.get("/v1/approvals", summary="List approvals",
+slurm-caas/api/main.py:505: [hint_c] description="Approvals for the caller's tenant (or all, for admin). "
+slurm-caas/api/main.py:506: [hint_c] "Requires approvals:write (humans only).")
+slurm-caas/api/main.py:507: [hint_c] def list_approvals(request: Request, state: str | None = None,
+slurm-caas/api/main.py:508: [hint_c] principal: Principal = require("approvals:write")):
+slurm-caas/api/main.py:510: [hint_c] raise ApiError("FORBIDDEN_SCOPE", "approvals are human-only",
+slurm-caas/api/main.py:513: [hint_c] items = db.list_approvals(tenant=tenant, state=state)
+slurm-caas/api/main.py:517: [hint_c] def _decide(approval_id: str, decision: str, request: Request, principal: Principal):
+slurm-caas/api/main.py:518: [hint_c] """Shared approve/reject. Humans only; the agent that requested it cannot."""
+slurm-caas/api/main.py:520: [hint_c] raise ApiError("FORBIDDEN_SCOPE", "only humans can decide approvals",
+slurm-caas/api/main.py:522: [hint_c] appr = db.get_approval(approval_id)
+slurm-caas/api/main.py:524: [hint_c] raise ApiError("NOT_FOUND", "approval not found", details={"approval_id": approval_id})
+slurm-caas/api/main.py:526: [hint_c] raise ApiError("INVALID_REQUEST", f"approval already {appr['state']}",
+slurm-caas/api/main.py:532: [hint_c] db.decide_approval(approval_id, "rejected", principal.sub)
+slurm-caas/api/main.py:535: [hint_c] data={"approval_id": approval_id, "instance_type": appr["instance_type"]}))
+slurm-caas/api/main.py:536: [hint_c] return success({"approval_id": approval_id, "state": "rejected"}, rid)
+slurm-caas/api/main.py:538: [slurm_ident,hint_c] # approve -> submit to Slurm now, as the original requester's tenant
+slurm-caas/api/main.py:542: [hint_c] def _deny(err):  # a denial at approve-time just surfaces to the approver
+slurm-caas/api/main.py:548: [hint_c] db.decide_approval(approval_id, "approved", principal.sub, job_id=payload["id"])
+slurm-caas/api/main.py:550: [hint_c] "job.approved", tenant=appr["tenant"], job_id=payload["id"], actor=actor,
+slurm-caas/api/main.py:551: [hint_c] request_id=rid, data={"approval_id": approval_id,
+slurm-caas/api/main.py:553: [hint_c] return success({"approval_id": approval_id, "state": "approved",
+slurm-caas/api/main.py:557: [hint_c] @app.post("/v1/approvals/{approval_id}/approve", summary="Approve a pending job",
+slurm-caas/api/main.py:558: [slurm_ident,hint_c] description="Approve an agent's held job; it is submitted to Slurm. "
+slurm-caas/api/main.py:559: [hint_c] "Requires approvals:write and a human caller.")
+slurm-caas/api/main.py:560: [hint_c] def approve(approval_id: str, request: Request,
+slurm-caas/api/main.py:561: [hint_c] principal: Principal = require("approvals:write")):
+slurm-caas/api/main.py:562: [hint_c] return _decide(approval_id, "approve", request, principal)
+slurm-caas/api/main.py:565: [hint_c] @app.post("/v1/approvals/{approval_id}/reject", summary="Reject a pending job",
+slurm-caas/api/main.py:567: [hint_c] "Requires approvals:write and a human caller.")
+slurm-caas/api/main.py:568: [hint_c] def reject(approval_id: str, request: Request,
+slurm-caas/api/main.py:569: [hint_c] principal: Principal = require("approvals:write")):
+slurm-caas/api/main.py:570: [hint_c] return _decide(approval_id, "reject", request, principal)
+slurm-caas/api/main.py:627: [slurm_ident] description="Requeue a job so Slurm reschedules it. Requires jobs:requeue.")
+slurm-caas/api/main.py:717: [slurm_ident] # ---------- internal: Slurm hook events (cluster-only, shared secret) ----------
+slurm-caas/api/main.py:730: [slurm_ident] """Slurm Prolog/Epilog hooks POST job.started/completed/failed here. Not part
+slurm-caas/api/main.py:738: [slurm_ident] actor={"sub": "slurm", "actor_type": "system"},
+slurm-caas/api/main.py:807: [slurm_ident] """Prometheus exposition: the Slurm/capacity gauges computed per scrape, plus
+slurm-caas/api/reconciler.py:10: [SLURM] it. Every 10s it diffs squeue/sinfo against the last known state and emits
+slurm-caas/api/reconciler.py:12: [slurm_ident,hint_b] a job.started/completed/failed fallback if the Slurm hook never fired. This
+slurm-caas/config/hooks/epilog.sh:2: [slurm_ident] # EpilogSlurmctld: runs on the controller when a job finishes.
+slurm-caas/config/hooks/epilog.sh:9: [slurm_ident] JOB_ID="${SLURM_JOB_ID:-${SLURM_JOBID}}"
+slurm-caas/config/hooks/epilog.sh:10: [slurm_ident] TENANT="${SLURM_JOB_ACCOUNT}"
+slurm-caas/config/hooks/epilog.sh:12: [SLURM] INFO="$(scontrol show job "$JOB_ID" 2>/dev/null)"
+slurm-caas/config/hooks/epilog.sh:27: [slurm_ident] -d "{\"type\":\"$TYPE\",\"job_id\":\"$JOB_ID\",\"tenant\":\"$TENANT\",\"request_id\":\"$REQ_ID\",\"data\":{\"node\":\"$NODE\",\"exit_code\":\"$EXIT\",\"slurm_state\":\"$STATE\"}}" \
+slurm-caas/config/hooks/prolog.sh:2: [slurm_ident] # PrologSlurmctld: runs on the controller when a job is about to start.
+slurm-caas/config/hooks/prolog.sh:10: [slurm_ident] JOB_ID="${SLURM_JOB_ID:-${SLURM_JOBID}}"
+slurm-caas/config/hooks/prolog.sh:11: [slurm_ident] TENANT="${SLURM_JOB_ACCOUNT}"
+slurm-caas/config/hooks/prolog.sh:14: [SLURM] COMMENT="$(scontrol show job "$JOB_ID" 2>/dev/null | grep -oP 'Comment=\S+' | cut -d= -f2-)"
+slurm-caas/config/hooks/prolog.sh:16: [SLURM] NODE="$(scontrol show job "$JOB_ID" 2>/dev/null | grep -oP 'NodeList=\K\S+' | head -1)"
+slurm-caas/demo.sh:42: [slurm_ident] step "acme job logs (vGPUs bound by Slurm)"
+slurm-caas/demo.sh:90: [hint_c] step "Agent requests an expensive 4-GPU job -> APPROVAL_REQUIRED (202, held)"
+slurm-caas/demo.sh:93: [hint_c] APID=$(echo "$APR" | sed -E 's/.*"approval_id":"([^"]+)".*/\1/')
+slurm-caas/demo.sh:95: [hint_c] step "Agent cannot approve its own request -> FORBIDDEN_SCOPE (403)"
+slurm-caas/demo.sh:96: [hint_c] curl -s -X POST "$API/v1/approvals/$APID/approve" -H "Authorization: Bearer $AGENT" -w ' [%{http_code}]\n' | sed -E 's/.*"code":"([^"]+)".*\[([0-9]+)\]/\1 \2/'
+slurm-caas/demo.sh:98: [slurm_ident,hint_c] step "Operator approves it -> submitted to Slurm"
+slurm-caas/demo.sh:99: [hint_c] admin -X POST "$API/v1/approvals/$APID/approve"
+slurm-caas/docker/entrypoint.sh:5: [slurm_ident] # Configs are mounted at /config; slurmdbd insists on owner-only perms, so copy in.
+slurm-caas/docker/entrypoint.sh:6: [slurm_ident] cp /config/slurm.conf /config/gres.conf /config/cgroup.conf /etc/slurm/
+slurm-caas/docker/entrypoint.sh:7: [slurm_ident] cp /config/slurmdbd.conf /etc/slurm/ && chown slurm:slurm /etc/slurm/slurmdbd.conf && chmod 600 /etc/slurm/slurmdbd.conf
+slurm-caas/docker/entrypoint.sh:20: [slurm_ident] exec slurmdbd -D -v ;;
+slurm-caas/docker/entrypoint.sh:22: [slurm_ident] wait_port slurmdbd 6819
+slurm-caas/docker/entrypoint.sh:24: [slurm_ident] exec slurmctld -D -v ;;
+slurm-caas/docker/entrypoint.sh:26: [slurm_ident] # Fake GPUs: char devices (aliases of /dev/null). Slurm only needs them to stat as devices.
+slurm-caas/docker/entrypoint.sh:28: [slurm_ident] wait_port slurmctld 6817
+slurm-caas/docker/entrypoint.sh:29: [slurm_ident] exec slurmd -D -v ;;
+slurm-caas/docker/entrypoint.sh:31: [slurm_ident] wait_port slurmctld 6817
+slurm-caas/infra/cluster-up.sh:7: [slurm_ident] IMAGE=${IMAGE:-slurm-caas:dev}
+slurm-caas/infra/cluster-up.sh:26: [slurm_ident] # drift (slurm.conf is the k8s-specific variant and is NOT overwritten).
+slurm-caas/infra/cluster-up.sh:28: [slurm_ident] for f in gres.conf cgroup.conf catalog.yaml roles.yaml principals.yaml slurmdbd.conf; do
+slurm-caas/infra/cluster-up.sh:42: [hint_c] kubectl create namespace caas-system        --dry-run=client -o yaml | kubectl apply -f -
+slurm-caas/infra/cluster-up.sh:43: [hint_c] kubectl create namespace caas-data           --dry-run=client -o yaml | kubectl apply -f -
+slurm-caas/infra/cluster-up.sh:44: [hint_c] kubectl create namespace caas-observability   --dry-run=client -o yaml | kubectl apply -f -
+slurm-caas/infra/cluster-up.sh:45: [hint_c] kubectl create namespace caas-agents          --dry-run=client -o yaml | kubectl apply -f -
+slurm-caas/scripts/break-node.sh:7: [slurm_ident] #   bash scripts/break-node.sh slurm-node-1
+slurm-caas/scripts/break-node.sh:9: [slurm_ident] NODE=${1:-slurm-node-1}
+slurm-caas/scripts/break-node.sh:11: [slurm_ident] kubectl exec -n caas-system slurmctld-0 -- sh -c "touch /shared/jobs/.break-${NODE}"
+slurm-caas/scripts/fix-node.sh:5: [slurm_ident] #   bash scripts/fix-node.sh slurm-node-1
+slurm-caas/scripts/fix-node.sh:7: [slurm_ident] NODE=${1:-slurm-node-1}
+slurm-caas/scripts/fix-node.sh:8: [slurm_ident] kubectl exec -n caas-system slurmctld-0 -- sh -c "rm -f /shared/jobs/.break-${NODE}"
+slurm-caas/scripts/fix-node.sh:10: [hint_c] echo "the SRE agent will recommend resuming it; approve in the console Operations tab,"
+slurm-caas/scripts/fix-node.sh:11: [SLURM] echo "or: kubectl exec -n caas-system slurmctld-0 -- scontrol update NodeName=${NODE} State=RESUME"
+slurm-caas/scripts/trigger-job-failure-streak.sh:3: [slurm_ident] # Submit jobs whose command exits non-zero; Slurm marks them FAILED, the
+slurm-caas/scripts/trigger-node-unhealthy.sh:3: [SLURM] # Uses scontrol inside the controller pod (the SRE agent in Layer 6 will do this
+slurm-caas/scripts/trigger-node-unhealthy.sh:4: [slurm_ident] # via the API; here we drive Slurm directly to make the alert fire).
+slurm-caas/scripts/trigger-node-unhealthy.sh:6: [slurm_ident] NODE=${1:-slurm-node-1}
+slurm-caas/scripts/trigger-node-unhealthy.sh:8: [slurm_ident] kubectl exec -n caas-system slurmctld-0 -- \
+slurm-caas/scripts/trigger-node-unhealthy.sh:9: [SLURM] scontrol update NodeName="$NODE" State=DRAIN Reason="trigger-node-unhealthy"
+slurm-caas/scripts/trigger-node-unhealthy.sh:12: [SLURM] echo "  kubectl exec -n caas-system slurmctld-0 -- scontrol update NodeName=$NODE State=RESUME"
+slurm-caas/sdk/caas/__init__.py:4: [hint_c] ApprovalRequired,
+slurm-caas/sdk/caas/__init__.py:25: [hint_c] "ApprovalRequired",
+slurm-caas/sdk/caas/errors.py:58: [hint_c] class ApprovalRequired(CaasError):
+slurm-caas/sdk/caas/errors.py:59: [hint_c] code = "APPROVAL_REQUIRED"
+slurm-caas/sdk/caas/errors.py:64: [hint_c] InvalidInstanceType, QuotaExceeded, CapacityUnavailable, ApprovalRequired,
+slurm-caas/services/mcp-server/server.py:5: [hint_c] SDK), and is governed by the same scopes, approvals and audit. It never touches
+slurm-caas/services/mcp-server/server.py:6: [slurm_ident] Slurm, the database or Redis directly.
+slurm-caas/services/mcp-server/server.py:21: [MCP] from mcp.server.fastmcp import FastMCP
+slurm-caas/services/mcp-server/server.py:28: [MCP] mcp = FastMCP("caas", host="0.0.0.0", port=int(os.getenv("CAAS_MCP_PORT", "8000")))
+slurm-caas/services/mcp-server/server.py:65: [MCP] @mcp.tool()
+slurm-caas/services/mcp-server/server.py:73: [MCP] @mcp.tool()
+slurm-caas/services/mcp-server/server.py:86: [hint_c] - APPROVAL_REQUIRED: an expensive job (large GPU count or high cost) needs a
+slurm-caas/services/mcp-server/server.py:87: [hint_c] human to approve it. Tell the user approval is pending, note the
+slurm-caas/services/mcp-server/server.py:88: [hint_c] `approval_id` from details, and poll get_job / ask them to approve in the
+slurm-caas/services/mcp-server/server.py:97: [MCP] @mcp.tool()
+slurm-caas/services/mcp-server/server.py:106: [MCP] @mcp.tool()
+slurm-caas/services/mcp-server/server.py:114: [MCP] @mcp.tool()
+slurm-caas/services/mcp-server/server.py:122: [MCP] @mcp.tool()
+slurm-caas/services/sre-agent/sre_agent.py:19: [hint_c] - dry-run: SRE_AGENT_MODE=dry_run never acts, only records findings
+slurm-caas/services/sre-agent/sre_agent.py:39: [hint_c] MODE = os.getenv("SRE_AGENT_MODE", "enforce")  # dry_run | enforce
+slurm-caas/services/sre-agent/sre_agent.py:212: [hint_c] if MODE == "dry_run":
+slurm-caas/services/sre-agent/sre_agent.py:213: [hint_c] _emit("recommendation", {**base, "note": "dry-run: would auto-act"})
+slurm-caas/tests/test_layer1.py:71: [slurm_ident] # it is actually RUNNING — Slurm's GrpTRES DenyOnLimit counts running
+slurm-caas/tests/test_layer5.py:1: [hint_c] """Layer 5 acceptance: governance, approvals, on-behalf-of (kiro-specs/05).
+slurm-caas/tests/test_layer5.py:4: [hint_c] role (no capacity:read/approvals:write/admin:write).
+slurm-caas/tests/test_layer5.py:50: [hint_c] # AC3 (part 1): a vgpu.4x job as the agent is held for approval (202 APPROVAL_REQUIRED).
+slurm-caas/tests/test_layer5.py:51: [hint_c] def test_agent_expensive_job_needs_approval(http, clean_acme):
+slurm-caas/tests/test_layer5.py:57: [hint_c] assert err["code"] == "APPROVAL_REQUIRED"
+slurm-caas/tests/test_layer5.py:58: [hint_c] assert err["details"]["approval_id"].startswith("apr_")
+slurm-caas/tests/test_layer5.py:62: [hint_c] # AC3 (part 2): a human approves it; it then exists as a real job.
+slurm-caas/tests/test_layer5.py:63: [hint_c] def test_human_approves_agent_job(http, clean_acme):
+slurm-caas/tests/test_layer5.py:67: [hint_c] approval_id = r.json()["error"]["details"]["approval_id"]
+slurm-caas/tests/test_layer5.py:71: [hint_c] pend = http.get("/v1/approvals?state=pending", headers=auth(admin)).json()
+slurm-caas/tests/test_layer5.py:72: [hint_c] assert any(a["approval_id"] == approval_id for a in pend["items"])
+slurm-caas/tests/test_layer5.py:73: [hint_c] # approve -> returns a real job
+slurm-caas/tests/test_layer5.py:74: [hint_c] ap = http.post(f"/v1/approvals/{approval_id}/approve", headers=auth(admin))
+slurm-caas/tests/test_layer5.py:76: [hint_c] assert ap.json()["state"] == "approved"
+slurm-caas/tests/test_layer5.py:80: [hint_c] # AC5: the agent cannot approve (no approvals:write scope -> FORBIDDEN_SCOPE).
+slurm-caas/tests/test_layer5.py:81: [hint_c] def test_agent_cannot_approve(http, clean_acme):
+slurm-caas/tests/test_layer5.py:85: [hint_c] approval_id = r.json()["error"]["details"]["approval_id"]
+slurm-caas/tests/test_layer5.py:86: [hint_c] # agent tries to approve its own request
+slurm-caas/tests/test_layer5.py:87: [hint_c] bad = http.post(f"/v1/approvals/{approval_id}/approve", headers=auth(atok))
+slurm-caas/tests/test_layer5.py:96: [hint_c] # then the agent's 2-GPU request cannot fit -> QUOTA_EXCEEDED (not approval,
+slurm-caas/tests/test_layer5.py:97: [hint_c] # since 2 GPUs is under the approval threshold).
+slurm-caas/workloads/vgpu_train.py:4: [slurm_ident] Reads the GPUs Slurm bound to this job (CUDA_VISIBLE_DEVICES), runs one CPU
+slurm-caas/workloads/vgpu_train.py:29: [slurm_ident] # that node. Slurm then shows failures, which the SRE agent detects and acts on.
+slurm-caas/workloads/vgpu_train.py:32: [slurm_ident] _node = os.getenv("SLURMD_NODENAME") or socket.gethostname()

@@ -1,0 +1,194 @@
+dft_forge/agent_loop/__init__.py:6: [hint_b] - rule_planner.py  signals → deterministic steps (LLM fallback)
+dft_forge/agent_loop/executor.py:124: [hint_b] # fallback description ("Show help") does not
+dft_forge/agent_loop/executor.py:253: [hint_b] # when a provider is configured; deterministic fallback keeps templates.
+dft_forge/agent_loop/llm_planner.py:20: [hint_c] def _is_confirmation(message: str) -> bool:
+dft_forge/agent_loop/llm_planner.py:21: [hint_c] """Whether a terse follow-up confirms the immediately prior offer."""
+dft_forge/agent_loop/llm_planner.py:69: [hint_b] """Returns (steps, direct_reply) or (None, None) to fall back to rules."""
+dft_forge/agent_loop/llm_planner.py:74: [hint_c] # Short confirmations are common after the agent has offered to
+dft_forge/agent_loop/llm_planner.py:77: [hint_c] if ctx.get("last_run_id") and _is_confirmation(message):
+dft_forge/agent_loop/llm_planner.py:157: [hint_c] - If the user confirms a previous offer to inspect/extract results (例如“需要”
+dft_forge/agent_loop/llm_planner.py:209: [hint_b] # fallback to rules was silent and indistinguishable from "no LLM"
+dft_forge/agent_loop/rule_planner.py:3: [hint_b] Deterministic fallback when the LLM planner is unavailable or failed.
+dft_forge/agent_loop/step_prep.py:184: [hint_c] # selected template. This keeps approval visible and reproducible
+dft_forge/agent_loop/step_prep.py:188: [hint_c] approved_keys = {
+dft_forge/agent_loop/step_prep.py:194: [hint_c] for key in approved_keys:
+dft_forge/cli.py:7: [slurm_ident] - Backends are selectable per command: local or ssh/slurm|pbs.
+dft_forge/cli.py:114: [slurm_ident] scheduler=config.get("scheduler", "slurm"),
+dft_forge/cli.py:998: [hint_a] ["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"],
+dft_forge/executor.py:485: [SLURM] - ``scheduler="slurm"|"pbs"``: renders an sbatch/qsub script and submits
+dft_forge/executor.py:486: [SLURM] through the hpc scheduler adapters; status maps squeue/sacct/qstat.
+dft_forge/executor.py:514: [slurm_ident] scheduler: str = "slurm",
+dft_forge/executor.py:526: [slurm_ident] self.scheduler = (scheduler or "slurm").lower()
+dft_forge/executor.py:547: [slurm_ident] if self.scheduler == "slurm":
+dft_forge/executor.py:548: [slurm_ident] from dft_forge.hpc.scheduler import SlurmScheduler
+dft_forge/executor.py:550: [slurm_ident] self.scheduler_adapter = SlurmScheduler(self.runner)
+dft_forge/executor.py:660: [hint_d] n = 0
+dft_forge/executor.py:850: [SLURM] launcher = "mpirun" if self.scheduler == "pbs" else "srun"
+dft_forge/hpc/__init__.py:1: [slurm_ident] """HPC job submission layer: runner abstraction, SLURM/PBS schedulers, job scripts."""
+dft_forge/hpc/__init__.py:5: [slurm_ident] from dft_forge.hpc.scheduler import PbsScheduler, SchedulerInterface, SlurmScheduler
+dft_forge/hpc/__init__.py:9: [slurm_ident] "SchedulerInterface", "SlurmScheduler", "PbsScheduler",
+dft_forge/hpc/job_script.py:1: [SLURM] """Render SLURM (sbatch) and PBS (qsub) job scripts.
+dft_forge/hpc/job_script.py:4: [hint_b] node params > job_defaults > built-in fallbacks.
+dft_forge/hpc/job_script.py:14: [SLURM] "qe": "srun pw.x -in {input_file} > {output_file}",
+dft_forge/hpc/job_script.py:15: [SLURM] "pw": "srun pw.x -in {input_file} > {output_file}",
+dft_forge/hpc/job_script.py:31: [SLURM] #SBATCH --job-name={{job_name}}
+dft_forge/hpc/job_script.py:32: [SLURM] #SBATCH --nodes={{nodes}}
+dft_forge/hpc/job_script.py:33: [SLURM] #SBATCH --ntasks={{ntasks}}
+dft_forge/hpc/job_script.py:34: [SLURM] #SBATCH --cpus-per-task={{cpus_per_task}}
+dft_forge/hpc/job_script.py:35: [SLURM] #SBATCH --time={{walltime}}
+dft_forge/hpc/job_script.py:36: [SLURM] #SBATCH --partition={{partition}}
+dft_forge/hpc/job_script.py:37: [SLURM] #SBATCH --account={{account}}
+dft_forge/hpc/job_script.py:38: [SLURM] #SBATCH --mem={{memory}}
+dft_forge/hpc/job_script.py:39: [SLURM] #SBATCH --output={{job_name}}-%j.out
+dft_forge/hpc/job_script.py:40: [SLURM] #SBATCH --error={{job_name}}-%j.err
+dft_forge/hpc/job_script.py:64: [SLURM] _EMPTY_DIRECTIVE = re.compile(r"^#(SBATCH|PBS)\s+\S+\s*=\s*$")
+dft_forge/hpc/job_script.py:90: [SLURM] template = ENGINE_COMMANDS.get(engine, "srun {engine_placeholder}")
+dft_forge/hpc/job_script.py:96: [SLURM] return f"srun {engine}"
+dft_forge/hpc/runner.py:4: [SLURM] binaries (sbatch, qsub, pw.x) are on PATH.
+dft_forge/hpc/scheduler.py:1: [slurm_ident] """SLURM and PBS scheduler adapters.
+dft_forge/hpc/scheduler.py:3: [SLURM,hint_b] submit -> remote sbatch/qsub; status -> squeue with sacct fallback
+dft_forge/hpc/scheduler.py:4: [SLURM] (SLURM's squeue lags for finished jobs); cancel -> scancel/qdel.
+dft_forge/hpc/scheduler.py:44: [slurm_ident] class SlurmScheduler(SchedulerInterface):
+dft_forge/hpc/scheduler.py:76: [SLURM] f"cd {shlex.quote(work_dir)} && sbatch {shlex.quote(script_name)}"
+dft_forge/hpc/scheduler.py:79: [SLURM] return False, result.stderr.strip() or "sbatch failed", None
+dft_forge/hpc/scheduler.py:87: [SLURM] result = self.runner.run(f"squeue -j {shlex.quote(job_id)} -h -o '%i|%T'")
+dft_forge/hpc/scheduler.py:93: [SLURM,hint_b] # squeue lags for finished jobs — fall back to sacct
+dft_forge/hpc/scheduler.py:95: [SLURM] f"sacct -j {shlex.quote(job_id)} -n -o 'JobID,State' --parsable2"
+dft_forge/hpc/scheduler.py:108: [SLURM] result = self.runner.run(f"scancel {shlex.quote(job_id)}")
+dft_forge/hpc/scheduler.py:171: [slurm_ident] """Convenience: render + submit one QE pw.x job to SLURM."""
+dft_forge/hpc/scheduler.py:176: [slurm_ident] return SlurmScheduler(runner).submit_job(
+dft_forge/mcp/server.py:11: [MCP] from mcp.server import Server
+dft_forge/mcp/server.py:12: [MCP] from mcp.server.stdio import stdio_server
+dft_forge/mcp/server.py:13: [MCP] from mcp.types import TextContent, Tool
+dft_forge/parser.py:3: [hint_b] Parses stdout (regex) and XML fallback for:
+dft_forge/parser.py:167: [hint_b] """Parse vc-relax output from stdout, with XML fallback."""
+dft_forge/parser.py:272: [hint_b] # XML fallback
+dft_forge/parser.py:389: [hint_b] # Fermi level from XML (Hartree) — fallback: highest occupied
+dft_forge/parser.py:455: [hint_b] # the old midpoint fallback put it at a meaningless energy
+dft_forge/parser.py:483: [hint_b] # that projwfc read); fall back to projwfc stdout table
+dft_forge/parser.py:605: [hint_b] fallback is dead."""
+dft_forge/parser.py:654: [hint_b] """Quick XML parser for fallback data."""
+dft_forge/structure.py:321: [hint_b] # Fallback: keep original and just scale to standard orientation.
+dft_forge/structure.py:462: [hint_b] # Fallback: try text-based auto-detection.
+dft_forge/tools/definitions.py:419: [hint_d] # clamp: LLMs invent destructive values (e.g. min_nn=4 rejects every
+dft_forge/web/__init__.py:249: [slurm_ident] if scheduler not in {"none", "slurm", "pbs"}:
+dft_forge/web/__init__.py:250: [slurm_ident] raise HTTPException(status_code=400, detail="scheduler must be none, slurm or pbs")
+dft_forge/web/__init__.py:409: [hint_c] approved: bool = False
+dft_forge/web/__init__.py:421: [hint_d] allowed = {"mode", "accuracy", "ecutwfc", "kpoints", "nbnd", "nkpoints_bands"}
+dft_forge/web/__init__.py:423: [hint_c] clean["approved"] = bool(req.approved)
+dft_forge/web/__init__.py:424: [hint_c] if clean.get("mode") == "research" and not req.approved:
+dft_forge/web/frontend/chat.js:3: [hint_c] import { approveRequest, clearWorkspace, refreshWorkspace, requestContext, restoreAttachment } from "./workspace.js";
+dft_forge/web/frontend/chat.js:262: [hint_c] if (!confirm("删除该会话及其计算记录？")) return;
+dft_forge/web/frontend/chat.js:327: [hint_c] const approved = await approveRequest(text);
+dft_forge/web/frontend/chat.js:328: [hint_c] if (!approved) return;
+dft_forge/web/frontend/chat.js:466: [hint_c] body: JSON.stringify({ message: text, session_id: sessionId, ...requestContext(text, approved) }),
+dft_forge/web/frontend/vendor/3Dmol-min.js:2: [hint_b,hint_d] !function(e,t){"object"==typeof exports&&"object"==typeof module?module.exports=t():"function"==typeof define&&define.amd?define([],t):"object"==typeof exports?exports["3Dmol"]=t():e["3Dmol"]=t()}(this,(()=>(()=>{var __w
+dft_forge/web/frontend/workspace.js:1: [hint_c] /* Product workspace: structures, method approval, artifacts and run recovery. */
+dft_forge/web/frontend/workspace.js:8: [hint_d] const accuracySelect = document.getElementById("runAccuracy");
+dft_forge/web/frontend/workspace.js:15: [hint_c] let pendingApproval = null;
+dft_forge/web/frontend/workspace.js:17: [hint_d] const ACCURACY = {
+dft_forge/web/frontend/workspace.js:34: [hint_d] const accuracy = accuracySelect.value;
+dft_forge/web/frontend/workspace.js:35: [hint_d] const config = { mode: modeSelect.value, accuracy };
+dft_forge/web/frontend/workspace.js:36: [hint_d] if (accuracy === "custom") {
+dft_forge/web/frontend/workspace.js:46: [hint_d] Object.assign(config, ACCURACY[accuracy] || {});
+dft_forge/web/frontend/workspace.js:59: [hint_d] const precision = accuracySelect.options[accuracySelect.selectedIndex].text;
+dft_forge/web/frontend/workspace.js:79: [hint_d] customMethod.hidden = accuracySelect.value !== "custom";
+dft_forge/web/frontend/workspace.js:82: [hint_c] export async function approveRequest(text) {
+dft_forge/web/frontend/workspace.js:86: [hint_c] return new Promise((resolve) => { pendingApproval = resolve; });
+dft_forge/web/frontend/workspace.js:89: [hint_c] export function requestContext(text, approved) {
+dft_forge/web/frontend/workspace.js:94: [hint_c] approved: Boolean(approved),
+dft_forge/web/frontend/workspace.js:98: [hint_c] function settleApproval(value) {
+dft_forge/web/frontend/workspace.js:100: [hint_c] if (pendingApproval) pendingApproval(value);
+dft_forge/web/frontend/workspace.js:101: [hint_c] pendingApproval = null;
+dft_forge/web/frontend/workspace.js:253: [hint_d] accuracySelect.value = localStorage.getItem("dftforge_accuracy") || "balanced";
+dft_forge/web/frontend/workspace.js:261: [hint_d] accuracySelect.addEventListener("change", () => { localStorage.setItem("dftforge_accuracy", accuracySelect.value); renderMethodSummary("下一次计算"); });
+dft_forge/web/frontend/workspace.js:263: [hint_c] document.getElementById("methodConfirm").addEventListener("click", () => settleApproval(true));
+dft_forge/web/frontend/workspace.js:264: [hint_c] document.getElementById("methodCancel").addEventListener("click", () => settleApproval(false));
+dft_forge/web/frontend/workspace.js:265: [hint_c] document.getElementById("methodClose").addEventListener("click", () => settleApproval(false));
+tests/test_executor_ssh.py:6: [SLURM] timeout-wrapped direct runs, sbatch/qsub + squeue/sacct/qstat/scancel — backed
+tests/test_executor_ssh.py:14: [SLURM] - scheduler mode: sbatch/qsub script rendering, poll loop, scancel/qdel
+tests/test_executor_ssh.py:61: [SLURM] _SQUEUE_RE = re.compile(r"^squeue -j (?P<job>\d+) -h -o '%i\|%T'$")
+tests/test_executor_ssh.py:62: [SLURM] _SACCT_RE = re.compile(r"^sacct -j (?P<job>\d+) -n -o 'JobID,State' --parsable2$")
+tests/test_executor_ssh.py:64: [SLURM] _BATCH_RE = re.compile(r"^cd (\S+) && (sbatch|qsub) (\S+)$")
+tests/test_executor_ssh.py:65: [SLURM] _CANCEL_RE = re.compile(r"^(?:scancel|qdel) (\S+)$")
+tests/test_executor_ssh.py:79: [SLURM] self.squeue_states: List[str] = []  # consumed per squeue call
+tests/test_executor_ssh.py:134: [SLURM] if m.group(2) == "sbatch":
+tests/test_executor_ssh.py:212: [slurm_ident] def _slurm_executor(fake, **kw):
+tests/test_executor_ssh.py:215: [slurm_ident] scheduler="slurm", max_walltime_sec=60, runner=fake, **kw
+tests/test_executor_ssh.py:237: [slurm_ident] scheduler="slurm",
+tests/test_executor_ssh.py:245: [slurm_ident] assert ex.scheduler == "slurm"
+tests/test_executor_ssh.py:257: [slurm_ident] ex = _slurm_executor(fake_remote)
+tests/test_executor_ssh.py:363: [slurm_ident] # ── SLURM mode ────────────────────────────────────────────────────────────────
+tests/test_executor_ssh.py:365: [slurm_ident] class TestSlurmMode:
+tests/test_executor_ssh.py:368: [slurm_ident] ex = _slurm_executor(fake_remote)
+tests/test_executor_ssh.py:375: [SLURM] # sbatch ran from the uploaded job dir
+tests/test_executor_ssh.py:376: [SLURM] assert any(c.startswith("cd /remote/ws/") and "sbatch submit_" in c
+tests/test_executor_ssh.py:381: [slurm_ident] ex = _slurm_executor(fake_remote)
+tests/test_executor_ssh.py:386: [SLURM] assert "srun pw.x -in si_vcrelax.in > si_vcrelax.out" in script
+tests/test_executor_ssh.py:389: [SLURM] assert script.startswith("#!/bin/bash\n#SBATCH")
+tests/test_executor_ssh.py:394: [slurm_ident] ex = _slurm_executor(fake_remote)
+tests/test_executor_ssh.py:405: [slurm_ident] ex = _slurm_executor(fake_remote)
+tests/test_executor_ssh.py:409: [SLURM] assert any(c.startswith("sacct -j 42 ") for c in fake_remote.commands)
+tests/test_executor_ssh.py:444: [slurm_ident] def test_slurm_lifecycle(self, tmp_path, fake_remote):
+tests/test_executor_ssh.py:445: [slurm_ident] ex = _slurm_executor(fake_remote)
+tests/test_executor_ssh.py:477: [slurm_ident] def test_cancel_slurm_issues_scancel(self, tmp_path, fake_remote):
+tests/test_executor_ssh.py:478: [slurm_ident] ex = _slurm_executor(fake_remote)
+tests/test_executor_ssh.py:518: [SLURM] fake_remote.fail_substr = "sbatch"
+tests/test_executor_ssh.py:519: [slurm_ident] ex = _slurm_executor(fake_remote)
+tests/test_executor_ssh.py:526: [slurm_ident] ex = _slurm_executor(fake_remote)
+tests/test_executor_ssh.py:530: [slurm_ident] ex = _slurm_executor(fake_remote)
+tests/test_hpc.py:1: [slurm_ident] """Tests for the HPC layer: job scripts, SLURM/PBS schedulers with a fake runner."""
+tests/test_hpc.py:8: [slurm_ident] from dft_forge.hpc.scheduler import PbsScheduler, SlurmScheduler
+tests/test_hpc.py:31: [SLURM] assert "#SBATCH --job-name=nacl" in script
+tests/test_hpc.py:32: [SLURM] assert "#SBATCH --ntasks=8" in script
+tests/test_hpc.py:34: [SLURM] assert "srun pw.x -in pw.in > pw.out" in script
+tests/test_hpc.py:41: [SLURM] assert "#SBATCH --ntasks=16" in script
+tests/test_hpc.py:42: [SLURM] assert "#SBATCH --time=01:00:00" in script
+tests/test_hpc.py:43: [SLURM] assert "#SBATCH --partition=gpu" in script
+tests/test_hpc.py:45: [hint_b] def test_sbatch_defaults_fallback(self):
+tests/test_hpc.py:47: [SLURM] assert "#SBATCH --ntasks=4" in script
+tests/test_hpc.py:48: [SLURM] assert "#SBATCH --account=mygrant" in script
+tests/test_hpc.py:56: [SLURM] script = render_sbatch({"run_command": "srun pw.x -in scf.in > scf.out"})
+tests/test_hpc.py:57: [SLURM] assert "srun pw.x -in scf.in > scf.out" in script
+tests/test_hpc.py:61: [SLURM] assert "srun pw.x -in nacl_scf.in > nacl_scf.out" in script
+tests/test_hpc.py:66: [hint_d] assert "#PBS -l nodes=1:ppn=4" in script
+tests/test_hpc.py:70: [SLURM] assert "#SBATCH --cpus-per-task=8" in render_sbatch({"ppn": 8})
+tests/test_hpc.py:73: [slurm_ident] class TestSlurmScheduler:
+tests/test_hpc.py:79: [slurm_ident] ok, msg, job_id = SlurmScheduler(runner).submit_job("#!/bin/bash\ntrue", "/w", "nacl")
+tests/test_hpc.py:81: [SLURM] assert "sbatch" in runner.calls[1]
+tests/test_hpc.py:86: [SLURM] CommandResult(1, stderr="sbatch: error\n"),
+tests/test_hpc.py:88: [slurm_ident] ok, msg, job_id = SlurmScheduler(runner).submit_job("x", "/w", "j")
+tests/test_hpc.py:93: [slurm_ident] assert SlurmScheduler(runner).get_job_status("123456") == JobStatus.RUNNING
+tests/test_hpc.py:95: [hint_b] def test_status_squeue_to_sacct_fallback(self):
+tests/test_hpc.py:96: [SLURM] # squeue empty (job finished) -> sacct reports COMPLETED
+tests/test_hpc.py:101: [slurm_ident] assert SlurmScheduler(runner).get_job_status("123456") == JobStatus.COMPLETED
+tests/test_hpc.py:102: [SLURM] assert "sacct" in runner.calls[1]
+tests/test_hpc.py:109: [slurm_ident] assert SlurmScheduler(runner).get_job_status("123456") == JobStatus.FAILED
+tests/test_hpc.py:121: [slurm_ident] assert SlurmScheduler._map(raw) == expected
+tests/test_hpc.py:125: [slurm_ident] ok, msg = SlurmScheduler(runner).cancel_job("42")
+tests/test_hpc.py:126: [SLURM] assert ok and "scancel 42" in runner.calls[0]
+tests/test_process_cancellation.py:52: [hint_d] bin_dir = _fake_qe_bin(tmp_path, duration=30)
+tests/test_process_cancellation.py:82: [hint_d] bin_dir = _fake_qe_bin(tmp_path, duration=30)
+tests/test_process_cancellation.py:199: [hint_d] bin_dir = _fake_qe_bin(tmp_path, duration=30)
+tests/test_product_workspace.py:1: [hint_c] """Product-workspace API tests: connections, uploads, approval and evidence."""
+tests/test_product_workspace.py:116: [hint_c] def test_research_mode_requires_approval(product_env, monkeypatch):
+tests/test_product_workspace.py:118: [hint_c] "message": "计算 Si 的能带", "session_id": "approval-session",
+tests/test_product_workspace.py:119: [hint_c,hint_d] "run_config": {"mode": "research", "accuracy": "balanced"}, "approved": False,
+tests/test_product_workspace.py:128: [hint_c] "message": "计算 Si 的能带", "session_id": "approval-session",
+tests/test_product_workspace.py:129: [hint_c,hint_d] "run_config": {"mode": "research", "accuracy": "balanced"}, "approved": True,
+tests/test_review_fixes.py:198: [slurm_ident] backend_config=str(self._config(tmp_path, scheduler="slurm")),
+tests/test_review_fixes.py:235: [slurm_ident] backend_config=str(self._config(tmp_path, scheduler="slurm")),
+tests/test_review_fixes.py:319: [SLURM] if "sbatch" in cmd or "qsub" in cmd:
+tests/test_review_fixes.py:325: [slurm_ident] def test_slurm_submit_quotes_metacharacters(self):
+tests/test_review_fixes.py:326: [slurm_ident] from dft_forge.hpc.scheduler import SlurmScheduler
+tests/test_review_fixes.py:329: [slurm_ident] sched = SlurmScheduler(runner)
+tests/test_review_fixes.py:335: [SLURM] assert f"cd {shlex_quote(evil_dir)} && sbatch" in sbatch_cmd
+tests/test_review_fixes.py:351: [slurm_ident] def test_slurm_cancel_quotes_job_id(self):
+tests/test_review_fixes.py:352: [slurm_ident] from dft_forge.hpc.scheduler import SlurmScheduler
+tests/test_review_fixes.py:355: [slurm_ident] sched = SlurmScheduler(runner)
+tests/test_review_fixes.py:357: [SLURM] assert any("scancel " + shlex_quote("7; reboot") in c for c in runner.cmds)
+tests/test_review_fixes.py:358: [SLURM] assert not any("scancel 7; reboot" in c for c in runner.cmds)
+tests/test_review_fixes.py:360: [slurm_ident] def test_slurm_status_quotes_job_id(self):
+tests/test_review_fixes.py:361: [slurm_ident] from dft_forge.hpc.scheduler import SlurmScheduler
+tests/test_review_fixes.py:364: [slurm_ident] sched = SlurmScheduler(runner)
+tests/test_review_fixes.py:366: [SLURM] assert any("squeue -j " + shlex_quote("1; evil") in c for c in runner.cmds)

@@ -1,0 +1,600 @@
+agent-swarm/agents/integrations/mcp-memory/setup.sh:60: [MCP] echo '    "mcpServers": {'
+agent-swarm/bots/conversation_hub.py:112: [hint_b] # Keyword-based agent triage (fallback when no routing rule exists)
+agent-swarm/core/command_executor.py:4: [hint_c] Agents can run CLI commands with approval.
+agent-swarm/core/command_executor.py:7: [hint_c] - SAFE: Auto-approve (ls, cat, npm list, git status, etc.)
+agent-swarm/core/command_executor.py:8: [hint_c] - MODERATE: Log but auto-approve (npm install, git commit, etc.)
+agent-swarm/core/command_executor.py:9: [hint_c] - DANGEROUS: Require approval (rm, deploy, git push --force, etc.)
+agent-swarm/core/command_executor.py:148: [hint_c] def tty_confirm_risky_command(command: str, safety: str) -> bool:
+agent-swarm/core/command_executor.py:152: [hint_c] Bypass (emergency / automation-only): SWARM_AUTO_APPROVE_DANGEROUS=1
+agent-swarm/core/command_executor.py:156: [hint_c] bypass = os.environ.get("SWARM_AUTO_APPROVE_DANGEROUS", "").strip().lower()
+agent-swarm/core/command_executor.py:165: [hint_c] preview = command if len(command) <= 4000 else command[:3997] + "…"
+agent-swarm/core/command_executor.py:167: [hint_c] print(preview + "\n", file=sys.stderr)
+agent-swarm/core/command_executor.py:186: [hint_c] safety: str, approved: bool, duration: float):
+agent-swarm/core/command_executor.py:192: [hint_c] self.approved = approved
+agent-swarm/core/command_executor.py:203: [hint_c] "approved": self.approved,
+agent-swarm/core/command_executor.py:212: [hint_c] Execute CLI commands with safety classification and approval.
+agent-swarm/core/command_executor.py:215: [hint_c] def __init__(self, cwd: str = ".", auto_approve: list = None,
+agent-swarm/core/command_executor.py:216: [hint_c] approval_callback=None):
+agent-swarm/core/command_executor.py:220: [hint_c] auto_approve: List of safety levels to auto-approve (default: ["safe", "moderate"])
+agent-swarm/core/command_executor.py:221: [hint_c] approval_callback: Function to call for approval (returns True/False)
+agent-swarm/core/command_executor.py:225: [hint_c] self.auto_approve = auto_approve or [CommandSafety.SAFE, CommandSafety.MODERATE]
+agent-swarm/core/command_executor.py:226: [hint_c] self.approval_callback = approval_callback
+agent-swarm/core/command_executor.py:236: [hint_c] raw_levels = cmds.get("auto_approve_levels")
+agent-swarm/core/command_executor.py:248: [hint_c] callback = tty_confirm_risky_command if cmds.get("confirm_risky_commands", True) else None
+agent-swarm/core/command_executor.py:249: [hint_c] return cls(cwd=cwd, auto_approve=auto_levels, approval_callback=callback)
+agent-swarm/core/command_executor.py:301: [hint_c] approved=False,
+agent-swarm/core/command_executor.py:302: [hint_d] duration=0,
+agent-swarm/core/command_executor.py:307: [hint_c] # Check if approval needed
+agent-swarm/core/command_executor.py:308: [hint_c] approved = True
+agent-swarm/core/command_executor.py:309: [hint_c] if safety not in self.auto_approve:
+agent-swarm/core/command_executor.py:310: [hint_c] if self.approval_callback:
+agent-swarm/core/command_executor.py:311: [hint_c] approved = self.approval_callback(command, safety)
+agent-swarm/core/command_executor.py:318: [hint_c] stderr=f"APPROVAL REQUIRED: Dangerous command needs approval: {command}",
+agent-swarm/core/command_executor.py:321: [hint_c] approved=False,
+agent-swarm/core/command_executor.py:322: [hint_d] duration=0,
+agent-swarm/core/command_executor.py:327: [hint_c] if not approved:
+agent-swarm/core/command_executor.py:331: [hint_c] stderr="Command rejected by approval callback",
+agent-swarm/core/command_executor.py:334: [hint_c] approved=False,
+agent-swarm/core/command_executor.py:335: [hint_d] duration=0,
+agent-swarm/core/command_executor.py:359: [hint_c] approved=approved,
+agent-swarm/core/command_executor.py:371: [hint_c] approved=approved,
+agent-swarm/core/command_executor.py:383: [hint_c] approved=approved,
+agent-swarm/core/command_executor.py:425: [hint_c] auto_approve_all: bool = False) -> dict:
+agent-swarm/core/command_executor.py:433: [hint_c] auto_approve_all: If True, auto-approve everything (DANGEROUS)
+agent-swarm/core/command_executor.py:435: [hint_c] if auto_approve_all:
+agent-swarm/core/command_executor.py:438: [hint_c] auto_approve=[
+agent-swarm/core/command_executor.py:443: [hint_c] approval_callback=lambda _c, _s: True,
+agent-swarm/core/command_executor.py:448: [hint_c] approval_callback=tty_confirm_risky_command,
+agent-swarm/core/dashboard.py:234: [hint_d] lines.append(f"  Success Rate: {success_rate:.0f}%")
+agent-swarm/core/dashboard.py:300: [hint_d] # Success rate trend
+agent-swarm/core/deps_bootstrap.py:28: [MCP] import mcp  # noqa: F401
+agent-swarm/core/file_context.py:6: [hint_c] - ``[[swarm-file:relative/or/absolute/path]]`` — inline a text preview, image (Markdown), PDF text, or binary digest.
+agent-swarm/core/file_context.py:343: [hint_c] preview = head[:256].hex()
+agent-swarm/core/file_context.py:347: [hint_c] f"- First **{len(head)}** bytes as hex ({hexlen} chars): `{preview}{'…' if len(head) > 256 else ''}`\n"
+agent-swarm/core/file_context.py:376: [hint_c] return f"### XLSX (first sheet preview): `{path}`\n\n```\n{t}\n```\n"
+agent-swarm/core/file_context.py:379: [hint_c] "`openpyxl` not installed — install for tabular preview, or inspect via scripts.\n"
+agent-swarm/core/file_context.py:457: [hint_c] Replace ``[[swarm-file:…]]`` and ``INCLUDE_FILE:`` markers with inlined previews.
+agent-swarm/core/mcp_digest.py:10: [hint_c] confirm in TTY or reconcile pins.
+agent-swarm/core/mcp_digest.py:13: [hint_c] Verification is never silently stripped when enabled — only gated by confirmation.
+agent-swarm/core/mcp_digest.py:159: [hint_c] "Confirm in an interactive TTY or edit ~/.swarm/mcp-server-digests.json."
+agent-swarm/core/mcp_digest.py:170: [hint_c] "definition changes require TTY confirmation when verification is enabled."
+agent-swarm/core/mcp_hub.py:4: [MCP] Configured under ``mcpServers``:
+agent-swarm/core/mcp_hub.py:37: [MCP] from mcp import ClientSession
+agent-swarm/core/mcp_hub.py:38: [MCP] from mcp.client.sse import sse_client
+agent-swarm/core/mcp_hub.py:39: [MCP] from mcp.client.stdio import StdioServerParameters, stdio_client
+agent-swarm/core/mcp_hub.py:40: [MCP] from mcp.client.streamable_http import streamable_http_client
+agent-swarm/core/mcp_hub.py:41: [MCP] from mcp.types import AudioContent, BlobResourceContents, EmbeddedResource, ImageContent, ResourceLink
+agent-swarm/core/mcp_hub.py:42: [MCP] from mcp.types import TextContent, TextResourceContents
+agent-swarm/core/mcp_hub.py:45: [MCP] from mcp.client.websocket import websocket_client
+agent-swarm/core/mcp_hub.py:83: [hint_c] - Risk: tools may hit external services — prefer dry runs when unsure.
+agent-swarm/core/mcp_hub.py:208: [MCP] def configure_mcp_servers(merged_cfg: dict) -> None:
+agent-swarm/core/mcp_hub.py:209: [MCP] """Parse ``mcpServers`` entries (stdio, streamable-http, sse, websocket)."""
+agent-swarm/core/mcp_hub.py:223: [MCP] base = merged_cfg.get("mcpServers")
+agent-swarm/core/mcp_hub.py:231: [MCP] ms = extra.get("mcpServers") if isinstance(extra, dict) else None
+agent-swarm/core/mcp_hub.py:390: [MCP] return True, "No MCP servers configured (mcpServers in swarm.config.json or ~/.swarm/mcp.json)."
+agent-swarm/core/mcp_hub.py:414: [MCP] return "_(No MCP servers — add ``mcpServers`` to swarm.config.json or ~/.swarm/mcp.json.)_"
+agent-swarm/core/mcp_hub.py:529: [MCP] configure_mcp_servers(cfg)
+agent-swarm/core/prompt_line.py:216: [hint_b] return _fallback_input(message)
+agent-swarm/core/prompt_line.py:319: [hint_b] def _fallback_input(message: str) -> str:
+agent-swarm/core/questionnaire_parse.py:15: [hint_b] """Remove fenced code blocks so numbered-line fallback ignores example sections."""
+agent-swarm/core/self_healer.py:10: [hint_b] 4. Fallback — Use a different engine/model
+agent-swarm/core/self_healer.py:30: [hint_b] FALLBACK = "fallback"
+agent-swarm/core/self_healer.py:67: [hint_b] FALLBACK_ENGINES = ["claude", "gemini", "kilocode", "codex"]
+agent-swarm/core/self_healer.py:100: [hint_b] return HealingStrategy.FALLBACK
+agent-swarm/core/self_healer.py:104: [hint_b] return HealingStrategy.FALLBACK
+agent-swarm/core/self_healer.py:112: [hint_b] return HealingStrategy.FALLBACK
+agent-swarm/core/self_healer.py:176: [hint_b] elif strategy == HealingStrategy.FALLBACK:
+agent-swarm/core/self_healer.py:178: [hint_b] current_idx = self.FALLBACK_ENGINES.index(failure.engine) if failure.engine in self.FALLBACK_ENGINES else -1
+agent-swarm/core/self_healer.py:179: [hint_b] next_engine = self.FALLBACK_ENGINES[(current_idx + 1) % len(self.FALLBACK_ENGINES)]
+agent-swarm/core/self_healer.py:181: [hint_b] "action": "fallback",
+agent-swarm/core/slash_commands.py:125: [hint_c] "spinners":   "preview all spinner animation styles",
+agent-swarm/core/slash_commands.py:201: [hint_c] ("/spinners              ", "preview all spinner animation styles"),
+agent-swarm/core/slash_commands.py:931: [MCP] mcp_hub.configure_mcp_servers(cfg)
+agent-swarm/core/tui.py:793: [hint_c] def confirm(question: str, *, default: bool = True, danger: bool = False) -> bool:
+agent-swarm/core/tui.py:810: [hint_c] title="CONFIRMATION",
+agent-swarm/core/tui.py:816: [hint_c] print(f"\n  {C.DIM}← →  switch   Tab  toggle   Enter  confirm   Esc  cancel{C.RESET}\n")
+agent-swarm/core/tui.py:838: [hint_b] # ── Non-TTY / CI fallback ─────────────────────────────────────────────
+agent-swarm/core/tui.py:1059: [hint_b] # ── Non-TTY: numbered fallback ────────────────────────────────────────
+agent-swarm/core/tui.py:1174: [hint_c] preview = "  ".join(frames[:7])
+agent-swarm/core/tui.py:1175: [hint_c] print(f"  {C.SWARM_PRIMARY}{name:<12}{C.RESET}  {C.DIM}{preview}{C.RESET}")
+agent-swarm/engines/adapter.py:85: [hint_c] """Execute agent. With ``attach_stdio``, inherit stdin/stdout/stderr for passwords and approvals."""
+agent-swarm/mcp_servers/ads_server.py:9: [MCP] "mcpServers": {
+agent-swarm/mcp_servers/ads_server.py:12: [MCP] "args": ["mcp_servers/ads_server.py"]
+agent-swarm/mcp_servers/ads_server.py:27: [MCP] from mcp.server.fastmcp import FastMCP
+agent-swarm/mcp_servers/ads_server.py:34: [MCP] mcp = FastMCP("ads")
+agent-swarm/mcp_servers/ads_server.py:41: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/ads_server.py:51: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/ads_server.py:57: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/ads_server.py:63: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/ads_server.py:69: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/ads_server.py:75: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/ads_server.py:85: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/ads_server.py:91: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/ads_server.py:107: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/ads_server.py:117: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/ads_server.py:127: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/ads_server.py:133: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/ads_server.py:139: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/ads_server.py:152: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/ads_server.py:158: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/ads_server.py:164: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/ads_server.py:170: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/ads_server.py:176: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/github_server.py:9: [MCP] "mcpServers": {
+agent-swarm/mcp_servers/github_server.py:12: [MCP] "args": ["mcp_servers/github_server.py"]
+agent-swarm/mcp_servers/github_server.py:32: [MCP] from mcp.server.fastmcp import FastMCP
+agent-swarm/mcp_servers/github_server.py:39: [MCP] mcp = FastMCP("github")
+agent-swarm/mcp_servers/github_server.py:46: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/github_server.py:64: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/github_server.py:71: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/github_server.py:78: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/github_server.py:93: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/github_server.py:102: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/github_server.py:116: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/github_server.py:129: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/github_server.py:136: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/github_server.py:142: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/github_server.py:148: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/github_server.py:155: [hint_c] event: APPROVE | REQUEST_CHANGES | COMMENT
+agent-swarm/mcp_servers/github_server.py:160: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/github_server.py:175: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/github_server.py:189: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/github_server.py:197: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/github_server.py:203: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/github_server.py:216: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/github_server.py:223: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/hub_server.py:10: [MCP] "mcpServers": {
+agent-swarm/mcp_servers/hub_server.py:13: [MCP] "args": ["mcp_servers/hub_server.py"]
+agent-swarm/mcp_servers/hub_server.py:27: [MCP] from mcp.server.fastmcp import FastMCP
+agent-swarm/mcp_servers/hub_server.py:34: [MCP] mcp = FastMCP("hub")
+agent-swarm/mcp_servers/hub_server.py:38: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/hub_server.py:51: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/hub_server.py:65: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/hub_server.py:79: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/hub_server.py:86: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/hub_server.py:92: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/hub_server.py:99: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/messaging_server.py:9: [MCP] python mcp_servers/messaging_server.py
+agent-swarm/mcp_servers/messaging_server.py:12: [MCP] "mcpServers": {
+agent-swarm/mcp_servers/messaging_server.py:15: [MCP] "args": ["mcp_servers/messaging_server.py"]
+agent-swarm/mcp_servers/messaging_server.py:31: [MCP] # Allow running from repo root or from mcp_servers/
+agent-swarm/mcp_servers/messaging_server.py:37: [MCP] from mcp.server.fastmcp import FastMCP
+agent-swarm/mcp_servers/messaging_server.py:44: [MCP] mcp = FastMCP("messaging")
+agent-swarm/mcp_servers/messaging_server.py:51: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/messaging_server.py:62: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/messaging_server.py:68: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/messaging_server.py:70: [hint_c] """Send a pre-approved WhatsApp Business template message."""
+agent-swarm/mcp_servers/messaging_server.py:74: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/messaging_server.py:89: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/messaging_server.py:100: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/messaging_server.py:106: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/messaging_server.py:117: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/messaging_server.py:123: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/messaging_server.py:133: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/messaging_server.py:144: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/messaging_server.py:155: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/messaging_server.py:161: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/messaging_server.py:167: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/messaging_server.py:173: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/messaging_server.py:183: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/messaging_server.py:190: [hint_b] body_text: Optional plain-text fallback.
+agent-swarm/mcp_servers/messaging_server.py:196: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/messaging_server.py:203: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/scheduler_server.py:9: [MCP] "mcpServers": {
+agent-swarm/mcp_servers/scheduler_server.py:12: [MCP] "args": ["mcp_servers/scheduler_server.py"]
+agent-swarm/mcp_servers/scheduler_server.py:29: [MCP] from mcp.server.fastmcp import FastMCP
+agent-swarm/mcp_servers/scheduler_server.py:39: [MCP] mcp = FastMCP("scheduler")
+agent-swarm/mcp_servers/scheduler_server.py:42: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/scheduler_server.py:63: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/scheduler_server.py:69: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/scheduler_server.py:75: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/scheduler_server.py:87: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/scheduler_server.py:93: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/scheduler_server.py:99: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/scheduler_server.py:105: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/scheduler_server.py:111: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/social_server.py:8: [MCP] "mcpServers": {
+agent-swarm/mcp_servers/social_server.py:11: [MCP] "args": ["mcp_servers/social_server.py"]
+agent-swarm/mcp_servers/social_server.py:33: [MCP] from mcp.server.fastmcp import FastMCP
+agent-swarm/mcp_servers/social_server.py:40: [MCP] mcp = FastMCP("social")
+agent-swarm/mcp_servers/social_server.py:47: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/social_server.py:57: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/social_server.py:68: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/social_server.py:74: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/social_server.py:85: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/social_server.py:91: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/social_server.py:101: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/social_server.py:111: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/social_server.py:115: [hint_c] Post a LinkedIn update with a link preview.
+agent-swarm/mcp_servers/social_server.py:117: [hint_c] url: The URL to share. LinkedIn will generate a preview card.
+agent-swarm/mcp_servers/social_server.py:122: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/social_server.py:128: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/social_server.py:134: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/social_server.py:140: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/social_server.py:150: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/social_server.py:161: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/social_server.py:172: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/social_server.py:183: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/social_server.py:189: [MCP] @mcp.tool()
+agent-swarm/mcp_servers/social_server.py:195: [MCP] @mcp.tool()
+agent-swarm/memory-system/bin/import-xml-observations.js:207: [hint_d] var noSession = 0;
+agent-swarm/memory-system/bin/import-xml-observations.ts:272: [hint_d] let noSession = 0;
+agent-swarm/memory-system/cli/claude-md-commands.js:115: [hint_b] * Fallback directory walker that skips common ignored patterns.
+agent-swarm/memory-system/cli/claude-md-commands.js:300: [hint_c] function regenerateFolder(db, absoluteFolder, relativeFolder, project, dryRun, workingDir, observationLimit) {
+agent-swarm/memory-system/cli/claude-md-commands.js:315: [hint_c] if (dryRun) {
+agent-swarm/memory-system/cli/claude-md-commands.js:329: [hint_c] * @param dryRun - If true, only report what would be done without writing files
+agent-swarm/memory-system/cli/claude-md-commands.js:332: [hint_c] function generateClaudeMd(dryRun) {
+agent-swarm/memory-system/cli/claude-md-commands.js:343: [hint_c] dryRun: dryRun,
+agent-swarm/memory-system/cli/claude-md-commands.js:365: [hint_c] result = regenerateFolder(db, absoluteFolder, relativeFolder, project, dryRun, workingDir, observationLimit);
+agent-swarm/memory-system/cli/claude-md-commands.js:388: [hint_c] dryRun: dryRun
+agent-swarm/memory-system/cli/claude-md-commands.js:410: [hint_c] * @param dryRun - If true, only report what would be done without modifying files
+agent-swarm/memory-system/cli/claude-md-commands.js:413: [hint_c] function cleanClaudeMd(dryRun) {
+agent-swarm/memory-system/cli/claude-md-commands.js:454: [hint_c] dryRun: dryRun
+agent-swarm/memory-system/cli/claude-md-commands.js:473: [hint_c] if (!dryRun) {
+agent-swarm/memory-system/cli/claude-md-commands.js:476: [hint_c] logger_js_1.logger.debug('CLAUDE_MD', "".concat(dryRun ? '[DRY-RUN] Would delete' : 'Deleted', " (empty): ").concat(relativePath));
+agent-swarm/memory-system/cli/claude-md-commands.js:480: [hint_c] if (!dryRun) {
+agent-swarm/memory-system/cli/claude-md-commands.js:483: [hint_c] logger_js_1.logger.debug('CLAUDE_MD', "".concat(dryRun ? '[DRY-RUN] Would clean' : 'Cleaned', ": ").concat(relativePath));
+agent-swarm/memory-system/cli/claude-md-commands.js:496: [hint_c] dryRun: dryRun
+agent-swarm/memory-system/cli/claude-md-commands.ts:106: [hint_b] * Fallback directory walker that skips common ignored patterns.
+agent-swarm/memory-system/cli/claude-md-commands.ts:315: [hint_c] dryRun: boolean,
+agent-swarm/memory-system/cli/claude-md-commands.ts:337: [hint_c] if (dryRun) {
+agent-swarm/memory-system/cli/claude-md-commands.ts:353: [hint_c] * @param dryRun - If true, only report what would be done without writing files
+agent-swarm/memory-system/cli/claude-md-commands.ts:356: [hint_c] export async function generateClaudeMd(dryRun: boolean): Promise<number> {
+agent-swarm/memory-system/cli/claude-md-commands.ts:364: [hint_c] dryRun,
+agent-swarm/memory-system/cli/claude-md-commands.ts:399: [hint_c] dryRun,
+agent-swarm/memory-system/cli/claude-md-commands.ts:426: [hint_c] dryRun
+agent-swarm/memory-system/cli/claude-md-commands.ts:446: [hint_c] * @param dryRun - If true, only report what would be done without modifying files
+agent-swarm/memory-system/cli/claude-md-commands.ts:449: [hint_c] export async function cleanClaudeMd(dryRun: boolean): Promise<number> {
+agent-swarm/memory-system/cli/claude-md-commands.ts:455: [hint_c] dryRun
+agent-swarm/memory-system/cli/claude-md-commands.ts:513: [hint_c] if (!dryRun) {
+agent-swarm/memory-system/cli/claude-md-commands.ts:516: [hint_c] logger.debug('CLAUDE_MD', `${dryRun ? '[DRY-RUN] Would delete' : 'Deleted'} (empty): ${relativePath}`);
+agent-swarm/memory-system/cli/claude-md-commands.ts:519: [hint_c] if (!dryRun) {
+agent-swarm/memory-system/cli/claude-md-commands.ts:522: [hint_c] logger.debug('CLAUDE_MD', `${dryRun ? '[DRY-RUN] Would clean' : 'Cleaned'}: ${relativePath}`);
+agent-swarm/memory-system/cli/claude-md-commands.ts:535: [hint_c] dryRun
+agent-swarm/memory-system/cli/handlers/context.ts:71: [hint_b] // Use colored timeline for display if available, otherwise fall back to
+agent-swarm/memory-system/cli/stdin-reader.js:149: [hint_b] // Safety timeout - fallback if JSON never completes
+agent-swarm/memory-system/cli/stdin-reader.ts:115: [hint_b] // Safety timeout - fallback if JSON never completes
+agent-swarm/memory-system/sdk/parser.js:33: [hint_b] // If type is missing or invalid, use first type from mode as fallback
+agent-swarm/memory-system/sdk/parser.js:37: [hint_b] var fallbackType = validTypes[0]; // First type in mode's list is the fallback
+agent-swarm/memory-system/sdk/parser.js:38: [hint_b] var finalType = fallbackType;
+agent-swarm/memory-system/sdk/parser.js:44: [hint_b] logger_js_1.logger.error('PARSER', "Invalid observation type: ".concat(type, ", using \"").concat(fallbackType, "\""), { correlationId: correlationId });
+agent-swarm/memory-system/sdk/parser.js:48: [hint_b] logger_js_1.logger.error('PARSER', "Observation missing type field, using \"".concat(fallbackType, "\""), { correlationId: correlationId });
+agent-swarm/memory-system/sdk/parser.ts:55: [hint_b] // If type is missing or invalid, use first type from mode as fallback
+agent-swarm/memory-system/sdk/parser.ts:60: [hint_b] const fallbackType = validTypes[0]; // First type in mode's list is the fallback
+agent-swarm/memory-system/sdk/parser.ts:61: [hint_b] let finalType = fallbackType;
+agent-swarm/memory-system/sdk/parser.ts:66: [hint_b] logger.error('PARSER', `Invalid observation type: ${type}, using "${fallbackType}"`, { correlationId });
+agent-swarm/memory-system/sdk/parser.ts:69: [hint_b] logger.error('PARSER', `Observation missing type field, using "${fallbackType}"`, { correlationId });
+agent-swarm/memory-system/servers/mcp-server.js:60: [MCP] var index_js_1 = require("@modelcontextprotocol/sdk/server/index.js");
+agent-swarm/memory-system/servers/mcp-server.js:61: [MCP] var stdio_js_1 = require("@modelcontextprotocol/sdk/server/stdio.js");
+agent-swarm/memory-system/servers/mcp-server.js:62: [MCP] var types_js_1 = require("@modelcontextprotocol/sdk/types.js");
+agent-swarm/memory-system/servers/mcp-server.js:445: [MCP] // Register tools/call handler
+agent-swarm/memory-system/servers/mcp-server.ts:24: [MCP] import { Server } from '@modelcontextprotocol/sdk/server/index.js';
+agent-swarm/memory-system/servers/mcp-server.ts:25: [MCP] import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+agent-swarm/memory-system/servers/mcp-server.ts:29: [MCP] } from '@modelcontextprotocol/sdk/types.js';
+agent-swarm/memory-system/servers/mcp-server.ts:359: [MCP] server.setRequestHandler(ListToolsRequestSchema, async () => {
+agent-swarm/memory-system/servers/mcp-server.ts:369: [MCP] // Register tools/call handler
+agent-swarm/memory-system/servers/mcp-server.ts:370: [MCP] server.setRequestHandler(CallToolRequestSchema, async (request) => {
+agent-swarm/memory-system/services/context/ContextBuilder.ts:134: [hint_b] // Use provided projects array (for worktree support) or fall back to single project
+agent-swarm/memory-system/services/infrastructure/HealthMonitor.js:171: [hint_c] * Used after shutdown to confirm the port is available for restart
+agent-swarm/memory-system/services/infrastructure/HealthMonitor.ts:96: [hint_c] * Used after shutdown to confirm the port is available for restart
+agent-swarm/memory-system/services/infrastructure/ProcessManager.js:735: [hint_b,hint_c] // APPROVED OVERRIDE: Windows daemon spawn is best-effort; log and let callers fall back to health checks/retry flow.
+agent-swarm/memory-system/services/infrastructure/ProcessManager.js:743: [hint_b] // Fall back to standard detached spawn if setsid is not available.
+agent-swarm/memory-system/services/infrastructure/ProcessManager.js:757: [hint_b] // Fallback: standard detached spawn (macOS, systems without setsid)
+agent-swarm/memory-system/services/infrastructure/ProcessManager.ts:661: [hint_b,hint_c] // APPROVED OVERRIDE: Windows daemon spawn is best-effort; log and let callers fall back to health checks/retry flow.
+agent-swarm/memory-system/services/infrastructure/ProcessManager.ts:670: [hint_b] // Fall back to standard detached spawn if setsid is not available.
+agent-swarm/memory-system/services/infrastructure/ProcessManager.ts:687: [hint_b] // Fallback: standard detached spawn (macOS, systems without setsid)
+agent-swarm/memory-system/services/integrations/CursorHooksInstaller.js:65: [MCP] exports.findMcpServerPath = findMcpServerPath;
+agent-swarm/memory-system/services/integrations/CursorHooksInstaller.js:188: [MCP] function findMcpServerPath() {
+agent-swarm/memory-system/services/integrations/CursorHooksInstaller.js:248: [hint_b] // Fallback to 'bun' and hope it's in PATH
+agent-swarm/memory-system/services/integrations/CursorHooksInstaller.js:286: [MCP] var mcpServerPath = findMcpServerPath();
+agent-swarm/memory-system/services/integrations/CursorHooksInstaller.js:287: [MCP] if (!mcpServerPath) {
+agent-swarm/memory-system/services/integrations/CursorHooksInstaller.js:302: [MCP] var config = { mcpServers: {} };
+agent-swarm/memory-system/services/integrations/CursorHooksInstaller.js:306: [MCP] if (!config.mcpServers) {
+agent-swarm/memory-system/services/integrations/CursorHooksInstaller.js:307: [MCP] config.mcpServers = {};
+agent-swarm/memory-system/services/integrations/CursorHooksInstaller.js:311: [hint_b] // [ANTI-PATTERN IGNORED]: Fallback behavior - corrupt config, continue with empty
+agent-swarm/memory-system/services/integrations/CursorHooksInstaller.js:313: [MCP] config = { mcpServers: {} };
+agent-swarm/memory-system/services/integrations/CursorHooksInstaller.js:317: [MCP] config.mcpServers['claude-mem'] = {
+agent-swarm/memory-system/services/integrations/CursorHooksInstaller.js:319: [MCP] args: [mcpServerPath]
+agent-swarm/memory-system/services/integrations/CursorHooksInstaller.js:323: [MCP] console.log("    Server path: ".concat(mcpServerPath));
+agent-swarm/memory-system/services/integrations/CursorHooksInstaller.js:451: [hint_b] // [ANTI-PATTERN IGNORED]: Fallback behavior - worker not running, use placeholder
+agent-swarm/memory-system/services/integrations/CursorHooksInstaller.js:624: [hint_b] // [ANTI-PATTERN IGNORED]: Fallback behavior - CLI not found, continue to directory check
+agent-swarm/memory-system/services/integrations/CursorHooksInstaller.ts:132: [MCP] export function findMcpServerPath(): string | null {
+agent-swarm/memory-system/services/integrations/CursorHooksInstaller.ts:197: [hint_b] // Fallback to 'bun' and hope it's in PATH
+agent-swarm/memory-system/services/integrations/CursorHooksInstaller.ts:236: [MCP] const mcpServerPath = findMcpServerPath();
+agent-swarm/memory-system/services/integrations/CursorHooksInstaller.ts:238: [MCP] if (!mcpServerPath) {
+agent-swarm/memory-system/services/integrations/CursorHooksInstaller.ts:257: [MCP] let config: CursorMcpConfig = { mcpServers: {} };
+agent-swarm/memory-system/services/integrations/CursorHooksInstaller.ts:261: [MCP] if (!config.mcpServers) {
+agent-swarm/memory-system/services/integrations/CursorHooksInstaller.ts:262: [MCP] config.mcpServers = {};
+agent-swarm/memory-system/services/integrations/CursorHooksInstaller.ts:265: [hint_b] // [ANTI-PATTERN IGNORED]: Fallback behavior - corrupt config, continue with empty
+agent-swarm/memory-system/services/integrations/CursorHooksInstaller.ts:267: [MCP] config = { mcpServers: {} };
+agent-swarm/memory-system/services/integrations/CursorHooksInstaller.ts:272: [MCP] config.mcpServers['claude-mem'] = {
+agent-swarm/memory-system/services/integrations/CursorHooksInstaller.ts:274: [MCP] args: [mcpServerPath]
+agent-swarm/memory-system/services/integrations/CursorHooksInstaller.ts:279: [MCP] console.log(`    Server path: ${mcpServerPath}`);
+agent-swarm/memory-system/services/integrations/CursorHooksInstaller.ts:424: [hint_b] // [ANTI-PATTERN IGNORED]: Fallback behavior - worker not running, use placeholder
+agent-swarm/memory-system/services/integrations/CursorHooksInstaller.ts:607: [hint_b] // [ANTI-PATTERN IGNORED]: Fallback behavior - CLI not found, continue to directory check
+agent-swarm/memory-system/services/integrations/types.ts:6: [MCP] mcpServers: {
+agent-swarm/memory-system/services/queue/SessionQueueProcessor.js:64: [hint_c] * Uses atomic claim-confirm to prevent duplicates.
+agent-swarm/memory-system/services/queue/SessionQueueProcessor.js:65: [hint_c] * Messages are claimed (marked processing) and stay in DB until confirmProcessed().
+agent-swarm/memory-system/services/queue/SessionQueueProcessor.ts:23: [hint_c] * Uses atomic claim-confirm to prevent duplicates.
+agent-swarm/memory-system/services/queue/SessionQueueProcessor.ts:24: [hint_c] * Messages are claimed (marked processing) and stay in DB until confirmProcessed().
+agent-swarm/memory-system/services/smart-file-read/parser.js:141: [hint_b] // Fallback: assume it's on PATH
+agent-swarm/memory-system/services/smart-file-read/parser.js:215: [hint_d] if (maxLen === void 0) { maxLen = 200; }
+agent-swarm/memory-system/services/smart-file-read/parser.ts:215: [hint_b] // Fallback: assume it's on PATH
+agent-swarm/memory-system/services/sqlite/PendingMessageStore.js:10: [hint_c] * Messages are persisted before processing using a claim-confirm pattern.
+agent-swarm/memory-system/services/sqlite/PendingMessageStore.js:16: [hint_c] * 3. confirmProcessed() - Deletes message after successful processing
+agent-swarm/memory-system/services/sqlite/PendingMessageStore.js:44: [hint_c] * Message stays in DB until confirmProcessed() is called.
+agent-swarm/memory-system/services/sqlite/PendingMessageStore.js:65: [hint_c] // Message will be deleted by confirmProcessed() after successful store
+agent-swarm/memory-system/services/sqlite/PendingMessageStore.js:78: [hint_c] * Confirm a message was successfully processed - DELETE it from the queue.
+agent-swarm/memory-system/services/sqlite/PendingMessageStore.js:82: [hint_c] PendingMessageStore.prototype.confirmProcessed = function (messageId) {
+agent-swarm/memory-system/services/sqlite/PendingMessageStore.js:86: [hint_c] logger_js_1.logger.debug('QUEUE', "CONFIRMED | messageId=".concat(messageId, " | deleted from queue"));
+agent-swarm/memory-system/services/sqlite/PendingMessageStore.js:172: [hint_b] * Used when SDK session is terminated and no fallback agent is available:
+agent-swarm/memory-system/services/sqlite/PendingMessageStore.ts:32: [hint_c] * Messages are persisted before processing using a claim-confirm pattern.
+agent-swarm/memory-system/services/sqlite/PendingMessageStore.ts:38: [hint_c] * 3. confirmProcessed() - Deletes message after successful processing
+agent-swarm/memory-system/services/sqlite/PendingMessageStore.ts:90: [hint_c] * Message stays in DB until confirmProcessed() is called.
+agent-swarm/memory-system/services/sqlite/PendingMessageStore.ts:122: [hint_c] // Message will be deleted by confirmProcessed() after successful store
+agent-swarm/memory-system/services/sqlite/PendingMessageStore.ts:142: [hint_c] * Confirm a message was successfully processed - DELETE it from the queue.
+agent-swarm/memory-system/services/sqlite/PendingMessageStore.ts:146: [hint_c] confirmProcessed(messageId: number): void {
+agent-swarm/memory-system/services/sqlite/PendingMessageStore.ts:150: [hint_c] logger.debug('QUEUE', `CONFIRMED | messageId=${messageId} | deleted from queue`);
+agent-swarm/memory-system/services/sqlite/PendingMessageStore.ts:283: [hint_b] * Used when SDK session is terminated and no fallback agent is available:
+agent-swarm/memory-system/services/sqlite/timeline/queries.js:44: [hint_b] * @param anchorEpoch Epoch timestamp fallback or anchor for timestamp-based queries
+agent-swarm/memory-system/services/sqlite/timeline/queries.ts:65: [hint_b] * @param anchorEpoch Epoch timestamp fallback or anchor for timestamp-based queries
+agent-swarm/memory-system/services/sync/ChromaMcpManager.js:73: [MCP] var index_js_1 = require("@modelcontextprotocol/sdk/client/index.js");
+agent-swarm/memory-system/services/sync/ChromaMcpManager.js:74: [MCP] var stdio_js_1 = require("@modelcontextprotocol/sdk/client/stdio.js");
+agent-swarm/memory-system/services/sync/ChromaMcpManager.ts:15: [MCP] import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+agent-swarm/memory-system/services/sync/ChromaMcpManager.ts:16: [MCP] import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+agent-swarm/memory-system/services/sync/ChromaMcpManager.ts:288: [MCP] // Extract text from MCP CallToolResult: { content: Array<{ type, text? }> }
+agent-swarm/memory-system/services/sync/ChromaSync.js:13: [hint_b] * Design: Fail-fast with no fallbacks - if Chroma is unavailable, syncing fails.
+agent-swarm/memory-system/services/sync/ChromaSync.ts:12: [hint_b] * Design: Fail-fast with no fallbacks - if Chroma is unavailable, syncing fails.
+agent-swarm/memory-system/services/worker-service.js:74: [MCP] var index_js_1 = require("@modelcontextprotocol/sdk/client/index.js");
+agent-swarm/memory-system/services/worker-service.js:75: [MCP] var stdio_js_1 = require("@modelcontextprotocol/sdk/client/stdio.js");
+agent-swarm/memory-system/services/worker-service.js:360: [MCP] var ModeManager, SettingsDefaultsManager_1, USER_SETTINGS_PATH, settings, chromaEnabled, modeId, PendingMessageStore, pendingStore, resetCount, formattingService, timelineService, searchManager, mcpServerPath, transport,
+agent-swarm/memory-system/services/worker-service.js:426: [MCP] mcpServerPath = path_1.default.join(__dirname, 'mcp-server.cjs');
+agent-swarm/memory-system/services/worker-service.js:430: [MCP] args: [mcpServerPath],
+agent-swarm/memory-system/services/worker-service.js:605: [hint_b] // Fallback for terminated SDK sessions (provider abstraction)
+agent-swarm/memory-system/services/worker-service.js:612: [hint_b] return [2 /*return*/, this.runFallbackForTerminatedSession(session, error)];
+agent-swarm/memory-system/services/worker-service.js:719: [hint_b] * Used to trigger graceful fallback instead of leaving pending messages stuck forever.
+agent-swarm/memory-system/services/worker-service.js:732: [hint_b] * pending messages; if no fallback available, mark messages abandoned and remove session.
+agent-swarm/memory-system/services/worker-service.js:734: [hint_b] WorkerService.prototype.runFallbackForTerminatedSession = function (session, _originalError) {
+agent-swarm/memory-system/services/worker-service.js:743: [hint_b] // Fallback agents need memorySessionId for storeObservations
+agent-swarm/memory-system/services/worker-service.js:745: [hint_b] syntheticId = "fallback-".concat(sessionDbId, "-").concat(Date.now());
+agent-swarm/memory-system/services/worker-service.js:759: [hint_b] logger_js_1.logger.warn('SDK', 'Fallback Gemini failed, trying OpenRouter', {
+agent-swarm/memory-system/services/worker-service.js:775: [hint_b] logger_js_1.logger.warn('SDK', 'Fallback OpenRouter failed', {
+agent-swarm/memory-system/services/worker-service.js:784: [hint_b] logger_js_1.logger.warn('SDK', 'No fallback available; marked pending messages abandoned', {
+agent-swarm/memory-system/services/worker-service.js:1087: [hint_c] var command, hookInitiatedCommands, port, _a, success, freed, restartFreed, pid, healthy, portInUse, pidInfo, subcommand, cursorResult, platform, event_1, workerReady, hookCommand, dryRun, generateClaudeMd, result, dryRu
+agent-swarm/memory-system/services/worker-service.js:1211: [hint_c] dryRun = process.argv.includes('--dry-run');
+agent-swarm/memory-system/services/worker-service.js:1215: [hint_c] return [4 /*yield*/, generateClaudeMd(dryRun)];
+agent-swarm/memory-system/services/worker-service.js:1221: [hint_c] dryRun = process.argv.includes('--dry-run');
+agent-swarm/memory-system/services/worker-service.js:1225: [hint_c] return [4 /*yield*/, cleanClaudeMd(dryRun)];
+agent-swarm/memory-system/services/worker-service.ts:14: [MCP] import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+agent-swarm/memory-system/services/worker-service.ts:15: [MCP] import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+agent-swarm/memory-system/services/worker-service.ts:434: [MCP] const mcpServerPath = path.join(__dirname, 'mcp-server.cjs');
+agent-swarm/memory-system/services/worker-service.ts:438: [MCP] args: [mcpServerPath],
+agent-swarm/memory-system/services/worker-service.ts:606: [hint_b] // Fallback for terminated SDK sessions (provider abstraction)
+agent-swarm/memory-system/services/worker-service.ts:613: [hint_b] return this.runFallbackForTerminatedSession(session, error);
+agent-swarm/memory-system/services/worker-service.ts:721: [hint_b] * Used to trigger graceful fallback instead of leaving pending messages stuck forever.
+agent-swarm/memory-system/services/worker-service.ts:737: [hint_b] * pending messages; if no fallback available, mark messages abandoned and remove session.
+agent-swarm/memory-system/services/worker-service.ts:739: [hint_b] private async runFallbackForTerminatedSession(
+agent-swarm/memory-system/services/worker-service.ts:747: [hint_b] // Fallback agents need memorySessionId for storeObservations
+agent-swarm/memory-system/services/worker-service.ts:749: [hint_b] const syntheticId = `fallback-${sessionDbId}-${Date.now()}`;
+agent-swarm/memory-system/services/worker-service.ts:759: [hint_b] logger.warn('SDK', 'Fallback Gemini failed, trying OpenRouter', {
+agent-swarm/memory-system/services/worker-service.ts:771: [hint_b] logger.warn('SDK', 'Fallback OpenRouter failed', {
+agent-swarm/memory-system/services/worker-service.ts:778: [hint_b] // No fallback or both failed: mark messages abandoned and remove session so queue doesn't grow
+agent-swarm/memory-system/services/worker-service.ts:782: [hint_b] logger.warn('SDK', 'No fallback available; marked pending messages abandoned', {
+agent-swarm/memory-system/services/worker-service.ts:1206: [hint_c] const dryRun = process.argv.includes('--dry-run');
+agent-swarm/memory-system/services/worker-service.ts:1208: [hint_c] const result = await generateClaudeMd(dryRun);
+agent-swarm/memory-system/services/worker-service.ts:1214: [hint_c] const dryRun = process.argv.includes('--dry-run');
+agent-swarm/memory-system/services/worker-service.ts:1216: [hint_c] const result = await cleanClaudeMd(dryRun);
+agent-swarm/memory-system/services/worker-types.ts:40: [hint_c] // CLAIM-CONFIRM FIX: Track IDs of messages currently being processed
+agent-swarm/memory-system/services/worker-types.ts:41: [hint_c] // These IDs will be confirmed (deleted) after successful storage
+agent-swarm/memory-system/services/worker/DatabaseManager.ts:32: [hint_b] // Initialize ChromaSync only if Chroma is enabled (SQLite-only fallback when disabled)
+agent-swarm/memory-system/services/worker/GeminiAgent.js:79: [hint_c] 'gemini-3-flash-preview': 5,
+agent-swarm/memory-system/services/worker/GeminiAgent.js:118: [hint_b] this.fallbackAgent = null;
+agent-swarm/memory-system/services/worker/GeminiAgent.js:123: [hint_b] * Set the fallback agent (Claude SDK) for when Gemini API fails
+agent-swarm/memory-system/services/worker/GeminiAgent.js:126: [hint_b] GeminiAgent.prototype.setFallbackAgent = function (agent) {
+agent-swarm/memory-system/services/worker/GeminiAgent.js:127: [hint_b] this.fallbackAgent = agent;
+agent-swarm/memory-system/services/worker/GeminiAgent.js:192: [hint_c] // CLAIM-CONFIRM: Track message ID for confirmProcessed() after successful storage
+agent-swarm/memory-system/services/worker/GeminiAgent.js:193: [hint_c] // The message is now in 'processing' status in DB until ResponseProcessor calls confirmProcessed()
+agent-swarm/memory-system/services/worker/GeminiAgent.js:314: [hint_b] // Check if we should fall back to Claude
+agent-swarm/memory-system/services/worker/GeminiAgent.js:315: [hint_b] if ((0, index_js_1.shouldFallbackToClaude)(error_1) && this.fallbackAgent) {
+agent-swarm/memory-system/services/worker/GeminiAgent.js:321: [hint_b] // Fall back to Claude - it will use the same session with shared conversationHistory
+agent-swarm/memory-system/services/worker/GeminiAgent.js:323: [hint_b] return [2 /*return*/, this.fallbackAgent.startSession(session, worker)];
+agent-swarm/memory-system/services/worker/GeminiAgent.js:419: [hint_c] 'gemini-3-flash-preview',
+agent-swarm/memory-system/services/worker/GeminiAgent.ts:25: [hint_b] shouldFallbackToClaude,
+agent-swarm/memory-system/services/worker/GeminiAgent.ts:28: [hint_b] type FallbackAgent
+agent-swarm/memory-system/services/worker/GeminiAgent.ts:43: [hint_c] | 'gemini-3-flash-preview';
+agent-swarm/memory-system/services/worker/GeminiAgent.ts:53: [hint_c] 'gemini-3-flash-preview': 5,
+agent-swarm/memory-system/services/worker/GeminiAgent.ts:112: [hint_b] private fallbackAgent: FallbackAgent | null = null;
+agent-swarm/memory-system/services/worker/GeminiAgent.ts:120: [hint_b] * Set the fallback agent (Claude SDK) for when Gemini API fails
+agent-swarm/memory-system/services/worker/GeminiAgent.ts:123: [hint_b] setFallbackAgent(agent: FallbackAgent): void {
+agent-swarm/memory-system/services/worker/GeminiAgent.ts:124: [hint_b] this.fallbackAgent = agent;
+agent-swarm/memory-system/services/worker/GeminiAgent.ts:192: [hint_c] // CLAIM-CONFIRM: Track message ID for confirmProcessed() after successful storage
+agent-swarm/memory-system/services/worker/GeminiAgent.ts:193: [hint_c] // The message is now in 'processing' status in DB until ResponseProcessor calls confirmProcessed()
+agent-swarm/memory-system/services/worker/GeminiAgent.ts:258: [hint_c] // Don't confirm - leave message for stale recovery
+agent-swarm/memory-system/services/worker/GeminiAgent.ts:308: [hint_c] // Don't confirm - leave message for stale recovery
+agent-swarm/memory-system/services/worker/GeminiAgent.ts:327: [hint_b] // Check if we should fall back to Claude
+agent-swarm/memory-system/services/worker/GeminiAgent.ts:328: [hint_b] if (shouldFallbackToClaude(error) && this.fallbackAgent) {
+agent-swarm/memory-system/services/worker/GeminiAgent.ts:335: [hint_b] // Fall back to Claude - it will use the same session with shared conversationHistory
+agent-swarm/memory-system/services/worker/GeminiAgent.ts:337: [hint_b] return this.fallbackAgent.startSession(session, worker);
+agent-swarm/memory-system/services/worker/GeminiAgent.ts:433: [hint_c] 'gemini-3-flash-preview',
+agent-swarm/memory-system/services/worker/OpenRouterAgent.js:73: [hint_d] var CHARS_PER_TOKEN_ESTIMATE = 4; // Conservative estimate: 1 token = 4 chars
+agent-swarm/memory-system/services/worker/OpenRouterAgent.js:76: [hint_b] this.fallbackAgent = null;
+agent-swarm/memory-system/services/worker/OpenRouterAgent.js:81: [hint_b] * Set the fallback agent (Claude SDK) for when OpenRouter API fails
+agent-swarm/memory-system/services/worker/OpenRouterAgent.js:84: [hint_b] OpenRouterAgent.prototype.setFallbackAgent = function (agent) {
+agent-swarm/memory-system/services/worker/OpenRouterAgent.js:85: [hint_b] this.fallbackAgent = agent;
+agent-swarm/memory-system/services/worker/OpenRouterAgent.js:149: [hint_c] // CLAIM-CONFIRM: Track message ID for confirmProcessed() after successful storage
+agent-swarm/memory-system/services/worker/OpenRouterAgent.js:150: [hint_c] // The message is now in 'processing' status in DB until ResponseProcessor calls confirmProcessed()
+agent-swarm/memory-system/services/worker/OpenRouterAgent.js:261: [hint_b] // Check if we should fall back to Claude
+agent-swarm/memory-system/services/worker/OpenRouterAgent.js:262: [hint_b] if ((0, index_js_1.shouldFallbackToClaude)(error_1) && this.fallbackAgent) {
+agent-swarm/memory-system/services/worker/OpenRouterAgent.js:268: [hint_b] // Fall back to Claude - it will use the same session with shared conversationHistory
+agent-swarm/memory-system/services/worker/OpenRouterAgent.js:270: [hint_b] return [2 /*return*/, this.fallbackAgent.startSession(session, worker)];
+agent-swarm/memory-system/services/worker/OpenRouterAgent.ts:26: [hint_b] shouldFallbackToClaude,
+agent-swarm/memory-system/services/worker/OpenRouterAgent.ts:27: [hint_b] type FallbackAgent,
+agent-swarm/memory-system/services/worker/OpenRouterAgent.ts:37: [hint_d] const CHARS_PER_TOKEN_ESTIMATE = 4;  // Conservative estimate: 1 token = 4 chars
+agent-swarm/memory-system/services/worker/OpenRouterAgent.ts:67: [hint_b] private fallbackAgent: FallbackAgent | null = null;
+agent-swarm/memory-system/services/worker/OpenRouterAgent.ts:75: [hint_b] * Set the fallback agent (Claude SDK) for when OpenRouter API fails
+agent-swarm/memory-system/services/worker/OpenRouterAgent.ts:78: [hint_b] setFallbackAgent(agent: FallbackAgent): void {
+agent-swarm/memory-system/services/worker/OpenRouterAgent.ts:79: [hint_b] this.fallbackAgent = agent;
+agent-swarm/memory-system/services/worker/OpenRouterAgent.ts:148: [hint_c] // CLAIM-CONFIRM: Track message ID for confirmProcessed() after successful storage
+agent-swarm/memory-system/services/worker/OpenRouterAgent.ts:149: [hint_c] // The message is now in 'processing' status in DB until ResponseProcessor calls confirmProcessed()
+agent-swarm/memory-system/services/worker/OpenRouterAgent.ts:267: [hint_b] // Check if we should fall back to Claude
+agent-swarm/memory-system/services/worker/OpenRouterAgent.ts:268: [hint_b] if (shouldFallbackToClaude(error) && this.fallbackAgent) {
+agent-swarm/memory-system/services/worker/OpenRouterAgent.ts:275: [hint_b] // Fall back to Claude - it will use the same session with shared conversationHistory
+agent-swarm/memory-system/services/worker/OpenRouterAgent.ts:277: [hint_b] return this.fallbackAgent.startSession(session, worker);
+agent-swarm/memory-system/services/worker/PaginationHelper.js:40: [hint_b] // Fallback: return original path if project name not found
+agent-swarm/memory-system/services/worker/PaginationHelper.ts:35: [hint_b] // Fallback: return original path if project name not found
+agent-swarm/memory-system/services/worker/ProcessRegistry.js:11: [hint_c] * 3. abort() is fire-and-forget with no confirmation
+agent-swarm/memory-system/services/worker/ProcessRegistry.ts:10: [hint_c] * 3. abort() is fire-and-forget with no confirmation
+agent-swarm/memory-system/services/worker/SDKAgent.js:419: [hint_c] // CLAIM-CONFIRM: Track message ID for confirmProcessed() after successful storage
+agent-swarm/memory-system/services/worker/SDKAgent.js:420: [hint_c] // The message is now in 'processing' status in DB until ResponseProcessor calls confirmProcessed()
+agent-swarm/memory-system/services/worker/SDKAgent.js:539: [hint_b] // [ANTI-PATTERN IGNORED]: Fallback behavior - which/where failed, continue to throw clear error
+agent-swarm/memory-system/services/worker/SDKAgent.ts:372: [hint_c] // CLAIM-CONFIRM: Track message ID for confirmProcessed() after successful storage
+agent-swarm/memory-system/services/worker/SDKAgent.ts:373: [hint_c] // The message is now in 'processing' status in DB until ResponseProcessor calls confirmProcessed()
+agent-swarm/memory-system/services/worker/SDKAgent.ts:474: [hint_b] // [ANTI-PATTERN IGNORED]: Fallback behavior - which/where failed, continue to throw clear error
+agent-swarm/memory-system/services/worker/SearchManager.js:281: [hint_b] // Chroma returned 0 results - this is the correct answer, don't fall back to FTS5
+agent-swarm/memory-system/services/worker/SearchManager.js:282: [hint_b] logger_js_1.logger.debug('SEARCH', 'ChromaDB found no matches (final result, no FTS5 fallback)', {});
+agent-swarm/memory-system/services/worker/SearchManager.js:1076: [hint_b] // Fall back to SQLite-only if Chroma unavailable or failed
+agent-swarm/memory-system/services/worker/SearchManager.js:1142: [hint_b] // Fall back to SQLite-only if Chroma unavailable or failed
+agent-swarm/memory-system/services/worker/SearchManager.js:1240: [hint_b] // Fall back to SQLite-only if Chroma unavailable or failed
+agent-swarm/memory-system/services/worker/SearchManager.ts:187: [hint_b] // Use user-provided dateRange if available, otherwise fall back to 90-day recency window
+agent-swarm/memory-system/services/worker/SearchManager.ts:251: [hint_b] // Chroma returned 0 results - this is the correct answer, don't fall back to FTS5
+agent-swarm/memory-system/services/worker/SearchManager.ts:252: [hint_b] logger.debug('SEARCH', 'ChromaDB found no matches (final result, no FTS5 fallback)', {});
+agent-swarm/memory-system/services/worker/SearchManager.ts:1097: [hint_b] // Fall back to SQLite-only if Chroma unavailable or failed
+agent-swarm/memory-system/services/worker/SearchManager.ts:1172: [hint_b] // Fall back to SQLite-only if Chroma unavailable or failed
+agent-swarm/memory-system/services/worker/SearchManager.ts:1288: [hint_b] // Fall back to SQLite-only if Chroma unavailable or failed
+agent-swarm/memory-system/services/worker/SessionManager.js:162: [hint_b] // Use currentUserPrompt if provided, otherwise fall back to database (first prompt)
+agent-swarm/memory-system/services/worker/SessionManager.js:201: [hint_c] processingMessageIds: [], // CLAIM-CONFIRM: Track message IDs for confirmProcessed()
+agent-swarm/memory-system/services/worker/SessionManager.js:378: [hint_b] * Used when SDK resume fails and we give up (no fallback): avoids deadlock
+agent-swarm/memory-system/services/worker/SessionManager.ts:119: [hint_b] // Use currentUserPrompt if provided, otherwise fall back to database (first prompt)
+agent-swarm/memory-system/services/worker/SessionManager.ts:159: [hint_c] processingMessageIds: [],  // CLAIM-CONFIRM: Track message IDs for confirmProcessed()
+agent-swarm/memory-system/services/worker/SessionManager.ts:343: [hint_b] * Used when SDK resume fails and we give up (no fallback): avoids deadlock
+agent-swarm/memory-system/services/worker/TimelineService.js:4: [MCP] * Extracted from mcp-server.ts to follow worker service organization pattern
+agent-swarm/memory-system/services/worker/TimelineService.ts:3: [MCP] * Extracted from mcp-server.ts to follow worker service organization pattern
+agent-swarm/memory-system/services/worker/agents/FallbackErrorHandler.js:3: [hint_b] * FallbackErrorHandler: Error detection for provider fallback
+agent-swarm/memory-system/services/worker/agents/FallbackErrorHandler.js:6: [hint_b] * - Determine if an error should trigger fallback to Claude SDK
+agent-swarm/memory-system/services/worker/agents/FallbackErrorHandler.js:10: [hint_b] exports.shouldFallbackToClaude = shouldFallbackToClaude;
+agent-swarm/memory-system/services/worker/agents/FallbackErrorHandler.js:14: [hint_b] * Check if an error should trigger fallback to Claude SDK
+agent-swarm/memory-system/services/worker/agents/FallbackErrorHandler.js:16: [hint_b] * Errors that trigger fallback:
+agent-swarm/memory-system/services/worker/agents/FallbackErrorHandler.js:24: [hint_b] * @returns true if the error should trigger fallback to Claude
+agent-swarm/memory-system/services/worker/agents/FallbackErrorHandler.js:26: [hint_b] function shouldFallbackToClaude(error) {
+agent-swarm/memory-system/services/worker/agents/FallbackErrorHandler.js:28: [hint_b] return types_js_1.FALLBACK_ERROR_PATTERNS.some(function (pattern) { return message.includes(pattern); });
+agent-swarm/memory-system/services/worker/agents/FallbackErrorHandler.ts:2: [hint_b] * FallbackErrorHandler: Error detection for provider fallback
+agent-swarm/memory-system/services/worker/agents/FallbackErrorHandler.ts:5: [hint_b] * - Determine if an error should trigger fallback to Claude SDK
+agent-swarm/memory-system/services/worker/agents/FallbackErrorHandler.ts:9: [hint_b] import { FALLBACK_ERROR_PATTERNS } from './types.js';
+agent-swarm/memory-system/services/worker/agents/FallbackErrorHandler.ts:13: [hint_b] * Check if an error should trigger fallback to Claude SDK
+agent-swarm/memory-system/services/worker/agents/FallbackErrorHandler.ts:15: [hint_b] * Errors that trigger fallback:
+agent-swarm/memory-system/services/worker/agents/FallbackErrorHandler.ts:23: [hint_b] * @returns true if the error should trigger fallback to Claude
+agent-swarm/memory-system/services/worker/agents/FallbackErrorHandler.ts:25: [hint_b] export function shouldFallbackToClaude(error: unknown): boolean {
+agent-swarm/memory-system/services/worker/agents/FallbackErrorHandler.ts:28: [hint_b] return FALLBACK_ERROR_PATTERNS.some(pattern => message.includes(pattern));
+agent-swarm/memory-system/services/worker/agents/ResponseProcessor.js:122: [hint_c] pendingStore.confirmProcessed(messageId);
+agent-swarm/memory-system/services/worker/agents/ResponseProcessor.js:125: [hint_c] logger_js_1.logger.debug('QUEUE', "CONFIRMED_BATCH | sessionDbId=".concat(session.sessionDbId, " | count=").concat(session.processingMessageIds.length, " | ids=[").concat(session.processingMessageIds.join(','), "]"));
+agent-swarm/memory-system/services/worker/agents/ResponseProcessor.js:127: [hint_c] // Clear the tracking array after confirmation
+agent-swarm/memory-system/services/worker/agents/ResponseProcessor.ts:114: [hint_c] // CLAIM-CONFIRM: Now that storage succeeded, confirm all processing messages (delete from queue)
+agent-swarm/memory-system/services/worker/agents/ResponseProcessor.ts:118: [hint_c] pendingStore.confirmProcessed(messageId);
+agent-swarm/memory-system/services/worker/agents/ResponseProcessor.ts:121: [hint_c] logger.debug('QUEUE', `CONFIRMED_BATCH | sessionDbId=${session.sessionDbId} | count=${session.processingMessageIds.length} | ids=[${session.processingMessageIds.join(',')}]`);
+agent-swarm/memory-system/services/worker/agents/ResponseProcessor.ts:123: [hint_c] // Clear the tracking array after confirmation
+agent-swarm/memory-system/services/worker/agents/index.js:10: [hint_b] * import { processAgentResponse, shouldFallbackToClaude } from './agents/index.js';
+agent-swarm/memory-system/services/worker/agents/index.js:14: [hint_b] exports.isAbortError = exports.shouldFallbackToClaude = exports.cleanupProcessedMessages = exports.broadcastSummary = exports.broadcastObservation = exports.processAgentResponse = exports.FALLBACK_ERROR_PATTERNS = void 0
+agent-swarm/memory-system/services/worker/agents/index.js:16: [hint_b] Object.defineProperty(exports, "FALLBACK_ERROR_PATTERNS", { enumerable: true, get: function () { return types_js_1.FALLBACK_ERROR_PATTERNS; } });
+agent-swarm/memory-system/services/worker/agents/index.js:28: [hint_b] var FallbackErrorHandler_js_1 = require("./FallbackErrorHandler.js");
+agent-swarm/memory-system/services/worker/agents/index.js:29: [hint_b] Object.defineProperty(exports, "shouldFallbackToClaude", { enumerable: true, get: function () { return FallbackErrorHandler_js_1.shouldFallbackToClaude; } });
+agent-swarm/memory-system/services/worker/agents/index.js:30: [hint_b] Object.defineProperty(exports, "isAbortError", { enumerable: true, get: function () { return FallbackErrorHandler_js_1.isAbortError; } });
+agent-swarm/memory-system/services/worker/agents/index.ts:9: [hint_b] * import { processAgentResponse, shouldFallbackToClaude } from './agents/index.js';
+agent-swarm/memory-system/services/worker/agents/index.ts:22: [hint_b] FallbackAgent,
+agent-swarm/memory-system/services/worker/agents/index.ts:26: [hint_b] export { FALLBACK_ERROR_PATTERNS } from './types.js';
+agent-swarm/memory-system/services/worker/agents/index.ts:38: [hint_b] export { shouldFallbackToClaude, isAbortError } from './FallbackErrorHandler.js';
+agent-swarm/memory-system/services/worker/agents/types.js:10: [hint_b] exports.FALLBACK_ERROR_PATTERNS = void 0;
+agent-swarm/memory-system/services/worker/agents/types.js:12: [hint_b] * Error codes that should trigger fallback to Claude
+agent-swarm/memory-system/services/worker/agents/types.js:14: [hint_b] exports.FALLBACK_ERROR_PATTERNS = [
+agent-swarm/memory-system/services/worker/agents/types.ts:100: [hint_b] // Fallback Agent Interface
+agent-swarm/memory-system/services/worker/agents/types.ts:104: [hint_b] * Interface for fallback agent (used by Gemini/OpenRouter to fall back to Claude)
+agent-swarm/memory-system/services/worker/agents/types.ts:106: [hint_b] export interface FallbackAgent {
+agent-swarm/memory-system/services/worker/agents/types.ts:123: [hint_b] * Error codes that should trigger fallback to Claude
+agent-swarm/memory-system/services/worker/agents/types.ts:125: [hint_b] export const FALLBACK_ERROR_PATTERNS = [
+agent-swarm/memory-system/services/worker/http/routes/DataRoutes.js:136: [MCP] // Coerce string-encoded arrays from MCP clients (e.g. "[1,2,3]" or "1,2,3")
+agent-swarm/memory-system/services/worker/http/routes/DataRoutes.js:185: [MCP] // Coerce string-encoded arrays from MCP clients (e.g. '["a","b"]' or "a,b")
+agent-swarm/memory-system/services/worker/http/routes/DataRoutes.ts:119: [MCP] // Coerce string-encoded arrays from MCP clients (e.g. "[1,2,3]" or "1,2,3")
+agent-swarm/memory-system/services/worker/http/routes/DataRoutes.ts:173: [MCP] // Coerce string-encoded arrays from MCP clients (e.g. '["a","b"]' or "a,b")
+agent-swarm/memory-system/services/worker/http/routes/SearchRoutes.js:276: [hint_c] * Generate context preview for settings modal
+agent-swarm/memory-system/services/worker/http/routes/SearchRoutes.js:277: [hint_c] * GET /api/context/preview?project=...
+agent-swarm/memory-system/services/worker/http/routes/SearchRoutes.js:279: [hint_c] _this.handleContextPreview = _this.wrapHandler(function (req, res) { return __awaiter(_this, void 0, void 0, function () {
+agent-swarm/memory-system/services/worker/http/routes/SearchRoutes.js:292: [hint_c] cwd = "/preview/".concat(projectName);
+agent-swarm/memory-system/services/worker/http/routes/SearchRoutes.js:294: [hint_c] session_id: 'preview-' + Date.now(),
+agent-swarm/memory-system/services/worker/http/routes/SearchRoutes.js:504: [hint_c] app.get('/api/context/preview', this.handleContextPreview.bind(this));
+agent-swarm/memory-system/services/worker/http/routes/SearchRoutes.ts:39: [hint_c] app.get('/api/context/preview', this.handleContextPreview.bind(this));
+agent-swarm/memory-system/services/worker/http/routes/SearchRoutes.ts:165: [hint_c] * Generate context preview for settings modal
+agent-swarm/memory-system/services/worker/http/routes/SearchRoutes.ts:166: [hint_c] * GET /api/context/preview?project=...
+agent-swarm/memory-system/services/worker/http/routes/SearchRoutes.ts:168: [hint_c] private handleContextPreview = this.wrapHandler(async (req: Request, res: Response): Promise<void> => {
+agent-swarm/memory-system/services/worker/http/routes/SearchRoutes.ts:180: [hint_c] const cwd = `/preview/${projectName}`;
+agent-swarm/memory-system/services/worker/http/routes/SearchRoutes.ts:185: [hint_c] session_id: 'preview-' + Date.now(),
+agent-swarm/memory-system/services/worker/http/routes/SessionRoutes.js:479: [hint_b] * Throws error if provider is selected but not configured (no silent fallback)
+agent-swarm/memory-system/services/worker/http/routes/SessionRoutes.ts:49: [hint_b] * Throws error if provider is selected but not configured (no silent fallback)
+agent-swarm/memory-system/services/worker/http/routes/SettingsRoutes.js:284: [hint_c] var validGeminiModels = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-3-flash-preview'];
+agent-swarm/memory-system/services/worker/http/routes/SettingsRoutes.js:286: [hint_c] return { valid: false, error: 'CLAUDE_MEM_GEMINI_MODEL must be one of: gemini-2.5-flash-lite, gemini-2.5-flash, gemini-3-flash-preview' };
+agent-swarm/memory-system/services/worker/http/routes/SettingsRoutes.ts:245: [hint_c] const validGeminiModels = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-3-flash-preview'];
+agent-swarm/memory-system/services/worker/http/routes/SettingsRoutes.ts:247: [hint_c] return { valid: false, error: 'CLAUDE_MEM_GEMINI_MODEL must be one of: gemini-2.5-flash-lite, gemini-2.5-flash, gemini-3-flash-preview' };
+agent-swarm/memory-system/services/worker/search/SearchOrchestrator.js:3: [hint_b] * SearchOrchestrator - Coordinates search strategies and handles fallback logic
+agent-swarm/memory-system/services/worker/search/SearchOrchestrator.js:9: [hint_b] * 4. Handles fallbacks on failure
+agent-swarm/memory-system/services/worker/search/SearchOrchestrator.js:93: [hint_b] return [4 /*yield*/, this.executeWithFallback(options)];
+agent-swarm/memory-system/services/worker/search/SearchOrchestrator.js:102: [hint_b] * Execute search with fallback logic
+agent-swarm/memory-system/services/worker/search/SearchOrchestrator.js:104: [hint_b] SearchOrchestrator.prototype.executeWithFallback = function (options) {
+agent-swarm/memory-system/services/worker/search/SearchOrchestrator.js:106: [hint_b] var result, fallbackResult;
+agent-swarm/memory-system/services/worker/search/SearchOrchestrator.js:124: [hint_b] // Chroma failed - fall back to SQLite for filter-only
+agent-swarm/memory-system/services/worker/search/SearchOrchestrator.js:126: [hint_b] return [4 /*yield*/, this.sqliteStrategy.search(__assign(__assign({}, options), { query: undefined // Remove query for SQLite fallback
+agent-swarm/memory-system/services/worker/search/SearchOrchestrator.js:129: [hint_b] fallbackResult = _a.sent();
+agent-swarm/memory-system/services/worker/search/SearchOrchestrator.js:130: [hint_b] return [2 /*return*/, __assign(__assign({}, fallbackResult), { fellBack: true })];
+agent-swarm/memory-system/services/worker/search/SearchOrchestrator.ts:2: [hint_b] * SearchOrchestrator - Coordinates search strategies and handles fallback logic
+agent-swarm/memory-system/services/worker/search/SearchOrchestrator.ts:8: [hint_b] * 4. Handles fallbacks on failure
+agent-swarm/memory-system/services/worker/search/SearchOrchestrator.ts:75: [hint_b] return await this.executeWithFallback(options);
+agent-swarm/memory-system/services/worker/search/SearchOrchestrator.ts:79: [hint_b] * Execute search with fallback logic
+agent-swarm/memory-system/services/worker/search/SearchOrchestrator.ts:81: [hint_b] private async executeWithFallback(
+agent-swarm/memory-system/services/worker/search/SearchOrchestrator.ts:100: [hint_b] // Chroma failed - fall back to SQLite for filter-only
+agent-swarm/memory-system/services/worker/search/SearchOrchestrator.ts:102: [hint_b] const fallbackResult = await this.sqliteStrategy.search({
+agent-swarm/memory-system/services/worker/search/SearchOrchestrator.ts:104: [hint_b] query: undefined // Remove query for SQLite fallback
+agent-swarm/memory-system/services/worker/search/SearchOrchestrator.ts:108: [hint_b] ...fallbackResult,
+agent-swarm/memory-system/services/worker/search/SearchOrchestrator.ts:133: [hint_b] // Fallback to SQLite
+agent-swarm/memory-system/services/worker/search/SearchOrchestrator.ts:153: [hint_b] // Fallback to SQLite
+agent-swarm/memory-system/services/worker/search/SearchOrchestrator.ts:177: [hint_b] // Fallback to SQLite
+agent-swarm/memory-system/services/worker/search/strategies/ChromaSearchStrategy.js:161: [hint_b] // Return empty result - caller may try fallback strategy
+agent-swarm/memory-system/services/worker/search/strategies/ChromaSearchStrategy.ts:142: [hint_b] // Return empty result - caller may try fallback strategy
+agent-swarm/memory-system/services/worker/search/strategies/HybridSearchStrategy.ts:115: [hint_b] // Fall back to metadata-only results
+agent-swarm/memory-system/services/worker/search/strategies/SQLiteSearchStrategy.js:11: [hint_b] * Used when: No query text is provided, or as a fallback when Chroma fails
+agent-swarm/memory-system/services/worker/search/strategies/SQLiteSearchStrategy.js:90: [hint_b] // Also used as fallback when Chroma is unavailable
+agent-swarm/memory-system/services/worker/search/strategies/SQLiteSearchStrategy.ts:10: [hint_b] * Used when: No query text is provided, or as a fallback when Chroma fails
+agent-swarm/memory-system/services/worker/search/strategies/SQLiteSearchStrategy.ts:34: [hint_b] // Also used as fallback when Chroma is unavailable
+agent-swarm/memory-system/services/worker/search/types.ts:106: [hint_b] /** Whether fallback was triggered */
+agent-swarm/memory-system/shared/EnvManager.js:221: [hint_b] // 4. Pass through Claude CLI's OAuth token if available (fallback for CLI subscription billing)
+agent-swarm/memory-system/shared/EnvManager.ts:222: [hint_b] // 4. Pass through Claude CLI's OAuth token if available (fallback for CLI subscription billing)
+agent-swarm/memory-system/shared/SettingsDefaultsManager.js:75: [hint_b] * Load settings from file with fallback to defaults
+agent-swarm/memory-system/shared/SettingsDefaultsManager.ts:24: [hint_c] CLAUDE_MEM_GEMINI_MODEL: string;  // 'gemini-2.5-flash-lite' | 'gemini-2.5-flash' | 'gemini-3-flash-preview'
+agent-swarm/memory-system/shared/SettingsDefaultsManager.ts:179: [hint_b] * Load settings from file with fallback to defaults
+agent-swarm/memory-system/shared/timeline-formatting.js:30: [hint_b] logger_js_1.logger.debug('PARSER', 'Failed to parse JSON array, using empty fallback', {
+agent-swarm/memory-system/shared/timeline-formatting.js:31: [hint_c] preview: json === null || json === void 0 ? void 0 : json.substring(0, 50)
+agent-swarm/memory-system/shared/timeline-formatting.js:94: [hint_b] // Fall back to files_read
+agent-swarm/memory-system/shared/timeline-formatting.ts:20: [hint_b] logger.debug('PARSER', 'Failed to parse JSON array, using empty fallback', {
+agent-swarm/memory-system/shared/timeline-formatting.ts:21: [hint_c] preview: json?.substring(0, 50)
+agent-swarm/memory-system/shared/timeline-formatting.ts:94: [hint_b] // Fall back to files_read
+agent-swarm/memory-system/supervisor/index.js:121: [hint_b] logger_js_1.logger.debug('SYSTEM', 'Supervisor shutdown fallback failed', {}, stopError_1);
+agent-swarm/memory-system/supervisor/index.ts:77: [hint_b] logger.debug('SYSTEM', 'Supervisor shutdown fallback failed', {}, stopError as Error);
+agent-swarm/memory-system/ui/viewer/App.js:63: [hint_c] var _b = (0, react_1.useState)(false), contextPreviewOpen = _b[0], setContextPreviewOpen = _b[1];
+agent-swarm/memory-system/ui/viewer/App.js:92: [hint_c] // Toggle context preview modal
+agent-swarm/memory-system/ui/viewer/App.js:93: [hint_c] var toggleContextPreview = (0, react_1.useCallback)(function () {
+agent-swarm/memory-system/ui/viewer/App.js:94: [hint_c] setContextPreviewOpen(function (prev) { return !prev; });
+agent-swarm/memory-system/ui/viewer/App.js:141: [hint_c] <Header_1.Header isConnected={isConnected} projects={projects} currentFilter={currentFilter} onFilterChange={setCurrentFilter} isProcessing={isProcessing} queueDepth={queueDepth} themePreference={preference} onThemeChang
+agent-swarm/memory-system/ui/viewer/App.js:145: [hint_c] <ContextSettingsModal_1.ContextSettingsModal isOpen={contextPreviewOpen} onClose={toggleContextPreview} settings={settings} onSave={saveSettings} isSaving={isSaving} saveStatus={saveStatus}/>
+agent-swarm/memory-system/ui/viewer/components/ContextSettingsModal.js:16: [hint_c] var TerminalPreview_1 = require("./TerminalPreview");
+agent-swarm/memory-system/ui/viewer/components/ContextSettingsModal.js:17: [hint_c] var useContextPreview_1 = require("../hooks/useContextPreview");
+agent-swarm/memory-system/ui/viewer/components/ContextSettingsModal.js:72: [hint_c] // Get context preview based on current form state
+agent-swarm/memory-system/ui/viewer/components/ContextSettingsModal.js:73: [hint_c] var _c = (0, useContextPreview_1.useContextPreview)(formState), preview = _c.preview, isLoading = _c.isLoading, error = _c.error, projects = _c.projects, selectedProject = _c.selectedProject, setSelectedProject = _c.setS
+agent-swarm/memory-system/ui/viewer/components/ContextSettingsModal.js:106: [hint_c] <label className="preview-selector">
+agent-swarm/memory-system/ui/viewer/components/ContextSettingsModal.js:107: [hint_c] Preview for:
+agent-swarm/memory-system/ui/viewer/components/ContextSettingsModal.js:123: [hint_c] {/* Left column - Terminal Preview */}
+agent-swarm/memory-system/ui/viewer/components/ContextSettingsModal.js:124: [hint_c] <div className="preview-column">
+agent-swarm/memory-system/ui/viewer/components/ContextSettingsModal.js:125: [hint_c] <div className="preview-content">
+agent-swarm/memory-system/ui/viewer/components/ContextSettingsModal.js:127: [hint_c] Error loading preview: {error}
+agent-swarm/memory-system/ui/viewer/components/ContextSettingsModal.js:128: [hint_c] </div>) : (<TerminalPreview_1.TerminalPreview content={preview} isLoading={isLoading}/>)}
+agent-swarm/memory-system/ui/viewer/components/ContextSettingsModal.js:195: [hint_c] <option value="gemini-3-flash-preview">gemini-3-flash-preview (5 RPM free)</option>
+agent-swarm/memory-system/ui/viewer/components/Header.js:9: [hint_c] var isConnected = _a.isConnected, projects = _a.projects, currentFilter = _a.currentFilter, onFilterChange = _a.onFilterChange, isProcessing = _a.isProcessing, queueDepth = _a.queueDepth, themePreference = _a.themePrefer
+agent-swarm/memory-system/ui/viewer/components/Header.js:44: [hint_c] <button className="settings-btn" onClick={onContextPreviewToggle} title="Settings">
+agent-swarm/memory-system/ui/viewer/components/LogsModal.js:185: [hint_c] if (!confirm('Are you sure you want to clear all logs?')) {
+agent-swarm/memory-system/ui/viewer/components/ObservationCard.js:18: [hint_b] // Fallback: if path contains project name, strip everything before it
+agent-swarm/memory-system/ui/viewer/components/TerminalPreview.js:3: [hint_c] exports.TerminalPreview = TerminalPreview;

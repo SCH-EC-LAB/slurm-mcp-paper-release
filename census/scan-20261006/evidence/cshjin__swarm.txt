@@ -1,0 +1,71 @@
+mcp_server/polaris.py:4: [slurm_ident] Supports SLURM, PBS, and SGE schedulers
+mcp_server/polaris.py:19: [MCP] from mcp.server import Server
+mcp_server/polaris.py:20: [MCP] from mcp.types import (
+mcp_server/polaris.py:31: [MCP] import mcp.server.stdio
+mcp_server/polaris.py:63: [SLURM] 'squeue': 'slurm',
+mcp_server/polaris.py:75: [hint_b] # Default fallback
+mcp_server/polaris.py:76: [slurm_ident] return 'slurm'
+mcp_server/polaris.py:84: [slurm_ident] if self.scheduler_type == 'slurm':
+mcp_server/polaris.py:85: [slurm_ident] return await self._submit_slurm_job(
+mcp_server/polaris.py:97: [slurm_ident] async def _submit_slurm_job(self, script_content: str, job_name: str,
+mcp_server/polaris.py:100: [slurm_ident] """Submit job using SLURM"""
+mcp_server/polaris.py:102: [slurm_ident] # Create SLURM script
+mcp_server/polaris.py:103: [slurm_ident] slurm_script = f"""#!/bin/bash
+mcp_server/polaris.py:104: [SLURM] #SBATCH --job-name={job_name or 'mcp_job'}
+mcp_server/polaris.py:105: [SLURM] #SBATCH --nodes={nodes}
+mcp_server/polaris.py:106: [SLURM] #SBATCH --cpus-per-task={cpus_per_task}
+mcp_server/polaris.py:107: [SLURM] #SBATCH --mem={memory}
+mcp_server/polaris.py:108: [SLURM] #SBATCH --time={time_limit}
+mcp_server/polaris.py:111: [SLURM] slurm_script += f"#SBATCH --partition={partition}\n"
+mcp_server/polaris.py:113: [slurm_ident] slurm_script += f"""
+mcp_server/polaris.py:114: [SLURM] #SBATCH --output=%j.out
+mcp_server/polaris.py:115: [SLURM] #SBATCH --error=%j.err
+mcp_server/polaris.py:124: [slurm_ident] f.write(slurm_script)
+mcp_server/polaris.py:128: [SLURM] ['sbatch', script_path],
+mcp_server/polaris.py:214: [slurm_ident] if self.scheduler_type == 'slurm':
+mcp_server/polaris.py:215: [slurm_ident] return await self._query_slurm_jobs(job_id, user)
+mcp_server/polaris.py:221: [slurm_ident] async def _query_slurm_jobs(self, job_id: str = "", user: str = "") -> List[JobInfo]:
+mcp_server/polaris.py:222: [slurm_ident] """Query SLURM jobs"""
+mcp_server/polaris.py:224: [SLURM] cmd = ['squeue', '--format=%i|%j|%T|%u|%P|%D|%M|%V', '--noheader']
+mcp_server/polaris.py:289: [slurm_ident] if self.scheduler_type == 'slurm':
+mcp_server/polaris.py:290: [SLURM] cmd = ['scancel', job_id]
+mcp_server/polaris.py:484: [MCP] async with mcp.server.stdio.stdio_server() as (read_stream, write_stream):
+mcp_server/sophia.py:19: [MCP] from mcp.server.fastmcp import FastMCP
+mcp_server/sophia.py:22: [MCP] # Initialize FastMCP Server
+mcp_server/sophia.py:23: [MCP] sophia_mcp = FastMCP("ALCF Sophia HPC")
+pbs_mcp/__init__.py:13: [MCP] from .servers.pbs_server import PBSMCPServer
+pbs_mcp/__init__.py:16: [MCP] __all__ = ["PBSMCPServer", "ClusterConfig"]
+pbs_mcp/config/cluster_config.py:96: [hint_b] # Fall back to environment variables
+pbs_mcp/servers/pbs_server.py:18: [MCP] from mcp.server.fastmcp import FastMCP
+pbs_mcp/servers/pbs_server.py:70: [MCP] class PBSMCPServer:
+pbs_mcp/servers/pbs_server.py:89: [MCP] # Initialize FastMCP Server
+pbs_mcp/servers/pbs_server.py:90: [MCP] self.mcp = FastMCP(f"{self.config.name} PBS MCP Server")
+pbs_mcp/servers/pbs_server.py:96: [MCP] @self.mcp.tool()
+pbs_mcp/servers/pbs_server.py:101: [MCP] @self.mcp.tool()
+pbs_mcp/servers/pbs_server.py:106: [MCP] @self.mcp.tool()
+pbs_mcp/servers/pbs_server.py:111: [MCP] @self.mcp.tool()
+pbs_mcp/servers/pbs_server.py:116: [MCP] @self.mcp.tool()
+pbs_mcp/servers/pbs_server.py:121: [MCP] @self.mcp.tool()
+pbs_mcp/servers/pbs_server.py:126: [MCP] @self.mcp.tool()
+pbs_mcp/servers/pbs_server.py:131: [MCP] @self.mcp.tool()
+pbs_mcp/servers/pbs_server.py:136: [MCP] @self.mcp.tool()
+pbs_mcp/servers/pbs_server.py:142: [MCP] @self.mcp.tool()
+pbs_mcp/servers/pbs_server.py:147: [MCP] @self.mcp.tool()
+pbs_mcp/servers/pbs_server.py:152: [MCP] @self.mcp.tool()
+pbs_mcp_cli.py:18: [MCP] from pbs_mcp.servers.pbs_server import PBSMCPServer
+pbs_mcp_cli.py:112: [MCP] server = PBSMCPServer(config)
+run_sophia_mcp.py:15: [MCP] from mcp_server.sophia import sophia_mcp
+setup.py:41: [hint_c] "License :: OSI Approved :: MIT License",
+setup_cline.sh:6: [MCP] if [[ ! -f "mcp_server/sophia.py" ]]; then
+test_pbs_mcp.py:22: [MCP] from pbs_mcp.servers.pbs_server import PBSMCPServer
+test_pbs_mcp.py:90: [MCP] from pbs_mcp import PBSMCPServer, ClusterConfig
+test_pbs_mcp.py:146: [MCP] server = PBSMCPServer(config)
+test_pbs_mcp.py:157: [MCP] server = PBSMCPServer(config)
+test_pbs_mcp.py:188: [MCP] server = PBSMCPServer(config)
+test_pbs_mcp.py:214: [MCP] server = PBSMCPServer(config)
+test_pbs_mcp.py:237: [MCP] server = PBSMCPServer(config)
+test_sophia_mcp.py:9: [MCP] from mcp_server.sophia import (
+test_sophia_mcp.py:86: [MCP] from mcp_server.sophia import get_job_info, get_queue_info, get_node_info
+tests/test_pbs_server.py:8: [MCP] from pbs_mcp.servers.pbs_server import PBSMCPServer, JobScript
+tests/test_pbs_server.py:12: [MCP] class TestPBSMCPServer:
+tests/test_pbs_server.py:29: [MCP] return PBSMCPServer(test_config)

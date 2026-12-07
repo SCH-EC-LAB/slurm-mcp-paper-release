@@ -1,0 +1,600 @@
+compute_agent/agent.py:10: [hint_b] # Argolis / Vertex AI settings: disable mTLS proxy fallback and ensure clean auth
+compute_agent/agent.py:17: [MCP] from google.adk.tools import McpToolset
+compute_agent/agent.py:19: [MCP] from mcp import StdioServerParameters
+compute_agent/agent.py:27: [MCP] def get_mcp_toolset() -> McpToolset:
+compute_agent/agent.py:28: [MCP] """Configure McpToolset for either remote Cloud Run (SSE) or local subprocess (stdio)."""
+compute_agent/agent.py:29: [MCP] mcp_server_url = os.getenv("MCP_SERVER_URL")
+compute_agent/agent.py:31: [MCP] if mcp_server_url:
+compute_agent/agent.py:34: [MCP] mcp_server_url
+compute_agent/agent.py:35: [MCP] if mcp_server_url.endswith("/sse")
+compute_agent/agent.py:36: [MCP] else f"{mcp_server_url.rstrip('/')}/sse"
+compute_agent/agent.py:43: [MCP] parsed = urlparse(mcp_server_url)
+compute_agent/agent.py:50: [MCP] return McpToolset(
+compute_agent/agent.py:59: [hint_b] # Local development / fallback via stdio subprocess
+compute_agent/agent.py:60: [MCP] return McpToolset(
+compute_agent/agent.py:64: [MCP] args=["-m", "agentic_compute.mcp_server"],
+compute_agent/agent.py:87: [hint_c] - Separate confirmed facts from hypotheses, identify origins, and formulate concrete actions with consequences.
+compute_agent/agent.py:95: [hint_b] 4. Governed Execution with Controlled Fallback (execute_plan_controlled, select_fallback_plan):
+compute_agent/agent.py:98: [hint_c] * Validation: Require explicit operator approval before submitting.
+compute_agent/agent.py:100: [hint_b] - After a preemption, a stockout or a failed attempt, call select_fallback_plan to obtain
+compute_agent/agent.py:102: [hint_c] carries requires_approval, and rungs that break the workload's declared constraints are
+compute_agent/agent.py:106: [hint_c] yourself permission: caller-supplied approval flags are ignored, an approval must be
+compute_agent/agent.py:107: [hint_c] recorded by the operator against a concrete plan_id, and the delegated budget and retry
+compute_agent/agent.py:110: [hint_c] same action with different flags, a different plan_id or a wider profile: the constraints
+compute_agent/agent.py:111: [hint_b] declared on the workload (allowed regions and zones, Spot, fallback to Standard) are
+compute_agent/agent.py:127: [slurm_ident] Never assume the underlying runtime is a simulator, Slurm, Ray, or Kubernetes.
+compute_agent/app.py:53: [slurm_ident] must be told. A deployment where the MCP server talks to Slurm while this
+compute_agent/app.py:54: [slurm_ident] service runs the simulator used to show a live Slurm snapshot next to
+compute_agent/app.py:107: [MCP] mcp_server_url: Optional[str] = None
+compute_agent/app.py:127: [MCP] "mcp_server_url": os.getenv("MCP_SERVER_URL", "local-stdio"),
+compute_agent/app.py:137: [slurm_ident] runtime. When that runtime is Slurm the snapshot is read from it too, so
+compute_agent/app.py:143: [MCP] mcp_server_url = os.getenv("MCP_SERVER_URL")
+compute_agent/app.py:144: [MCP,slurm_ident] if mcp_server_url and execution_runtime != "slurm":
+compute_agent/app.py:148: [MCP] parsed = urlparse(mcp_server_url)
+compute_agent/app.py:160: [MCP] payload["snapshot_source"] = "mcp_server"
+compute_agent/app.py:173: [MCP] from agentic_compute.mcp_server import _runtime
+compute_agent/app.py:179: [slurm_ident] "slurm_verification": getattr(_runtime, "last_slurm_action", None),
+compute_agent/app.py:194: [MCP] mcp_server_url = os.getenv("MCP_SERVER_URL")
+compute_agent/app.py:195: [MCP] if mcp_server_url:
+compute_agent/app.py:199: [MCP] parsed = urlparse(mcp_server_url)
+compute_agent/app.py:213: [MCP] from agentic_compute.mcp_server import _runtime
+compute_agent/app.py:235: [MCP] mcp_server_url = os.getenv("MCP_SERVER_URL")
+compute_agent/app.py:236: [MCP] if mcp_server_url:
+compute_agent/app.py:240: [MCP] parsed = urlparse(mcp_server_url)
+compute_agent/app.py:314: [hint_b] "allow_fallback_to_standard": allow_std,
+compute_agent/app.py:358: [slurm_ident] """Diagnose blockers across Slurm, GCP APIs, and application logs."""
+compute_agent/app.py:372: [slurm_ident] # request diagnosed through the dashboard lost the Slurm-side evidence
+compute_agent/app.py:375: [slurm_ident] slurm_job_details = data.get("slurm_job_details")
+compute_agent/app.py:376: [slurm_ident] if not isinstance(slurm_job_details, dict):
+compute_agent/app.py:377: [slurm_ident] slurm_job_details = None
+compute_agent/app.py:386: [slurm_ident] slurm_job_details=slurm_job_details,
+compute_agent/app.py:396: [hint_c] an agent cannot invent a plan id and then claim it was approved.
+compute_agent/app.py:413: [hint_c] "workload so they can later be approved and executed."
+compute_agent/app.py:425: [slurm_ident] # dashboard recommends plans the Slurm cluster rejects.
+compute_agent/app.py:437: [hint_b] # (allowed regions and zones, Spot, fallback to Standard) have to be
+compute_agent/app.py:456: [hint_c] logger.warning("Could not register plan %s: %s", plan_dict.get("plan_id"), exc)
+compute_agent/app.py:463: [hint_c] "No compatible plan was produced, so nothing was registered for approval."
+compute_agent/app.py:469: [hint_c] @app.post("/api/plans/approve")
+compute_agent/app.py:470: [hint_c] async def approve_plan_endpoint(request: Request) -> dict[str, Any]:
+compute_agent/app.py:471: [hint_c] """Record an operator approval for a plan, in validation mode.
+compute_agent/app.py:473: [hint_c] The approval is written to the governance store, which is the only source
+compute_agent/app.py:476: [hint_c] display a phantom approval.
+compute_agent/app.py:486: [hint_c] plan_id = body.get("plan_id")
+compute_agent/app.py:487: [hint_c] if not plan_id:
+compute_agent/app.py:488: [hint_c] raise HTTPException(status_code=400, detail="plan_id is required")
+compute_agent/app.py:491: [hint_c] approved_by = body.get("approved_by") or "operator"
+compute_agent/app.py:494: [hint_c] result = gov.approve_plan(plan_id, workload_id=workload_id, approved_by=approved_by)
+compute_agent/app.py:501: [hint_c] # Mirror the approval into history for reporting; failure here must not
+compute_agent/app.py:502: [hint_c] # invalidate the authoritative approval, but it is surfaced.
+compute_agent/app.py:504: [hint_c] get_history_store().approve_execution_plan(plan_id)
+compute_agent/app.py:507: [hint_c] logger.warning("History mirror of approval %s failed: %s", plan_id, exc)
+compute_agent/app.py:580: [hint_b] @app.post("/api/workloads/{workload_id}/fallback")
+compute_agent/app.py:581: [hint_b] async def evaluate_fallback_endpoint(workload_id: str, request: Request) -> dict[str, Any]:
+compute_agent/app.py:582: [hint_b] """Propose the next rung of the controlled fallback ladder.
+compute_agent/app.py:586: [hint_b] the product is "execution *with a controlled fallback plan*", and
+compute_agent/app.py:587: [hint_b] ``execute_plan_controlled`` even advertised "fallback handling" while no
+compute_agent/app.py:592: [hint_c] approval and the ceilings are enforced.
+compute_agent/app.py:597: [MCP] from agentic_compute.mcp_server import _runtime
+compute_agent/app.py:608: [hint_c] current_plan_id = body.get("current_plan_id")
+compute_agent/app.py:609: [hint_c] if current_plan is None and current_plan_id:
+compute_agent/app.py:610: [hint_c] match = gov.get_registered_plan(current_plan_id)
+compute_agent/app.py:615: [hint_c] f"Plan '{current_plan_id}' is not registered for workload "
+compute_agent/app.py:623: [hint_c] detail="current_plan or current_plan_id is required to know what is being replaced.",
+compute_agent/app.py:635: [hint_b] verdict = controller.evaluate_fallback_ladder_with_details(
+compute_agent/app.py:658: [hint_c] "enforces the control mode, the approval and the delegated ceilings."
+compute_agent/app.py:675: [MCP] from agentic_compute.mcp_server import _runtime
+compute_agent/app.py:686: [hint_c] is_approved = bool(body.get("is_operator_approved", False))
+compute_agent/app.py:687: [hint_c] approved_plan_id = body.get("approved_plan_id")
+compute_agent/app.py:691: [hint_c] if not plan.get("plan_id"):
+compute_agent/app.py:692: [hint_c] raise HTTPException(status_code=400, detail="plan.plan_id is required")
+compute_agent/app.py:701: [hint_c] is_operator_approved=is_approved,
+compute_agent/app.py:702: [hint_c] approved_plan_id=approved_plan_id,
+compute_agent/app.py:884: [hint_d] @app.get("/api/benchmarks")
+compute_agent/app.py:885: [hint_d] def get_benchmarks_endpoint(key: str = "default") -> dict[str, Any]:
+compute_agent/app.py:886: [hint_d] """Fetch continuous benchmark metrics."""
+compute_agent/app.py:889: [hint_d] metrics = store.get_benchmark_metrics(key)
+compute_agent/app.py:890: [hint_d] return {"benchmark": metrics}
+compute_agent/app.py:971: [MCP] mcp_server_url=os.getenv("MCP_SERVER_URL"),
+scripts/deploy_services.sh:12: [slurm_ident] # 1. Check for Slurm secret in Secret Manager
+scripts/deploy_services.sh:14: [slurm_ident] if [ -n "${SLURM_SECRET_NAME:-}" ] && [ "$SLURM_SECRET_NAME" != "none" ]; then
+scripts/deploy_services.sh:15: [slurm_ident] if gcloud secrets describe "$SLURM_SECRET_NAME" --project="$PROJECT_ID" >/dev/null 2>&1; then
+scripts/deploy_services.sh:16: [slurm_ident] echo "Binding secret $SLURM_SECRET_NAME to SLURM_JWT_TOKEN"
+scripts/deploy_services.sh:17: [slurm_ident] SECRET_FLAG="--set-secrets=SLURM_JWT_TOKEN=${SLURM_SECRET_NAME}:latest"
+scripts/deploy_services.sh:19: [slurm_ident] echo "Notice: Secret $SLURM_SECRET_NAME not viewable or not found via describe. Attempting direct secret binding."
+scripts/deploy_services.sh:20: [slurm_ident] SECRET_FLAG="--set-secrets=SLURM_JWT_TOKEN=${SLURM_SECRET_NAME}:latest"
+scripts/deploy_services.sh:44: [slurm_ident] --set-env-vars="COMPUTE_RUNTIME=slurm,SLURM_REST_URL=${SLURM_REST_URL},MCP_TRANSPORT=sse" \
+scripts/deploy_services.sh:58: [MCP] AGENT_ENV_VARS="MCP_SERVER_URL=${MCP_URL},GOOGLE_GENAI_USE_VERTEXAI=TRUE,AGENTIC_COMPUTE_MODEL=${MODEL},GOOGLE_CLOUD_PROJECT=${PROJECT_ID},GOOGLE_CLOUD_LOCATION=${REGION}"
+scripts/deploy_services.sh:63: [slurm_ident] # (compute_agent/app.py), never through the MCP server. Without the Slurm
+scripts/deploy_services.sh:67: [slurm_ident] AGENT_COMPUTE_RUNTIME="${AGENT_COMPUTE_RUNTIME:-slurm}"
+scripts/deploy_services.sh:68: [slurm_ident] if [ "$AGENT_COMPUTE_RUNTIME" = "slurm" ]; then
+scripts/deploy_services.sh:69: [slurm_ident] echo "Connecting $AGENT_SERVICE_NAME to Slurm at $SLURM_REST_URL"
+scripts/deploy_services.sh:70: [slurm_ident] AGENT_ENV_VARS="${AGENT_ENV_VARS},COMPUTE_RUNTIME=slurm,SLURM_REST_URL=${SLURM_REST_URL}"
+scripts/deploy_services.sh:73: [slurm_ident] AGENT_SECRETS="SLURM_JWT_TOKEN=${SLURM_SECRET_NAME}:latest"
+scripts/deploy_services.sh:76: [slurm_ident] echo "Notice: $AGENT_SERVICE_NAME runs the simulator (AGENT_COMPUTE_RUNTIME=$AGENT_COMPUTE_RUNTIME); dashboard runs will not reach Slurm."
+scripts/setup_ci_cd.sh:14: [slurm_ident] VPC_NETWORK="${VPC_NETWORK:-hpc-slurm-net}"
+scripts/setup_ci_cd.sh:15: [slurm_ident] VPC_SUBNET="${VPC_SUBNET:-hpc-slurm-primary-subnet}"
+scripts/setup_ci_cd.sh:16: [SLURM] SLURM_REST_URL="${SLURM_REST_URL:-http://10.0.0.4:6842/slurm/v0.0.41}"
+scripts/setup_ci_cd.sh:17: [slurm_ident] SLURM_SECRET_NAME="${SLURM_SECRET_NAME:-slurm-jwt-token}"
+scripts/setup_ci_cd.sh:70: [slurm_ident] # 4. Optional: Create placeholder secret for Slurm JWT token if missing
+scripts/setup_ci_cd.sh:71: [slurm_ident] if ! gcloud secrets describe "$SLURM_SECRET_NAME" --project="$PROJECT_ID" >/dev/null 2>&1; then
+scripts/setup_ci_cd.sh:72: [slurm_ident] echo "==> Creating secret '$SLURM_SECRET_NAME' in Secret Manager..."
+scripts/setup_ci_cd.sh:73: [slurm_ident] gcloud secrets create "$SLURM_SECRET_NAME" \
+scripts/setup_ci_cd.sh:76: [slurm_ident] echo "Please add your Slurm JWT token using:"
+scripts/setup_ci_cd.sh:77: [slurm_ident] echo "  echo -n 'YOUR_JWT_TOKEN' | gcloud secrets versions add $SLURM_SECRET_NAME --data-file=-"
+scripts/setup_ci_cd.sh:98: [slurm_ident] --substitutions="_REGION=${REGION},_ARTIFACT_REPO=${ARTIFACT_REPO},_VPC_NETWORK=${VPC_NETWORK},_VPC_SUBNET=${VPC_SUBNET},_SLURM_REST_URL=${SLURM_REST_URL},_SLURM_SECRET_NAME=${SLURM_SECRET_NAME}" \
+src/agentic_compute/anomaly_detector.py:112: [hint_b] "recommended_action": "Evaluate fallback plan or downscale vCPU allocation if SLA slack permits.",
+src/agentic_compute/anomaly_detector.py:126: [hint_b] "recommended_action": "Switch immediately to 100% Spot fallback rung or trigger checkpoint & pause.",
+src/agentic_compute/anomaly_detector.py:246: [hint_c] approved = r.get("approved_plan") or {}
+src/agentic_compute/anomaly_detector.py:247: [hint_c] prov = str(approved.get("provisioning_model") or "100% Standard")
+src/agentic_compute/anomaly_detector.py:257: [hint_c] cpu = int(approved.get("cpu") or 4)
+src/agentic_compute/anomaly_detector.py:258: [hint_c] gpu = int(approved.get("gpu") or 0)
+src/agentic_compute/anomaly_detector.py:259: [hint_c] region = str(approved.get("region") or "us-central1")
+src/agentic_compute/anomaly_detector.py:265: [hint_c] machine_type=approved.get("machine_type"),
+src/agentic_compute/anomaly_detector.py:274: [hint_d] # SLA evaluation. Only a measured duration says whether the deadline
+src/agentic_compute/capacity_advisor.py:156: [hint_d] base_preemption = 0.09
+src/agentic_compute/capacity_advisor.py:160: [hint_d] base_preemption = 0.15
+src/agentic_compute/capacity_advisor.py:164: [hint_d] base_preemption = 0.19
+src/agentic_compute/capacity_advisor.py:168: [hint_d] base_preemption = 0.22
+src/agentic_compute/capacity_advisor.py:172: [hint_d] base_preemption = 0.16
+src/agentic_compute/capacity_advisor.py:718: [hint_c] f"authorisation cannot be confirmed."
+src/agentic_compute/capacity_advisor.py:964: [hint_c] 4. actually_allocated (confirmed cluster allocation)
+src/agentic_compute/capacity_advisor.py:987: [hint_b] if workload.allow_fallback_to_standard or not prov_models:
+src/agentic_compute/capacity_search.py:73: [hint_b] allow_fallback_to_standard=True if allow_standard is None else allow_standard,
+src/agentic_compute/capacity_search.py:86: [hint_b] if allow_standard is not None and "allow_fallback_to_standard" not in effective_profile:
+src/agentic_compute/capacity_search.py:87: [hint_b] effective_profile["allow_fallback_to_standard"] = allow_standard
+src/agentic_compute/diagnostic.py:10: [slurm_ident] def diagnose_slurm_job(
+src/agentic_compute/diagnostic.py:18: [slurm_ident] """Diagnose Slurm job state, state_reason, exit code, and logs into categorized DiagnosticItems."""
+src/agentic_compute/diagnostic.py:31: [slurm_ident] source="slurm_controller",
+src/agentic_compute/diagnostic.py:33: [hint_c] confirmed=True,
+src/agentic_compute/diagnostic.py:52: [slurm_ident] source="slurm_controller",
+src/agentic_compute/diagnostic.py:54: [hint_c] confirmed=True,
+src/agentic_compute/diagnostic.py:69: [slurm_ident] source="slurm_controller",
+src/agentic_compute/diagnostic.py:71: [hint_c] confirmed=True,
+src/agentic_compute/diagnostic.py:82: [slurm_ident] # 2. Slurm Reason analysis
+src/agentic_compute/diagnostic.py:89: [slurm_ident] observed_facts=f"Slurm rejected placement: reason={reason_str}",
+src/agentic_compute/diagnostic.py:90: [slurm_ident] source="slurm_controller",
+src/agentic_compute/diagnostic.py:92: [hint_c] confirmed=True,
+src/agentic_compute/diagnostic.py:97: [slurm_ident] "consequences": "Allows Slurm scheduler to find compatible partition",
+src/agentic_compute/diagnostic.py:110: [slurm_ident] observed_facts=f"Slurm QOS/User quota exceeded: reason={reason_str}",
+src/agentic_compute/diagnostic.py:111: [slurm_ident] source="slurm_controller",
+src/agentic_compute/diagnostic.py:113: [hint_c] confirmed=True,
+src/agentic_compute/diagnostic.py:132: [slurm_ident] source="slurm_controller",
+src/agentic_compute/diagnostic.py:134: [hint_c] confirmed=True,
+src/agentic_compute/diagnostic.py:153: [slurm_ident] source="slurm_controller",
+src/agentic_compute/diagnostic.py:155: [hint_c] confirmed=True,
+src/agentic_compute/diagnostic.py:159: [SLURM] "action": "Release hold via scontrol release or wait for parent jobs",
+src/agentic_compute/diagnostic.py:173: [slurm_ident] source="slurm_controller",
+src/agentic_compute/diagnostic.py:175: [hint_c] confirmed=True,
+src/agentic_compute/diagnostic.py:202: [hint_c] confirmed=False,
+src/agentic_compute/diagnostic.py:219: [hint_c] confirmed=False,
+src/agentic_compute/diagnostic.py:223: [hint_b] "action": "Failover to alternative zone or standard on-demand instance",
+src/agentic_compute/diagnostic.py:230: [hint_b] # 4. Fallback if job is in PENDING / FAILED state but no specific items were produced
+src/agentic_compute/diagnostic.py:237: [slurm_ident] source="slurm_controller",
+src/agentic_compute/diagnostic.py:239: [hint_c] confirmed=True,
+src/agentic_compute/diagnostic.py:254: [slurm_ident] source="slurm_controller",
+src/agentic_compute/diagnostic.py:256: [hint_c] confirmed=True,
+src/agentic_compute/diagnostic.py:257: [slurm_ident] hypothesis_details=f"Slurm reported terminal state {state_str}",
+src/agentic_compute/diagnostic.py:260: [hint_b] "action": "Resubmit with fallback configuration or inspect stderr logs",
+src/agentic_compute/diagnostic.py:287: [hint_c] confirmed=True,
+src/agentic_compute/diagnostic.py:292: [hint_c] "consequences": "Increases quota ceiling (requires approval)",
+src/agentic_compute/diagnostic.py:307: [hint_c] confirmed=True,
+src/agentic_compute/diagnostic.py:311: [hint_b] "action": "Failover to secondary zone within region or switch to Standard provisioning",
+src/agentic_compute/diagnostic.py:327: [hint_c] confirmed=True,
+src/agentic_compute/diagnostic.py:342: [hint_c] confirmed=False,
+src/agentic_compute/diagnostics.py:9: [slurm_ident] def _slurm_number(value: Any) -> int | None:
+src/agentic_compute/diagnostics.py:10: [SLURM] """Unwrap a slurmrestd scalar.
+src/agentic_compute/diagnostics.py:12: [SLURM] slurmrestd does not return bare numbers: it returns
+src/agentic_compute/diagnostics.py:27: [slurm_ident] def _slurm_state(value: Any) -> str | None:
+src/agentic_compute/diagnostics.py:28: [SLURM] """Normalise ``job_state``, which slurmrestd returns as a list."""
+src/agentic_compute/diagnostics.py:36: [slurm_ident] def _slurm_exit_code(detail: dict[str, Any]) -> int | None:
+src/agentic_compute/diagnostics.py:41: [slurm_ident] return _slurm_number(raw)
+src/agentic_compute/diagnostics.py:44: [slurm_ident] def _slurm_evidence(detail: dict[str, Any], include_admin_comment: bool = True) -> str:
+src/agentic_compute/diagnostics.py:61: [slurm_ident] cpus = _slurm_number(detail.get("cpus"))
+src/agentic_compute/diagnostics.py:64: [slurm_ident] nodes = _slurm_number(detail.get("node_count"))
+src/agentic_compute/diagnostics.py:74: [slurm_ident] return f" Slurm record: {'; '.join(parts)}." if parts else ""
+src/agentic_compute/diagnostics.py:77: [slurm_ident] # Slurm publishes the reason a job is held in ``state_reason``. The QoS and
+src/agentic_compute/diagnostics.py:89: [slurm_ident] These ceilings live in slurmdbd and belong to the cluster administrator. A
+src/agentic_compute/diagnostics.py:106: [slurm_ident] slurm_job_details: dict[str, Any] | None = None,
+src/agentic_compute/diagnostics.py:109: [slurm_ident] """Analyze Slurm observations and GCP telemetry to diagnose execution blockers.
+src/agentic_compute/diagnostics.py:120: [hint_c] Returns structured DiagnosticItems with confirmed facts, origins, timestamps,
+src/agentic_compute/diagnostics.py:126: [slurm_ident] # ``slurm_job_details`` used to be accepted and then never read. A caller
+src/agentic_compute/diagnostics.py:127: [SLURM] # that passed a complete slurmrestd job record -- state BadConstraints, an
+src/agentic_compute/diagnostics.py:132: [slurm_ident] detail = slurm_job_details if isinstance(slurm_job_details, dict) else {}
+src/agentic_compute/diagnostics.py:134: [slurm_ident] job_state = job_state or _slurm_state(detail.get("job_state"))
+src/agentic_compute/diagnostics.py:137: [slurm_ident] exit_code = _slurm_exit_code(detail)
+src/agentic_compute/diagnostics.py:139: [slurm_ident] # Slurm-GCP writes cloud provider failures from the resume script into
+src/agentic_compute/diagnostics.py:143: [slurm_ident] slurm_evidence = _slurm_evidence(detail)
+src/agentic_compute/diagnostics.py:145: [slurm_ident] slurm_evidence_terse = _slurm_evidence(detail, include_admin_comment=False)
+src/agentic_compute/diagnostics.py:147: [slurm_ident] # 1. Check for Quota Errors (GCP Provider Error or Slurm Reason)
+src/agentic_compute/diagnostics.py:162: [slurm_ident] # will move a ``QOSMaxJobsPerUserLimit``, which lives in slurmdbd.
+src/agentic_compute/diagnostics.py:172: [slurm_ident] # Detected on ``state_reason`` only. Slurm publishes these in a dedicated
+src/agentic_compute/diagnostics.py:182: [slurm_ident] f"Slurm accounting limit reached: the scheduler is holding the "
+src/agentic_compute/diagnostics.py:184: [slurm_ident] f"cluster's accounting database (slurmdbd), not by the cloud "
+src/agentic_compute/diagnostics.py:186: [slurm_ident] ) + slurm_evidence,
+src/agentic_compute/diagnostics.py:187: [slurm_ident] source="slurm_controller",
+src/agentic_compute/diagnostics.py:189: [hint_c] confirmed=True,
+src/agentic_compute/diagnostics.py:235: [slurm_ident] or f"Quota limit reached. Slurm state reason: {state_reason}"
+src/agentic_compute/diagnostics.py:236: [slurm_ident] ) + (slurm_evidence_terse if admin_comment else slurm_evidence),
+src/agentic_compute/diagnostics.py:239: [hint_c] confirmed=True,
+src/agentic_compute/diagnostics.py:244: [hint_c] "consequences": "Unblocks provisioning once approved without needing to modify workload architecture",
+src/agentic_compute/diagnostics.py:275: [slurm_ident] ) + (slurm_evidence_terse if admin_comment else slurm_evidence),
+src/agentic_compute/diagnostics.py:278: [hint_c] confirmed=True,
+src/agentic_compute/diagnostics.py:282: [hint_b] "action": "Failover to alternative compatible machine family (e.g. N2 or C2 fallback)",
+src/agentic_compute/diagnostics.py:290: [hint_c] "action": "Migrate to alternative approved zone within the same region",
+src/agentic_compute/diagnostics.py:303: [slurm_ident] facts += slurm_evidence
+src/agentic_compute/diagnostics.py:323: [slurm_ident] source="workload_log" if error_log else "slurm_controller",
+src/agentic_compute/diagnostics.py:325: [hint_c] confirmed=True,
+src/agentic_compute/diagnostics.py:350: [slurm_ident] ) + slurm_evidence,
+src/agentic_compute/diagnostics.py:351: [slurm_ident] source="slurm_controller",
+src/agentic_compute/diagnostics.py:353: [hint_c] confirmed=True,
+src/agentic_compute/diagnostics.py:358: [slurm_ident] "consequences": "Passes Slurm cluster admission checks",
+src/agentic_compute/diagnostics.py:376: [slurm_ident] ) + slurm_evidence,
+src/agentic_compute/diagnostics.py:377: [slurm_ident] source="slurm_controller",
+src/agentic_compute/diagnostics.py:379: [hint_c] confirmed=True,
+src/agentic_compute/diagnostics.py:398: [slurm_ident] ) + slurm_evidence,
+src/agentic_compute/diagnostics.py:399: [slurm_ident] source="slurm_controller",
+src/agentic_compute/diagnostics.py:401: [hint_c] confirmed=True,
+src/agentic_compute/diagnostics.py:405: [slurm_ident] "action": "Adjust Slurm nice/priority value if operator has administrative permissions",
+src/agentic_compute/diagnostics.py:423: [slurm_ident] # Only these two reasons are Slurm itself saying the job waits for
+src/agentic_compute/diagnostics.py:426: [slurm_ident] # reason must never be filled in on Slurm's behalf (it used to read
+src/agentic_compute/diagnostics.py:427: [hint_c] # "Resources", confirmed, when nobody had reported any reason).
+src/agentic_compute/diagnostics.py:428: [hint_c] capacity_confirmed = state_reason in ("Resources", "ReqNodeNotAvail")
+src/agentic_compute/diagnostics.py:429: [hint_c] if capacity_confirmed:
+src/agentic_compute/diagnostics.py:430: [slurm_ident] facts = f"Job is waiting for available cluster capacity. Slurm state reason: {state_reason}"
+src/agentic_compute/diagnostics.py:432: [slurm_ident] facts = f"Job is pending. Slurm state reason: {state_reason}"
+src/agentic_compute/diagnostics.py:434: [slurm_ident] facts = "Job is pending. No Slurm state reason was reported."
+src/agentic_compute/diagnostics.py:438: [slurm_ident] observed_facts=facts + slurm_evidence,
+src/agentic_compute/diagnostics.py:439: [slurm_ident] source="slurm_controller",
+src/agentic_compute/diagnostics.py:441: [hint_c] confirmed=capacity_confirmed,
+src/agentic_compute/diagnostics.py:456: [hint_b] # Fallback if no specific condition matched
+src/agentic_compute/diagnostics.py:460: [slurm_ident] ) + slurm_evidence
+src/agentic_compute/diagnostics.py:465: [slurm_ident] source="slurm_controller",
+src/agentic_compute/diagnostics.py:467: [hint_c] confirmed=False,
+src/agentic_compute/diagnostics.py:482: [slurm_ident] from .diagnostic import diagnose_gcp_blocker, diagnose_slurm_job
+src/agentic_compute/execution_controller.py:21: [hint_b] """Enforces operator control modes, fallback ladders and submission identity.
+src/agentic_compute/execution_controller.py:91: [hint_c] auto_approve_if_within_policy=candidate.auto_approve_if_within_policy,
+src/agentic_compute/execution_controller.py:100: [hint_c] is_operator_approved: bool = False,
+src/agentic_compute/execution_controller.py:101: [hint_c] approved_plan_id: str | None = None,
+src/agentic_compute/execution_controller.py:108: [hint_c] - ``validation`` : requires an approval **recorded on the server** for
+src/agentic_compute/execution_controller.py:110: [hint_c] fingerprint. ``is_operator_approved`` / ``approved_plan_id`` are
+src/agentic_compute/execution_controller.py:131: [hint_c] # 2. Validation: only a persisted, fingerprint-matched approval counts.
+src/agentic_compute/execution_controller.py:133: [hint_c] # Caller-supplied approval evidence is never authoritative, so say so
+src/agentic_compute/execution_controller.py:137: [hint_c] if is_operator_approved or approved_plan_id:
+src/agentic_compute/execution_controller.py:139: [hint_c] " Note: caller-supplied approval flags are ignored; approval must be "
+src/agentic_compute/execution_controller.py:143: [hint_c] registered = self.governance.get_registered_plan(p.plan_id)
+src/agentic_compute/execution_controller.py:147: [hint_c] f"Execution blocked: plan '{p.plan_id}' is not registered on the server. "
+src/agentic_compute/execution_controller.py:149: [hint_c] f"then approve it.{hint}",
+src/agentic_compute/execution_controller.py:156: [hint_c] f"Execution blocked: plan '{p.plan_id}' belongs to workload "
+src/agentic_compute/execution_controller.py:161: [hint_c] approved, reason = self.governance.check_approval(
+src/agentic_compute/execution_controller.py:162: [hint_c] plan_id=p.plan_id,
+src/agentic_compute/execution_controller.py:166: [hint_c] if not approved:
+src/agentic_compute/execution_controller.py:168: [hint_c] return (True, f"Plan '{p.plan_id}' has a recorded operator approval.")
+src/agentic_compute/execution_controller.py:182: [hint_c] f"Plan '{p.plan_id}' autonomously approved under delegation policy "
+src/agentic_compute/execution_controller.py:197: [hint_b] Applied identically to a first submission and to every fallback step, so
+src/agentic_compute/execution_controller.py:198: [hint_b] a fallback cannot quietly exceed limits the initial plan respected.
+src/agentic_compute/execution_controller.py:265: [hint_b] arrives from anywhere else, including a fallback rung.
+src/agentic_compute/execution_controller.py:269: [hint_b] ``allow_zone_change`` and ``allow_fallback_to_standard``.
+src/agentic_compute/execution_controller.py:308: [hint_b] f"Fallback would move the workload from region '{curr.region}' to "
+src/agentic_compute/execution_controller.py:315: [hint_b] f"Fallback would move the workload from zone '{curr.zone}' to '{p.zone}', "
+src/agentic_compute/execution_controller.py:320: [hint_b] if curr_is_spot and plan_is_standard and not prof.allow_fallback_to_standard:
+src/agentic_compute/execution_controller.py:323: [hint_b] f"Fallback would switch from '{curr.provisioning_model}' to "
+src/agentic_compute/execution_controller.py:325: [hint_b] f"(allow_fallback_to_standard=False).",
+src/agentic_compute/execution_controller.py:336: [hint_c] is_operator_approved: bool = False,
+src/agentic_compute/execution_controller.py:337: [hint_c] approved_plan_id: str | None = None,
+src/agentic_compute/execution_controller.py:377: [hint_c] "plan_id": p_plan.plan_id,
+src/agentic_compute/execution_controller.py:394: [hint_c] is_operator_approved=is_operator_approved,
+src/agentic_compute/execution_controller.py:395: [hint_c] approved_plan_id=approved_plan_id,
+src/agentic_compute/execution_controller.py:405: [hint_c] "plan_id": p_plan.plan_id,
+src/agentic_compute/execution_controller.py:412: [hint_c] # approval authorises *a plan*; it does not repeal the location and
+src/agentic_compute/execution_controller.py:418: [hint_c] # self-attested approval flags: a caller could widen `allowed_regions`
+src/agentic_compute/execution_controller.py:440: [hint_c] "plan_id": p_plan.plan_id,
+src/agentic_compute/execution_controller.py:476: [hint_c] "plan_id": p_plan.plan_id,
+src/agentic_compute/execution_controller.py:513: [hint_c] plan_id=p_plan.plan_id,
+src/agentic_compute/execution_controller.py:528: [hint_c] "plan_id": p_plan.plan_id,
+src/agentic_compute/execution_controller.py:555: [hint_c] "plan_id": p_plan.plan_id,
+src/agentic_compute/execution_controller.py:575: [hint_c] "plan_id": p_plan.plan_id,
+src/agentic_compute/execution_controller.py:592: [hint_c] "plan_id": p_plan.plan_id,
+src/agentic_compute/execution_controller.py:606: [hint_c] "plan_id": p_plan.plan_id,
+src/agentic_compute/execution_controller.py:626: [hint_c] "plan_id": p_plan.plan_id,
+src/agentic_compute/execution_controller.py:644: [hint_c] "plan_id": p_plan.plan_id,
+src/agentic_compute/execution_controller.py:708: [hint_c] """Confirm the runtime reports *this* job.
+src/agentic_compute/execution_controller.py:762: [hint_c] "plan_id": existing.get("plan_id"),
+src/agentic_compute/execution_controller.py:780: [hint_c] "plan_id": existing.get("plan_id"),
+src/agentic_compute/execution_controller.py:797: [hint_c] "plan_id": existing.get("plan_id"),
+src/agentic_compute/execution_controller.py:814: [hint_c] "plan_id": existing.get("plan_id"),
+src/agentic_compute/execution_controller.py:821: [hint_b] def evaluate_fallback_ladder(
+src/agentic_compute/execution_controller.py:829: [hint_b] """Select next viable fallback plan in ladder when Spot preemption or stockout occurs.
+src/agentic_compute/execution_controller.py:831: [hint_b] Ensures remaining budget is respected (accumulated_cost + fallback_estimated_cost <= budget).
+src/agentic_compute/execution_controller.py:836: [hint_b] # Prioritize fallback plan ID if specified
+src/agentic_compute/execution_controller.py:837: [hint_b,hint_c] if curr.fallback_plan_id:
+src/agentic_compute/execution_controller.py:839: [hint_b,hint_c] if cand.plan_id == curr.fallback_plan_id:
+src/agentic_compute/execution_controller.py:846: [hint_c] if cand.plan_id == curr.plan_id:
+src/agentic_compute/execution_controller.py:855: [hint_c] if cand.plan_id != curr.plan_id:
+src/agentic_compute/execution_controller.py:861: [hint_b] def evaluate_fallback_ladder_with_details(
+src/agentic_compute/execution_controller.py:874: [hint_b] """Choose the next rung of the fallback ladder, subject to the same rules.
+src/agentic_compute/execution_controller.py:876: [hint_b] A fallback is a fresh mutation, so it is bound by the same authority as
+src/agentic_compute/execution_controller.py:881: [hint_b] "controlled" fallback happily moved a workload pinned to
+src/agentic_compute/execution_controller.py:884: [hint_b] ``allow_fallback_to_standard=False`` onto on-demand capacity. A rung that
+src/agentic_compute/execution_controller.py:909: [hint_b] # Resolve governing mode when a workload is named, so that a fallback
+src/agentic_compute/execution_controller.py:933: [hint_b] "Fallback blocked: advisory mode is read-only, so no alternative plan "
+src/agentic_compute/execution_controller.py:939: [hint_b,hint_c] if curr.fallback_plan_id:
+src/agentic_compute/execution_controller.py:941: [hint_b,hint_c] if cand.plan_id == curr.fallback_plan_id:
+src/agentic_compute/execution_controller.py:945: [hint_c] if cand.plan_id != curr.plan_id and cand not in ordered_ladder:
+src/agentic_compute/execution_controller.py:951: [hint_b] # workload is not a fallback, it is an unauthorised move. Skip it and
+src/agentic_compute/execution_controller.py:958: [hint_c] skipped.append({"plan_id": cand.plan_id, "reason": constraint_reason})
+src/agentic_compute/execution_controller.py:966: [hint_c] "rejected_plan_id": cand.plan_id,
+src/agentic_compute/execution_controller.py:974: [hint_b,hint_c] f"Fallback plan '{cand.plan_id}' ({cand.title}) rejected: "
+src/agentic_compute/execution_controller.py:976: [hint_c] f"{budget_limit_eur:.2f}EUR. Human confirmation required to exceed budget."
+src/agentic_compute/execution_controller.py:980: [hint_b] # The delegated policy constrains fallbacks exactly as it constrains
+src/agentic_compute/execution_controller.py:993: [hint_c] "rejected_plan_id": cand.plan_id,
+src/agentic_compute/execution_controller.py:1001: [hint_b,hint_c] f"Fallback plan '{cand.plan_id}' is not authorised by the delegated "
+src/agentic_compute/execution_controller.py:1007: [hint_c] # Outside delegation the operator still has to approve this exact
+src/agentic_compute/execution_controller.py:1012: [hint_c] requires_approval = normalized_mode != "delegation"
+src/agentic_compute/execution_controller.py:1013: [hint_b,hint_c] reason = f"Fallback to plan '{cand.plan_id}' within remaining budget and policy."
+src/agentic_compute/execution_controller.py:1014: [hint_c] if requires_approval:
+src/agentic_compute/execution_controller.py:1016: [hint_c] " This is a proposal: the plan must still be registered and approved "
+src/agentic_compute/execution_controller.py:1027: [hint_c] "requires_approval": requires_approval,
+src/agentic_compute/execution_controller.py:1040: [hint_b] "No fallback plan respects the constraints declared on the workload: "
+src/agentic_compute/execution_controller.py:1041: [hint_c] + " ".join(f"{s['plan_id']}: {s['reason']}" for s in skipped)
+src/agentic_compute/execution_controller.py:1050: [hint_b] "reason": "No fallback plan available in ladder.",
+src/agentic_compute/governance.py:1: [hint_c] """Server-side source of truth for operator control, plan approval and submission identity.
+src/agentic_compute/governance.py:10: [hint_c] 2. ``evaluate_control_gate`` accepted ``is_operator_approved=True`` -- or an
+src/agentic_compute/governance.py:11: [hint_c] ``approved_plan_id`` equal to the plan being submitted -- as proof of human
+src/agentic_compute/governance.py:12: [hint_c] approval. A model can trivially produce both.
+src/agentic_compute/governance.py:19: [hint_c] approved by a human", and "did we already submit this" survive process restarts.
+src/agentic_compute/governance.py:25: [hint_c] for this intervention. Anyone who can reach the approval endpoint is treated as
+src/agentic_compute/governance.py:26: [hint_c] the operator. What it does guarantee is that the execution path cannot approve
+src/agentic_compute/governance.py:27: [hint_c] itself -- approval must be a separate, recorded, prior act.
+src/agentic_compute/governance.py:44: [hint_c] #: Fields whose change makes an approved plan materially different, so a prior
+src/agentic_compute/governance.py:45: [hint_c] #: approval must no longer apply. Ordered for a stable fingerprint.
+src/agentic_compute/governance.py:61: [hint_c] Defaults to ``validation`` (human approval required) so that the safe
+src/agentic_compute/governance.py:92: [hint_c] a previously recorded approval. Cosmetic fields (title, rationale, narrative
+src/agentic_compute/governance.py:94: [hint_c] the operator to approve it again.
+src/agentic_compute/governance.py:103: [hint_c] def make_plan_id(workload_id: str, plan_type: str, fingerprint: str) -> str:
+src/agentic_compute/governance.py:136: [hint_c] """Persistent store for control modes, plan approvals and submission claims."""
+src/agentic_compute/governance.py:163: [hint_c] plan_id TEXT PRIMARY KEY,
+src/agentic_compute/governance.py:171: [hint_c] CREATE TABLE IF NOT EXISTS plan_approvals (
+src/agentic_compute/governance.py:172: [hint_c] plan_id TEXT PRIMARY KEY,
+src/agentic_compute/governance.py:175: [hint_c] approved_by TEXT NOT NULL,
+src/agentic_compute/governance.py:176: [hint_c] approved_at REAL NOT NULL,
+src/agentic_compute/governance.py:183: [hint_c] plan_id TEXT NOT NULL,
+src/agentic_compute/governance.py:207: [hint_c] plan_id TEXT NOT NULL,
+src/agentic_compute/governance.py:310: [hint_c] # Plan registration and approval
+src/agentic_compute/governance.py:319: [hint_c] """Persist a plan so it can later be approved and executed.
+src/agentic_compute/governance.py:332: [hint_c] (plan_id, workload_id, plan_type, fingerprint, plan_json, created_at)
+src/agentic_compute/governance.py:334: [hint_c] ON CONFLICT(plan_id) DO UPDATE SET
+src/agentic_compute/governance.py:341: [hint_c] p.plan_id,
+src/agentic_compute/governance.py:349: [hint_c] # A materially changed plan can no longer rely on an old approval.
+src/agentic_compute/governance.py:352: [hint_c] UPDATE plan_approvals SET revoked_at = ?
+src/agentic_compute/governance.py:353: [hint_c] WHERE plan_id = ? AND fingerprint != ? AND revoked_at IS NULL
+src/agentic_compute/governance.py:355: [hint_c] (now, p.plan_id, fingerprint),
+src/agentic_compute/governance.py:359: [hint_c] return {"plan_id": p.plan_id, "workload_id": workload_id, "fingerprint": fingerprint}
+src/agentic_compute/governance.py:361: [hint_c] def get_registered_plan(self, plan_id: str) -> Optional[dict[str, Any]]:
+src/agentic_compute/governance.py:364: [hint_c] "SELECT * FROM registered_plans WHERE plan_id = ?", (plan_id,)
+src/agentic_compute/governance.py:369: [hint_c] "plan_id": row["plan_id"],
+src/agentic_compute/governance.py:380: [hint_c] "SELECT plan_id FROM registered_plans WHERE workload_id = ? ORDER BY created_at",
+src/agentic_compute/governance.py:383: [hint_c] return [self.get_registered_plan(r["plan_id"]) for r in rows]
+src/agentic_compute/governance.py:385: [hint_c] def approve_plan(
+src/agentic_compute/governance.py:387: [hint_c] plan_id: str,
+src/agentic_compute/governance.py:389: [hint_c] approved_by: str = "operator",
+src/agentic_compute/governance.py:391: [hint_c] """Record a human approval for a previously registered plan.
+src/agentic_compute/governance.py:395: [hint_c] registered = self.get_registered_plan(plan_id)
+src/agentic_compute/governance.py:399: [hint_c] "plan_id": plan_id,
+src/agentic_compute/governance.py:401: [hint_c] f"Plan '{plan_id}' is not registered. Compare plans first so the "
+src/agentic_compute/governance.py:402: [hint_c] f"server records the exact plan being approved."
+src/agentic_compute/governance.py:409: [hint_c] "plan_id": plan_id,
+src/agentic_compute/governance.py:411: [hint_c] f"Plan '{plan_id}' belongs to workload '{registered['workload_id']}', "
+src/agentic_compute/governance.py:420: [hint_c] INSERT INTO plan_approvals
+src/agentic_compute/governance.py:421: [hint_c] (plan_id, workload_id, fingerprint, approved_by, approved_at, revoked_at)
+src/agentic_compute/governance.py:423: [hint_c] ON CONFLICT(plan_id) DO UPDATE SET
+src/agentic_compute/governance.py:426: [hint_c] approved_by=excluded.approved_by,
+src/agentic_compute/governance.py:427: [hint_c] approved_at=excluded.approved_at,
+src/agentic_compute/governance.py:430: [hint_c] (plan_id, registered["workload_id"], registered["fingerprint"], approved_by, now),
+src/agentic_compute/governance.py:435: [hint_c] "status": "approved",
+src/agentic_compute/governance.py:436: [hint_c] "plan_id": plan_id,
+src/agentic_compute/governance.py:439: [hint_c] "approved_by": approved_by,
+src/agentic_compute/governance.py:440: [hint_c] "approved_at": now,
+src/agentic_compute/governance.py:443: [hint_c] def revoke_approval(self, plan_id: str) -> bool:
+src/agentic_compute/governance.py:446: [hint_c] "UPDATE plan_approvals SET revoked_at = ? WHERE plan_id = ? AND revoked_at IS NULL",
+src/agentic_compute/governance.py:447: [hint_c] (time.time(), plan_id),
+src/agentic_compute/governance.py:452: [hint_c] def check_approval(
+src/agentic_compute/governance.py:454: [hint_c] plan_id: str,
+src/agentic_compute/governance.py:458: [hint_c] """Return (approved, reason) for the exact plan the caller wants to run."""
+src/agentic_compute/governance.py:461: [hint_c] "SELECT * FROM plan_approvals WHERE plan_id = ?", (plan_id,)
+src/agentic_compute/governance.py:467: [hint_c] f"No recorded operator approval for plan '{plan_id}'. "
+src/agentic_compute/governance.py:468: [hint_c] f"Validation mode requires an approval registered on the server before execution.",
+src/agentic_compute/governance.py:471: [hint_c] return (False, f"Approval for plan '{plan_id}' was revoked.")
+src/agentic_compute/governance.py:475: [hint_c] f"Approval for plan '{plan_id}' is bound to workload "
+src/agentic_compute/governance.py:481: [hint_c] f"Plan '{plan_id}' changed materially since it was approved "
+src/agentic_compute/governance.py:482: [hint_c] f"(approved fingerprint {row['fingerprint'][:12]}, "
+src/agentic_compute/governance.py:483: [hint_c] f"submitted {fingerprint[:12]}). Re-approval is required.",
+src/agentic_compute/governance.py:485: [hint_c] return (True, f"Plan '{plan_id}' has a recorded operator approval.")
+src/agentic_compute/governance.py:495: [hint_c] plan_id: str,
+src/agentic_compute/governance.py:515: [hint_c] plan_id=plan_id,
+src/agentic_compute/governance.py:525: [hint_c] plan_id: str,
+src/agentic_compute/governance.py:548: [hint_c] estimated_cost_eur = self._registered_plan_cost(plan_id)
+src/agentic_compute/governance.py:607: [hint_c] (submission_key, workload_id, plan_id, fingerprint,
+src/agentic_compute/governance.py:612: [hint_c] (key, workload_id, plan_id, fingerprint, estimated_cost_eur, now, now),
+src/agentic_compute/governance.py:627: [hint_c] def _registered_plan_cost(self, plan_id: str) -> Optional[float]:
+src/agentic_compute/governance.py:631: [hint_c] "SELECT plan_json FROM registered_plans WHERE plan_id = ?", (plan_id,)
+src/agentic_compute/governance.py:679: [hint_c] f"SELECT submission_key, plan_id, state, estimated_cost_eur "
+src/agentic_compute/governance.py:699: [hint_c] "SELECT submission_key, plan_id, state, estimated_cost_eur "
+src/agentic_compute/governance.py:714: [hint_c] cost = self._registered_plan_cost(row["plan_id"])
+src/agentic_compute/governance.py:813: [hint_c] (submission_key, workload_id, plan_id, fingerprint, job_id,
+src/agentic_compute/governance.py:821: [hint_c] row["plan_id"],
+src/agentic_compute/governance.py:896: [hint_c] plan_id: str | None = None,
+src/agentic_compute/governance.py:909: [hint_c] * ``validation`` -- refused unless an approval is recorded on the server for
+src/agentic_compute/governance.py:910: [hint_c] ``plan_id``, bound to this workload;
+src/agentic_compute/governance.py:930: [hint_c] if not plan_id:
+src/agentic_compute/governance.py:932: [hint_c] f"Validation mode requires an approved plan: '{action}' was requested for "
+src/agentic_compute/governance.py:933: [hint_c] f"workload '{workload_id}' without a plan_id, so there is nothing an "
+src/agentic_compute/governance.py:934: [hint_c] f"operator could have approved.",
+src/agentic_compute/governance.py:938: [hint_c] registered = gov.get_registered_plan(plan_id)
+src/agentic_compute/governance.py:941: [hint_c] f"Validation mode: plan '{plan_id}' is not registered on the server, so "
+src/agentic_compute/governance.py:946: [hint_c] approved, reason = gov.check_approval(
+src/agentic_compute/governance.py:947: [hint_c] plan_id=plan_id,
+src/agentic_compute/governance.py:951: [hint_c] if not approved:
+src/agentic_compute/history.py:59: [hint_c] plan_id TEXT PRIMARY KEY,
+src/agentic_compute/history.py:62: [hint_c] is_approved INTEGER NOT NULL DEFAULT 0,
+src/agentic_compute/history.py:100: [hint_d] CREATE TABLE IF NOT EXISTS workload_benchmarks (
+src/agentic_compute/history.py:101: [hint_d] benchmark_key TEXT PRIMARY KEY,
+src/agentic_compute/history.py:147: [hint_c] self, plan: ExecutionPlan, workload_id: str, is_approved: bool = False
+src/agentic_compute/history.py:154: [hint_c] INSERT INTO execution_plans (plan_id, workload_id, plan_type, is_approved, plan_json, created_at)
+src/agentic_compute/history.py:156: [hint_c] ON CONFLICT(plan_id) DO UPDATE SET
+src/agentic_compute/history.py:157: [hint_c] is_approved=excluded.is_approved,
+src/agentic_compute/history.py:160: [hint_c] (plan.plan_id, workload_id, plan.plan_type, 1 if is_approved else 0, payload, now),
+src/agentic_compute/history.py:164: [hint_c] def approve_execution_plan(self, plan_id: str) -> bool:
+src/agentic_compute/history.py:167: [hint_c] "SELECT workload_id FROM execution_plans WHERE plan_id = ?", (plan_id,)
+src/agentic_compute/history.py:173: [hint_c] "UPDATE execution_plans SET is_approved = 0 WHERE workload_id = ?", (workload_id,)
+src/agentic_compute/history.py:176: [hint_c] "UPDATE execution_plans SET is_approved = 1 WHERE plan_id = ?", (plan_id,)
+src/agentic_compute/history.py:189: [hint_c] def get_approved_plan(self, workload_id: str) -> Optional[ExecutionPlan]:
+src/agentic_compute/history.py:192: [hint_c] "SELECT plan_json FROM execution_plans WHERE workload_id = ? AND is_approved = 1",
+src/agentic_compute/history.py:429: [hint_d] # --- Historical Benchmarks for Continuous Improvement ---
+src/agentic_compute/history.py:431: [hint_d] def record_workload_benchmark(
+src/agentic_compute/history.py:433: [hint_d] benchmark_key: str,
+src/agentic_compute/history.py:445: [hint_d] "SELECT sample_size, total_work_units, total_execution_minutes, interruption_count FROM workload_benchmarks WHERE benchmark_key = ?",
+src/agentic_compute/history.py:446: [hint_d] (benchmark_key,),
+src/agentic_compute/history.py:459: [hint_d] UPDATE workload_benchmarks SET
+src/agentic_compute/history.py:467: [hint_d] WHERE benchmark_key = ?
+src/agentic_compute/history.py:477: [hint_d] benchmark_key,
+src/agentic_compute/history.py:485: [hint_d] INSERT INTO workload_benchmarks (
+src/agentic_compute/history.py:486: [hint_d] benchmark_key, sample_size, total_work_units, total_execution_minutes,
+src/agentic_compute/history.py:492: [hint_d] benchmark_key,
+src/agentic_compute/history.py:503: [hint_d] def get_benchmark_metrics(self, benchmark_key: str) -> Optional[dict[str, Any]]:
+src/agentic_compute/history.py:508: [hint_d] FROM workload_benchmarks WHERE benchmark_key = ?
+src/agentic_compute/history.py:510: [hint_d] (benchmark_key,),
+src/agentic_compute/history.py:514: [hint_d] "benchmark_key": benchmark_key,
+src/agentic_compute/lifecycle_manager.py:20: [hint_c] "READY_FOR_APPROVAL",
+src/agentic_compute/lifecycle_manager.py:85: [hint_c] "approved_plan": None,
+src/agentic_compute/lifecycle_manager.py:123: [hint_c] "approved_plan": (
+src/agentic_compute/lifecycle_manager.py:124: [hint_c] hist.approved_plan
+src/agentic_compute/lifecycle_manager.py:125: [hint_c] if hist is not None and hist.approved_plan is not None
+src/agentic_compute/lifecycle_manager.py:126: [hint_c] else self.history_store.get_approved_plan(workload_id)
+src/agentic_compute/lifecycle_manager.py:245: [hint_c] rec["approved_plan"] = p
+src/agentic_compute/lifecycle_manager.py:431: [hint_c] "checkpoint is neither confirmed present nor confirmed absent."
+src/agentic_compute/lifecycle_manager.py:448: [hint_c] "checkpoint is neither confirmed present nor confirmed absent."
+src/agentic_compute/lifecycle_manager.py:454: [hint_c] "inspect, so the checkpoint cannot be confirmed."
+src/agentic_compute/lifecycle_manager.py:531: [hint_c] plan: ExecutionPlan | None = rec.get("approved_plan")
+src/agentic_compute/lifecycle_manager.py:538: [hint_b] # 65 minutes against "0 estimated" invents a 100% overrun, so fall back to
+src/agentic_compute/lifecycle_manager.py:556: [hint_c] approved_plan=plan,
+src/agentic_compute/mcp_server.py:3: [MCP] from mcp.server.fastmcp import FastMCP
+src/agentic_compute/mcp_server.py:11: [slurm_ident] from .slurm_adapter import SlurmRuntime
+src/agentic_compute/mcp_server.py:15: [MCP] from mcp.server.transport_security import TransportSecuritySettings
+src/agentic_compute/mcp_server.py:25: [MCP] mcp = FastMCP(
+src/agentic_compute/mcp_server.py:59: [slurm_ident] "slurm_verification": getattr(_runtime, "last_slurm_action", None),
+src/agentic_compute/mcp_server.py:110: [slurm_ident] if runtime_type == "slurm":
+src/agentic_compute/mcp_server.py:111: [slurm_ident] return SlurmRuntime()
+src/agentic_compute/mcp_server.py:224: [slurm_ident] slurm_job_details=body.get("slurm_job_details"),
+src/agentic_compute/mcp_server.py:251: [hint_c] "against a workload so they can later be approved and executed."
+src/agentic_compute/mcp_server.py:290: [hint_c] logger.warning("Could not register plan %s: %s", plan_dict.get("plan_id"), exc)
+src/agentic_compute/mcp_server.py:295: [hint_c] "No compatible plan was produced, so nothing was registered for approval."
+src/agentic_compute/mcp_server.py:301: [hint_c] @mcp.custom_route("/plans/approve", methods=["POST"])
+src/agentic_compute/mcp_server.py:302: [hint_c] async def approve_plan_route(request):
+src/agentic_compute/mcp_server.py:303: [hint_c] """Human-in-the-loop endpoint to approve a concrete execution plan.
+src/agentic_compute/mcp_server.py:305: [hint_c] The approval is written to the governance store, which is the only source the
+src/agentic_compute/mcp_server.py:307: [hint_c] produced an approval that looked recorded but unlocked nothing.
+src/agentic_compute/mcp_server.py:315: [hint_c] plan_id = body.get("plan_id")
+src/agentic_compute/mcp_server.py:316: [hint_c] if not plan_id:
+src/agentic_compute/mcp_server.py:317: [hint_c] return JSONResponse({"error": "plan_id is required"}, status_code=400)
+src/agentic_compute/mcp_server.py:320: [hint_c] result = gov.approve_plan(
+src/agentic_compute/mcp_server.py:321: [hint_c] plan_id,
+src/agentic_compute/mcp_server.py:323: [hint_c] approved_by=body.get("approved_by") or "operator",
+src/agentic_compute/mcp_server.py:331: [hint_c] _history_store.approve_execution_plan(plan_id)
+src/agentic_compute/mcp_server.py:334: [hint_c] logger.warning("History mirror of approval %s failed: %s", plan_id, exc)
+src/agentic_compute/mcp_server.py:356: [hint_d] @mcp.custom_route("/benchmarks", methods=["GET"])
+src/agentic_compute/mcp_server.py:357: [hint_d] async def benchmarks_route(request):
+src/agentic_compute/mcp_server.py:358: [hint_d] """Get continuous benchmark metrics for runtime calibration."""
+src/agentic_compute/mcp_server.py:361: [hint_d] metrics = _history_store.get_benchmark_metrics(key)
+src/agentic_compute/mcp_server.py:362: [hint_d] return JSONResponse({"benchmark": metrics})
+src/agentic_compute/mcp_server.py:366: [MCP] @mcp.tool()
+src/agentic_compute/mcp_server.py:377: [hint_c] plan_id: str | None = None,
+src/agentic_compute/mcp_server.py:386: [hint_c] configured for the workload. In validation mode an approved ``plan_id`` is
+src/agentic_compute/mcp_server.py:392: [hint_c] governing = enforce_mutation(target_workload, "submit_job", plan_id=plan_id)
+src/agentic_compute/mcp_server.py:436: [MCP] @mcp.tool()
+src/agentic_compute/mcp_server.py:447: [MCP] @mcp.tool()
+src/agentic_compute/mcp_server.py:454: [hint_c] plan_id: str | None = None,
+src/agentic_compute/mcp_server.py:463: [hint_c] validation requires an approved ``plan_id`` for this workload.
+src/agentic_compute/mcp_server.py:466: [hint_c] governing = enforce_mutation(workload_id, "resize_workload", plan_id=plan_id)
+src/agentic_compute/mcp_server.py:496: [slurm_ident] "slurm_verification": getattr(_runtime, "last_slurm_action", None),
+src/agentic_compute/mcp_server.py:499: [slurm_ident] verification = getattr(_runtime, "last_slurm_action", None)
+src/agentic_compute/mcp_server.py:508: [slurm_ident] "slurm_verification": verification,
+src/agentic_compute/mcp_server.py:513: [MCP] @mcp.tool()
+src/agentic_compute/mcp_server.py:529: [MCP] @mcp.tool()
+src/agentic_compute/mcp_server.py:549: [MCP] @mcp.tool()
+src/agentic_compute/mcp_server.py:556: [MCP] @mcp.tool()
+src/agentic_compute/mcp_server.py:583: [MCP] @mcp.tool()
+src/agentic_compute/mcp_server.py:644: [MCP] @mcp.tool()
+src/agentic_compute/mcp_server.py:652: [slurm_ident] slurm_job_details: dict | None = None,
+src/agentic_compute/mcp_server.py:658: [hint_c] Returns confirmed facts, origin sources, timestamps, and concrete remediation actions.
+src/agentic_compute/mcp_server.py:660: [SLURM] Pass the whole ``slurm_job_details`` record from slurmrestd when you have
+src/agentic_compute/mcp_server.py:661: [slurm_ident] one. Slurm-GCP writes the provider's error into ``admin_comment``, which is
+src/agentic_compute/mcp_server.py:673: [slurm_ident] slurm_job_details=slurm_job_details,
+src/agentic_compute/mcp_server.py:678: [MCP] @mcp.tool()
+src/agentic_compute/mcp_server.py:700: [MCP] @mcp.tool()
+src/agentic_compute/mcp_server.py:706: [hint_c] is_operator_approved: bool = False,
+src/agentic_compute/mcp_server.py:707: [hint_c] approved_plan_id: str | None = None,
+src/agentic_compute/mcp_server.py:711: [hint_c] - validation: Requires explicit operator approval for the concrete plan_id
+src/agentic_compute/mcp_server.py:714: [hint_b] Includes post-action verification, anti-duplicate idempotent checks, and fallback handling.
+src/agentic_compute/mcp_server.py:721: [hint_c] is_operator_approved=is_operator_approved,
+src/agentic_compute/mcp_server.py:722: [hint_c] approved_plan_id=approved_plan_id,
+src/agentic_compute/mcp_server.py:728: [MCP] @mcp.tool()
+src/agentic_compute/mcp_server.py:729: [hint_b] def select_fallback_plan(
+src/agentic_compute/mcp_server.py:732: [hint_c] current_plan_id: str | None = None,
+src/agentic_compute/mcp_server.py:737: [hint_b] """Propose the next rung of the controlled fallback ladder after a failure.
+src/agentic_compute/mcp_server.py:743: [hint_b] (allowed regions and zones, Spot, fallback to Standard) is skipped with its
+src/agentic_compute/mcp_server.py:747: [hint_c] ``requires_approval: true`` and the plan must be approved by the operator
+src/agentic_compute/mcp_server.py:754: [hint_c] if plan is None and current_plan_id:
+src/agentic_compute/mcp_server.py:755: [hint_c] match = gov.get_registered_plan(current_plan_id)
+src/agentic_compute/mcp_server.py:761: [hint_c] f"Plan '{current_plan_id}' is not registered for workload "
+src/agentic_compute/mcp_server.py:770: [hint_c] "reason": "current_plan or current_plan_id is required.",
+src/agentic_compute/mcp_server.py:777: [hint_b] verdict = _execution_controller.evaluate_fallback_ladder_with_details(
+src/agentic_compute/mcp_server.py:794: [MCP] @mcp.tool()
+src/agentic_compute/mcp_server.py:855: [MCP] @mcp.tool()
+src/agentic_compute/mcp_server.py:891: [MCP] @mcp.tool()
+src/agentic_compute/mcp_server.py:914: [MCP] @mcp.tool()
+src/agentic_compute/mcp_server.py:950: [MCP] @mcp.tool()
+src/agentic_compute/mcp_server.py:977: [MCP] @mcp.tool()
+src/agentic_compute/models.py:43: [slurm_ident] #: False when no actual job stands behind this record. The Slurm adapter
+src/agentic_compute/models.py:141: [hint_c] estimation_source: str | None = None  # "historical_average", "user_specified", "dry_run", "unknown"
+src/agentic_compute/models.py:152: [hint_b] allow_fallback_to_standard: bool = True
+src/agentic_compute/models.py:231: [slurm_ident] source: str  # "slurm_controller", "gcp_capacity_advisor", "gcp_compute_api", "workload_log"
+src/agentic_compute/models.py:233: [hint_c] confirmed: bool = True  # True if confirmed by facts, False if unverified hypothesis
+src/agentic_compute/models.py:240: [hint_c] plan_id: str
+src/agentic_compute/models.py:241: [hint_b] plan_type: Literal["cost_optimized", "deadline_favored", "balanced_tradeoff", "fallback_alternative"]
+src/agentic_compute/models.py:285: [hint_b,hint_c] fallback_plan_id: str | None = None
+src/agentic_compute/models.py:286: [hint_b] fallback_chain: list[str] = Field(default_factory=list)
+src/agentic_compute/models.py:311: [hint_c] auto_approve_if_within_policy: bool = True
+src/agentic_compute/models.py:320: [hint_c] approved_plan: ExecutionPlan | None = None
+src/agentic_compute/pareto_optimizer.py:243: [hint_c] plan_id = str(p.get("plan_id") or p.get("plan_type") or "plan")
+src/agentic_compute/pareto_optimizer.py:275: [hint_c] p["plan_id"] = plan_id
+src/agentic_compute/pareto_optimizer.py:301: [hint_c] dominated_by.append(cand_b["plan_id"])
+src/agentic_compute/pareto_optimizer.py:308: [hint_c] frontier_ids.append(cand_a["plan_id"])
+src/agentic_compute/pareto_optimizer.py:333: [hint_c] "min_cost": min(enriched, key=lambda x: x["estimated_cost_eur"])["plan_id"] if enriched else None,
+src/agentic_compute/pareto_optimizer.py:334: [hint_c] "min_latency": min(enriched, key=lambda x: x["total_time_to_result_minutes"])["plan_id"] if enriched else None,
+src/agentic_compute/pareto_optimizer.py:335: [hint_c] "min_carbon": min(enriched, key=lambda x: x["carbon_metrics"]["carbon_emissions_g_co2"])["plan_id"] if enriched else None,
+src/agentic_compute/pareto_optimizer.py:336: [hint_c] "max_resilience": min(enriched, key=lambda x: x["resilience_metrics"]["interruption_risk_score"])["plan_id"] if enriched else None,
+src/agentic_compute/pareto_optimizer.py:337: [hint_c] "balanced_utility": max(enriched, key=lambda x: x["utility_scores"]["balanced_utility"])["plan_id"] if enriched else None,
+src/agentic_compute/pareto_optimizer.py:342: [hint_c] "pareto_frontier_plan_ids": frontier_ids,
+src/agentic_compute/pareto_optimizer.py:392: [hint_c] plan_id = str(p.get("plan_id") or p.get("plan_type") or "plan")
+src/agentic_compute/pareto_optimizer.py:460: [hint_c] "plan_id": plan_id,
+src/agentic_compute/pareto_optimizer.py:461: [hint_c] "title": p.get("title", plan_id),
+src/agentic_compute/pareto_optimizer.py:500: [hint_c] most_resilient_id = most_resilient["plan_id"]
+src/agentic_compute/pareto_optimizer.py:511: [hint_c] "most_resilient_plan_id": most_resilient_id,
+src/agentic_compute/plan_engine.py:8: [hint_c] from .governance import make_plan_id, plan_fingerprint
+src/agentic_compute/plan_engine.py:40: [slurm_ident] #: Machine types the Slurm adapter can actually run. A plan naming anything else
+src/agentic_compute/plan_engine.py:43: [slurm_ident] SLURM_EXECUTABLE_MACHINE_TYPES = {"n2-standard-2", "c2-standard-60", "h3-standard-88"}
+src/agentic_compute/plan_engine.py:130: [hint_b] if workload.allow_fallback_to_standard or not options:
+src/agentic_compute/plan_engine.py:147: [slurm_ident] suite (``tests/conftest.py``) the same way ``MOCK_SLURM`` switches off the
+src/agentic_compute/plan_engine.py:319: [hint_c] "recommended_plan_id": None,
+src/agentic_compute/plan_engine.py:330: [hint_d] # Cost / time evaluation over compatible shapes only.
+src/agentic_compute/plan_engine.py:344: [slurm_ident] runtime_kind != "slurm" or mtype in SLURM_EXECUTABLE_MACHINE_TYPES
+src/agentic_compute/plan_engine.py:348: [slurm_ident] # The Slurm adapter rejects any Spot mix as well as any machine type
+src/agentic_compute/plan_engine.py:352: [slurm_ident] mix_runs_here = runtime_kind != "slurm" or "Spot" not in pmix
+src/agentic_compute/plan_engine.py:382: [slurm_ident] f"Machine type '{mtype}' is not executable by the active Slurm runtime"
+src/agentic_compute/plan_engine.py:386: [slurm_ident] f"Provisioning mix '{pmix}' is not executable by the active Slurm runtime "
+src/agentic_compute/plan_engine.py:391: [hint_d] "Execution time is an Amdahl estimation, not an empirical benchmark",
+src/agentic_compute/plan_engine.py:434: [slurm_ident] f"(it accepts only: {', '.join(sorted(SLURM_EXECUTABLE_MACHINE_TYPES))})"
+src/agentic_compute/plan_engine.py:479: [hint_c] "recommended_plan_id": None,
+src/agentic_compute/plan_engine.py:516: [hint_c] plan_id=make_plan_id(workload.workload_id, plan_type, fingerprint),
+src/agentic_compute/plan_engine.py:578: [hint_b] # Wire the fallback ladder using the real generated ids.
+src/agentic_compute/plan_engine.py:582: [hint_c] other.plan_id

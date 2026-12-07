@@ -1,0 +1,600 @@
+apps/desktop/src-tauri/src/agent_audit.rs:84: [hint_c] | "governance.approval-required"
+apps/desktop/src-tauri/src/artifact_file.rs:1: [hint_c] // Read/open files the agent produced in the workspace, for artifact previews.
+apps/desktop/src-tauri/src/artifact_file.rs:8: [hint_c] /// Largest file we inline into a preview. Beyond this the UI shows a "too large"
+apps/desktop/src-tauri/src/artifact_file.rs:12: [hint_c] const PREVIEW_CAP_BYTES: u64 = 25 * 1024 * 1024;
+apps/desktop/src-tauri/src/artifact_file.rs:14: [hint_c] pub(crate) fn exceeds_preview_cap(size: u64) -> bool {
+apps/desktop/src-tauri/src/artifact_file.rs:15: [hint_c] size > PREVIEW_CAP_BYTES
+apps/desktop/src-tauri/src/artifact_file.rs:115: [hint_b] /// Pages declare their scope explicitly — no fallback guessing between the
+apps/desktop/src-tauri/src/artifact_file.rs:181: [hint_c] // would yield a bogus "Users/…" path the preview server 404s on.
+apps/desktop/src-tauri/src/artifact_file.rs:194: [hint_d] let mut seen = 0usize;
+apps/desktop/src-tauri/src/artifact_file.rs:241: [hint_b] /// Resolve a literal path, then fall back to the newest same-basename file in
+apps/desktop/src-tauri/src/artifact_file.rs:242: [hint_b] /// the scoped workspace. The fallback keeps historical conversation links
+apps/desktop/src-tauri/src/artifact_file.rs:266: [hint_c] /// Read a workspace file for preview. Text types come back as UTF-8, binary as
+apps/desktop/src-tauri/src/artifact_file.rs:267: [hint_c] /// base64. `async`: previews read multi-MB files — never on the UI thread.
+apps/desktop/src-tauri/src/artifact_file.rs:288: [hint_c] if exceeds_preview_cap(size) {
+apps/desktop/src-tauri/src/artifact_file.rs:290: [hint_c] "file too large to preview (>{} MB)",
+apps/desktop/src-tauri/src/artifact_file.rs:291: [hint_c] PREVIEW_CAP_BYTES / (1024 * 1024)
+apps/desktop/src-tauri/src/artifact_file.rs:295: [hint_c] let (mime, encoding, data) = encode_for_preview(mime, is_text, bytes);
+apps/desktop/src-tauri/src/artifact_file.rs:307: [hint_c] /// valid UTF-8 with no NUL bytes previews as text (.bib, .rst, source files, …).
+apps/desktop/src-tauri/src/artifact_file.rs:308: [hint_c] fn encode_for_preview(
+apps/desktop/src-tauri/src/artifact_file.rs:349: [hint_b] /// fallback on Linux).
+apps/desktop/src-tauri/src/artifact_file.rs:442: [hint_d] let mut seen = 0usize;
+apps/desktop/src-tauri/src/artifact_file.rs:848: [hint_c] attach_paths, base64_decode, base64_encode, dir_entries, encode_for_preview,
+apps/desktop/src-tauri/src/artifact_file.rs:849: [hint_c] exceeds_preview_cap, locate_under, mime_for, open_url, resolve_or_locate,
+apps/desktop/src-tauri/src/artifact_file.rs:929: [hint_c] // A .bib file (unknown to mime_for) is valid UTF-8 → previews as text.
+apps/desktop/src-tauri/src/artifact_file.rs:932: [hint_c] let (m, enc, data) = encode_for_preview(mime, is_text, b"@article{k, title={T}}".to_vec());
+apps/desktop/src-tauri/src/artifact_file.rs:937: [hint_c] let (_, enc, _) = encode_for_preview(mime, is_text, vec![b'a', 0, b'b']);
+apps/desktop/src-tauri/src/artifact_file.rs:939: [hint_c] let (_, enc, _) = encode_for_preview(mime, is_text, vec![0xff, 0xfe, 0x00]);
+apps/desktop/src-tauri/src/artifact_file.rs:944: [hint_c] let (_, enc, _) = encode_for_preview(mime, is_text, b"plain ascii".to_vec());
+apps/desktop/src-tauri/src/artifact_file.rs:956: [hint_c] fn preview_cap_rejects_only_oversize_files() {
+apps/desktop/src-tauri/src/artifact_file.rs:957: [hint_c] assert!(!exceeds_preview_cap(0));
+apps/desktop/src-tauri/src/artifact_file.rs:958: [hint_c] assert!(!exceeds_preview_cap(1024));
+apps/desktop/src-tauri/src/artifact_file.rs:959: [hint_c] assert!(!exceeds_preview_cap(25 * 1024 * 1024)); // exactly the cap is allowed
+apps/desktop/src-tauri/src/artifact_file.rs:960: [hint_c] assert!(exceeds_preview_cap(25 * 1024 * 1024 + 1)); // one byte over is rejected
+apps/desktop/src-tauri/src/artifact_file.rs:961: [hint_c] assert!(exceeds_preview_cap(2 * 1024 * 1024 * 1024)); // a 2 GB file never loads
+apps/desktop/src-tauri/src/artifact_file.rs:1154: [hint_c] // the preview server.
+apps/desktop/src-tauri/src/browser.rs:6: [hint_b] // profiles, detect an installed Chrome to reuse, and (fallback) download a
+apps/desktop/src-tauri/src/browser.rs:62: [hint_b] /// can fall back to the download flow.
+apps/desktop/src-tauri/src/compute.rs:4: [slurm_ident] // capabilities (cores, memory, disk, GPUs, optional Slurm), and list/cancel
+apps/desktop/src-tauri/src/compute.rs:5: [slurm_ident] // the user's queued Slurm jobs. Submission itself is agent-driven via the
+apps/desktop/src-tauri/src/compute.rs:23: [hint_a] /// One GPU as `nvidia-smi --query-gpu=... --format=csv,noheader,nounits` prints
+apps/desktop/src-tauri/src/compute.rs:35: [hint_a] /// present (a minimal CPU box has no `nvidia-smi`, an old `free` has no
+apps/desktop/src-tauri/src/compute.rs:53: [slurm_ident] pub slurm: Option<String>,
+apps/desktop/src-tauri/src/compute.rs:76: [slurm_ident] "SLURM" => p.slurm = Some(rest.to_string()),
+apps/desktop/src-tauri/src/compute.rs:112: [SLURM] /// A Slurm job id as squeue %i prints it: `123`, array forms `123_4` /
+apps/desktop/src-tauri/src/compute.rs:191: [hint_c] // default: remote connections need the user's approval) — the
+apps/desktop/src-tauri/src/compute.rs:215: [SLURM] /// Parse `squeue -h -o '%i|%T|%M|%P|%j'` output (name last — it may contain
+apps/desktop/src-tauri/src/compute.rs:245: [slurm_ident] pub slurm: Option<String>,
+apps/desktop/src-tauri/src/compute.rs:309: [slurm_ident] slurm: p.slurm.clone(),
+apps/desktop/src-tauri/src/compute.rs:338: [SLURM] command -v sbatch >/dev/null 2>&1 && echo \"SLURM $(sbatch --version 2>/dev/null | head -1)\"; \
+apps/desktop/src-tauri/src/compute.rs:339: [hint_a] command -v nvidia-smi >/dev/null 2>&1 && nvidia-smi --query-gpu=name,memory.total,memory.used,utilization.gpu --format=csv,noheader,nounits | sed 's/^/GPU /'";
+apps/desktop/src-tauri/src/compute.rs:410: [hint_b] // fall back to a direct write so persisting a machine never hard-fails.
+apps/desktop/src-tauri/src/compute.rs:513: [slurm_ident] /// A Slurm host's queue (only meaningful when the machine has Slurm).
+apps/desktop/src-tauri/src/compute.rs:517: [SLURM] run_ssh(&app, &host, "squeue -u \"$USER\" -h -o '%i|%T|%M|%P|%j'").await?;
+apps/desktop/src-tauri/src/compute.rs:522: [SLURM] .unwrap_or("squeue failed")
+apps/desktop/src-tauri/src/compute.rs:534: [SLURM] let (code, _, stderr) = run_ssh(&app, &host, &format!("scancel '{job_id}'")).await?;
+apps/desktop/src-tauri/src/compute.rs:539: [SLURM] .unwrap_or("scancel failed")
+apps/desktop/src-tauri/src/compute.rs:630: [SLURM] assert!(is_safe_job_id("123_[0-15]")); // pending array, as squeue prints it
+apps/desktop/src-tauri/src/compute.rs:662: [slurm_ident] SLURM slurm 23.11.4
+apps/desktop/src-tauri/src/compute.rs:675: [slurm_ident] assert_eq!(p.slurm.as_deref(), Some("slurm 23.11.4"));
+apps/desktop/src-tauri/src/compute.rs:728: [hint_a] super::PROBE_SCRIPT.contains("nvidia-smi"),
+apps/desktop/src-tauri/src/compute.rs:735: [slurm_ident] // A minimal CPU box: no SLURM, no GPU, no /proc/loadavg line emitted.
+apps/desktop/src-tauri/src/compute.rs:738: [slurm_ident] assert!(p.slurm.is_none());
+apps/desktop/src-tauri/src/compute.rs:747: [slurm_ident] "gpus":["RTX 3090","RTX 3090"],"slurm":null}}]}"#;
+apps/desktop/src-tauri/src/experiment_store.rs:160: [hint_b] fn validate_code(value: &str, fallback: &str) -> String {
+apps/desktop/src-tauri/src/experiment_store.rs:168: [hint_b] fallback.into()
+apps/desktop/src-tauri/src/gateway.rs:4: [hint_c] // thread per connection (mirrors `preview_server.rs`) — no new crates: agent
+apps/desktop/src-tauri/src/gateway.rs:52: [hint_c] /// "full" = every endpoint; "read-only" = GET only (no turns, no approvals).
+apps/desktop/src-tauri/src/gateway.rs:476: [hint_b] // let the asset resolver's SPA fallback answer runtime API paths
+apps/desktop/src-tauri/src/gateway.rs:931: [hint_b] /// workspace (so a client can't read arbitrary paths). Otherwise fall back to
+apps/desktop/src-tauri/src/gateway.rs:961: [hint_c] // Resolve by basename like the desktop preview server: agent prose often
+apps/desktop/src-tauri/src/git_snapshot.rs:748: [hint_b] /// snapshots fall back to the explicit call sites. Call on startup and whenever
+apps/desktop/src-tauri/src/graphify.rs:435: [hint_b] let fallback = if message.role == "user" {
+apps/desktop/src-tauri/src/graphify.rs:443: [hint_b] fallback.to_string()
+apps/desktop/src-tauri/src/jupyter.rs:125: [hint_b] // CSPRNG on every platform — the old Windows fallback (pid + nanos) was
+apps/desktop/src-tauri/src/jupyter.rs:265: [hint_c] /// folder, invisible to the Notebooks page and previews. Port and token are
+apps/desktop/src-tauri/src/kernel.rs:122: [hint_b] /// has a minimal PATH, so we fall back to these before giving up.
+apps/desktop/src-tauri/src/kernel.rs:245: [hint_b] // this literal fallback covers the common single-version install.
+apps/desktop/src-tauri/src/kernel.rs:334: [hint_b] ///   3. discovered system installs — the fallback when Jupyter isn't set up.
+apps/desktop/src-tauri/src/kernel.rs:724: [hint_b] // agent share one Python); system installs are the fallback when Jupyter
+apps/desktop/src-tauri/src/kernel.rs:769: [hint_b] // No Jupyter env: fall back to the first working system candidate.
+apps/desktop/src-tauri/src/knowledge_base.rs:23: [hint_b] /// development fallback when running a local build without packaged assets.
+apps/desktop/src-tauri/src/knowledge_base.rs:907: [hint_b] // a bounded LIKE fallback still gives useful exact entity matches.
+apps/desktop/src-tauri/src/knowledge_base.rs:911: [hint_b] let mut fallback = conn
+apps/desktop/src-tauri/src/knowledge_base.rs:917: [hint_b] let rows = fallback
+apps/desktop/src-tauri/src/knowledge_base.rs:1005: [hint_b] let mut fallback = conn
+apps/desktop/src-tauri/src/knowledge_base.rs:1013: [hint_b] let rows = fallback
+apps/desktop/src-tauri/src/large_file.rs:2: [hint_c] // big to preview, the app can still introspect it WITHOUT loading it: this runs
+apps/desktop/src-tauri/src/large_file.rs:27: [hint_b] // Dev fallback: repo checkout relative to the crate.
+apps/desktop/src-tauri/src/lib.rs:26: [hint_c] mod preview_server;
+apps/desktop/src-tauri/src/lib.rs:42: [hint_c] use preview_server::PreviewState;
+apps/desktop/src-tauri/src/lib.rs:69: [hint_c] .manage(PreviewState::default())
+apps/desktop/src-tauri/src/lib.rs:156: [MCP] runtime::list_dsh_mcp_servers,
+apps/desktop/src-tauri/src/lib.rs:157: [MCP] runtime::set_dsh_mcp_server,
+apps/desktop/src-tauri/src/lib.rs:158: [MCP] runtime::remove_dsh_mcp_server,
+apps/desktop/src-tauri/src/lib.rs:172: [hint_c] runtime::get_approval_mode,
+apps/desktop/src-tauri/src/lib.rs:173: [hint_c] runtime::set_approval_mode,
+apps/desktop/src-tauri/src/lib.rs:246: [hint_c] preview_server::preview_url,
+apps/desktop/src-tauri/src/materials_mcp.rs:28: [hint_b] /// Resolve the bundled first-party package. The source-tree fallback keeps
+apps/desktop/src-tauri/src/materials_mcp.rs:204: [hint_c] /// by the approval inbox.
+apps/desktop/src-tauri/src/materials_mcp.rs:233: [hint_c] "approved" | "changes_requested" | "rejected"
+apps/desktop/src-tauri/src/modal.rs:1: [slurm_ident] // Modal cloud-compute detection (P2-2). Like the HPC/Slurm integration, the app
+apps/desktop/src-tauri/src/model_catalog.rs:610: [hint_b] .resolve("models-dev-fallback.json", BaseDirectory::Resource)
+apps/desktop/src-tauri/src/model_catalog.rs:619: [hint_b] let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("models-dev-fallback.json");
+apps/desktop/src-tauri/src/model_catalog.rs:686: [hint_b] // The temporary file is complete before this fallback runs.
+apps/desktop/src-tauri/src/model_catalog.rs:1119: [hint_b] /// (or the bundled pi-ai data as a fallback). Keeping remote catalog requests
+apps/desktop/src-tauri/src/model_catalog.rs:1257: [hint_b] "refresh failed ({error}); fallback settings merge skipped: {settings_error}"
+apps/desktop/src-tauri/src/model_catalog.rs:1273: [hint_b] "refresh failed ({error}); fallback catalog applied but cache write failed: {cache_error}"
+apps/desktop/src-tauri/src/model_catalog.rs:1561: [hint_b] std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("models-dev-fallback.json");
+apps/desktop/src-tauri/src/model_catalog.rs:1572: [hint_c] route.id == "opencode-go" && route.models.iter().any(|model| model.id == "hy3-preview")
+apps/desktop/src-tauri/src/opencode_config.rs:5: [hint_c] /// Approval modes for agent tool use (the composer's Codex-style switch).
+apps/desktop/src-tauri/src/opencode_config.rs:9: [hint_c] pub const MODE_APPROVE: &str = "approve";
+apps/desktop/src-tauri/src/opencode_config.rs:12: [hint_c] /// Command tokens the "approve" mode gates behind a prompt, per the AGENTS.md
+apps/desktop/src-tauri/src/opencode_config.rs:32: [SLURM] "sbatch",
+apps/desktop/src-tauri/src/opencode_config.rs:35: [hint_c] fn approve_permission() -> Value {
+apps/desktop/src-tauri/src/opencode_config.rs:44: [hint_c] /// Set the approval mode in OpenCode config JSON. "approve" installs the ask
+apps/desktop/src-tauri/src/opencode_config.rs:49: [hint_c] MODE_APPROVE => approve_permission(),
+apps/desktop/src-tauri/src/opencode_config.rs:51: [hint_c] other => return Err(format!("unknown approval mode \"{other}\"")),
+apps/desktop/src-tauri/src/opencode_config.rs:67: [hint_c] /// Seed the "approve" default on first run (no `permission` key yet).
+apps/desktop/src-tauri/src/opencode_config.rs:79: [hint_c] set_permission_mode(existing, MODE_APPROVE).ok()
+apps/desktop/src-tauri/src/opencode_config.rs:91: [hint_c] /// The approval mode a config encodes: None when the `permission` key was
+apps/desktop/src-tauri/src/opencode_config.rs:92: [hint_c] /// never written (first run — the caller seeds the "approve" default).
+apps/desktop/src-tauri/src/opencode_config.rs:97: [hint_c] Some(MODE_APPROVE)
+apps/desktop/src-tauri/src/opencode_config.rs:479: [hint_c] fn approve_mode_writes_ask_rules_for_dangerous_bash() {
+apps/desktop/src-tauri/src/opencode_config.rs:480: [hint_c] let out = set_permission_mode("", MODE_APPROVE).unwrap();
+apps/desktop/src-tauri/src/opencode_config.rs:500: [hint_c] let approved = set_permission_mode("", MODE_APPROVE).unwrap();
+apps/desktop/src-tauri/src/opencode_config.rs:501: [hint_c] let out = set_permission_mode(&approved, MODE_FULL).unwrap();
+apps/desktop/src-tauri/src/opencode_config.rs:516: [hint_c] let out = set_permission_mode(existing, MODE_APPROVE).unwrap();
+apps/desktop/src-tauri/src/opencode_config.rs:550: [hint_c] fn seeds_approve_default_only_when_never_configured() {
+apps/desktop/src-tauri/src/opencode_config.rs:570: [hint_c] let approved = set_permission_mode("", MODE_APPROVE).unwrap();
+apps/desktop/src-tauri/src/opencode_config.rs:571: [hint_c] assert_eq!(permission_mode_of(&approved), Some(MODE_APPROVE));
+apps/desktop/src-tauri/src/opencode_config.rs:572: [hint_c] let full = set_permission_mode(&approved, MODE_FULL).unwrap();
+apps/desktop/src-tauri/src/preview_server.rs:1: [hint_c] // A tiny local HTTP file server for artifact previews. Serving workspace files
+apps/desktop/src-tauri/src/preview_server.rs:16: [hint_c] pub struct PreviewState(Mutex<Option<(u16, String)>>);
+apps/desktop/src-tauri/src/preview_server.rs:92: [hint_c] // No Access-Control-Allow-Origin on purpose: previews render in <iframe>/<img>
+apps/desktop/src-tauri/src/preview_server.rs:150: [hint_c] // inside a previewed HTML file inherit it, and the sandboxed iframe
+apps/desktop/src-tauri/src/preview_server.rs:368: [hint_c] /// A workspace-relative form of `path` for the preview URL. Write-tool artifact
+apps/desktop/src-tauri/src/preview_server.rs:396: [hint_c] /// URL a file is previewable at (starts the server on first use). `root`
+apps/desktop/src-tauri/src/preview_server.rs:399: [hint_c] pub fn preview_url(
+apps/desktop/src-tauri/src/preview_server.rs:401: [hint_c] state: State<'_, PreviewState>,
+apps/desktop/src-tauri/src/preview_server.rs:472: [hint_c] let root = std::env::temp_dir().join(format!("ai4s-preview-range-{}", std::process::id()));
+apps/desktop/src-tauri/src/preview_server.rs:540: [hint_c] fn relativize_resolves_bare_preview_names_before_building_urls() {
+apps/desktop/src-tauri/src/preview_server.rs:569: [hint_c] let a = std::env::temp_dir().join(format!("ai4s-preview-root-a-{}", std::process::id()));
+apps/desktop/src-tauri/src/preview_server.rs:570: [hint_c] let b = std::env::temp_dir().join(format!("ai4s-preview-root-b-{}", std::process::id()));
+apps/desktop/src-tauri/src/preview_server.rs:606: [hint_c] // a previewed HTML file inherit it automatically. Responses carry no
+apps/desktop/src-tauri/src/preview_server.rs:607: [hint_c] // Access-Control-Allow-Origin: previews render in <iframe>/<img>, never
+apps/desktop/src-tauri/src/preview_server.rs:609: [hint_c] let root = std::env::temp_dir().join(format!("ai4s-preview-token-{}", std::process::id()));
+apps/desktop/src-tauri/src/preview_server.rs:638: [hint_c] let root = std::env::temp_dir().join(format!("ai4s-preview-test-{}", std::process::id()));
+apps/desktop/src-tauri/src/provenance.rs:166: [hint_a] /// `nvidia-smi` for NVIDIA GPUs, `sysctl`/`/proc` for CPU/RAM. Best-effort:
+apps/desktop/src-tauri/src/provenance.rs:231: [hint_a] /// NVIDIA GPU model names via `nvidia-smi`; empty if the tool is absent.
+apps/desktop/src-tauri/src/provenance.rs:233: [hint_a] crate::runtime::quiet_command("nvidia-smi")
+apps/desktop/src-tauri/src/provenance.rs:314: [hint_b] // app default is the right, non-misleading fallback.
+apps/desktop/src-tauri/src/provenance.rs:460: [hint_b] // …but the file may not exist yet — fall back to a lexical strip.
+apps/desktop/src-tauri/src/provenance.rs:1013: [hint_b] // A bare `python` is PATH-resolved, not an explicit path — fall back to default.
+apps/desktop/src-tauri/src/runs.rs:335: [hint_a] /// testable without shelling out to pip/nvidia-smi).
+apps/desktop/src-tauri/src/runs.rs:473: [hint_a] /// `async`: capture_env shells out (pip freeze, nvidia-smi) and the output scan
+apps/desktop/src-tauri/src/runs.rs:493: [hint_a] // to pip freeze / nvidia-smi (seconds), and it writes only the (idempotent,
+apps/desktop/src-tauri/src/runs.rs:783: [SLURM] let remote = r#"{"runId":"run_remote","ts":200,"command":"sbatch train.slurm","surface":"hpc","status":"ok","code":[{"path":"slurm/train.sbatch","size":14,"hash":"931ff5541588704b"}],"outputs":[{"path":"slurm/out.csv","s
+apps/desktop/src-tauri/src/runs.rs:798: [slurm_ident] assert_eq!(runs[0].outputs[0].path, "slurm/out.csv");
+apps/desktop/src-tauri/src/runs_index.rs:532: [SLURM] &[&rec("remote1", 250, "ok", Some("hpc"), "sbatch j.slurm")],
+apps/desktop/src-tauri/src/runs_index.rs:565: [SLURM] &rec("c", 300, "ok", Some("hpc"), "sbatch fit.slurm"),
+apps/desktop/src-tauri/src/runtime.rs:98: [hint_c] /// The active workspace folder DSH / the kernel / previews / provenance all
+apps/desktop/src-tauri/src/runtime.rs:216: [slurm_ident] // upgrade (`hpc-slurm` → `remote-compute`) — and must be removed so the
+apps/desktop/src-tauri/src/runtime.rs:398: [hint_c] /// A small, secret-free record of the user's last confirmed default model. DSH
+apps/desktop/src-tauri/src/runtime.rs:468: [hint_c] /// Apply the desktop's last confirmed selection when DSH's own default section
+apps/desktop/src-tauri/src/runtime.rs:473: [hint_b] fallback: Option<&PersistedModelSelection>,
+apps/desktop/src-tauri/src/runtime.rs:475: [hint_b] if fallback.is_none() || default_model_from_settings(text).as_ref() == fallback {
+apps/desktop/src-tauri/src/runtime.rs:487: [hint_b] let selection = fallback.expect("fallback checked above");
+apps/desktop/src-tauri/src/runtime.rs:507: [hint_b] let fallback_path = default_model_file(app)?;
+apps/desktop/src-tauri/src/runtime.rs:508: [hint_b] let fallback = read_persisted_model(&fallback_path);
+apps/desktop/src-tauri/src/runtime.rs:521: [hint_b] if fallback.is_none() {
+apps/desktop/src-tauri/src/runtime.rs:525: [hint_b] if let Some(parent) = fallback_path.parent() {
+apps/desktop/src-tauri/src/runtime.rs:529: [hint_b] atomic_replace_file(&fallback_path, &bytes)?;
+apps/desktop/src-tauri/src/runtime.rs:532: [hint_b] let fallback = fallback.as_ref().expect("fallback checked above");
+apps/desktop/src-tauri/src/runtime.rs:533: [hint_b] let restored = match restore_default_model_settings(&settings_text, Some(fallback)) {
+apps/desktop/src-tauri/src/runtime.rs:562: [hint_b] restore_default_model_settings("", Some(fallback))?
+apps/desktop/src-tauri/src/runtime.rs:573: [hint_c] "[runtime] restored confirmed default model {}/{} into {}",
+apps/desktop/src-tauri/src/runtime.rs:574: [hint_b] fallback.provider,
+apps/desktop/src-tauri/src/runtime.rs:575: [hint_b] fallback.model,
+apps/desktop/src-tauri/src/runtime.rs:1487: [hint_b] /// HTTP CONNECT, hence the http:// scheme — with SOCKS as the fallback.
+apps/desktop/src-tauri/src/runtime.rs:1695: [hint_b] description: "development PATH fallback".into(),
+apps/desktop/src-tauri/src/runtime.rs:1719: [hint_b] "[runtime] launch user={user} app_data={app_data} dsh_home={} settings_exists={} fallback_exists={}",
+apps/desktop/src-tauri/src/runtime.rs:1877: [SLURM] // The agent's own `ssh`/`rsync`/`sbatch` calls ride the app's shared
+apps/desktop/src-tauri/src/runtime.rs:2166: [hint_b] fn safe_file_stem(title: &str, fallback: &str) -> String {
+apps/desktop/src-tauri/src/runtime.rs:2184: [hint_b] return fallback.to_string();
+apps/desktop/src-tauri/src/runtime.rs:2214: [hint_d] let mut n = 2;
+apps/desktop/src-tauri/src/runtime.rs:2275: [hint_b] let fallback = parse_model_selection("opencode-go/glm-5.3-flash").unwrap();
+apps/desktop/src-tauri/src/runtime.rs:2276: [hint_b] let restored = restore_default_model_settings("llm-pi-ai: {}\n", Some(&fallback))
+apps/desktop/src-tauri/src/runtime.rs:2281: [hint_b] Some(fallback.clone())
+apps/desktop/src-tauri/src/runtime.rs:2285: [hint_b] let repaired = restore_default_model_settings(existing, Some(&fallback))
+apps/desktop/src-tauri/src/runtime.rs:2290: [hint_b] Some(fallback.clone())
+apps/desktop/src-tauri/src/runtime.rs:2295: [hint_b] assert!(restore_default_model_settings(matching, Some(&fallback))
+apps/desktop/src-tauri/src/runtime.rs:2450: [hint_b] fn github_specs_have_https_tarball_fallbacks() {
+apps/desktop/src-tauri/src/runtime.rs:2645: [slurm_ident] for name in ["remote-compute", "hpc-slurm"] {
+apps/desktop/src-tauri/src/runtime.rs:2659: [slurm_ident] !dst.join("hpc-slurm").exists(),
+apps/desktop/src-tauri/src/runtime.rs:2757: [hint_c] // password and the preview/Jupyter tokens rely on.
+apps/desktop/src-tauri/src/runtime.rs:3759: [MCP] pub fn list_dsh_mcp_servers(app: AppHandle) -> Result<Vec<serde_json::Value>, String> {
+apps/desktop/src-tauri/src/runtime.rs:3795: [MCP] pub fn set_dsh_mcp_server(
+apps/desktop/src-tauri/src/runtime.rs:3807: [MCP] pub fn remove_dsh_mcp_server(app: AppHandle, name: String) -> Result<bool, String> {
+apps/desktop/src-tauri/src/runtime.rs:3986: [hint_c] /// The current approval mode ("approve" | "full"). Spawn seeding guarantees a
+apps/desktop/src-tauri/src/runtime.rs:3989: [hint_c] pub fn get_approval_mode(app: AppHandle) -> Result<String, String> {
+apps/desktop/src-tauri/src/runtime.rs:3993: [hint_c] "approve"
+apps/desktop/src-tauri/src/runtime.rs:3998: [hint_c] /// Switch the approval mode and restart the sidecar so the permission rules
+apps/desktop/src-tauri/src/runtime.rs:4001: [hint_c] pub fn set_approval_mode(
+apps/desktop/src-tauri/src/runtime.rs:4007: [hint_c] "approve" => "workspace-write",
+apps/desktop/src-tauri/src/runtime.rs:4009: [hint_c] other => return Err(format!("unknown approval mode: {other}")),
+apps/desktop/src-tauri/src/runtime.rs:4207: [hint_c] // Same restart flow as set_approval_mode: the env only applies at spawn.
+apps/desktop/src-tauri/src/ssh_session.rs:12: [SLURM] // agent's `ssh`/`rsync`/`sbatch` alike — rides that master through a shared
+apps/desktop/src-tauri/src/ssh_session.rs:151: [hint_b] out.push_str("# Fall back to the app's shared connection, so one interactive\n");
+apps/desktop/src-tauri/src/ssh_session.rs:191: [hint_b] /// fall back to plain ssh, which is exactly the behaviour that predates this
+apps/desktop/src-tauri/src/ssh_session.rs:197: [SLURM] /// agent-initiated `ssh`, `scp` and `sbatch` on the platform (`compute.rs`, and
+apps/desktop/src-tauri/src/ssh_session.rs:737: [hint_b] let ours = cfg.find("Host *").expect("declares the fallback block");
+apps/desktop/src-tauri/src/ssh_session.rs:739: [hint_b] // read before our fallback or we would silently override their setup.
+apps/desktop/src-tauri/src/ssh_session.rs:1027: [SLURM] /// own `ssh`/`scp`/`sbatch` need no password after one sign-in.
+apps/desktop/src-tauri/src/ssh_session.rs:1308: [hint_c] /// have — useful to confirm a specific cluster's wording.
+apps/desktop/src-tauri/src/ssh_session.rs:1421: [SLURM] // carrying it. This is why the agent's ssh/scp/sbatch need no password
+apps/desktop/src-tauri/src/tools.rs:47: [hint_b] /// stderr (node, Rscript), hence the fallback.
+apps/desktop/src-tauri/src/tools.rs:102: [hint_b] /// Fall back to the app's own copy when the host probe found nothing. The
+apps/desktop/src-tauri/src/tools.rs:143: [hint_b] /// Jupyter interpreter is intentionally checked as a fallback only: an
+apps/desktop/src-tauri/src/tools.rs:221: [hint_b] // active workspace provides it. The fallback preserves detection for
+apps/desktop/src-tauri/src/tools.rs:281: [hint_a] /// CUDA is a host capability rather than a Python package. `nvidia-smi` gives
+apps/desktop/src-tauri/src/tools.rs:285: [hint_a] let mut cmd = crate::runtime::quiet_command("nvidia-smi");
+apps/desktop/src-tauri/src/tools.rs:628: [hint_b] /// The app-owned fallbacks only spawn when the host probe came up empty, so the
+apps/desktop/src-tauri/src/uv.rs:160: [hint_b] format!("system Python failed ({reuse_err}); managed-Python fallback also failed: {managed_err}")
+apps/desktop/src/components/knowledge/KnowledgeUniverseCanvas.test.ts:68: [hint_b] it("uses experimental-domain categories with section fallback", () => {
+apps/desktop/src/components/knowledge/knowledgeUniverseTypes.ts:53: [hint_b] /** Prefer the extracted raw node type, then use its real graph section as fallback. */
+apps/desktop/src/components/settings/modelCatalog.test.ts:4: [hint_b] fallbackDefaultModel,
+apps/desktop/src/components/settings/modelCatalog.test.ts:75: [hint_b] describe("fallbackDefaultModel", () => {
+apps/desktop/src/components/settings/modelCatalog.test.ts:77: [hint_b] expect(fallbackDefaultModel(providers, "openai/o3")).toBeNull();
+apps/desktop/src/components/settings/modelCatalog.test.ts:81: [hint_b] expect(fallbackDefaultModel(providers, "openai/gpt-4-old")).toBe("openai/gpt-5.2");
+apps/desktop/src/components/settings/modelCatalog.test.ts:85: [hint_b] expect(fallbackDefaultModel(providers, "mydog/gpt-5.6-sol")).toBe("openai/gpt-5.2");
+apps/desktop/src/components/settings/modelCatalog.test.ts:89: [hint_b] expect(fallbackDefaultModel([], "openai/o3")).toBeNull();
+apps/desktop/src/components/settings/modelCatalog.test.ts:90: [hint_b] expect(fallbackDefaultModel([{ id: "empty", name: "Empty", models: [] }], "empty/x")).toBeNull();
+apps/desktop/src/components/settings/modelCatalog.ts:40: [hint_b] * is still available — or nothing is available to fall back to — otherwise the
+apps/desktop/src/components/settings/modelCatalog.ts:44: [hint_b] export function fallbackDefaultModel(providers: ProviderInfo[], defaultModel: string): string | null {
+apps/desktop/src/i18n/index.ts:95: [hint_b] fallbackLng: DEFAULT_LOCALE,
+apps/desktop/src/lib/agentAudit.test.ts:18: [hint_b] expect(agentModelForRole(agents, "reader", "fallback/model")).toBe(
+apps/desktop/src/lib/agentAudit.test.ts:21: [hint_b] expect(agentModelForRole(agents, "reader", "fallback/model", { model: "openai/gpt" })).toBe(
+apps/desktop/src/lib/agentAudit.ts:13: [hint_c] | "governance.approval-required";
+apps/desktop/src/lib/agentAudit.ts:81: [hint_b] fallback?: string | null,
+apps/desktop/src/lib/agentAudit.ts:86: [hint_b] return configuredModel(agents.find((agent) => agent.name === role)) ?? fallback ?? undefined;
+apps/desktop/src/lib/anomaly.ts:52: [hint_d] min = 0;
+apps/desktop/src/lib/aqua/fluid-interactions.ts:57: [hint_d] const duration = 1500
+apps/desktop/src/lib/aqua/fluid-interactions.ts:66: [hint_d] const spin = 0.4 * k
+apps/desktop/src/lib/aqua/spotlight.ts:51: [hint_b] /** Fallback glow color (the CSS var is normally provided by the stylesheet). */
+apps/desktop/src/lib/aqua/spotlight.ts:52: [hint_b] const GLOW_FALLBACK = 'rgba(90, 215, 255, 0.17)'
+apps/desktop/src/lib/aqua/spotlight.ts:186: [hint_b] `radial-gradient(${GLOW_RADIUS}px at ${clientX - visual.left}px ${clientY - visual.top}px, var(--dsh-aqua-spot-color, ${GLOW_FALLBACK}), transparent 70%)`
+apps/desktop/src/lib/aqua/wallpaper-store.ts:10: [hint_d] const DB_VERSION = 1
+apps/desktop/src/lib/aqua/whale.ts:25: [hint_d] const SHADE_MIN = 0.2
+apps/desktop/src/lib/aqua/whale.ts:183: [hint_d] for (let n = 0; n < GRID; n++) {
+apps/desktop/src/lib/aqua/whale.ts:360: [hint_b] // Vite always provides the asset URL; the inline fallback only keeps this
+apps/desktop/src/lib/artifactFile.ts:1: [hint_c] // Read/open workspace files for artifact previews (desktop only). In a plain
+apps/desktop/src/lib/artifactFile.ts:31: [hint_c] /** Local-server URL a workspace file is previewable at (desktop only). The tiny
+apps/desktop/src/lib/artifactFile.ts:34: [hint_c] export async function previewUrl(path: string, root?: FileRoot, dir?: string): Promise<string | null> {
+apps/desktop/src/lib/artifactFile.ts:45: [hint_c] return invoke<string>("preview_url", { path, root, dir });
+apps/desktop/src/lib/artifactFile.ts:81: [hint_c] /** Introspect a file too big to preview WITHOUT loading it: runs the bundled
+apps/desktop/src/lib/artifacts.test.ts:11: [hint_c] previewKind,
+apps/desktop/src/lib/artifacts.test.ts:12: [hint_c] previewKindForName,
+apps/desktop/src/lib/artifacts.test.ts:66: [hint_c] it("turns a successful inline tool call into a titled native preview artifact", () => {
+apps/desktop/src/lib/artifacts.test.ts:178: [hint_c] const md = "Generated `canvas-project/canvas.pdf` (A4) and a preview at report/index.html.";
+apps/desktop/src/lib/artifacts.test.ts:201: [hint_c] it("finds Materials Project ids as virtual crystal previews", () => {
+apps/desktop/src/lib/artifacts.test.ts:207: [hint_c] describe("previewKind", () => {
+apps/desktop/src/lib/artifacts.test.ts:208: [hint_c] it("maps extensions to a preview strategy", () => {
+apps/desktop/src/lib/artifacts.test.ts:209: [hint_c] expect(previewKind("html")).toBe("html");
+apps/desktop/src/lib/artifacts.test.ts:210: [hint_c] expect(previewKind("pdf")).toBe("pdf");
+apps/desktop/src/lib/artifacts.test.ts:211: [hint_c] expect(previewKind("png")).toBe("image");
+apps/desktop/src/lib/artifacts.test.ts:212: [hint_c] expect(previewKind("svg")).toBe("image");
+apps/desktop/src/lib/artifacts.test.ts:213: [hint_c] expect(previewKind("py")).toBe("text");
+apps/desktop/src/lib/artifacts.test.ts:217: [hint_c] expect(previewKind("md")).toBe("markdown");
+apps/desktop/src/lib/artifacts.test.ts:218: [hint_c] expect(previewKind("markdown")).toBe("markdown");
+apps/desktop/src/lib/artifacts.test.ts:221: [hint_c] it("gives Office documents their own inline preview kinds", () => {
+apps/desktop/src/lib/artifacts.test.ts:222: [hint_c] expect(previewKind("docx")).toBe("docx");
+apps/desktop/src/lib/artifacts.test.ts:223: [hint_c] expect(previewKind("xlsx")).toBe("xlsx");
+apps/desktop/src/lib/artifacts.test.ts:224: [hint_c] expect(previewKind("pptx")).toBe("pptx");
+apps/desktop/src/lib/artifacts.test.ts:229: [hint_c] expect(previewKind(ext)).toBe("mesh");
+apps/desktop/src/lib/artifacts.test.ts:237: [hint_c] expect(previewKind(ext)).toBe("molecule");
+apps/desktop/src/lib/artifacts.test.ts:242: [hint_c] for (const ext of ["cif", "mcif", "mmcif", "poscar"]) expect(previewKind(ext)).toBe("crystal");
+apps/desktop/src/lib/artifacts.test.ts:246: [hint_c] for (const ext of ["fits", "fit", "fts"]) expect(previewKind(ext)).toBe("fits");
+apps/desktop/src/lib/artifacts.test.ts:250: [hint_c] describe("previewKindForName", () => {
+apps/desktop/src/lib/artifacts.test.ts:252: [hint_c] expect(previewKindForName("mp-35596")).toBe("crystal");
+apps/desktop/src/lib/artifacts.test.ts:253: [hint_c] expect(previewKindForName("MP-1271793")).toBe("crystal");
+apps/desktop/src/lib/artifacts.test.ts:257: [hint_c] expect(previewKindForName("DOSCAR")).toBe("dos");
+apps/desktop/src/lib/artifacts.test.ts:258: [hint_c] expect(previewKindForName("run/DOSCAR")).toBe("dos");
+apps/desktop/src/lib/artifacts.test.ts:259: [hint_c] expect(previewKindForName("DOSCAR.dat")).toBe("dos");
+apps/desktop/src/lib/artifacts.test.ts:260: [hint_c] expect(previewKindForName("nacl.dos")).toBe("dos");
+apps/desktop/src/lib/artifacts.test.ts:261: [hint_c] expect(previewKindForName("EIGENVAL")).toBe("bands");
+apps/desktop/src/lib/artifacts.test.ts:262: [hint_c] expect(previewKindForName("run/EIGENVAL")).toBe("bands");
+apps/desktop/src/lib/artifacts.test.ts:263: [hint_c] expect(previewKindForName("POSCAR")).toBe("crystal");
+apps/desktop/src/lib/artifacts.test.ts:264: [hint_c] expect(previewKindForName("run/CONTCAR")).toBe("crystal");
+apps/desktop/src/lib/artifacts.test.ts:265: [hint_c] expect(previewKindForName("OUTCAR")).toBe("text");
+apps/desktop/src/lib/artifacts.test.ts:266: [hint_c] expect(previewKindForName("vasprun.xml")).toBe("text");
+apps/desktop/src/lib/artifacts.test.ts:270: [hint_c] expect(previewKindForName("sky.fits")).toBe("fits");
+apps/desktop/src/lib/artifacts.test.ts:271: [hint_c] expect(previewKindForName("plot.png")).toBe("image");
+apps/desktop/src/lib/artifacts.test.ts:272: [hint_c] expect(previewKindForName("notes.md")).toBe("markdown");
+apps/desktop/src/lib/artifacts.test.ts:273: [hint_c] expect(previewKindForName("main.py")).toBe("text");
+apps/desktop/src/lib/artifacts.test.ts:277: [hint_c] expect(previewKindForName("POSCAR")).toBe("crystal");
+apps/desktop/src/lib/artifacts.test.ts:278: [hint_c] expect(previewKindForName("CONTCAR")).toBe("crystal");
+apps/desktop/src/lib/artifacts.test.ts:279: [hint_c] expect(previewKindForName("XDATCAR")).toBe("crystal");
+apps/desktop/src/lib/artifacts.test.ts:280: [hint_c] expect(previewKindForName("trajectory.lammpstrj")).toBe("crystal");
+apps/desktop/src/lib/artifacts.test.ts:281: [hint_c] expect(previewKindForName("trajectory.extxyz")).toBe("crystal");
+apps/desktop/src/lib/artifacts.test.ts:329: [hint_c] it("routes .ipynb artifacts to the runnable notebook editor, others to file preview", () => {
+apps/desktop/src/lib/artifacts.ts:10: [hint_c] FilePreviewInspector,
+apps/desktop/src/lib/artifacts.ts:59: [hint_c] /** Extensions we treat as workspace artifacts worth surfacing/previewing. */
+apps/desktop/src/lib/artifacts.ts:94: [hint_c] // they still deserve the same clickable preview affordance in an agent answer.
+apps/desktop/src/lib/artifacts.ts:130: [hint_c] /** Virtual Materials Project records are previewed without a workspace file. */
+apps/desktop/src/lib/artifacts.ts:131: [hint_c] export type PreviewKind =
+apps/desktop/src/lib/artifacts.ts:159: [hint_c] /** How a file should be previewed, from its extension. This is the previewer
+apps/desktop/src/lib/artifacts.ts:162: [hint_b] *  lazy-loaded local renderers), code/text fallback. */
+apps/desktop/src/lib/artifacts.ts:163: [hint_c] export function previewKind(ext: string): PreviewKind {
+apps/desktop/src/lib/artifacts.ts:187: [hint_b] *  Prefer a name match, else fall back to the extension registry. */
+apps/desktop/src/lib/artifacts.ts:188: [hint_c] export function previewKindForName(filename: string): PreviewKind {
+apps/desktop/src/lib/artifacts.ts:195: [hint_c] return previewKind(extOf(filename));
+apps/desktop/src/lib/artifacts.ts:198: [hint_c] /** Build a previewable file-inspector from an artifact surfaced in the thread. */
+apps/desktop/src/lib/artifacts.ts:201: [hint_c] ): FilePreviewInspector | NotebookFileInspector {
+apps/desktop/src/lib/artifacts.ts:202: [hint_c] // Notebooks open in the runnable editor, not the raw-JSON preview.
+apps/desktop/src/lib/bands.ts:79: [hint_d] eMin = 0;
+apps/desktop/src/lib/crystal.test.ts:236: [hint_b] it("fallback bonding does not connect O-O or metal-metal pairs", () => {
+apps/desktop/src/lib/crystal.ts:2: [hint_c] * Materials Project preview. Coordinates are fractional unless noted. */
+apps/desktop/src/lib/crystal.ts:122: [hint_d] summary: "Ni-Fe benchmark chemistry",
+apps/desktop/src/lib/crystal.ts:134: [hint_d] summary: "OER reference benchmark",
+apps/desktop/src/lib/crystal.ts:246: [hint_c] /** Parse the subset of CIF needed for a faithful ball-and-stick preview. */
+apps/desktop/src/lib/crystal.ts:482: [hint_b] export function buildPeriodicRenderModel(structure: CrystalStructure, fallbackBonds?: CrystalBond[]): PeriodicRenderModel {
+apps/desktop/src/lib/crystal.ts:499: [hint_b] for (const edge of (structure.bonds?.length ? structure.bonds : fallbackBonds ?? [])) {
+apps/desktop/src/lib/crystal.ts:570: [hint_b] /** Conservative fallback for files without a compiler-provided bond graph. */
+apps/desktop/src/lib/csv.ts:1: [hint_c] // Minimal RFC-4180-ish CSV/TSV parsing for table previews. Handles quoted
+apps/desktop/src/lib/deepResearch.ts:104: [hint_c] "Do not submit remote jobs, spend paid compute, operate instruments, contact people, modify external systems, or perform irreversible writes without the existing approval flow. If a step needs approval, propose it with c
+apps/desktop/src/lib/deepResearch.ts:131: [hint_c] "Before any VASP or other remote, paid, or high-cost submission, stop after preparing and validating inputs. Report the engine/model, atom count, free/fixed layers or molecular degrees of freedom, cell or coverage, k-poi
+apps/desktop/src/lib/deepResearchGraph.ts:102: [hint_c] uncertainty: "Local indexed evidence was retrieved by relevance; it is not an independent external-provider confirmation.",
+apps/desktop/src/lib/deepResearchRun.ts:248: [hint_d] if (run.stage === "execute") run = advance(run, "evaluate", `Runtime recorded a ${receipt.status} tool receipt for evaluation.`, receipt.at);
+apps/desktop/src/lib/deepResearchRun.ts:269: [hint_d] if (next.stage === "plan") next = advance(next, "execute", "The final receipt set was closed for evaluation.");
+apps/desktop/src/lib/dftWorkflow.test.ts:17: [hint_c] function approvedRecords(): { audit: DFTModelAudit; manifest: SubmissionManifest } {
+apps/desktop/src/lib/dftWorkflow.test.ts:21: [hint_c] decision: "approved",
+apps/desktop/src/lib/dftWorkflow.test.ts:51: [SLURM] command: "sbatch run.slurm",
+apps/desktop/src/lib/dftWorkflow.test.ts:53: [hint_c] humanApproval: {
+apps/desktop/src/lib/dftWorkflow.test.ts:54: [hint_c] decision: "approved",
+apps/desktop/src/lib/dftWorkflow.test.ts:56: [hint_c] approvedAt: 100,
+apps/desktop/src/lib/dftWorkflow.test.ts:61: [hint_c] eventId: "approval-event-1",
+apps/desktop/src/lib/dftWorkflow.test.ts:102: [hint_c] it("blocks submission until the audit and named approval bind exact hashes", () => {
+apps/desktop/src/lib/dftWorkflow.test.ts:103: [hint_c] const { audit, manifest } = approvedRecords();
+apps/desktop/src/lib/dftWorkflow.test.ts:109: [hint_c] humanApproval: { ...manifest.humanApproval!, modelHash: hash("other-model") },
+apps/desktop/src/lib/dftWorkflow.test.ts:116: [hint_c] stage: "approved" as const,
+apps/desktop/src/lib/layout.ts:396: [hint_c] /** The "tentative" (preview) screen opened by clicking a sidebar session, à la
+apps/desktop/src/lib/layout.ts:397: [hint_c] *  a browser preview tab. While tentative, clicking another session REUSES it
+apps/desktop/src/lib/layout.ts:565: [hint_c] // own preview screen instead of swapping this pane out.
+apps/desktop/src/lib/layout.ts:886: [hint_b] export function groupLabel(group: LayoutGroup, index: number, fallback: (n: number) => string): string {
+apps/desktop/src/lib/layout.ts:887: [hint_b] return group.name.trim() || fallback(index + 1);
+apps/desktop/src/lib/materialsRouting.ts:10: [SLURM] return /(?:run|submit|execute|remote|hpc|sbatch|srun|qsub|计算|提交|运行)/iu.test(normalized)
+apps/desktop/src/lib/materialsWorkflowDag.ts:62: [hint_b] function stringValue(value: unknown, fallback = ""): string {
+apps/desktop/src/lib/materialsWorkflowDag.ts:63: [hint_b] return typeof value === "string" ? value : fallback;
+apps/desktop/src/lib/mattergen.test.ts:29: [hint_c] expect(buildMatterGenTaskPrompt(request)).toContain("--dry-run");
+apps/desktop/src/lib/mattergen.ts:114: [hint_c] "先读取 NEBULAMAT_MATTERGEN_RUNNER 环境变量指向的安装包内 runner，并用它执行 `--request " + requestPath + " --dry-run` 做参数、样本数和工作区路径预检；不要假设用户 workspace 里存在 runtime/mattergen。若预检显示 chemical_system 权重尚未安装，先引导用户到科学计算环境点击 MatterGen 权重的安装按钮，等待下载
+apps/desktop/src/lib/mattergen.ts:116: [slurm_ident,hint_c] "环境准备完成后再运行同一命令（去掉 --dry-run）。在 Windows 上使用 WSL2 时，将请求、runner、模型目录转换为 `/mnt/c/...` 路径后通过 `/root/mattergen/venv/bin/python` 执行；如果当前平台无法提供上游要求的 CUDA/PyG wheel，说明缺口，并使用已登记的 Linux/Slurm/SSH GPU 计算机执行。",
+apps/desktop/src/lib/mock/index.ts:181: [hint_d] text: "Write a literature review on cross-species single-cell RNA-seq integration. Pull the primary methods papers and recent benchmarks. Output the report as a LaTeX doc and a compiled PDF.",
+apps/desktop/src/lib/mock/index.ts:235: [hint_d] ["24", "2018–2025", "15", "6 benchmarked", "Seurat v3 (16,935 cit.)", "TranscriptFormer (2025)"],
+apps/desktop/src/lib/mock/index.ts:401: [hint_d] // ---- Session 5: reproduce a published benchmark on GPU (provenance + review) ----
+apps/desktop/src/lib/mock/index.ts:406: [hint_d] title: "Reproduce scVI benchmark (A100)",
+apps/desktop/src/lib/mock/index.ts:412: [hint_d] text: "Reproduce the scVI integration benchmark from the methods paper on our A100 and tell me whether the ARI matches within tolerance.",
+apps/desktop/src/lib/mock/index.ts:428: [hint_d] "Cloning the benchmark, pinning the exact package set with `uv sync --frozen`, and launching training on the A100. I fix `scvi.settings.seed = 0` up front — the published script leaves it unset, which is the most likely 
+apps/desktop/src/lib/mock/index.ts:450: [hint_d] "Epoch 50/50 | elbo -812.4 | 1x A100-SXM4-40GB\n[ok] latent written (40,213 x 30)\n[ok] ARI vs author labels = 0.790\n[ok] wrote scvi_benchmark_ari.png",
+apps/desktop/src/lib/mock/index.ts:454: [hint_d] title: "scvi_benchmark_ari.png",
+apps/desktop/src/lib/mock/index.ts:466: [hint_d] title: "Seed pinned before training; original benchmark left it unset",
+apps/desktop/src/lib/mock/index.ts:511: [hint_d] "$ python train_scvi.py --seed 0 --epochs 50\nGPU: 1x NVIDIA A100-SXM4-40GB (CUDA 12.2)\nEpoch 50/50 | elbo -812.4\n[ok] ARI vs author labels = 0.790\n[ok] wrote scvi_benchmark_ari.png\nrun_a100_scvi · 22m 14s",
+apps/desktop/src/lib/mock/index.ts:515: [hint_d] "reproduce the scVI benchmark on our A100",
+apps/desktop/src/lib/mock/index.ts:540: [hint_d] "PubMed / arXiv / OpenAlex / bioRxiv / benchmarks",
+apps/desktop/src/lib/mock/index.ts:548: [hint_d] "Dispatching five parallel retrieval tracks — PubMed/UniProt primary methods, arXiv preprints, OpenAlex citation counts, bioRxiv, and benchmark leaderboards (CAFA-5, ProteinGym) — then merging, de-duplicating by DOI, and
+apps/desktop/src/lib/mock/index.ts:554: [hint_d] title: "5 sub-agents · PubMed arXiv OpenAlex bioRxiv benchmarks",
+apps/desktop/src/lib/mock/index.ts:574: [hint_d] "Report compiled. Six model families span 2019–2025; ESM-1b remains the most-cited, with structure-aware adapters (ESM-3, SaProt) the recent frontier. Benchmarks converge on CAFA-5 and ProteinGym. Draft is in the PDF on 
+apps/desktop/src/lib/mock/index.ts:586: [hint_d] columns: ["Papers", "Years", "Model families", "Benchmarks", "Top-cited", "Most recent"],
+apps/desktop/src/lib/mock/index.ts:605: [hint_c] body: "ESM-1b and ESM-2 train masked language models over UniRef and expose per-residue embeddings that linear probes turn into GO-term predictions. ProtTrans confirms the recipe transfers across architectures. Gains tra
+apps/desktop/src/lib/modelPromptPreparation.test.ts:195: [hint_c] expect(prepared).toContain("obtain explicit user approval");
+apps/desktop/src/lib/nativeMenu.ts:8: [hint_c] *    (a conversation, a file preview, a code listing), where Copy, Look Up and
+apps/desktop/src/lib/pptx.test.ts:3: [hint_c] // paragraph's defRPr. pptx-preview does not, so a 48 pt white bold title
+apps/desktop/src/lib/pptx.test.ts:5: [hint_c] // rewrites each slide into the explicit per-run form the previewer understands.
+apps/desktop/src/lib/pptx.test.ts:58: [hint_c] // overrides for parts it never wrote. pptx-preview tried to load the missing
+apps/desktop/src/lib/pptx.test.ts:60: [hint_c] // the phantom overrides restores the preview.
+apps/desktop/src/lib/pptx.ts:1: [hint_c] // Normalize a .pptx for preview. Decks that put run formatting in the
+apps/desktop/src/lib/pptx.ts:3: [hint_c] // against it) render unstyled in pptx-preview, which only reads per-run
+apps/desktop/src/lib/pptx.ts:6: [hint_c] // preview without touching the file on disk or the rendering library.
+apps/desktop/src/lib/pptx.ts:57: [hint_c] *  masters that were never written); pptx-preview then tries to load the missing
+apps/desktop/src/lib/pptx.ts:80: [hint_c] /** Normalize a deck for pptx-preview. Returns the original bytes untouched when
+apps/desktop/src/lib/pptx.ts:82: [hint_c] *  the preview). Two fixes, neither touching the file on disk:
+apps/desktop/src/lib/pptx.ts:83: [hint_c] *   1. Drop phantom [Content_Types].xml overrides (else the preview is blank).
+apps/desktop/src/lib/pptx.ts:85: [hint_c] export async function normalizePptxForPreview(bytes: ArrayBuffer): Promise<ArrayBuffer> {
+apps/desktop/src/lib/pptx.ts:112: [hint_c] return bytes; // a preview normalization must never break the preview
+apps/desktop/src/lib/research.test.ts:38: [hint_d] scope: "the declared benchmark regimes only",
+apps/desktop/src/lib/researchConversation.test.ts:20: [hint_c] autopilotProposalNeedsApproval,
+apps/desktop/src/lib/researchConversation.test.ts:96: [hint_c] it("records approved assistant output as typed graph state", async () => {
+apps/desktop/src/lib/researchConversation.test.ts:154: [hint_c] expect(autopilotProposalNeedsApproval(proposal!)).toBe(false);
+apps/desktop/src/lib/researchConversation.test.ts:155: [hint_c] expect(autopilotProposalNeedsApproval({
+apps/desktop/src/lib/researchConversation.ts:11: [hint_c] researchAgentProposalNeedsApproval,
+apps/desktop/src/lib/researchConversation.ts:31: [hint_c] export type ResearchAutopilotStatus = "running" | "paused" | "approval" | "invalid" | "completed";
+apps/desktop/src/lib/researchConversation.ts:237: [hint_c] .filter((node): node is Extract<ResearchNode, { kind: "action" }> => node.kind === "action" && (node.status === "proposed" || node.status === "approved" || node.status === "running"))
+apps/desktop/src/lib/researchConversation.ts:297: [hint_c] "Represent those steps only as proposed actions with risk greater than 0 or reversibility below 1; the application will pause for approval.",
+apps/desktop/src/lib/researchConversation.ts:313: [hint_c] export function autopilotProposalNeedsApproval(proposal: ResearchAgentProposal): boolean {
+apps/desktop/src/lib/researchConversation.ts:314: [hint_c] return researchAgentProposalNeedsApproval(proposal);
+apps/desktop/src/lib/researchConversation.ts:317: [hint_c] export function researchGraphNeedsApproval(graph: ResearchGraph): boolean {
+apps/desktop/src/lib/researchConversation.ts:365: [hint_c] const pending = graph.nodes.some((node) => node.kind === "action" && ["proposed", "approved", "running"].includes(node.status));
+apps/desktop/src/lib/researchConversation.ts:437: [hint_c] /** Persist a user-approved conversation result as a typed graph node. */
+apps/desktop/src/lib/researchRuntime.test.ts:67: [hint_c] it("keeps external actions proposed until a named human approves them", async () => {
+apps/desktop/src/lib/researchRuntime.test.ts:72: [hint_c] objective: "Require approval",
+apps/desktop/src/lib/researchRuntime.test.ts:98: [hint_c] expect(() => runtime.approveAction(graph.researchId, "action:external", "agent:planner")).toThrow("named human");
+apps/desktop/src/lib/researchRuntime.test.ts:99: [hint_c] expect(runtime.approveAction(graph.researchId, "action:external", "human:alice")).toMatchObject({ status: "approved" });
+apps/desktop/src/lib/researchRuntime.test.ts:177: [hint_c] it("dispatches an approved role action without accepting graph mutations from the worker", async () => {
+apps/desktop/src/lib/researchRuntime.test.ts:181: [hint_c] runtime.approveAction(graph.researchId, plan.actionId, "human:tester");
+apps/desktop/src/lib/review.ts:42: [hint_c] ...(["approve", "revise", "reject"].includes(parsed.decision ?? "")
+apps/desktop/src/lib/review.ts:43: [hint_c] ? { decision: parsed.decision as "approve" | "revise" | "reject" }
+apps/desktop/src/lib/runs.test.ts:13: [hint_d] output: "epoch 1 done\naccuracy 0.93\n",
+apps/desktop/src/lib/runs.test.ts:52: [SLURM] 'git commit -m "add sbatch submission script"',
+apps/desktop/src/lib/runs.test.ts:53: [SLURM] "echo 'see srun docs'",
+apps/desktop/src/lib/runs.test.ts:124: [SLURM] // Submitted over SSH — sbatch isn't the head, but it's still a run.
+apps/desktop/src/lib/runs.test.ts:125: [SLURM] expect(looksLikeExecution('ssh cluster "sbatch train.slurm"')).toBe(true);
+apps/desktop/src/lib/runs.test.ts:126: [SLURM] expect(looksLikeExecution("srun python train.py")).toBe(true);
+apps/desktop/src/lib/runs.test.ts:135: [SLURM] expect(surfaceForCommand('ssh cluster "sbatch train.slurm"')).toBe("hpc");
+apps/desktop/src/lib/runs.test.ts:136: [SLURM] expect(surfaceForCommand("srun --gpus=1 python train.py")).toBe("hpc");
+apps/desktop/src/lib/runs.test.ts:143: [SLURM] expect(surfaceForCommand('git commit -m "add sbatch script"')).toBe("local");
+apps/desktop/src/lib/runs.test.ts:144: [SLURM] expect(surfaceForCommand("python a.py --note 'use srun'")).toBe("local");
+apps/desktop/src/lib/runs.test.ts:153: [hint_d] log: "epoch 1 done\naccuracy 0.93\n",
+apps/desktop/src/lib/runs.test.ts:165: [SLURM] expect(runInputFromEvent(bash({ input: { command: "srun python train.py" } }))).toBeNull();
+apps/desktop/src/lib/runs.test.ts:166: [SLURM] expect(runInputFromEvent(bash({ input: { command: 'ssh cluster "sbatch train.slurm"' } }))).toBeNull();
+apps/desktop/src/lib/runs.ts:72: [SLURM] // args, so `git commit -m "…sbatch…"` is not mistaken for a run).
+apps/desktop/src/lib/runs.ts:73: [SLURM] const HPC_HEAD = /^(sbatch|srun|salloc|sacct)\b/;
+apps/desktop/src/lib/runs.ts:124: [SLURM] // `ssh host "sbatch job.sh"` → the remote command is what runs.
+apps/desktop/src/lib/runtime.store.test.ts:51: [hint_b] *  provider list, so an empty list yields no fallback. Set to exercise the heal. */
+apps/desktop/src/lib/runtime.store.test.ts:72: [hint_c] /** Approval mode the Rust config currently holds. */
+apps/desktop/src/lib/runtime.store.test.ts:73: [hint_c] approvalMode: "approve" as string,
+apps/desktop/src/lib/runtime.store.test.ts:74: [hint_c] setApprovalMode: vi.fn(async (mode: string) => {
+apps/desktop/src/lib/runtime.store.test.ts:75: [hint_c] mocks.approvalMode = mode;
+apps/desktop/src/lib/runtime.store.test.ts:118: [hint_c] getApprovalMode: async () => mocks.approvalMode,
+apps/desktop/src/lib/runtime.store.test.ts:119: [hint_c] setApprovalMode: mocks.setApprovalMode,
+apps/desktop/src/lib/runtime.store.test.ts:330: [hint_c] mocks.approvalMode = "approve";
+apps/desktop/src/lib/runtime.store.test.ts:1068: [hint_b] // draft fall back to the global slot or skip workspace initialization.
+apps/desktop/src/lib/runtime.store.test.ts:1300: [hint_c] // the agent is blocked on as waiting-approval, right in the transcript.
+apps/desktop/src/lib/runtime.store.test.ts:1311: [hint_c] it("marks the newest running tool waiting-approval while a permission is pending, then restores it", async () => {
+apps/desktop/src/lib/runtime.store.test.ts:1332: [hint_c] expect(blocked).toMatchObject({ status: "waiting-approval" });
+apps/desktop/src/lib/runtime.store.test.ts:1545: [hint_c] it("drops the approval the stopped turn was blocked on", async () => {
+apps/desktop/src/lib/runtime.store.test.ts:1797: [hint_c] describe("approval mode", () => {
+apps/desktop/src/lib/runtime.store.test.ts:1799: [hint_c] expect(useRuntimeStore.getState().approvalMode).toBe("approve");
+apps/desktop/src/lib/runtime.store.test.ts:1800: [hint_c] mocks.approvalMode = "full";
+apps/desktop/src/lib/runtime.store.test.ts:1802: [hint_c] expect(useRuntimeStore.getState().approvalMode).toBe("full");
+apps/desktop/src/lib/runtime.store.test.ts:1805: [hint_c] it("setApprovalMode persists the choice and reconnects to the restarted sidecar", async () => {
+apps/desktop/src/lib/runtime.store.test.ts:1806: [hint_c] await useRuntimeStore.getState().setApprovalMode("full");
+apps/desktop/src/lib/runtime.store.test.ts:1807: [hint_c] expect(mocks.setApprovalMode).toHaveBeenCalledWith("full");
+apps/desktop/src/lib/runtime.store.test.ts:1809: [hint_c] expect(s.approvalMode).toBe("full");
+apps/desktop/src/lib/runtime.store.test.ts:1813: [hint_c] it("setApprovalMode is a deliberate restart: `switching` masks the reconnect (no UI flash)", async () => {
+apps/desktop/src/lib/runtime.store.test.ts:1814: [hint_c] const p = useRuntimeStore.getState().setApprovalMode("full");
+apps/desktop/src/lib/runtime.store.test.ts:2404: [hint_c] it("keeps waiting when a turn ends before the skill exists (question, approval)", async () => {
+apps/desktop/src/lib/runtime.test.ts:95: [hint_b] it("unknown tools keep the old fallback chain, no verb", () => {
+apps/desktop/src/lib/runtime.ts:31: [hint_c] getApprovalMode,
+apps/desktop/src/lib/runtime.ts:39: [hint_c] setApprovalMode as persistApprovalMode,
+apps/desktop/src/lib/runtime.ts:46: [hint_c] type ApprovalMode,
+apps/desktop/src/lib/runtime.ts:97: [hint_b] fallbackDefaultModel,
+apps/desktop/src/lib/runtime.ts:157: [hint_b] // only expose routes the user can actually call. Keep the fallback for
+apps/desktop/src/lib/runtime.ts:301: [hint_c] /** The composer's approval switch: "approve" (dangerous commands prompt)
+apps/desktop/src/lib/runtime.ts:303: [hint_c] approvalMode: ApprovalMode;
+apps/desktop/src/lib/runtime.ts:304: [hint_c] /** Persist a new approval mode (restarts the sidecar) and reconnect. */
+apps/desktop/src/lib/runtime.ts:305: [hint_c] setApprovalMode: (mode: ApprovalMode) => Promise<void>;
+apps/desktop/src/lib/runtime.ts:347: [hint_b] // so a split pane acts on its OWN session; omitted, they fall back to the
+apps/desktop/src/lib/runtime.ts:394: [hint_c] *  (new session, prompt, approval) would 403, so the UI hides/disables them. */
+apps/desktop/src/lib/runtime.ts:474: [hint_c] *  new turn. Destructive: callers must confirm first. */
+apps/desktop/src/lib/runtime.ts:670: [hint_b] *  It is recoverable: the session is gone, so the layout should fall back to a
+apps/desktop/src/lib/runtime.ts:915: [hint_c] : "approve"),
+apps/desktop/src/lib/runtime.ts:1258: [hint_b] // one global DRAFT_KEY. Legacy single-pane sends omit it → fall back to
+apps/desktop/src/lib/runtime.ts:1503: [hint_c] return "approve";
+apps/desktop/src/lib/runtime.ts:1959: [hint_c] approvalMode: "approve",
+apps/desktop/src/lib/runtime.ts:2159: [hint_b] // local fallback, then use the first advertised model when no choice has
+apps/desktop/src/lib/runtime.ts:2189: [hint_b] // (transient read failure) yields no fallback, so it stays untouched. Also
+apps/desktop/src/lib/runtime.ts:2206: [hint_b] const next = fallbackDefaultModel(providers, defaultModel);
+apps/desktop/src/lib/runtime.ts:2231: [hint_c] setApprovalMode: async (mode) => {
+apps/desktop/src/lib/runtime.ts:2236: [hint_c] await persistApprovalMode(mode); // writes the config; restarts the sidecar
+apps/desktop/src/lib/runtime.ts:2237: [hint_c] set({ approvalMode: mode });
+apps/desktop/src/lib/runtime.ts:2245: [hint_c] // Same masked restart as setApprovalMode: the proxy env applies at spawn.
+apps/desktop/src/lib/runtime.ts:2274: [hint_b] // Keep a secret-free desktop fallback so a missing or unreadable DSH
+apps/desktop/src/lib/runtime.ts:2279: [hint_b] `default model fallback write skipped: ${error instanceof Error ? error.message : String(error)}`,
+apps/desktop/src/lib/runtime.ts:2290: [hint_c] // #37 diagnostics: confirm the switch actually persisted and which providers
+apps/desktop/src/lib/runtime.ts:2348: [hint_c] set({ workspace: directory, approvalMode: await getApprovalMode() });
+apps/desktop/src/lib/runtime.ts:2532: [hint_c] // step in this session — as waiting-approval, right in the transcript
+apps/desktop/src/lib/runtime.ts:2543: [hint_c] blocks[i] = { ...b, status: "waiting-approval" };
+apps/desktop/src/lib/runtime.ts:2558: [hint_c] if (b.kind === "tool-call" && b.status === "waiting-approval") {
+apps/desktop/src/lib/runtime.ts:2604: [hint_c] // — and it self-confirms our own sends. Any OTHER agent (the auto-review
+apps/desktop/src/lib/runtime.ts:2912: [hint_c] // approval — stay armed for the turn that finishes the install
+apps/desktop/src/lib/runtime.ts:2936: [hint_c] event.decision === "require-human-approval"
+apps/desktop/src/lib/runtime.ts:2937: [hint_c] ? "governance.approval-required"
+apps/desktop/src/lib/runtime.ts:3035: [hint_b] // Bootstrap this fallback from the webview's durable preference as
+apps/desktop/src/lib/runtime.ts:3036: [hint_b] // well, covering upgrades from builds that had no Rust fallback.
+apps/desktop/src/lib/runtime.ts:3188: [hint_b] // the global DRAFT_KEY for the single-pane fallback.
+apps/desktop/src/lib/runtime.ts:3486: [hint_c] // Re-list once; if the server confirms the id is absent, discard the
+apps/desktop/src/lib/runtimeTranscript.ts:105: [hint_b] const fallback = tidyToolTitle(title?.trim() || command || filePath || tool || "tool");
+apps/desktop/src/lib/runtimeTranscript.ts:114: [hint_b] return { verb: "Ran", title: command ? humanizeCommand(tidyToolTitle(command)) : fallback };
+apps/desktop/src/lib/runtimeTranscript.ts:117: [hint_b] return { verb: "Created", title: file || fallback };
+apps/desktop/src/lib/runtimeTranscript.ts:121: [hint_b] return { verb: "Edited", title: file || fallback };
+apps/desktop/src/lib/runtimeTranscript.ts:123: [hint_b] return { verb: "Read", title: file || fallback };
+apps/desktop/src/lib/runtimeTranscript.ts:126: [hint_b] return { verb: "Searched", title: str(input?.pattern) || fallback };
+apps/desktop/src/lib/runtimeTranscript.ts:128: [hint_b] return { verb: "Listed", title: file || fallback };
+apps/desktop/src/lib/runtimeTranscript.ts:130: [hint_b] return { verb: "Fetched", title: str(input?.url) || fallback };
+apps/desktop/src/lib/runtimeTranscript.ts:132: [hint_b] return { title: fallback };
+apps/desktop/src/lib/scienceConnectors.ts:29: [hint_b] /** Fallback: Python `-m` module the server runs as, plus any args. */
+apps/desktop/src/lib/setup.test.ts:8: [MCP] setDshMcpServer: vi.fn(async () => {}),
+apps/desktop/src/lib/setup.test.ts:11: [MCP] removeDshMcpServer: vi.fn(async () => {}),
+apps/desktop/src/lib/setup.test.ts:51: [MCP] setDshMcpServer: mocks.setDshMcpServer,
+apps/desktop/src/lib/setup.test.ts:52: [MCP] removeDshMcpServer: mocks.removeDshMcpServer,
+apps/desktop/src/lib/setup.test.ts:94: [MCP] expect(mocks.setDshMcpServer).toHaveBeenCalledWith("jupyter", expect.anything());
+apps/desktop/src/lib/setup.test.ts:113: [MCP] expect(mocks.setDshMcpServer).toHaveBeenCalledWith("papers", expect.anything());
+apps/desktop/src/lib/setup.test.ts:122: [MCP] expect(mocks.setDshMcpServer).toHaveBeenCalledWith("materials-mcp", expect.anything());
+apps/desktop/src/lib/setup.test.ts:129: [MCP] expect(mocks.setDshMcpServer).toHaveBeenCalledWith("literature-ingest", expect.anything());
+apps/desktop/src/lib/setup.test.ts:138: [MCP] expect(mocks.setDshMcpServer).toHaveBeenCalledWith("novomcp", {
+apps/desktop/src/lib/setup.test.ts:152: [MCP] expect(mocks.removeDshMcpServer).toHaveBeenCalledWith("browser-control");
+apps/desktop/src/lib/setup.test.ts:154: [MCP] expect(mocks.removeDshMcpServer.mock.invocationCallOrder[0]).toBeLessThan(
+apps/desktop/src/lib/setup.test.ts:155: [MCP] mocks.setDshMcpServer.mock.invocationCallOrder[0],
+apps/desktop/src/lib/setup.test.ts:158: [MCP] const calls = mocks.setDshMcpServer.mock.calls as unknown as Array<
+apps/desktop/src/lib/setup.test.ts:166: [MCP] mocks.removeDshMcpServer.mockRejectedValueOnce(new Error("not configured"));
+apps/desktop/src/lib/setup.test.ts:170: [MCP] expect(mocks.setDshMcpServer).toHaveBeenCalledWith("browser-control", expect.anything());
+apps/desktop/src/lib/setup.ts:21: [MCP] setDshMcpServer,
+apps/desktop/src/lib/setup.ts:22: [MCP] removeDshMcpServer,
+apps/desktop/src/lib/setup.ts:76: [MCP] await setDshMcpServer("jupyter", {
+apps/desktop/src/lib/setup.ts:102: [MCP] await setDshMcpServer(
+apps/desktop/src/lib/setup.ts:110: [MCP] await setDshMcpServer(c.id, connectorConfig(c, python, apiKey));
+apps/desktop/src/lib/setup.ts:151: [MCP] await removeDshMcpServer(BROWSER_MCP_ID).catch(() => undefined);
+apps/desktop/src/lib/setup.ts:152: [MCP] await setDshMcpServer(BROWSER_MCP_ID, config);
+apps/desktop/src/lib/store.ts:39: [hint_d] export const ZOOM_MIN = 0.5;
+apps/desktop/src/lib/store.ts:43: [hint_d] export const SIDEBAR_MIN = 184;
+apps/desktop/src/lib/store.ts:47: [hint_d] export const INSPECTOR_MIN = 360;
+apps/desktop/src/lib/store.ts:88: [hint_b] function initialAquaNumber(key: string, fallback: number, min: number, max: number): number {
+apps/desktop/src/lib/store.ts:89: [hint_b] if (typeof window === "undefined") return fallback;
+apps/desktop/src/lib/store.ts:91: [hint_b] if (raw === null) return fallback;
+apps/desktop/src/lib/store.ts:93: [hint_b] if (!Number.isFinite(saved)) return fallback;
+apps/desktop/src/lib/store.ts:102: [hint_b] function initialAquaBool(key: string, fallback: boolean): boolean {
+apps/desktop/src/lib/store.ts:103: [hint_b] if (typeof window === "undefined") return fallback;
+apps/desktop/src/lib/store.ts:105: [hint_b] return saved === null ? fallback : saved === "true";
+apps/desktop/src/lib/structureWorkflow.test.ts:24: [hint_c] "md/seed-1729/trajectory-preview.extxyz",
+apps/desktop/src/lib/structureWorkflow.test.ts:28: [hint_c] "md/seed-1729/trajectory-preview.extxyz",
+apps/desktop/src/lib/structureWorkflow.ts:52: [hint_c] || /^trajectory(?:-preview)?\.extxyz$/.test(filename)) return "trajectory";
+apps/desktop/src/lib/structureWorkflow.ts:108: [hint_c] const previewDirectories = new Set(
+apps/desktop/src/lib/structureWorkflow.ts:110: [hint_c] .filter(({ artifact }) => /(?:^|[\\/])trajectory-preview\.extxyz$/i.test(artifact.path))
+apps/desktop/src/lib/structureWorkflow.ts:111: [hint_c] .map(({ artifact }) => normalizePath(artifact.path).replace(/\/trajectory-preview\.extxyz$/, "")),
+apps/desktop/src/lib/structureWorkflow.ts:117: [hint_c] return !previewDirectories.has(normalizePath(artifact.path).replace(/\/trajectory\.extxyz$/, ""));
+apps/desktop/src/lib/structureWorkflow.ts:198: [hint_c] * recursive basename search when the preview opens.
+apps/desktop/src/lib/systemNotification.test.ts:26: [hint_c] title: "NebulaMat needs your approval",
+apps/desktop/src/lib/systemNotification.test.ts:41: [hint_c] title: "NebulaMat needs your approval",
+apps/desktop/src/lib/systemNotification.ts:26: [hint_c] title: "NebulaMat needs your approval",
+apps/desktop/src/lib/tauri.ts:5: [MCP] import type { McpConfig, McpServer } from "@ai4s/sdk";
+apps/desktop/src/lib/tauri.ts:147: [hint_b] /** Persist the selected default model in a secret-free desktop fallback. */
+apps/desktop/src/lib/tauri.ts:221: [hint_c] /** How agent actions get approved — the composer's Codex-style switch.
+apps/desktop/src/lib/tauri.ts:222: [hint_c] *  "approve": dangerous shell commands (delete / install / remote / privilege)
+apps/desktop/src/lib/tauri.ts:224: [hint_c] export type ApprovalMode = "approve" | "full";
+apps/desktop/src/lib/tauri.ts:226: [hint_c] /** The approval mode persisted for DSH ("approve" until changed). */
+apps/desktop/src/lib/tauri.ts:227: [hint_c] export async function getApprovalMode(): Promise<ApprovalMode> {
+apps/desktop/src/lib/tauri.ts:228: [hint_c] if (!isTauri) return "approve";
+apps/desktop/src/lib/tauri.ts:230: [hint_c] const mode = await invoke<string>("get_approval_mode");
+apps/desktop/src/lib/tauri.ts:231: [hint_c] return mode === "full" ? "full" : "approve";
+apps/desktop/src/lib/tauri.ts:234: [hint_c] /** Switch the approval mode; the sidecar restarts — the caller must reconnect. */
+apps/desktop/src/lib/tauri.ts:235: [hint_c] export async function setApprovalMode(mode: ApprovalMode): Promise<void> {
+apps/desktop/src/lib/tauri.ts:238: [hint_c] await invoke("set_approval_mode", { mode });
+apps/desktop/src/lib/tauri.ts:555: [MCP] export async function listDshMcpServers(): Promise<McpServer[]> {
+apps/desktop/src/lib/tauri.ts:558: [MCP] return invoke<McpServer[]>("list_dsh_mcp_servers");
+apps/desktop/src/lib/tauri.ts:561: [MCP] export async function setDshMcpServer(name: string, config: McpConfig): Promise<void> {
+apps/desktop/src/lib/tauri.ts:564: [MCP] await invoke("set_dsh_mcp_server", { name, config });
+apps/desktop/src/lib/tauri.ts:567: [MCP] export async function removeDshMcpServer(name: string): Promise<void> {
+apps/desktop/src/lib/tauri.ts:570: [MCP] await invoke("remove_dsh_mcp_server", { name });
+apps/desktop/src/lib/tauri.ts:841: [hint_c] decision: "approved" | "changes_requested" | "rejected";
+apps/desktop/src/lib/tauri.ts:1242: [slurm_ident] slurm: string | null;
+apps/desktop/src/lib/tauri.ts:1250: [slurm_ident] slurm: string | null;
+apps/desktop/src/lib/tauri.ts:1259: [slurm_ident] /** A Slurm queue entry. */
+apps/desktop/src/lib/tauri.ts:1295: [slurm_ident] /** A Slurm host's queue. */
+apps/desktop/src/lib/toolGovernance.test.ts:3: [hint_c] import { classifyToolRisk, decideToolAdmission, hasNamedHumanApproval } from "./toolGovernance";
+apps/desktop/src/lib/toolGovernance.test.ts:11: [hint_c] decision: "approved",
+apps/desktop/src/lib/toolGovernance.test.ts:39: [SLURM] command: "sbatch run.slurm",
+apps/desktop/src/lib/toolGovernance.test.ts:41: [hint_c] humanApproval: {
+apps/desktop/src/lib/toolGovernance.test.ts:42: [hint_c] decision: "approved",
+apps/desktop/src/lib/toolGovernance.test.ts:44: [hint_c] approvedAt: 1,
+apps/desktop/src/lib/toolGovernance.test.ts:49: [hint_c] eventId: "approval-event-1",
+apps/desktop/src/lib/toolGovernance.test.ts:70: [hint_c] it("blocks remote and DFT execution until exact human approval exists", () => {
+apps/desktop/src/lib/toolGovernance.test.ts:71: [SLURM] const context = { sessionId: "s", callId: "c", tool: "bash", input: { command: "sbatch run_vasp.sh" } };
+apps/desktop/src/lib/toolGovernance.test.ts:73: [hint_c] expect(decideToolAdmission(context).decision).toBe("require-human-approval");
+apps/desktop/src/lib/toolGovernance.test.ts:77: [SLURM] expect(classifyToolRisk({ sessionId: "s", callId: "c", tool: "read", input: { path: "docs/sbatch-notes.md" } })).toBe("ordinary");
+apps/desktop/src/lib/toolGovernance.test.ts:79: [SLURM] expect(classifyToolRisk({ sessionId: "s", callId: "c", tool: "bash", input: { command: "git commit -m 'document sbatch'" } })).toBe("mutating");
+apps/desktop/src/lib/toolGovernance.test.ts:80: [SLURM] expect(classifyToolRisk({ sessionId: "s", callId: "c", tool: "bash", input: { command: "env NODES=1 sbatch run.slurm" } })).toBe("remote-execution");
+apps/desktop/src/lib/toolGovernance.test.ts:81: [SLURM] expect(classifyToolRisk({ sessionId: "s", callId: "c", tool: "bash", input: { command: "bash -lc 'sbatch run.slurm'" } })).toBe("remote-execution");
+apps/desktop/src/lib/toolGovernance.test.ts:92: [SLURM] input: { command: "sbatch run.slurm", submission_manifest: manifest, dft_model_audit: audit },
+apps/desktop/src/lib/toolGovernance.test.ts:95: [SLURM] expect(decideToolAdmission({ ...context, input: { ...context.input, command: "sbatch another.slurm" } }).decision)
+apps/desktop/src/lib/toolGovernance.test.ts:96: [hint_c] .toBe("require-human-approval");
+apps/desktop/src/lib/toolGovernance.test.ts:102: [hint_c] human_approval: {
+apps/desktop/src/lib/toolGovernance.test.ts:103: [hint_c] decision: "approved",
+apps/desktop/src/lib/toolGovernance.test.ts:111: [hint_c] }).decision).toBe("require-human-approval");
+apps/desktop/src/lib/toolGovernance.test.ts:115: [hint_c] const approval = {
+apps/desktop/src/lib/toolGovernance.test.ts:116: [hint_c] decision: "approved",
+apps/desktop/src/lib/toolGovernance.test.ts:123: [hint_c] expect(hasNamedHumanApproval(approval)).toBe(true);
+apps/desktop/src/lib/toolGovernance.test.ts:124: [hint_c] expect(hasNamedHumanApproval({ ...approval, actor: "materials-reviewer" })).toBe(false);
+apps/desktop/src/lib/toolGovernance.test.ts:125: [hint_c] expect(hasNamedHumanApproval({ ...approval, cost_sha256: "" })).toBe(false);
+apps/desktop/src/lib/toolGovernance.ts:10: [SLURM] const REMOTE_EXECUTABLES = new Set(["ssh", "scp", "sftp", "rsync", "sbatch", "srun", "salloc", "qsub", "qrun", "bsub", "jsrun"]);
+apps/desktop/src/lib/toolGovernance.ts:98: [hint_c] function approvalFromInput(input?: Record<string, unknown>): Record<string, unknown> | undefined {
+apps/desktop/src/lib/toolGovernance.ts:99: [hint_c] const nested = input?.human_approval ?? input?.humanApproval ?? input?.dft_approval;
+apps/desktop/src/lib/toolGovernance.ts:100: [hint_c] const value = nested ?? (input?.decision === "approved" ? input : undefined);
+apps/desktop/src/lib/toolGovernance.ts:129: [hint_c] /** A remote/DFT execution approval is valid only when a named human approved
+apps/desktop/src/lib/toolGovernance.ts:131: [hint_c] export function hasNamedHumanApproval(input?: Record<string, unknown>): boolean {
+apps/desktop/src/lib/toolGovernance.ts:132: [hint_c] const approval = approvalFromInput(input);
+apps/desktop/src/lib/toolGovernance.ts:133: [hint_c] if (!approval || approval.decision !== "approved") return false;
+apps/desktop/src/lib/toolGovernance.ts:134: [hint_c] if (typeof approval.actor !== "string" || !approval.actor.startsWith("human:")) return false;
+apps/desktop/src/lib/toolGovernance.ts:137: [hint_c] (key) => typeof approval[key] === "string" && /^[a-f0-9]{64}$/i.test(String(approval[key])),
+apps/desktop/src/lib/toolGovernance.ts:154: [hint_c] const approved = contracts.supplied
+apps/desktop/src/lib/toolGovernance.ts:157: [hint_c] : hasNamedHumanApproval(context.input);
+apps/desktop/src/lib/toolGovernance.ts:158: [hint_c] if (!approved) {

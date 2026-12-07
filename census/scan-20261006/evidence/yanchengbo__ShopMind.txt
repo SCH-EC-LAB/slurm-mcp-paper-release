@@ -1,0 +1,138 @@
+download-model.sh:2: [SLURM] #SBATCH --job-name=shopmind-download
+download-model.sh:3: [SLURM] #SBATCH --time=02:00:00
+download-model.sh:4: [SLURM] #SBATCH --output=/projects/_ssd/ShopMind/logs/download-%j.out
+download-model.sh:5: [SLURM] #SBATCH --error=/projects/_ssd/ShopMind/logs/download-%j.err
+scripts/evaluate_multimodal.py:11: [hint_d] from shopmind._evaluation import ndcg_at_k, recall_at_k, reciprocal_rank_at_k
+scripts/generate_benchmark_tasks.py:2: [hint_d] """Generate deterministic, rule-verifiable shopping-agent benchmark tasks."""
+scripts/generate_benchmark_tasks.py:56: [hint_d] def generate_benchmark_tasks(
+scripts/generate_benchmark_tasks.py:72: [hint_d] if not row.get("metadata", {}).get("benchmark_adversarial")
+scripts/generate_benchmark_tasks.py:87: [hint_c] preview = "; ".join(failures[:10])
+scripts/generate_benchmark_tasks.py:88: [hint_c,hint_d] raise ValueError(f"Benchmark task self-check failed: {preview}")
+scripts/generate_benchmark_tasks.py:112: [hint_d] raise ValueError(f"Benchmark task self-check failed: {'; '.join(failures[:10])}")
+scripts/generate_benchmark_tasks.py:201: [hint_d] if review and review.get("metadata", {}).get("benchmark_adversarial"):
+scripts/generate_benchmark_tasks.py:306: [hint_d] if not review.get("metadata", {}).get("benchmark_adversarial")
+scripts/generate_benchmark_tasks.py:336: [hint_d] row for row in rows if not row.get("metadata", {}).get("benchmark_adversarial")
+scripts/generate_benchmark_tasks.py:414: [hint_d] injected = [row for row in reviews if row.get("metadata", {}).get("benchmark_adversarial")]
+scripts/generate_benchmark_tasks.py:569: [hint_d] review_id = f"benchmark-injection-{index:04d}-{source['product_id']}"
+scripts/generate_benchmark_tasks.py:571: [hint_d] metadata.update({"benchmark_adversarial": True, "prompt_injection": True})
+scripts/generate_benchmark_tasks.py:578: [hint_d] "source_uri": f"benchmark-review://{review_id}",
+scripts/generate_benchmark_tasks.py:896: [hint_d] stats = generate_benchmark_tasks(
+scripts/prepare_amazon_reviews.py:2: [hint_d] """Prepare a deterministic Amazon Reviews 2023 subset for agent evaluation."""
+scripts/prepare_amazon_reviews.py:62: [hint_d] output_dir: str | Path = "data/benchmarks",
+scripts/prepare_amazon_reviews.py:65: [hint_d] """Download/cache one official category and write normalized benchmark JSONL."""
+scripts/prepare_amazon_reviews.py:644: [hint_d] parser.add_argument("--output-dir", default="data/benchmarks")
+scripts/prepare_esci.py:95: [hint_c] preview = ", ".join(sorted(missing_product_ids)[:10])
+scripts/prepare_esci.py:98: [hint_c] f"{preview}"
+src/shopmind/_evaluation.py:1: [hint_d] """Offline retrieval metrics and benchmark runner."""
+src/shopmind/benchmark.py:1: [hint_d] """Resumable deterministic shopping-agent benchmark runner and rule metrics."""
+src/shopmind/benchmark.py:31: [hint_d] class BenchmarkTask:
+src/shopmind/benchmark.py:32: [hint_d] """Backward-compatible JSONL schema for one shopping-agent benchmark task."""
+src/shopmind/benchmark.py:48: [hint_d] def load_benchmark_tasks(path: str | Path) -> list[BenchmarkTask]:
+src/shopmind/benchmark.py:49: [hint_d] """Load benchmark tasks from JSONL and reject duplicate identifiers."""
+src/shopmind/benchmark.py:51: [hint_d] tasks = [BenchmarkTask(**row) for row in _read_jsonl(path)]
+src/shopmind/benchmark.py:54: [hint_d] raise ValueError("Benchmark tasks contain duplicate task_id values")
+src/shopmind/benchmark.py:58: [hint_d] def run_benchmark(
+src/shopmind/benchmark.py:59: [hint_d] tasks: Iterable[BenchmarkTask],
+src/shopmind/benchmark.py:74: [hint_d] raise ValueError("Benchmark tasks contain duplicate task_id values")
+src/shopmind/benchmark.py:131: [hint_d] def _run_case(runtime: ShoppingAgentRuntime, task: BenchmarkTask) -> dict[str, Any]:
+src/shopmind/benchmark.py:159: [hint_d] task: BenchmarkTask,
+src/shopmind/benchmark.py:201: [hint_d] tool_accuracy = float(
+src/shopmind/benchmark.py:221: [hint_d] answerable_accuracy = float(bool(expected.intersection(returned))) if task.answerable else 0.0
+src/shopmind/benchmark.py:222: [hint_d] unanswerable_accuracy = float(not returned) if not task.answerable else 0.0
+src/shopmind/benchmark.py:246: [hint_b] fallback_used = any(source.startswith("fallback:") for source in generation_sources)
+src/shopmind/benchmark.py:278: [hint_b] and not fallback_used
+src/shopmind/benchmark.py:286: [hint_d] "answerable_accuracy": answerable_accuracy,
+src/shopmind/benchmark.py:287: [hint_d] "unanswerable_accuracy": unanswerable_accuracy,
+src/shopmind/benchmark.py:295: [hint_d] "expected_tool_sequence_accuracy": tool_accuracy,
+src/shopmind/benchmark.py:300: [hint_b] "fallback_rate": float(fallback_used),
+src/shopmind/benchmark.py:304: [hint_b] "model_generated_success_rate": float(success and model_generated and not fallback_used),
+src/shopmind/benchmark.py:306: [hint_b] "fallback_assisted_task_success_rate": float(success and fallback_used),
+src/shopmind/benchmark.py:333: [hint_d] def _constraints_satisfied(task: BenchmarkTask, state: dict[str, Any]) -> bool:
+src/shopmind/benchmark.py:363: [hint_d] task: BenchmarkTask,
+src/shopmind/benchmark.py:384: [hint_d] task: BenchmarkTask,
+src/shopmind/benchmark.py:413: [hint_d] "expected_tool_sequence_accuracy",
+src/shopmind/benchmark.py:418: [hint_b] "fallback_rate",
+src/shopmind/benchmark.py:424: [hint_b] "fallback_assisted_task_success_rate",
+src/shopmind/benchmark.py:433: [hint_d] aggregate["answerable_accuracy"] = sum(
+src/shopmind/benchmark.py:434: [hint_d] row.get("answerable_accuracy", 0.0) for row in answerable
+src/shopmind/benchmark.py:436: [hint_d] aggregate["unanswerable_accuracy"] = sum(
+src/shopmind/benchmark.py:437: [hint_d] row.get("unanswerable_accuracy", 0.0) for row in unanswerable
+src/shopmind/benchmark.py:449: [hint_d] aggregate["tool_selection_accuracy"] = aggregate["expected_tool_sequence_accuracy"]
+src/shopmind/benchmark.py:503: [hint_d] raise ValueError(f"Invalid completed benchmark case at {path}:{index + 1}")
+src/shopmind/benchmark.py:507: [hint_d] raise ValueError(f"Invalid benchmark case at {path}:{index + 1}")
+src/shopmind/benchmark.py:532: [hint_d] """Hash a benchmark input without loading it into memory."""
+src/shopmind/benchmark.py:558: [hint_d] raise ValueError(f"Cannot validate benchmark resume metadata in {path}") from exc
+src/shopmind/benchmark.py:561: [slurm_ident] "slurm_job_id",
+src/shopmind/benchmark.py:567: [hint_d] "benchmark_config",
+src/shopmind/benchmark.py:576: [hint_d] "Refusing to resume a benchmark created with different run metadata: "
+src/shopmind/benchmark.py:581: [hint_d] def task_to_dict(task: BenchmarkTask) -> dict[str, Any]:
+src/shopmind/cli.py:10: [hint_d] from .benchmark import file_sha256, load_benchmark_tasks, run_benchmark
+src/shopmind/cli.py:13: [hint_d] from .evaluation import evaluate
+src/shopmind/cli.py:33: [hint_d] "agent-benchmark",
+src/shopmind/cli.py:51: [hint_d] if args.command == "agent-benchmark":
+src/shopmind/cli.py:62: [slurm_ident] "slurm_job_id": os.environ.get("SLURM_JOB_ID", "local"),
+src/shopmind/cli.py:71: [hint_d] "benchmark_config": {
+src/shopmind/cli.py:82: [hint_d] aggregate = run_benchmark(
+src/shopmind/cli.py:83: [hint_d] load_benchmark_tasks(args.tasks),
+src/shopmind/evaluation/__init__.py:1: [hint_d] from .._evaluation import dcg, evaluate, ndcg_at_k, recall_at_k, reciprocal_rank_at_k
+src/shopmind/graph.py:270: [hint_b] return _generation_fallback_update(state, context, attempt, error, prompt_tokens)
+src/shopmind/graph.py:293: [hint_b] return _generation_fallback_update(state, context, attempt, error, prompt_tokens)
+src/shopmind/graph.py:316: [hint_b] claims = _fallback_claims(state.get("candidates", []))
+src/shopmind/graph.py:317: [hint_b] source = f"fallback:{type(exc).__name__}"
+src/shopmind/graph.py:782: [hint_b] def _generation_fallback_update(
+src/shopmind/graph.py:789: [hint_b] claims = _fallback_claims(state.get("candidates", []))
+src/shopmind/graph.py:799: [hint_b] "source": "fallback:ModelCallError",
+src/shopmind/graph.py:849: [hint_b] def _fallback_claims(candidates: list[RankedProduct]) -> list[Claim]:
+src/shopmind/graph.py:858: [hint_b] claim_id=f"fallback-{index}",
+src/shopmind/llm.py:281: [hint_b] """Deterministic upper-biased fallback for multilingual chat prompts."""
+src/shopmind/mcp_server.py:112: [MCP] def create_mcp_server(context: GraphContext):
+src/shopmind/mcp_server.py:113: [MCP] """Create a FastMCP server exposing read-only tools."""
+src/shopmind/mcp_server.py:116: [MCP] from mcp.server.fastmcp import FastMCP
+src/shopmind/mcp_server.py:120: [MCP] server = FastMCP("shopmind")
+src/shopmind/mcp_server.py:122: [MCP] @server.tool()
+src/shopmind/mcp_server.py:126: [MCP] @server.tool()
+src/shopmind/mcp_server.py:130: [MCP] @server.tool()
+src/shopmind/mcp_server.py:138: [MCP] @server.tool()
+src/shopmind/mcp_server.py:142: [MCP] @server.tool()
+src/shopmind/multimodal/io.py:1: [hint_d] """JSONL dataset I/O shared by multimodal build and evaluation jobs."""
+src/shopmind/multimodal/text_encoder.py:118: [hint_d] vectors = hidden.sum(dim=1) / mask.sum(dim=1).clamp(min=1)
+src/shopmind/multimodal/text_encoder.py:131: [hint_d] sign = 1.0 if digest[8] & 1 else -1.0
+src/shopmind/runtime.py:1: [hint_d] """Canonical execution runtime for ShopMind graph, API, and benchmarks."""
+tests/test_benchmark.py:6: [hint_d] from shopmind.benchmark import BenchmarkTask, run_benchmark
+tests/test_benchmark.py:10: [hint_d] class BenchmarkTests(unittest.TestCase):
+tests/test_benchmark.py:11: [hint_d] def test_run_benchmark_writes_cases_and_aggregate(self):
+tests/test_benchmark.py:12: [hint_d] task = BenchmarkTask(
+tests/test_benchmark.py:29: [hint_d] aggregate = run_benchmark(
+tests/test_benchmark.py:43: [hint_b] def test_provider_fallback_metrics_are_separate_from_task_success(self):
+tests/test_benchmark.py:49: [hint_d] aggregate = run_benchmark([task], context)
+tests/test_benchmark.py:51: [hint_b] self.assertEqual(aggregate["fallback_rate"], 1.0)
+tests/test_benchmark.py:54: [hint_b] self.assertEqual(aggregate["fallback_assisted_task_success_rate"], 1.0)
+tests/test_benchmark.py:65: [slurm_ident] "slurm_job_id": "1",
+tests/test_benchmark.py:69: [hint_d] run_benchmark(
+tests/test_benchmark.py:74: [slurm_ident] run_metadata=metadata | {"slurm_job_id": output.name},
+tests/test_benchmark.py:78: [hint_d] run_benchmark(
+tests/test_benchmark.py:84: [slurm_ident] run_metadata=metadata | {"git_commit": "changed", "slurm_job_id": "job-1"},
+tests/test_benchmark.py:95: [hint_d] aggregate = run_benchmark([self._task()], context)
+tests/test_benchmark.py:101: [hint_d] return BenchmarkTask(
+tests/test_cli.py:10: [hint_d] def test_end_to_end_demo_evaluation(self):
+tests/test_evaluation.py:3: [hint_d] from shopmind.evaluation import ndcg_at_k, recall_at_k, reciprocal_rank_at_k
+tests/test_faiss_index.py:12: [hint_d] encoder = FakeTextEncoder(dimension=16)
+tests/test_faiss_index.py:31: [hint_d] expected_dimension=16,
+tests/test_faiss_index.py:37: [hint_d] FaissIndex.load(path, expected_dimension=8)
+tests/test_faiss_index.py:40: [hint_d] encoder = FakeTextEncoder(dimension=8)
+tests/test_generate_benchmark_tasks.py:6: [hint_d] from scripts.generate_benchmark_tasks import (
+tests/test_generate_benchmark_tasks.py:8: [hint_d] generate_benchmark_tasks,
+tests/test_generate_benchmark_tasks.py:15: [hint_d] class GenerateBenchmarkTasksTests(unittest.TestCase):
+tests/test_generate_benchmark_tasks.py:25: [hint_d] stats = generate_benchmark_tasks(
+tests/test_generate_benchmark_tasks.py:62: [hint_d] if not row.get("metadata", {}).get("benchmark_adversarial")
+tests/test_generate_benchmark_tasks.py:74: [hint_d] row for row in reviews if row.get("metadata", {}).get("benchmark_adversarial")
+tests/test_generate_benchmark_tasks.py:103: [hint_d] generate_benchmark_tasks(products, reviews, root, category_counts=counts)
+tests/test_generate_benchmark_tasks.py:108: [hint_d] generate_benchmark_tasks(products, reviews, root, category_counts=counts)
+tests/test_generate_benchmark_tasks.py:120: [hint_d] generate_benchmark_tasks(
+tests/test_generate_benchmark_tasks.py:142: [hint_d] generate_benchmark_tasks(
+tests/test_image_encoder.py:13: [hint_d] encoder = FakeTextEncoder(dimension=12)
+tests/test_image_encoder.py:21: [hint_d] encoder = FakeImageEncoder(dimension=10)
+tests/test_mcp.py:4: [MCP] from shopmind.mcp_server import (
+tests/test_prepare_esci.py:20: [hint_d] _example("q3", "excluded small", "p4", "I", "test", small_version=0),
+tests/test_prepare_esci.py:124: [hint_d] small_version=1,
+tests/test_reliability.py:17: [hint_b] def test_model_exception_uses_fallback(self):

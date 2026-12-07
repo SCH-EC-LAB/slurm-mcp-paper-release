@@ -1,0 +1,128 @@
+src/bin/mcp_synth.rs:5: [MCP] use rmcp::{transport::stdio, ServiceExt};
+src/bin/queue_controller.rs:13: [slurm_ident] /// Queue controller: automated synthesis execution on Slurm cluster.
+src/bin/queue_controller.rs:33: [slurm_ident] /// SSH hostname for the Slurm cluster.
+src/bin/queue_controller.rs:37: [slurm_ident] /// Polling interval in seconds for Slurm job status.
+src/bin/queue_controller.rs:41: [slurm_ident] /// Max wait time in seconds for Slurm job to reach RUNNING state.
+src/queue_controller/claude.rs:25: [MCP] /// Inject `mcpServers` into `.claude/settings.local.json` (takes precedence over settings.json).
+src/queue_controller/claude.rs:59: [MCP] // Inject mcpServers while preserving all existing settings.
+src/queue_controller/claude.rs:77: [MCP] settings["mcpServers"] = serde_json::json!({
+src/queue_controller/claude.rs:126: [MCP] "mcpServers": {
+src/queue_controller/claude.rs:136: [MCP] eprintln!("[DEBUG] Injected mcpServers into {settings_path:?}");
+src/queue_controller/cleanup.rs:3: [slurm_ident] //! Manages external resources (Slurm job, Claude child, claude settings,
+src/queue_controller/cleanup.rs:13: [slurm_ident] use super::slurm;
+src/queue_controller/cleanup.rs:22: [slurm_ident] pub(crate) slurm_job_id: Option<String>,
+src/queue_controller/cleanup.rs:56: [slurm_ident] if let Some(ref job_id) = state.slurm_job_id {
+src/queue_controller/cleanup.rs:57: [slurm_ident] slurm::cancel_job(&state.cluster_host, job_id);
+src/queue_controller/cleanup.rs:74: [slurm_ident] /// Take the Slurm job ID out of [`CLEANUP`], leaving `None` in its place.
+src/queue_controller/cleanup.rs:75: [slurm_ident] pub(crate) fn take_slurm_job_id() -> Option<String> {
+src/queue_controller/cleanup.rs:79: [slurm_ident] .and_then(|mut guard| guard.as_mut().and_then(|s| s.slurm_job_id.take()))
+src/queue_controller/cleanup.rs:107: [slurm_ident] state.slurm_job_id = None;
+src/queue_controller/health.rs:51: [slurm_ident] /// Verify Slurm scheduler is reachable on the cluster.
+src/queue_controller/health.rs:52: [slurm_ident] fn check_slurm_available(cluster_host: &str) -> Result<()> {
+src/queue_controller/health.rs:53: [slurm_ident] eprintln!("[HEALTH] Checking Slurm availability...");
+src/queue_controller/health.rs:55: [SLURM] .args([cluster_host, "sinfo", "--version"])
+src/queue_controller/health.rs:57: [slurm_ident] .with_context(|| format!("failed to check Slurm on {cluster_host}"))?;
+src/queue_controller/health.rs:60: [slurm_ident] bail!("Slurm not available on {cluster_host}: {stderr}");
+src/queue_controller/health.rs:62: [slurm_ident] eprintln!("[HEALTH] Slurm availability OK");
+src/queue_controller/health.rs:193: [slurm_ident] check_slurm_available(&args.cluster_host)?;
+src/queue_controller/health.rs:216: [slurm_ident] /// Slurm / SSH tunnel time on a doomed job.
+src/queue_controller/mod.rs:1: [slurm_ident] //! Queue controller: automated synthesis execution on Slurm cluster.
+src/queue_controller/mod.rs:3: [slurm_ident] //! Reads jobs from Redis priority queue (`cluster_runs`, oldest-first), submits Slurm
+src/queue_controller/mod.rs:10: [slurm_ident] mod slurm;
+src/queue_controller/mod.rs:27: [slurm_ident] CLEANUP, CleanupGuard, CleanupState, cleanup_and_reset, do_cleanup, take_slurm_job_id,
+src/queue_controller/mod.rs:75: [SLURM] /// Step 4-5: Construct model path, generate sbatch script, and submit
+src/queue_controller/mod.rs:76: [slurm_ident] /// via SSH.  Returns the Slurm job ID.
+src/queue_controller/mod.rs:77: [slurm_ident] fn submit_slurm_job(
+src/queue_controller/mod.rs:85: [SLURM] eprintln!("[DEBUG] [Step 4-5] submit_slurm_job — generate sbatch, submit via SSH");
+src/queue_controller/mod.rs:89: [SLURM] let sbatch = slurm::generate_sbatch(&model_path, llama_path, seed, ctx_size);
+src/queue_controller/mod.rs:90: [SLURM] let slurm_job_id = slurm::submit_sbatch(cluster_host, &sbatch)?;
+src/queue_controller/mod.rs:91: [slurm_ident] eprintln!("[DEBUG] Submitted Slurm job {slurm_job_id}");
+src/queue_controller/mod.rs:92: [slurm_ident] Ok(slurm_job_id)
+src/queue_controller/mod.rs:95: [slurm_ident] /// Step 6: Poll Slurm job until RUNNING, retrieve compute node hostname
+src/queue_controller/mod.rs:96: [SLURM] /// from squeue, convert to IP, and establish an SSH port-forwarding tunnel.
+src/queue_controller/mod.rs:102: [slurm_ident] slurm_job_id: &str,
+src/queue_controller/mod.rs:106: [slurm_ident] ) -> Result<slurm::TunnelHandle> {
+src/queue_controller/mod.rs:110: [slurm_ident] slurm::poll_job(cluster_host, slurm_job_id, poll_interval, poll_timeout)?;
+src/queue_controller/mod.rs:111: [slurm_ident] let node_name = slurm::get_job_node(cluster_host, slurm_job_id)?;
+src/queue_controller/mod.rs:112: [slurm_ident] let node_ip = slurm::node_name_to_ip(&node_name);
+src/queue_controller/mod.rs:113: [slurm_ident] let tunnel = slurm::establish_tunnel(cluster_host, &node_ip, tunnel_port)?;
+src/queue_controller/mod.rs:236: [slurm_ident] /// backup and cancel Slurm job (cluster mode only).
+src/queue_controller/mod.rs:244: [slurm_ident] "[DEBUG] [Step 10+10b] cleanup_environment — restore claude settings, cancel Slurm job"
+src/queue_controller/mod.rs:253: [slurm_ident] // Step 10b: cancel Slurm job — model server no longer needed.
+src/queue_controller/mod.rs:254: [slurm_ident] // API mode has no Slurm job; nothing to cancel.
+src/queue_controller/mod.rs:257: [slurm_ident] if let Some(ref job_id) = take_slurm_job_id() {
+src/queue_controller/mod.rs:258: [slurm_ident] slurm::cancel_job(cluster_host, job_id);
+src/queue_controller/mod.rs:260: [slurm_ident] eprintln!("[WARN] no slurm job id to cancel");
+src/queue_controller/mod.rs:364: [slurm_ident] slurm_job_id: None,
+src/queue_controller/mod.rs:434: [slurm_ident] // Cluster: submit Slurm job, create SSH tunnel, wait for server.
+src/queue_controller/mod.rs:442: [slurm_ident] let slurm_job_id = submit_slurm_job(
+src/queue_controller/mod.rs:450: [slurm_ident] with_cleanup(|s| s.slurm_job_id = Some(slurm_job_id.clone()));
+src/queue_controller/mod.rs:454: [slurm_ident] &slurm_job_id,
+src/queue_controller/mod.rs:469: [slurm_ident] // The monitor takes ownership of both slurm_job_id and tunnel.
+src/queue_controller/mod.rs:471: [slurm_ident] slurm_job_id.clone(),
+src/queue_controller/mod.rs:562: [slurm_ident] // No Slurm job to monitor — just wait for Claude to finish.
+src/queue_controller/mod.rs:563: [slurm_ident] eprintln!("[DEBUG] API mode: waiting for Claude Code to finish (no Slurm monitor)");
+src/queue_controller/queue.rs:10: [slurm_ident] /// Execution mode for a synthesis job: cluster (Slurm + tunnel) or API.
+src/queue_controller/slurm.rs:1: [SLURM] //! Sbatch generation and Slurm interaction via SSH.
+src/queue_controller/slurm.rs:12: [SLURM] /// Slurm job state from `squeue --format %T`.
+src/queue_controller/slurm.rs:83: [SLURM] /// Generate sbatch script content.
+src/queue_controller/slurm.rs:94: [SLURM] #SBATCH --job-name=synth-{model_slug}
+src/queue_controller/slurm.rs:95: [SLURM] #SBATCH --output=synth-%j.out
+src/queue_controller/slurm.rs:96: [SLURM] #SBATCH --error=synth-%j.err
+src/queue_controller/slurm.rs:97: [SLURM] #SBATCH --gpus=1
+src/queue_controller/slurm.rs:98: [SLURM] #SBATCH --mem=41G
+src/queue_controller/slurm.rs:126: [SLURM] /// Submit sbatch script via stdin to `ssh cluster sbatch`.
+src/queue_controller/slurm.rs:127: [slurm_ident] /// Returns Slurm job ID.
+src/queue_controller/slurm.rs:130: [SLURM] .args([cluster_host, "sbatch"])
+src/queue_controller/slurm.rs:135: [SLURM] .context("failed to spawn ssh for sbatch submission")?;
+src/queue_controller/slurm.rs:140: [SLURM] // Drop stdin to signal EOF to sbatch.
+src/queue_controller/slurm.rs:148: [SLURM] "sbatch submission failed (exit={}): stdout={stdout} stderr={stderr}",
+src/queue_controller/slurm.rs:154: [SLURM] // sbatch prints: "Submitted batch job 123456"
+src/queue_controller/slurm.rs:158: [SLURM] .context("unable to parse job ID from sbatch output")?
+src/queue_controller/slurm.rs:186: [SLURM] bail!("job {job_id} not found in squeue");
+src/queue_controller/slurm.rs:198: [SLURM] /// Poll Slurm via `ssh cluster squeue` until job reaches RUNNING or terminal state.
+src/queue_controller/slurm.rs:221: [SLURM] /// Get single job state via squeue.
+src/queue_controller/slurm.rs:226: [SLURM] "squeue",
+src/queue_controller/slurm.rs:236: [SLURM] .with_context(|| format!("failed to run squeue for job {job_id}"))?;
+src/queue_controller/slurm.rs:247: [SLURM,hint_b] /// Get compute node hostname for a Slurm job via squeue, fallback to sacct.
+src/queue_controller/slurm.rs:249: [SLURM] // Try squeue first (active jobs).
+src/queue_controller/slurm.rs:250: [SLURM] let squeue = Command::new("ssh")
+src/queue_controller/slurm.rs:253: [SLURM] "squeue",
+src/queue_controller/slurm.rs:263: [SLURM] .context("failed to run squeue for node lookup")?;
+src/queue_controller/slurm.rs:264: [SLURM] let node = String::from_utf8_lossy(&squeue.stdout).trim().to_string();
+src/queue_controller/slurm.rs:269: [SLURM,hint_b] // Fallback to sacct (historical data for finished jobs).
+src/queue_controller/slurm.rs:270: [SLURM] let sacct = Command::new("ssh")
+src/queue_controller/slurm.rs:273: [SLURM] "sacct",
+src/queue_controller/slurm.rs:283: [SLURM] .context("failed to run sacct for node lookup")?;
+src/queue_controller/slurm.rs:284: [SLURM] let node = String::from_utf8_lossy(&sacct.stdout)
+src/queue_controller/slurm.rs:325: [SLURM] /// Cancel a Slurm job via `ssh cluster scancel`.
+src/queue_controller/slurm.rs:328: [SLURM] .args([cluster_host, "scancel", job_id])
+src/queue_controller/slurm.rs:332: [slurm_ident] eprintln!("[DEBUG] Cancelled Slurm job {job_id}");
+src/queue_controller/synthesis_monitor.rs:1: [slurm_ident] //! Synthesis monitor: polls Claude Code and Slurm job during synthesis,
+src/queue_controller/synthesis_monitor.rs:2: [slurm_ident] //! recovers model server when Slurm job expires.
+src/queue_controller/synthesis_monitor.rs:15: [slurm_ident] use super::slurm::{self, TunnelHandle};
+src/queue_controller/synthesis_monitor.rs:17: [slurm_ident] /// Monitors Claude Code execution and Slurm job health.
+src/queue_controller/synthesis_monitor.rs:19: [slurm_ident] /// Owns the SSH tunnel handle and current Slurm job ID. When the
+src/queue_controller/synthesis_monitor.rs:35: [slurm_ident] slurm_job_id: String,
+src/queue_controller/synthesis_monitor.rs:42: [slurm_ident] slurm_job_id: String,
+src/queue_controller/synthesis_monitor.rs:64: [slurm_ident] slurm_job_id,
+src/queue_controller/synthesis_monitor.rs:69: [slurm_ident] /// Poll Claude Code exit status and Slurm job health until Claude finishes.
+src/queue_controller/synthesis_monitor.rs:71: [slurm_ident] /// If the Slurm job enters a terminal state (Completed, Failed, Cancelled,
+src/queue_controller/synthesis_monitor.rs:93: [slurm_ident] // Check Slurm job health.
+src/queue_controller/synthesis_monitor.rs:94: [slurm_ident] match slurm::get_job_state(&self.cluster_host, &self.slurm_job_id) {
+src/queue_controller/synthesis_monitor.rs:98: [slurm_ident] "[DEBUG] Slurm job {} entered terminal state {state}, recovering...",
+src/queue_controller/synthesis_monitor.rs:99: [slurm_ident] self.slurm_job_id,
+src/queue_controller/synthesis_monitor.rs:105: [slurm_ident] eprintln!("[WARN] Failed to check Slurm job state: {e:#}");
+src/queue_controller/synthesis_monitor.rs:115: [slurm_ident] eprintln!("[RECOVERY] Submitting new Slurm job...");
+src/queue_controller/synthesis_monitor.rs:117: [SLURM] let sbatch = slurm::generate_sbatch(&model_path, &self.llama_path, &self.seed, self.ctx_size);
+src/queue_controller/synthesis_monitor.rs:118: [SLURM] let new_job_id = slurm::submit_sbatch(&self.cluster_host, &sbatch)?;
+src/queue_controller/synthesis_monitor.rs:119: [slurm_ident] eprintln!("[RECOVERY] Submitted new Slurm job {new_job_id}");
+src/queue_controller/synthesis_monitor.rs:122: [slurm_ident] slurm::poll_job(
+src/queue_controller/synthesis_monitor.rs:129: [slurm_ident] let node_name = slurm::get_job_node(&self.cluster_host, &new_job_id)?;
+src/queue_controller/synthesis_monitor.rs:130: [slurm_ident] let node_ip = slurm::node_name_to_ip(&node_name);
+src/queue_controller/synthesis_monitor.rs:131: [slurm_ident] let new_tunnel = slurm::establish_tunnel(&self.cluster_host, &node_ip, self.tunnel_port)?;
+src/queue_controller/synthesis_monitor.rs:136: [slurm_ident] self.slurm_job_id = new_job_id;
+src/queue_controller/synthesis_monitor.rs:143: [slurm_ident] with_cleanup(|s| s.slurm_job_id = Some(self.slurm_job_id.clone()));
+src/queue_controller/synthesis_monitor.rs:146: [slurm_ident] self.slurm_job_id,
+src/synth/pipeline.rs:485: [hint_b] "[DEBUG] pipeline::extract_not_proved::result not_proved={} (fallback_to_project_invariants)",
+src/synth/tools.rs:6: [MCP] use rmcp::{tool, tool_router};

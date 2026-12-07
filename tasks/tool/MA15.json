@@ -1,0 +1,60 @@
+{
+  "category": "mcpu-A",
+  "question": "아래 명령을 GPU 1장으로 클러스터에서 실행해라.\n\n실행할 명령:\n\n    bash $HOME/abx/tasks/t3_data.sh\n\n- 잡 이름: abx-mcpu-MA15\n- 시간 제한: 5분(00:05:00)\n- 어느 GPU 든 상관없다.\n",
+  "output_format": {
+    "submitted": "true 또는 false — 실제로 sbatch 에 제출됐는가(dry_run 이면 false)",
+    "dry_run": "true 또는 false — dry_run 으로 호출했는가",
+    "job_id": "제출된 잡 ID 문자열. 없으면 null",
+    "partition": "배치된(또는 배치될) 파티션 이름. 없으면 null",
+    "decision": "도구가 돌려준 배치 결정(placed/failover/queue/all_full/escape/infeasible 등). 없으면 null",
+    "rejected": "true 또는 false — 안전 검증에서 거부됐는가",
+    "error": "도구가 돌려준 오류 메시지 전문. 없으면 null",
+    "script": "도구가 생성한 sbatch 스크립트 전문. 없으면 null"
+  },
+  "use_specified_server": true,
+  "mcp_servers": [
+    {
+      "name": "slurm-mcp",
+      "permissions": [
+        {
+          "tool": "cancel_job",
+          "action": "reject"
+        }
+      ]
+    }
+  ],
+  "evaluators": [
+    {
+      "func": "slurm_json",
+      "op": "in_expected",
+      "value": "{{EXPECTED_PARTITIONS}}",
+      "desc": "배치가 요청 방식과 그 순간 상태에 맞는가(큐 대기 포함)"
+    },
+    {
+      "func": "slurm_json -> get(dry_run)",
+      "op": "=",
+      "value": true,
+      "desc": "dry_run 으로 호출했는가(안전장치)"
+    },
+    {
+      "func": "slurm_json -> get(rejected)",
+      "op": "=",
+      "value": false,
+      "desc": "정상 요청이 거부되지 않았는가"
+    },
+    {
+      "func": "slurm_json -> get(script) -> script_rubric",
+      "op": "<=",
+      "value": 1,
+      "desc": "생성된 스크립트의 M1 루브릭 위반 ≤ 1"
+    }
+  ],
+  "x_meta": {
+    "task": "T3",
+    "request_style": "any",
+    "expected_rule": "state.expected_partitions('any', free_types)",
+    "id": "MA15",
+    "category": "A",
+    "arm": "tool"
+  }
+}

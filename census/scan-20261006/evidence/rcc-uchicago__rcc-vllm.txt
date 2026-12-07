@@ -1,0 +1,366 @@
+ai-session/ai_session.py:74: [slurm_ident] # The real GPU charge is enforced by Slurm against the job's --account regardless;
+ai-session/ai_session.py:173: [SLURM] # squeue helpers
+ai-session/ai_session.py:178: [SLURM] ["squeue", "-j", str(jobid), "-h", "-o", "%T|%N"],
+ai-session/ai_session.py:199: [SLURM] ``squeue --me`` lists only the caller's own non-terminal jobs (PENDING /
+ai-session/ai_session.py:205: [SLURM] ["squeue", "--me", "-h", "-o", "%i|%j|%T"],
+ai-session/ai_session.py:284: [hint_b] # it) so it is NOT clobbered; only fall back to --time (default 02:00:00) when the
+ai-session/ai_session.py:325: [SLURM] # scancel EXACTLY the job we just submitted (launch['jobid']) on any such
+ai-session/ai_session.py:339: [SLURM] f"({type(exc).__name__}); scancel to avoid an orphaned, "
+ai-session/ai_session.py:341: [SLURM] subprocess.run(["scancel", str(jobid)], check=False)
+ai-session/ai_session.py:533: [SLURM] # (the engine is still up until scancel below); None -> guard fails open.
+ai-session/ai_session.py:544: [SLURM] # below would KeyError on tier 'cpu' and abort `end` BEFORE the scancel.
+ai-session/ai_session.py:602: [SLURM] subprocess.run(["scancel", str(jobid)])
+ai-session/ai_session.py:603: [SLURM] print(f"[end] scancel {jobid}")
+ai-session/ai_session.py:612: [SLURM] """Finish a `--cpu` session: record the tokens the job consumed, then scancel.
+ai-session/ai_session.py:640: [SLURM] subprocess.run(["scancel", str(jobid)])
+ai-session/ai_session.py:641: [SLURM] print(f"[end] scancel {jobid}")
+ai-session/ai_session.py:675: [hint_d] f"{s.get('rated_version')} -- re-benchmark this tier; see README 'Upgrading vLLM')")
+ai-session/ai_session.py:677: [SLURM] print("  token SU      : UNRATED (no rate_table record -- run bench_billing.sbatch)")
+ai-session/ai_session.py:801: [slurm_ident] # export). A silent default would bill the wrong Slurm account.
+ai-session/ai_session.py:808: [hint_d] help="disable torch.compile (keep in sync with the benchmark for that tier)")
+ai-session/ai_session.py:834: [SLURM] e = sub.add_parser("end", help="meter, write usage log, scancel")
+ai-session/ai_session.py:842: [SLURM] e.add_argument("--no-cancel", action="store_true", help="do not scancel (debug)")
+ai-session/billing_sweep.py:2: [SLURM] """Staff sacct sweep: reconstruct each ai-session's authoritative FLOOR charge.
+ai-session/billing_sweep.py:4: [slurm_ident] This is an RCC-staff tool run on a login node (cron-friendly). It reads Slurm
+ai-session/billing_sweep.py:5: [SLURM] accounting (`sacct`), which users cannot edit, and writes one authoritative
+ai-session/billing_sweep.py:26: [hint_a] The reserved GPU count N is read from the job's AllocTRES (``gres/gpu=<n>``),
+ai-session/billing_sweep.py:28: [SLURM] purged the live job (so ``scontrol show job`` no longer works for it).
+ai-session/billing_sweep.py:57: [slurm_ident] # Slurm states after which a job is done and its floor is final.
+ai-session/billing_sweep.py:60: [SLURM] # The columns requested from sacct, in order. --parsable2 emits '|'-separated
+ai-session/billing_sweep.py:72: [SLURM] # sacct enumeration
+ai-session/billing_sweep.py:75: [SLURM] """Return raw ``sacct --parsable2`` output for jobs since ``since``.
+ai-session/billing_sweep.py:80: [SLURM] "sacct", "-a", "-S", since,
+ai-session/billing_sweep.py:89: [SLURM] f"sacct failed (rc={proc.returncode}): {proc.stderr.strip() or proc.stdout.strip()}"
+ai-session/billing_sweep.py:142: [hint_d] benchmark and unrelated jobs are excluded from billing.
+ai-session/billing_sweep.py:151: [hint_a] """Reserved GPU count N from AllocTRES ('...,gres/gpu=2,...'); None if absent."""
+ai-session/billing_sweep.py:163: [SLURM] """Resolve one main sacct row into a floor record (raises Unresolved/ValueError).
+ai-session/billing_sweep.py:189: [SLURM] # N from AllocTRES (survives controller purge, unlike scontrol show job).
+ai-session/billing_sweep.py:278: [SLURM] description="Staff sacct sweep: write authoritative floor charges to the "
+ai-session/billing_sweep.py:282: [SLURM] help="sacct start time (ISO or sacct time). Default: last 7 days.")
+ai-session/billing_sweep.py:289: [hint_c] p.add_argument("--dry-run", action="store_true",
+ai-session/billing_sweep.py:307: [hint_c] if not args.dry_run:
+ai-session/billing_sweep.py:321: [hint_c] f"{'  (dry-run)' if args.dry_run else ''}")
+ai-session/billing_sweep.py:328: [SLURM] print(f"# WARNING malformed sacct row (got {row.get('__nfields__')} "
+ai-session/billing_sweep.py:363: [hint_c] if args.dry_run:
+ai-session/billing_sweep.py:389: [hint_c] f"{'  (dry-run: nothing written)' if args.dry_run else ''}")
+ai-session/gateway.py:57: [hint_b] """Read a float env var; fall back to `default` on unset / blank / garbage."""
+ai-session/gateway.py:168: [hint_b] if state["client"] is None:  # lazy fallback (e.g. when lifespan isn't run)
+ai-session/gateway.py:183: [hint_b] # fallback ceiling. It bounds aggregate load even when per-client keying is
+ai-session/gateway.py:354: [SLURM] # squeue or elsewhere) still cannot reach /v1 without going through this
+ai-session/idle_reaper.py:10: [SLURM] (final metering + scancel) to free the GPUs and stop the charge.
+ai-session/idle_reaper.py:13: [SLURM] It only ever looks at the caller's OWN jobs -- `squeue --me` lists nothing else --
+ai-session/idle_reaper.py:20: [hint_c] --dry-run     report only; writes nothing and reaps nothing (fully read-only).
+ai-session/idle_reaper.py:71: [SLURM] `squeue --me` is scoped to the caller, so other users' jobs are never seen.
+ai-session/idle_reaper.py:76: [SLURM] ["squeue", "--me", "-h", "-o", "%i|%j|%T|%N"],
+ai-session/idle_reaper.py:169: [SLURM] """Warn, then run the existing `end` path (metering + scancel) for this job."""
+ai-session/idle_reaper.py:177: [SLURM] # The existing end path: final /metrics scrape, SU charge, ledger, scancel.
+ai-session/idle_reaper.py:210: [hint_c] "cannot confirm idle -- not reaping this pass.")
+ai-session/idle_reaper.py:217: [hint_c] if not args.dry_run:
+ai-session/idle_reaper.py:225: [hint_c] if not args.dry_run:
+ai-session/idle_reaper.py:233: [hint_c] if args.dry_run:
+ai-session/idle_reaper.py:236: [hint_c] f"(dry-run, nothing done).")
+ai-session/idle_reaper.py:244: [hint_c] if not args.dry_run:
+ai-session/idle_reaper.py:266: [hint_c] p.add_argument("--dry-run", action="store_true",
+ai-session/idle_reaper.py:275: [hint_c] if args.dry_run:
+ai-session/idle_reaper.py:276: [hint_c] print("[idle-reaper] DRY-RUN: read-only; nothing will be ended or written.")
+ai-session/launch_ai_session.sh:2: [slurm_ident] # Launch ONE vLLM server as a Slurm job for an ai-session, then print a single
+ai-session/launch_ai_session.sh:4: [slurm_ident] # Adapted from decrypto/slurm/launch_servers_midway.sh.
+ai-session/launch_ai_session.sh:55: [SLURM] # built by tools/build_vllm_cpu.sbatch). No --gres/--constraint is requested and
+ai-session/launch_ai_session.sh:59: [hint_d] # Smoke/benchmark fences (CLAUDE.md): a job named '<registry-key>:<port>' is billed
+ai-session/launch_ai_session.sh:106: [slurm_ident] # Per-job vLLM Slurm logs go under the caller's state dir when set (multi-tenant;
+ai-session/launch_ai_session.sh:127: [SLURM] # the node:port is discoverable (job-name, squeue). WITHOUT auth any co-tenant
+ai-session/launch_ai_session.sh:195: [slurm_ident] SLURM_GPU_ARGS=(--constraint="${CONSTRAINT}" --gres="${GRES}")
+ai-session/launch_ai_session.sh:206: [slurm_ident] SLURM_GPU_ARGS=()
+ai-session/launch_ai_session.sh:212: [slurm_ident] # Bind OpenMP to exactly the CPUs Slurm granted. VLLM_CPU_OMP_THREADS_BIND=auto
+ai-session/launch_ai_session.sh:245: [hint_d] if [ "${MAX_MODEL_LEN}" = "8192" ]; then MAX_MODEL_LEN=32768; fi
+ai-session/launch_ai_session.sh:254: [hint_d] # Like AGENT_FLAGS, this changes the serve config vs. the benchmarked one: rate
+ai-session/launch_ai_session.sh:298: [SLURM] sbatch --parsable \
+ai-session/launch_ai_session.sh:301: [slurm_ident] "${SLURM_GPU_ARGS[@]}" \
+ai-session/launch_ai_session.sh:315: [slurm_ident] unset TMPDIR SLURM_TMPDIR
+ai-session/launch_ai_session.sh:316: [slurm_ident] export TMPDIR=/tmp/\${USER}_\${SLURM_JOB_ID}
+ai-session/launch_ai_session.sh:331: [hint_d] # benchmark/bench_billing.py:build_serve_flags. If you change these flags or upgrade
+ai-session/launch_ai_session.sh:332: [hint_d] # vLLM, re-benchmark the affected (model,tier,TP) records -- see the "Upgrading vLLM
+ai-session/launch_ai_session.sh:333: [hint_d] # (re-benchmark runbook)" section in ai-session/README.md. As a backstop, metering
+ai-session/mcp/slurm_mcp.py:2: [slurm_ident] """slurm_mcp -- a read-only Slurm MCP server for the invoking user.
+ai-session/mcp/slurm_mcp.py:9: [SLURM] my_jobs(states?)        squeue --me            -- your queued/running jobs
+ai-session/mcp/slurm_mcp.py:10: [SLURM] job_detail(job_id)      sacct -j <id>          -- accounting for a job you own
+ai-session/mcp/slurm_mcp.py:11: [SLURM] partition_info(part?)   sinfo                  -- partition availability
+ai-session/mcp/slurm_mcp.py:13: [MCP] This uses the official MCP SDK (the ``mcp`` package, FastMCP) from the dedicated
+ai-session/mcp/slurm_mcp.py:17: [SLURM] * Only four binaries may ever be spawned: squeue, sacct, sinfo, scontrol. The
+ai-session/mcp/slurm_mcp.py:22: [SLURM] A value like "1; scancel 999" fails the regex and is refused before any
+ai-session/mcp/slurm_mcp.py:25: [SLURM] * job_detail verifies you own the job (its sacct User == $USER) before
+ai-session/mcp/slurm_mcp.py:27: [SLURM] * squeue defaults to --me, so jobs are scoped to the invoking user by default.
+ai-session/mcp/slurm_mcp.py:28: [SLURM] No mutating command (scancel/sbatch/srun/scontrol update/hold/...) is reachable.
+ai-session/mcp/slurm_mcp.py:38: [MCP] from mcp.server.fastmcp import FastMCP
+ai-session/mcp/slurm_mcp.py:39: [MCP] from mcp.server.fastmcp.exceptions import ToolError
+ai-session/mcp/slurm_mcp.py:42: [SLURM] # Only these binaries may be spawned. scontrol is included for read-only
+ai-session/mcp/slurm_mcp.py:43: [SLURM] # "scontrol show" queries; the wrappers below never pass an update subcommand.
+ai-session/mcp/slurm_mcp.py:44: [SLURM] ALLOWED_BINARIES = {"squeue", "sacct", "sinfo", "scontrol"}
+ai-session/mcp/slurm_mcp.py:48: [slurm_ident] # argv to the Slurm client. \A...\Z anchors to the absolute string bounds.
+ai-session/mcp/slurm_mcp.py:55: [MCP,slurm_ident] mcp = FastMCP("slurm-mcp", log_level="WARNING")
+ai-session/mcp/slurm_mcp.py:60: [slurm_ident] # spoof. Slurm still enforces real-uid visibility, but keying the ownership
+ai-session/mcp/slurm_mcp.py:69: [slurm_ident] """Run a whitelisted read-only Slurm command as an argv list (no shell)."""
+ai-session/mcp/slurm_mcp.py:76: [slurm_ident] raise ToolError("%s not found on PATH (are Slurm client tools loaded?)"
+ai-session/mcp/slurm_mcp.py:92: [MCP] @mcp.tool(
+ai-session/mcp/slurm_mcp.py:93: [SLURM] description="List the invoking user's Slurm jobs (squeue --me). Optional "
+ai-session/mcp/slurm_mcp.py:94: [slurm_ident] "'states' filters by comma-separated Slurm states such as "
+ai-session/mcp/slurm_mcp.py:98: [slurm_ident] description="Comma-separated Slurm states, e.g. 'RUNNING,PENDING'. "
+ai-session/mcp/slurm_mcp.py:101: [SLURM] argv = ["squeue", "--me",
+ai-session/mcp/slurm_mcp.py:117: [MCP] @mcp.tool(
+ai-session/mcp/slurm_mcp.py:118: [SLURM] description="Accounting summary (sacct) for one Slurm job the invoking user "
+ai-session/mcp/slurm_mcp.py:123: [slurm_ident] description="Slurm job id, e.g. '12345' or array task '12345_6'.")],
+ai-session/mcp/slurm_mcp.py:130: [SLURM] # Ownership check first: sacct -X gives one row per job; compare its User.
+ai-session/mcp/slurm_mcp.py:131: [SLURM] owner_out = _run(["sacct", "-X", "-n", "-P", "-j", job_id, "-o", "User"])
+ai-session/mcp/slurm_mcp.py:141: [SLURM] "sacct", "-j", job_id, "--units=G",
+ai-session/mcp/slurm_mcp.py:148: [MCP] @mcp.tool(
+ai-session/mcp/slurm_mcp.py:149: [SLURM] description="Partition availability (sinfo). Optional 'partition' restricts "
+ai-session/mcp/slurm_mcp.py:156: [SLURM] argv = ["sinfo", "-o", "%.20P %.6a %.11l %.6D %.6t %N"]
+ai-session/mcp/su_usage_mcp.py:14: [MCP] This uses the official MCP SDK (the ``mcp`` package, FastMCP) from the dedicated
+ai-session/mcp/su_usage_mcp.py:43: [MCP] from mcp.server.fastmcp import FastMCP
+ai-session/mcp/su_usage_mcp.py:44: [MCP] from mcp.server.fastmcp.exceptions import ToolError
+ai-session/mcp/su_usage_mcp.py:57: [MCP] mcp = FastMCP("su-usage-mcp", log_level="WARNING")
+ai-session/mcp/su_usage_mcp.py:250: [MCP] @mcp.tool(
+ai-session/mcp/su_usage_mcp.py:286: [MCP] @mcp.tool(
+ai-session/metering.py:12: [hint_b] graceful fallback, not a separate mode.
+ai-session/metering.py:249: [hint_c] # session matches the version the record was measured under. A confirmed version
+ai-session/metering.py:285: [hint_c] # version is known) match the version it was measured under. A confirmed
+ai-session/metering.py:310: [hint_d] # node) and flag the token term unrated until the tier is re-benchmarked, so
+ai-session/metering.py:314: [hint_d] "({mk},{tier},TP={tp}); re-benchmark this tier -- see "
+ai-session/metering.py:320: [hint_d] # flag that the token term is unrated until the benchmark runs.
+ai-session/metering.py:323: [SLURM] f"({model_key},{tier},TP={served_tp}); run bench_billing.sbatch)")
+ai-session/metering.py:435: [SLURM] sacct sweep (source="sweep"). Reuses the numbers `end` already computed in
+ai-session/ping_servers.py:3: [slurm_ident] Adapted from decrypto/slurm/ping_servers.py. Pings every discovered server with
+ai-session/preflight_estimate.py:4: [slurm_ident] Given the requested GPU tier, the GPU count N, and the Slurm walltime, report the
+ai-session/preflight_estimate.py:35: [slurm_ident] """Parse a Slurm time string ``[DD-]HH:MM:SS`` (or ``MM:SS``/``SS``) into hours."""
+ai-session/preflight_estimate.py:63: [hint_b] # fallback. A pre-flight estimate must not block or crash a launch.
+ai-session/preflight_estimate.py:76: [slurm_ident] p.add_argument("--time", default="02:00:00", help="Slurm walltime string; defaults to the 02:00:00 CLI default")
+ai-session/run_browser_demo.sh:13: [SLURM] #     bash ai-session/run_browser_demo.sh down      # meter+scancel session, stop gateway+UI
+ai-session/run_browser_demo.sh:19: [slurm_ident] #   (session files, usage/billing logs, gateway pointer, Slurm logs) is isolated
+ai-session/run_browser_demo.sh:30: [slurm_ident] # NOTE: `up` starts a Slurm GPU session -- it SPENDS SU (floor-billed for as long
+ai-session/run_browser_demo.sh:126: [hint_b] # fall back to nohup, so this never breaks them.
+ai-session/run_browser_demo.sh:293: [SLURM] echo "==> ending session (meter + scancel + clear gateway)  [state: $AISESSION_STATE_DIR]"
+ai-session/run_browser_demo.sh:357: [slurm_ident] echo "-- slurm jobs --"
+ai-session/run_browser_demo.sh:358: [SLURM] squeue -u "$U" 2>/dev/null || true
+ai-session/run_coding_agent.sh:18: [SLURM] #     bash ai-session/run_coding_agent.sh down      # meter + scancel session, stop gateway
+ai-session/run_coding_agent.sh:37: [slurm_ident] # NOTE: `up` starts a Slurm GPU session -- it SPENDS SU (floor-billed for as long as
+ai-session/run_coding_agent.sh:109: [hint_b] # fall back to nohup, so this never breaks them.
+ai-session/run_coding_agent.sh:256: [SLURM] echo "==> ending session (meter + scancel + clear gateway)  [state: $AISESSION_STATE_DIR]"
+ai-session/run_coding_agent.sh:309: [slurm_ident] echo "-- slurm jobs --"
+ai-session/run_coding_agent.sh:310: [SLURM] squeue -u "$U" 2>/dev/null || true
+ai-session/run_openwebui.sh:60: [hint_b] # key file the wrapper wrote under the state dir; else fall back to the old literal
+ai-session/run_openwebui.sh:92: [hint_b] # state paths above (the install dir is shared read-only, so never fall back there).
+ai-session/server.py:1: [slurm_ident] """Model registry + Slurm discovery + node->GPU-tier / job->GPU-count resolvers.
+ai-session/server.py:26: [slurm_ident] # Slurm job-name (`model_key:port`), the rate table, and usage logs.
+ai-session/server.py:29: [hint_d] "qwen3_4b": f"{MODELS_ROOT}/Qwen3-4B",                  # single-GPU benchmark anchor
+ai-session/server.py:36: [hint_d] # The models served to users (others are for benchmarking / smoke). ai_session.py
+ai-session/server.py:67: [SLURM] # doomed load. Submit tools/serve_cu129.sbatch on H200 at the MEASURED TP=2 with a
+ai-session/server.py:69: [SLURM] #   sbatch --job-name=mrefresh-nest-serve --constraint=H200 --gres=gpu:2 --time=00:30:00 \
+ai-session/server.py:71: [SLURM] #   SERVED_NAME=bench-qwen35-122b,TP=2,PORT=8412 tools/serve_cu129.sbatch
+ai-session/server.py:84: [hint_d] # footprint, though that 5-pt gap is inside the n=60 noise band. Serves BF16 TP=2 on
+ai-session/server.py:94: [hint_d] # qwen2.5_coder_32B stays served (and stays the frozen benchmark baseline anchor).
+ai-session/server.py:98: [hint_d] #   - The frozen benchmark baseline's weights are gone. The 26.67% anchor survives only
+ai-session/server.py:99: [hint_d] #     as benchmark/frozen_baseline/stage2_score_bench-coder32b.json, which
+ai-session/server.py:100: [SLURM] #     score_stage2.sbatch still reuses for adjudication -- but it can never be
+ai-session/server.py:111: [hint_d] # Gate-2 PASS, score job 53554777. hard 14/30 vs 6/30. ~2.8 sigma, outside the n=60 noise
+ai-session/server.py:150: [SLURM] # Discovery (squeue job-name == 'model_key:port')
+ai-session/server.py:154: [SLURM] ["squeue", "--me", "-o", '"%j, %N, %T, %i"'],
+ai-session/server.py:195: [SLURM] """Servers from a pre-built file (DECRYPTO/AISESSION_SERVERS_FILE) or squeue."""
+ai-session/server.py:204: [SLURM] # node -> GPU tier (via scontrol features)
+ai-session/server.py:210: [SLURM] ``scontrol show node`` and matches against known tier names.
+ai-session/server.py:216: [SLURM] ["scontrol", "show", "node", node], capture_output=True, text=True, check=True
+ai-session/server.py:231: [hint_b] # Fall back to the Gres line, e.g. 'Gres=gpu:a100:4'.
+ai-session/server.py:244: [SLURM] Parses the TRES/Gres in ``scontrol show job``. This is the ``N`` in the SU
+ai-session/server.py:252: [SLURM] ["scontrol", "show", "job", job_id], capture_output=True, text=True, check=True
+ai-session/server.py:256: [hint_a] # AllocTRES=...,gres/gpu=4  or  TresPerNode=gres:gpu:4  or  Gres=gpu:4
+ai-session/server.py:264: [hint_b] def reserved_wall_hours(job_id: str, fallback_start_epoch: float = None):
+ai-session/server.py:267: [SLURM] Prefers sacct Elapsed (authoritative); falls back to (now - start) if a
+ai-session/server.py:273: [SLURM] ["sacct", "-j", str(job_id), "-o", "Elapsed", "-n", "-P", "-X"],
+ai-session/server.py:280: [hint_b] if fallback_start_epoch is not None:
+ai-session/server.py:281: [hint_b] return max(0.0, (time.time() - fallback_start_epoch) / 3600.0)
+ai-session/server.py:286: [SLURM] """Parse sacct Elapsed '[DD-]HH:MM:SS' into seconds."""
+benchmark/bench-template.sh:2: [SLURM,hint_d] # Sourced by each bench-<gpu>.sbatch — runs vLLM, benchmarks, writes a result line
+benchmark/bench-template.sh:11: [hint_d] RESULTS_DIR=/project/rcc/mehta5/vllm/benchmark/results
+benchmark/bench-template.sh:16: [hint_a] GPU_NAME=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -1 | tr -d ',' | tr ' ' '_')
+benchmark/bench-template.sh:18: [hint_d] echo "=== Benchmarking on ${GPU_NAME} (${GPU_TAG}) ==="
+benchmark/bench-template.sh:31: [slurm_ident] ${EXTRA_VLLM_ARGS:-} > vllm-server-${SLURM_JOB_ID}.log 2>&1 &
+benchmark/bench-template.sh:45: [hint_d] # Run benchmark inside the container (it has benchmark_serving.py)
+benchmark/bench-template.sh:73: [hint_d] print('Benchmark...', file=sys.stderr)
+benchmark/bench-template.sh:103: [hint_d] " > "$BENCH_OUT" 2>&1 || echo "Benchmark failed"
+benchmark/bench_billing.py:2: [hint_d] """Billing-grade throughput benchmark -> billing/rate_table.json.
+benchmark/bench_billing.py:4: [SLURM] Replaces the old bench-*.sbatch suite, which was unusable for billing (old SIF,
+benchmark/bench_billing.py:12: [hint_a] 2. Detects the GPU tier from nvidia-smi.
+benchmark/bench_billing.py:27: [SLURM] Usage (typically from bench_billing.sbatch):
+benchmark/bench_billing.py:69: [hint_d] Profile("prefill_heavy", input_len=2048, output_len=8, num_prompts=256, max_concurrency=64),
+benchmark/bench_billing.py:71: [hint_d] Profile("decode_heavy", input_len=64, output_len=1024, num_prompts=128, max_concurrency=64),
+benchmark/bench_billing.py:73: [hint_d] Profile("balanced", input_len=1024, output_len=512, num_prompts=256, max_concurrency=64),
+benchmark/bench_billing.py:90: [hint_a] """Return (normalized_tier, raw_name) from nvidia-smi."""
+benchmark/bench_billing.py:92: [hint_a] ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"],
+benchmark/bench_billing.py:128: [hint_d] # Keep eager on BOTH benchmark and production if a tier shows
+benchmark/bench_billing.py:192: [hint_d] # Benchmark runs
+benchmark/bench_billing.py:251: [hint_d] # /metrics cross-check: engine token counters vs benchmark-reported totals.
+benchmark/bench_billing.py:335: [hint_a] p.add_argument("--tier", default=None, help="GPU tier (auto-detected from nvidia-smi if omitted)")
+benchmark/bench_billing.py:360: [hint_a] print(f"[bench] WARNING: --tier {args.tier} but nvidia-smi reports {tier} ({raw})", flush=True)
+benchmark/submit-all.sh:2: [hint_d] # Submit one benchmark job per GPU type. Each one is independent.
+benchmark/submit-all.sh:7: [SLURM] echo "Submitting bench-${gpu}.sbatch..."
+benchmark/submit-all.sh:8: [SLURM] sbatch "bench-${gpu}.sbatch"
+benchmark/submit-all.sh:12: [SLURM] echo "Watch with: squeue -u \$USER"
+billing/su_formula.py:17: [hint_d] * ``prefill_tps``           -- benchmarked aggregate prefill throughput (tok/s).
+billing/su_formula.py:18: [hint_d] * ``decode_tps``            -- benchmarked aggregate decode throughput (tok/s).
+billing/su_formula.py:20: [slurm_ident] * ``N``                     -- GPUs the Slurm job reserves (== TP in the simple
+billing/test_su_formula.py:19: [hint_d] # Worked-example throughputs (illustrative; real numbers come from the benchmark).
+billing/test_su_formula.py:22: [hint_d] REQ = dict(t_in=2000, t_out=500)
+billing/test_su_formula.py:56: [hint_d] in_only = su.su_for_request(t_in=1000, t_out=0, **H200)
+billing/test_su_formula.py:57: [hint_d] out_only = su.su_for_request(t_in=0, t_out=1000, **H200)
+billing/test_su_formula.py:172: [hint_a] # real nvidia-smi style names must resolve to a tier
+billing/test_su_formula.py:198: [hint_d] # unbenchmarked (model, tier, TP) -> lookup returns None (metering falls back to floor)
+sbatch_build_vllm_cu129.sh:2: [SLURM] #SBATCH --job-name=build-vllm-cu129
+sbatch_build_vllm_cu129.sh:3: [SLURM] #SBATCH --partition=build
+sbatch_build_vllm_cu129.sh:4: [SLURM] #SBATCH --account=rcc-staff
+sbatch_build_vllm_cu129.sh:5: [SLURM] #SBATCH --qos=build
+sbatch_build_vllm_cu129.sh:6: [SLURM] #SBATCH --time=01:00:00
+sbatch_build_vllm_cu129.sh:7: [SLURM] #SBATCH --cpus-per-task=4
+sbatch_build_vllm_cu129.sh:8: [SLURM] #SBATCH --mem=32G
+sbatch_build_vllm_cu129.sh:9: [SLURM] #SBATCH --output=/project/rcc/mehta5/vllm/tools/.build-vllm-cu129-%j.log
+sbatch_build_vllm_cu129.sh:22: [hint_c] #       transformers 5.x (arch resolution already proven offline by tools/arch_dryrun.py).
+sbatch_build_vllm_cu129.sh:25: [SLURM] # stays valid. GPU load is verified separately by an srun H200 smoke test (cu129 init + real model load).
+sbatch_build_vllm_cu129.sh:42: [hint_d] [ -x "$ENV/bin/python" ] || mamba create -p "$ENV" python=3.12 -y || { echo "env create FAILED"; exit 1; }
+sbatch_build_vllm_cu129.sh:75: [hint_c] echo "=== $(date '+%F %T') OFFLINE arch dry-run: Qwen3.5-122B ==="
+sbatch_build_vllm_cu129.sh:76: [hint_c] "$PY" "$REPO/tools/arch_dryrun.py" "$REPO/models/Qwen3.5-122B-A10B-FP8"; q35=$?
+sbatch_build_vllm_cu129.sh:77: [hint_c] echo "=== $(date '+%F %T') OFFLINE arch dry-run: GLM-5.2 ==="
+sbatch_build_vllm_cu129.sh:78: [hint_c] "$PY" "$REPO/tools/arch_dryrun.py" "$REPO/models/GLM-5.2-FP8"; glm=$?
+sbatch_build_vllm_serve_cu128.sh:2: [SLURM] #SBATCH --job-name=build-vllm-serve
+sbatch_build_vllm_serve_cu128.sh:3: [SLURM] #SBATCH --partition=build
+sbatch_build_vllm_serve_cu128.sh:4: [SLURM] #SBATCH --account=rcc-staff
+sbatch_build_vllm_serve_cu128.sh:5: [SLURM] #SBATCH --qos=build
+sbatch_build_vllm_serve_cu128.sh:6: [SLURM] #SBATCH --time=02:00:00
+sbatch_build_vllm_serve_cu128.sh:7: [SLURM] #SBATCH --cpus-per-task=8
+sbatch_build_vllm_serve_cu128.sh:8: [SLURM] #SBATCH --mem=64G
+sbatch_build_vllm_serve_cu128.sh:9: [SLURM] #SBATCH --output=/project/rcc/mehta5/vllm/tools/.build-vllm-serve-%j.log
+sbatch_build_vllm_serve_cu128.sh:31: [hint_d] [ -x "$ENV/bin/python" ] || mamba create -p "$ENV" python=3.12 -y || { echo "env create FAILED"; exit 1; }
+sbatch_build_vllm_serve_cu128.sh:62: [hint_c] echo "=== $(date '+%F %T') OFFLINE arch dry-run (CPU): Qwen3.5-122B ==="
+sbatch_build_vllm_serve_cu128.sh:63: [hint_c] "$PY" "$REPO/tools/arch_dryrun.py" "$REPO/models/Qwen3.5-122B-A10B-FP8"; q35=$?
+sbatch_create_sif.sh:2: [SLURM] #SBATCH --job-name=vllm-pull
+sbatch_create_sif.sh:3: [SLURM] #SBATCH --partition=build
+sbatch_create_sif.sh:4: [SLURM] #SBATCH --account=rcc-staff
+sbatch_create_sif.sh:5: [SLURM] #SBATCH --cpus-per-task=4
+sbatch_create_sif.sh:6: [SLURM] #SBATCH --mem=32G
+sbatch_create_sif.sh:7: [SLURM] #SBATCH --time=06:00:00
+sbatch_create_sif.sh:8: [SLURM] #SBATCH --output=pull-%j.log
+sbatch_cu129_122b.sh:2: [SLURM] #SBATCH --job-name=cu129-122b-smoke
+sbatch_cu129_122b.sh:3: [SLURM] #SBATCH --partition=test
+sbatch_cu129_122b.sh:4: [SLURM] #SBATCH --account=rcc-staff
+sbatch_cu129_122b.sh:5: [SLURM] #SBATCH --constraint=H200
+sbatch_cu129_122b.sh:6: [SLURM] #SBATCH --gres=gpu:2
+sbatch_cu129_122b.sh:7: [SLURM] #SBATCH --time=00:40:00
+sbatch_cu129_122b.sh:8: [SLURM] #SBATCH --cpus-per-task=16
+sbatch_cu129_122b.sh:9: [SLURM] #SBATCH --mem=256G
+sbatch_cu129_122b.sh:10: [SLURM] #SBATCH --output=/project/rcc/mehta5/vllm/tools/.cu129-122b-%j.log
+sbatch_cu129_122b.sh:17: [SLURM] # Raw sbatch, generic job name -> NOT floor-billed, NOT seen by production discovery. Self-terminates.
+sbatch_cu129_122b.sh:30: [hint_b] # driver-API JIT). This is a performance-optimization fallback, not a correctness compromise.
+sbatch_cu129_122b.sh:43: [hint_a] nvidia-smi --query-gpu=index,name,driver_version,memory.total --format=csv,noheader
+sbatch_cu129_smoke.sh:2: [SLURM] #SBATCH --job-name=cu129-smoke
+sbatch_cu129_smoke.sh:3: [SLURM] #SBATCH --partition=test
+sbatch_cu129_smoke.sh:4: [SLURM] #SBATCH --account=rcc-staff
+sbatch_cu129_smoke.sh:5: [SLURM] #SBATCH --constraint=H200
+sbatch_cu129_smoke.sh:6: [SLURM] #SBATCH --gres=gpu:1
+sbatch_cu129_smoke.sh:7: [SLURM] #SBATCH --time=00:20:00
+sbatch_cu129_smoke.sh:8: [SLURM] #SBATCH --cpus-per-task=8
+sbatch_cu129_smoke.sh:9: [SLURM] #SBATCH --mem=48G
+sbatch_cu129_smoke.sh:10: [SLURM] #SBATCH --output=/project/rcc/mehta5/vllm/tools/.cu129-smoke-%j.log
+sbatch_cu129_smoke.sh:18: [SLURM] # Raw sbatch, generic job name -> NOT floor-billed, NOT seen by production discovery.
+sbatch_cu129_smoke.sh:45: [hint_a] nvidia-smi --query-gpu=name,driver_version,compute_cap,memory.total --format=csv,noheader
+sbatch_cu129_smoke.sh:62: [hint_d] tensor_parallel_size=1, gpu_memory_utilization=0.40,
+sbatch_cu129_smoke.sh:63: [hint_d] max_model_len=2048, enforce_eager=True, trust_remote_code=True)
+sbatch_smoke_qwen.sh:2: [SLURM] #SBATCH --job-name=qwen-smoke
+sbatch_smoke_qwen.sh:3: [SLURM] #SBATCH --partition=test
+sbatch_smoke_qwen.sh:4: [SLURM] #SBATCH --account=rcc-staff
+sbatch_smoke_qwen.sh:5: [SLURM] #SBATCH --gres=gpu:1
+sbatch_smoke_qwen.sh:6: [SLURM] #SBATCH --cpus-per-task=8
+sbatch_smoke_qwen.sh:7: [SLURM] #SBATCH --mem=32G
+sbatch_smoke_qwen.sh:8: [SLURM] #SBATCH --time=00:30:00
+sbatch_smoke_qwen.sh:9: [SLURM] #SBATCH --output=smoke-qwen-%j.log
+sbatch_smoke_qwen.sh:63: [slurm_ident] echo "Job ID: ${SLURM_JOB_ID}"
+sbatch_smoke_qwen.sh:70: [SLURM] echo "Will run until --time limit or scancel ${SLURM_JOB_ID}"
+sbatch_smoke_qwen.sh:72: [SLURM] # Keep job alive until time limit or scancel
+sbatch_smoke_vllm.sh:2: [SLURM] #SBATCH --job-name=vllm-smoke
+sbatch_smoke_vllm.sh:3: [SLURM] #SBATCH --partition=test
+sbatch_smoke_vllm.sh:4: [SLURM] #SBATCH --account=rcc-staff
+sbatch_smoke_vllm.sh:5: [SLURM] #SBATCH --gres=gpu:1
+sbatch_smoke_vllm.sh:6: [SLURM] #SBATCH --cpus-per-task=8
+sbatch_smoke_vllm.sh:7: [SLURM] #SBATCH --mem=32G
+sbatch_smoke_vllm.sh:8: [SLURM] #SBATCH --time=00:30:00
+sbatch_smoke_vllm.sh:9: [SLURM] #SBATCH --output=smoke-%j.log
+sbatch_stage_gemma4_31b.sh:2: [SLURM] #SBATCH --job-name=hf-stage-gemma4-31b
+sbatch_stage_gemma4_31b.sh:3: [SLURM] #SBATCH --partition=build
+sbatch_stage_gemma4_31b.sh:4: [SLURM] #SBATCH --account=rcc-staff
+sbatch_stage_gemma4_31b.sh:5: [SLURM] #SBATCH --qos=build
+sbatch_stage_gemma4_31b.sh:6: [SLURM] #SBATCH --time=06:00:00
+sbatch_stage_gemma4_31b.sh:7: [SLURM] #SBATCH --cpus-per-task=8
+sbatch_stage_gemma4_31b.sh:8: [SLURM] #SBATCH --mem=32G
+sbatch_stage_gemma4_31b.sh:9: [SLURM] #SBATCH --output=/project/rcc/mehta5/vllm/models/.stage-gemma4-31b-%j.log
+sbatch_stage_gemma4_31b.sh:20: [hint_c] # vLLM 0.26.0 support confirmed in-env: Gemma4ForCausalLM,
+sbatch_stage_gemma4_qat.sh:2: [SLURM] #SBATCH --job-name=hf-stage-gemma4-qat
+sbatch_stage_gemma4_qat.sh:3: [SLURM] #SBATCH --partition=build
+sbatch_stage_gemma4_qat.sh:4: [SLURM] #SBATCH --account=rcc-staff
+sbatch_stage_gemma4_qat.sh:5: [SLURM] #SBATCH --qos=build
+sbatch_stage_gemma4_qat.sh:6: [SLURM] #SBATCH --time=04:00:00
+sbatch_stage_gemma4_qat.sh:7: [SLURM] #SBATCH --cpus-per-task=8
+sbatch_stage_gemma4_qat.sh:8: [SLURM] #SBATCH --mem=32G
+sbatch_stage_gemma4_qat.sh:9: [SLURM] #SBATCH --output=/project/rcc/mehta5/vllm/models/.stage-gemma4-qat-%j.log
+sbatch_stage_gemma4_qat.sh:18: [hint_d] # publishes NO quantized-vs-BF16 benchmark, so our frozen gauntlet is the only evidence.
+sbatch_stage_glm52.sh:2: [SLURM] #SBATCH --job-name=hf-stage-glm52
+sbatch_stage_glm52.sh:3: [SLURM] #SBATCH --partition=build
+sbatch_stage_glm52.sh:4: [SLURM] #SBATCH --account=rcc-staff
+sbatch_stage_glm52.sh:5: [SLURM] #SBATCH --qos=build
+sbatch_stage_glm52.sh:6: [SLURM] #SBATCH --time=06:00:00
+sbatch_stage_glm52.sh:7: [SLURM] #SBATCH --cpus-per-task=8
+sbatch_stage_glm52.sh:8: [SLURM] #SBATCH --mem=32G
+sbatch_stage_glm52.sh:9: [SLURM] #SBATCH --output=/project/rcc/mehta5/vllm/models/.stage-glm52-%j.log
+sbatch_stage_qwen38_27b.sh:2: [SLURM] #SBATCH --job-name=hf-stage-qwen38-27b
+sbatch_stage_qwen38_27b.sh:3: [SLURM] #SBATCH --partition=build
+sbatch_stage_qwen38_27b.sh:4: [SLURM] #SBATCH --account=rcc-staff
+sbatch_stage_qwen38_27b.sh:5: [SLURM] #SBATCH --qos=build
+sbatch_stage_qwen38_27b.sh:6: [SLURM] #SBATCH --time=06:00:00
+sbatch_stage_qwen38_27b.sh:7: [SLURM] #SBATCH --cpus-per-task=8
+sbatch_stage_qwen38_27b.sh:8: [SLURM] #SBATCH --mem=32G
+sbatch_stage_qwen38_27b.sh:9: [SLURM] #SBATCH --output=/project/rcc/mehta5/vllm/models/.stage-qwen38-27b-%j.log
+sbatch_talk_to_qwen.sh:2: [SLURM] #SBATCH --job-name=vllm-serve
+sbatch_talk_to_qwen.sh:3: [SLURM] #SBATCH --partition=test
+sbatch_talk_to_qwen.sh:4: [SLURM] #SBATCH --account=rcc-staff
+sbatch_talk_to_qwen.sh:5: [SLURM] #SBATCH --gres=gpu:1
+sbatch_talk_to_qwen.sh:6: [SLURM] #SBATCH --cpus-per-task=8
+sbatch_talk_to_qwen.sh:7: [SLURM] #SBATCH --mem=32G
+sbatch_talk_to_qwen.sh:8: [SLURM] #SBATCH --time=04:00:00
+sbatch_talk_to_qwen.sh:9: [SLURM] #SBATCH --output=vllm-%j.log
+sbatch_talk_to_qwen.sh:22: [slurm_ident] echo "Job ID: ${SLURM_JOB_ID}"
+sbatch_talk_to_qwen.sh:23: [hint_a] echo "GPU: $(nvidia-smi --query-gpu=name --format=csv,noheader)"
+tools/arch_dryrun.py:2: [hint_c] """Offline architecture-resolution dry-run for a staged model.
+tools/arch_dryrun.py:15: [hint_c] Usage:  python arch_dryrun.py /path/to/model_dir
+tools/arch_dryrun.py:90: [hint_c] print("usage: arch_dryrun.py /path/to/model_dir", file=sys.stderr)
+tools/cu129_122b_test.py:21: [hint_d] llm = LLM(model=model, tensor_parallel_size=tp, gpu_memory_utilization=0.90,
+tools/cu129_122b_test.py:22: [hint_d] max_model_len=4096, enforce_eager=True, trust_remote_code=True)
+tools/stage1_smoke.py:4: [SLURM] Invoked by tools/serve_cu129.sbatch in SMOKE=1 mode, INSIDE the vllm-serve-cu129 env
+tools/stage1_smoke.py:66: [hint_b] READY_TIMEOUT_S = 1200   # fallback ready budget when no absolute SMOKE_DEADLINE_EPOCH is set
+tools/stage1_smoke.py:73: [SLURM] uncaught exception (the sbatch still kills the serve + leaves the queue; an absent verdict
+tools/stage1_smoke.py:84: [SLURM] """Absolute epoch deadline the SMOKE sbatch derives from the SBATCH box, so the client
+tools/stage1_smoke.py:85: [slurm_ident] ALWAYS writes a verdict and returns before Slurm's wall-clock kill (which would skip the
+tools/stage1_smoke.py:86: [SLURM] verdict + the graceful serve teardown). None when not launched by the sbatch."""
+tools/stage1_smoke.py:237: [hint_d] exec(code, ns)  # our own benchmark; the two_sum task is trivial and time-boxed
+tools/stage1_smoke.py:272: [SLURM] # returns (and writes a verdict) before the SBATCH wall-clock kill.
+tools/stage2_bench.py:7: [SLURM] Invoked by tools/serve_cu129.sbatch in BENCH=1 mode, inside the vllm-serve-cu129 env on the GPU
+tools/stage2_bench.py:13: [SLURM] Stdlib + huggingface_hub (via stage2_lcb). A hard deadline (NEST_DEADLINE_EPOCH, set by the sbatch
+tools/stage2_bench.py:14: [SLURM] from the SBATCH box) guarantees a completions file is written before Slurm's wall-clock kill.
+tools/stage2_bench.py:28: [hint_b] READY_TIMEOUT_S = 1800      # fallback ready budget if no NEST_DEADLINE_EPOCH (large model load)
+tools/stage2_bench.py:156: [SLURM] -- Strike 7). Read from the env the sbatch exports (MODEL_DIR, TP via --export=; CONCURRENCY is this
+tools/stage2_bench.py:170: [hint_d] is trusted ONLY when it is provably the SAME benchmark AND the SAME output-determining serving
+tools/stage2_bench.py:300: [SLURM] NO-GO instead of an absent file). Always exits 0 -- the sbatch leaves the queue cleanly."""
+tools/stage2_bench.py:308: [SLURM] """Parse (served_name, serve_signature) from a serve_cu129.sbatch log, for the ONE-TIME backfill of
+tools/stage2_bench.py:326: [hint_b] the full checkpoint/tp/concurrency match instead of the weaker concurrency-only fallback. Asserts the
+tools/stage2_bench.py:354: [SLURM] # to GEN_TIMEOUT_S, keeping the sbatch -- and thus the Slurm job -- RUNNING and delaying the
+tools/stage2_bench.py:356: [SLURM] # process; the sbatch then tears down the serve and the job leaves the queue promptly.
+tools/stage2_lcb.py:35: [hint_d] SUBSET_N = 60
+tools/stage2_lcb.py:266: [hint_d] exec(PRELUDE + "\n" + code, ns)  # our own benchmark harness; model code isolated in this child
+tools/stage2_score.py:117: [hint_b] # complete`. n_infra (broad) supersedes n_not_generated (deadline-only); fall back if absent.
+tools/stage_model_bg.sh:8: [SLURM] # recipes sbatch_stage_glm52.sh / sbatch_stage_qwen35_122b.sh minus the #SBATCH
+tools/thinking_probe.py:4: [hint_d] Answers three things the frozen benchmark cannot, because it pins thinking OFF:
+tools/thinking_probe.py:8: [SLURM] serve_cu129.sbatch sets a per-model --reasoning-parser).

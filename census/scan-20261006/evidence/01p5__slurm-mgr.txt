@@ -1,0 +1,378 @@
+packages/slurm-dashboard/frontend/src/api.ts:10: [slurm_ident] // proxy at /slurm/*), Vite injects the base via import.meta.env.BASE_URL.
+packages/slurm-dashboard/frontend/src/api.ts:12: [slurm_ident] // "/healthz" actually hits "/slurm/healthz" — which Olympus then
+packages/slurm-dashboard/frontend/src/api.ts:13: [slurm_ident] // strips before forwarding to the slurm-dashboard backend.
+packages/slurm-dashboard/frontend/src/api.ts:76: [SLURM] // sinfo --json schemas vary by Slurm version; we treat extras as opaque.
+packages/slurm-dashboard/frontend/vite.config.ts:5: [hint_b] // fallback serves the SPA without a second web server. Dev server
+packages/slurm-dashboard/frontend/vite.config.ts:16: [slurm_ident] // Olympus at /slurm/* via reverse proxy). Set VITE_BASE_PATH=/slurm/
+packages/slurm-dashboard/src/slurm_dashboard/__init__.py:1: [slurm_ident] """slurm-dashboard — HTTP backend for the web UI."""
+packages/slurm-dashboard/src/slurm_dashboard/routes.py:20: [slurm_ident] from slurmlib import (
+packages/slurm-dashboard/src/slurm_dashboard/routes.py:26: [slurm_ident] SlurmClient,
+packages/slurm-dashboard/src/slurm_dashboard/routes.py:28: [slurm_ident] from slurmlib.commands import DESTRUCTIVE_TOOLS
+packages/slurm-dashboard/src/slurm_dashboard/routes.py:29: [slurm_ident] from slurmlib.connection import LocalRunner
+packages/slurm-dashboard/src/slurm_dashboard/routes.py:30: [slurm_ident] from slurm_mcp.server import dispatch as _mcp_dispatch
+packages/slurm-dashboard/src/slurm_dashboard/routes.py:62: [slurm_ident] def _client_for(deps: Deps, cluster_name: str) -> SlurmClient:
+packages/slurm-dashboard/src/slurm_dashboard/routes.py:65: [slurm_ident] return SlurmClient(runner)
+packages/slurm-dashboard/src/slurm_dashboard/routes.py:72: [slurm_ident] argv_placeholder = [tool]  # the real argv is captured by SlurmClient internally
+packages/slurm-dashboard/src/slurm_dashboard/routes.py:84: [slurm_ident] 502, f"slurm rejected {tool}",
+packages/slurm-dashboard/src/slurm_dashboard/routes.py:114: [slurm_ident] return _json(200, {"ok": True, "service": "slurm-dashboard"})
+packages/slurm-dashboard/src/slurm_dashboard/routes.py:127: [slurm_ident] # call through a LocalRunner (matches slurm-mcp's --local mode);
+packages/slurm-dashboard/src/slurm_dashboard/routes.py:129: [slurm_ident] # The wire shape mirrors slurm-mcp's stdio loop exactly so
+packages/slurm-dashboard/src/slurm_dashboard/routes.py:179: [SLURM] return _read(deps, cluster, lambda c: c.sinfo())
+packages/slurm-dashboard/src/slurm_dashboard/routes.py:183: [SLURM] return _read(deps, cluster, lambda c: c.squeue())
+packages/slurm-dashboard/src/slurm_dashboard/routes.py:195: [SLURM] if method == "GET" and path == "/sshare":
+packages/slurm-dashboard/src/slurm_dashboard/routes.py:196: [SLURM] return _read(deps, cluster, lambda c: c.sshare())
+packages/slurm-dashboard/src/slurm_dashboard/routes.py:197: [SLURM] if method == "GET" and path == "/sprio":
+packages/slurm-dashboard/src/slurm_dashboard/routes.py:198: [SLURM] return _read(deps, cluster, lambda c: c.sprio())
+packages/slurm-dashboard/src/slurm_dashboard/routes.py:207: [SLURM] lambda c: c.sacct(
+packages/slurm-dashboard/src/slurm_dashboard/routes.py:244: [SLURM] lambda j=m.group("jobid"): _client_for(deps, cluster).scancel(j, signal=sig),
+packages/slurm-dashboard/src/slurm_dashboard/routes.py:413: [slurm_ident] def _read(deps: Deps, cluster: str, fn: Callable[[SlurmClient], Any]) -> tuple[int, dict, bytes]:
+packages/slurm-dashboard/src/slurm_dashboard/routes.py:461: [SLURM] """Best-effort reachability probe — runs ``scontrol ping`` and
+packages/slurm-dashboard/src/slurm_dashboard/routes.py:462: [SLURM] returns the parsed result. ``scontrol ping`` exits 0 even when the
+packages/slurm-dashboard/src/slurm_dashboard/routes.py:467: [SLURM] result = client._run(["scontrol", "ping"], timeout=10)  # noqa: SLF001
+packages/slurm-dashboard/src/slurm_dashboard/routes.py:505: [slurm_ident] """JSON-RPC 2.0 over HTTP for the slurm-mcp tool catalog.
+packages/slurm-dashboard/src/slurm_dashboard/routes.py:508: [slurm_ident] slurm_mcp.server.dispatch (the same function the stdio loop
+packages/slurm-dashboard/src/slurm_dashboard/routes.py:519: [slurm_ident] # Bind a SlurmClient to the requested cluster. "local" is a magic
+packages/slurm-dashboard/src/slurm_dashboard/routes.py:520: [slurm_ident] # name matching slurm-mcp's --local flag (LocalRunner, no SSH).
+packages/slurm-dashboard/src/slurm_dashboard/routes.py:522: [slurm_ident] client: SlurmClient | None = SlurmClient(LocalRunner(cluster_name="local"))
+packages/slurm-dashboard/src/slurm_dashboard/routes.py:528: [slurm_ident] client = SlurmClient(deps.runner_factory(cluster))
+packages/slurm-dashboard/src/slurm_dashboard/server.py:17: [slurm_ident] from slurmlib import ClusterRegistry, JsonlAuditLogger, SSHRunner
+packages/slurm-dashboard/src/slurm_dashboard/server.py:102: [hint_b] """Serve files under ``static_dir`` with an SPA fallback to
+packages/slurm-dashboard/src/slurm_dashboard/server.py:114: [hint_b] # SPA fallback — let the React router handle the URL.
+packages/slurm-dashboard/src/slurm_dashboard/server.py:159: [slurm_ident] parser = argparse.ArgumentParser(prog="slurm-dashboard")
+packages/slurm-dashboard/src/slurm_dashboard/server.py:160: [slurm_ident] parser.add_argument("--host", default=os.environ.get("SLURM_MGR_HOST", "127.0.0.1"))
+packages/slurm-dashboard/src/slurm_dashboard/server.py:163: [slurm_ident] default=int(os.environ.get("SLURM_MGR_PORT", "8770")),
+packages/slurm-dashboard/src/slurm_dashboard/server.py:167: [slurm_ident] help="Override path to the built SPA (defaults to packages/slurm-dashboard/static/dist).",
+packages/slurm-dashboard/src/slurm_dashboard/server.py:177: [slurm_ident] logger.info("slurm-dashboard listening on http://%s:%d", args.host, args.port)
+packages/slurm-dashboard/tests/test_routes.py:10: [slurm_ident] from slurmlib import Cluster, ClusterRegistry, NullAuditLogger
+packages/slurm-dashboard/tests/test_routes.py:11: [slurm_ident] from slurmlib.connection import _FakeRunner
+packages/slurm-dashboard/tests/test_routes.py:13: [slurm_ident] from slurm_dashboard.routes import Deps, route
+packages/slurm-dashboard/tests/test_routes.py:70: [SLURM] assert runner.calls[-1] == ["sinfo", "--json"]
+packages/slurm-dashboard/tests/test_routes.py:78: [SLURM] assert runner.calls[-1] == ["scancel", "42"]
+packages/slurm-dashboard/tests/test_routes.py:93: [SLURM] assert runner.calls[-1] == ["scontrol", "update", "NodeName=n1",
+packages/slurm-dashboard/tests/test_routes.py:104: [SLURM] ["scontrol", "create", "PartitionName=debug", "MaxTime=01:00:00"],
+packages/slurm-dashboard/tests/test_routes.py:105: [SLURM] ["scontrol", "update", "PartitionName=debug", "State=DOWN"],
+packages/slurm-dashboard/tests/test_routes.py:106: [SLURM] ["scontrol", "delete", "PartitionName=debug"],
+packages/slurm-dashboard/tests/test_routes.py:123: [slurm_ident] # S2.A1 — MCP-over-HTTP route. Mirrors slurm-mcp's stdio dispatch
+packages/slurm-dashboard/tests/test_routes.py:134: [slurm_ident] assert body["result"]["serverInfo"]["name"] == "slurm-mcp"
+packages/slurm-dashboard/tests/test_routes.py:176: [slurm_ident] from slurm_dashboard.routes import _mcp_handler
+packages/slurm-dashboard/tests/test_routes_complete.py:11: [slurm_ident] from slurmlib import (
+packages/slurm-dashboard/tests/test_routes_complete.py:14: [slurm_ident] from slurmlib.connection import _FakeRunner
+packages/slurm-dashboard/tests/test_routes_complete.py:16: [slurm_ident] from slurm_dashboard.routes import Deps, parse_request, route
+packages/slurm-dashboard/tests/test_routes_complete.py:85: [slurm_ident] runner_holder["c1"].responses = [(0, "Slurmctld(primary) at host is UP", "")]
+packages/slurm-dashboard/tests/test_routes_complete.py:88: [slurm_ident] assert "Slurmctld" in body["stdout"]
+packages/slurm-dashboard/tests/test_routes_complete.py:115: [SLURM] ("/nodes",          ["sinfo", "--json"]),
+packages/slurm-dashboard/tests/test_routes_complete.py:116: [SLURM] ("/nodes/details",  ["scontrol", "show", "node", "--json"]),
+packages/slurm-dashboard/tests/test_routes_complete.py:117: [SLURM] ("/jobs",           ["squeue", "--json"]),
+packages/slurm-dashboard/tests/test_routes_complete.py:118: [SLURM] ("/partitions",     ["scontrol", "show", "partition", "--json"]),
+packages/slurm-dashboard/tests/test_routes_complete.py:119: [SLURM] ("/reservations",   ["scontrol", "show", "reservation", "--json"]),
+packages/slurm-dashboard/tests/test_routes_complete.py:120: [SLURM] ("/config",         ["scontrol", "show", "config", "--json"]),
+packages/slurm-dashboard/tests/test_routes_complete.py:122: [SLURM] ("/sshare",         ["sshare", "--json"]),
+packages/slurm-dashboard/tests/test_routes_complete.py:123: [SLURM] ("/sprio",          ["sprio", "--json"]),
+packages/slurm-dashboard/tests/test_routes_complete.py:143: [SLURM] assert runner_holder["c1"].calls[-1] == ["scontrol", "show", "job", "42", "--json"]
+packages/slurm-dashboard/tests/test_routes_complete.py:170: [SLURM] "sacct", "--json",
+packages/slurm-dashboard/tests/test_routes_complete.py:239: [SLURM] ["scontrol", "hold", "7"],
+packages/slurm-dashboard/tests/test_routes_complete.py:240: [SLURM] ["scontrol", "release", "7"],
+packages/slurm-dashboard/tests/test_routes_complete.py:241: [SLURM] ["scontrol", "requeue", "7"],
+packages/slurm-dashboard/tests/test_routes_complete.py:248: [SLURM] assert runner_holder["c1"].calls == [["scontrol", "update", "JobId=7", "TimeLimit=01:00:00"]]
+packages/slurm-dashboard/tests/test_routes_complete.py:317: [SLURM,hint_d] ["scontrol", "create", "reservation", "Duration=01:00:00",
+packages/slurm-dashboard/tests/test_routes_complete.py:319: [SLURM] ["scontrol", "update", "ReservationName=r1", "EndTime=2026-05-26"],
+packages/slurm-dashboard/tests/test_routes_complete.py:320: [SLURM] ["scontrol", "delete", "ReservationName=r1"],
+packages/slurm-dashboard/tests/test_routes_complete.py:327: [SLURM] assert runner_holder["c1"].calls == [["scontrol", "reconfigure"]]
+packages/slurm-dashboard/tests/test_routes_complete.py:333: [SLURM] runner_holder["c1"].responses = [(1, "", "scancel: invalid job id")]
+packages/slurm-dashboard/tests/test_routes_complete.py:364: [slurm_ident] from slurmlib.audit import AuditRecord
+packages/slurm-dashboard/tests/test_routes_complete.py:367: [SLURM] command=["sinfo", "--json"], destructive=False,
+packages/slurm-dashboard/tests/test_server.py:17: [slurm_ident] from slurmlib import Cluster, ClusterRegistry, NullAuditLogger
+packages/slurm-dashboard/tests/test_server.py:18: [slurm_ident] from slurm_dashboard.server import build_server
+packages/slurm-dashboard/tests/test_server.py:148: [hint_b] """Trying to read /etc/passwd via the static-fallback path should
+packages/slurm-mcp/src/slurm_mcp/__init__.py:1: [slurm_ident] """slurm-mcp — MCP server exposing Slurm s* commands as tools."""
+packages/slurm-mcp/src/slurm_mcp/server.py:1: [slurm_ident] """MCP stdio server for Slurm.
+packages/slurm-mcp/src/slurm_mcp/server.py:18: [slurm_ident] from slurmlib import ClusterRegistry, SlurmClient
+packages/slurm-mcp/src/slurm_mcp/server.py:19: [slurm_ident] from slurmlib.connection import LocalRunner, SSHRunner
+packages/slurm-mcp/src/slurm_mcp/server.py:25: [slurm_ident] SERVER_INFO = {"name": "slurm-mcp", "version": "0.1.0"}
+packages/slurm-mcp/src/slurm_mcp/server.py:49: [slurm_ident] def dispatch(request: dict, client: SlurmClient | None) -> dict | None:
+packages/slurm-mcp/src/slurm_mcp/server.py:74: [MCP] if method == "tools/call":
+packages/slurm-mcp/src/slurm_mcp/server.py:92: [slurm_ident] def _make_client(cluster_name: str | None, use_local: bool) -> SlurmClient | None:
+packages/slurm-mcp/src/slurm_mcp/server.py:94: [slurm_ident] return SlurmClient(LocalRunner(cluster_name=cluster_name or "local"))
+packages/slurm-mcp/src/slurm_mcp/server.py:98: [slurm_ident] return SlurmClient(SSHRunner(cluster))
+packages/slurm-mcp/src/slurm_mcp/server.py:102: [slurm_ident] def serve(client: SlurmClient | None,
+packages/slurm-mcp/src/slurm_mcp/server.py:140: [slurm_ident] parser = argparse.ArgumentParser(prog="slurm-mcp")
+packages/slurm-mcp/src/slurm_mcp/server.py:141: [slurm_ident] parser.add_argument("--cluster", help="Cluster name from ~/.slurm-mgr/hosts.json")
+packages/slurm-mcp/src/slurm_mcp/server.py:152: [slurm_ident] sys.stderr.write("slurm-mcp: --cluster <name> or --local is required\n")
+packages/slurm-mcp/src/slurm_mcp/server.py:157: [slurm_ident] sys.stderr.write(f"slurm-mcp: {exc}\n")
+packages/slurm-mcp/src/slurm_mcp/tools.py:11: [MCP] the recommended ``MCPServerConfig.destructive`` set
+packages/slurm-mcp/src/slurm_mcp/tools.py:13: [slurm_ident] - ``handler``     — callable that takes (SlurmClient, args) → text.
+packages/slurm-mcp/src/slurm_mcp/tools.py:23: [slurm_ident] from slurmlib import CommandError, SlurmClient
+packages/slurm-mcp/src/slurm_mcp/tools.py:54: [slurm_ident] def h_nodes_list(c: SlurmClient, _args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:55: [SLURM] return _ok(_json_dump(c.sinfo()))
+packages/slurm-mcp/src/slurm_mcp/tools.py:58: [slurm_ident] def h_nodes_describe(c: SlurmClient, args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:62: [slurm_ident] def h_jobs_list(c: SlurmClient, _args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:63: [SLURM] return _ok(_json_dump(c.squeue()))
+packages/slurm-mcp/src/slurm_mcp/tools.py:66: [slurm_ident] def h_jobs_describe(c: SlurmClient, args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:70: [slurm_ident] def h_partitions_list(c: SlurmClient, _args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:74: [slurm_ident] def h_reservations_list(c: SlurmClient, _args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:78: [slurm_ident] def h_accounts_list(c: SlurmClient, _args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:82: [slurm_ident] def h_users_list(c: SlurmClient, _args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:86: [slurm_ident] def h_assocs_list(c: SlurmClient, _args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:90: [slurm_ident] def h_qos_list(c: SlurmClient, _args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:94: [slurm_ident] def h_accounting_query(c: SlurmClient, args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:95: [SLURM] return _ok(_json_dump(c.sacct(
+packages/slurm-mcp/src/slurm_mcp/tools.py:104: [slurm_ident] def h_accounting_report(c: SlurmClient, args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:108: [slurm_ident] def h_fairshare_show(c: SlurmClient, _args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:109: [SLURM] return _ok(_json_dump(c.sshare()))
+packages/slurm-mcp/src/slurm_mcp/tools.py:112: [slurm_ident] def h_priorities_show(c: SlurmClient, _args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:113: [SLURM] return _ok(_json_dump(c.sprio()))
+packages/slurm-mcp/src/slurm_mcp/tools.py:116: [slurm_ident] def h_diagnostics_show(c: SlurmClient, _args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:120: [slurm_ident] def h_job_stats(c: SlurmClient, args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:127: [slurm_ident] def h_cluster_config(c: SlurmClient, _args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:141: [slurm_ident] def h_jobs_cancel(c: SlurmClient, args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:142: [SLURM] return _ok_result(c.scancel(_need(args, "jobid"), signal=args.get("signal")))
+packages/slurm-mcp/src/slurm_mcp/tools.py:145: [slurm_ident] def h_jobs_hold(c: SlurmClient, args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:149: [slurm_ident] def h_jobs_release(c: SlurmClient, args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:153: [slurm_ident] def h_jobs_requeue(c: SlurmClient, args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:157: [slurm_ident] def h_jobs_update(c: SlurmClient, args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:168: [slurm_ident] def h_nodes_set_state(c: SlurmClient, args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:177: [slurm_ident] def h_partitions_create(c: SlurmClient, args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:183: [slurm_ident] def h_partitions_update(c: SlurmClient, args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:189: [slurm_ident] def h_partitions_delete(c: SlurmClient, args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:193: [slurm_ident] def h_reservations_create(c: SlurmClient, args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:198: [slurm_ident] def h_reservations_update(c: SlurmClient, args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:204: [slurm_ident] def h_reservations_delete(c: SlurmClient, args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:211: [slurm_ident] def h_accounts_add(c: SlurmClient, args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:217: [slurm_ident] def h_accounts_modify(c: SlurmClient, args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:225: [slurm_ident] def h_accounts_delete(c: SlurmClient, args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:229: [slurm_ident] def h_users_add(c: SlurmClient, args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:235: [slurm_ident] def h_users_modify(c: SlurmClient, args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:243: [slurm_ident] def h_users_delete(c: SlurmClient, args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:247: [slurm_ident] def h_qos_add(c: SlurmClient, args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:253: [slurm_ident] def h_qos_modify(c: SlurmClient, args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:261: [slurm_ident] def h_qos_delete(c: SlurmClient, args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:268: [slurm_ident] def h_cluster_reconfigure(c: SlurmClient, _args: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:307: [SLURM] # Used by scontrol update Key=Value + sacctmgr add/modify Key=Value
+packages/slurm-mcp/src/slurm_mcp/tools.py:338: [SLURM] "description": "List all nodes via `sinfo --json`.",
+packages/slurm-mcp/src/slurm_mcp/tools.py:341: [SLURM] "description": "`scontrol show node <name> --json`. Omit name for all nodes.",
+packages/slurm-mcp/src/slurm_mcp/tools.py:344: [SLURM] "description": "List active jobs via `squeue --json`.",
+packages/slurm-mcp/src/slurm_mcp/tools.py:347: [SLURM] "description": "`scontrol show job <jobid> --json`. Omit jobid for all jobs.",
+packages/slurm-mcp/src/slurm_mcp/tools.py:350: [SLURM] "description": "`scontrol show partition --json`.",
+packages/slurm-mcp/src/slurm_mcp/tools.py:353: [SLURM] "description": "`scontrol show reservation --json`.",
+packages/slurm-mcp/src/slurm_mcp/tools.py:368: [SLURM] "description": "`sacct --json` over completed jobs. All filters optional; passed straight to sacct.",
+packages/slurm-mcp/src/slurm_mcp/tools.py:374: [slurm_ident] "states":    {"type": "string", "description": "Slurm state codes, csv"},
+packages/slurm-mcp/src/slurm_mcp/tools.py:380: [SLURM] "description": "`sshare --json` — fairshare tree.",
+packages/slurm-mcp/src/slurm_mcp/tools.py:383: [SLURM] "description": "`sprio --json` — pending-job priority breakdown.",
+packages/slurm-mcp/src/slurm_mcp/tools.py:392: [SLURM] "description": "`scontrol show config --json`.",
+packages/slurm-mcp/src/slurm_mcp/tools.py:397: [SLURM] "description": "Cancel a job via `scancel`. Optional ``signal`` to send instead of SIGTERM.",
+packages/slurm-mcp/src/slurm_mcp/tools.py:400: [SLURM] "description": "Hold a pending job (`scontrol hold`).",
+packages/slurm-mcp/src/slurm_mcp/tools.py:403: [SLURM] "description": "Release a held job (`scontrol release`).",
+packages/slurm-mcp/src/slurm_mcp/tools.py:406: [SLURM] "description": "Requeue a running or completed job (`scontrol requeue`).",
+packages/slurm-mcp/src/slurm_mcp/tools.py:409: [SLURM] "description": "Update a job (`scontrol update JobId=… <K=V>…`). ``fields`` is a {Key:Value} dict.",
+packages/slurm-mcp/src/slurm_mcp/tools.py:418: [SLURM] "description": "`scontrol create PartitionName=<name> <K=V>…`. ``fields`` is a {Key:Value} dict.",
+packages/slurm-mcp/src/slurm_mcp/tools.py:422: [SLURM] "description": "`scontrol update PartitionName=<name> <K=V>…`.",
+packages/slurm-mcp/src/slurm_mcp/tools.py:426: [SLURM] "description": "`scontrol delete PartitionName=<name>`. Rejected if in use.",
+packages/slurm-mcp/src/slurm_mcp/tools.py:429: [SLURM] "description": "`scontrol create reservation <K=V>…`. Caller supplies all fields incl. ReservationName.",
+packages/slurm-mcp/src/slurm_mcp/tools.py:432: [SLURM] "description": "`scontrol update ReservationName=<name> <K=V>…`.",
+packages/slurm-mcp/src/slurm_mcp/tools.py:436: [SLURM] "description": "`scontrol delete ReservationName=<name>`.",
+packages/slurm-mcp/src/slurm_mcp/tools.py:473: [SLURM] "description": "`scontrol reconfigure` — controller re-reads slurm.conf.",
+packages/slurm-mcp/src/slurm_mcp/tools.py:478: [slurm_ident] HANDLERS: dict[str, Callable[[SlurmClient, dict], dict]] = {
+packages/slurm-mcp/src/slurm_mcp/tools.py:521: [slurm_ident] def dispatch_tool(client: SlurmClient, name: str, arguments: dict) -> dict:
+packages/slurm-mcp/src/slurm_mcp/tools.py:531: [slurm_ident] # Surface stderr to the LLM so it can see why Slurm rejected.
+packages/slurm-mcp/tests/test_server_envelope.py:12: [slurm_ident] from slurmlib import SlurmClient
+packages/slurm-mcp/tests/test_server_envelope.py:13: [slurm_ident] from slurmlib.connection import Cluster, _FakeRunner
+packages/slurm-mcp/tests/test_server_envelope.py:14: [slurm_ident] from slurm_mcp.server import PROTOCOL_VERSION, dispatch, serve
+packages/slurm-mcp/tests/test_server_envelope.py:15: [slurm_ident] from slurm_mcp.tools import destructive_names, tools_descriptor
+packages/slurm-mcp/tests/test_server_envelope.py:26: [slurm_ident] assert resp["result"]["serverInfo"]["name"] == "slurm-mcp"
+packages/slurm-mcp/tests/test_server_envelope.py:55: [MCP] resp = dispatch(_request("tools/call", name="nodes_list", arguments={}), client=None)
+packages/slurm-mcp/tests/test_server_envelope.py:63: [slurm_ident] client = SlurmClient(runner)
+packages/slurm-mcp/tests/test_server_envelope.py:64: [MCP] resp = dispatch(_request("tools/call", name="nodes_list", arguments={}), client=client)
+packages/slurm-mcp/tests/test_server_envelope.py:66: [SLURM] assert runner.calls == [["sinfo", "--json"]]
+packages/slurm-mcp/tests/test_server_envelope.py:98: [slurm_ident] """slurm-mcp's advertised destructive list and slurmlib's
+packages/slurm-mcp/tests/test_server_envelope.py:100: [MCP] MCPServerConfig in our README is wrong."""
+packages/slurm-mcp/tests/test_server_envelope.py:101: [slurm_ident] from slurmlib.commands import DESTRUCTIVE_TOOLS
+packages/slurm-mcp/tests/test_server_envelope.py:107: [slurm_ident] from slurm_mcp.tools import HANDLERS
+packages/slurm-mcp/tests/test_server_extras.py:1: [slurm_ident] """Cover slurm_mcp.server bits not hit by the envelope tests:
+packages/slurm-mcp/tests/test_server_extras.py:12: [slurm_ident] from slurmlib import ClusterRegistry, Cluster
+packages/slurm-mcp/tests/test_server_extras.py:13: [slurm_ident] from slurm_mcp.server import _make_client, dispatch, main, serve
+packages/slurm-mcp/tests/test_server_extras.py:29: [slurm_ident] monkeypatch.setenv("SLURM_MGR_HOSTS", str(reg_path))
+packages/slurm-mcp/tests/test_server_extras.py:48: [slurm_ident] import slurm_mcp.server as srv_mod
+packages/slurm-mcp/tests/test_server_extras.py:63: [MCP] {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+packages/slurm-mcp/tests/test_server_extras.py:87: [slurm_ident] with patch("sys.argv", ["slurm-mcp"]):
+packages/slurm-mcp/tests/test_server_extras.py:95: [slurm_ident] monkeypatch.setenv("SLURM_MGR_HOSTS", str(tmp_path / "absent.json"))
+packages/slurm-mcp/tests/test_server_extras.py:96: [slurm_ident] with patch("sys.argv", ["slurm-mcp", "--cluster", "nope"]):
+packages/slurm-mcp/tests/test_server_extras.py:106: [slurm_ident] import slurm_mcp.server as srv_mod
+packages/slurm-mcp/tests/test_server_extras.py:115: [slurm_ident] with patch("sys.argv", ["slurm-mcp", "--local"]):
+packages/slurm-mcp/tests/test_tools.py:1: [slurm_ident] """Per-tool handler tests for slurm-mcp.
+packages/slurm-mcp/tests/test_tools.py:6: [slurm_ident] 1. each handler builds the right Slurm argv when called via MCP
+packages/slurm-mcp/tests/test_tools.py:7: [slurm_ident] (mirror tests we have for SlurmClient directly, but through the
+packages/slurm-mcp/tests/test_tools.py:10: [slurm_ident] 2. error paths — missing required args, Slurm rejecting the call,
+packages/slurm-mcp/tests/test_tools.py:20: [slurm_ident] from slurmlib import SlurmClient
+packages/slurm-mcp/tests/test_tools.py:21: [slurm_ident] from slurmlib.connection import Cluster, _FakeRunner
+packages/slurm-mcp/tests/test_tools.py:23: [slurm_ident] from slurm_mcp.tools import (
+packages/slurm-mcp/tests/test_tools.py:35: [slurm_ident] return SlurmClient(runner)
+packages/slurm-mcp/tests/test_tools.py:61: [SLURM] runner.responses = [(2, "", "sinfo: error: Unable to contact slurmctld")]
+packages/slurm-mcp/tests/test_tools.py:63: [slurm_ident] assert "stderr" in text and "slurmctld" in text
+packages/slurm-mcp/tests/test_tools.py:89: [SLURM] assert runner.calls == [["sinfo", "--json"]]
+packages/slurm-mcp/tests/test_tools.py:95: [SLURM] assert runner.calls == [["scontrol", "show", "node", "--json"]]
+packages/slurm-mcp/tests/test_tools.py:101: [SLURM] assert runner.calls == [["scontrol", "show", "node", "n1", "--json"]]
+packages/slurm-mcp/tests/test_tools.py:110: [SLURM] ["squeue", "--json"],
+packages/slurm-mcp/tests/test_tools.py:111: [SLURM] ["scontrol", "show", "job", "--json"],
+packages/slurm-mcp/tests/test_tools.py:112: [SLURM] ["scontrol", "show", "job", "42", "--json"],
+packages/slurm-mcp/tests/test_tools.py:123: [SLURM] ["scontrol", "show", "partition", "--json"],
+packages/slurm-mcp/tests/test_tools.py:124: [SLURM] ["scontrol", "show", "reservation", "--json"],
+packages/slurm-mcp/tests/test_tools.py:125: [SLURM] ["scontrol", "show", "config", "--json"],
+packages/slurm-mcp/tests/test_tools.py:134: [SLURM] assert runner.calls == [["sshare", "--json"], ["sprio", "--json"]]
+packages/slurm-mcp/tests/test_tools.py:163: [SLURM] "sacct", "--json",
+packages/slurm-mcp/tests/test_tools.py:187: [SLURM] assert runner.calls == [["scancel", "--signal", "USR1", "7"]]
+packages/slurm-mcp/tests/test_tools.py:195: [SLURM] ["scontrol", "hold", "9"],
+packages/slurm-mcp/tests/test_tools.py:196: [SLURM] ["scontrol", "release", "9"],
+packages/slurm-mcp/tests/test_tools.py:197: [SLURM] ["scontrol", "requeue", "9"],
+packages/slurm-mcp/tests/test_tools.py:208: [SLURM] assert runner.calls == [["scontrol", "update", "JobId=9", "TimeLimit=02:00:00"]]
+packages/slurm-mcp/tests/test_tools.py:215: [SLURM] ["scontrol", "update", "NodeName=n1", "State=DRAIN", "Reason=oom"],
+packages/slurm-mcp/tests/test_tools.py:233: [SLURM] ["scontrol", "create", "PartitionName=debug", "MaxTime=01:00:00"],
+packages/slurm-mcp/tests/test_tools.py:234: [SLURM] ["scontrol", "update", "PartitionName=debug", "State=DOWN"],
+packages/slurm-mcp/tests/test_tools.py:235: [SLURM] ["scontrol", "delete", "PartitionName=debug"],
+packages/slurm-mcp/tests/test_tools.py:250: [SLURM] ["scontrol", "create", "reservation",
+packages/slurm-mcp/tests/test_tools.py:251: [hint_d] "Duration=01:00:00", "ReservationName=r1",
+packages/slurm-mcp/tests/test_tools.py:253: [SLURM] ["scontrol", "update", "ReservationName=r1", "EndTime=2026-05-26"],
+packages/slurm-mcp/tests/test_tools.py:254: [SLURM] ["scontrol", "delete", "ReservationName=r1"],
+packages/slurm-mcp/tests/test_tools.py:316: [SLURM] assert runner.calls == [["scontrol", "reconfigure"]]
+packages/slurm-mcp/tests/test_tools.py:351: [slurm_ident] client = SlurmClient(runner)
+packages/slurmlib/src/slurmlib/__init__.py:1: [slurm_ident] """slurmlib — SSH-driven Slurm command SDK."""
+packages/slurmlib/src/slurmlib/__init__.py:5: [slurm_ident] from .commands import CommandError, SlurmClient
+packages/slurmlib/src/slurmlib/__init__.py:17: [slurm_ident] "SlurmClient",
+packages/slurmlib/src/slurmlib/audit.py:1: [slurm_ident] """Append-only audit log of every Slurm command run through slurmlib.
+packages/slurmlib/src/slurmlib/audit.py:19: [slurm_ident] os.environ.get("SLURM_MGR_AUDIT", Path.home() / ".slurm-mgr" / "audit.jsonl")
+packages/slurmlib/src/slurmlib/audit.py:34: [hint_c] stdout_preview: str | None = None
+packages/slurmlib/src/slurmlib/audit.py:35: [hint_c] stderr_preview: str | None = None
+packages/slurmlib/src/slurmlib/audit.py:44: [slurm_ident] """Drop calls on the floor. Used in tests and ``slurm-mcp`` when
+packages/slurmlib/src/slurmlib/audit.py:69: [slurm_ident] the last record — Slurm operations are rare enough that the extra
+packages/slurmlib/src/slurmlib/audit.py:139: [hint_c] stdout_preview=_truncate(getattr(result, "stdout", None)),
+packages/slurmlib/src/slurmlib/audit.py:140: [hint_c] stderr_preview=_truncate(getattr(result, "stderr", None)),
+packages/slurmlib/src/slurmlib/commands.py:1: [slurm_ident] """Typed wrappers around the Slurm ``s*`` command line.
+packages/slurmlib/src/slurmlib/commands.py:3: [slurm_ident] `SlurmClient` is a thin layer:
+packages/slurmlib/src/slurmlib/commands.py:9: [slurm_ident] - on success, parse stdout — JSON where Slurm supports ``--json``
+packages/slurmlib/src/slurmlib/commands.py:10: [slurm_ident,hint_b] (most commands on Slurm ≥ 21.08), pipe-delimited fallback via
+packages/slurmlib/src/slurmlib/commands.py:16: [SLURM] Submission commands (``srun``, ``sbatch``, ``sbcast``) are intentionally
+packages/slurmlib/src/slurmlib/commands.py:17: [SLURM] absent — this project is a *management* plane. ``scontrol shutdown``
+packages/slurmlib/src/slurmlib/commands.py:35: [slurm_ident] """Raised when a Slurm command exits non-zero."""
+packages/slurmlib/src/slurmlib/commands.py:76: [slurm_ident] "don't set"). All values are stringified — Slurm's CLI doesn't
+packages/slurmlib/src/slurmlib/commands.py:83: [slurm_ident] # SlurmClient
+packages/slurmlib/src/slurmlib/commands.py:88: [slurm_ident] class SlurmClient:
+packages/slurmlib/src/slurmlib/commands.py:122: [SLURM] def sinfo(self) -> dict:
+packages/slurmlib/src/slurmlib/commands.py:123: [SLURM] """``sinfo --json`` — node + partition snapshot."""
+packages/slurmlib/src/slurmlib/commands.py:124: [SLURM] return self._run_json(["sinfo", "--json"])
+packages/slurmlib/src/slurmlib/commands.py:126: [SLURM] def squeue(self) -> dict:
+packages/slurmlib/src/slurmlib/commands.py:127: [SLURM] """``squeue --json`` — currently queued/running jobs."""
+packages/slurmlib/src/slurmlib/commands.py:128: [SLURM] return self._run_json(["squeue", "--json"])
+packages/slurmlib/src/slurmlib/commands.py:130: [SLURM] def sacct(
+packages/slurmlib/src/slurmlib/commands.py:138: [SLURM] """``sacct --json`` — accounting records (completed jobs)."""
+packages/slurmlib/src/slurmlib/commands.py:139: [SLURM] argv = ["sacct", "--json"]
+packages/slurmlib/src/slurmlib/commands.py:148: [SLURM] argv = ["scontrol", "show", "node"]
+packages/slurmlib/src/slurmlib/commands.py:155: [SLURM] argv = ["scontrol", "show", "partition"]
+packages/slurmlib/src/slurmlib/commands.py:162: [SLURM] argv = ["scontrol", "show", "job"]
+packages/slurmlib/src/slurmlib/commands.py:169: [SLURM] argv = ["scontrol", "show", "reservation"]
+packages/slurmlib/src/slurmlib/commands.py:176: [SLURM] return self._run_json(["scontrol", "show", "config", "--json"])
+packages/slurmlib/src/slurmlib/commands.py:178: [SLURM] def sshare(self) -> dict:
+packages/slurmlib/src/slurmlib/commands.py:179: [SLURM] """``sshare --json`` — fairshare tree."""
+packages/slurmlib/src/slurmlib/commands.py:180: [SLURM] return self._run_json(["sshare", "--json"])
+packages/slurmlib/src/slurmlib/commands.py:182: [SLURM] def sprio(self) -> dict:
+packages/slurmlib/src/slurmlib/commands.py:183: [SLURM] """``sprio --json`` — pending-job priority breakdown."""
+packages/slurmlib/src/slurmlib/commands.py:184: [SLURM] return self._run_json(["sprio", "--json"])
+packages/slurmlib/src/slurmlib/commands.py:195: [hint_b] # READ-ONLY: accounting (sacctmgr show — parsable2 fallback)
+packages/slurmlib/src/slurmlib/commands.py:240: [SLURM] def scancel(self, jobid: str, signal: str | None = None) -> CommandResult:
+packages/slurmlib/src/slurmlib/commands.py:241: [SLURM] argv = ["scancel"]
+packages/slurmlib/src/slurmlib/commands.py:248: [SLURM] return self._run_ok(["scontrol", "hold", str(jobid)])
+packages/slurmlib/src/slurmlib/commands.py:251: [SLURM] return self._run_ok(["scontrol", "release", str(jobid)])
+packages/slurmlib/src/slurmlib/commands.py:254: [SLURM] return self._run_ok(["scontrol", "requeue", str(jobid)])
+packages/slurmlib/src/slurmlib/commands.py:257: [SLURM] argv = ["scontrol", "update", f"JobId={jobid}"] + _kv(**fields)
+packages/slurmlib/src/slurmlib/commands.py:268: [slurm_ident] ``reason`` is required by Slurm when transitioning to DOWN or DRAIN.
+packages/slurmlib/src/slurmlib/commands.py:273: [SLURM] argv = ["scontrol", "update", f"NodeName={node}", f"State={state_u}"]
+packages/slurmlib/src/slurmlib/commands.py:283: [SLURM] argv = ["scontrol", "create", f"PartitionName={name}"] + _kv(**fields)
+packages/slurmlib/src/slurmlib/commands.py:287: [SLURM] argv = ["scontrol", "update", f"PartitionName={name}"] + _kv(**fields)
+packages/slurmlib/src/slurmlib/commands.py:291: [SLURM] return self._run_ok(["scontrol", "delete", f"PartitionName={name}"])
+packages/slurmlib/src/slurmlib/commands.py:298: [SLURM] """``scontrol create reservation <K=V>...``. Caller passes
+packages/slurmlib/src/slurmlib/commands.py:299: [slurm_ident] ``ReservationName=foo`` etc. via kwargs. Slurm validates the
+packages/slurmlib/src/slurmlib/commands.py:302: [SLURM] return self._run_ok(["scontrol", "create", "reservation"] + _kv(**fields))
+packages/slurmlib/src/slurmlib/commands.py:305: [SLURM] argv = ["scontrol", "update", f"ReservationName={name}"] + _kv(**fields)
+packages/slurmlib/src/slurmlib/commands.py:309: [SLURM] return self._run_ok(["scontrol", "delete", f"ReservationName={name}"])
+packages/slurmlib/src/slurmlib/commands.py:375: [slurm_ident] """Tell the controller to reread slurm.conf. Generally safe but
+packages/slurmlib/src/slurmlib/commands.py:378: [SLURM] return self._run_ok(["scontrol", "reconfigure"])
+packages/slurmlib/src/slurmlib/commands.py:383: [hint_c] # the dashboard's confirm-modal logic and the MCP server's
+packages/slurmlib/src/slurmlib/commands.py:384: [MCP] # ``MCPServerConfig.destructive`` advertisement.
+packages/slurmlib/src/slurmlib/connection.py:5: [slurm_ident] 1. **Cluster registry** — `~/.slurm-mgr/hosts.json` is the single source of
+packages/slurmlib/src/slurmlib/connection.py:6: [slurm_ident] truth for which Slurm controllers this install can reach. The dashboard
+packages/slurmlib/src/slurmlib/connection.py:11: [slurm_ident] ``run()`` call (no pooling for v1 — Slurm commands are short-lived and
+packages/slurmlib/src/slurmlib/connection.py:17: [slurm_ident] caller's job (typically `SlurmClient`) to raise `CommandError` on
+packages/slurmlib/src/slurmlib/connection.py:45: [slurm_ident] """A reachable Slurm login node.
+packages/slurmlib/src/slurmlib/connection.py:74: [slurm_ident] """Resolved at call time so tests can override SLURM_MGR_HOSTS via
+packages/slurmlib/src/slurmlib/connection.py:77: [slurm_ident] os.environ.get("SLURM_MGR_HOSTS", Path.home() / ".slurm-mgr" / "hosts.json")
+packages/slurmlib/src/slurmlib/connection.py:160: [slurm_ident] connection. That's fine for Slurm operations (the command itself
+packages/slurmlib/src/slurmlib/connection.py:173: [slurm_ident] # The lazy-import pattern keeps slurmlib importable on hosts
+packages/slurmlib/src/slurmlib/connection.py:261: [slurm_ident] Used in two cases: (a) deploying the dashboard directly on a Slurm
+packages/slurmlib/src/slurmlib/connection.py:263: [slurm_ident] point at a fake ``slurm`` shim on PATH.
+packages/slurmlib/tests/test_commands.py:1: [slurm_ident] """Smoke tests for the slurmlib command wrappers.
+packages/slurmlib/tests/test_commands.py:3: [slurm_ident] We don't run real Slurm here. Instead we use ``_FakeRunner`` to capture
+packages/slurmlib/tests/test_commands.py:6: [SLURM] later: ``scontrol delete partition foo`` instead of ``scontrol delete
+packages/slurmlib/tests/test_commands.py:14: [slurm_ident] from slurmlib.commands import (
+packages/slurmlib/tests/test_commands.py:15: [slurm_ident] DESTRUCTIVE_TOOLS, CommandError, SlurmClient, parse_parsable2, _kv,
+packages/slurmlib/tests/test_commands.py:17: [slurm_ident] from slurmlib.connection import Cluster, _FakeRunner
+packages/slurmlib/tests/test_commands.py:29: [slurm_ident] return SlurmClient(runner)
+packages/slurmlib/tests/test_commands.py:37: [SLURM] client.sinfo()
+packages/slurmlib/tests/test_commands.py:38: [SLURM] assert runner.calls == [["sinfo", "--json"]]
+packages/slurmlib/tests/test_commands.py:43: [SLURM] client.squeue()
+packages/slurmlib/tests/test_commands.py:44: [SLURM] assert runner.calls == [["squeue", "--json"]]
+packages/slurmlib/tests/test_commands.py:49: [SLURM] client.sacct(starttime="2026-05-01", users="alice")
+packages/slurmlib/tests/test_commands.py:50: [SLURM] assert runner.calls == [["sacct", "--json", "--starttime", "2026-05-01", "--user", "alice"]]
+packages/slurmlib/tests/test_commands.py:56: [SLURM] assert runner.calls == [["scontrol", "show", "node", "node01", "--json"]]
+packages/slurmlib/tests/test_commands.py:62: [SLURM] assert runner.calls == [["scontrol", "show", "partition", "--json"]]
+packages/slurmlib/tests/test_commands.py:75: [SLURM] client.scancel("42")
+packages/slurmlib/tests/test_commands.py:76: [SLURM] assert runner.calls == [["scancel", "42"]]
+packages/slurmlib/tests/test_commands.py:80: [SLURM] client.scancel("42", signal="USR1")
+packages/slurmlib/tests/test_commands.py:81: [SLURM] assert runner.calls == [["scancel", "--signal", "USR1", "42"]]
+packages/slurmlib/tests/test_commands.py:88: [SLURM] ["scontrol", "hold", "42"],
+packages/slurmlib/tests/test_commands.py:89: [SLURM] ["scontrol", "release", "42"],
+packages/slurmlib/tests/test_commands.py:96: [SLURM] assert runner.calls == [["scontrol", "update", "JobId=42",
+packages/slurmlib/tests/test_commands.py:107: [SLURM] assert runner.calls == [["scontrol", "update", "NodeName=node01",
+packages/slurmlib/tests/test_commands.py:116: [SLURM] ["scontrol", "create", "PartitionName=debug",
+packages/slurmlib/tests/test_commands.py:118: [SLURM] ["scontrol", "update", "PartitionName=debug", "State=DOWN"],
+packages/slurmlib/tests/test_commands.py:119: [SLURM] ["scontrol", "delete", "PartitionName=debug"],
+packages/slurmlib/tests/test_commands.py:124: [hint_c] """Without -i, sacctmgr drops into a confirmation prompt that
+packages/slurmlib/tests/test_commands.py:146: [SLURM] assert runner.calls == [["scontrol", "reconfigure"]]
+packages/slurmlib/tests/test_commands.py:153: [SLURM] runner.responses = [(1, "", "sinfo: error: Unable to contact slurmctld")]
+packages/slurmlib/tests/test_commands.py:154: [SLURM] with pytest.raises(CommandError, match="sinfo"):
+packages/slurmlib/tests/test_commands.py:155: [SLURM] client.sinfo()
+packages/slurmlib/tests/test_commands.py:161: [SLURM] client.sinfo()
+packages/slurmlib/tests/test_commands.py:204: [SLURM] # -------- sinfo JSON pass-through --------
+packages/slurmlib/tests/test_commands.py:208: [slurm_ident] payload = {"meta": {"slurm": {"version": {"major": "23"}}}, "nodes": [{"name": "n1"}]}
+packages/slurmlib/tests/test_commands.py:210: [SLURM] assert client.sinfo() == payload
+packages/slurmlib/tests/test_commands_extra.py:8: [slurm_ident] from slurmlib.commands import SlurmClient, all_destructive, is_destructive
+packages/slurmlib/tests/test_commands_extra.py:9: [slurm_ident] from slurmlib.connection import Cluster, _FakeRunner
+packages/slurmlib/tests/test_commands_extra.py:19: [slurm_ident] return SlurmClient(runner)
+packages/slurmlib/tests/test_commands_extra.py:28: [SLURM] assert runner.calls == [["scontrol", "show", "job", "100", "--json"]]
+packages/slurmlib/tests/test_commands_extra.py:34: [SLURM] assert runner.calls == [["scontrol", "show", "reservation", "maint", "--json"]]
+packages/slurmlib/tests/test_commands_extra.py:40: [SLURM] assert runner.calls == [["scontrol", "show", "config", "--json"]]
+packages/slurmlib/tests/test_commands_extra.py:45: [SLURM] client.sshare(); client.sprio(); client.sstat("123")
+packages/slurmlib/tests/test_commands_extra.py:47: [SLURM] ["sshare", "--json"],
+packages/slurmlib/tests/test_commands_extra.py:48: [SLURM] ["sprio", "--json"],
+packages/slurmlib/tests/test_commands_extra.py:55: [SLURM] client.sacct(endtime="2026-05-25", accounts="sci", states="CD")
+packages/slurmlib/tests/test_commands_extra.py:56: [SLURM] assert runner.calls == [["sacct", "--json", "--endtime", "2026-05-25",
+packages/slurmlib/tests/test_commands_extra.py:90: [SLURM] assert runner.calls == [["scontrol", "requeue", "99"]]
+packages/slurmlib/tests/test_commands_extra.py:98: [SLURM] ["scontrol", "create", "reservation",
+packages/slurmlib/tests/test_commands_extra.py:99: [hint_d] "Duration=01:00:00", "ReservationName=r", "StartTime=now", "Users=root"],
+packages/slurmlib/tests/test_commands_extra.py:100: [SLURM] ["scontrol", "update", "ReservationName=r", "EndTime=2026-05-26"],
+packages/slurmlib/tests/test_commands_extra.py:101: [SLURM] ["scontrol", "delete", "ReservationName=r"],
+packages/slurmlib/tests/test_commands_extra.py:125: [SLURM] assert runner.calls == [["scontrol", "update", "NodeName=node01", "State=IDLE"]]
+packages/slurmlib/tests/test_commands_extra.py:130: [SLURM] assert runner.calls == [["scontrol", "update", "NodeName=node01",
+packages/slurmlib/tests/test_commands_extra.py:152: [SLURM] assert client.sinfo() == {}
+packages/slurmlib/tests/test_connection.py:11: [slurm_ident] from slurmlib.connection import (
+packages/slurmlib/tests/test_connection.py:105: [slurm_ident] runner = LocalRunner(env={"SLURM_MGR_TEST_VAR": "yes"})
+packages/slurmlib/tests/test_connection.py:106: [slurm_ident] result = runner.run([sys.executable, "-c", "import os; print(os.environ.get('SLURM_MGR_TEST_VAR'))"])
+packages/slurmlib/tests/test_connection.py:114: [SLURM] r = CommandResult(argv=["sinfo"], stdout="", stderr="", returncode=0, duration_s=0.123456, cluster="t")
+packages/slurmlib/tests/test_connection.py:117: [SLURM] assert r.to_json()["argv"] == ["sinfo"]
+packages/slurmlib/tests/test_connection.py:145: [slurm_ident] import slurmlib.connection as conn_mod
+packages/slurmlib/tests/test_connection.py:155: [slurm_ident] import slurmlib.connection as conn_mod
+packages/slurmlib/tests/test_connection.py:188: [SLURM] result = runner.run(["scontrol", "show", "node", "name with space"])
+packages/slurmlib/tests/test_connection.py:192: [SLURM] assert received["cmd"] == "scontrol show node 'name with space'"
+packages/slurmlib/tests/test_registry_and_audit.py:7: [slurm_ident] from slurmlib import Cluster, ClusterRegistry, JsonlAuditLogger
+packages/slurmlib/tests/test_registry_and_audit.py:8: [slurm_ident] from slurmlib.audit import AuditRecord
+packages/slurmlib/tests/test_registry_and_audit.py:36: [SLURM] command=["sinfo", "--json"], destructive=False,
+packages/slurmlib/tests/test_registry_and_audit.py:41: [SLURM] command=["sinfo", "--json"], destructive=False,
+packages/slurmlib/tests/test_registry_and_audit.py:43: [hint_c] duration_s=0.05, stdout_preview='{"x":1}',
+packages/slurmlib/tests/test_registry_and_audit.py:62: [SLURM] with audit.around("dashboard", "t", ["scancel", "1"], destructive=True) as ctx:

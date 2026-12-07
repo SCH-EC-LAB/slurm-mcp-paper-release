@@ -1,0 +1,73 @@
+index.js:3: [MCP] import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+index.js:4: [MCP] import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+index.js:7: [slurm_ident] getSlurmTemplateFileTool, listSlurmFilesTool, createSlurmFileTool
+index.js:10: [slurm_ident] submitSlurmJobTool, cancelJobTool, getClusterInfoTool, listSlurmJobsTool, getFinishedJobsTool
+index.js:11: [slurm_ident] } from "./src/slurmTools.js";
+index.js:13: [MCP] const server = new McpServer({
+index.js:14: [slurm_ident] name: "slurm-mcp-server",
+index.js:18: [slurm_ident] getSlurmTemplateFileTool.registerTo(server);
+index.js:20: [slurm_ident] listSlurmFilesTool.registerTo(server);
+index.js:21: [slurm_ident] createSlurmFileTool.registerTo(server);
+index.js:22: [slurm_ident] submitSlurmJobTool.registerTo(server);
+index.js:24: [slurm_ident] listSlurmJobsTool.registerTo(server);
+src/fsTools.js:9: [slurm_ident] async function getSlurmTemplateFiles() {
+src/fsTools.js:12: [slurm_ident] const filenames = files.filter(file => file.endsWith(".slurm"));
+src/fsTools.js:13: [slurm_ident] return filenames.map(file => file.replace(".slurm", ""));
+src/fsTools.js:16: [slurm_ident] async function getSlurmTemplateContent(name) {
+src/fsTools.js:18: [slurm_ident] const file = await readFile(path.join(templateDir, name + ".slurm"), "utf8");
+src/fsTools.js:22: [slurm_ident] async function getSlurmTemplateFile({ name }) {
+src/fsTools.js:25: [slurm_ident] content = await getSlurmTemplateContent(name);
+src/fsTools.js:35: [slurm_ident] const getSlurmTemplateFileTool = new Tool(
+src/fsTools.js:36: [slurm_ident] "get-slurm-template-file",
+src/fsTools.js:37: [slurm_ident] "Get a Slurm template file, The slurm file content should be based on the template, you can only append the content to the template, not modify the template.",
+src/fsTools.js:39: [slurm_ident] name: z.enum(await getSlurmTemplateFiles()).describe("The name of the template." ),
+src/fsTools.js:41: [slurm_ident] getSlurmTemplateFile,
+src/fsTools.js:43: [slurm_ident] async function listSlurmFiles() {
+src/fsTools.js:45: [slurm_ident] const slurmFiles = files.filter(file => file.endsWith(".slurm"));
+src/fsTools.js:48: [slurm_ident] text: slurmFiles.join("\n"),
+src/fsTools.js:52: [slurm_ident] const listSlurmFilesTool = new Tool(
+src/fsTools.js:53: [slurm_ident] "list-slurm-files",
+src/fsTools.js:54: [slurm_ident] "List all Slurm files in the current directory",
+src/fsTools.js:56: [slurm_ident] listSlurmFiles,
+src/fsTools.js:59: [slurm_ident] async function createSlurmFile({ filename, content }) {
+src/fsTools.js:60: [slurm_ident] if (!filename.endsWith(".slurm")) {
+src/fsTools.js:61: [slurm_ident] filename += ".slurm";
+src/fsTools.js:64: [slurm_ident] logger.info(`Slurm file created successfully: ${filename}`);
+src/fsTools.js:67: [slurm_ident] text: "Slurm file created successfully: " + filename,
+src/fsTools.js:71: [slurm_ident] const createSlurmFileTool = new Tool(
+src/fsTools.js:72: [slurm_ident] "create-slurm-file",
+src/fsTools.js:73: [slurm_ident] "Create a Slurm file",
+src/fsTools.js:75: [slurm_ident] filename: z.string().describe("The name of the Slurm file, the filename should have the .slurm extension, e.g. job.slurm"),
+src/fsTools.js:76: [slurm_ident] content: z.string().describe("The content of the Slurm file"),
+src/fsTools.js:78: [slurm_ident] createSlurmFile,
+src/fsTools.js:81: [slurm_ident] export { getSlurmTemplateFileTool, listSlurmFilesTool, createSlurmFileTool };
+src/slurmTools.js:3: [slurm_ident] getSlurmJobInfo, cancelSlurmJob, submitSlurmJob, getSlurmClusterInfo, getFinishedSlurmJobInfo
+src/slurmTools.js:4: [slurm_ident] } from "slurmjs";
+src/slurmTools.js:14: [slurm_ident] const res = await getSlurmClusterInfo();
+src/slurmTools.js:34: [hint_c] async function cancelJob({ jobId, reason, confirm }) {
+src/slurmTools.js:41: [hint_c] if (!confirm) {
+src/slurmTools.js:44: [hint_c] text: "Job cancellation is not confirmed",
+src/slurmTools.js:47: [slurm_ident] const res = await cancelSlurmJob(jobId);
+src/slurmTools.js:63: [slurm_ident] "Cancel a Slurm job",
+src/slurmTools.js:67: [hint_c] confirm: z.boolean().describe("Whether to confirm the cancellation"),
+src/slurmTools.js:72: [slurm_ident] async function listSlurmJobs() {
+src/slurmTools.js:73: [slurm_ident] const jobs = await getSlurmJobInfo({u: username});
+src/slurmTools.js:83: [slurm_ident] text: "Failed to get Slurm jobs",
+src/slurmTools.js:88: [slurm_ident] const listSlurmJobsTool = new Tool(
+src/slurmTools.js:89: [slurm_ident] "list-slurm-jobs",
+src/slurmTools.js:90: [slurm_ident] "List all Slurm jobs",
+src/slurmTools.js:92: [slurm_ident] listSlurmJobs,
+src/slurmTools.js:96: [slurm_ident] const res = await submitSlurmJob(jobFile);
+src/slurmTools.js:110: [slurm_ident] const submitSlurmJobTool = new Tool(
+src/slurmTools.js:111: [slurm_ident] "submit-slurm-job",
+src/slurmTools.js:112: [slurm_ident] "Submit a Slurm job",
+src/slurmTools.js:114: [slurm_ident] jobFile: z.string().describe("The path to the Slurm job file"),
+src/slurmTools.js:120: [slurm_ident] const jobs = await getFinishedSlurmJobInfo({u: username});
+src/slurmTools.js:146: [slurm_ident] text: "Failed to get finished Slurm jobs: " + (jobs.error ?? "unknown error"),
+src/slurmTools.js:152: [slurm_ident] "get-slurm-finished-jobs",
+src/slurmTools.js:153: [slurm_ident] "Get the finished Slurm jobs",
+src/slurmTools.js:155: [slurm_ident] option: z.enum(["all", "id"]).describe("The option to get the finished Slurm jobs"),
+src/slurmTools.js:157: [slurm_ident] "The ID of the job to get the finished Slurm jobs, when option is all, this parameter can be omitted"
+src/slurmTools.js:163: [slurm_ident] export { cancelJobTool, listSlurmJobsTool, submitSlurmJobTool, getClusterInfoTool, getFinishedJobsTool };
+src/utils.js:16: [slurm_ident] const softwareDir = path.join(homeDir, ".slurm-mcp");
+src/utils.js:30: [MCP] server.registerTool(

@@ -1,0 +1,92 @@
+server.py:2: [slurm_ident] """Slurm MCP Server — manage Slurm cluster resources via MCP protocol.
+server.py:5: [slurm_ident] Via SSH:       ssh user@cluster "cd /path/to/slurm-mcp && .venv/bin/python server.py"
+server.py:16: [MCP] from mcp.server.fastmcp import FastMCP
+server.py:22: [slurm_ident] HOME_DIR = os.environ.get("SLURM_MCP_HOME_DIR", f"/home1/{USER}")
+server.py:23: [slurm_ident] DATA_DIR = os.environ.get("SLURM_MCP_DATA_DIR", f"/home/{USER}")
+server.py:24: [slurm_ident] SCRATCH_DIR = os.environ.get("SLURM_MCP_SCRATCH_DIR", "/scratch")
+server.py:25: [slurm_ident] HOME_QUOTA_GB = int(os.environ.get("SLURM_MCP_HOME_QUOTA_GB", "500"))
+server.py:30: [slurm_ident] PREAMBLE = os.environ.get("SLURM_MCP_PREAMBLE", "").strip()
+server.py:36: [SLURM] # Terminal sacct states — stop polling once a watched job reaches one.
+server.py:54: [MCP,slurm_ident] mcp = FastMCP("slurm-cluster")
+server.py:145: [slurm_ident] # Slurm Job Tools
+server.py:148: [MCP] @mcp.tool()
+server.py:163: [SLURM] """Submit a Slurm job via sbatch.
+server.py:165: [slurm_ident] Provide either ``script_path`` (existing .sh/.slurm file on the cluster)
+server.py:167: [SLURM] Additional sbatch flags can be passed via ``extra_args`` as a string.
+server.py:182: [slurm_ident] fd, tmp_path = tempfile.mkstemp(suffix=".sh", dir=tmp_dir, prefix="slurm_job_")
+server.py:191: [SLURM] # Build sbatch command
+server.py:192: [SLURM] cmd: list[str] = ["sbatch"]
+server.py:227: [MCP] @mcp.tool()
+server.py:233: [SLURM] """List Slurm jobs for the current user (or specified user) via squeue."""
+server.py:235: [SLURM] "squeue",
+server.py:259: [MCP] @mcp.tool()
+server.py:261: [slurm_ident] """Cancel a Slurm job. job_id can be a single ID or comma-separated list."""
+server.py:262: [SLURM] cmd = ["scancel"]
+server.py:273: [MCP] @mcp.tool()
+server.py:275: [SLURM] """Get detailed job info via sacct. Works for running and completed jobs."""
+server.py:280: [SLURM] cmd = ["sacct", "-j", str(job_id), f"--format={fmt}", "--parsable2", "--noheader"]
+server.py:301: [MCP] @mcp.tool()
+server.py:308: [slurm_ident] """Read the stdout/stderr output of a Slurm job.
+server.py:310: [slurm_ident] Provide ``job_id`` (auto-finds the default slurm-<id>.out file)
+server.py:317: [SLURM] # Determine working directory from sacct
+server.py:319: [SLURM] ["sacct", "-j", str(job_id), "--format=WorkDir", "--parsable2", "--noheader"]
+server.py:326: [slurm_ident] candidates = [f"slurm-{job_id}{ext}", f"slurm-{job_id}.out", f"{job_id}{ext}"]
+server.py:361: [SLURM] Strategy: prefer squeue (live, fast, works without slurmdbd) while the
+server.py:362: [SLURM,hint_b] job is in the queue. Fall back to sacct for terminal state after the job
+server.py:365: [slurm_ident] a row before giving up, which handles flaky slurmdbd).
+server.py:367: [SLURM] # 1) squeue — live state for pending/running/completing jobs
+server.py:369: [SLURM] ["squeue", "-j", str(job_id), "--format=%i|%j|%T|%M|%l|%R|%P", "--noheader"],
+server.py:379: [SLURM] f"State: {state} (via squeue)",
+server.py:386: [SLURM] # 2) sacct — terminal state after the job left the queue
+server.py:389: [SLURM] ["sacct", "-j", str(job_id), f"--format={fmt}", "--parsable2", "--noheader"],
+server.py:397: [SLURM] # sacct appends " by <uid>" on CANCELLED; strip.
+server.py:402: [SLURM] f"State: {state_raw} (via sacct)",
+server.py:418: [SLURM] detail = f"Job {job_id}: not in squeue; sacct unavailable (slurmdbd down)"
+server.py:420: [SLURM] detail = f"Job {job_id}: not found in squeue or sacct"
+server.py:426: [SLURM] # Tolerate a few UNKNOWN polls: job may have just finished before sacct
+server.py:427: [slurm_ident] # indexed it, or slurmdbd may be flaky. After this many in a row we treat
+server.py:429: [hint_d] MAX_UNKNOWN = 3
+server.py:446: [SLURM] f"{summary}\n(Final state unknown — sacct may be unavailable.)"
+server.py:458: [MCP] @mcp.tool()
+server.py:462: [SLURM] Polls ``squeue``/``sacct`` every ``interval`` seconds (min 10). Records the
+server.py:466: [hint_c] ``slack-notify`` skill after watching confirms a terminal state.
+server.py:504: [MCP] @mcp.tool()
+server.py:527: [MCP] @mcp.tool()
+server.py:569: [MCP] @mcp.tool()
+server.py:597: [MCP] @mcp.tool()
+server.py:629: [MCP] @mcp.tool()
+server.py:656: [MCP] @mcp.tool()
+server.py:704: [MCP] @mcp.tool()
+server.py:713: [hint_c] Set ``force=True`` to confirm the deletion (required).
+server.py:739: [hint_c] f"Confirm deletion of directory '{path}' ({size}). "
+server.py:744: [hint_c] f"Confirm deletion of '{path}' ({size:,} bytes). "
+server.py:763: [MCP] @mcp.tool()
+server.py:790: [MCP] @mcp.tool()
+server.py:822: [MCP] @mcp.tool()
+server.py:824: [slurm_ident] """Show Slurm cluster overview: partitions, nodes, GPU availability."""
+server.py:827: [SLURM] out, _, rc = await _run("sinfo --format='%P|%a|%l|%D|%T|%G' --noheader")
+server.py:837: [SLURM] "sinfo -N --format='%N|%P|%T|%c|%m|%G' --noheader"
+setup.sh:2: [slurm_ident] # Setup script for slurm-mcp server
+setup.sh:8: [slurm_ident] echo "=== Setting up Slurm MCP Server ==="
+setup.sh:44: [MCP] "mcpServers": {
+setup.sh:45: [slurm_ident] "slurm": {
+setup.sh:48: [slurm_ident] "cd /path/to/slurm-mcp && .venv/bin/python server.py"]
+setup.sh:53: [slurm_ident] echo "Replace YOUR_USER@YOUR_CLUSTER_HOST and /path/to/slurm-mcp with your actual values."
+tests/conftest.py:30: [MCP] mcp_server = types.ModuleType("mcp.server")
+tests/conftest.py:31: [MCP] mcp_fastmcp = types.ModuleType("mcp.server.fastmcp")
+tests/conftest.py:32: [MCP] mcp_fastmcp.FastMCP = _StubMCP
+tests/conftest.py:34: [MCP] sys.modules["mcp.server"] = mcp_server
+tests/conftest.py:35: [MCP] sys.modules["mcp.server.fastmcp"] = mcp_fastmcp
+tests/test_server.py:3: [slurm_ident] Runs without a Slurm cluster: _run is monkeypatched to return canned responses.
+tests/test_server.py:121: [SLURM,hint_b] # _poll_job_state — squeue-first with sacct fallback
+tests/test_server.py:146: [SLURM] assert "via squeue" in summary
+tests/test_server.py:149: [SLURM] assert fake.calls == ["squeue"], "sacct should NOT be called when squeue has the job"
+tests/test_server.py:168: [SLURM] ("", "", 0),            # squeue empty (job left the queue)
+tests/test_server.py:169: [SLURM] (sacct_rows, "", 0),    # sacct has final state
+tests/test_server.py:176: [SLURM] assert "via sacct" in summary
+tests/test_server.py:178: [SLURM] assert fake.calls == ["squeue", "sacct"]
+tests/test_server.py:182: [SLURM] # sacct reports "CANCELLED by <uid>" for user cancellations
+tests/test_server.py:193: [slurm_ident] async def test_slurmdbd_down_returns_unknown_with_detail(self, monkeypatch):
+tests/test_server.py:194: [SLURM] # squeue empty + sacct fails with slurmdbd connection refused
+tests/test_server.py:197: [SLURM] ("", "sacct: error: Connection refused", 1),
+tests/test_server.py:204: [slurm_ident] assert "unavailable" in summary.lower() or "slurmdbd" in summary.lower()

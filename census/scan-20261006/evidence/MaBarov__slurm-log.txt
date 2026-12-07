@@ -1,0 +1,600 @@
+build.rs:4: [slurm_ident] println!("cargo:rerun-if-env-changed=SLURM_LOG_TEST_BUILD");
+build.rs:5: [slurm_ident] println!("cargo:rerun-if-env-changed=SLURM_LOG_TEST_RELEASE_PUBLIC_KEY");
+build.rs:6: [slurm_ident] println!("cargo:rustc-check-cfg=cfg(slurm_log_test_build)");
+build.rs:8: [slurm_ident] if env::var("SLURM_LOG_TEST_BUILD").as_deref() == Ok("1") {
+build.rs:9: [slurm_ident] let key = env::var("SLURM_LOG_TEST_RELEASE_PUBLIC_KEY")
+build.rs:10: [slurm_ident] .expect("SLURM_LOG_TEST_RELEASE_PUBLIC_KEY is required with SLURM_LOG_TEST_BUILD=1");
+build.rs:14: [slurm_ident] "SLURM_LOG_TEST_RELEASE_PUBLIC_KEY must be a 32-byte Ed25519 public key encoded as 64 hexadecimal characters"
+build.rs:16: [slurm_ident] println!("cargo:rustc-cfg=slurm_log_test_build");
+build.rs:17: [slurm_ident] println!("cargo:rustc-env=SLURM_LOG_TEST_RELEASE_PUBLIC_KEY={key}");
+coverage.sh:3: [slurm_ident] # Builds only in a temporary directory and never contacts Slurm or SSH.
+coverage.sh:16: [slurm_ident] # Process coverage is fully hermetic and must resolve the fake Slurm/SSH/tmux
+coverage.sh:28: [slurm_ident] SLURM_LOG_TEST_BUILD=1 SLURM_LOG_TEST_RELEASE_PUBLIC_KEY=$test_public_key \
+coverage.sh:30: [slurm_ident] binary=$CARGO_TARGET_DIR/release/slurm-log
+coverage.sh:35: [MCP] smart_close setup_wizard mcp_server mcp_setup mutation_bindings mcp_owner_isolation; do
+coverage.sh:40: [slurm_ident] env -u SLURM_LOG_TEST_BUILD -u SLURM_LOG_TEST_RELEASE_PUBLIC_KEY \
+coverage.sh:41: [slurm_ident] SLURM_LOG_TEST_BINARY=$binary "$project_dir/tests/$name.sh"
+coverage.sh:43: [slurm_ident] SLURM_LOG_TEST_BUILD=1 SLURM_LOG_TEST_RELEASE_PUBLIC_KEY=$test_public_key \
+coverage.sh:44: [slurm_ident] SLURM_LOG_TEST_BINARY=$binary sh "$project_dir/tests/$name.sh"
+coverage.sh:46: [slurm_ident] SLURM_LOG_TEST_BUILD=1 SLURM_LOG_TEST_RELEASE_PUBLIC_KEY=$test_public_key \
+coverage.sh:47: [slurm_ident] SLURM_LOG_TEST_BINARY=$binary "$project_dir/tests/$name.sh"
+coverage.sh:51: [slurm_ident] minimum=${SLURM_LOG_COVERAGE_MINIMUM:-93}
+coverage.sh:53: [slurm_ident] if test -n "${SLURM_LOG_COVERAGE_LCOV:-}"; then
+coverage.sh:54: [slurm_ident] cargo llvm-cov report --release --lcov --output-path "$SLURM_LOG_COVERAGE_LCOV"
+install.sh:2: [slurm_ident] # slurm-log portable installer
+install.sh:4: [slurm_ident] # Downloads or builds and installs slurm-log for the current user, writes an
+install.sh:12: [slurm_ident] #   --local-user USER       Local SLURM owner (default: $USER)
+install.sh:13: [slurm_ident] #   --remote-user USER      Remote SLURM owner (default: local user)
+install.sh:38: [slurm_ident] release_version=${SLURM_LOG_VERSION:-latest}
+install.sh:39: [slurm_ident] release_public_key_file=${SLURM_LOG_RELEASE_PUBLIC_KEY_FILE:-}
+install.sh:120: [slurm_ident] config_dir=$config_home/slurm-log
+install.sh:122: [slurm_ident] [ -n "$state_path" ] || state_path=$state_home/slurm-log/state.json
+install.sh:133: [SLURM] if ! command -v squeue >/dev/null 2>&1 || ! command -v scontrol >/dev/null 2>&1; then
+install.sh:134: [SLURM] printf 'Warning: local squeue/scontrol not found; remote-only use may still work.\n' >&2
+install.sh:143: [slurm_ident] binary=$script_dir/target/release/slurm-log
+install.sh:192: [hint_d] for (n = 1; n <= 3; n++) {
+install.sh:249: [slurm_ident] [ "$header" = slurm-log-release-v1 ] || return 2
+install.sh:295: [slurm_ident] release_root=${SLURM_LOG_RELEASE_ROOT:-https://github.com/MaBarov/slurm-log/releases}
+install.sh:305: [slurm_ident] asset=slurm-log-linux-$architecture.tar.gz
+install.sh:312: [slurm_ident] printf 'Downloading signed slurm-log %s for Linux %s...\n' "$release_version" "$architecture"
+install.sh:327: [slurm_ident] -C "$release_tmp/payload" slurm-log/bin/slurm-log; then
+install.sh:331: [slurm_ident] candidate=$release_tmp/payload/slurm-log/bin/slurm-log
+install.sh:342: [slurm_ident] [ "$candidate_version" = "slurm-log $manifest_version" ] || {
+install.sh:352: [slurm_ident] elif [ -x "$script_dir/bin/slurm-log" ]; then
+install.sh:353: [slurm_ident] binary=$script_dir/bin/slurm-log
+install.sh:370: [slurm_ident] candidate_version=${candidate_version#slurm-log }
+install.sh:372: [slurm_ident] printf 'Binary did not report a strict slurm-log version: %s\n' "$binary" >&2
+install.sh:375: [slurm_ident] installed_binary=$prefix/bin/slurm-log
+install.sh:378: [slurm_ident] installed_version=${installed_version#slurm-log }
+install.sh:380: [slurm_ident] printf 'Refusing to replace slurm-log %s with older %s; use --allow-downgrade only deliberately.\n' \
+install.sh:388: [slurm_ident] install -m 755 "$binary" "$prefix/bin/slurm-log"
+install.sh:410: [slurm_ident] "$prefix/bin/slurm-log" setup
+install.sh:412: [slurm_ident] printf '\nSetup needs a terminal and was skipped. Run: %s/bin/slurm-log setup\n' "$prefix"
+install.sh:426: [slurm_ident] printf '\n# slurm-log user installation\nexport PATH="%s/bin:$PATH"\n' "$prefix" >>"$HOME/.bashrc"
+install.sh:436: [slurm_ident] printf '\nInstalled: %s/bin/slurm-log\n' "$prefix"
+install.sh:439: [slurm_ident] printf 'Try:       slurm-log\n'
+install.sh:440: [slurm_ident] printf 'Help:      slurm-log --help\n'
+package.sh:8: [slurm_ident] output=${1:-$script_dir/dist/slurm-log-linux-$architecture.tar.gz}
+package.sh:13: [slurm_ident] if [ "${SLURM_LOG_TEST_BUILD:-}" = 1 ]; then
+package.sh:14: [slurm_ident] release_public_key=${SLURM_LOG_TEST_RELEASE_PUBLIC_KEY:-}
+package.sh:39: [slurm_ident] build_target=${SLURM_LOG_TARGET:-}
+package.sh:42: [slurm_ident] release_binary=$script_dir/target/$build_target/release/slurm-log
+package.sh:45: [slurm_ident] release_binary=$script_dir/target/release/slurm-log
+package.sh:50: [slurm_ident] if [ -n "${SLURM_LOG_PACKAGE_BINARY:-}" ]; then
+package.sh:51: [slurm_ident] [ "${SLURM_LOG_ALLOW_PACKAGE_BINARY:-}" = 1 ] || {
+package.sh:52: [slurm_ident] printf '%s\n' 'SLURM_LOG_PACKAGE_BINARY is test-only; set SLURM_LOG_ALLOW_PACKAGE_BINARY=1 explicitly.' >&2
+package.sh:55: [slurm_ident] release_binary=$SLURM_LOG_PACKAGE_BINARY
+package.sh:63: [slurm_ident] mkdir -p "$tmp_dir/slurm-log/bin"
+package.sh:65: [slurm_ident] cp -R "$script_dir/$item" "$tmp_dir/slurm-log/"
+package.sh:67: [slurm_ident] install -m 755 "$release_binary" "$tmp_dir/slurm-log/bin/slurm-log"
+package.sh:68: [slurm_ident] tar -C "$tmp_dir" -czf "$output" slurm-log
+package.sh:79: [slurm_ident] printf 'slurm-log-release-v1\nversion=%s\ntarget=%s\narchive=%s\nsha256=%s\nsize=%s\n' \
+security-audit.sh:19: [slurm_ident] cargo geiger --manifest-path "$manifest" --package slurm-log --locked --forbid-only --quiet \
+security-audit.sh:25: [slurm_ident] if ! grep -Eq '^:\) slurm-log [0-9]+\.[0-9]+\.[0-9]+' "$geiger_log"; then
+security-audit.sh:26: [slurm_ident] printf 'cargo geiger did not verify slurm-log has forbid(unsafe_code).\n' >&2
+security-audit.sh:29: [slurm_ident] printf 'all slurm-log dependency security checks passed\n'
+src/app.rs:10: [slurm_ident] bail!("--binary is only valid with `slurm-log update`");
+src/app.rs:13: [slurm_ident] bail!("--purge is only valid with `slurm-log uninstall`");
+src/app.rs:15: [slurm_ident] slurm::validate_query(&args.cluster, "all")?;
+src/app.rs:202: [slurm_ident] env::var_os("SLURM_LOG_DETAILS_COMPACT").is_some(),
+src/app.rs:204: [slurm_ident] if env::var_os("SLURM_LOG_DETAILS_PANE").is_some()
+src/app.rs:232: [slurm_ident] let (jobs, _, _) = slurm::all_jobs(&config, &args.cluster, "all", args.archive)?;
+src/app.rs:286: [slurm_ident] let (snapshot, ledger, warnings) = slurm::all_jobs(&config, &args.cluster, "all", false)?;
+src/app.rs:298: [slurm_ident] slurm::visible_jobs(snapshot.clone(), &ledger, slurm::HistoryMode::Live, true)
+src/app.rs:302: [slurm_ident] let mut jobs = slurm::visible_jobs(snapshot, &ledger, slurm::HistoryMode::Live, false);
+src/app.rs:320: [slurm_ident] slurm::HistoryMode::Live,
+src/app.rs:340: [slurm_ident] if slurm::terminal_path(&config, &cluster.name, &args.mode).is_ok() {
+src/app.rs:370: [slurm_ident] slurm::HistoryMode::All
+src/app.rs:372: [slurm_ident] slurm::HistoryMode::Live
+src/app.rs:374: [slurm_ident] let (jobs, ledger, warnings) = slurm::all_jobs(
+src/app.rs:380: [slurm_ident] let blocked_count = slurm::visible_jobs(jobs.clone(), &ledger, history_mode, true)
+src/app.rs:384: [slurm_ident] let jobs = slurm::visible_jobs(jobs, &ledger, history_mode, filter == "blocked");
+src/bank.rs:87: [SLURM] .context("securely open configured sbatch bank")?;
+src/bank.rs:116: [SLURM] || child.extension().and_then(|value| value.to_str()) != Some("sbatch")
+src/bank.rs:155: [hint_b] let fallback = child
+src/bank.rs:159: [hint_b] let name = directive_job_name(&directives).unwrap_or_else(|| fallback.into());
+src/bank.rs:195: [SLURM] if let Some(directive) = line.strip_prefix("#SBATCH") {
+src/bank.rs:237: [slurm_ident] "slurm-log-bank-scan-{}-{nonce}.msgpack",
+src/bank.rs:259: [SLURM] .context("start isolated sbatch bank scan")?;
+src/bank.rs:266: [SLURM] bail!("sbatch bank scanner exited with {status}");
+src/bank.rs:281: [SLURM] return Err(error).context("check isolated sbatch bank scan");
+src/bank.rs:287: [SLURM] let payload = rmp_serde::from_read(reader).context("read isolated sbatch bank scan")?;
+src/bank.rs:306: [hint_b] .unwrap_or_else(|_| fallback_name(root)),
+src/bank.rs:314: [hint_b] name: fallback_name(root),
+src/bank/bundle.rs:9: [hint_c] // preview-then-submit flow, which is the separate execution approval.
+src/bank/bundle.rs:26: [SLURM] bail!("no sbatch banks are configured");
+src/bank/bundle.rs:145: [slurm_ident] bundle.extend_from_slice(b"slurm-log-bundle-v1\n");
+src/bank/bundle.rs:201: [slurm_ident] format!("~/.cache/slurm-log/bundles/{sha256}.bundle")
+src/bank/cache.rs:55: [SLURM] || path.extension().and_then(|value| value.to_str()) != Some("sbatch")
+src/bank/catalog.rs:59: [hint_b] Ok(fallback_name(&canonical))
+src/bank/catalog.rs:62: [hint_b] fn fallback_name(path: &Path) -> String {
+src/bank/catalog.rs:66: [SLURM] .unwrap_or("Sbatch Bank")
+src/bank/catalog.rs:83: [SLURM] bail!("no sbatch bank configured; run slurm-log setup");
+src/bank/catalog.rs:116: [hint_b] name: fallback_name(&configured.path),
+src/bank/catalog.rs:129: [hint_b] name: fallback_name(&configured.path),
+src/bank/catalog.rs:296: [SLURM] let remote = remote_scheduler_command("sbatch", &args, Some(&target.working_directory));
+src/bank/catalog.rs:300: [SLURM] "sbatch",
+src/bank/catalog.rs:309: [SLURM] bail!("sbatch returned an invalid job ID: {:?}", output.trim());
+src/bank/catalog.rs:314: [SLURM] "remote sbatch did not return a controller identity for configured controller {:?}",
+src/bank/catalog.rs:322: [SLURM] "sbatch submitted to controller {actual_controller:?}, not configured controller {:?}",
+src/bank/catalog.rs:327: [SLURM] bail!("sbatch returned malformed parsable output: {:?}", output.trim());
+src/bank/catalog.rs:329: [slurm_ident] crate::slurm::invalidate_caches(config);
+src/bank/catalog.rs:345: [slurm_ident] let fresh = crate::slurm::fresh_cancellable_job(config, &job.cluster, &job.id)?;
+src/bank/catalog.rs:378: [SLURM] let command = remote_scheduler_command("scancel", &args, None);
+src/bank/catalog.rs:381: [SLURM] text("scancel", &args).map(|_| ())
+src/bank/catalog.rs:387: [slurm_ident] crate::slurm::invalidate_caches(config);
+src/bank/preflight.rs:3: [SLURM] // A preflight probe is a tiny fixed sbatch script whose scheduling
+src/bank/preflight.rs:6: [SLURM] // strict scheduling-only allowlist and applied by rewriting `#SBATCH`
+src/bank/preflight.rs:9: [SLURM,hint_c] /// The only `#SBATCH` options a resubmission preview may override. Values
+src/bank/preflight.rs:26: [SLURM] /// Extract `(partition, gres)` scheduling constraints from sbatch directives.
+src/bank/preflight.rs:27: [slurm_ident] /// Both long and short Slurm spellings are accepted; values are validated to
+src/bank/preflight.rs:60: [SLURM] /// argument must already have the `#SBATCH` prefix removed.
+src/bank/preflight.rs:76: [SLURM] /// Canonical scheduling key for a `#SBATCH` option token, including attached
+src/bank/preflight.rs:134: [slurm_ident] // Validate a Slurm `--dependency` value: comma-separated `type:jobid[:jobid...]`
+src/bank/preflight.rs:186: [SLURM] script.push_str(&format!("#SBATCH --job-name={job_name}\n"));
+src/bank/preflight.rs:187: [SLURM] script.push_str("#SBATCH --time=00:05:00\n");
+src/bank/preflight.rs:188: [SLURM] script.push_str("#SBATCH --ntasks=1 --cpus-per-task=1 --mem=1G\n");
+src/bank/preflight.rs:190: [SLURM] script.push_str(&format!("#SBATCH --partition={partition}\n"));
+src/bank/preflight.rs:193: [SLURM] script.push_str(&format!("#SBATCH --gres={gres}\n"));
+src/bank/preflight.rs:196: [slurm_ident] "echo \"slurm-log preflight begin\"\n\
+src/bank/preflight.rs:198: [hint_a] nvidia-smi -L 2>/dev/null || true\n\
+src/bank/preflight.rs:199: [slurm_ident] echo \"slurm-log preflight end\"\n",
+src/bank/preflight.rs:238: [SLURM] /// Rewrite `#SBATCH` scheduling lines according to the validated overrides.
+src/bank/preflight.rs:239: [SLURM] /// Lines for overridden options are dropped and one `#SBATCH --key=value` line
+src/bank/preflight.rs:252: [SLURM] if trimmed.starts_with("#SBATCH") {
+src/bank/preflight.rs:254: [SLURM] let directive = trimmed.trim_start_matches('#').trim_start_matches("SBATCH").trim();
+src/bank/preflight.rs:260: [SLURM] output.push_str(&format!("#SBATCH --{key}={value}\n"));
+src/bank/preflight.rs:270: [SLURM] prefix.push_str(&format!("#SBATCH --{key}={value}\n"));
+src/bank/provenance.rs:55: [SLURM,hint_c] /// Reject an sbatch directive that would send a previewed script to a
+src/bank/provenance.rs:56: [slurm_ident] /// controller other than the selected target.  Both long and short Slurm
+src/bank/provenance.rs:92: [slurm_ident] // Slurm accepts `-Mcontroller` as well as `-M controller` and
+src/bank/provenance.rs:106: [SLURM] .context("sbatch routing directive requires one controller name")?;
+src/bank/provenance.rs:108: [SLURM] bail!("sbatch routing directive must contain exactly one controller name");
+src/bank/scan.rs:1: [SLURM] // sbatch bank scanning: SecureDir walk, directives parsing, cache, and the
+src/bank/scan.rs:2: [slurm_ident] // isolated worker used by `slurm-log bank-scan-worker`.
+src/bank/scan.rs:9: [SLURM] .context("securely open configured sbatch bank")?;
+src/bank/scan.rs:38: [SLURM] || child.extension().and_then(|value| value.to_str()) != Some("sbatch")
+src/bank/scan.rs:73: [hint_b] let fallback = child
+src/bank/scan.rs:77: [hint_b] let name = directive_job_name(&directives).unwrap_or_else(|| fallback.into());
+src/bank/scan.rs:111: [SLURM] if let Some(directive) = line.strip_prefix("#SBATCH") {
+src/bank/scan.rs:136: [slurm_ident] const DECLARED_RESULT_MARKER: &str = "#SLURM_LOG-RESULT:";
+src/bank/scan.rs:138: [slurm_ident] /// Extract basename globs declared with `#SLURM_LOG-RESULT: <glob>` comment
+src/bank/scan.rs:228: [SLURM] || path.extension().and_then(|value| value.to_str()) != Some("sbatch")
+src/bank/scan.rs:315: [slurm_ident] "slurm-log-bank-scan-{}-{nonce}.msgpack",
+src/bank/scan.rs:337: [SLURM] .context("start isolated sbatch bank scan")?;
+src/bank/scan.rs:344: [SLURM] bail!("sbatch bank scanner exited with {status}");
+src/bank/scan.rs:359: [SLURM] return Err(error).context("check isolated sbatch bank scan");
+src/bank/scan.rs:365: [SLURM] let payload = rmp_serde::from_read(reader).context("read isolated sbatch bank scan")?;
+src/bank/scan.rs:384: [hint_b] .unwrap_or_else(|_| fallback_name(root)),
+src/bank/scan.rs:390: [hint_b] name: fallback_name(root),
+src/bank/submit.rs:1: [SLURM] // Submit, cancel, and verified-cancel for the sbatch bank.
+src/bank/submit.rs:16: [SLURM] let remote = remote_scheduler_command("sbatch", &args, Some(&target.working_directory));
+src/bank/submit.rs:20: [SLURM] "sbatch",
+src/bank/submit.rs:29: [SLURM] bail!("sbatch returned an invalid job ID: {:?}", output.trim());
+src/bank/submit.rs:34: [SLURM] "remote sbatch did not return a controller identity for configured controller {:?}",
+src/bank/submit.rs:43: [SLURM] "sbatch submitted to controller {actual_controller:?}, not configured controller {:?}",
+src/bank/submit.rs:48: [SLURM] bail!("sbatch returned malformed parsable output: {:?}", output.trim());
+src/bank/submit.rs:50: [slurm_ident] crate::slurm::invalidate_caches(config);
+src/bank/submit.rs:66: [slurm_ident] let fresh = crate::slurm::fresh_cancellable_job(config, &job.cluster, &job.id)?;
+src/bank/submit.rs:99: [SLURM] let command = remote_scheduler_command("scancel", &args, None);
+src/bank/submit.rs:102: [SLURM] text("scancel", &args).map(|_| ())
+src/bank/submit.rs:108: [slurm_ident] crate::slurm::invalidate_caches(config);
+src/bank/tests.rs:10: [slurm_ident] state_path: PathBuf::from("/tmp/slurm-log-bank-test.json"),
+src/bank/tests.rs:11: [slurm_ident] executable: PathBuf::from("slurm-log"),
+src/bank/tests.rs:41: [SLURM] root.path().join("effective.sbatch"),
+src/bank/tests.rs:42: [SLURM] b"#!/bin/sh\n#SBATCH --job-name=effective\necho start\n#SBATCH --job-name=ignored\n",
+src/bank/tests.rs:46: [SLURM] root.path().join("unsafe.sbatch"),
+src/bank/tests.rs:47: [SLURM] b"#!/bin/sh\n#SBATCH --job-name=bad\x1b]52;c;clipboard\x07\n",
+src/bank/tests.rs:64: [SLURM] fs::write(root.path().join("z.sbatch"), b"#!/bin/sh\n#SBATCH -J top\n").unwrap();
+src/bank/tests.rs:66: [SLURM] root.path().join("group/nested/a.sbatch"),
+src/bank/tests.rs:67: [SLURM] b"#SBATCH --job-name=deep\n",
+src/bank/tests.rs:70: [SLURM] fs::write(root.path().join("ignored.sh"), b"#SBATCH -J ignored\n").unwrap();
+src/bank/tests.rs:72: [SLURM] root.path().join("z.sbatch"),
+src/bank/tests.rs:73: [SLURM] root.path().join("link.sbatch"),
+src/bank/tests.rs:79: [SLURM] assert_eq!(scripts[0].relative, PathBuf::from("group/nested/a.sbatch"));
+src/bank/tests.rs:89: [SLURM] fs::write(deep.join("too-deep.sbatch"), b"#!/bin/sh\n").unwrap();
+src/bank/tests.rs:120: [hint_b] assert_eq!(fallback_name(&unnamed), "plain-bank");
+src/bank/tests.rs:130: [SLURM] fs::write(left.join("same.sbatch"), b"#!/bin/sh\n").unwrap();
+src/bank/tests.rs:131: [SLURM] fs::write(right.join("same.sbatch"), b"#!/bin/sh\n").unwrap();
+src/bank/tests.rs:187: [SLURM] infer_script_origin(&script("cluster/cispa_train.sbatch"), &config).as_deref(),
+src/bank/tests.rs:191: [SLURM] infer_script_origin(&script("cluster/sprint1_eval.sbatch"), &config).as_deref(),
+src/bank/tests.rs:195: [SLURM] infer_script_origin(&script("cluster/eval.sbatch"), &config),
+src/bank/tests.rs:214: [SLURM] script("one/two/train.sbatch", None),
+src/bank/tests.rs:215: [SLURM] script("one/eval.sbatch", Some("local")),
+src/bank/tests.rs:216: [SLURM] script("top.sbatch", None),
+src/bank/tests.rs:217: [SLURM] script("remote-only.sbatch", Some("remote")),
+src/bank/tests.rs:291: [SLURM] relative: PathBuf::from("run.sbatch"),
+src/bank/tests.rs:324: [SLURM] fs::write(root.join("run.sbatch"), b"#!/bin/sh\n").unwrap();
+src/bank/tests.rs:345: [SLURM] fs::write(root.join("nested/added.sbatch"), b"#!/bin/sh\n").unwrap();
+src/bank/tests.rs:349: [SLURM] fs::write(root.join("run.sbatch"), b"#!/bin/sh\ntrue\n").unwrap();
+src/bank/tests.rs:353: [SLURM] fs::remove_file(root.join("nested/added.sbatch")).unwrap();
+src/bank/tests.rs:370: [SLURM] relative: PathBuf::from(format!("jobs/{id}.sbatch")),
+src/bank/tests.rs:374: [SLURM] bytes: b"#!/bin/sh\n#SBATCH --time=1:00:00\n".to_vec(),
+src/bank/tests.rs:400: [SLURM] relative: PathBuf::from(format!("group-{}/job-{index}.sbatch", index % 100)),
+src/bank/tests/bundle.rs:109: [slurm_ident] executable: PathBuf::from("slurm-log"),
+src/bank/tests/bundle.rs:237: [slurm_ident] let config = bundle_config(Vec::new(), PathBuf::from("/var/slurm-log/state.json"));
+src/bank/tests/bundle.rs:240: [slurm_ident] PathBuf::from("/var/slurm-log/bundles")
+src/bank/tests/bundle.rs:244: [slurm_ident] "~/.cache/slurm-log/bundles/abc123.bundle"
+src/bank/tests/coverage.rs:9: [slurm_ident] state_path: PathBuf::from("/tmp/slurm-log-bank-coverage.json"),
+src/bank/tests/coverage.rs:10: [slurm_ident] executable: PathBuf::from("slurm-log"),
+src/bank/tests/coverage.rs:52: [SLURM] fs::write(repo.join("untracked.sbatch"), b"#!/bin/sh\n").unwrap();
+src/bank/tests/coverage.rs:71: [SLURM] relative: PathBuf::from("node12/train.sbatch"),
+src/bank/tests/coverage.rs:81: [hint_b] /// Fall back to the directory name only when no ancestor carries a `.git`
+src/bank/tests/coverage.rs:114: [SLURM] let path = root.join(format!("large-{index:02}.sbatch"));
+src/bank/tests/coverage.rs:118: [SLURM] fs::write(root.join("zz-tiny.sbatch"), b"#!/bin/sh\n").unwrap();
+src/bank/tests/coverage.rs:141: [SLURM] fs::write(root.join("job.sbatch"), b"#!/bin/sh\n").unwrap();
+src/bank/tests/coverage.rs:160: [SLURM] fs::write(root.join(format!("job-{index:06}.sbatch")), b"#!/bin/sh\n").unwrap();
+src/bank/tests/edge.rs:9: [slurm_ident] state_path: PathBuf::from("/tmp/slurm-log-bank-edge.json"),
+src/bank/tests/edge.rs:10: [slurm_ident] executable: PathBuf::from("slurm-log"),
+src/bank/tests/edge.rs:27: [SLURM] let plain = directory.path().join("plain.sbatch");
+src/bank/tests/edge.rs:33: [SLURM] fs::write(root.join(".git/deep/hidden.sbatch"), b"#!/bin/sh\n").unwrap();
+src/bank/tests/edge.rs:34: [SLURM] let huge = root.join("huge.sbatch");
+src/bank/tests/edge.rs:37: [SLURM,hint_b] fs::write(root.join("fallback.sbatch"), b"#SBATCH\n").unwrap();
+src/bank/tests/edge.rs:41: [hint_b] assert_eq!(scripts[0].name, "fallback");
+src/bank/tests/edge.rs:123: [SLURM,hint_b] assert_eq!(fallback_name(Path::new("/")), "Sbatch Bank");
+src/bank/tests/edge.rs:136: [SLURM] relative: PathBuf::from("run.sbatch"),
+src/bank/tests/edge.rs:167: [SLURM] assert!(payload.error.unwrap().contains("configured sbatch bank"));
+src/bank/tests/edge.rs:190: [SLURM] fs::write(first.join("local_train.sbatch"), b"#SBATCH -J first\n").unwrap();
+src/bank/tests/edge.rs:191: [SLURM] fs::write(second.join("eval.sbatch"), b"#SBATCH --job-name=second\n").unwrap();
+src/bank/tests/edge.rs:228: [SLURM,hint_b] assert_eq!(fallback_name(Path::new("/")), "Sbatch Bank");
+src/bank/tests/edge.rs:244: [SLURM] fs::write(directory.path().join("real.sbatch"), b"#!/bin/sh\n").unwrap();
+src/bank/tests/edge.rs:247: [SLURM] directory.path().join("real.sbatch"),
+src/bank/tests/edge.rs:248: [SLURM] directory.path().join("linked.sbatch"),
+src/bank/tests/edge.rs:272: [SLURM] let outside = directory.path().join("outside.sbatch");
+src/bank/tests/edge.rs:274: [SLURM] fs::write(&outside, b"#!/bin/sh\n#SBATCH --job-name=foreign\n").unwrap();
+src/bank/tests/edge.rs:275: [SLURM] fs::hard_link(&outside, root.join("linked.sbatch")).unwrap();
+src/bank/tests/edge.rs:277: [SLURM] root.join("safe.sbatch"),
+src/bank/tests/edge.rs:278: [SLURM] b"#!/bin/sh\n#SBATCH --job-name=safe\n",
+src/bank/tests/edge.rs:284: [SLURM] assert_eq!(scripts[0].relative, PathBuf::from("safe.sbatch"));
+src/bank/tests/edge.rs:293: [hint_c] fn submit_confirmation_uses_crlf_for_every_terminal_line() {
+src/bank/tests/edge.rs:297: [SLURM] relative: PathBuf::from("train.sbatch"),
+src/bank/tests/edge.rs:306: [hint_c] let text = submit_confirmation(&script, &config.clusters[0]);
+src/bank/tests/edge.rs:311: [hint_c] assert_eq!(confirmation_choice(KeyCode::Char('y')), Some(true));
+src/bank/tests/edge.rs:312: [hint_c] assert_eq!(confirmation_choice(KeyCode::Esc), Some(false));
+src/bank/tests/edge.rs:313: [hint_c] assert_eq!(confirmation_choice(KeyCode::Char('a')), None);
+src/bank/tests/edge.rs:346: [hint_b] // Packed refs fallback
+src/bank/tests/edge.rs:371: [slurm_ident] fn script_controller_validation_handles_slurm_directive_variants() {
+src/bank/tests/edge.rs:383: [SLURM] relative: PathBuf::from("test.sbatch"),
+src/bank/tests/edge.rs:396: [SLURM] relative: PathBuf::from("test.sbatch"),
+src/bank/tests/preflight.rs:47: [slurm_ident] let script = probe_script("SLURM_LOG_PREFLIGHT_ABC", Some("gpu"), Some("gpu:2"));
+src/bank/tests/preflight.rs:50: [SLURM] assert!(text.contains("#SBATCH --job-name=SLURM_LOG_PREFLIGHT_ABC\n"));
+src/bank/tests/preflight.rs:51: [SLURM] assert!(text.contains("#SBATCH --partition=gpu\n"));
+src/bank/tests/preflight.rs:52: [SLURM] assert!(text.contains("#SBATCH --gres=gpu:2\n"));
+src/bank/tests/preflight.rs:53: [hint_a] assert!(text.contains("nvidia-smi -L 2>/dev/null || true"));
+src/bank/tests/preflight.rs:79: [SLURM] let script = b"#!/bin/bash\n#SBATCH --partition=cpu\n#SBATCH --time=04:00:00\n#SBATCH --job-name=train\necho hello\n";
+src/bank/tests/preflight.rs:85: [SLURM] assert!(result.contains("#SBATCH --partition=gpu\n"), "{result}");
+src/bank/tests/preflight.rs:86: [SLURM] assert!(result.contains("#SBATCH --time=01:00:00\n"), "{result}");
+src/bank/tests/preflight.rs:87: [SLURM] assert!(result.contains("#SBATCH --job-name=train\n"), "{result}");
+src/bank/tests/preflight.rs:93: [SLURM] b"#!/bin/sh\n#SBATCH -pgpu\n#SBATCH --mem=2G\nsleep 1\n",
+src/bank/tests/preflight.rs:98: [SLURM] assert!(attached.contains("#SBATCH --partition=cpu"), "{attached}");
+src/bank/tests/preflight.rs:99: [SLURM] assert!(attached.contains("#SBATCH --mem=2G"), "{attached}");
+src/bank/tests/preflight.rs:104: [slurm_ident] fn dependency_overrides_enforce_slurm_grammar() {
+src/bank/tests/preflight.rs:148: [SLURM] b"#!/bin/bash\n#SBATCH --dependency=afterok:999\n#SBATCH --partition=cpu\necho hi\n";
+src/bank/tests/preflight.rs:151: [SLURM] result.contains("#SBATCH --dependency=afterok:123\n"),
+src/bank/tests/preflight.rs:155: [SLURM] assert!(result.contains("#SBATCH --partition=cpu\n"), "{result}");
+src/bank/tests/preflight.rs:159: [SLURM] apply_schedule_overrides(b"#!/bin/sh\n#SBATCH -dafterok:999\nsleep 1\n", &overrides);
+src/bank/tests/preflight.rs:163: [SLURM] attached.contains("#SBATCH --dependency=afterok:123\n"),
+src/bank/tests/preflight.rs:175: [SLURM] assert!(result.contains("#SBATCH --time=00:30:00\n"), "{result}");
+src/bank/ui.rs:209: [SLURM] frame[0] = format!("SBATCH BANK  ·  SUBMIT TO  {tabs}");
+src/bank/ui.rs:304: [hint_c] Print(submit_confirmation(script, cluster))
+src/bank/ui.rs:307: [hint_c] let confirmed = loop {
+src/bank/ui.rs:310: [hint_c] if let Some(choice) = confirmation_choice(key.code) {
+src/bank/ui.rs:317: [hint_c] if !confirmed {
+src/bank/ui.rs:323: [hint_c] fn confirmation_choice(code: KeyCode) -> Option<bool> {
+src/bank/ui.rs:331: [hint_c] fn submit_confirmation(script: &Script, cluster: &crate::config::ClusterConfig) -> String {
+src/command.rs:28: [slurm_ident] /// that install Slurm elsewhere should expose an explicit trusted wrapper in
+src/command.rs:78: [SLURM] // sbatch/scancel honour several inherited option variables. They are not
+src/command.rs:79: [hint_c] // part of an MCP preview and therefore must not silently alter a submitted
+src/command.rs:87: [slurm_ident] "SLURM_CLUSTERS" | "SLURM_HINT" | "SLURM_EXPORT_ENV"
+src/command.rs:126: [hint_b] // Fallback if process-group creation failed before the first poll.
+src/command.rs:281: [SLURM] "sbatch",
+src/command.rs:396: [slurm_ident] assert!(path1.to_string_lossy().contains("slurm-log-"));
+src/command/mux.rs:1: [slurm_ident] /// The MCP alias is never a Slurm federation name; SSH options stay neutral
+src/command/mux.rs:15: [slurm_ident] .join(format!("slurm-log-{token}"))
+src/command/mux.rs:27: [slurm_ident] let tmp_user = PathBuf::from(format!("/tmp/slurm-log-runtime-{uid}"));
+src/command/resolver.rs:7: [slurm_ident] /// cannot replace Slurm, SSH, tmux, or the shell. Explicit test builds retain
+src/command/resolver.rs:10: [slurm_ident] #[cfg(slurm_log_test_build)]
+src/command/resolver.rs:17: [slurm_ident] #[cfg(not(slurm_log_test_build))]
+src/command/resolver.rs:28: [slurm_ident] .unwrap_or_else(|| PathBuf::from("/__slurm_log_missing_command__"))
+src/command/resolver.rs:61: [slurm_ident] "SLURM_CLUSTERS"
+src/command/resolver.rs:62: [slurm_ident] | "SLURM_HINT"
+src/command/resolver.rs:63: [slurm_ident] | "SLURM_EXPORT_ENV"
+src/command/resolver.rs:64: [slurm_ident] | "SLURM_CONF"
+src/command/resolver.rs:65: [slurm_ident] | "SLURM_CONF_SERVER"
+src/command/resolver.rs:89: [slurm_ident] PathBuf::from("/__slurm_log_missing_command__")
+src/command/resolver.rs:98: [slurm_ident] "SLURM_CONF",
+src/command/tests.rs:23: [SLURM] "sbatch",
+src/command/tests.rs:48: [hint_b] fn multiplexed_ssh_args_carry_the_control_path_and_plain_fallback_does_not() {
+src/command/tests.rs:50: [slurm_ident] assert!(multiplexed.contains("ControlPath=~/.ssh/slurm-log-%C"));
+src/config.rs:10: [slurm_ident] /// Slurm controller identity.  `name` is a local display label and older
+src/config.rs:58: [hint_b] /// their display name remains the compatibility fallback.
+src/config.rs:63: [slurm_ident] /// Whether this target can be passed explicitly to Slurm commands.  The
+src/config.rs:115: [slurm_ident] env::var_os("SLURM_LOG_CONFIG")
+src/config.rs:121: [slurm_ident] .join("slurm-log/config.json")
+src/config.rs:145: [slurm_ident] let local = env::var("SLURM_LOG_LOCAL_USER")
+src/config.rs:150: [slurm_ident] let remote = env::var("SLURM_LOG_REMOTE_USER")
+src/config.rs:154: [slurm_ident] let ssh_host = env::var("SLURM_LOG_SSH_HOST")
+src/config.rs:158: [slurm_ident] let state_path = env::var_os("SLURM_LOG_STATE")
+src/config.rs:165: [slurm_ident] .join("slurm-log/state.json")
+src/config.rs:167: [slurm_ident] let sbatch_banks = if let Some(path) = env::var_os("SLURM_LOG_SBATCH_BANK") {
+src/config.rs:214: [slurm_ident] executable: env::current_exe().context("locate slurm-log executable")?,
+src/config.rs:238: [slurm_ident] bail!("at least one SLURM cluster must be configured");
+src/config.rs:241: [SLURM] bail!("at most 64 sbatch banks may be configured");
+src/config.rs:247: [SLURM] bail!("sbatch bank path must be non-empty and contain no control characters");
+src/config.rs:253: [SLURM] "sbatch bank name must be non-empty, at most 80 characters, and contain no control characters"
+src/config/tests/base.rs:9: [slurm_ident] state_path: PathBuf::from("/tmp/slurm-log-test-state.json"),
+src/config/tests/base.rs:10: [slurm_ident] executable: PathBuf::from("slurm-log"),
+src/config/tests/base.rs:180: [slurm_ident] controller: Some("slurm_controller_name".into()),
+src/config/tests/base.rs:188: [slurm_ident] assert_eq!(bound_cluster.controller(), "slurm_controller_name");
+src/config/tests/extra.rs:9: [slurm_ident] executable: PathBuf::from("slurm-log"),
+src/daemon.rs:126: [slurm_ident] command.spawn().context("start slurm-log daemon")?;
+src/daemon.rs:168: [slurm_ident] crate::slurm::authorize_exact_job(config, cluster, id)?;
+src/daemon.rs:194: [slurm_ident] crate::slurm::authorize_exact_job(config, cluster, id)?;
+src/daemon.rs:206: [slurm_ident] crate::slurm::authorize_exact_job(config, cluster, id)?;
+src/daemon.rs:225: [slurm_ident] crate::slurm::authorize_exact_job(config, cluster, id)?;
+src/daemon.rs:275: [slurm_ident] println!("slurm-log daemon started");
+src/daemon.rs:280: [slurm_ident] println!("slurm-log daemon is running");
+src/daemon.rs:283: [slurm_ident] bail!("slurm-log daemon is stopped")
+src/daemon.rs:288: [slurm_ident] println!("slurm-log daemon stopped");
+src/daemon/cache.rs:149: [slurm_ident] let result = crate::slurm::all_jobs_direct(&config, &cluster, "all", archive);
+src/daemon/log.rs:27: [slurm_ident] let authorized = crate::slurm::authorize_exact_job(config, cluster, id)?;
+src/daemon/log.rs:35: [slurm_ident] crate::slurm::terminal_path_authorized(config, cluster, id, &authorized)?;
+src/daemon/log.rs:163: [slurm_ident] digest.update(b"slurm-log-truncation-v1\0");
+src/daemon/server.rs:129: [slurm_ident] crate::slurm::authorize_exact_job(config, &cluster, &id)?;
+src/daemon/server.rs:179: [slurm_ident] crate::slurm::validate_query(&cluster, &filter)?;
+src/daemon/server.rs:214: [slurm_ident] crate::slurm::invalidate_caches(config);
+src/daemon/server.rs:220: [slurm_ident] let canonical = match crate::slurm::all_jobs_direct(config, &cluster, "all", archive) {
+src/daemon/tests.rs:67: [slurm_ident] executable: PathBuf::from("slurm-log"),
+src/daemon/tests.rs:139: [slurm_ident] crate::slurm::visible_jobs(
+src/daemon/tests.rs:142: [slurm_ident] crate::slurm::HistoryMode::Live,
+src/daemon/tests.rs:238: [hint_d] // Retain the former clone-everything approach as an offline benchmark
+src/daemon/tests/cache.rs:268: [slurm_ident] executable: PathBuf::from("slurm-log"),
+src/details.rs:78: [SLURM] // authorization object bound to the subsequent scontrol/sstat request.
+src/details.rs:79: [slurm_ident] let job = crate::slurm::authorize_exact_job(config, cluster, id)?;
+src/details.rs:87: [SLURM] // Active jobs must not depend on sacct: accounting commonly lags
+src/details.rs:88: [SLURM] // behind squeue, especially for array tasks. Build the first frame
+src/details.rs:102: [slurm_ident] let cluster_option = crate::slurm::accounting_cluster_option(config, cluster)?;
+src/details.rs:104: [SLURM] "sacct{cluster_option} -j {} -u {} -n -P --format={} 2>/dev/null",
+src/details.rs:109: [slurm_ident] let output = crate::slurm::scheduler_text(config, cluster, "sh", &["-c", &command])?;
+src/details/live.rs:11: [slurm_ident] let job = crate::slurm::authorize_exact_job(config, cluster, id)?;
+src/details/live.rs:13: [slurm_ident] let cluster_option = crate::slurm::accounting_cluster_option(config, cluster)?;
+src/details/live.rs:19: [slurm_ident] let output = crate::slurm::scheduler_text(config, cluster, "sh", &["-c", &command])?;
+src/details/live.rs:86: [SLURM] source: "squeue".into(),
+src/details/live.rs:103: [SLURM] source: "squeue".into(),
+src/details/live.rs:109: [slurm_ident] let output = crate::slurm::control_job_text(config, &job.cluster, &job.id)?;
+src/details/live.rs:110: [SLURM] // This raw controller response is security-sensitive: the fresh squeue
+src/details/live.rs:113: [slurm_ident] crate::slurm::validate_control_identity(config, &job.cluster, &job.id, &output)?;
+src/details/live.rs:114: [SLURM] parse_live_control(&output, job).ok_or_else(|| anyhow::anyhow!("invalid scontrol response"))
+src/details/live.rs:138: [hint_b] for fallback in [
+src/details/live.rs:149: [hint_b] let (count, types) = parse_gpus(fallback);
+src/details/live.rs:184: [SLURM] source: "scontrol".into(),
+src/details/parse.rs:98: [SLURM] source: "sacct".into(),
+src/details/parse.rs:122: [slurm_ident] // Slurm uses very large integer sentinels for unavailable time values.
+src/details/parse.rs:198: [slurm_ident] // Some Slurm configurations insert ReqTRES=mem=1M when the job has no
+src/details/tests.rs:160: [hint_a] "JobId=42 JobName=train JobState=RUNNING Reason=None RunTime=00:01:30 TimeLimit=02:00:00 NumNodes=1 NumCPUs=16 Partition=gpu NodeList=node-1 Account=lab QOS=normal SubmitTime=2026-08-11T12:00:00 StartTime=2026-08-11T12:0
+src/details/tests.rs:169: [SLURM] assert_eq!(parsed.source, "scontrol");
+src/details/tests.rs:183: [hint_a] AllocTRES=cpu=8,gres/gpu=1,gres/gpu:a100=1",
+src/details/tests.rs:233: [hint_b] fn queue_fallback_preserves_live_identity_and_parses_elapsed_time() {
+src/details/tests.rs:248: [SLURM] assert_eq!(details.source, "squeue");
+src/details/tests.rs:324: [slurm_ident] fn slurm_time_sentinels_and_impossible_cpu_samples_are_not_displayed() {
+src/details/tests_extra.rs:44: [slurm_ident] executable: std::path::PathBuf::from("slurm-log"),
+src/follow.rs:19: [slurm_ident] use crate::{command::shell_quote, config::Config, model::Job, slurm};
+src/follow.rs:56: [slurm_ident] let (path, resolved_name) = match slurm::terminal_path(config, &job.cluster, &job.id) {
+src/follow.rs:58: [SLURM] // sbatch can return before a new pending job is registered in
+src/follow.rs:59: [SLURM] // scontrol. Keep monitoring the queue instead of killing its pane.
+src/follow.rs:119: [slurm_ident] || slurm::queued(config, &job.cluster),
+src/follow.rs:149: [slurm_ident] let details = slurm::final_details(config, job);
+src/follow.rs:150: [slurm_ident] let still_active = slurm::queued(config, &job.cluster)
+src/follow.rs:155: [slurm_ident] "\n[slurm-log] Follower stopped with status {code}. Press Enter to close this pane."
+src/follow.rs:247: [slurm_ident] slurm::all_jobs(config, &job.cluster, "all", false),
+src/follow.rs:250: [SLURM] // A freshly returned sbatch ID may briefly be absent from
+src/follow.rs:251: [SLURM] // scontrol. As soon as Slurm publishes its stdout path, replace
+src/follow.rs:254: [slurm_ident] match slurm::terminal_path(config, &current.cluster, &current.id) {
+src/follow.rs:264: [slurm_ident] let final_job = slurm::final_details(config, &current);
+src/follow.rs:337: [hint_b] // has no stdin. This is the fallback for unusual non-Crossterm terminals.
+src/follow/monitor_frame.rs:28: [slurm_ident] "Ctrl-b i details · Ctrl-b z zoom · Enter closes this monitor (the Slurm job remains active)"
+src/follow/monitor_frame.rs:33: [slurm_ident] "INTERACTIVE ALLOCATION  {}:{}  {}\r\n{}  ·  elapsed {}\r\nPLACE  {}\r\n\r\nSlurm created no stdout log for this interactive allocation (BatchFlag=0).\r\nOutput remains in the terminal or agent session that launched it; 
+src/follow/monitor_frame.rs:67: [slurm_ident] "WAITING FOR LOG  {}:{}  {}\r\n{}  ·  elapsed {}\r\nPLACE  {}\r\n\r\n{}Slurm has not published this job's stdout path yet.\r\nslurm-log will attach automatically when it becomes available.\r\n\r\n{}\r\n",
+src/follow/monitor_frame.rs:92: [slurm_ident] slurm::final_details(config, job)
+src/follow/tests.rs:150: [hint_b] fn fallback_enter_reader_accepts_both_endings_and_eof() {
+src/follow/tests.rs:330: [slurm_ident] executable: "slurm-log".into(),
+src/follow/tests.rs:376: [slurm_ident] executable: "slurm-log".into(),
+src/follow/tests.rs:403: [slurm_ident] executable: "slurm-log".into(),
+src/lifecycle.rs:47: [slurm_ident] "refusing to replace slurm-log {} with older release {}",
+src/lifecycle.rs:53: [slurm_ident] println!("slurm-log is already up to date: {}", target.display());
+src/lifecycle.rs:123: [slurm_ident] .strip_prefix("slurm-log ")
+src/lifecycle.rs:136: [slurm_ident] bail!("invalid slurm-log release version");
+src/lifecycle.rs:186: [slurm_ident] let temporary = parent.join(format!(".slurm-log.update.{}.{nonce}", std::process::id()));
+src/lifecycle.rs:222: [slurm_ident] .is_some_and(|name| name == "slurm-log")
+src/lifecycle/tests.rs:29: [slurm_ident] let target = directory.path().join("slurm-log");
+src/listing.rs:6: [slurm_ident] let (jobs, _, _) = slurm::all_jobs(config, "both", "all", false)?;
+src/log_service.rs:12: [slurm_ident] use crate::{command, config::Config, model::Job, slurm};
+src/log_service.rs:145: [slurm_ident] let authorized = slurm::authorize_exact_job(config, cluster, id)?;
+src/log_service.rs:147: [slurm_ident] match slurm::terminal_path_authorized(config, cluster, id, &authorized) {
+src/log_service.rs:252: [slurm_ident] "set -efu; root=$(readlink -f -- {root}); path=\"$root\"/{relative}; resolved=$(readlink -f -- \"$path\"); [ \"$resolved\" = \"$path\" ] || exit 2; exec 3<\"$path\"; opened=$(readlink -f -- /proc/self/fd/3); [ \"$opened\
+src/log_service.rs:266: [slurm_ident] "ControlPath=~/.ssh/slurm-log-%C",
+src/log_service.rs:281: [slurm_ident] if fields.len() != 5 || fields[0] != "SLURMLOG" {
+src/log_service.rs:337: [slurm_ident] digest.update(b"slurm-log-generation-v1\0");
+src/log_service.rs:406: [slurm_ident] executable: std::path::PathBuf::from("slurm-log"),
+src/main.rs:17: [slurm_ident] mod slurm;
+src/main.rs:84: [slurm_ident] println!("slurm-log {}", env!("CARGO_PKG_VERSION"));
+src/main.rs:169: [slurm_ident] r#"slurm-log — fast, owner-scoped Slurm job and log browser
+src/main.rs:172: [slurm_ident] slurm-log [VIEW] [OPTIONS]
+src/main.rs:173: [slurm_ident] slurm-log JOB_ID [OPTIONS]
+src/main.rs:174: [slurm_ident] slurm-log CLUSTER JOB_ID [--follow] [OPTIONS]
+src/main.rs:175: [slurm_ident] slurm-log COMMAND [ARGUMENTS] [OPTIONS]
+src/main.rs:178: [slurm_ident] slurm-log                   Browse live and recent jobs in the interactive picker
+src/main.rs:179: [SLURM] slurm-log setup             Configure local/SSH clusters and sbatch script banks
+src/main.rs:180: [slurm_ident] slurm-log mcp               Start the client-neutral stdio MCP server
+src/main.rs:181: [slurm_ident] slurm-log JOB_ID            Open one job's log in a tmux workspace
+src/main.rs:182: [slurm_ident] slurm-log details JOB_ID    Show allocation, placement, and live resource usage
+src/main.rs:196: [SLURM] bank                        Browse configured .sbatch files and submit one
+src/main.rs:205: [slurm_ident] sessions                    List slurm-log tmux workspaces
+src/main.rs:226: [SLURM] --bank-dir DIR          Temporarily use one sbatch bank directory
+src/main.rs:230: [slurm_ident] --local-user USER       Override the configured local Slurm user
+src/main.rs:231: [slurm_ident] --remote-user USER      Override the configured remote Slurm user
+src/main.rs:242: [SLURM] s                           Open sbatch bank     x      Stop focused job
+src/main.rs:250: [slurm_ident] slurm-log running --cluster local
+src/main.rs:251: [slurm_ident] slurm-log details 12345 --cluster research
+src/main.rs:252: [slurm_ident] slurm-log research 12345 --follow --lines 200
+src/main.rs:253: [SLURM] slurm-log submit experiments/train.sbatch --cluster local
+src/main.rs:254: [slurm_ident] slurm-log cancel 12345 12346 --cluster local
+src/main.rs:256: [slurm_ident] Configuration: ~/.config/slurm-log/config.json
+src/main.rs:257: [slurm_ident] Run `slurm-log setup` for guided configuration.
+src/main.rs:263: [slurm_ident] eprintln!("slurm-log: {error:#}");
+src/main/tests.rs:23: [slurm_ident] "slurm-log setup",
+src/main/tests.rs:24: [slurm_ident] "slurm-log JOB_ID",
+src/mcp.rs:3: [hint_b] mod fallback;
+src/mcp.rs:26: [MCP] use rmcp::{
+src/mcp.rs:38: [hint_c] use service::Preview;
+src/mcp.rs:42: [SLURM,hint_c] const INSTRUCTIONS: &str = "Use exact cluster and job_id pairs for inspection and logs because job IDs can collide across clusters. Submission never defaults a cluster: if the user did not name one, ask before previewing
+src/mcp.rs:48: [MCP] struct McpServer {
+src/mcp.rs:51: [hint_c] previews: Arc<Mutex<HashMap<String, Preview>>>,
+src/mcp.rs:56: [MCP] impl McpServer {
+src/mcp.rs:62: [hint_c] previews: Arc::new(Mutex::new(HashMap::new())),
+src/mcp.rs:166: [MCP] impl ServerHandler for McpServer {
+src/mcp.rs:176: [slurm_ident] Implementation::new("slurm-log", env!("CARGO_PKG_VERSION"))
+src/mcp.rs:177: [slurm_ident] .with_title("slurm-log")
+src/mcp.rs:178: [slurm_ident] .with_description("Owner-scoped Slurm jobs, logs, diagnosis, and bank actions"),
+src/mcp.rs:225: [slurm_ident] ResourceTemplate::new("slurm-log://jobs/{cluster}/{job_id}", "job"),
+src/mcp.rs:226: [slurm_ident] ResourceTemplate::new("slurm-log://jobs/{cluster}/{job_id}/details", "job-details"),
+src/mcp.rs:227: [slurm_ident] ResourceTemplate::new("slurm-log://jobs/{cluster}/{job_id}/log", "job-log"),
+src/mcp.rs:276: [MCP] let service = McpServer::new(config)
+src/mcp.rs:303: [MCP] fn server() -> McpServer {
+src/mcp.rs:325: [MCP] McpServer::new(config)
+src/mcp/audit.rs:219: [slurm_ident] "slurm_submit_job",
+src/mcp/audit.rs:221: [SLURM] "Bank/train.sbatch",
+src/mcp/execution.rs:7: [MCP] use rmcp::model::JsonObject;
+src/mcp/execution.rs:10: [MCP] use super::{McpServer, audit, helpers::*, present::probe_nonce};
+src/mcp/execution.rs:11: [slurm_ident] use crate::{bank, slurm};
+src/mcp/execution.rs:13: [MCP] impl McpServer {
+src/mcp/execution.rs:23: [slurm_ident] let initial = slurm::authorize_exact_job(config, cluster, id)?;
+src/mcp/execution.rs:36: [slurm_ident] match slurm::authorize_exact_job(config, cluster, id) {
+src/mcp/execution.rs:84: [slurm_ident] let job = slurm::authorize_exact_job(&self.config, cluster, id)?;
+src/mcp/execution.rs:105: [SLURM] let value = slurm::scheduler_text(&self.config, cluster, "sinfo", &args)?;
+src/mcp/execution.rs:124: [slurm_ident] let job = crate::slurm::authorize_exact_job(&self.config, cluster, id)?;
+src/mcp/execution.rs:160: [slurm_ident] let job = crate::slurm::authorize_exact_job(&self.config, cluster, id)?;
+src/mcp/execution.rs:168: [slurm_ident] "job {cluster}:{id} declares no result files; add #SLURM_LOG-RESULT markers to its batch script"
+src/mcp/execution.rs:231: [slurm_ident] "slurm_stage_bundle",
+src/mcp/execution.rs:273: [hint_c] "execution_approved": false,
+src/mcp/execution.rs:284: [slurm_ident] "slurm_stage_bundle",
+src/mcp/execution.rs:301: [slurm_ident] "slurm_preflight_job",
+src/mcp/execution.rs:313: [slurm_ident] let probe_name = format!("SLURM_LOG_PREFLIGHT_{}", probe_nonce()?);
+src/mcp/execution.rs:317: [SLURM] relative: PathBuf::from("preflight.sbatch"),
+src/mcp/execution.rs:331: [slurm_ident] match slurm::authorize_exact_job(&config, cluster, &job.id) {
+src/mcp/execution.rs:369: [slurm_ident] "slurm_preflight_job",
+src/mcp/fallback.rs:5: [hint_b] /// Plain-text fallback for clients that ignore `structuredContent`.  Must
+src/mcp/fallback.rs:8: [hint_b] pub(super) fn fallback_text(name: &str, value: &Value) -> String {
+src/mcp/fallback.rs:15: [slurm_ident] "slurm_list_clusters" => {
+src/mcp/fallback.rs:37: [slurm_ident] "slurm_list_jobs" => listing_summary(value, "jobs", |item| {
+src/mcp/fallback.rs:45: [slurm_ident] "slurm_inspect_job" => format!(
+src/mcp/fallback.rs:51: [slurm_ident] "slurm_workspace_context" => format!(
+src/mcp/fallback.rs:56: [slurm_ident] "slurm_read_log" => format!(
+src/mcp/fallback.rs:63: [slurm_ident] "slurm_search_log" => format!(
+src/mcp/fallback.rs:69: [slurm_ident] "slurm_diagnose_job" => {
+src/mcp/fallback.rs:93: [slurm_ident] "slurm_list_scripts" => {
+src/mcp/fallback.rs:101: [slurm_ident,hint_c] "slurm_preview_submission" => format!(
+src/mcp/fallback.rs:102: [hint_c] "preview_token issued for {} on {}; expires_in_seconds {}; catalog generation {}",
+src/mcp/fallback.rs:108: [slurm_ident] "slurm_submit_job" => format!(
+src/mcp/fallback.rs:115: [slurm_ident] "slurm_cancel_job" => format!(
+src/mcp/fallback.rs:120: [slurm_ident] "slurm_doctor" => format!(
+src/mcp/fallback.rs:126: [slurm_ident] "slurm_refresh_bank" => format!(
+src/mcp/fallback.rs:131: [slurm_ident] "slurm_wait_job" => format!(
+src/mcp/fallback.rs:138: [slurm_ident] "slurm_explain_pending" => format!(
+src/mcp/fallback.rs:144: [slurm_ident] "slurm_adopt_job" => format!(
+src/mcp/fallback.rs:193: [hint_b] fn fallback_text_covers_all_tools_and_formatting() {
+src/mcp/fallback.rs:201: [slurm_ident,hint_b] let text = fallback_text("slurm_list_clusters", &clusters);
+src/mcp/fallback.rs:202: [slurm_ident] assert!(text.contains("slurm_list_clusters: ok"));
+src/mcp/fallback.rs:215: [slurm_ident,hint_b] let text = fallback_text("slurm_list_jobs", &jobs);
+src/mcp/fallback.rs:219: [slurm_ident,hint_b] assert!(fallback_text("slurm_list_jobs", &empty_jobs).contains("0 jobs"));
+src/mcp/fallback.rs:223: [slurm_ident,hint_b] fallback_text("slurm_inspect_job", &inspect)
+src/mcp/fallback.rs:229: [slurm_ident,hint_b] fallback_text("slurm_workspace_context", &ws)
+src/mcp/fallback.rs:235: [slurm_ident,hint_b] fallback_text("slurm_read_log", &log)
+src/mcp/fallback.rs:240: [slurm_ident,hint_b] fallback_text("slurm_search_log", &search)
+src/mcp/fallback.rs:246: [slurm_ident,hint_b] fallback_text("slurm_diagnose_job", &diag)
+src/mcp/fallback.rs:251: [slurm_ident,hint_b] assert!(fallback_text("slurm_diagnose_job", &diag_empty).contains("0 finding(s)"));
+src/mcp/fallback.rs:253: [SLURM] let scripts = json!({"ok": true, "total": 1, "scripts": [{"script": "train.sbatch"}], "indexed_at": "now", "catalog_generation": "gen"});
+src/mcp/fallback.rs:254: [slurm_ident,hint_b] assert!(fallback_text("slurm_list_scripts", &scripts).contains("1 scripts (1 shown)"));
+src/mcp/fallback.rs:256: [SLURM,hint_c] let preview = json!({"ok": true, "script": "train.sbatch", "cluster": "c", "expires_in_seconds": 300, "catalog_generation": "gen"});
+src/mcp/fallback.rs:258: [slurm_ident,hint_b,hint_c] fallback_text("slurm_preview_submission", &preview)
+src/mcp/fallback.rs:259: [SLURM,hint_c] .contains("preview_token issued for train.sbatch on c")
+src/mcp/fallback.rs:264: [slurm_ident,hint_b] fallback_text("slurm_submit_job", &submit).contains("submitted job 42 (train) on c")
+src/mcp/fallback.rs:268: [slurm_ident,hint_b] assert!(fallback_text("slurm_cancel_job", &cancel).contains("cancelled 42 (train)"));
+src/mcp/fallback.rs:272: [slurm_ident,hint_b] fallback_text("slurm_doctor", &doctor)
+src/mcp/fallback.rs:278: [slurm_ident,hint_b] fallback_text("slurm_refresh_bank", &refresh).contains("5 scripts across 1 bank(s)")
+src/mcp/fallback.rs:283: [slurm_ident,hint_b] fallback_text("slurm_wait_job", &wait)
+src/mcp/fallback.rs:289: [slurm_ident,hint_b] fallback_text("slurm_explain_pending", &pending)
+src/mcp/fallback.rs:295: [slurm_ident,hint_b] assert!(fallback_text("slurm_adopt_job", &adopt).contains("adopted 42 (train)"));
+src/mcp/fallback.rs:299: [hint_b] fallback_text("unknown_tool", &unknown)
+src/mcp/helpers.rs:2: [MCP] use rmcp::model::JsonObject;
+src/mcp/helpers.rs:7: [slurm_ident] use crate::{bank, config::Config, slurm};
+src/mcp/helpers.rs:78: [slurm_ident] pub(super) fn history_mode(value: &str) -> Result<slurm::HistoryMode> {
+src/mcp/helpers.rs:80: [slurm_ident] "live" => slurm::HistoryMode::Live,
+src/mcp/helpers.rs:81: [slurm_ident] "2h" => slurm::HistoryMode::Hours2,
+src/mcp/helpers.rs:82: [slurm_ident] "12h" => slurm::HistoryMode::Hours12,
+src/mcp/helpers.rs:83: [slurm_ident] "1d" => slurm::HistoryMode::Day1,
+src/mcp/helpers.rs:84: [slurm_ident] "1w" => slurm::HistoryMode::Week1,
+src/mcp/helpers.rs:85: [slurm_ident] "all" => slurm::HistoryMode::All,
+src/mcp/helpers.rs:94: [slurm_ident] slurm::authorize_exact_job(config, cluster, id)?;
+src/mcp/helpers.rs:95: [slurm_ident] let value = slurm::control_job_text(config, cluster, id)?;
+src/mcp/helpers.rs:96: [slurm_ident] slurm::validate_control_identity(config, cluster, id, &value)?;
+src/mcp/helpers.rs:148: [hint_c] pub(super) fn preview_token() -> Result<String> {
+src/mcp/helpers.rs:150: [hint_c] getrandom::fill(&mut bytes).context("obtain secure preview-token randomness")?;
+src/mcp/helpers.rs:183: [SLURM] /// Extract resource-shaped sbatch directives without executing anything.
+src/mcp/helpers/tests.rs:3: [MCP] use rmcp::model::JsonObject;
+src/mcp/helpers/tests.rs:85: [SLURM] relative: PathBuf::from("train.sbatch"),
+src/mcp/helpers/tests.rs:94: [SLURM] assert_eq!(script_id(&script), "Bank/train.sbatch");
+src/mcp/helpers/tests.rs:96: [SLURM] exact_script(std::slice::from_ref(&script), "Bank/train.sbatch", "alpha")
+src/mcp/helpers/tests.rs:101: [SLURM] assert!(exact_script(std::slice::from_ref(&script), "Bank/train.sbatch", "beta").is_err());
+src/mcp/helpers/tests.rs:102: [SLURM] assert!(exact_script(&[script.clone(), script], "Bank/train.sbatch", "alpha").is_err());
+src/mcp/helpers/tests.rs:108: [hint_c] let first = preview_token().unwrap();
+src/mcp/helpers/tests.rs:110: [hint_c] assert_ne!(first, preview_token().unwrap());
+src/mcp/jobs.rs:2: [MCP] use rmcp::model::JsonObject;
+src/mcp/jobs.rs:5: [MCP] use super::{McpServer, helpers::*};
+src/mcp/jobs.rs:6: [slurm_ident] use crate::slurm;
+src/mcp/jobs.rs:8: [MCP] impl McpServer {
+src/mcp/jobs.rs:15: [slurm_ident] slurm::all_jobs(&self.config, cluster, "all", mode.scheduler_archive())?;
+src/mcp/jobs.rs:17: [slurm_ident] let mut jobs = slurm::visible_jobs(jobs, &ledger, mode, include_blocked);
+src/mcp/jobs.rs:52: [slurm_ident] let authorized = slurm::authorize_exact_job(&self.config, cluster, id)?;
+src/mcp/jobs.rs:54: [slurm_ident] let (_, _, warnings) = slurm::all_jobs(&self.config, cluster, "all", archive)?;
+src/mcp/logs.rs:3: [MCP] use rmcp::model::JsonObject;
+src/mcp/logs.rs:6: [MCP] use super::{McpServer, helpers::*};
+src/mcp/logs.rs:9: [MCP] impl McpServer {
+src/mcp/logs.rs:12: [slurm_ident] crate::slurm::authorize_exact_job(&self.config, cluster, id)?;
+src/mcp/logs.rs:61: [slurm_ident] crate::slurm::authorize_exact_job(&self.config, cluster, id)?;
+src/mcp/logs.rs:137: [slurm_ident] let authorized = crate::slurm::authorize_exact_job(&self.config, cluster, id)?;
+src/mcp/logs.rs:139: [slurm_ident] let (_, _, warnings) = crate::slurm::all_jobs(&self.config, cluster, "all", archive)?;
+src/mcp/logs.rs:178: [slurm_ident] "Check the Slurm pending reason, requested resources, priority, reservation, and QOS.",
+src/mcp/logs.rs:205: [SLURM] "The job has no usable Slurm StdOut path; inspect the sbatch output directive.",
+src/mcp/logs.rs:212: [hint_c] "Confirm the exact cluster and job ID and whether accounting retains the completed job.",
+src/mcp/logs.rs:284: [slurm_ident] "slurm_out_of_memory",
+src/mcp/logs.rs:293: [slurm_ident] "slurm_timeout",
+src/mcp/logs.rs:305: [slurm_ident] "Inspect Slurm node reason and retry on a healthy allocation.",
+src/mcp/logs/tests.rs:64: [slurm_ident] "slurm_out_of_memory",
+src/mcp/logs/tests.rs:74: [slurm_ident] assert!(classes(&findings(Some(&timeout), None, &log, "")).contains(&"slurm_timeout"));
+src/mcp/ops.rs:10: [MCP] use rmcp::model::JsonObject;
+src/mcp/ops.rs:14: [MCP] McpServer,
+src/mcp/ops.rs:19: [slurm_ident] use crate::{bank, config::Config, slurm};
+src/mcp/ops.rs:24: [MCP] impl McpServer {
+src/mcp/ops.rs:25: [SLURM] /// End-to-end health: configured clusters are checked with real `squeue`,
+src/mcp/ops.rs:26: [SLURM] /// `sacct`, and `sinfo` calls; bank health is reported separately from
+src/mcp/ops.rs:34: [SLURM] let squeue = check_squeue(&self.config, cluster);
+src/mcp/ops.rs:35: [SLURM] let sacct = cluster
+src/mcp/ops.rs:38: [SLURM] let sinfo = check_sinfo(&self.config, cluster);
+src/mcp/ops.rs:40: [SLURM] if squeue.is_err() {
+src/mcp/ops.rs:41: [SLURM] cluster_warnings.push("squeue".to_string());
+src/mcp/ops.rs:43: [SLURM] if sinfo.is_err() {
+src/mcp/ops.rs:44: [SLURM] cluster_warnings.push("sinfo".to_string());
+src/mcp/ops.rs:46: [SLURM] if sacct.as_ref().is_some_and(Result::is_err) {
+src/mcp/ops.rs:47: [SLURM] cluster_warnings.push("sacct".to_string());
+src/mcp/ops.rs:51: [slurm_ident] "cluster alias doubles as the Slurm federation name (no explicit controller)"
+src/mcp/ops.rs:67: [SLURM] "squeue": probe_status(&squeue),
+src/mcp/ops.rs:68: [SLURM] "sacct": sacct.as_ref().map(probe_status).unwrap_or_else(|| "disabled".into()),
+src/mcp/ops.rs:69: [SLURM] "sinfo": probe_status(&sinfo),
+src/mcp/ops.rs:93: [SLURM] warnings.push(format!("sbatch bank catalog unavailable: {error:#}"));
+src/mcp/ops.rs:123: [SLURM] "sbatch bank catalog unavailable: {}",
+src/mcp/ops.rs:163: [SLURM] /// client-side squeue polling; every poll is a fresh, owner-verified
+src/mcp/ops.rs:171: [slurm_ident] let initial = slurm::authorize_exact_job(&self.config, cluster, id)?;
+src/mcp/ops.rs:186: [slurm_ident] if let Ok(job) = slurm::authorize_exact_job(&self.config, cluster, id) {
+src/mcp/ops.rs:236: [slurm_ident] let job = slurm::authorize_exact_job(&self.config, cluster, id)?;
+src/mcp/ops.rs:276: [hint_c] "note": "MCP never auto-switches partitions; a scheduling-only resubmission preview would show the exact delta (partition and nothing else)"

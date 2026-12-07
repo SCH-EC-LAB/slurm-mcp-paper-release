@@ -1,0 +1,600 @@
+.claude/hooks/tracker_sync_check.py:195: [hint_c] ["unacknowledged", "attested", "attested_confirmed", "conflict"])
+.claude/hooks/tracker_sync_check.py:513: [hint_d] destination = 0 if operator in _STDIN_REDIRECTIONS else 1
+.claude/hooks/tracker_sync_check.py:1472: [hint_c] emit(prefix + "Cannot confirm tracker state for this repository: "
+bin/probe.sh:22: [hint_d] JSON=0
+bin/probe.sh:23: [hint_d] [ "${1:-}" = "--json" ] && JSON=1
+bin/probe.sh:50: [hint_b] # First line of a command's output, or a fallback string.
+bin/probe.sh:211: [SLURM] if have sinfo || have sbatch; then
+bin/probe.sh:212: [slurm_ident] SCHED="slurm"
+bin/probe.sh:213: [slurm_ident] say "  flavor: Slurm"
+bin/probe.sh:214: [SLURM] tool sbatch sbatch --version
+bin/probe.sh:215: [SLURM] if have sinfo; then
+bin/probe.sh:217: [SLURM] [ "$JSON" -eq 1 ] || sinfo -h -o '    %P %a %l %D' 2>/dev/null | head -20
+bin/probe.sh:218: [SLURM] PARTS=$(sinfo -h -o '%P' 2>/dev/null | tr -d '*' | sort -u | tr '\n' ',' | sed 's/,$//')
+bin/probe.sh:219: [slurm_ident] rec slurm.partitions "${PARTS:--}"
+bin/probe.sh:225: [slurm_ident] rec slurm.accounts "${ACCTS:--}"
+bin/probe.sh:227: [SLURM,hint_c] # sacct is what a job-contract verifier depends on; confirm it actually works.
+bin/probe.sh:228: [SLURM] if have sacct && sacct -n -X --starttime now-7days -o JobID >/dev/null 2>&1; then
+bin/probe.sh:229: [SLURM] say "  sacct queryable: yes"; rec sacct.ok yes
+bin/probe.sh:231: [SLURM,hint_b] say "  sacct queryable: NO (verifier must fall back to exit codes + artifacts)"
+bin/probe.sh:232: [SLURM] rec sacct.ok no
+bin/probe.sh:236: [slurm_ident] say "  flavor: SGE/UGE (NOT Slurm — needs a separate adapter)"
+bin/probe.sh:243: [slurm_ident] # Slurm-on-Kubernetes (SUNK, as on andromeda/gefion) changes two assumptions
+bin/probe.sh:245: [SLURM] # and whether slurmdbd/sacct history exists at all.
+bin/probe.sh:332: [hint_b] # df -T is GNU-only; on BSD/macOS fall back to parsing mount(8).
+install.sh:13: [hint_c] # -B is intentional: dry-run validates Python sources without leaving
+lib/skill_installer.py:68: [hint_c] dry_run: bool
+lib/skill_installer.py:127: [hint_c] p.add_argument("--dry-run", action="store_true")
+lib/skill_installer.py:135: [hint_c] help="show a read-only migration plan from DIR (requires --dry-run)")
+lib/skill_installer.py:153: [hint_c] if ns.migrate_from and not ns.dry_run:
+lib/skill_installer.py:154: [hint_c] raise InstallRequestError("--migrate-from is read-only and requires --dry-run")
+lib/skill_installer.py:161: [hint_c] dry_run=ns.dry_run,
+lib/skill_installer.py:617: [hint_c] """Validate without py_compile, so --dry-run cannot create bytecode caches."""
+lib/skill_installer.py:709: [hint_c] def _document(*, operation: str, dry_run: bool, plan: InstallPlan,
+lib/skill_installer.py:733: [hint_c] return {"schema_version": 1, "operation": operation, "dry_run": dry_run,
+lib/skill_installer.py:791: [hint_c] def _preview_uninstall(candidates: Iterable[Path], *, consumers: Sequence[str],
+lib/skill_installer.py:793: [hint_c] """Read lifecycle provenance to describe a dry-run without changing it."""
+lib/skill_installer.py:795: [hint_c] preview = []
+lib/skill_installer.py:808: [hint_c] preview.append((candidate, status, detail))
+lib/skill_installer.py:809: [hint_c] return preview
+lib/skill_installer.py:833: [hint_c] document = _document(operation="migration-plan", dry_run=True, plan=plan,
+lib/skill_installer.py:851: [hint_c] if options.dry_run:
+lib/skill_installer.py:853: [hint_c] for candidate, status, detail in _preview_uninstall(
+lib/skill_installer.py:856: [hint_c] class Preview:
+lib/skill_installer.py:859: [hint_c] actions.append(_action(Preview, status, detail, plan))
+lib/skill_installer.py:860: [hint_c] document = _document(operation="uninstall", dry_run=True, plan=plan,
+lib/skill_installer.py:862: [hint_c] diagnostics=["dry run — no destination or source files changed"], conflicts=[],
+lib/skill_installer.py:882: [hint_c] document = _document(operation="uninstall", dry_run=options.dry_run, plan=plan,
+lib/skill_installer.py:925: [hint_c] if options.dry_run or blocked:
+lib/skill_installer.py:927: [hint_c] if options.dry_run:
+lib/skill_installer.py:928: [hint_c] for candidate, status, detail in _preview_uninstall(
+lib/skill_installer.py:931: [hint_c] class Preview:
+lib/skill_installer.py:934: [hint_c] prune_actions.append(_action(Preview, status, detail, plan))
+lib/skill_installer.py:935: [hint_c] document = _document(operation="install", dry_run=options.dry_run, plan=plan,
+lib/skill_installer.py:937: [hint_c] diagnostics=(["dry run — no destination or source files changed"] + shadow_notes + takeovers
+lib/skill_installer.py:938: [hint_c] if options.dry_run else takeovers),
+lib/skill_installer.py:962: [hint_c] document = _document(operation="install", dry_run=False, plan=plan,
+lib/skill_lifecycle.py:749: [hint_c] """Return a dry-run-only migration plan; it never deletes legacy content.
+skills/hanig-orchestrate/scripts/merge_unit.py:359: [hint_c] "--approver", args.approver, "--verify-integration"] +
+skills/hanig-orchestrate/scripts/merge_unit.py:453: [hint_c] for key in ("approver", "reason", "observed_at"):
+skills/hanig-orchestrate/scripts/merge_unit.py:470: [hint_c] "intent": intent, "approver": args.approver, "reason": args.reason,
+skills/hanig-orchestrate/scripts/merge_unit.py:509: [hint_c] state_dir, binding, root, repair=not args.dry_run)
+skills/hanig-orchestrate/scripts/merge_unit.py:514: [hint_c] if args.dry_run:
+skills/hanig-orchestrate/scripts/merge_unit.py:515: [hint_c] print("DRY RUN: no forge calls, writes, receipt or advancement; exit 2.")
+skills/hanig-orchestrate/scripts/merge_unit.py:576: [hint_c] observation = {"approver": args.approver, "already_merged": pr["state"] == "MERGED",
+skills/hanig-orchestrate/scripts/merge_unit.py:713: [hint_c] recovery=(read_object(args.remote_recovery_attestation), args.approver)
+skills/hanig-orchestrate/scripts/merge_unit.py:767: [hint_c] evidence.update({"unit": binding["unit"], "by": args.approver,
+skills/hanig-orchestrate/scripts/merge_unit.py:776: [slurm_ident] # Late Slurm terminal evidence can make an earlier PASS admissible:
+skills/hanig-orchestrate/scripts/merge_unit.py:892: [hint_c] parser.add_argument("--approver", required=True, type=nonempty)
+skills/hanig-orchestrate/scripts/merge_unit.py:894: [hint_c] parser.add_argument("--dry-run", action="store_true")
+skills/hanig-orchestrate/scripts/merge_unit.py:924: [hint_c] if args.dry_run:
+skills/hanig-portable-handoff/scripts/handoff.py:42: [hint_d] SCHEMA_VERSION = 1
+skills/hanig-portable-handoff/scripts/handoff.py:519: [slurm_ident] elif (contract.get("run") or {}).get("slurm_job_id"):
+skills/hanig-portable-handoff/scripts/handoff.py:520: [slurm_ident] out["job_ids"].append(str(contract["run"]["slurm_job_id"]))
+skills/hanig-portable-handoff/scripts/handoff.py:716: [hint_d] total, n = 0, 0
+skills/hanig-project/scripts/agent_diagnostics.py:26: [hint_d] SCHEMA_VERSION = 1
+skills/hanig-project/scripts/agent_diagnostics.py:313: [hint_c] "Confirm optional service/connector readiness without starting an agent session."
+skills/hanig-project/scripts/agent_discovery.py:24: [hint_d] SCHEMA_VERSION = 2
+skills/hanig-project/scripts/drain_contract.py:33: [hint_c] CONFIRMED_BY_READBACK = contract.CONFIRMED_BY_READBACK
+skills/hanig-project/scripts/drain_contract.py:39: [hint_c] CONFIRMING_SOURCES = contract.CONFIRMING_SOURCES
+skills/hanig-project/scripts/drain_contract.py:89: [hint_c] "receiver-side match confirmed by read-back; receipt may be recorded"
+skills/hanig-project/scripts/drain_contract.py:97: [hint_c] """Persist a bound hint; persist a confirmed receipt first if admissible.
+skills/hanig-project/scripts/report.py:143: [hint_b] them let a unit with an unreachable receipt fall back to its stored DONE
+skills/hanig-project/scripts/report.py:233: [hint_b] # absence. This fallback reads only and leaves the source untouched.
+skills/hanig-project/scripts/report.py:494: [hint_c] tracker. Absence means no confirmation either way, NOT that nothing was
+skills/hanig-project/scripts/report.py:817: [SLURM] # looking for sinfo and not finding it.
+skills/hanig-project/scripts/report.py:818: [SLURM] return [("scheduler", "not present on this host (no sinfo)", False)]
+skills/hanig-project/scripts/report.py:1201: [hint_c] "filed: it means nothing here has confirmation either way. "
+skills/hanig-project/scripts/survey.py:151: [hint_d] n = 2
+skills/hanig-project/scripts/survey.py:171: [slurm_ident] "SLURM_TIME_FORMAT": "standard",
+skills/hanig-project/scripts/survey.py:252: [SLURM] tools = ("sbatch", "squeue", "sacct", "sinfo", "nextflow", "snakemake",
+skills/hanig-project/scripts/survey.py:289: [slurm_ident] # Slurm's several spellings of "nothing is limited here": ALL for the Allow*
+skills/hanig-project/scripts/survey.py:293: [slurm_ident] _SLURM_OPEN = {"ALL", "UNLIMITED", "N/A", "NONE", "(NULL)", "0", ""}
+skills/hanig-project/scripts/survey.py:306: [SLURM] """Parse one record of `scontrol -o show ...` into a dict.
+skills/hanig-project/scripts/survey.py:308: [slurm_ident] `-o` is Slurm's own one-record-per-line format, asked for in preference to
+skills/hanig-project/scripts/survey.py:324: [slurm_ident] carrying a unit stays the string Slurm printed, because 2000G and 2000 are
+skills/hanig-project/scripts/survey.py:337: [SLURM] """Every partition as `scontrol` describes it, keyed by name.
+skills/hanig-project/scripts/survey.py:342: [SLURM] if not shutil.which("scontrol"):
+skills/hanig-project/scripts/survey.py:343: [SLURM] return None, "scontrol is not on this PATH"
+skills/hanig-project/scripts/survey.py:344: [SLURM] rc, o, err = run(["scontrol", "-o", "show", "partition"])
+skills/hanig-project/scripts/survey.py:346: [SLURM] return None, ("`scontrol -o show partition` failed: "
+skills/hanig-project/scripts/survey.py:351: [SLURM] # beats half-parsed; the partition list from sinfo is unaffected.
+skills/hanig-project/scripts/survey.py:352: [SLURM] return None, (f"scontrol output hit the {MAX_OUTPUT}-byte read cap, "
+skills/hanig-project/scripts/survey.py:367: [SLURM] the ceiling is on the QOS, not on the partition, so nothing in `sinfo`
+skills/hanig-project/scripts/survey.py:398: [SLURM] `fields` is that partition's `scontrol` record, or None when scontrol did
+skills/hanig-project/scripts/survey.py:402: [SLURM] reason = why or "scontrol did not report this partition"
+skills/hanig-project/scripts/survey.py:412: [slurm_ident] # Slurm prints exactly ONE of the two: `AllowAccounts` when an allow-list
+skills/hanig-project/scripts/survey.py:425: [SLURM] why="scontrol printed neither AllowAccounts nor "
+skills/hanig-project/scripts/survey.py:427: [slurm_ident] if raw.strip().upper() in _SLURM_OPEN:
+skills/hanig-project/scripts/survey.py:438: [SLURM] LIMIT_UNKNOWN, why="scontrol printed no MaxMemPerCPU")
+skills/hanig-project/scripts/survey.py:439: [slurm_ident] elif raw.strip().upper() in _SLURM_OPEN:
+skills/hanig-project/scripts/survey.py:442: [slurm_ident] # Slurm prints plain megabytes here. A suffixed form is kept verbatim
+skills/hanig-project/scripts/survey.py:452: [SLURM] why="scontrol printed no QOS for this partition")
+skills/hanig-project/scripts/survey.py:455: [slurm_ident] if raw.upper() in _SLURM_OPEN:
+skills/hanig-project/scripts/survey.py:496: [slurm_ident] # divided by to get the CPU count Slurm will actually charge.
+skills/hanig-project/scripts/survey.py:504: [slurm_ident] """Slurm facts a plan author would otherwise have to ask for."""
+skills/hanig-project/scripts/survey.py:505: [SLURM] if not shutil.which("sinfo"):
+skills/hanig-project/scripts/survey.py:509: [SLURM] rc, o, _ = run(["sinfo", "-h", "-o", "%P|%a|%l|%D"])
+skills/hanig-project/scripts/survey.py:521: [SLURM] # from sinfo, and every one of them can refuse a job that fits the
+skills/hanig-project/scripts/survey.py:529: [SLURM] # A partition scontrol knows and sinfo did not print (Hidden=YES is
+skills/hanig-project/scripts/survey.py:547: [SLURM] out["partitions_unavailable"] = why or "sinfo did not answer"
+skills/hanig-project/scripts/survey.py:548: [SLURM] rc, o, _ = run(["scontrol", "show", "config"])
+skills/hanig-project/scripts/survey.py:557: [SLURM] # ABSENT, not False, when scontrol printed no DefMemPerNode: `or ""`
+skills/hanig-project/scripts/survey.py:583: [slurm_ident] "max_mem_per_cpu_mb also fixes the CPU count, because Slurm charges "
+skills/hanig-project/scripts/survey.py:988: [SLURM] "nextflow.config", "main.nf", "Makefile", "*.sbatch"):
+skills/hanig-project/scripts/survey.py:1127: [slurm_ident] print(f"  slurm     {len(parts)} partitions: {', '.join(parts[:10])}"
+skills/hanig-project/scripts/survey.py:1141: [slurm_ident] print("  slurm     not present")
+skills/hanig-project/scripts/tickets.py:7: [hint_c] shows it, and creates everything after ONE approval. The same separation the
+skills/hanig-project/scripts/tickets.py:60: [slurm_ident] # "goodarzilab" -- which is the SLURM ACCOUNT from the plan's charge_to, not a
+skills/hanig-project/scripts/tickets.py:108: [hint_d] RECONCILE_UNKNOWN = 4
+skills/hanig-project/scripts/tickets.py:150: [slurm_ident] kind = u.get("kind", "slurm")
+skills/hanig-project/scripts/tickets.py:151: [slurm_ident] if kind == "slurm":
+skills/hanig-project/scripts/tickets.py:152: [SLURM] basis = ("a terminal, OK, OWNED sacct row for this attempt's job, AND "
+skills/hanig-project/scripts/tickets.py:179: [hint_c] f"human approval; never automatic)")
+skills/hanig-project/scripts/tickets.py:417: [hint_c] "approval": {
+skills/hanig-project/scripts/tickets.py:428: [hint_c] out["approval"] = {"state": "autopilot", "granted_by": "autopilot "
+skills/hanig-project/scripts/tickets.py:432: [hint_c] # An approval already granted is NOT re-requested. Re-drafting after
+skills/hanig-project/scripts/tickets.py:435: [hint_c] # An approval covers the work the human SAW. If any unit's digest
+skills/hanig-project/scripts/tickets.py:437: [hint_c] # the gate re-arms. Carrying the approval forward unconditionally --
+skills/hanig-project/scripts/tickets.py:440: [hint_c] prior = (existing.get("approval") or {}).get("state")
+skills/hanig-project/scripts/tickets.py:445: [hint_c] out["approval"] = existing["approval"]
+skills/hanig-project/scripts/tickets.py:449: [hint_c] out["approval"] = {
+skills/hanig-project/scripts/tickets.py:452: [hint_c] f"the plan changed since approval ({', '.join(changed)}), "
+skills/hanig-project/scripts/tickets.py:684: [hint_c] # approval created a SECOND project and a duplicate of every issue in
+skills/hanig-project/scripts/tickets.py:691: [hint_c] "approval files everything again.")
+skills/hanig-project/scripts/tickets.py:712: [hint_c] state = d["approval"]["state"]
+skills/hanig-project/scripts/tickets.py:717: [hint_c] print(f"\n  APPROVAL REQUIRED. Nothing has been sent anywhere and "
+skills/hanig-project/scripts/tickets.py:726: [hint_c] def cmd_approve(args):
+skills/hanig-project/scripts/tickets.py:732: [hint_c] d.setdefault("approval", {})
+skills/hanig-project/scripts/tickets.py:733: [hint_c] d["approval"].update({"state": "granted", "granted_by": args.approver,
+skills/hanig-project/scripts/tickets.py:736: [hint_c] print(f"  approved by {args.approver}: {len(d.get('issues') or [])} "
+skills/hanig-project/scripts/tickets.py:907: [hint_c] f"dispatch without stopping for approval")
+skills/hanig-project/scripts/tickets.py:927: [hint_c] a = sub.add_parser("approve", help="record a human's approval of a draft")
+skills/hanig-project/scripts/tickets.py:929: [hint_c] a.add_argument("--approver", required=True)
+skills/hanig-project/scripts/tickets.py:930: [hint_c] a.set_defaults(fn=cmd_approve)
+skills/hanig-review-gate/scripts/committee.py:282: [hint_c] Your job in the planning phase is ROOT CAUSE ANALYSIS and a plan, not approval \
+skills/hanig-review-gate/scripts/model_family.py:70: [hint_c] else is accepted, so -pro, :batch, dated snapshots and previews are simply
+skills/hanig-review-gate/scripts/model_family.py:237: [hint_b] unreadable or malformed file is treated as absent: readers fall back to
+skills/hanig-review-gate/scripts/resolve_models.py:418: [hint_c] if args.dry_run:
+skills/hanig-review-gate/scripts/resolve_models.py:446: [hint_c] elif args.dry_run:
+skills/hanig-review-gate/scripts/resolve_models.py:464: [hint_c] if not args.dry_run:
+skills/hanig-review-gate/scripts/resolve_models.py:516: [hint_c] ap.add_argument("--dry-run", action="store_true",
+skills/hanig-review-gate/scripts/resolve_models.py:537: [hint_c] print("snapshot: %s" % (path if path else "not written (dry run)"))
+skills/hanig-review-gate/scripts/review.py:8: [hint_c] than to approve.
+skills/hanig-review-gate/scripts/review.py:23: [hint_c] 0  REVIEW_PASS          quorum reviewed; no confirmed defect, no refuted claim
+skills/hanig-review-gate/scripts/review.py:24: [hint_c] 1  REVIEW_FAIL          quorum reviewed; a confirmed defect
+skills/hanig-review-gate/scripts/review.py:29: [hint_c] 7  REVIEW_CLAIMS_REFUTED quorum reviewed; refuted claims, no confirmed defect
+skills/hanig-review-gate/scripts/review.py:52: [hint_b] signature needs a refusal fallback; invalid or unreadable inputs, including
+skills/hanig-review-gate/scripts/review.py:123: [hint_c] SYSTEM = """You are an adversarial code reviewer. Your job is to REFUTE, not to approve.
+skills/hanig-review-gate/scripts/review.py:408: [hint_c] "confirmed": is_confirmed(finding),
+skills/hanig-review-gate/scripts/review.py:527: [hint_d] written = 0
+skills/hanig-review-gate/scripts/review.py:661: [hint_c] return {"path": path, "written": True, "status": "confirmed",
+skills/hanig-review-gate/scripts/review.py:669: [hint_c] "confirmed: "
+skills/hanig-review-gate/scripts/review.py:673: [hint_c] return {"path": None, "written": False, "status": "unconfirmed",
+skills/hanig-review-gate/scripts/review.py:744: [hint_c] "confirmed": lambda v: type(v) is bool,
+skills/hanig-review-gate/scripts/review.py:764: [hint_c] for field in ("finding_digest", "confirmed"):
+skills/hanig-review-gate/scripts/review.py:783: [hint_c] ("results", "[]", "findings", "[]"): {"finding_digest", "confirmed"},
+skills/hanig-review-gate/scripts/review.py:785: [hint_c] "confirmed"},
+skills/hanig-review-gate/scripts/review.py:792: [hint_c] "ADJUDICATION_RECORDED", "ADJUDICATION_UNCONFIRMED"},
+skills/hanig-review-gate/scripts/review.py:1247: [hint_c] def is_confirmed(f):
+skills/hanig-review-gate/scripts/review.py:1626: [hint_c] or not valid_ledger_field("confirmed", finding.get("confirmed"))):
+skills/hanig-review-gate/scripts/review.py:1627: [hint_c] problems.append(f"results[{i}].findings[{j}].confirmed "
+skills/hanig-review-gate/scripts/review.py:1661: [hint_c] if not finding["confirmed"]:
+skills/hanig-review-gate/scripts/review.py:1731: [hint_c] config_error("no confirmed finding matches this digest, head and round. "
+skills/hanig-review-gate/scripts/review.py:1742: [hint_c] else "ADJUDICATION_UNCONFIRMED"),
+skills/hanig-review-gate/scripts/review.py:1747: [hint_c] return 0  # valid request; persistence is separately confirmed or unconfirmed
+skills/hanig-review-gate/scripts/review.py:1793: [hint_c] f"Pass the prior confirmed finding's summary.")
+skills/hanig-review-gate/scripts/review.py:2031: [hint_b] if pinned and not result.get("ok") and not rev.get("_no_pin_fallback"):
+skills/hanig-review-gate/scripts/review.py:2032: [hint_b] fallback = dict(rev, model=pinned,
+skills/hanig-review-gate/scripts/review.py:2034: [hint_b] fallback.pop("_resolved_from", None)
+skills/hanig-review-gate/scripts/review.py:2035: [hint_b] retry = _guarded_run_one(fallback, prompt, timeout, require_claims,
+skills/hanig-review-gate/scripts/review.py:2286: [hint_b] # fallback, so the author can never be the model that answers.
+skills/hanig-review-gate/scripts/review.py:2287: [hint_b] kept.append(dict(reviewer, _no_pin_fallback=True))
+skills/hanig-review-gate/scripts/review.py:2453: [hint_c] # A confirmed defect or refuted claim ends the ladder -- but only once
+skills/hanig-review-gate/scripts/review.py:2462: [hint_c] or any(is_confirmed(f) for r in tier_completed for f in r["findings"]) \
+skills/hanig-review-gate/scripts/review.py:2520: [hint_c] def decide_state(n_completed, n_failed, confirmed, refuted_claims,
+skills/hanig-review-gate/scripts/review.py:2538: [hint_c] if confirmed:
+skills/hanig-review-gate/scripts/review.py:2559: [hint_c] # Rejected, but with nothing that met the confirmation filter. Neither a
+skills/hanig-review-gate/scripts/review.py:2643: [hint_c] "prior confirmed finding to reproduced, "
+skills/hanig-review-gate/scripts/review.py:2651: [hint_c] help="query unadjudicated confirmed findings as JSON; exit 1 if any")
+skills/hanig-review-gate/scripts/review.py:2711: [hint_c] "mapping every prior confirmed finding to reproduced, "
+skills/hanig-review-gate/scripts/review.py:2930: [hint_c] confirmed, refuted_claims, rejecting = [], [], []
+skills/hanig-review-gate/scripts/review.py:2936: [hint_c] if is_confirmed(f):
+skills/hanig-review-gate/scripts/review.py:2937: [hint_c] confirmed.append({**f, "reviewer": r["name"]})
+skills/hanig-review-gate/scripts/review.py:2950: [hint_c] confirmed=confirmed, refuted_claims=refuted_claims,
+skills/hanig-review-gate/scripts/review.py:2971: [hint_c] "confirmed_findings": confirmed, "refuted_claims": refuted_claims,
+skills/hanig-review-gate/scripts/review.py:2979: [hint_c] "No confirmed defect, but refuted claims are not a pass. "
+skills/hanig-review-gate/scripts/review.py:3006: [hint_c] if rejecting and not confirmed and not refuted_claims:
+skills/hanig-review-gate/scripts/review.py:3009: [hint_c] "that met the confirmation filter — read their notes)")
+skills/hanig-review-gate/scripts/review.py:3018: [hint_c] if confirmed:
+skills/hanig-review-gate/scripts/review.py:3019: [hint_c] print("\nCONFIRMED FINDINGS:")
+skills/hanig-review-gate/scripts/review.py:3020: [hint_c] for f in confirmed:
+skills/hanig-review-gate/scripts/review.py:3042: [hint_c] f"claim that met the confirmation filter. Not a pass and "
+skills/hanig-swarm/scripts/child_environment.py:52: [SLURM] # sbatch would otherwise reacquire the user's login environment after this
+skills/hanig-swarm/scripts/converge.py:18: [hint_d] last 5 evaluations at or beyond step 10,000". That is not an oversight -- his
+skills/hanig-swarm/scripts/converge.py:25: [slurm_ident] `slurm` unit opts in by declaring a criterion; units that do not declare one
+skills/hanig-swarm/scripts/converge.py:46: [hint_d] plateau rule that certified convergence over a single evaluation.
+skills/hanig-swarm/scripts/converge.py:110: [hint_d] f"{MAX_METRICS_LINES} lines; later evaluations were "
+skills/hanig-swarm/scripts/converge.py:282: [hint_d] f"use 'min' for a loss, 'max' for an accuracy")
+skills/hanig-swarm/scripts/converge.py:304: [hint_d] "set it to the number of evaluations the plateau must "
+skills/hanig-swarm/scripts/converge.py:333: [hint_d] # Certifying convergence while an evaluation of the very metric being
+skills/hanig-swarm/scripts/converge.py:344: [hint_d] # the window is not contiguous evidence: a bad evaluation that failed
+skills/hanig-swarm/scripts/converge.py:353: [hint_d] f"{len(blind)} evaluation(s) between steps {first} and {last} "
+skills/hanig-swarm/scripts/converge.py:355: [hint_d] f"not contiguous evidence. Log {key!r} on every evaluation, or "
+skills/hanig-swarm/scripts/converge.py:390: [hint_d] return False, (f"only {len(series)} evaluations of {key!r}; need "
+skills/hanig-swarm/scripts/converge.py:426: [hint_d] """Declared blow-up conditions, scanned over EVERY evaluation.
+skills/hanig-swarm/scripts/converge.py:513: [hint_d] f"an evaluation."]
+skills/hanig-swarm/scripts/declaration_registry.py:61: [slurm_ident] capability.python-git capability.slurm capability.paseo-bus
+skills/hanig-swarm/scripts/declaration_registry.py:92: [hint_c] authority.confirmation authority.narrow-mode authority.revocation
+skills/hanig-swarm/scripts/declaration_registry.py:113: [hint_c] repository.creation-approval interview.judgment-only
+skills/hanig-swarm/scripts/declaration_registry.py:119: [slurm_ident] unit.retry-size judgment.by-kind slurm.command-boundary
+skills/hanig-swarm/scripts/declaration_registry.py:121: [slurm_ident] outputs.attempt-relative code.default-agent slurm.array-outputs
+skills/hanig-swarm/scripts/declaration_registry.py:124: [hint_c] tracker.credential-boundary tracker.approval tracker.autopilot
+skills/hanig-swarm/scripts/recovery.py:29: [hint_d] SCHEMA_VERSION = 1
+skills/hanig-swarm/scripts/remote_verify.py:2: [slurm_ident] """Coordinator-owned execution policy and disposable SSH/Slurm verification.
+skills/hanig-swarm/scripts/remote_verify.py:70: [slurm_ident] or set(remote) - required - {"slurm"}):
+skills/hanig-swarm/scripts/remote_verify.py:77: [slurm_ident] if remote["executor"] not in ("direct", "slurm"):
+skills/hanig-swarm/scripts/remote_verify.py:78: [slurm_ident] raise ValueError("remote executor must be direct or slurm")
+skills/hanig-swarm/scripts/remote_verify.py:79: [slurm_ident] if remote["executor"] == "slurm":
+skills/hanig-swarm/scripts/remote_verify.py:80: [slurm_ident] cfg = remote.get("slurm")
+skills/hanig-swarm/scripts/remote_verify.py:82: [slurm_ident] raise ValueError("slurm requires partition, mem and time")
+skills/hanig-swarm/scripts/remote_verify.py:86: [slurm_ident] raise ValueError("slurm " + key + " must be a plain token")
+skills/hanig-swarm/scripts/remote_verify.py:87: [slurm_ident] elif "slurm" in remote:
+skills/hanig-swarm/scripts/remote_verify.py:88: [slurm_ident] raise ValueError("direct executor cannot declare slurm options")
+skills/hanig-swarm/scripts/remote_verify.py:153: [slurm_ident] if execution.get("executor") not in ("direct", "slurm"):
+skills/hanig-swarm/scripts/remote_verify.py:155: [slurm_ident] if execution["executor"] == "slurm" and (
+skills/hanig-swarm/scripts/remote_verify.py:158: [slurm_ident] return "remote Slurm verification lacks terminal success"
+skills/hanig-swarm/scripts/remote_verify.py:408: [slurm_ident] if (not slurm_quiescent(observation, run["request"])
+skills/hanig-swarm/scripts/remote_verify.py:428: [slurm_ident] or not slurm_quiescent(observation, run["request"])
+skills/hanig-swarm/scripts/remote_verify.py:446: [slurm_ident] # An attestation supplies lifecycle authority, never Slurm success.
+skills/hanig-swarm/scripts/remote_verify.py:538: [slurm_ident] """Runs inside the allocation for Slurm, including executable/version probes."""
+skills/hanig-swarm/scripts/remote_verify.py:596: [SLURM] rc, out, err = _command(["sacct", "-n", "-P", "-j", job,
+skills/hanig-swarm/scripts/remote_verify.py:607: [slurm_ident] # Slurm CANCELLED can carry ' by uid'; this is state parsing, never identity.
+skills/hanig-swarm/scripts/remote_verify.py:631: [slurm_ident] cfg = remote["slurm"]
+skills/hanig-swarm/scripts/remote_verify.py:637: [SLURM] "sbatch", "--parsable", "--no-requeue", "--job-name=" + slurm_job_name(request),
+skills/hanig-swarm/scripts/remote_verify.py:643: [slurm_ident] raise ValueError("Slurm submission unavailable: " + err[-1000:])
+skills/hanig-swarm/scripts/remote_verify.py:664: [slurm_ident] result["error"] = "Slurm verification did not reach terminal success"
+skills/hanig-swarm/scripts/remote_verify.py:724: [slurm_ident] def slurm_job_name(request):
+skills/hanig-swarm/scripts/remote_verify.py:729: [slurm_ident] def discover_slurm_jobs(request, known=()):
+skills/hanig-swarm/scripts/remote_verify.py:732: [SLURM] Accounting starts at the epoch rather than sacct's implicit midnight. Names
+skills/hanig-swarm/scripts/remote_verify.py:737: [slurm_ident] name = slurm_job_name(request)
+skills/hanig-swarm/scripts/remote_verify.py:739: [SLURM] # Widthless -o fields use the full value without padding (squeue(1));
+skills/hanig-swarm/scripts/remote_verify.py:741: [SLURM] # sacct -P is parsable2 (no trailing delimiter), unlike lowercase -p.
+skills/hanig-swarm/scripts/remote_verify.py:743: [SLURM] ("sacct", ["sacct", "-n", "-P", "-X", "--name", name,
+skills/hanig-swarm/scripts/remote_verify.py:745: [SLURM] ("squeue", ["squeue", "-h", "--name", name, "--format=%i|%j"])]
+skills/hanig-swarm/scripts/remote_verify.py:756: [SLURM] if source == "squeue":
+skills/hanig-swarm/scripts/remote_verify.py:761: [hint_c] "scheduler_confirmed": not errors, "discovery_error": "; ".join(errors),
+skills/hanig-swarm/scripts/remote_verify.py:765: [slurm_ident] def slurm_quiescent(evidence, request):
+skills/hanig-swarm/scripts/remote_verify.py:768: [slurm_ident] and evidence.get("job_name") == slurm_job_name(request)
+skills/hanig-swarm/scripts/remote_verify.py:769: [hint_c] and evidence.get("scheduler_confirmed") is True
+skills/hanig-swarm/scripts/remote_verify.py:778: [slurm_ident] def observe_slurm_success(request, known=()):
+skills/hanig-swarm/scripts/remote_verify.py:780: [slurm_ident] evidence = discover_slurm_jobs(request, known)
+skills/hanig-swarm/scripts/remote_verify.py:781: [hint_c] states = {j: scheduler_state(j) for j in evidence["job_ids"]} if evidence["scheduler_confirmed"] else {}
+skills/hanig-swarm/scripts/remote_verify.py:782: [slurm_ident] evidence.update(discover_slurm_jobs(request, evidence["job_ids"]))
+skills/hanig-swarm/scripts/remote_verify.py:784: [slurm_ident] if (slurm_quiescent(evidence, request)
+skills/hanig-swarm/scripts/remote_verify.py:790: [slurm_ident] def slurm_success_probe(run):
+skills/hanig-swarm/scripts/remote_verify.py:797: [slurm_ident] raise ValueError("invalid saved Slurm job identity")
+skills/hanig-swarm/scripts/remote_verify.py:801: [slurm_ident] for function in (_command, scheduler_state, slurm_job_name, discover_slurm_jobs,
+skills/hanig-swarm/scripts/remote_verify.py:802: [slurm_ident] slurm_quiescent, observe_slurm_success):
+skills/hanig-swarm/scripts/remote_verify.py:804: [slurm_ident] return code + "print(json.dumps(observe_slurm_success(%r, %r)))\n" % ({"launch_id": run["launch_id"]}, known)
+skills/hanig-swarm/scripts/remote_verify.py:807: [slurm_ident] def cleanup_slurm(stage, request, reconciled):
+skills/hanig-swarm/scripts/remote_verify.py:814: [hint_c] evidence = {"cleanup": "unconfirmed", "stage": str(stage),
+skills/hanig-swarm/scripts/remote_verify.py:867: [slurm_ident] evidence.update(discover_slurm_jobs(request, known))
+skills/hanig-swarm/scripts/remote_verify.py:870: [hint_c] if not evidence["scheduler_confirmed"]:
+skills/hanig-swarm/scripts/remote_verify.py:875: [slurm_ident] raise ValueError("Slurm job identity unresolved; stage retained")
+skills/hanig-swarm/scripts/remote_verify.py:882: [slurm_ident] evidence.update(discover_slurm_jobs(request, evidence["job_ids"]))
+skills/hanig-swarm/scripts/remote_verify.py:883: [hint_c] if not evidence["scheduler_confirmed"]:
+skills/hanig-swarm/scripts/remote_verify.py:891: [hint_c] evidence["cancellation"] = "unconfirmed"
+skills/hanig-swarm/scripts/remote_verify.py:894: [SLURM] rc, out, err = _command(["scancel", job], timeout=30)
+skills/hanig-swarm/scripts/remote_verify.py:900: [hint_c] else "unconfirmed")
+skills/hanig-swarm/scripts/remote_verify.py:902: [SLURM] # Even a failed scancel can race with normal job completion.
+skills/hanig-swarm/scripts/remote_verify.py:912: [slurm_ident] evidence.update(discover_slurm_jobs(request, evidence["job_ids"]))
+skills/hanig-swarm/scripts/remote_verify.py:914: [slurm_ident] evidence["quiescent"] = slurm_quiescent(evidence, request)
+skills/hanig-swarm/scripts/remote_verify.py:916: [hint_c] raise ValueError("job termination unconfirmed; stage retained")
+skills/hanig-swarm/scripts/remote_verify.py:940: [hint_c] raise ValueError("stage removal unconfirmed")
+skills/hanig-swarm/scripts/remote_verify.py:960: [hint_c] evidence.update(cleanup="unconfirmed", cleanup_error=str(exc)[-2000:])
+skills/hanig-swarm/scripts/remote_verify.py:981: [SLURM] scancel so a lost process leaves an unknown outcome, never invented success.
+skills/hanig-swarm/scripts/remote_verify.py:982: [SLURM,hint_c] A zero scancel status confirms a request; only terminal accounting allows
+skills/hanig-swarm/scripts/remote_verify.py:985: [hint_c] evidence = {"cleanup": "unconfirmed", "stage": str(stage)}
+skills/hanig-swarm/scripts/remote_verify.py:987: [hint_c] return dict(evidence, cleanup="removed" if reconciled else "unconfirmed")
+skills/hanig-swarm/scripts/remote_verify.py:991: [slurm_ident] if executor not in ("direct", "slurm"):
+skills/hanig-swarm/scripts/remote_verify.py:994: [slurm_ident] # Unknown policy must never route a Slurm stage through direct cleanup.
+skills/hanig-swarm/scripts/remote_verify.py:996: [slurm_ident] if executor == "slurm":
+skills/hanig-swarm/scripts/remote_verify.py:997: [slurm_ident] return cleanup_slurm(stage, request, reconciled)
+skills/hanig-swarm/scripts/remote_verify.py:1001: [hint_c] return dict(evidence, cleanup="removed" if reconciled else "unconfirmed")
+skills/hanig-swarm/scripts/remote_verify.py:1052: [hint_c] evidence["cancellation"] = "unconfirmed"
+skills/hanig-swarm/scripts/remote_verify.py:1055: [SLURM] rc, out, err = _command(["scancel", job], timeout=30)
+skills/hanig-swarm/scripts/remote_verify.py:1061: [hint_c] else "unconfirmed")
+skills/hanig-swarm/scripts/remote_verify.py:1063: [hint_c] if evidence["cancellation"] == "unconfirmed":
+skills/hanig-swarm/scripts/remote_verify.py:1067: [hint_c] evidence["cleanup_error"] = "cancellation requested; job termination unconfirmed"
+skills/hanig-swarm/scripts/remote_verify.py:1074: [slurm_ident] if request["verification_host"]["executor"] == "slurm" and not job:
+skills/hanig-swarm/scripts/remote_verify.py:1075: [slurm_ident] raise ValueError("Slurm job identity unresolved; stage retained")
+skills/hanig-swarm/scripts/remote_verify.py:1096: [slurm_ident] and request["verification_host"]["executor"] == "slurm"
+skills/hanig-swarm/scripts/remote_verify.py:1100: [slurm_ident] and slurm_quiescent(execution, request))
+skills/hanig-swarm/scripts/remote_verify.py:1117: [hint_c] result = {"stage": str(stage), "launch_id": launch_id, "cleanup": "unconfirmed"}
+skills/hanig-swarm/scripts/remote_verify.py:1141: [hint_c] return dict(result, cleanup_error="stage removal unconfirmed")
+skills/hanig-swarm/scripts/remote_verify.py:1166: [slurm_ident] # Validate the execution facts without requiring Slurm terminal success.
+skills/hanig-swarm/scripts/remote_verify.py:1220: [slurm_ident] if request["verification_host"]["executor"] == "slurm":
+skills/hanig-swarm/scripts/remote_verify.py:1224: [slurm_ident] and slurm_quiescent(lifecycle, request))
+skills/hanig-swarm/scripts/remote_verify.py:1412: [hint_c] "launch_id": run["launch_id"], "cleanup": "unconfirmed",
+skills/hanig-swarm/scripts/remote_verify.py:1416: [hint_c] attestation, approver = recovery
+skills/hanig-swarm/scripts/remote_verify.py:1417: [hint_c] if not isinstance(approver, str) or not approver.strip():
+skills/hanig-swarm/scripts/remote_verify.py:1425: [hint_c] run["recovery_authority"] = dict(evidence_class="attested", by=approver,
+skills/hanig-swarm/scripts/remote_verify.py:1511: [slurm_ident] if (prefix and remote["executor"] == "slurm" and checks
+skills/hanig-swarm/scripts/remote_verify.py:1519: [slurm_ident] proc = remote_call(prefix, remote, slurm_success_probe(run))
+skills/hanig-swarm/scripts/remote_verify.py:1559: [hint_c] "    print(json.dumps({'stage': str(p), 'cleanup': 'unconfirmed', 'cleanup_stage_nonempty': True}))\n"
+skills/hanig-swarm/scripts/remote_verify.py:1573: [hint_c] or cleaned.get("cleanup") not in ("removed", "unconfirmed")):
+skills/hanig-swarm/scripts/remote_verify.py:1599: [slurm_ident] if (cleanup_pass or was_reconciled or remote["executor"] != "slurm"
+skills/hanig-swarm/scripts/remote_verify.py:1601: [slurm_ident] or not slurm_quiescent(cleaned, run["request"])):
+skills/hanig-swarm/scripts/remote_verify.py:1611: [slurm_ident] if (prefix and remote["executor"] == "slurm"
+skills/hanig-swarm/scripts/remote_verify.py:1659: [slurm_ident] if remote["executor"] == "slurm":
+skills/hanig-swarm/scripts/remote_verify.py:1660: [hint_c] execution.setdefault("cancellation", "unconfirmed")
+skills/hanig-swarm/scripts/remote_verify.py:1661: [hint_c] print("WARNING: remote cleanup unconfirmed for job {}; recovery files {}/job-id "
+skills/hanig-swarm/scripts/remote_verify.py:1687: [slurm_ident] if request["verification_host"]["executor"] == "slurm":
+skills/hanig-swarm/scripts/swarm.py:8: [slurm_ident] WHAT IT DOES. Reads a plan of polymorphic units (slurm | pipeline | code) with
+skills/hanig-swarm/scripts/swarm.py:68: [hint_b] # dispatching a guessed default; there is deliberately no fallback model.
+skills/hanig-swarm/scripts/swarm.py:193: [hint_b] and the fallback is the level the two strongest models use.
+skills/hanig-swarm/scripts/swarm.py:206: [hint_d] DONE, RUNNING, FAILED, PREEMPTED, INCOMPLETE, NEEDS_HUMAN = 0, 1, 2, 3, 4, 5
+skills/hanig-swarm/scripts/swarm.py:303: [SLURM] args = [str(a) for a in (u.get("sbatch") or [])]
+skills/hanig-swarm/scripts/swarm.py:323: [SLURM] args = [str(a) for a in (u.get("sbatch") or [])]
+skills/hanig-swarm/scripts/swarm.py:342: [SLURM] None is not an empty set. A host without `sinfo`, or a scheduler that does
+skills/hanig-swarm/scripts/swarm.py:345: [SLURM] if not shutil.which("sinfo"):
+skills/hanig-swarm/scripts/swarm.py:347: [SLURM] rc, out, _ = U.run(["sinfo", "-h", "-o", "%P"], timeout=30)
+skills/hanig-swarm/scripts/swarm.py:360: [SLURM] # two coincide only on a machine WITHOUT sinfo. On a real cluster a caller
+skills/hanig-swarm/scripts/swarm.py:370: [SLURM] A project runs on ONE server and its plan carries that server's sbatch
+skills/hanig-swarm/scripts/swarm.py:373: [SLURM] at submit, it is a half-dispatched DAG and an sbatch error per unit."""
+skills/hanig-swarm/scripts/swarm.py:402: [SLURM] # the query did not answer -- scontrol was missing, sacctmgr failed, the
+skills/hanig-swarm/scripts/swarm.py:526: [slurm_ident] # Slurm's three ways to state a job's memory. `--mem` is MUTUALLY EXCLUSIVE
+skills/hanig-swarm/scripts/swarm.py:538: [SLURM] sbatch rejects it -- but it does not mask a later, well-formed one."""
+skills/hanig-swarm/scripts/swarm.py:539: [SLURM] args = [str(a) for a in (u.get("sbatch") or [])]
+skills/hanig-swarm/scripts/swarm.py:553: [slurm_ident] """Which slurm units state no memory on a cluster that has no default.
+skills/hanig-swarm/scripts/swarm.py:556: [SLURM] it is UNKNOWN -- `scontrol show config` did not answer, or the survey
+skills/hanig-swarm/scripts/swarm.py:565: [slurm_ident] if isinstance(u, dict) and u.get("kind") == "slurm"
+skills/hanig-swarm/scripts/swarm.py:572: [slurm_ident] BOTH HALVES of the rule, because Slurm prints `DenyAccounts` INSTEAD of
+skills/hanig-swarm/scripts/swarm.py:582: [slurm_ident] if not isinstance(u, dict) or u.get("kind") != "slurm":
+skills/hanig-swarm/scripts/swarm.py:735: [slurm_ident] f"'isolation'. Only slurm and pipeline workloads are launched "
+skills/hanig-swarm/scripts/swarm.py:826: [slurm_ident] _NEEDS_RUNTIME = ("slurm", "pipeline")
+skills/hanig-swarm/scripts/swarm.py:922: [hint_c] # it stays visible at the approval gate and in the report.
+skills/hanig-swarm/scripts/swarm.py:1104: [hint_c] An empty range carries no commits and is a successful no-op. Merge commits replay relative to their first parent (`-m 1`); ordinary commits use their sole parent. Skip empty commits: when cherry-pick stops because a comm
+skills/hanig-swarm/scripts/swarm.py:1188: [hint_c] After opening the pull request, STOP. NEVER merge, approve, or enable auto-merge. Merge decisions belong to the orchestrator. The merged-PR closure criterion describes how the orchestrator's merge is judged, not an instr
+skills/hanig-swarm/scripts/swarm.py:1191: [hint_c] Before opening a pull request, run this repository's review gate. Use hanig-review-gate's review.py from the loaded skill directory with --kind implementation, the actual --round number, and --range {base}..HEAD to revie
+skills/hanig-swarm/scripts/swarm.py:1261: [hint_c] "worker merge prohibition": "NEVER merge, approve, or enable auto-merge.",
+skills/hanig-swarm/scripts/swarm.py:1272: [hint_c] "finding reproduction": "Reproduce each confirmed finding before acting on it.",
+skills/hanig-swarm/scripts/swarm.py:1328: [slurm_ident] f"block, or declare the work as kind=slurm or kind=pipeline.")
+skills/hanig-swarm/scripts/swarm.py:1344: [hint_d] f"the JSONL file the run appends its evaluations to, RELATIVE "
+skills/hanig-swarm/scripts/swarm.py:1438: [SLURM] # `sbatch` is read as [str(a) for a in (u.get("sbatch") or [])]. Hand it
+skills/hanig-swarm/scripts/swarm.py:1474: [SLURM] for field in ("needs", "inputs", "outputs", "sbatch",
+skills/hanig-swarm/scripts/swarm.py:1544: [slurm_ident] f"or kind=slurm and invoke the tool directly. Installing "
+skills/hanig-swarm/scripts/swarm.py:1686: [slurm_ident] f"Slurm job that exits is retried, not prodded.")
+skills/hanig-swarm/scripts/swarm.py:1697: [slurm_ident] f"produced commit, which only a code unit has. A slurm or "
+skills/hanig-swarm/scripts/swarm.py:1738: [slurm_ident] problem = U.slurm_output_problem(u.get("outputs") or []) if new_attempts and u.get("kind") == "slurm" else None
+skills/hanig-swarm/scripts/swarm.py:1758: [hint_c] # the write root, and it is an explicit, approved, recorded step. Without
+skills/hanig-swarm/scripts/swarm.py:1790: [SLURM] #   wrappers, and container namespace changes. `srun python`,
+skills/hanig-swarm/scripts/swarm.py:1892: [SLURM] f"sbatch flags, so this is usually a plan written for a different "
+skills/hanig-swarm/scripts/swarm.py:1894: [SLURM] f"sbatch error per unit.")
+skills/hanig-swarm/scripts/swarm.py:1907: [slurm_ident] f"unit(s) {', '.join(sorted(starved))} are kind=slurm and request "
+skills/hanig-swarm/scripts/swarm.py:1910: [hint_b] f"default per-node memory to fall back on. A unit that says "
+skills/hanig-swarm/scripts/swarm.py:1912: [hint_b] f"none -- and what it gets instead is a site-dependent fallback "
+skills/hanig-swarm/scripts/swarm.py:1914: [SLURM] f"'sbatch' list: \"--mem=64G\". `--mem-per-cpu` or `--mem-per-gpu` "
+skills/hanig-swarm/scripts/swarm.py:1915: [SLURM] f"count too, since sbatch refuses `--mem` alongside either.")
+skills/hanig-swarm/scripts/swarm.py:2009: [slurm_ident] # --- a slurm command is the WORK, not a submission --------------------
+skills/hanig-swarm/scripts/swarm.py:2011: [SLURM] # `sbatch --wrap='...'` as a unit command: the coordinator wrapped it in
+skills/hanig-swarm/scripts/swarm.py:2012: [SLURM] # its own sbatch, the outer job submitted an inner job it was not bound
+skills/hanig-swarm/scripts/swarm.py:2013: [slurm_ident] # to, and exited in 00:00:00. Slurm reported COMPLETED, ExitCode 0:0. Only
+skills/hanig-swarm/scripts/swarm.py:2020: [slurm_ident] if not isinstance(u, dict) or u.get("kind") != "slurm":
+skills/hanig-swarm/scripts/swarm.py:2024: [SLURM] if os.path.basename(first) in ("sbatch", "srun", "salloc"):
+skills/hanig-swarm/scripts/swarm.py:2030: [slurm_ident] f"inner job nothing is bound to, and Slurm reports COMPLETED "
+skills/hanig-swarm/scripts/swarm.py:2032: [SLURM] f"that does the work, and put scheduler flags in 'sbatch'.")
+skills/hanig-swarm/scripts/swarm.py:2192: [hint_b] legacy = (" The legacy 'branch' field is not used as a fallback."
+skills/hanig-swarm/scripts/swarm.py:2303: [hint_c] # in a dry run, because a dry run does not fan out.
+skills/hanig-swarm/scripts/swarm.py:2310: [slurm_ident] if not isinstance(u, dict) or u.get("kind") != "slurm":
+skills/hanig-swarm/scripts/swarm.py:2313: [SLURM] args = [str(a) for a in (u.get("sbatch") or [])]
+skills/hanig-swarm/scripts/swarm.py:2319: [slurm_ident] # malformed plan Slurm would reject at dispatch, and which
+skills/hanig-swarm/scripts/swarm.py:2328: [slurm_ident] f"range. Slurm would reject this at submission.")
+skills/hanig-swarm/scripts/swarm.py:2339: [hint_c] f"the work. A dry run will not show it, because a dry run "
+skills/hanig-swarm/scripts/swarm.py:2346: [slurm_ident] # Which slurm units say nothing about where they run. The
+skills/hanig-swarm/scripts/swarm.py:2347: [SLURM] # partition check reads u["sbatch"], so an empty one means it
+skills/hanig-swarm/scripts/swarm.py:2349: [hint_c] # is indistinguishable from one that checked and approved.
+skills/hanig-swarm/scripts/swarm.py:2360: [slurm_ident] if u.get("kind", "slurm") == "slurm"
+skills/hanig-swarm/scripts/swarm.py:2370: [SLURM] #   2. A crash between sbatch and bind left a job running that nothing owned.
+skills/hanig-swarm/scripts/swarm.py:2773: [hint_d] def _deadline_host_evaluation(state, uid, us):
+skills/hanig-swarm/scripts/swarm.py:2793: [hint_d] belongs, _problem = _deadline_host_evaluation(state, uid, us)
+skills/hanig-swarm/scripts/swarm.py:3010: [slurm_ident] # under the Slurm script's `set -e`.
+skills/hanig-swarm/scripts/swarm.py:3067: [slurm_ident] def _slurm_exit_trap(unit_dir):
+skills/hanig-swarm/scripts/swarm.py:3092: [slurm_ident] record = shlex.quote(str(Path(unit_dir) / U.SLURM_EXIT_RECORD))
+skills/hanig-swarm/scripts/swarm.py:3093: [slurm_ident] temporary = shlex.quote(str(Path(unit_dir) / (U.SLURM_EXIT_RECORD + ".tmp."))) + '"$$"'
+skills/hanig-swarm/scripts/swarm.py:3107: [slurm_ident] identity = '''builtin printf ' %q' "${SLURM_JOB_ID:-}" "${SLURM_ARRAY_JOB_ID:-}" "${SLURM_ARRAY_TASK_ID:-}" "${SLURM_RESTART_COUNT:-0}"'''
+skills/hanig-swarm/scripts/swarm.py:3129: [hint_c] def _submit(u, unit_dir, dry_run, state=None, state_dir=None,
+skills/hanig-swarm/scripts/swarm.py:3134: [hint_c] --dry-run records what WOULD be submitted, so the DAG logic is testable
+skills/hanig-swarm/scripts/swarm.py:3138: [slurm_ident] record_enabled, problem = U.slurm_record_policy(
+skills/hanig-swarm/scripts/swarm.py:3240: [hint_c] if kind == "code" and not dry_run and state_dir is not None:
+skills/hanig-swarm/scripts/swarm.py:3246: [hint_c] if _requires_clean_workspace(u) and kind != "code" and not dry_run:
+skills/hanig-swarm/scripts/swarm.py:3269: [hint_c] if dry_run:
+skills/hanig-swarm/scripts/swarm.py:3278: [hint_c] # the new side-effecting isolation path visibly unreachable to dry runs.
+skills/hanig-swarm/scripts/swarm.py:3279: [hint_c] if (not dry_run and kind in _NEEDS_RUNTIME
+skills/hanig-swarm/scripts/swarm.py:3300: [slurm_ident] if kind == "slurm":
+skills/hanig-swarm/scripts/swarm.py:3302: [SLURM] script = Path(unit_dir) / "job.sbatch"
+skills/hanig-swarm/scripts/swarm.py:3304: [SLURM] # crash-before-bind window: if we die between sbatch and bind, the job
+skills/hanig-swarm/scripts/swarm.py:3309: [SLURM] body = ["#!/bin/bash", f"#SBATCH --job-name=swarm-{attempt_id}",
+skills/hanig-swarm/scripts/swarm.py:3318: [slurm_ident] body.append(_slurm_exit_trap(unit_dir))
+skills/hanig-swarm/scripts/swarm.py:3320: [SLURM] for extra in (u.get("sbatch") or []):
+skills/hanig-swarm/scripts/swarm.py:3321: [SLURM] body.insert(1, f"#SBATCH {extra}")
+skills/hanig-swarm/scripts/swarm.py:3323: [SLURM] {"script": "job.sbatch"})
+skills/hanig-swarm/scripts/swarm.py:3330: [SLURM] rc, out, err = U.run(["sbatch", "--parsable", str(script)],
+skills/hanig-swarm/scripts/swarm.py:3333: [SLURM] return None, f"sbatch refused it: {(err or out).strip()[:200]}"
+skills/hanig-swarm/scripts/swarm.py:3344: [SLURM] # coordinator dispatches and detaches, exactly as it does for sbatch,
+skills/hanig-swarm/scripts/swarm.py:3492: [slurm_ident] # The title carries the ATTEMPT id, mirroring the Slurm job
+skills/hanig-swarm/scripts/swarm.py:3548: [slurm_ident] # the Slurm path has a reconcile net for.
+skills/hanig-swarm/scripts/swarm.py:3760: [hint_c] # and no claim of any kind is taken by a dry run.
+skills/hanig-swarm/scripts/swarm.py:3843: [hint_c] return CLAIM_FREE, "the recorded attempt is a dry run and has no job"
+skills/hanig-swarm/scripts/swarm.py:3864: [slurm_ident] if kind != "slurm":
+skills/hanig-swarm/scripts/swarm.py:3871: [SLURM] if not shutil.which("squeue"):
+skills/hanig-swarm/scripts/swarm.py:3872: [SLURM] return CLAIM_UNKNOWN, ("squeue is not on PATH, so the scheduler "
+skills/hanig-swarm/scripts/swarm.py:3875: [SLURM] # squeue ONLY, deliberately. `sacct` keeps a row long after a job ends,
+skills/hanig-swarm/scripts/swarm.py:3876: [SLURM] # so an sacct row answers "did it ever reach the scheduler" -- which is
+skills/hanig-swarm/scripts/swarm.py:3878: [SLURM] rc, out, _ = U.run(["squeue", "-h", "-n", scheduler_job, "-o", "%i"],
+skills/hanig-swarm/scripts/swarm.py:3881: [SLURM] return CLAIM_UNKNOWN, (f"`squeue -n {scheduler_job}` failed, so "
+skills/hanig-swarm/scripts/swarm.py:3886: [SLURM] return CLAIM_LIVE, (f"squeue lists job "
+skills/hanig-swarm/scripts/swarm.py:3889: [SLURM] return CLAIM_FREE, (f"squeue answered and lists no job named "
+skills/hanig-swarm/scripts/swarm.py:3895: [SLURM] """The refusal, which is where the `squeue` half of B6 earns its keep: the
+skills/hanig-swarm/scripts/swarm.py:4653: [hint_b] KNOWN WEAKNESS: this fallback parses free text. It is used for cleanup
+skills/hanig-swarm/scripts/swarm.py:5133: [SLURM] argv.append("--skip-sacct")
+skills/hanig-swarm/scripts/swarm.py:5160: [SLURM] argv += ["--sacct-status-fd", str(scheduler_fd)]
+skills/hanig-swarm/scripts/swarm.py:5189: [hint_d] INTENT_SCHEMA_VERSION = 1
+skills/hanig-swarm/scripts/swarm.py:5190: [hint_d] OBSERVATION_SCHEMA_VERSION = 1
+skills/hanig-swarm/scripts/swarm.py:5191: [hint_d] RECEIPT_SCHEMA_VERSION = 2
+skills/hanig-swarm/scripts/swarm.py:5192: [hint_d] RECONCILIATION_SCHEMA_VERSION = 1
+skills/hanig-swarm/scripts/swarm.py:5199: [hint_c] CONFIRMED_BY_READBACK = "confirmed_by_readback"
+skills/hanig-swarm/scripts/swarm.py:5202: [hint_c] (OPERATION_ACCEPTED, ASYNC_COMPLETED, CONFIRMED_BY_READBACK, UNKNOWN))
+skills/hanig-swarm/scripts/swarm.py:5207: [hint_c] CONFIRMING_SOURCES = frozenset(
+skills/hanig-swarm/scripts/swarm.py:5243: [slurm_ident] "slurm": "predicate_receipt",
+skills/hanig-swarm/scripts/swarm.py:5249: [slurm_ident] return CLOSING_EVIDENCE.get(kind or "slurm", "predicate_receipt")
+skills/hanig-swarm/scripts/swarm.py:5421: [hint_c] if outcome == CONFIRMED_BY_READBACK:
+skills/hanig-swarm/scripts/swarm.py:5422: [hint_c] if source not in CONFIRMING_SOURCES:
+skills/hanig-swarm/scripts/swarm.py:5423: [hint_c] problems.append("confirmed_by_readback requires receiver_readback "
+skills/hanig-swarm/scripts/swarm.py:5426: [hint_c] problems.append("confirmed_by_readback requires matched=true")
+skills/hanig-swarm/scripts/swarm.py:5428: [hint_c] problems.append("confirmed_by_readback requires the receiver's "
+skills/hanig-swarm/scripts/swarm.py:5449: [hint_c] return (outcome == CONFIRMED_BY_READBACK
+skills/hanig-swarm/scripts/swarm.py:5450: [hint_c] and source in CONFIRMING_SOURCES
+skills/hanig-swarm/scripts/swarm.py:5460: [hint_c] confirmed = _receipt_admissible(
+skills/hanig-swarm/scripts/swarm.py:5469: [hint_c] "receipt_admissible": confirmed,
+skills/hanig-swarm/scripts/swarm.py:5533: [hint_b] # cross this last boundary into a close intent. Keeping the fallback is
+skills/hanig-swarm/scripts/swarm.py:5672: [hint_c] RECEIPT_CONFIRMED = CONFIRMED_BY_READBACK
+skills/hanig-swarm/scripts/swarm.py:5673: [hint_c] RECEIPT_CONFIRMING_SOURCES = CONFIRMING_SOURCES
+skills/hanig-swarm/scripts/swarm.py:5681: [hint_c] ATTESTED_CONFIRMED = "attested_confirmed"
+skills/hanig-swarm/scripts/swarm.py:5682: [hint_c] ACKNOWLEDGED = ATTESTED_CONFIRMED   # compatibility name, stronger grade
+skills/hanig-swarm/scripts/swarm.py:5897: [hint_c] "deduplication may create a confirmed receipt; accepted "
+skills/hanig-swarm/scripts/swarm.py:5941: [hint_c] return ATTESTED_CONFIRMED
+skills/hanig-swarm/scripts/swarm.py:5984: [hint_c] # An equivalent repeat adds no bytes. A confirmed observation may
+skills/hanig-swarm/scripts/swarm.py:5987: [hint_c] any(_receipt_grade(old) == ATTESTED_CONFIRMED
+skills/hanig-swarm/scripts/swarm.py:5999: [hint_c] """Record a legacy attestation or a bound receiver confirmation.
+skills/hanig-swarm/scripts/swarm.py:6017: [hint_c] read-back-confirmed grade. Neither is verified by this offline process."""
+skills/hanig-swarm/scripts/swarm.py:6039: [hint_c] raise OutboxError("only confirmed_by_readback may create a "
+skills/hanig-swarm/scripts/swarm.py:6040: [hint_c] "confirmed receipt")
+skills/hanig-swarm/scripts/swarm.py:6075: [hint_c] elif any(_receipt_grade(r) == ATTESTED_CONFIRMED for r in rs):
+skills/hanig-swarm/scripts/swarm.py:6076: [hint_c] grade = ATTESTED_CONFIRMED
+skills/hanig-swarm/scripts/swarm.py:6487: [slurm_ident] NOT a unit state, NOT a retry mode, and there is deliberately no Slurm
+skills/hanig-swarm/scripts/swarm.py:6589: [hint_b] fallback. Returning None means "this attempt cannot be verified", which is
+skills/hanig-swarm/scripts/swarm.py:6632: [hint_b] """The one judgment basis pinned for this exact attempt; no fallback."""
+skills/hanig-swarm/scripts/swarm.py:6640: [slurm_ident] def _capture_artifact_basis(state, unit, unit_dir, u, enable_slurm_exit=False):
+skills/hanig-swarm/scripts/swarm.py:6684: [slurm_ident] if enable_slurm_exit and u.get("kind") == "slurm":
+skills/hanig-swarm/scripts/swarm.py:6685: [slurm_ident] bases[attempt]["slurm_exit_record"] = {"version": 1, "path": U.SLURM_EXIT_RECORD}
+skills/hanig-swarm/scripts/swarm.py:6698: [hint_b] """The pre-dispatch artifact digest pinned for THIS attempt; no fallback.
+skills/hanig-swarm/scripts/swarm.py:6843: [slurm_ident] # DECLARED LIMIT AT THE ACCEPTANCE POINT. Slurm terminal accounting and a
+skills/hanig-swarm/scripts/swarm.py:6866: [hint_b] One accessor, no fallback, and a test asserts nothing else opens the file.
+skills/hanig-swarm/scripts/swarm.py:6904: [hint_b] fallback. None means "this attempt cannot be judged against its anchor",
+skills/hanig-swarm/scripts/swarm.py:7257: [hint_c] def _report_retained_worktrees(state, report, dry_run=False):
+skills/hanig-swarm/scripts/swarm.py:7276: [hint_c] if dry_run:
+skills/hanig-swarm/scripts/swarm.py:7277: [hint_c] line += " (DRY RUN observation only; no cleanup was attempted)"
+skills/hanig-swarm/scripts/swarm.py:7292: [hint_c] line = (f"{u['id']}: DRY RUN -- would preserve and clean worktree {target} "
+skills/hanig-swarm/scripts/swarm.py:7521: [SLURM] # `sacct` WITHOUT -S defaults to jobs that started today. A crash at 23:50
+skills/hanig-swarm/scripts/swarm.py:7528: [SLURM] for argv in (["squeue", "-h", "-n", name, "-o", "%i"],
+skills/hanig-swarm/scripts/swarm.py:7529: [SLURM] ["sacct", "-n", "-P", "-X", "--name", name,
+skills/hanig-swarm/scripts/swarm.py:7531: [SLURM] rc, out, _ = (U.run_sacct(argv) if argv[0] == "sacct"
+skills/hanig-swarm/scripts/swarm.py:7543: [SLURM] # "squeue was down" is not, and treating the two alike would release a
+skills/hanig-swarm/scripts/swarm.py:7548: [hint_c] def advance(plan, state, state_dir, root, dry_run, max_new=None,
+skills/hanig-swarm/scripts/swarm.py:7562: [hint_c] # A DRY RUN MUST NOT CONTAMINATE A REAL PROJECT. Recording a fake
+skills/hanig-swarm/scripts/swarm.py:7568: [hint_c] if dry_run:
+skills/hanig-swarm/scripts/swarm.py:7571: [hint_c] # it would block every dry run for the rest of a project's life.
+skills/hanig-swarm/scripts/swarm.py:7580: [hint_c] return ([f"REFUSING to dry-run against a state directory that "
+skills/hanig-swarm/scripts/swarm.py:7582: [hint_c] f"A dry run records placeholder job ids, and a unit that "
+skills/hanig-swarm/scripts/swarm.py:7586: [hint_c] f"    swarm.py run <plan> --dry-run --state-dir "
+skills/hanig-swarm/scripts/swarm.py:7596: [hint_c] if not dry_run:
+skills/hanig-swarm/scripts/swarm.py:7603: [slurm_ident] # changed from slurm to code, kept a DONE that the re-check loop skips by
+skills/hanig-swarm/scripts/swarm.py:7633: [hint_c] if not dry_run:
+skills/hanig-swarm/scripts/swarm.py:7642: [hint_c] if not dry_run:
+skills/hanig-swarm/scripts/swarm.py:7648: [hint_c] _report_retained_worktrees(state, report, dry_run=dry_run)
+skills/hanig-swarm/scripts/swarm.py:7649: [hint_c] if not dry_run:
+skills/hanig-swarm/scripts/swarm.py:7691: [hint_d] host_local, host_problem = _deadline_host_evaluation(state, uid, us)
+skills/hanig-swarm/scripts/swarm.py:7697: [hint_c] if (not dry_run
+skills/hanig-swarm/scripts/swarm.py:7701: [hint_c] if not dry_run:
+skills/hanig-swarm/scripts/swarm.py:7708: [hint_c] if dry_run or not us["attempt_dir"]:
+skills/hanig-swarm/scripts/swarm.py:7761: [hint_c] # A placeholder from an earlier dry run. Nothing was ever
+skills/hanig-swarm/scripts/swarm.py:7765: [hint_c] report.append(f"{uid}: clearing a dry-run placeholder "
+skills/hanig-swarm/scripts/swarm.py:7894: [SLURM] # Allocated, then the coordinator died before `sbatch`. The
+skills/hanig-swarm/scripts/swarm.py:7900: [SLURM] f"reached the scheduler (absent from both squeue and "
+skills/hanig-swarm/scripts/swarm.py:7901: [SLURM] f"sacct). Releasing the attempt; it will re-dispatch "
+skills/hanig-swarm/scripts/swarm.py:7917: [hint_c] if not dry_run and renew_lease(state_dir) is False:
+skills/hanig-swarm/scripts/swarm.py:7962: [hint_b] # argument; there is no attempt-directory fallback.
+skills/hanig-swarm/scripts/swarm.py:7968: [hint_b] # a compatibility fallback because agent-derived notes reach it.
+skills/hanig-swarm/scripts/swarm.py:8033: [hint_c] if dry_run:
+skills/hanig-swarm/scripts/swarm.py:8035: [hint_c] f"{uid}: DRY RUN -- deadline_exceeded after check; would "
+skills/hanig-swarm/scripts/swarm.py:8188: [slurm_ident] # terminal and the DAG never moved. Once Slurm accounting has had time
+skills/hanig-swarm/scripts/swarm.py:8206: [SLURM] # to `sacct` for a job whose sacct row says COMPLETED 0:0 --
+skills/hanig-swarm/scripts/swarm.py:8251: [SLURM] f"arrived. Check `sacct -j {us.get('job_id')}` by "
+skills/hanig-swarm/scripts/swarm.py:8257: [hint_c] # Count REAL attempts only. A dry run appends to this list, and
+skills/hanig-swarm/scripts/swarm.py:8258: [hint_c] # this list is the retry budget, so every dry run silently stole
+skills/hanig-swarm/scripts/swarm.py:8260: [hint_c] # attempts got one, and two prior dry runs left a three-attempt
+skills/hanig-swarm/scripts/swarm.py:8306: [hint_c] if not dry_run:
+skills/hanig-swarm/scripts/swarm.py:8328: [hint_c] if not dry_run:
+skills/hanig-swarm/scripts/swarm.py:8423: [hint_c] us["attempts"].append(f"{DRY_PREFIX}{unit_dir}" if dry_run
+skills/hanig-swarm/scripts/swarm.py:8438: [slurm_ident] enable_slurm_exit=u.get("kind") == "slurm")
+skills/hanig-swarm/scripts/swarm.py:8449: [hint_c] if not dry_run:
+skills/hanig-swarm/scripts/swarm.py:8455: [hint_c] else _submit(u, unit_dir, dry_run, state, state_dir,
+skills/hanig-swarm/scripts/swarm.py:8513: [hint_c] # predicate could never see an agent at all. A dry run still has no
+skills/hanig-swarm/scripts/swarm.py:8557: [hint_c] if not dry_run:
+skills/hanig-swarm/scripts/swarm.py:8561: [hint_c] if isinstance(rec, dict)} if dry_run else set()
+skills/hanig-swarm/scripts/swarm.py:8584: [hint_c] uid, us, {"receipt": rp} if rp else None) and not dry_run:
+skills/hanig-swarm/scripts/swarm.py:8615: [hint_c] if dry_run:
+skills/hanig-swarm/scripts/swarm.py:8629: [hint_c] f"{uid}: DRY RUN -- would retry outbox emission for "
+skills/hanig-swarm/scripts/swarm.py:8633: [hint_c] f"{uid}: DRY RUN -- would re-emit tracker {verb} "
+skills/hanig-swarm/scripts/swarm.py:8884: [hint_b] "Scheduled advance remains the fallback.")
+skills/hanig-swarm/scripts/swarm.py:8906: [hint_b] "Scheduled advance remains the fallback.")
+skills/hanig-swarm/scripts/swarm.py:8983: [hint_b] "scheduled advance remains the fallback")
+skills/hanig-swarm/scripts/swarm.py:9049: [hint_c] # means nothing at all, so neither may be printed as approval.
+skills/hanig-swarm/scripts/swarm.py:9056: [hint_c] # NAME WHAT WAS NOT VERIFIED, so silence is never read as approval. A real
+skills/hanig-swarm/scripts/swarm.py:9059: [SLURM] # the partition check reads u["sbatch"], which was empty, so it examined
+skills/hanig-swarm/scripts/swarm.py:9075: [slurm_ident] print(f"  NOT CHECKED: {len(missing)} slurm unit(s) declare no "
+skills/hanig-swarm/scripts/swarm.py:9114: [hint_c] if (not args.dry_run
+skills/hanig-swarm/scripts/swarm.py:9118: [hint_c] plan, state, args.state_dir, args.root, args.dry_run,
+skills/hanig-swarm/scripts/swarm.py:9122: [hint_c] if (not args.dry_run
+skills/hanig-swarm/scripts/swarm.py:9144: [hint_c] # canonical tree is a SEPARATE, human-approved, recorded step, because a swarm
+skills/hanig-swarm/scripts/swarm.py:9249: [hint_b] # reviewers found the old fallback: a size+mtime match cannot see a file
+skills/hanig-swarm/scripts/swarm.py:9303: [hint_c] def promote(plan, state, state_dir, uid, approver, approve,
+skills/hanig-swarm/scripts/swarm.py:9305: [hint_c] """Returns (lines, ok). Refuses loudly; copies only on explicit approval."""
+skills/hanig-swarm/scripts/swarm.py:9327: [hint_c] # human's approval, and this receipt is both the evidence it rests on and
+skills/hanig-swarm/scripts/swarm.py:9372: [hint_c] if not approve:
+skills/hanig-swarm/scripts/swarm.py:9373: [hint_c] lines += ["", "DRY RUN. Nothing was copied. Approve with:",
+skills/hanig-swarm/scripts/swarm.py:9374: [hint_c] f"    swarm.py promote <plan> --unit {uid} --approve "
+skills/hanig-swarm/scripts/swarm.py:9375: [hint_c] f"--approver <name>"]
+skills/hanig-swarm/scripts/swarm.py:9377: [hint_c] if not approver:
+skills/hanig-swarm/scripts/swarm.py:9378: [hint_c] lines += ["", "REFUSING: --approve requires --approver <name>. The "
+skills/hanig-swarm/scripts/swarm.py:9387: [hint_c] "current": str(current), "approver": approver,
+skills/hanig-swarm/scripts/swarm.py:9393: [hint_c] # the exact approved destination first; a crash can then resume the same
+skills/hanig-swarm/scripts/swarm.py:9449: [hint_b] # cross-filesystem copy fallback that could expose a half-copy.
+skills/hanig-swarm/scripts/swarm.py:9468: [hint_c] "promoted_to": str(version), "approver": approver,
+skills/hanig-swarm/scripts/swarm.py:9486: [hint_c] lines += ["", f"PROMOTED {uid} -> {version}", f"approved by {approver}"]
+skills/hanig-swarm/scripts/swarm.py:9497: [hint_c] args.approver, args.approve,
+skills/hanig-swarm/scripts/swarm.py:9525: [slurm_ident] ("kind", "all", "required", "slurm | pipeline | code; fixes what closes "
+skills/hanig-swarm/scripts/swarm.py:9531: [slurm_ident] ("command", "slurm, pipeline", "required",
+skills/hanig-swarm/scripts/swarm.py:9532: [SLURM] "the WORK. Never sbatch/srun/salloc: the coordinator submits it. An "
+skills/hanig-swarm/scripts/swarm.py:9577: [slurm_ident] ("runtime", "slurm, pipeline", "required",
+skills/hanig-swarm/scripts/swarm.py:9580: [slurm_ident] ("isolation", "slurm, pipeline", "optional",
+skills/hanig-swarm/scripts/swarm.py:9586: [SLURM] ("sbatch", "slurm", "optional",
+skills/hanig-swarm/scripts/swarm.py:9600: [slurm_ident] ("workspace_policy", "slurm, pipeline", "optional",
+skills/hanig-swarm/scripts/swarm.py:9604: [hint_c] "where verified outputs are published. Needs a named approver. "
+skills/hanig-swarm/scripts/swarm.py:9618: [slurm_ident] ("converge", "slurm, pipeline", "optional",
+skills/hanig-swarm/scripts/swarm.py:9645: [slurm_ident] "A slurm unit must state its memory (--mem, --mem-per-cpu or "
+skills/hanig-swarm/scripts/swarm.py:9648: [slurm_ident] "A slurm unit's --account must not be denied by, nor missing from a set "
+skills/hanig-swarm/scripts/swarm.py:10009: [hint_d] rec.update(execution=outcome["execution"], schema_version=2)
+skills/hanig-swarm/scripts/swarm.py:10074: [hint_c] sent before anything is, and afterwards what the drainer confirmed landed.
+skills/hanig-swarm/scripts/swarm.py:10104: [hint_c] "own reference for the operation the drainer confirmed by "
+skills/hanig-swarm/scripts/swarm.py:10114: [hint_c] "receiver-confirmed grade.\n")
+skills/hanig-swarm/scripts/swarm.py:10143: [hint_c] "'attested_confirmed' is bound to receiver read-back or "
+skills/hanig-swarm/scripts/swarm.py:10169: [hint_c] ATTESTED_CONFIRMED: "confirmed",
+skills/hanig-swarm/scripts/swarm.py:10194: [hint_c] "CONFIRMED\n  is bound to receiver read-back. Neither is "
+skills/hanig-swarm/scripts/swarm.py:10242: [hint_d] deadline_evaluation = None
+skills/hanig-swarm/scripts/swarm.py:10245: [hint_d] _deadline_host_evaluation(state, uid, us)
+skills/hanig-swarm/scripts/swarm.py:10246: [hint_d] deadline_evaluation = (
+skills/hanig-swarm/scripts/swarm.py:10267: [hint_d] "deadline_evaluation": deadline_evaluation,
+skills/hanig-swarm/scripts/swarm.py:10284: [hint_c] "promoted_by": promoted.get(uid, {}).get("approver"),
+skills/hanig-swarm/scripts/swarm.py:10365: [hint_b] print(f"  {'':{w}}      Scheduled advance remains the fallback.")
+skills/hanig-swarm/scripts/swarm.py:10368: [hint_d] if r["deadline_evaluation"] == "not_evaluable_here":
+skills/hanig-swarm/scripts/swarm.py:10385: [slurm_ident] f"this a kind=slurm or kind=pipeline unit.")
+skills/hanig-swarm/scripts/swarm.py:10393: [hint_c] f"(approved by {r['promoted_by']})")
+skills/hanig-swarm/scripts/swarm.py:10395: [hint_c] print(f"  {'':{w}}    NOT promoted; approve with `swarm.py "
+skills/hanig-swarm/scripts/swarm.py:10396: [hint_c] f"promote <plan> --unit {r['id']} --approve`")
+skills/hanig-swarm/scripts/swarm.py:10430: [hint_c] p.add_argument("--dry-run", action="store_true",
+skills/hanig-swarm/scripts/swarm.py:10482: [hint_c] tw.set_defaults(fn=cmd_advance, terminal_watch=True, dry_run=False,
+skills/hanig-swarm/scripts/swarm.py:10487: [hint_c] "shared path, on explicit approval")
+skills/hanig-swarm/scripts/swarm.py:10491: [hint_c] pr.add_argument("--approve", action="store_true",

@@ -1,0 +1,600 @@
+MY_AI/jarvis/core/audit_log.py:297: [hint_c] approved: bool = True,
+MY_AI/jarvis/core/audit_log.py:300: [hint_c] """Record a security / approval-gate event."""
+MY_AI/jarvis/core/audit_log.py:306: [hint_c] success=approved,
+MY_AI/jarvis/core/benchmark.py:2: [hint_d] JARVIS — Benchmark Harness & KPI Trend Loop (LC-20).
+MY_AI/jarvis/core/benchmark.py:5: [hint_d] - Automated benchmark suite: intent classification, response latency,
+MY_AI/jarvis/core/benchmark.py:13: [hint_d] jarvis/data/benchmarks/
+MY_AI/jarvis/core/benchmark.py:18: [hint_d] benchmark_YYYY-MM-DD.md ← generated reports
+MY_AI/jarvis/core/benchmark.py:39: [hint_d] _BENCH_DIR = Path(__file__).resolve().parents[1] / "data" / "benchmarks"
+MY_AI/jarvis/core/benchmark.py:54: [hint_d] # ── Standard intent benchmark corpus ─────────────────────────────────────────
+MY_AI/jarvis/core/benchmark.py:55: [hint_d] # (input_text, expected_intent) pairs used to measure intent classification accuracy
+MY_AI/jarvis/core/benchmark.py:56: [hint_d] INTENT_BENCHMARK: list[tuple[str, str]] = [
+MY_AI/jarvis/core/benchmark.py:101: [hint_d] # Intent accuracy (from benchmark runs)
+MY_AI/jarvis/core/benchmark.py:102: [hint_d] intent_accuracy_pct: float = 0.0
+MY_AI/jarvis/core/benchmark.py:137: [hint_d] Collects per-command metrics, runs benchmark suites, detects regressions,
+MY_AI/jarvis/core/benchmark.py:187: [hint_d] # ── Intent benchmark ──────────────────────────────────────────────────
+MY_AI/jarvis/core/benchmark.py:189: [hint_d] def run_intent_benchmark(self, intent_fn) -> tuple[int, int, list[str]]:
+MY_AI/jarvis/core/benchmark.py:191: [hint_d] Run the standard intent benchmark corpus against a Brain._intent function.
+MY_AI/jarvis/core/benchmark.py:195: [hint_d] total = len(INTENT_BENCHMARK)
+MY_AI/jarvis/core/benchmark.py:198: [hint_d] for input_text, expected in INTENT_BENCHMARK:
+MY_AI/jarvis/core/benchmark.py:221: [hint_d] Capture a full KPI snapshot: latency stats, intent accuracy, resources.
+MY_AI/jarvis/core/benchmark.py:228: [hint_d] # Intent benchmark
+MY_AI/jarvis/core/benchmark.py:231: [hint_d] correct, total, _ = self.run_intent_benchmark(intent_fn)
+MY_AI/jarvis/core/benchmark.py:233: [hint_d] accuracy = (correct / total * 100) if total > 0 else 0.0
+MY_AI/jarvis/core/benchmark.py:242: [hint_d] intent_accuracy_pct=round(accuracy, 1),
+MY_AI/jarvis/core/benchmark.py:263: [hint_d] history = self._load_history(n=2)
+MY_AI/jarvis/core/benchmark.py:285: [hint_d] # Intent accuracy regression (lower = worse)
+MY_AI/jarvis/core/benchmark.py:286: [hint_d] if previous.intent_accuracy_pct > 0 and latest.intent_accuracy_pct > 0:
+MY_AI/jarvis/core/benchmark.py:287: [hint_d] delta = previous.intent_accuracy_pct - latest.intent_accuracy_pct
+MY_AI/jarvis/core/benchmark.py:290: [hint_d] f"⚠ Intent accuracy regression: {previous.intent_accuracy_pct:.1f}% → "
+MY_AI/jarvis/core/benchmark.py:291: [hint_d] f"{latest.intent_accuracy_pct:.1f}% (−{delta:.1f}%)"
+MY_AI/jarvis/core/benchmark.py:313: [hint_d] Generate a full benchmark report as markdown.
+MY_AI/jarvis/core/benchmark.py:318: [hint_d] history = self._load_history(n=7)
+MY_AI/jarvis/core/benchmark.py:321: [hint_d] lines.append(f"# JARVIS Benchmark Report — {snap.timestamp[:10]}")
+MY_AI/jarvis/core/benchmark.py:328: [hint_d] lines.append(f"| Intent Accuracy | {snap.intent_accuracy_pct:.1f}% ({snap.intent_correct}/{snap.intent_total}) |")
+MY_AI/jarvis/core/benchmark.py:355: [hint_d] f"{h.intent_accuracy_pct:.1f} | "
+MY_AI/jarvis/core/benchmark.py:361: [hint_d] # Intent benchmark detail (run if intent_fn provided)
+MY_AI/jarvis/core/benchmark.py:363: [hint_d] correct, total, mismatches = self.run_intent_benchmark(intent_fn)
+MY_AI/jarvis/core/benchmark.py:392: [hint_d] report_file = _REPORT_DIR / f"benchmark_{today}.md"
+MY_AI/jarvis/core/benchmark.py:411: [hint_d] table.add_row("Intent Accuracy", f"{snap.intent_accuracy_pct:.1f}%")
+MY_AI/jarvis/core/benchmark.py:425: [hint_d] f"intent accuracy {snap.intent_accuracy_pct:.0f} percent, "
+MY_AI/jarvis/core/checkpoint.py:114: [hint_b] # Fallback: try os.kill with signal 0
+MY_AI/jarvis/core/planner.py:92: [hint_c] plan_id: str = ""
+MY_AI/jarvis/core/planner.py:123: [hint_b] Can use LLM for intelligent decomposition or rule-based fallback.
+MY_AI/jarvis/core/planner.py:134: [hint_c] plan_id = uuid.uuid4().hex[:12]
+MY_AI/jarvis/core/planner.py:146: [hint_c] plan_id=plan_id,
+MY_AI/jarvis/core/planner.py:202: [hint_b] """Fallback: create a generic 4-step plan."""
+MY_AI/jarvis/core/planner.py:244: [hint_c] PlanStep(step_id="step_03", title="Verify", description="Confirm goal is met", action_type="llm_query", action_payload="verify", depends_on=["step_02"]),
+MY_AI/jarvis/core/planner.py:250: [hint_c] path = _PLANS_DIR / f"plan_{plan.plan_id}.json"
+MY_AI/jarvis/core/planner.py:456: [hint_c] path = _PLANS_DIR / f"plan_{plan.plan_id}.json"
+MY_AI/jarvis/core/planner.py:466: [hint_c] "plan_id": plan.plan_id,
+MY_AI/jarvis/core/planner.py:481: [hint_c] def load_plan(plan_id: str) -> Optional[MissionPlan]:
+MY_AI/jarvis/core/planner.py:483: [hint_c] path = _PLANS_DIR / f"plan_{plan_id}.json"
+MY_AI/jarvis/core/reflection.py:277: [hint_b] # Fallback to heuristic
+MY_AI/jarvis/core/soak_monitor.py:49: [hint_d] _THREAD_WARN = 100        # thread count > 100
+MY_AI/jarvis/core/soak_monitor.py:473: [hint_b] # Fallback without psutil
+MY_AI/jarvis/jarvis_main.py:16: [hint_d] - Benchmark harness + KPI trend loop (LC-20)
+MY_AI/jarvis/jarvis_main.py:33: [hint_d] from jarvis.core.benchmark import KPICollector
+MY_AI/jarvis/jarvis_main.py:237: [hint_d] f"  [dim green]KPI benchmark engine online — "
+MY_AI/jarvis/jarvis_main.py:238: [hint_d] f"tracking latency, intent accuracy, resource usage.[/]"
+MY_AI/python-sidecar/main.py:43: [hint_b] text_fallback: Optional[str] = None
+MY_AI/python-sidecar/main.py:94: [hint_b] # Fallback TTS: generate a short tone so downstream playback pipeline can be validated.
+MY_AI/python-sidecar/main.py:119: [hint_b] "tts_engine": "fallback_tone",
+MY_AI/python-sidecar/main.py:128: [hint_b] "tts_engine": "fallback_tone",
+MY_AI/python-sidecar/main.py:130: [hint_b] "max_text_fallback_chars": 4096,
+MY_AI/python-sidecar/main.py:206: [hint_b] if req.text_fallback:
+MY_AI/python-sidecar/main.py:207: [hint_b] if len(req.text_fallback) > 4096:
+MY_AI/python-sidecar/main.py:208: [hint_b] raise HTTPException(status_code=400, detail="text_fallback too long")
+MY_AI/python-sidecar/main.py:210: [hint_b] "text": req.text_fallback.strip(),
+MY_AI/python-sidecar/main.py:212: [hint_b] "model": "fallback",
+MY_AI/python-sidecar/main.py:274: [hint_b] "engine": "fallback_tone",
+MY_AI/src/QueryEngine.ts:37: [MCP] import type { MCPServerConnection } from './services/mcp/types.js'
+MY_AI/src/QueryEngine.ts:144: [MCP] mcpClients: MCPServerConnection[]
+MY_AI/src/QueryEngine.ts:154: [hint_b] fallbackModel?: string
+MY_AI/src/QueryEngine.ts:237: [hint_b] fallbackModel,
+MY_AI/src/QueryEngine.ts:320: [hint_b] requestedFallbackModel: fallbackModel,
+MY_AI/src/QueryEngine.ts:321: [hint_b] routedFallbackModel: route.fallbackModel,
+MY_AI/src/QueryEngine.ts:757: [hint_b] // out, lastIndexOf returns -1 and we include everything (safe fallback).
+MY_AI/src/QueryEngine.ts:771: [hint_b] fallbackModel: retryPolicy.enabled ? retryPolicy.fallbackModel : undefined,
+MY_AI/src/QueryEngine.ts:1337: [hint_b] fallbackModel,
+MY_AI/src/QueryEngine.ts:1356: [MCP] mcpClients: MCPServerConnection[]
+MY_AI/src/QueryEngine.ts:1366: [hint_b] fallbackModel?: string
+MY_AI/src/QueryEngine.ts:1394: [hint_b] fallbackModel,
+MY_AI/src/Tool.ts:8: [MCP] } from '@modelcontextprotocol/sdk/types.js'
+MY_AI/src/Tool.ts:25: [MCP] MCPServerConnection,
+MY_AI/src/Tool.ts:166: [MCP] mcpClients: MCPServerConnection[]
+MY_AI/src/Tool.ts:190: [hint_b] * fall back to setAppState.
+MY_AI/src/Tool.ts:246: [hint_b] agentType?: string // Subagent type name. For the main thread's --agent type, hooks fall back to getMainThreadAgentType().
+MY_AI/src/Tool.ts:247: [hint_c] /** When true, canUseTool must always be called even when hooks auto-approve.
+MY_AI/src/Tool.ts:281: [hint_b] *  fallback-to-prompting threshold is never reached. Mutable — the
+MY_AI/src/Tool.ts:459: [hint_c] * When exceeded, the result is saved to a file and Claude receives a preview
+MY_AI/src/Tool.ts:544: [hint_b] * @returns Activity description string, or null to fall back to tool name
+MY_AI/src/Tool.ts:637: [hint_b] * Optional. When omitted, falls back to <FallbackToolUseRejectedMessage />.
+MY_AI/src/Tool.ts:655: [hint_b] * Optional. When omitted, falls back to <FallbackToolUseErrorMessage />.
+MY_AI/src/Tool.ts:671: [hint_b] * @returns React node to render, or null to fall back to individual rendering
+MY_AI/src/Tool.ts:676: [hint_b] * @returns React node to render, or null to fall back to individual rendering
+MY_AI/src/benchmarks/benchmarkHarness.test.ts:2: [hint_d] import { runBenchmarkSuite, formatBenchmarkReport } from './benchmarkHarness.js'
+MY_AI/src/benchmarks/benchmarkHarness.test.ts:3: [hint_d] import type { BenchmarkSuite } from './benchmarkHarness.js'
+MY_AI/src/benchmarks/benchmarkHarness.test.ts:5: [hint_d] describe('benchmarkHarness', () => {
+MY_AI/src/benchmarks/benchmarkHarness.test.ts:6: [hint_d] const simpleSuite: BenchmarkSuite = {
+MY_AI/src/benchmarks/benchmarkHarness.test.ts:38: [hint_d] const result = await runBenchmarkSuite(simpleSuite, runner)
+MY_AI/src/benchmarks/benchmarkHarness.test.ts:44: [hint_d] expect(result.accuracy).toBeCloseTo(66.67, 1)
+MY_AI/src/benchmarks/benchmarkHarness.test.ts:51: [hint_d] const errorSuite: BenchmarkSuite = {
+MY_AI/src/benchmarks/benchmarkHarness.test.ts:68: [hint_d] const result = await runBenchmarkSuite(errorSuite, runner)
+MY_AI/src/benchmarks/benchmarkHarness.test.ts:75: [hint_d] const empty: BenchmarkSuite = { name: 'Empty', version: '1.0', cases: [] }
+MY_AI/src/benchmarks/benchmarkHarness.test.ts:76: [hint_d] const result = await runBenchmarkSuite(empty, async () => '')
+MY_AI/src/benchmarks/benchmarkHarness.test.ts:78: [hint_d] expect(result.accuracy).toBe(0)
+MY_AI/src/benchmarks/benchmarkHarness.test.ts:81: [hint_d] test('formatBenchmarkReport generates markdown', async () => {
+MY_AI/src/benchmarks/benchmarkHarness.test.ts:83: [hint_d] const result = await runBenchmarkSuite(simpleSuite, runner)
+MY_AI/src/benchmarks/benchmarkHarness.test.ts:84: [hint_d] const report = formatBenchmarkReport(result)
+MY_AI/src/benchmarks/benchmarkHarness.test.ts:86: [hint_d] expect(report).toContain('# Benchmark Report')
+MY_AI/src/benchmarks/benchmarkHarness.ts:2: [hint_d] * Benchmark Harness (LC-20)
+MY_AI/src/benchmarks/benchmarkHarness.ts:4: [hint_d] * Automated benchmark suite runner that executes test cases,
+MY_AI/src/benchmarks/benchmarkHarness.ts:5: [hint_d] * collects metrics (accuracy, latency, pass/fail), and produces
+MY_AI/src/benchmarks/benchmarkHarness.ts:9: [hint_d] export type BenchmarkCase = {
+MY_AI/src/benchmarks/benchmarkHarness.ts:17: [hint_d] export type BenchmarkSuite = {
+MY_AI/src/benchmarks/benchmarkHarness.ts:20: [hint_d] cases: BenchmarkCase[]
+MY_AI/src/benchmarks/benchmarkHarness.ts:31: [hint_d] export type BenchmarkResult = {
+MY_AI/src/benchmarks/benchmarkHarness.ts:38: [hint_d] accuracy: number
+MY_AI/src/benchmarks/benchmarkHarness.ts:44: [hint_d] export type BenchmarkRunner = (input: string) => Promise<string>
+MY_AI/src/benchmarks/benchmarkHarness.ts:47: [hint_d] * Run a full benchmark suite using the provided runner function.
+MY_AI/src/benchmarks/benchmarkHarness.ts:49: [hint_d] export async function runBenchmarkSuite(
+MY_AI/src/benchmarks/benchmarkHarness.ts:50: [hint_d] suite: BenchmarkSuite,
+MY_AI/src/benchmarks/benchmarkHarness.ts:51: [hint_d] runner: BenchmarkRunner,
+MY_AI/src/benchmarks/benchmarkHarness.ts:52: [hint_d] ): Promise<BenchmarkResult> {
+MY_AI/src/benchmarks/benchmarkHarness.ts:87: [hint_d] const accuracy = totalCases > 0 ? (passed / totalCases) * 100 : 0
+MY_AI/src/benchmarks/benchmarkHarness.ts:97: [hint_d] accuracy: Math.round(accuracy * 100) / 100,
+MY_AI/src/benchmarks/benchmarkHarness.ts:105: [hint_d] * Generate a markdown report from benchmark results.
+MY_AI/src/benchmarks/benchmarkHarness.ts:107: [hint_d] export function formatBenchmarkReport(result: BenchmarkResult): string {
+MY_AI/src/benchmarks/benchmarkHarness.ts:109: [hint_d] `# Benchmark Report: ${result.suiteName}`,
+MY_AI/src/benchmarks/benchmarkHarness.ts:119: [hint_d] `| Accuracy | ${result.accuracy}% |`,
+MY_AI/src/benchmarks/kpiTrend.test.ts:4: [hint_d] import type { BenchmarkResult } from './benchmarkHarness.js'
+MY_AI/src/benchmarks/kpiTrend.test.ts:20: [hint_d] const mockResult: BenchmarkResult = {
+MY_AI/src/benchmarks/kpiTrend.test.ts:27: [hint_d] accuracy: 90,
+MY_AI/src/benchmarks/kpiTrend.test.ts:37: [hint_d] expect(history[0].accuracy).toBe(90)
+MY_AI/src/benchmarks/kpiTrend.test.ts:46: [hint_d] test('detectRegression detects accuracy drop', () => {
+MY_AI/src/benchmarks/kpiTrend.test.ts:48: [hint_d] { timestamp: '', suiteName: 'T', accuracy: 95, avgLatencyMs: 100, passed: 19, failed: 1 },
+MY_AI/src/benchmarks/kpiTrend.test.ts:49: [hint_d] { timestamp: '', suiteName: 'T', accuracy: 94, avgLatencyMs: 105, passed: 18, failed: 2 },
+MY_AI/src/benchmarks/kpiTrend.test.ts:52: [hint_d] timestamp: '', suiteName: 'T', accuracy: 88, avgLatencyMs: 100, passed: 17, failed: 3,
+MY_AI/src/benchmarks/kpiTrend.test.ts:57: [hint_d] expect(regressions.some(r => r.metric === 'accuracy')).toBe(true)
+MY_AI/src/benchmarks/kpiTrend.test.ts:62: [hint_d] { timestamp: '', suiteName: 'T', accuracy: 90, avgLatencyMs: 100, passed: 9, failed: 1 },
+MY_AI/src/benchmarks/kpiTrend.test.ts:65: [hint_d] timestamp: '', suiteName: 'T', accuracy: 90, avgLatencyMs: 150, passed: 9, failed: 1,
+MY_AI/src/benchmarks/kpiTrend.test.ts:74: [hint_d] { timestamp: '', suiteName: 'T', accuracy: 90, avgLatencyMs: 100, passed: 9, failed: 1 },
+MY_AI/src/benchmarks/kpiTrend.test.ts:77: [hint_d] timestamp: '', suiteName: 'T', accuracy: 92, avgLatencyMs: 98, passed: 9, failed: 1,
+MY_AI/src/benchmarks/kpiTrend.test.ts:85: [hint_d] { timestamp: '1', suiteName: 'T', accuracy: 88, avgLatencyMs: 120, passed: 8, failed: 2 },
+MY_AI/src/benchmarks/kpiTrend.test.ts:86: [hint_d] { timestamp: '2', suiteName: 'T', accuracy: 90, avgLatencyMs: 110, passed: 9, failed: 1 },
+MY_AI/src/benchmarks/kpiTrend.test.ts:87: [hint_d] { timestamp: '3', suiteName: 'T', accuracy: 92, avgLatencyMs: 105, passed: 9, failed: 1 },
+MY_AI/src/benchmarks/kpiTrend.test.ts:92: [hint_d] expect(report.latestAccuracy).toBe(92)
+MY_AI/src/benchmarks/kpiTrend.test.ts:104: [hint_d] { timestamp: '1', suiteName: 'T', accuracy: 90, avgLatencyMs: 100, passed: 9, failed: 1 },
+MY_AI/src/benchmarks/kpiTrend.test.ts:108: [hint_d] expect(md).toContain('Accuracy')
+MY_AI/src/benchmarks/kpiTrend.ts:3: [hint_d] import type { BenchmarkResult } from './benchmarkHarness.js'
+MY_AI/src/benchmarks/kpiTrend.ts:8: [hint_d] * Tracks benchmark results over time, detects regressions (>2% drop),
+MY_AI/src/benchmarks/kpiTrend.ts:15: [hint_d] accuracy: number
+MY_AI/src/benchmarks/kpiTrend.ts:30: [hint_d] latestAccuracy: number
+MY_AI/src/benchmarks/kpiTrend.ts:31: [hint_d] averageAccuracy: number
+MY_AI/src/benchmarks/kpiTrend.ts:38: [hint_d] const DEFAULT_KPI_PATH = path.join('data', 'benchmarks', 'kpi-history.jsonl')
+MY_AI/src/benchmarks/kpiTrend.ts:41: [hint_d] * Append a KPI snapshot from a benchmark result.
+MY_AI/src/benchmarks/kpiTrend.ts:44: [hint_d] result: BenchmarkResult,
+MY_AI/src/benchmarks/kpiTrend.ts:52: [hint_d] accuracy: result.accuracy,
+MY_AI/src/benchmarks/kpiTrend.ts:94: [hint_d] const avgAccuracy = history.reduce((sum, s) => sum + s.accuracy, 0) / history.length
+MY_AI/src/benchmarks/kpiTrend.ts:97: [hint_d] // Check accuracy drop
+MY_AI/src/benchmarks/kpiTrend.ts:98: [hint_d] if (avgAccuracy > 0) {
+MY_AI/src/benchmarks/kpiTrend.ts:99: [hint_d] const accuracyDrop = ((avgAccuracy - current.accuracy) / avgAccuracy) * 100
+MY_AI/src/benchmarks/kpiTrend.ts:100: [hint_d] if (accuracyDrop > thresholdPercent) {
+MY_AI/src/benchmarks/kpiTrend.ts:102: [hint_d] metric: 'accuracy',
+MY_AI/src/benchmarks/kpiTrend.ts:103: [hint_d] currentValue: current.accuracy,
+MY_AI/src/benchmarks/kpiTrend.ts:104: [hint_d] averageValue: Math.round(avgAccuracy * 100) / 100,
+MY_AI/src/benchmarks/kpiTrend.ts:105: [hint_d] dropPercent: Math.round(accuracyDrop * 100) / 100,
+MY_AI/src/benchmarks/kpiTrend.ts:135: [hint_d] latestAccuracy: 0,
+MY_AI/src/benchmarks/kpiTrend.ts:136: [hint_d] averageAccuracy: 0,
+MY_AI/src/benchmarks/kpiTrend.ts:145: [hint_d] const avgAccuracy = history.reduce((s, h) => s + h.accuracy, 0) / history.length
+MY_AI/src/benchmarks/kpiTrend.ts:153: [hint_d] latest.accuracy >= avgAccuracy
+MY_AI/src/benchmarks/kpiTrend.ts:157: [hint_d] latestAccuracy: latest.accuracy,
+MY_AI/src/benchmarks/kpiTrend.ts:158: [hint_d] averageAccuracy: Math.round(avgAccuracy * 100) / 100,
+MY_AI/src/benchmarks/kpiTrend.ts:181: [hint_d] `| Accuracy | ${report.latestAccuracy}% | ${report.averageAccuracy}% |`,
+MY_AI/src/bootstrap/state.ts:82: [hint_c] questionPreviewFormat: 'markdown' | 'html' | undefined
+MY_AI/src/bootstrap/state.ts:223: [hint_d] // evaluation so mid-session overage flips don't change the cache_control
+MY_AI/src/bootstrap/state.ts:239: [hint_c] // when >1h since last API call (confirmed cache miss — no cache-hit
+MY_AI/src/bootstrap/state.ts:307: [hint_c] questionPreviewFormat: undefined,
+MY_AI/src/bootstrap/state.ts:552: [hint_d] STATE.totalAPIDuration = 0
+MY_AI/src/bootstrap/state.ts:866: [hint_d] STATE.totalAPIDuration = 0
+MY_AI/src/bootstrap/state.ts:868: [hint_d] STATE.totalToolDuration = 0
+MY_AI/src/bootstrap/state.ts:1120: [hint_c] export function getQuestionPreviewFormat(): 'markdown' | 'html' | undefined {
+MY_AI/src/bootstrap/state.ts:1121: [hint_c] return STATE.questionPreviewFormat
+MY_AI/src/bootstrap/state.ts:1124: [hint_c] export function setQuestionPreviewFormat(format: 'markdown' | 'html'): void {
+MY_AI/src/bootstrap/state.ts:1125: [hint_c] STATE.questionPreviewFormat = format
+MY_AI/src/bootstrap/state.ts:1742: [hint_d] * fresh conversation gets fresh header evaluation.
+MY_AI/src/bridge/bridgeEnabled.ts:158: [hint_b] * loaded yet, the default '0.0.0' means the check passes — a safe fallback.
+MY_AI/src/bridge/bridgeMain.ts:1160: [hint_b] // titled so the first-user-message fallback doesn't overwrite it.
+MY_AI/src/bridge/bridgeMain.ts:1953: [hint_d] const TITLE_MAX_LEN = 80
+MY_AI/src/bridge/bridgeMain.ts:2313: [hint_b] // fresh creation on env-mismatch fallback).
+MY_AI/src/bridge/bridgeMain.ts:2471: [hint_b] // Cleared on env mismatch so we gracefully fall back to a new session.
+MY_AI/src/bridge/bridgeMain.ts:2596: [hint_b] // Use the repo name from the parsed owner/repo, or fall back to the dir basename
+MY_AI/src/bridge/createSession.ts:101: [hint_b] // Fallback: try parseGitHubRepository for owner/repo format
+MY_AI/src/bridge/envLessBridgeConfig.ts:60: [hint_b] // Floors reject the whole object on violation (fall back to DEFAULT) rather
+MY_AI/src/bridge/initReplBridge.ts:255: [hint_b] // The slug fallback (e.g. "remote-control-graceful-unicorn") makes
+MY_AI/src/bridge/initReplBridge.ts:408: [hint_b] // env-coupled and not yet implemented here — fall back to env-based when set
+MY_AI/src/bridge/initReplBridge.ts:547: [hint_d] const TITLE_MAX_LEN = 50
+MY_AI/src/bridge/jwtUtils.ts:54: [hint_b] /** Fallback refresh interval when the new token's expiry is unknown. */
+MY_AI/src/bridge/jwtUtils.ts:55: [hint_b] const FALLBACK_REFRESH_INTERVAL_MS = 30 * 60 * 1000 // 30 minutes
+MY_AI/src/bridge/jwtUtils.ts:222: [hint_b] FALLBACK_REFRESH_INTERVAL_MS,
+MY_AI/src/bridge/jwtUtils.ts:228: [hint_b] `[${label}:token] Scheduled follow-up refresh for sessionId=${sessionId} in ${formatDuration(FALLBACK_REFRESH_INTERVAL_MS)}`,
+MY_AI/src/bridge/remoteBridgeCore.ts:109: [hint_b] * sessions don't stay at the generic fallback. The caller owns the
+MY_AI/src/bridge/remoteBridgeCore.ts:264: [hint_b] // unbounded fallback. Defense-in-depth; mirrors replBridge.ts.
+MY_AI/src/bridge/replBridge.ts:550: [hint_d] let v2Generation = 0
+MY_AI/src/bridge/replBridge.ts:597: [hint_b] *   2. Fresh session fallback: if the backend returns a different env ID
+MY_AI/src/bridge/replBridge.ts:1449: [hint_b] // fallback if the reconnect budget is exhausted (10 min).
+MY_AI/src/bridge/sessionRunner.ts:31: [hint_c] * The bridge forwards this to the server so the user can approve/deny.
+MY_AI/src/bridge/sessionRunner.ts:148: [hint_c] `[bridge:activity] sessionId=${sessionId} tool_use name=${name} ${inputPreview(input)}`,
+MY_AI/src/bridge/sessionRunner.ts:236: [hint_c] /** Build a short preview of tool input for debug logging. */
+MY_AI/src/bridge/sessionRunner.ts:237: [hint_c] function inputPreview(input: Record<string, unknown>): string {
+MY_AI/src/cli/handlers/auth.ts:71: [hint_b] // Fallback to token exchange account data when profile endpoint fails
+MY_AI/src/cli/handlers/auth.ts:147: [MCP] '(e.g. "user:inference" or "user:profile user:inference user:sessions:claude_code user:mcp_servers").\n',
+MY_AI/src/cli/handlers/autoMode.ts:53: [hint_c] 'tool calls should be auto-approved or require user confirmation. Users can ' +
+MY_AI/src/cli/handlers/autoMode.ts:56: [hint_c] '- **allow**: Actions the classifier should auto-approve\n' +
+MY_AI/src/cli/handlers/autoMode.ts:57: [hint_c] '- **soft_deny**: Actions the classifier should block (require user confirmation)\n' +
+MY_AI/src/cli/handlers/plugins.ts:45: [MCP] import { loadPluginMcpServers } from '../../utils/plugins/mcpPluginIntegration.js'
+MY_AI/src/cli/handlers/plugins.ts:208: [MCP] mcpServers?: Record<string, unknown>
+MY_AI/src/cli/handlers/plugins.ts:228: [MCP] let mcpServers: Record<string, unknown> | undefined
+MY_AI/src/cli/handlers/plugins.ts:233: [MCP] loadedPlugin.mcpServers ||
+MY_AI/src/cli/handlers/plugins.ts:234: [MCP] (await loadPluginMcpServers(loadedPlugin))
+MY_AI/src/cli/handlers/plugins.ts:236: [MCP] mcpServers = servers
+MY_AI/src/cli/handlers/plugins.ts:249: [MCP] mcpServers,
+MY_AI/src/cli/handlers/plugins.ts:258: [hint_b] // The e.plugin fallback catches the dirName≠manifestName case:
+MY_AI/src/cli/handlers/plugins.ts:264: [MCP] const servers = p.mcpServers || (await loadPluginMcpServers(p))
+MY_AI/src/cli/handlers/plugins.ts:276: [MCP] mcpServers:
+MY_AI/src/cli/handlers/plugins.ts:407: [hint_b] // Same dirName≠manifestName fallback as the JSON path above — error
+MY_AI/src/cli/print.ts:74: [MCP] MCPServerConnection,
+MY_AI/src/cli/print.ts:76: [MCP] ScopedMcpServerConfig,
+MY_AI/src/cli/print.ts:117: [MCP] McpServerConfigForProcessTransport,
+MY_AI/src/cli/print.ts:118: [MCP] McpServerStatus,
+MY_AI/src/cli/print.ts:152: [hint_b] import { buildSideQuestionFallbackParams } from 'src/utils/queryContext.js'
+MY_AI/src/cli/print.ts:224: [MCP] reconnectMcpServerImpl,
+MY_AI/src/cli/print.ts:227: [MCP] filterMcpServersByPolicy,
+MY_AI/src/cli/print.ts:229: [MCP] isMcpServerDisabled,
+MY_AI/src/cli/print.ts:230: [MCP] setMcpServerEnabled,
+MY_AI/src/cli/print.ts:244: [MCP] } from '@modelcontextprotocol/sdk/types.js'
+MY_AI/src/cli/print.ts:343: [hint_c] isShutdownApproved,
+MY_AI/src/cli/print.ts:384: [hint_c] 2. Wait for shutdown approvals
+MY_AI/src/cli/print.ts:479: [hint_b] fallbackModel: string | undefined
+MY_AI/src/cli/print.ts:535: [hint_b] // SleepTool passes isEnabled() filtering. This fallback covers the case
+MY_AI/src/cli/print.ts:564: [hint_b] // Without this, the disk cache is empty and all flags fall back to defaults.
+MY_AI/src/cli/print.ts:796: [MCP] const allowedMcpTools = filterToolsByDenyRules(
+MY_AI/src/cli/print.ts:800: [MCP] let filteredTools = [...tools, ...allowedMcpTools]
+MY_AI/src/cli/print.ts:978: [MCP] mcpClients: MCPServerConnection[],
+MY_AI/src/cli/print.ts:999: [hint_b] fallbackModel: string | undefined
+MY_AI/src/cli/print.ts:1250: [MCP] let sdkClients: MCPServerConnection[] = []
+MY_AI/src/cli/print.ts:1263: [MCP] function registerElicitationHandlers(clients: MCPServerConnection[]): void {
+MY_AI/src/cli/print.ts:1367: [hint_c] message: `MCP server "${serverName}" confirmed elicitation ${elicitationId} complete`,
+MY_AI/src/cli/print.ts:1373: [MCP] mcp_server_name: serverName,
+MY_AI/src/cli/print.ts:1548: [MCP] function applyMcpServerChanges(
+MY_AI/src/cli/print.ts:1549: [MCP] servers: Record<string, McpServerConfigForProcessTransport>,
+MY_AI/src/cli/print.ts:1610: [MCP] // Build McpServerStatus[] for control responses. Shared by mcp_status and
+MY_AI/src/cli/print.ts:1612: [MCP] function buildMcpServerStatuses(): McpServerStatus[] {
+MY_AI/src/cli/print.ts:1615: [MCP] const allMcpTools = uniqBy(
+MY_AI/src/cli/print.ts:1657: [MCP] ? filterToolsByServer(allMcpTools, connection.name).map(tool => ({
+MY_AI/src/cli/print.ts:1703: [MCP] // NOTE: Nested function required - needs closure access to applyMcpServerChanges and updateSdkMcp
+MY_AI/src/cli/print.ts:1789: [MCP] // so applyMcpServerChanges' diff doesn't close their transports.
+MY_AI/src/cli/print.ts:1790: [MCP] // Nested: needs closure access to sdkMcpConfigs, applyMcpServerChanges,
+MY_AI/src/cli/print.ts:1794: [MCP] const supportedConfigs: Record<string, McpServerConfigForProcessTransport> =
+MY_AI/src/cli/print.ts:1814: [MCP] await applyMcpServerChanges(supportedConfigs)
+MY_AI/src/cli/print.ts:2165: [hint_b] fallbackModel: options.fallbackModel,
+MY_AI/src/cli/print.ts:2543: [hint_c] // Process shutdown_approved messages - remove teammates from team file
+MY_AI/src/cli/print.ts:2547: [hint_c] const shutdownApproval = isShutdownApproved(m.text)
+MY_AI/src/cli/print.ts:2548: [hint_c] if (shutdownApproval && teamName) {
+MY_AI/src/cli/print.ts:2549: [hint_c] const teammateToRemove = shutdownApproval.from
+MY_AI/src/cli/print.ts:2551: [hint_c] `[print.ts] Processing shutdown_approved from ${teammateToRemove}`,
+MY_AI/src/cli/print.ts:2867: [MCP] message.request.sdkMcpServers &&
+MY_AI/src/cli/print.ts:2868: [MCP] message.request.sdkMcpServers.length > 0
+MY_AI/src/cli/print.ts:2870: [MCP] for (const serverName of message.request.sdkMcpServers) {
+MY_AI/src/cli/print.ts:2959: [MCP] mcpServers: buildMcpServerStatuses(),
+MY_AI/src/cli/print.ts:3001: [hint_c] message.request.dry_run ?? false,
+MY_AI/src/cli/print.ts:3003: [hint_c] if (result.canRewind || message.request.dry_run) {
+MY_AI/src/cli/print.ts:3039: [hint_b] // fallback (for Windows mtime bumps without content change)
+MY_AI/src/cli/print.ts:3056: [MCP] const { response, sdkServersChanged } = await applyMcpServerChanges(
+MY_AI/src/cli/print.ts:3127: [MCP] mcpServers: buildMcpServerStatuses(),
+MY_AI/src/cli/print.ts:3138: [MCP] // operations below. SDK-injected servers (query({mcpServers:{...}}))
+MY_AI/src/cli/print.ts:3140: [MCP] // toggleMcpServer/reconnect returned "Server not found" even though
+MY_AI/src/cli/print.ts:3153: [MCP] const result = await reconnectMcpServerImpl(serverName, config)
+MY_AI/src/cli/print.ts:3225: [MCP] // Disabling: persist + disconnect (matches TUI toggleMcpServer behavior)
+MY_AI/src/cli/print.ts:3226: [MCP] setMcpServerEnabled(serverName, false)
+MY_AI/src/cli/print.ts:3257: [MCP] setMcpServerEnabled(serverName, true)
+MY_AI/src/cli/print.ts:3258: [MCP] const result = await reconnectMcpServerImpl(serverName, config)
+MY_AI/src/cli/print.ts:3382: [MCP] if (isMcpServerDisabled(serverName)) {
+MY_AI/src/cli/print.ts:3392: [MCP] const result = await reconnectMcpServerImpl(
+MY_AI/src/cli/print.ts:3669: [MCP] const result = await reconnectMcpServerImpl(serverName, config)
+MY_AI/src/cli/print.ts:3824: [hint_b] // Fallback (resume before first turn completes — no snapshot yet):
+MY_AI/src/cli/print.ts:3825: [hint_b] // rebuild from scratch. buildSideQuestionFallbackParams mirrors
+MY_AI/src/cli/print.ts:3849: [hint_b] : await buildSideQuestionFallbackParams({
+MY_AI/src/cli/print.ts:4266: [MCP] // getMcpTools() was empty (before per-server connects populated appState).
+MY_AI/src/cli/print.ts:4270: [MCP] getMcpTools: () => Tool[],
+MY_AI/src/cli/print.ts:4307: [MCP] const mcpTools = getMcpTools()
+MY_AI/src/cli/print.ts:4308: [MCP] const permissionPromptTool = mcpTools.find(t =>
+MY_AI/src/cli/print.ts:4312: [MCP] const error = `Error: MCP tool ${permissionPromptToolName} (passed via --permission-prompt-tool) not found. Available MCP tools: ${mcpTools.map(t => t.name).join(', ') || 'none'}`
+MY_AI/src/cli/print.ts:4424: [hint_b] // concatenate — fall back to prependUserMessage here.
+MY_AI/src/cli/print.ts:4524: [hint_c] dryRun: boolean,
+MY_AI/src/cli/print.ts:4536: [hint_c] if (dryRun) {
+MY_AI/src/cli/print.ts:4658: [hint_c] * tool approval, that's IDE-side plumbing against its own pending-map. (Also
+MY_AI/src/cli/print.ts:4665: [MCP] connectionPool: readonly MCPServerConnection[],
+MY_AI/src/cli/print.ts:4787: [MCP] connection: MCPServerConnection,
+MY_AI/src/cli/print.ts:5307: [MCP] clients: MCPServerConnection[]
+MY_AI/src/cli/print.ts:5309: [MCP] configs: Record<string, ScopedMcpServerConfig>
+MY_AI/src/cli/print.ts:5317: [MCP] config: McpServerConfigForProcessTransport,
+MY_AI/src/cli/print.ts:5318: [MCP] ): ScopedMcpServerConfig {
+MY_AI/src/cli/print.ts:5319: [MCP] // McpServerConfigForProcessTransport is a subset of McpServerConfig
+MY_AI/src/cli/print.ts:5321: [MCP] // Adding scope makes it a valid ScopedMcpServerConfig
+MY_AI/src/cli/print.ts:5322: [MCP] return { ...config, scope: 'dynamic' } as ScopedMcpServerConfig
+MY_AI/src/cli/print.ts:5330: [MCP] clients: MCPServerConnection[]
+MY_AI/src/cli/print.ts:5348: [MCP] * Applies enterprise allowedMcpServers/deniedMcpServers policy — same filter as
+MY_AI/src/cli/print.ts:5349: [MCP] * --mcp-config (see filterMcpServersByPolicy call in main.tsx). Without this,
+MY_AI/src/cli/print.ts:5350: [MCP] * SDK V2 Query.setMcpServers() was a second policy bypass vector. Blocked servers
+MY_AI/src/cli/print.ts:5354: [MCP] servers: Record<string, McpServerConfigForProcessTransport>,
+MY_AI/src/cli/print.ts:5362: [MCP] // CLI never spawns/connects for them — see filterMcpServersByPolicy jsdoc).
+MY_AI/src/cli/print.ts:5364: [MCP] const { allowed: allowedServers, blocked } = filterMcpServersByPolicy(servers)
+MY_AI/src/cli/print.ts:5368: [MCP] 'Blocked by enterprise policy (allowedMcpServers/deniedMcpServers)'
+MY_AI/src/cli/print.ts:5373: [MCP] const processServers: Record<string, McpServerConfigForProcessTransport> = {}
+MY_AI/src/cli/print.ts:5413: [MCP] const pendingClient: MCPServerConnection = {
+MY_AI/src/cli/print.ts:5424: [MCP] const processResult = await reconcileMcpServers(
+MY_AI/src/cli/print.ts:5450: [MCP] export async function reconcileMcpServers(
+MY_AI/src/cli/print.ts:5451: [MCP] desiredConfigs: Record<string, McpServerConfigForProcessTransport>,
+MY_AI/src/cli/print.ts:5543: [MCP] const newConfigs: Record<string, ScopedMcpServerConfig> = {}
+MY_AI/src/cli/structuredIO.ts:5: [MCP] } from '@modelcontextprotocol/sdk/types.js'
+MY_AI/src/cli/structuredIO.ts:576: [hint_d] // Start the hook evaluation (runs in background)
+MY_AI/src/cli/structuredIO.ts:707: [MCP] mcp_server_name: serverName,
+MY_AI/src/cli/transports/HybridTransport.ts:177: [hint_b] // Grace period for queued writes — fallback. replBridge teardown now
+MY_AI/src/cli/transports/WebSocketTransport.ts:581: [hint_c] const lastConfirmedIndex = messages.findIndex(
+MY_AI/src/cli/transports/WebSocketTransport.ts:584: [hint_c] if (lastConfirmedIndex >= 0) {
+MY_AI/src/cli/transports/WebSocketTransport.ts:585: [hint_c] // Server confirmed messages up to lastConfirmedIndex — evict them
+MY_AI/src/cli/transports/WebSocketTransport.ts:586: [hint_c] startIndex = lastConfirmedIndex + 1
+MY_AI/src/cli/transports/WebSocketTransport.ts:587: [hint_c] // Rebuild the buffer with only unconfirmed messages
+MY_AI/src/cli/transports/WebSocketTransport.ts:595: [hint_c] `WebSocketTransport: Evicted ${startIndex} confirmed messages, ${remaining.length} remaining`,
+MY_AI/src/cli/transports/WebSocketTransport.ts:599: [hint_c] 'cli_websocket_evicted_confirmed_messages',
+MY_AI/src/cli/transports/WebSocketTransport.ts:631: [hint_c] // the server confirms receipt on the next reconnection. This prevents
+MY_AI/src/cli/transports/WebSocketTransport.ts:719: [hint_c] // round-trip to confirm (ws.ping() on a dead socket returns
+MY_AI/src/cli/transports/ccrClient.ts:450: [hint_b] * 1. Take worker_epoch from the argument, or fall back to
+MY_AI/src/cli/transports/ccrClient.ts:826: [hint_c] * when the caller needs delivery confirmation — close() abandons the
+MY_AI/src/cli/update.ts:260: [hint_b] // Fallback to existing JS/npm-based update logic
+MY_AI/src/cli/update.ts:335: [hint_b] // Fallback to detection if we can't determine installation type
+MY_AI/src/commands.ts:36: [MCP] import mcp from './commands/mcp/index.js'
+MY_AI/src/commands.ts:551: [MCP] * model-invocable, loaded from MCP). These live outside getCommands() so
+MY_AI/src/commands/branch/branch.ts:99: [hint_c] // tool_result blocks were replaced with previews by the per-message budget.
+MY_AI/src/commands/branch/branch.ts:283: [hint_b] // Fallback if resume not available
+MY_AI/src/commands/clear/caches.ts:72: [hint_c] // classifier approvals, speculative checks, and — for main-thread compacts — memory
+MY_AI/src/commands/commit-push-pr.ts:32: [hint_b] // Use provided PR attribution or fall back to default
+MY_AI/src/commands/commit-push-pr.ts:48: [hint_c] 5. After creating/updating the PR, check if the user's CLAUDE.md mentions posting to Slack channels. If it does, use ToolSearch to search for "slack send message" tools. If ToolSearch finds a Slack tool, ask the user if 
+MY_AI/src/commands/compact/compact.ts:96: [hint_b] // Fall back to traditional compaction
+MY_AI/src/commands/context/context-noninteractive.ts:98: [MCP] mcpTools,
+MY_AI/src/commands/context/context-noninteractive.ts:192: [MCP] if (mcpTools.length > 0) {
+MY_AI/src/commands/context/context-noninteractive.ts:196: [MCP] for (const tool of mcpTools) {
+MY_AI/src/commands/createMovedToPluginCommand.ts:14: [hint_b] * this parameter and the fallback logic can be removed.
+MY_AI/src/commands/init-verifiers.ts:108: [hint_c] Based on the areas detected in Phase 1, you may need to create multiple verifiers. For each distinct area, use the AskUserQuestion tool to confirm:
+MY_AI/src/commands/init-verifiers.ts:158: [hint_c] - **Post-login indicator**: How to confirm login succeeded?
+MY_AI/src/commands/init-verifiers.ts:207: [hint_c] If verification fails because this skill's instructions are outdated (dev server command/port/ready-signal changed, etc.) — not because the feature under test is broken — or if the user corrects you mid-run, use AskUserQ
+MY_AI/src/commands/init-verifiers.ts:248: [hint_c] ## Phase 5: Confirm Creation
+MY_AI/src/commands/init.ts:81: [hint_c] **Show the proposal via AskUserQuestion's \`preview\` field, not as a separate text message** — the dialog overlays your output, so preceding text is hidden. The \`preview\` field renders markdown in a side-panel (like p
+MY_AI/src/commands/init.ts:84: [hint_c] - Each option gets a \`preview\` with the full proposal as markdown. The "Looks good — proceed" option's preview shows everything; per-item-drop options' previews show what remains after that drop.
+MY_AI/src/commands/init.ts:85: [hint_c] - **Keep previews compact — the preview box truncates with no scrolling.** One line per item, no blank lines between items, no header. Example preview content:
+MY_AI/src/commands/init.ts:150: [hint_c] If Phase 2 found multiple git worktrees and the user confirmed they use sibling/external worktrees (not nested inside the main repo): the upward file walk won't find a single CLAUDE.local.md from all worktrees. Write the
+MY_AI/src/commands/init.ts:194: [hint_b] - **Proposal-sourced hooks** (if user chose "Skills + hooks" or "Hooks only"): Consume \`hook\` entries from the Phase 3 preference queue. If Phase 2 found a formatter and the queue has no formatting hook, offer format-o
+MY_AI/src/commands/init.ts:196: [hint_b] For each hook preference (from the queue or the formatter fallback):
+MY_AI/src/commands/insights.ts:893: [MCP] mcpTools: [],
+MY_AI/src/commands/insights.ts:1036: [MCP] mcpTools: [],
+MY_AI/src/commands/insights.ts:1587: [MCP] mcpTools: [],
+MY_AI/src/commands/insights.ts:1746: [hint_c] 3. **Quick wins to try** - Specific Claude Code features they could try from the examples below, or a workflow technique if you think it's really compelling. (Avoid stuff like "Ask Claude to confirm before taking actions
+MY_AI/src/commands/insights.ts:3094: [hint_b] // Upload failed - fall back to local file and show upload command
+MY_AI/src/commands/keybindings/keybindings.ts:16: [hint_c] 'Keybinding customization is not enabled. This feature is currently in preview.',
+MY_AI/src/commands/reload-plugins/index.ts:13: [MCP] // (commands, agents, plugins, mcpServers) for UI updates.
+MY_AI/src/commands/reload-plugins/reload-plugins.ts:19: [hint_b] // by design (stale-cache fallback on fetch failure). Interactive
+MY_AI/src/commands/rename/generateSessionName.ts:42: [MCP] mcpTools: [],
+MY_AI/src/commands/review/reviewRemote.ts:33: [hint_c] // One-time session flag: once the user confirms overage billing via the
+MY_AI/src/commands/review/reviewRemote.ts:36: [hint_c] let sessionOverageConfirmed = false
+MY_AI/src/commands/review/reviewRemote.ts:38: [hint_c] export function confirmOverage(): void {
+MY_AI/src/commands/review/reviewRemote.ts:39: [hint_c] sessionOverageConfirmed = true
+MY_AI/src/commands/review/reviewRemote.ts:46: [hint_c] | { kind: 'needs-confirm' }
+MY_AI/src/commands/review/reviewRemote.ts:79: [hint_b] // let it through, same rationale as the quota fallback above.
+MY_AI/src/commands/review/reviewRemote.ts:104: [hint_c] if (!sessionOverageConfirmed) {
+MY_AI/src/commands/review/reviewRemote.ts:106: [hint_c] return { kind: 'needs-confirm' }
+MY_AI/src/commands/review/reviewRemote.ts:181: [hint_b] const posInt = (v: unknown, fallback: number, max?: number): number => {
+MY_AI/src/commands/review/reviewRemote.ts:182: [hint_b] if (typeof v !== 'number' || !Number.isFinite(v)) return fallback
+MY_AI/src/commands/review/reviewRemote.ts:184: [hint_b] if (n <= 0) return fallback
+MY_AI/src/commands/review/reviewRemote.ts:185: [hint_b] return max !== undefined && n > max ? fallback : n
+MY_AI/src/commands/review/reviewRemote.ts:191: [hint_c] BUGHUNTER_DRY_RUN: '1',
+MY_AI/src/commands/sandbox-toggle/index.ts:28: [hint_b] // Add unsandboxed fallback status
+MY_AI/src/commands/sandbox-toggle/index.ts:29: [hint_b] statusText += allowUnsandboxed ? ', fallback allowed' : ''
+MY_AI/src/components/CustomSelect/use-multi-select-state.ts:174: [MCP] // and the deleted ui/useMultiSelectState.ts — without this, MCPServerDesktopImportDialog
+MY_AI/src/components/CustomSelect/use-select-navigation.ts:600: [hint_b] // Fall back to first option if focused value doesn't exist
+MY_AI/src/components/PromptInput/inputPaste.ts:5: [hint_c] const PREVIEW_LENGTH = 1000 // Characters to show at start and end
+MY_AI/src/components/PromptInput/inputPaste.ts:33: [hint_c] const startLength = Math.floor(PREVIEW_LENGTH / 2)
+MY_AI/src/components/PromptInput/inputPaste.ts:34: [hint_c] const endLength = Math.floor(PREVIEW_LENGTH / 2)
+MY_AI/src/components/PromptInput/usePromptInputPlaceholder.ts:22: [hint_d] const NUM_TIMES_QUEUE_HINT_SHOWN = 3
+MY_AI/src/components/PromptInput/useSwarmBanner.ts:150: [hint_b] fallback: keyof Theme = 'cyan_FOR_SUBAGENTS_ONLY',
+MY_AI/src/components/PromptInput/useSwarmBanner.ts:154: [hint_b] : fallback
+MY_AI/src/components/Spinner/useStalledAnimation.ts:32: [hint_d] timeSinceLastToken = 0
+MY_AI/src/components/agents/generateAgent.ts:48: [hint_b] - Clear escalation or fallback strategies
+MY_AI/src/components/agents/generateAgent.ts:163: [MCP] mcpTools: [],
+MY_AI/src/components/agents/types.ts:21: [hint_c] | ({ mode: 'delete-confirm' } & WithAgent & WithPreviousMode)
+MY_AI/src/components/mcp/index.ts:7: [MCP] export { MCPToolDetailView } from './MCPToolDetailView.js'
+MY_AI/src/components/mcp/index.ts:8: [MCP] export { MCPToolListView } from './MCPToolListView.js'
+MY_AI/src/components/mcp/index.ts:9: [MCP] export type { AgentMcpServerInfo, MCPViewState, ServerInfo } from './types.js'
+MY_AI/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:11: [hint_c] import type { ToolUseConfirm } from '../PermissionRequest.js'
+MY_AI/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:31: [hint_c] toolUseConfirm: ToolUseConfirm
+MY_AI/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:57: [hint_c] toolUseConfirm,
+MY_AI/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:92: [hint_c] messageId: toolUseConfirm.assistantMessage.message.id,
+MY_AI/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:94: [hint_c] toolUseConfirm,
+MY_AI/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:103: [hint_c] // Override the input in toolUseConfirm to pass the parsed input
+MY_AI/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:104: [hint_c] const originalOnAllow = toolUseConfirm.onAllow
+MY_AI/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:105: [hint_c] toolUseConfirm.onAllow = (
+MY_AI/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:128: [hint_c] toolUseConfirm,
+MY_AI/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:138: [hint_c] // Handler for confirm:cycleMode - select accept-session option
+MY_AI/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:142: [hint_c] const parsedInput = parseInput(toolUseConfirm.input)
+MY_AI/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:145: [hint_c] }, [options, parseInput, toolUseConfirm.input, onChange])
+MY_AI/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:149: [hint_c] { 'confirm:cycleMode': handleCycleMode },
+MY_AI/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:150: [hint_c] { context: 'Confirmation' },
+MY_AI/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:173: [hint_c] toolUseConfirm.tool.name,
+MY_AI/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:175: [hint_c] isMcp: toolUseConfirm.tool.isMcp ?? false,
+MY_AI/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:198: [hint_c] [yesInputMode, noInputMode, toolUseConfirm],
+MY_AI/src/components/permissions/FilePermissionDialog/usePermissionHandler.ts:19: [hint_c] import type { ToolUseConfirm } from '../PermissionRequest.js'
+MY_AI/src/components/permissions/FilePermissionDialog/usePermissionHandler.ts:47: [hint_c] toolUseConfirm: ToolUseConfirm
+MY_AI/src/components/permissions/FilePermissionDialog/usePermissionHandler.ts:67: [hint_c] const { messageId, toolUseConfirm, onDone, completionType, languageName } =
+MY_AI/src/components/permissions/FilePermissionDialog/usePermissionHandler.ts:75: [hint_c] toolUseConfirm.tool.name,
+MY_AI/src/components/permissions/FilePermissionDialog/usePermissionHandler.ts:77: [hint_c] isMcp: toolUseConfirm.tool.isMcp ?? false,
+MY_AI/src/components/permissions/FilePermissionDialog/usePermissionHandler.ts:84: [hint_c] toolUseConfirm.onAllow(toolUseConfirm.input, [], options?.feedback)
+MY_AI/src/components/permissions/FilePermissionDialog/usePermissionHandler.ts:94: [hint_c] toolUseConfirm,
+MY_AI/src/components/permissions/FilePermissionDialog/usePermissionHandler.ts:127: [hint_c] toolUseConfirm.onAllow(toolUseConfirm.input, suggestions)
+MY_AI/src/components/permissions/FilePermissionDialog/usePermissionHandler.ts:138: [hint_c] toolUseConfirm.onAllow(toolUseConfirm.input, suggestions)
+MY_AI/src/components/permissions/FilePermissionDialog/usePermissionHandler.ts:147: [hint_c] toolUseConfirm,
+MY_AI/src/components/permissions/FilePermissionDialog/usePermissionHandler.ts:165: [hint_c] toolUseConfirm.tool.name,
+MY_AI/src/components/permissions/FilePermissionDialog/usePermissionHandler.ts:167: [hint_c] isMcp: toolUseConfirm.tool.isMcp ?? false,
+MY_AI/src/components/permissions/FilePermissionDialog/usePermissionHandler.ts:175: [hint_c] toolUseConfirm.onReject(options?.feedback)
+MY_AI/src/components/permissions/hooks.ts:20: [hint_c] import type { ToolUseConfirm } from '../../components/permissions/PermissionRequest.js'
+MY_AI/src/components/permissions/hooks.ts:102: [hint_c] toolUseConfirm: ToolUseConfirm,
+MY_AI/src/components/permissions/hooks.ts:106: [hint_c] // Guard against effect re-firing if toolUseConfirm's object reference
+MY_AI/src/components/permissions/hooks.ts:117: [hint_c] if (loggedToolUseID.current === toolUseConfirm.toolUseID) {
+MY_AI/src/components/permissions/hooks.ts:120: [hint_c] loggedToolUseID.current = toolUseConfirm.toolUseID
+MY_AI/src/components/permissions/hooks.ts:133: [hint_c] messageID: toolUseConfirm.assistantMessage.message
+MY_AI/src/components/permissions/hooks.ts:135: [hint_c] toolName: sanitizeToolNameForAnalytics(toolUseConfirm.tool.name),
+MY_AI/src/components/permissions/hooks.ts:136: [hint_c] isMcp: toolUseConfirm.tool.isMcp ?? false,
+MY_AI/src/components/permissions/hooks.ts:137: [hint_c] decisionReasonType: toolUseConfirm.permissionResult.decisionReason
+MY_AI/src/components/permissions/hooks.ts:143: [hint_c] const permissionResult = toolUseConfirm.permissionResult
+MY_AI/src/components/permissions/hooks.ts:145: [hint_c] toolUseConfirm.tool.name === BashTool.name &&
+MY_AI/src/components/permissions/hooks.ts:151: [hint_c] messageID: toolUseConfirm.assistantMessage.message
+MY_AI/src/components/permissions/hooks.ts:153: [hint_c] toolName: sanitizeToolNameForAnalytics(toolUseConfirm.tool.name),
+MY_AI/src/components/permissions/hooks.ts:154: [hint_c] isMcp: toolUseConfirm.tool.isMcp ?? false,
+MY_AI/src/components/permissions/hooks.ts:170: [hint_c] const parsedInput = BashTool.inputSchema.safeParse(toolUseConfirm.input)
+MY_AI/src/components/permissions/hooks.ts:172: [hint_c] toolUseConfirm.tool.name === BashTool.name &&
+MY_AI/src/components/permissions/hooks.ts:173: [hint_c] toolUseConfirm.permissionResult.behavior === 'ask' &&
+MY_AI/src/components/permissions/hooks.ts:188: [hint_c] toolUseConfirm.input,
+MY_AI/src/components/permissions/hooks.ts:190: [hint_c] decisionReasonType: toolUseConfirm.permissionResult.decisionReason
+MY_AI/src/components/permissions/hooks.ts:193: [hint_c] toolUseConfirm.permissionResult.decisionReason,
+MY_AI/src/components/permissions/hooks.ts:204: [hint_c] message_id: toolUseConfirm.assistantMessage.message.id,
+MY_AI/src/components/permissions/hooks.ts:208: [hint_c] }, [toolUseConfirm, unaryEvent, setAppState])
+MY_AI/src/components/permissions/useShellPermissionFeedback.ts:8: [hint_c] import type { ToolUseConfirm } from './PermissionRequest.js'
+MY_AI/src/components/permissions/useShellPermissionFeedback.ts:17: [hint_c] toolUseConfirm,
+MY_AI/src/components/permissions/useShellPermissionFeedback.ts:22: [hint_c] toolUseConfirm: ToolUseConfirm
+MY_AI/src/components/permissions/useShellPermissionFeedback.ts:53: [hint_c] toolUseConfirm.onUserInteraction()
+MY_AI/src/components/permissions/useShellPermissionFeedback.ts:56: [hint_c] toolUseConfirm.tool.name,
+MY_AI/src/components/permissions/useShellPermissionFeedback.ts:58: [hint_c] isMcp: toolUseConfirm.tool.isMcp ?? false,
+MY_AI/src/components/permissions/useShellPermissionFeedback.ts:103: [hint_c] toolUseConfirm,
+MY_AI/src/components/permissions/useShellPermissionFeedback.ts:109: [hint_c] toolUseConfirm.onReject(trimmedFeedback)
+MY_AI/src/components/permissions/useShellPermissionFeedback.ts:111: [hint_c] toolUseConfirm.onReject()
+MY_AI/src/components/permissions/useShellPermissionFeedback.ts:122: [hint_c] toolUseConfirm.onUserInteraction()
+MY_AI/src/components/permissions/utils.ts:3: [hint_c] import type { ToolUseConfirm } from './PermissionRequest.js'
+MY_AI/src/components/permissions/utils.ts:11: [hint_c] }: ToolUseConfirm,
+MY_AI/src/constants/cyberRiskInstruction.ts:19: [hint_d] *   2. Ensure proper evaluation of the changes
+MY_AI/src/constants/cyberRiskInstruction.ts:20: [hint_c] *   3. Get explicit approval before merging
+MY_AI/src/constants/oauth.ts:49: [MCP] 'user:mcp_servers',
+MY_AI/src/constants/oauth.ts:198: [hint_c] // Allow overriding all OAuth URLs to point to an approved FedStart deployment.
+MY_AI/src/constants/oauth.ts:205: [hint_c] 'CLAUDE_CODE_CUSTOM_OAUTH_URL is not an approved endpoint.',
+MY_AI/src/constants/prompts.ts:30: [MCP] MCPServerConnection,
+MY_AI/src/constants/prompts.ts:31: [MCP] ConnectedMCPServer,
+MY_AI/src/constants/prompts.ts:161: [MCP] mcpClients: MCPServerConnection[] | undefined,
+MY_AI/src/constants/prompts.ts:189: [hint_c] `Tools are executed in a user-selected permission mode. When you attempt to call a tool that is not automatically allowed by the user's permission mode or permission settings, the user will be prompted so that they can a
+MY_AI/src/constants/prompts.ts:202: [hint_b] `Don't add error handling, fallbacks, or validation for scenarios that can't happen. Trust internal code and framework guarantees. Only validate at system boundaries (user input, external APIs). Don't use feature flags o
+MY_AI/src/constants/prompts.ts:240: [hint_c] `Report outcomes faithfully: if tests fail, say so with the relevant output; if you did not run a verification step, say that rather than implying it succeeded. Never claim "all tests pass" when output shows failures, ne
+MY_AI/src/constants/prompts.ts:258: [hint_c] Carefully consider the reversibility and blast radius of actions. Generally you can freely take local, reversible actions like editing files or running tests. But for actions that are hard to reverse, affect shared syste
+MY_AI/src/constants/prompts.ts:260: [hint_c] Examples of the kind of risky actions that warrant user confirmation:
+MY_AI/src/constants/prompts.ts:301: [hint_b] `Reserve using the ${BASH_TOOL_NAME} exclusively for system commands and terminal operations that require shell execution. If you are unsure and there is a relevant dedicated tool, default to using the dedicated tool and
+MY_AI/src/constants/prompts.ts:394: [hint_c] ? `The contract: when non-trivial implementation happens on your turn, independent adversarial verification must happen before you report completion \u2014 regardless of who did the implementing (you directly, a fork you
+MY_AI/src/constants/prompts.ts:448: [MCP] mcpClients?: MCPServerConnection[],
+MY_AI/src/constants/prompts.ts:579: [MCP] function getMcpInstructions(mcpClients: MCPServerConnection[]): string | null {
+MY_AI/src/constants/prompts.ts:581: [MCP] (client): client is ConnectedMCPServer => client.type === 'connected',
+MY_AI/src/constants/prompts.ts:894: [hint_c] Act on your best judgment rather than asking for confirmation.
+MY_AI/src/constants/system.ts:67: [hint_c] * server verifies this token to confirm the request came from a real Claude
+MY_AI/src/constants/systemPromptSections.ts:63: [hint_d] * evaluation of AFK/fast-mode/cache-editing headers.
+MY_AI/src/constants/toolLimits.ts:8: [hint_c] * a preview with the file path instead of the full content.
+MY_AI/src/constants/toolLimits.ts:28: [hint_d] export const BYTES_PER_TOKEN = 4
+MY_AI/src/constants/toolLimits.ts:39: [hint_c] * are persisted to disk and replaced with previews until under budget.
+MY_AI/src/constants/tools.ts:99: [MCP] * - MCPTool: TBD
+MY_AI/src/coordinator/coordinatorMode.ts:187: [hint_c] Found the bug — null pointer in confirmTokenExists in validate.ts. I'll fix it.
+MY_AI/src/coordinator/coordinatorMode.ts:222: [hint_c] Verification means **proving the code works**, not confirming it exists. A verifier that rubber-stamps weak work undermines everything.
+MY_AI/src/coordinator/coordinatorMode.ts:333: [hint_c] - For verification: "Prove the code works, don't just confirm it exists"
+MY_AI/src/entrypoints/agentSdkTypes.ts:15: [MCP] } from '@modelcontextprotocol/sdk/types.js'
+MY_AI/src/entrypoints/agentSdkTypes.ts:59: [MCP] SdkMcpToolDefinition,
+MY_AI/src/entrypoints/agentSdkTypes.ts:86: [MCP] ): SdkMcpToolDefinition<Schema> {
+MY_AI/src/entrypoints/agentSdkTypes.ts:90: [MCP] type CreateSdkMcpServerOptions = {
+MY_AI/src/entrypoints/agentSdkTypes.ts:94: [MCP] tools?: Array<SdkMcpToolDefinition<any>>
+MY_AI/src/entrypoints/agentSdkTypes.ts:103: [MCP] export function createSdkMcpServer(
+MY_AI/src/entrypoints/agentSdkTypes.ts:104: [MCP] _options: CreateSdkMcpServerOptions,
+MY_AI/src/entrypoints/agentSdkTypes.ts:359: [hint_c] * Format missed one-shot tasks into a prompt that asks the model to confirm
+MY_AI/src/entrypoints/mcp.ts:1: [MCP] import { Server } from '@modelcontextprotocol/sdk/server/index.js'
+MY_AI/src/entrypoints/mcp.ts:2: [MCP] import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
+MY_AI/src/entrypoints/mcp.ts:9: [MCP] } from '@modelcontextprotocol/sdk/types.js'
+MY_AI/src/entrypoints/mcp.ts:35: [MCP] export async function startMCPServer(
+MY_AI/src/entrypoints/sdk/controlSchemas.ts:19: [MCP] McpServerConfigForProcessTransportSchema,
+MY_AI/src/entrypoints/sdk/controlSchemas.ts:20: [MCP] McpServerStatusSchema,
+MY_AI/src/entrypoints/sdk/controlSchemas.ts:36: [MCP] // JSONRPCMessage from @modelcontextprotocol/sdk - treat as unknown
+MY_AI/src/entrypoints/sdk/controlSchemas.ts:64: [MCP] sdkMcpServers: z.array(z.string()).optional(),
+MY_AI/src/entrypoints/sdk/controlSchemas.ts:168: [MCP] mcpServers: z.array(McpServerStatusSchema()),
+MY_AI/src/entrypoints/sdk/controlSchemas.ts:222: [MCP] mcpTools: z.array(
+MY_AI/src/entrypoints/sdk/controlSchemas.ts:313: [hint_c] dry_run: z.boolean().optional(),
+MY_AI/src/entrypoints/sdk/controlSchemas.ts:388: [MCP] servers: z.record(z.string(), McpServerConfigForProcessTransportSchema()),
+MY_AI/src/entrypoints/sdk/controlSchemas.ts:427: [MCP] mcpServers: z.array(McpServerStatusSchema()),
+MY_AI/src/entrypoints/sdk/controlSchemas.ts:526: [MCP] mcp_server_name: z.string(),
+MY_AI/src/entrypoints/sdk/coreSchemas.ts:142: [MCP] export const McpServerConfigForProcessTransportSchema = lazySchema(() =>
+MY_AI/src/entrypoints/sdk/coreSchemas.ts:160: [MCP] export const McpServerStatusConfigSchema = lazySchema(() =>
+MY_AI/src/entrypoints/sdk/coreSchemas.ts:162: [MCP] McpServerConfigForProcessTransportSchema(),
+MY_AI/src/entrypoints/sdk/coreSchemas.ts:167: [MCP] export const McpServerStatusSchema = lazySchema(() =>
+MY_AI/src/entrypoints/sdk/coreSchemas.ts:185: [MCP] config: McpServerStatusConfigSchema()
+MY_AI/src/entrypoints/sdk/coreSchemas.ts:216: [hint_c] "@internal Server capabilities (available when connected). experimental['claude/channel'] is only present if the server's plugin is on the approved channels allowlist — use its presence to decide whether to show an Enabl
+MY_AI/src/entrypoints/sdk/coreSchemas.ts:235: [MCP] .describe('Result of a setMcpServers operation.'),
+MY_AI/src/entrypoints/sdk/coreSchemas.ts:346: [hint_c] "'dontAsk' - Don't prompt for permissions, deny if not pre-approved.",
+MY_AI/src/entrypoints/sdk/coreSchemas.ts:632: [MCP] mcp_server_name: z.string(),
+MY_AI/src/entrypoints/sdk/coreSchemas.ts:650: [MCP] mcp_server_name: z.string(),
+MY_AI/src/entrypoints/sdk/coreSchemas.ts:850: [MCP] updatedMCPToolOutput: z.unknown().optional(),
+MY_AI/src/entrypoints/sdk/coreSchemas.ts:912: [hint_c] decision: z.enum(['approve', 'block']).optional(),
+MY_AI/src/entrypoints/sdk/coreSchemas.ts:1103: [MCP] export const AgentMcpServerSpecSchema = lazySchema(() =>
+MY_AI/src/entrypoints/sdk/coreSchemas.ts:1106: [MCP] z.record(z.string(), McpServerConfigForProcessTransportSchema()),
+MY_AI/src/entrypoints/sdk/coreSchemas.ts:1133: [MCP] mcpServers: z.array(AgentMcpServerSpecSchema()).optional(),
+MY_AI/src/entrypoints/sdk/coreSchemas.ts:1285: [hint_b] 'ISO timestamp when the message was created on the originating process. Older emitters omit it; consumers should fall back to receive time.',
+MY_AI/src/entrypoints/sdk/coreSchemas.ts:1467: [MCP] mcp_servers: z.array(
+MY_AI/src/entrypoints/sdk/coreSchemas.ts:1784: [MCP] mcp_server_name: z.string(),
+MY_AI/src/entrypoints/sdk/coreSchemas.ts:1790: [hint_c] 'Emitted when an MCP server confirms that a URL-mode elicitation is complete.',
+MY_AI/src/feedback/curator.test.ts:18: [hint_c] signal: { type: 'approval', autoScore: 0.85 },
+MY_AI/src/feedback/curator.test.ts:27: [hint_c] test('approval scores high', () => {
+MY_AI/src/feedback/curator.test.ts:28: [hint_c] const record = makeRecord({ signal: { type: 'approval', autoScore: 0.85 } })
+MY_AI/src/feedback/curator.test.ts:74: [hint_c] makeRecord({ signal: { type: 'approval', autoScore: 0.9 } }),
+MY_AI/src/feedback/curator.test.ts:106: [hint_c] makeRecord({ signal: { type: 'approval', autoScore: 0.9 }, input: { rawText: 'Same prompt' } }),
+MY_AI/src/feedback/curator.test.ts:107: [hint_c] makeRecord({ signal: { type: 'approval', autoScore: 0.9 }, input: { rawText: 'Same prompt' } }),
+MY_AI/src/feedback/curator.test.ts:115: [hint_c] const records = [makeRecord({ signal: { type: 'approval', autoScore: 0.9 } })]
+MY_AI/src/feedback/curator.ts:48: [hint_c] case 'approval':
+MY_AI/src/feedback/curator.ts:54: [hint_c] case 'approval_gate':
+MY_AI/src/feedback/evalEngine.test.ts:12: [hint_d] { name: 'Intent accuracy', runner: async () => ({ passed: true, score: 0.95 }) },
+MY_AI/src/feedback/evalEngine.test.ts:16: [hint_d] { name: 'Domain accuracy', runner: async () => ({ passed: true, score: 0.88 }) },
+MY_AI/src/feedback/evalEngine.test.ts:20: [hint_c] test('APPROVE when all tiers pass', async () => {
+MY_AI/src/feedback/evalEngine.test.ts:22: [hint_c] expect(result.decision).toBe('APPROVE')
+MY_AI/src/feedback/evalEngine.test.ts:42: [hint_d] { name: 'Intent accuracy', runner: async () => ({ passed: false, score: 0.88 }) },
+MY_AI/src/feedback/evalEngine.test.ts:65: [hint_d] expect(report).toContain('# Evaluation Report')
+MY_AI/src/feedback/evalEngine.test.ts:66: [hint_c] expect(report).toContain('APPROVE')
+MY_AI/src/feedback/evalEngine.ts:2: [hint_d] * Continuous Evaluation Engine (T-22)
+MY_AI/src/feedback/evalEngine.ts:4: [hint_d] * Benchmarks every new model version before deployment.
+MY_AI/src/feedback/evalEngine.ts:5: [hint_d] * Implements three tiers of evaluation from Section 2.5:
+MY_AI/src/feedback/evalEngine.ts:11: [hint_c] export type EvalDecision = 'APPROVE' | 'CONDITIONAL' | 'REJECT'
+MY_AI/src/feedback/evalEngine.ts:51: [hint_d] * Run a single tier of evaluation tests.
+MY_AI/src/feedback/evalEngine.ts:94: [hint_d] * Run the full evaluation suite against a model version.
+MY_AI/src/feedback/evalEngine.ts:116: [hint_c] decision = 'APPROVE'
+MY_AI/src/feedback/evalEngine.ts:122: [hint_d] `Evaluation of ${modelVersion}: ${decision}`,
+MY_AI/src/feedback/evalEngine.ts:143: [hint_c] const icon = result.decision === 'APPROVE' ? '✅' : result.decision === 'REJECT' ? '❌' : '⚠️'
+MY_AI/src/feedback/evalEngine.ts:146: [hint_d] `# Evaluation Report: ${result.modelVersion}`,
+MY_AI/src/feedback/feedbackAgent.test.ts:40: [hint_c] type: 'approval',
+MY_AI/src/feedback/feedbackAgent.test.ts:94: [hint_c] const signal: SignalCapture = { type: 'approval', autoScore: 0.8 }
+MY_AI/src/feedback/feedbackAgent.test.ts:104: [hint_c] const signal: SignalCapture = { type: 'approval', autoScore: 0.9 }
+MY_AI/src/feedback/ingestion.ts:54: [hint_d] function trimText(input: string, maxLen = 1600): string {
+MY_AI/src/feedback/interactionSchema.ts:13: [hint_c] | 'approval'
+MY_AI/src/feedback/interactionSchema.ts:18: [hint_c] | 'approval_gate'
+MY_AI/src/feedback/modelVersionManager.test.ts:30: [hint_c] evalResult: 'APPROVE',
+MY_AI/src/feedback/modelVersionManager.test.ts:34: [hint_c] status: 'APPROVED',
+MY_AI/src/feedback/modelVersionManager.test.ts:79: [hint_c] test('rollback reverts to previous approved version', async () => {
+MY_AI/src/feedback/modelVersionManager.ts:13: [hint_c] export type ModelVersionStatus = 'ACTIVE' | 'APPROVED' | 'CONDITIONAL' | 'REJECTED' | 'SUPERSEDED'
+MY_AI/src/feedback/modelVersionManager.ts:140: [hint_c] * Get the most recent APPROVED version for a model family (for rollback).
+MY_AI/src/feedback/modelVersionManager.ts:142: [hint_c] async getPreviousApproved(modelFamily: ModelFamily, excludeVersion?: string): Promise<string | null> {
+MY_AI/src/feedback/modelVersionManager.ts:144: [hint_c] const approved = versions
+MY_AI/src/feedback/modelVersionManager.ts:145: [hint_c] .filter(v => (v.status === 'APPROVED' || v.status === 'SUPERSEDED') && v.version !== excludeVersion)
+MY_AI/src/feedback/modelVersionManager.ts:148: [hint_c] return approved.length > 0 ? approved[0].version : null
+MY_AI/src/feedback/rollbackController.ts:7: [hint_c] * Auto-reverts to previous APPROVED model version when eval fails.
+MY_AI/src/feedback/rollbackController.ts:28: [hint_c] * Rollback to the previous APPROVED version for a model family.
+MY_AI/src/feedback/rollbackController.ts:40: [hint_c] // Find previous approved version
+MY_AI/src/feedback/rollbackController.ts:41: [hint_c] const previousVersion = await this.versionManager.getPreviousApproved(modelFamily, failedVersion)
+MY_AI/src/feedback/rollbackController.ts:69: [hint_d] `Model ${failedVersion} failed evaluation. Auto-rolling back.`,
+MY_AI/src/feedback/rollbackController.ts:90: [hint_c] `  No previous approved version found`,
+MY_AI/src/feedback/trainingCycleOrchestrator.test.ts:25: [hint_c] decision: 'APPROVE',
+MY_AI/src/feedback/trainingCycleOrchestrator.ts:71: [hint_c] const deployed = status.phase === 'complete' && status.evalResult?.decision === 'APPROVE'
+MY_AI/src/feedback/trainingCycleOrchestrator.ts:85: [hint_d] summaryParts.push(`Evaluation result: ${status.evalResult.decision}.`)
+MY_AI/src/feedback/trainingVault.test.ts:17: [hint_c] signal: { type: 'approval', autoScore: 0.9 },
+MY_AI/src/hooks/fileSuggestions.ts:48: [hint_d] let cacheGeneration = 0
+MY_AI/src/hooks/fileSuggestions.ts:457: [hint_b] * Gets project files using git ls-files (fast) or ripgrep (fallback)
+MY_AI/src/hooks/fileSuggestions.ts:476: [hint_b] // Fall back to ripgrep
+MY_AI/src/hooks/fileSuggestions.ts:520: [hint_b] * Uses git ls-files for git repos (fast) or ripgrep as fallback
+MY_AI/src/hooks/fileSuggestions.ts:528: [hint_b] // Check project settings first, then fall back to global config
+MY_AI/src/hooks/toolPermission/PermissionContext.ts:8: [hint_c] import type { ToolUseConfirm } from '../../components/permissions/PermissionRequest.js'
+MY_AI/src/hooks/toolPermission/PermissionContext.ts:14: [hint_c] import { awaitClassifierAutoApproval } from '../../tools/BashTool/bashPermissions.js'
+MY_AI/src/hooks/toolPermission/PermissionContext.ts:23: [hint_c] import { setClassifierApproval } from '../../utils/classifierApprovals.js'
+MY_AI/src/hooks/toolPermission/PermissionContext.ts:45: [hint_c] type PermissionApprovalSource =
+MY_AI/src/hooks/toolPermission/PermissionContext.ts:58: [hint_c] push(item: ToolUseConfirm): void
+MY_AI/src/hooks/toolPermission/PermissionContext.ts:60: [hint_c] update(toolUseID: string, patch: Partial<ToolUseConfirm>): void
+MY_AI/src/hooks/toolPermission/PermissionContext.ts:183: [hint_c] const classifierDecision = await awaitClassifierAutoApproval(
+MY_AI/src/hooks/toolPermission/PermissionContext.ts:199: [hint_c] setClassifierApproval(toolUseID, matchedRule)
+MY_AI/src/hooks/toolPermission/PermissionContext.ts:337: [hint_c] pushToQueue(item: ToolUseConfirm) {
+MY_AI/src/hooks/toolPermission/PermissionContext.ts:343: [hint_c] updateQueueItem(patch: Partial<ToolUseConfirm>) {
+MY_AI/src/hooks/toolPermission/PermissionContext.ts:354: [hint_c] * This is the bridge between React's `setToolUseConfirmQueue` and the
+MY_AI/src/hooks/toolPermission/PermissionContext.ts:358: [hint_c] setToolUseConfirmQueue: React.Dispatch<
+MY_AI/src/hooks/toolPermission/PermissionContext.ts:359: [hint_c] React.SetStateAction<ToolUseConfirm[]>

@@ -1,0 +1,600 @@
+cmd/fake-llm/main.go:59: [hint_c] // self-audit gate clears — so the script must call confirm_audit(success=
+cmd/fake-llm/main.go:60: [hint_c] // true, …) with the structured evidence validateConfirmAuditArgs() demands.
+cmd/fake-llm/main.go:62: [hint_c] //   turn 1 → confirm_audit (clears the enforcement gate),
+cmd/fake-llm/main.go:68: [hint_c] confirmAuditArgs := `{` +
+cmd/fake-llm/main.go:81: [hint_c] fakellm.ToolStep(fakellm.ToolCall{ID: "call_sched_audit_1", Name: "confirm_audit", Arguments: confirmAuditArgs}),
+cmd/fake-llm/main.go:108: [hint_c] fakellm.ToolStep(fakellm.ToolCall{ID: "call_tck_audit", Name: "confirm_audit", Arguments: tckAuditArgs}),
+cmd/fake-llm/main.go:128: [hint_c] fakellm.ToolStep(fakellm.ToolCall{ID: "call_a2a_audit", Name: "confirm_audit", Arguments: tckAuditArgs}),
+cmd/fake-llm/main.go:142: [hint_c] fakellm.ToolStep(fakellm.ToolCall{ID: "call_tck_at_audit", Name: "confirm_audit", Arguments: tckAuditArgs}),
+cmd/fake-llm/main.go:154: [hint_c] fakellm.ToolCall{ID: "call_tck_af_audit", Name: "confirm_audit", Arguments: tckAuditArgs},
+cmd/fleet/approval_recovery_test.go:15: [hint_c] func TestBootRecoveryOrdersApprovalOutcomeAfterOriginatingTurn(t *testing.T) {
+cmd/fleet/approval_recovery_test.go:40: [hint_c] {TurnID: turnID, Seq: 2, Kind: store.TurnJournalResult, CallID: "call", ToolName: "bash", Content: "APPROVAL_REQUIRED"},
+cmd/fleet/approval_recovery_test.go:46: [hint_c] a, err := st.CreateApproval(ctx, conv.ID, user, "bash", "call", `{}`, 0, store.ApprovalSeat{})
+cmd/fleet/approval_recovery_test.go:50: [hint_c] if ok, err := st.ClaimApproval(ctx, user, a.ID, "approved", store.ApprovalExecutingSentinel); err != nil || !ok {
+cmd/fleet/approval_recovery_test.go:70: [hint_c] if result.Text == "APPROVAL_REQUIRED" {
+cmd/fleet/credential_error_test.go:36: [MCP] bundle, err := clientconfig.Load(mcpTestBundle(t, `mcp_servers:
+cmd/fleet/health.go:54: [MCP] // llm_api and per-server mcp_servers probes are intentionally NOT included here
+cmd/fleet/health.go:130: [hint_c] // podmanSandboxProbe runs `<runtime> --version` to confirm the container
+cmd/fleet/health_test.go:69: [hint_b] // missing handle, not fall back to a podman exec (which would report a
+cmd/fleet/main.go:95: [hint_c] // approvalExpirySweepInterval is how often the background sweep auto-denies
+cmd/fleet/main.go:96: [hint_c] // pending approvals past their default-deny deadline (#225). Bounded by the
+cmd/fleet/main.go:97: [hint_c] // approval card's expectation that a stale request closes within a minute.
+cmd/fleet/main.go:98: [hint_c] const approvalExpirySweepInterval = 30 * time.Second
+cmd/fleet/main.go:287: [MCP] // cfg.MCPServers), the supporting-doc dirs, and branding/empty-state. Its
+cmd/fleet/main.go:376: [MCP] cfg.MCPServers = bundle.MCPServerConfigs()
+cmd/fleet/main.go:579: [hint_c] // EnqueueTask — the create_task tool, chat schedule_task approval, and
+cmd/fleet/main.go:717: [hint_c] // schedule_task (#239): let an approved interactive call create an
+cmd/fleet/main.go:758: [hint_c] // Auto-approve-in-test (#225) bypasses the human-in-the-loop approval gate.
+cmd/fleet/main.go:761: [hint_c] if cfg.AutoApproveInTest {
+cmd/fleet/main.go:762: [hint_c] log.Printf("WARNING: FLEET_AUTO_APPROVE_IN_TEST is ON — executable critical tools are auto-approved without human review; handler-only task, preview and model-suggestion cards still require explicit decisions. Do NOT use
+cmd/fleet/main.go:814: [MCP] h.SetMCPCatalogProvider(func() []handlers.MCPServerCatalogEntry { return mcpCatalogEntries(mgr) })
+cmd/fleet/main.go:932: [MCP] MCPServerInventory: mcpRuntime.inventory.snapshot,
+cmd/fleet/main.go:1032: [hint_b] // Last-resort fallback only — config.Load already defaults Addr to
+cmd/fleet/main.go:1033: [hint_b] // 127.0.0.1:8080; keep the fallback loopback too so an explicitly empty
+cmd/fleet/main.go:1114: [hint_c] // Approval expiry sweep (#225): enforces the default-DENY-on-timeout contract
+cmd/fleet/main.go:1115: [hint_c] // for the web approval path. The per-turn SweepExpired only fires when a turn
+cmd/fleet/main.go:1120: [hint_c] defer safe.Recover("cmd.approval-expiry-sweep", nil)
+cmd/fleet/main.go:1121: [hint_c] ticker := time.NewTicker(approvalExpirySweepInterval)
+cmd/fleet/main.go:1129: [hint_c] if n, err := chatSrv.SweepExpiredApprovals(sweepCtx); err != nil {
+cmd/fleet/main.go:1130: [hint_c] log.Printf("approval expiry sweep: %v", err)
+cmd/fleet/main.go:1133: [hint_c] log.Printf("approval expiry sweep: auto-denied %d timed-out approval(s)", n)
+cmd/fleet/main.go:1313: [MCP] // reloadMCPServers hot-reloads the running Manager's MCP servers (#218). An
+cmd/fleet/main.go:1316: [MCP] // specs without mutating the shared cfg.MCPServers.
+cmd/fleet/main.go:1317: [MCP] func reloadMCPServers(ctx context.Context, mgr *agent.Manager) (*mcp.ReloadSummary, error) {
+cmd/fleet/main.go:1322: [MCP] return mgr.ReloadMCPServers(ctx, nil)
+cmd/fleet/main.go:1328: [MCP] specs := scheduledrun.BuildMCPSpecs(&config.Config{MCPServers: bundle.MCPServerConfigs()})
+cmd/fleet/main.go:1329: [MCP] return mgr.ReloadMCPServers(ctx, specs)
+cmd/fleet/main.go:1360: [MCP] summary, err := reloadMCPServers(r.Context(), mgr)
+cmd/fleet/main.go:1386: [MCP] logMCPReload(reloadMCPServers(ctx, mgr))
+cmd/fleet/main.go:1562: [hint_d] w.Header().Set("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
+cmd/fleet/main.go:1638: [hint_c] // in the background, proposing structured write-backs a human approves.
+cmd/fleet/main.go:1649: [hint_c] r.Post("/datasets/{datasetID}/approve", h.ApproveDatasetRows)
+cmd/fleet/main.go:1719: [MCP] r.Get("/mcp-servers", h.GetMCPServers)
+cmd/fleet/main.go:1777: [hint_c] // limit as the webhook trigger; the email-kind security controls (approved
+cmd/fleet/main.go:1965: [hint_b] // consumes (#297). A blank fallback is left blank so agentcore applies its
+cmd/fleet/main.go:1966: [hint_b] // OpenRouter default; the manifest loader already validated the fallback value
+cmd/fleet/main.go:1969: [hint_b] out := agentcore.PricingConfig{Fallback: agentcore.PricingFallback(p.Fallback)}
+cmd/fleet/main.go:2083: [hint_b] FallbackProviders:   append([]string(nil), bundle.FallbackProviders...),
+cmd/fleet/main.go:2190: [hint_b] // operator who set only DATABASE_URL (a documented fallback for both) would
+cmd/fleet/main.go:2360: [hint_b] // boot error, never a silent fallback to podman.
+cmd/fleet/main.go:2420: [hint_b] // defaultString returns v, or fallback when v is empty — a log-formatting
+cmd/fleet/main.go:2422: [hint_b] func defaultString(v, fallback string) string {
+cmd/fleet/main.go:2424: [hint_b] return fallback
+cmd/fleet/main.go:2522: [hint_c] // matching the create_task seam; the human approval plus the box-wide ceilings
+cmd/fleet/main.go:2523: [hint_c] // bound a misconfigured task. The human approval IS the authorization; no task is
+cmd/fleet/main.go:2524: [hint_c] // created until the user clicks Approve. NOTE: chat-created tasks are left
+cmd/fleet/main.go:2746: [hint_c] return nil, fmt.Errorf("that selector matches %d tasks, above the %d-task limit for one approved change; narrow it (add a tag, or name the tasks explicitly)", total, tools.MaxManagedTasks)
+cmd/fleet/main.go:2894: [hint_c] // Attribute the task to the chat user who approved it (#980): run-log
+cmd/fleet/main.go:3100: [hint_c] // (control-plane) view of the user's seats so approval staging records
+cmd/fleet/main.go:3230: [MCP] func mcpCatalogEntries(mgr *agent.Manager) []handlers.MCPServerCatalogEntry {
+cmd/fleet/main.go:3231: [MCP] catalog := mgr.MCPServerCatalog()
+cmd/fleet/main.go:3232: [MCP] alwaysOn := mgr.AlwaysOnMCPServerCatalog()
+cmd/fleet/main.go:3233: [MCP] out := make([]handlers.MCPServerCatalogEntry, 0, len(catalog)+len(alwaysOn))
+cmd/fleet/main.go:3235: [MCP] out = append(out, handlers.MCPServerCatalogEntry{
+cmd/fleet/main.go:3246: [MCP] out = append(out, handlers.MCPServerCatalogEntry{
+cmd/fleet/main.go:3268: [MCP] h.SetRemoteMCPServersProvider(remoteMCPCatalogProvider(svc))
+cmd/fleet/main.go:3348: [MCP] // returns that user's OAuth-connected hosted servers so GetMCPServers can surface
+cmd/fleet/main.go:3356: [MCP] func remoteMCPCatalogProvider(svc *remotemcp.Service) func(context.Context, string) []handlers.MCPServerCatalogEntry {
+cmd/fleet/main.go:3357: [MCP] return func(ctx context.Context, email string) []handlers.MCPServerCatalogEntry {
+cmd/fleet/main.go:3363: [MCP] out := make([]handlers.MCPServerCatalogEntry, 0, len(conns))
+cmd/fleet/main.go:3365: [MCP] out = append(out, handlers.MCPServerCatalogEntry{
+cmd/fleet/main.go:3566: [hint_c] // otherwise-safe approvals in unrelated conversations.
+cmd/fleet/main.go:3567: [hint_c] if count, err := chatStore.RecoverStrandedApprovals(recCtx); err != nil {
+cmd/fleet/main.go:3568: [hint_c] log.Printf("stranded-approval recovery: %v", err)
+cmd/fleet/main.go:3570: [hint_c] log.Printf("stranded-approval recovery: %d unknown outcomes", count) //nolint:gosec // G706: count is an integer database row count.
+cmd/fleet/mcp_broker.go:29: [hint_d] mcpBrokerRemoteDBMaxOpen = 8
+cmd/fleet/mcp_broker.go:158: [MCP] MCPServers: bundle.MCPServerConfigs(),
+cmd/fleet/mcp_broker.go:172: [MCP] bases               map[string]agentcore.MCPServerBase
+cmd/fleet/mcp_broker.go:210: [MCP] func bundleToolAllowlist(specs map[string]agent.MCPServerSpec) map[string][]string {
+cmd/fleet/mcp_broker.go:222: [MCP] func enabledServerSet(specs map[string]agent.MCPServerSpec) map[string]bool {
+cmd/fleet/mcp_broker.go:413: [MCP] summary, err := b.client.Reload(ctx, agent.MCPServerDefs(specs))
+cmd/fleet/mcp_broker.go:487: [hint_c] // approval execution reopens the seat it staged under, so what remains is
+cmd/fleet/mcp_broker.go:488: [hint_c] // legacy approval rows that recorded no seat, plus operator tooling. It is
+cmd/fleet/mcp_broker.go:557: [MCP] func cloneMCPBases(src map[string]agentcore.MCPServerBase) map[string]agentcore.MCPServerBase {
+cmd/fleet/mcp_broker.go:558: [MCP] dst := make(map[string]agentcore.MCPServerBase, len(src))
+cmd/fleet/mcp_broker_authz.go:21: [MCP] // the production boundary scrubbed cfg.MCPServers out from under the scheduled
+cmd/fleet/mcp_broker_authz_test.go:39: [MCP] elif method == "tools/call":
+cmd/fleet/mcp_broker_authz_test.go:55: [MCP] bases: map[string]agentcore.MCPServerBase{
+cmd/fleet/mcp_broker_authz_test.go:78: [MCP] // production boundary scrubbed the very cfg.MCPServers the parent read its
+cmd/fleet/mcp_broker_backend_test.go:39: [MCP] elif method == "tools/call":
+cmd/fleet/mcp_broker_backend_test.go:59: [MCP] bases: map[string]agentcore.MCPServerBase{
+cmd/fleet/mcp_broker_backend_test.go:197: [MCP] case "tools/call":
+cmd/fleet/mcp_broker_backend_test.go:431: [MCP] return &config.Config{MCPServers: map[string]config.MCPServerConfig{
+cmd/fleet/mcp_broker_runtime.go:38: [MCP] servers map[string]scheduledrun.TaskMCPServerInfo
+cmd/fleet/mcp_broker_runtime.go:51: [MCP] func startDefaultProductionMCPRuntime(bundle *clientconfig.Bundle, cfg *config.Config) (*productionMCPRuntime, map[string]agent.MCPServerSpec, error) {
+cmd/fleet/mcp_broker_runtime.go:60: [MCP] servers := make(map[string]scheduledrun.TaskMCPServerInfo, len(descriptors))
+cmd/fleet/mcp_broker_runtime.go:62: [MCP] servers[descriptor.Name] = scheduledrun.TaskMCPServerInfo{
+cmd/fleet/mcp_broker_runtime.go:73: [MCP] func (i *brokerMCPInventory) snapshot() map[string]scheduledrun.TaskMCPServerInfo {
+cmd/fleet/mcp_broker_runtime.go:76: [MCP] out := make(map[string]scheduledrun.TaskMCPServerInfo, len(i.servers))
+cmd/fleet/mcp_broker_runtime.go:88: [MCP] func startProductionMCPRuntime(bundle *clientconfig.Bundle, cfg *config.Config, cmd *exec.Cmd) (*productionMCPRuntime, map[string]agent.MCPServerSpec, error) {
+cmd/fleet/mcp_broker_runtime.go:100: [MCP] publicSpecs := publicMCPServerSpecs(resolvedSpecs)
+cmd/fleet/mcp_broker_runtime.go:285: [MCP] Tool: mcp.Tool{
+cmd/fleet/mcp_broker_runtime.go:295: [MCP] func publicSpecsFromDescriptors(descriptors []mcpbroker.ServerDescriptor) map[string]agent.MCPServerSpec {
+cmd/fleet/mcp_broker_runtime.go:296: [MCP] out := make(map[string]agent.MCPServerSpec, len(descriptors))
+cmd/fleet/mcp_broker_runtime.go:298: [MCP] out[descriptor.Name] = agent.MCPServerSpec{
+cmd/fleet/mcp_broker_runtime.go:313: [MCP] func publicMCPServerSpecs(src map[string]agent.MCPServerSpec) map[string]agent.MCPServerSpec {
+cmd/fleet/mcp_broker_runtime.go:314: [MCP] out := make(map[string]agent.MCPServerSpec, len(src))
+cmd/fleet/mcp_broker_runtime.go:319: [MCP] out[name] = agent.MCPServerSpec{
+cmd/fleet/mcp_broker_runtime.go:334: [MCP] func taskMCPInventoryFromResolvedSpecs(src map[string]agent.MCPServerSpec) map[string]scheduledrun.TaskMCPServerInfo {
+cmd/fleet/mcp_broker_runtime.go:335: [MCP] out := make(map[string]scheduledrun.TaskMCPServerInfo, len(src))
+cmd/fleet/mcp_broker_runtime.go:338: [MCP] out[name] = scheduledrun.TaskMCPServerInfo{
+cmd/fleet/mcp_broker_runtime.go:453: [hint_b] "CUTLASS_TASK_MODEL", "CUTLASS_TASK_FALLBACK_MODEL",
+cmd/fleet/mcp_broker_runtime.go:498: [MCP] func scrubParentConnectorState(bundle *clientconfig.Bundle, cfg *config.Config, resolvedSpecs map[string]agent.MCPServerSpec) error {
+cmd/fleet/mcp_broker_runtime.go:525: [MCP] resolvedSpecs[name] = agent.MCPServerSpec{}
+cmd/fleet/mcp_broker_runtime.go:528: [MCP] for name := range cfg.MCPServers {
+cmd/fleet/mcp_broker_runtime.go:529: [MCP] cfg.MCPServers[name] = config.MCPServerConfig{}
+cmd/fleet/mcp_broker_runtime.go:530: [MCP] delete(cfg.MCPServers, name)
+cmd/fleet/mcp_broker_runtime.go:538: [MCP] cfg.MCPServers = nil
+cmd/fleet/mcp_broker_runtime_test.go:73: [MCP] bundleDir := mcpTestBundle(t, `mcp_servers:
+cmd/fleet/mcp_broker_runtime_test.go:90: [MCP] MCPServers: bundle.MCPServerConfigs(),
+cmd/fleet/mcp_broker_runtime_test.go:107: [MCP] if cfg.MCPServers != nil || cfg.HTTPTools != nil || bundle.MCPCatalog != nil || bundle.HTTPTools != nil {
+cmd/fleet/mcp_broker_runtime_test.go:108: [MCP] t.Fatalf("resolved connector state survived: cfg=%+v bundle_servers=%+v bundle_tools=%+v", cfg.MCPServers, bundle.MCPCatalog, bundle.HTTPTools)
+cmd/fleet/mcp_broker_runtime_test.go:218: [MCP] bundle, err := clientconfig.Load(mcpTestBundle(t, `mcp_servers:
+cmd/fleet/mcp_broker_runtime_test.go:254: [MCP] bundle, err := clientconfig.Load(mcpTestBundle(t, `mcp_servers:
+cmd/fleet/mcp_broker_runtime_test.go:296: [MCP] bundle, err := clientconfig.Load(mcpTestBundle(t, `mcp_servers:
+cmd/fleet/mcp_broker_runtime_test.go:331: [MCP] bundle, err := clientconfig.Load(mcpTestBundle(t, `mcp_servers:
+cmd/fleet/mcp_broker_runtime_test.go:347: [MCP] aliased, err := clientconfig.Load(mcpTestBundle(t, `mcp_servers:
+cmd/fleet/mcp_broker_runtime_test.go:364: [MCP] bundle, err := clientconfig.Load(mcpTestBundle(t, `mcp_servers:
+cmd/fleet/mcp_broker_runtime_test.go:394: [MCP] manifest: `mcp_servers:
+cmd/fleet/mcp_broker_runtime_test.go:406: [MCP] manifest: `mcp_servers:
+cmd/fleet/mcp_broker_runtime_test.go:439: [MCP] bundle, err := clientconfig.Load(mcpTestBundle(t, `mcp_servers:
+cmd/fleet/mcp_broker_runtime_test.go:450: [MCP] cfg := &config.Config{MCPServers: bundle.MCPServerConfigs()}
+cmd/fleet/mcp_broker_runtime_test.go:466: [MCP] if len(cfg.MCPServers) != 1 || len(bundle.MCPCatalog) != 1 {
+cmd/fleet/mcp_broker_runtime_test.go:467: [MCP] t.Fatalf("failed startup scrubbed resolved state: cfg=%+v bundle=%+v", cfg.MCPServers, bundle.MCPCatalog)
+cmd/fleet/mcp_broker_runtime_test.go:473: [MCP] bundle, err := clientconfig.Load(mcpTestBundle(t, `mcp_servers:
+cmd/fleet/mcp_broker_runtime_test.go:484: [MCP] cfg := &config.Config{MCPServers: bundle.MCPServerConfigs()}
+cmd/fleet/mcp_broker_runtime_test.go:492: [MCP] if os.Getenv("CONNECTOR_TOKEN") != "must-survive" || len(cfg.MCPServers) != 1 || len(bundle.MCPCatalog) != 1 {
+cmd/fleet/mcp_broker_runtime_test.go:497: [MCP] func TestPublicMCPServerSpecsStripPrivateRuntimeFields(t *testing.T) {
+cmd/fleet/mcp_broker_runtime_test.go:499: [MCP] src := map[string]agent.MCPServerSpec{
+cmd/fleet/mcp_broker_runtime_test.go:510: [MCP] got := publicMCPServerSpecs(src)
+cmd/fleet/mcp_broker_runtime_test.go:511: [MCP] want := map[string]agent.MCPServerSpec{
+cmd/fleet/mcp_broker_runtime_test.go:518: [MCP] t.Fatalf("publicMCPServerSpecs = %#v, want %#v", got, want)
+cmd/fleet/mcp_broker_runtime_test.go:529: [MCP] bundleDir := mcpTestBundle(t, `mcp_servers:
+cmd/fleet/mcp_broker_runtime_test.go:548: [MCP] if got := cfg.MCPServers["demo"].Env["TOKEN"]; got != "boot-secret" {
+cmd/fleet/mcp_probe.go:5: [MCP] // loader the server boots through (clientconfig.Load → MCPServerConfigs, so
+cmd/fleet/mcp_probe.go:81: [MCP] // (agentcore.CheckMCPToolSchema). Reported, not failed: the server is
+cmd/fleet/mcp_probe.go:145: [MCP] catalog := bundle.MCPServerConfigs()
+cmd/fleet/mcp_probe.go:205: [MCP] func selectMCPTestTargets(catalog map[string]config.MCPServerConfig, opts mcpTestOptions) (targets, unknown []string) {
+cmd/fleet/mcp_probe.go:225: [MCP] // excluded from MCPServerConfigs by its enable gate.
+cmd/fleet/mcp_probe.go:250: [MCP] func probeBundleServer(name string, spec config.MCPServerConfig, timeout time.Duration, deep bool) mcpTestResult {
+cmd/fleet/mcp_probe.go:301: [MCP] if issue, ok := agentcore.CheckMCPToolSchema(name, st.Tool); ok {
+cmd/fleet/mcp_probe_test.go:18: [MCP] // the given mcp_servers YAML block, so clientconfig.Load sees a fully valid
+cmd/fleet/mcp_probe_test.go:32: [MCP] patched := strings.Replace(string(raw), "mcp_servers: []", serversYAML, 1)
+cmd/fleet/mcp_probe_test.go:34: [MCP] t.Fatal("manifest.yaml no longer contains the empty mcp_servers marker")
+cmd/fleet/mcp_probe_test.go:58: [MCP] bundle := mcpTestBundle(t, `mcp_servers:
+cmd/fleet/mcp_probe_test.go:113: [MCP] bundle := mcpTestBundle(t, `mcp_servers:
+cmd/fleet/mcp_probe_test.go:147: [MCP] bundle := mcpTestBundle(t, `mcp_servers:
+cmd/fleet/mcp_probe_test.go:203: [MCP] bundle := mcpTestBundle(t, `mcp_servers:
+cmd/fleet/mcp_probe_test.go:290: [MCP] func loadCatalogForTest(t *testing.T, dir string) map[string]config.MCPServerConfig {
+cmd/fleet/mcp_probe_test.go:296: [MCP] return b.MCPServerConfigs()
+cmd/fleet/mcp_schema_issues_test.go:66: [MCP] res := probeBundleServer("pages", config.MCPServerConfig{Type: "http", URL: srv.URL}, 10*time.Second, false)
+cmd/fleet/task_mutation_edit_test.go:4: [hint_c] // approved "update" used to go through storage.UpdateTask — an unlocked
+cmd/fleet/task_scheduler_budget_test.go:189: [hint_c] t.Errorf("chat-confirmed label persisted as title = %q", createdFromChat.Title)
+cmd/fleet/task_scheduler_budget_test.go:192: [hint_c] t.Errorf("chat-confirmed label leaked into unique definition name = %q", createdFromChat.Name)
+cmd/fleet/testdata/authstatus_server.py:4: [MCP] tools/call result carry isError=true (a failed upstream credential check).
+cmd/fleet/testdata/authstatus_server.py:42: [MCP] elif method == "tools/call":
+cmd/fleet/validate_config.go:152: [MCP] // mcp_servers and credentials to skipped, and failed the sandbox check too,
+cmd/fleet/validate_config.go:207: [MCP] cfg.MCPServers = bundle.MCPServerConfigs()
+cmd/fleet/validate_config.go:214: [MCP] results = append(results, checkMCPServers(ctx, bundle, cfg, opts))
+cmd/fleet/validate_config.go:395: [hint_b] // ✗ despite that same argument, because for it the fallback is not a false
+cmd/fleet/validate_config.go:474: [MCP] // checkMCPServers reports per-server reachability for the resolved (enabled) MCP
+cmd/fleet/validate_config.go:480: [MCP] func checkMCPServers(ctx context.Context, bundle *clientconfig.Bundle, cfg *config.Config, opts validateOptions) checkResult {
+cmd/fleet/validate_config.go:481: [MCP] res := checkResult{Name: "mcp_servers", Blocking: false}
+cmd/fleet/validate_config.go:487: [MCP] if len(cfg.MCPServers) == 0 {
+cmd/fleet/validate_config.go:499: [MCP] names := sortedServerNames(cfg.MCPServers)
+cmd/fleet/validate_config.go:503: [MCP] sc := cfg.MCPServers[name]
+cmd/fleet/validate_config.go:504: [MCP] if detail, good := probeMCPServer(ctx, name, sc, bundle.Dir, opts); good {
+cmd/fleet/validate_config.go:527: [MCP] // probeMCPServer checks one resolved server. stdio: the command resolves on PATH
+cmd/fleet/validate_config.go:530: [MCP] func probeMCPServer(ctx context.Context, name string, sc config.MCPServerConfig, bundleDir string, opts validateOptions) (string, bool) {
+cmd/fleet/validate_config.go:587: [MCP] // checkMCPServers above only ever sees the enabled subset
+cmd/fleet/validate_config.go:588: [MCP] // (Bundle.MCPServerConfigs skips !s.enabled()), so a CI gate on mcp_servers is
+cmd/fleet/validate_config.go:602: [MCP] // INSTALLATION, not structure — it belongs to mcp_servers — and checking it
+cmd/fleet/validate_config.go:629: [hint_b] // way ValidateMCPArgPaths and the runtime do; fall back to the raw dir if
+cmd/fleet/validate_config.go:650: [MCP] // A well-formed name is echoed, as checkMCPServers already does.
+cmd/fleet/validate_config.go:652: [MCP] if clientconfig.ValidMCPServerName(s.Name) {
+cmd/fleet/validate_config.go:710: [MCP] // enforce this for manifest servers — see ValidMCPServerName for why — so a
+cmd/fleet/validate_config.go:713: [MCP] if !clientconfig.ValidMCPServerName(s.Name) {
+cmd/fleet/validate_config.go:737: [MCP] // advertises (MCPServerConfigs copies the strings verbatim), so a padded
+cmd/fleet/validate_config.go:744: [MCP] case !clientconfig.ValidMCPServerName(tool):
+cmd/fleet/validate_config.go:749: [MCP] // server name (ValidMCPServerName), so "checked exactly" is true of
+cmd/fleet/validate_config.go:755: [MCP] fixed := len(clientconfig.MCPToolNamePrefix) + len(s.Name) + 1 // "mcp_" + name + "_"
+cmd/fleet/validate_config.go:758: [MCP] problems = append(problems, fmt.Sprintf("%s: name is %d chars; %s<name>_<tool> must fit in %d, which leaves no room for any tool name", label, len(s.Name), clientconfig.MCPToolNamePrefix, clientconfig.MaxProviderToolName
+cmd/fleet/validate_config.go:763: [MCP] problems = append(problems, fmt.Sprintf("%s: tool %q would be advertised as a %d-char name (%s%s_%s); providers cap tool names at %d", label, tool, n, clientconfig.MCPToolNamePrefix, s.Name, tool, clientconfig.MaxProvide
+cmd/fleet/validate_config.go:779: [MCP] problems = append(problems, fmt.Sprintf("%s: declares account_vars but %s%s_<account>_<longest tool> already reaches %d; no room for any account label, so a named seat can never be advertised", label, clientconfig.MCPToo
+cmd/fleet/validate_config.go:798: [MCP] return clientconfig.MaxProviderToolNameLen - (len(clientconfig.MCPToolNamePrefix) + len(s.Name) + 1 + 1 + longest)
+cmd/fleet/validate_config.go:849: [MCP] // MCPServerConfigs copies s.URL verbatim and net/http rejects a padded
+cmd/fleet/validate_config.go:917: [MCP] // runner-installed dependency — and probeMCPServer already resolves it
+cmd/fleet/validate_config.go:1189: [hint_c] // dry-run probe, not the self-migrating store.Open path.
+cmd/fleet/validate_config.go:1784: [MCP] func sortedServerNames(m map[string]config.MCPServerConfig) []string {
+cmd/fleet/validate_config_test.go:268: [MCP] {Name: "mcp_servers", Status: statusWarn, Blocking: false},
+cmd/fleet/validate_config_test.go:313: [MCP] m := map[string]config.MCPServerConfig{"web": {}, "bash": {}, "python": {}}
+cmd/fleet/validate_config_test.go:407: [MCP] write(filepath.Join(dir, "manifest.yaml"), "mcp_servers: []\n")
+cmd/fleet/validate_config_test.go:563: [MCP] bundle, err := clientconfig.Load(mcpTestBundle(t, `mcp_servers:
+cmd/fleet/validate_config_test.go:783: [MCP] // checkMCPServers never sees (the regression this check exists for). Table-
+cmd/fleet/validate_config_test.go:801: [MCP] // ENABLED_API_KEY here), so checkMCPServers would report "no enabled
+cmd/fleet/validate_config_test.go:954: [MCP] // MCPServerConfigs copies the URL verbatim; net/http rejects it padded.
+cmd/fleet/validate_config_test.go:1108: [MCP] // dependency; probeMCPServer resolves it against the bundle dir too.
+cmd/fleet/validate_config_test.go:1324: [MCP] write("plugins/p/mcp.json", `{"$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json", "mcpServers": {`+
+cmd/fleet/validate_config_test.go:1335: [MCP] if _, survived := bundle.MCPServerConfigs()["has.dot"]; survived {
+cmd/fleet/validate_config_test.go:1371: [MCP] write("plugins/p/mcp.json", `{"$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json", "mcpServers": {`+
+cmd/fleet/workspace_settings.go:45: [hint_c] "approval_timeout_seconds":          strconv.Itoa(cfg.ApprovalTimeoutSeconds),
+cmd/fleet/workspace_settings.go:82: [hint_c] "approval_timeout_seconds": applyIntSetting(cfg.SetApprovalTimeoutSeconds),
+deploy/fleet-web-start.sh:26: [hint_b] #   2. `node` on PATH — the portable fallback for distros that ship a single
+docs/img/gen-open-source-vs-elcano.py:11: [hint_d] N = 12  # total items
+docs/scripts/mock_chat_server.py:40: [hint_c] 1. Confirm the six-week milestones and owners.
+install.sh:16: [hint_c] # --dry-run changes nothing on the host: it runs the same checkout preparation
+install.sh:18: [hint_c] # bootstrap's own dry run. Re-running on a box with a clean main checkout
+install.sh:24: [hint_c] # Paths to remove on exit (a .partial clone, a dry-run copy). One global list and
+install.sh:41: [hint_c] --client-config <git-url[#ref]|path>  --dry-run (changes nothing)
+install.sh:55: [hint_b] # may be a directory. Fall back to the part before "#" (path#ref form).
+install.sh:86: [hint_c] # both the real run and --dry-run act on.
+install.sh:133: [hint_c,hint_d] local arg want="" dry_run=0 caller_pwd="$PWD"
+install.sh:136: [hint_c] # and the dry-run copy are always siblings of the checkout, never inside it.
+install.sh:142: [hint_c] # "--client-config --dry-run" is a (bad) client-config value, not a dry run.
+install.sh:149: [hint_c,hint_d] --dry-run) dry_run=1; args+=("$arg") ;;
+install.sh:163: [hint_c] if [[ "$dry_run" == 1 ]]; then
+install.sh:164: [hint_c] command -v git >/dev/null || { echo "[dry-run] would: dnf install -y git ca-certificates (git is needed for the rest of the plan)"; exit 0; }
+install.sh:168: [hint_c] prepare_checkout "$src" "$repo" || { echo "[dry-run] a real run would stop here." >&2; exit 1; } ;;
+install.sh:170: [hint_c] # A real run builds this tree unchanged, so preview it in place (read-only).
+install.sh:171: [hint_c] echo "[dry-run] would keep $src as-is (not a clean main checkout) and run its bootstrap" ;;
+install.sh:178: [hint_c] # on btrfs/xfs, and it is removed on exit. An ahead checkout previews
+install.sh:180: [hint_c] tmp="$(mktemp -d "$(dirname "$src")/.fleet-dry-run.XXXXXX")"
+install.sh:184: [hint_c] echo "[dry-run] would: git -C $src pull --ff-only (rehearsed on a copy)"
+install.sh:185: [hint_c] prepare_checkout "$plan" "$repo" -c core.hooksPath=/dev/null || { echo "[dry-run] a real run would stop at the checkout step." >&2; exit 1; } ;;
+install.sh:190: [hint_c] echo "[dry-run] would: git clone --branch main $(redact "$repo") $src (rehearsed in a temp dir)"
+install.sh:191: [hint_c] prepare_checkout "$plan" "$repo" -c core.hooksPath=/dev/null || { echo "[dry-run] a real run would stop at the checkout step." >&2; exit 1; } ;;
+install.sh:194: [hint_c] # Same stdin rule as the real run below, so a terminal-attached dry run is
+install.sh:197: [hint_c] bash scripts/bootstrap.sh --dry-run </dev/tty
+internal/a2a/card_test.go:47: [hint_c] // a confirmed spec doc bug (the field is securityRequirements).
+internal/a2a/client.go:64: [hint_c] // errorBodyPreview bounds how much of a non-200 body is carried back.
+internal/a2a/client.go:65: [hint_c] errorBodyPreview = 512
+internal/a2a/client.go:162: [hint_c] // failure this way (401, remediation text in the body), so the body preview
+internal/a2a/client.go:260: [hint_b] // stream's budget, not the caller's: the GetTask fallback after the
+internal/a2a/client.go:287: [hint_c] raw, _ := readCapped(resp.Body, errorBodyPreview)
+internal/a2a/client.go:288: [hint_c] return WaitResult{}, &HTTPError{Status: resp.StatusCode, Body: preview(raw)}
+internal/a2a/client.go:336: [hint_b] // fallback by the caller's context plus one more wait budget — never
+internal/a2a/client.go:519: [hint_c] return nil, &HTTPError{Status: resp.StatusCode, Body: preview(raw)}
+internal/a2a/client.go:523: [hint_c] return nil, fmt.Errorf("%s: peer answered a non-JSON-RPC body: %s", method, preview(raw))
+internal/a2a/client.go:560: [hint_c] // preview renders a body excerpt for an error message: control characters
+internal/a2a/client.go:562: [hint_c] func preview(raw []byte) string {
+internal/a2a/client.go:570: [hint_c] if len(s) > errorBodyPreview {
+internal/a2a/client.go:571: [hint_c] s = s[:errorBodyPreview] + "…"
+internal/a2a/client_test.go:384: [hint_b] t.Fatalf("want GetTask fallback on -32004, got %+v", res)
+internal/a2a/client_test.go:387: [hint_b] t.Errorf("fallback should have called GetTask, last method %q", peer.last().method)
+internal/a2a/client_test.go:487: [hint_b] // TestClientWaitForUpdateHonorsCallerCancel: the GetTask fallback after an
+internal/a2a/client_test.go:521: [hint_b] t.Fatal("GetTask fallback was issued for a caller that had already cancelled")
+internal/a2a/mapping.go:20: [hint_c] // macro-generated and its migration doc has confirmed factual bugs, so the
+internal/acp/agent.go:210: [MCP] if len(p.McpServers) > 0 {
+internal/acp/agent.go:361: [hint_c] // stopped, and it is not an unconfirmed stop either.
+internal/acp/agent.go:365: [hint_c] // A staged approval stays pending in fleet whatever ended the turn —
+internal/acp/agent.go:368: [hint_c] tr.flushApprovals(a.approvalPointer)
+internal/acp/agent.go:377: [hint_c] "\n\nfleet could not confirm this turn stopped (%v). It may still be running: stop it at %s", stopErr, a.conversationPointer(convID))))
+internal/acp/agent.go:459: [hint_c] // reports a stop the server did not confirm.
+internal/acp/agent.go:502: [hint_c] if err == nil || errors.Is(err, chattui.ErrStopUnconfirmed) {
+internal/acp/agent.go:514: [hint_c] if errors.Is(err, chattui.ErrStopUnconfirmed) && tr.cancelledTurn() {
+internal/acp/agent.go:515: [hint_c] err = nil // the turn's own terminal frame confirms the stop
+internal/acp/agent.go:568: [hint_c] // outcome, which with no conversation to name is unconfirmed; an
+internal/acp/agent.go:623: [hint_c] // unconfirmed stop keeps the key for the text (the original may still run,
+internal/acp/agent.go:625: [hint_c] // a second one); keep or an unconfirmed stop keeps its conversation; and an
+internal/acp/agent.go:632: [hint_c] // Settled — including a lost answer whose Stop fleet confirmed:
+internal/acp/agent.go:647: [hint_c] // stoppedForGood reports that this prompt's Stop is confirmed: fleet
+internal/acp/agent.go:648: [hint_c] // stopped the input (not "already finished", not unconfirmed or refused), so
+internal/acp/agent.go:682: [hint_c] if errors.Is(err, chattui.ErrTurnNotRunning) || errors.Is(err, chattui.ErrStopUnconfirmed) {
+internal/acp/agent.go:683: [hint_c] return err // already finished, or not yet confirmed: the caller says which
+internal/acp/agent.go:697: [hint_c] // and the stop is reported as unconfirmed.
+internal/acp/agent.go:737: [hint_c] // approvalPointer tells the ACP user where to settle a staged approval.
+internal/acp/agent.go:738: [hint_c] // Approvals stay in fleet (the default-deny card is the control); ACP's
+internal/acp/agent.go:740: [hint_c] func (a *Agent) approvalPointer(convID, approvalID, tool string) string {
+internal/acp/agent.go:741: [hint_c] if tool == previewEmailTool {
+internal/acp/agent.go:744: [hint_c] return fmt.Sprintf("\n\nA draft email preview is open in fleet (nothing was sent, and no approval is needed): %s", a.conversationPointer(convID))
+internal/acp/agent.go:746: [hint_c] where := "fleet chat --conversation " + convID + " --approve " + approvalID + "   (or --deny)"
+internal/acp/agent.go:750: [hint_c] return fmt.Sprintf("\n\nApproval needed in fleet: %s is waiting for a person to allow or deny it. Review it at %s", orDefault(tool, "a tool call"), where)
+internal/acp/agent.go:855: [hint_d] run = 0
+internal/acp/agent_test.go:210: [MCP] s, err := h.conn.NewSession(ctx, acpsdk.NewSessionRequest{Cwd: "/work", McpServers: []acpsdk.McpServer{}})
+internal/acp/agent_test.go:494: [MCP] _, err := h.conn.NewSession(context.Background(), acpsdk.NewSessionRequest{Cwd: "/", McpServers: []acpsdk.McpServer{}})
+internal/acp/agent_test.go:520: [hint_c] func TestApprovalsPointBackToFleet(t *testing.T) {
+internal/acp/agent_test.go:524: [hint_c] w.emit("tool.approval_required", map[string]any{"approval_id": "ap-1", "tool": "mcp_sendgrid_send_email"})
+internal/acp/agent_test.go:543: [hint_c] if got := h.client.text(); !strings.Contains(got, "fleet chat --conversation conv-a --approve ap-1") {
+internal/acp/agent_test.go:554: [MCP] _, err := h.conn.NewSession(context.Background(), acpsdk.NewSessionRequest{Cwd: "/", McpServers: []acpsdk.McpServer{
+internal/acp/agent_test.go:555: [MCP] {Stdio: &acpsdk.McpServerStdio{Name: "x", Command: "/bin/true", Args: []string{}, Env: []acpsdk.EnvVariable{}}},
+internal/acp/agent_test.go:763: [hint_c] func TestUnconfirmedStopIsNotReportedAsStopped(t *testing.T) {
+internal/acp/agent_test.go:786: [hint_c] if got := h.client.text(); !strings.Contains(got, "could not confirm this turn stopped") || !strings.Contains(got, "https://fleet.example.com/chat?c=conv-slow") {
+internal/acp/agent_test.go:825: [hint_c] w.emit("tool.approval_required", map[string]any{"approval_id": "ap-1", "tool": "mcp_sendgrid_send_email"})
+internal/acp/agent_test.go:826: [hint_c] w.emit("tool.result", map[string]any{"id": "call-s", "name": "mcp_sendgrid_send_email", "text": "APPROVAL_REQUIRED: staged for review", "is_err": true})
+internal/acp/agent_test.go:845: [hint_c] // The APPROVAL_REQUIRED prefix without a created card (staging itself failed)
+internal/acp/agent_test.go:846: [hint_c] // is not something anyone can approve, so it stays failed.
+internal/acp/agent_test.go:851: [hint_c] w.emit("tool.result", map[string]any{"id": "call-b", "name": "bash", "text": "APPROVAL_REQUIRED: risky. Could not stage for user approval (db down).", "is_err": true})
+internal/acp/agent_test.go:862: [hint_c] if strings.Contains(h.client.text(), "Approval needed") {
+internal/acp/agent_test.go:863: [hint_c] t.Error("no card was created, so no approval pointer may be sent")
+internal/acp/agent_test.go:901: [hint_c] t.Errorf("a cancel after the terminal frame read as a confirmed stop: %q", h.client.text())
+internal/acp/agent_test.go:918: [hint_c] // A pending approval is still pointed to when the turn later errors.
+internal/acp/agent_test.go:919: [hint_c] func TestApprovalPointerSurvivesATurnError(t *testing.T) {
+internal/acp/agent_test.go:922: [hint_c] w.emit("tool.approval_required", map[string]any{"approval_id": "ap-9", "tool": "mcp_sendgrid_send_email"})
+internal/acp/agent_test.go:929: [hint_c] if got := h.client.text(); !strings.Contains(got, "--approve ap-9") {
+internal/acp/agent_test.go:930: [hint_c] t.Errorf("approval pointer missing on an errored turn: %q", got)
+internal/acp/agent_test.go:995: [hint_c] // A preview_email card is display-only (its one action is Dismiss), even though
+internal/acp/agent_test.go:996: [hint_c] // it arrives as tool.approval_required: no approve instructions, and the call
+internal/acp/agent_test.go:998: [hint_c] func TestPreviewCardIsNotAnApproval(t *testing.T) {
+internal/acp/agent_test.go:1001: [hint_c] w.emit("tool.call", map[string]any{"id": "call-p", "name": "preview_email"})
+internal/acp/agent_test.go:1002: [hint_c] w.emit("tool.approval_required", map[string]any{"approval_id": "prev-1", "tool": "preview_email"})
+internal/acp/agent_test.go:1003: [hint_c] w.emit("tool.result", map[string]any{"id": "call-p", "name": "preview_email", "text": "PREVIEW_DISPLAYED: the user is now viewing your draft", "is_err": true})
+internal/acp/agent_test.go:1010: [hint_c] if strings.Contains(got, "--approve") || strings.Contains(got, "allow or deny") {
+internal/acp/agent_test.go:1011: [hint_c] t.Errorf("a preview must not be presented as an approval: %q", got)
+internal/acp/agent_test.go:1013: [hint_c] if !strings.Contains(got, "draft email preview") || !strings.Contains(got, "https://fleet.example.com/chat?c=conv-p") {
+internal/acp/agent_test.go:1014: [hint_c] t.Errorf("no preview pointer: %q", got)
+internal/acp/agent_test.go:1018: [hint_c] t.Errorf("preview status = %q, want completed", *u.ToolCallUpdate.Status)
+internal/acp/agent_test.go:1134: [MCP] s, err := ag.NewSession(context.Background(), acpsdk.NewSessionRequest{Cwd: "/", McpServers: []acpsdk.McpServer{}})
+internal/acp/agent_test.go:1306: [hint_c] // unconfirmed, never as stopped. A confirmed Stop settles the prompt, so the
+internal/acp/agent_test.go:1308: [hint_c] // cancelled one; an unconfirmed one keeps the key for a safe retry.
+internal/acp/agent_test.go:1365: [hint_c] unconfirmed := strings.Contains(h.client.text(), "could not confirm this turn stopped")
+internal/acp/agent_test.go:1366: [hint_c] if unconfirmed != (cancelStatus != 0) {
+internal/acp/agent_test.go:1367: [hint_c] t.Errorf("unconfirmed notice = %v with cancel status %d: %q", unconfirmed, cancelStatus, h.client.text())
+internal/acp/agent_test.go:1378: [hint_c] t.Errorf("resend reused the cancelled key = %v with cancel status %d; want a fresh key only after a confirmed Stop", reused, cancelStatus)
+internal/acp/agent_test.go:1445: [hint_c] func TestUnconfirmedStopKeepsTheKey(t *testing.T) {
+internal/acp/agent_test.go:1480: [hint_c] t.Fatalf("the retry after an unconfirmed stop got a fresh key: %+v", h.fleet.chats)
+internal/acp/agent_test.go:1559: [hint_c] if strings.Contains(h.client.text(), "could not confirm") {
+internal/acp/agent_test.go:1560: [hint_c] t.Errorf("an accepted Stop was reported unconfirmed: %q", h.client.text())
+internal/acp/agent_test.go:1566: [hint_c] // would read as confirmed while the original runs on): until fleet names the
+internal/acp/agent_test.go:1567: [hint_c] // retry's conversation, the stop is reported unconfirmed.
+internal/acp/agent_test.go:1614: [hint_c] if !strings.Contains(h.client.text(), "could not confirm") {
+internal/acp/agent_test.go:1615: [hint_c] t.Errorf("the retry's stop was not reported unconfirmed: %q", h.client.text())
+internal/acp/agent_test.go:1652: [hint_c] // answer being lost, is not a confirmed stop: fleet may have started the turn.
+internal/acp/agent_test.go:1653: [hint_c] func TestCancelThenLostFirstAnswerIsUnconfirmed(t *testing.T) {
+internal/acp/agent_test.go:1683: [hint_c] if !strings.Contains(h.client.text(), "could not confirm") {
+internal/acp/agent_test.go:1684: [hint_c] t.Errorf("a lost first answer after cancel was reported as a confirmed stop: %q", h.client.text())
+internal/acp/agent_test.go:1709: [hint_d] const n = 500
+internal/acp/agent_test.go:1798: [hint_c] // the definite "already finished" into "could not confirm".
+internal/acp/agent_test.go:1845: [hint_c] if r.StopReason != acpsdk.StopReasonCancelled || !strings.Contains(text, "all done") || !strings.Contains(text, "already finished") || strings.Contains(text, "could not confirm") {
+internal/acp/agent_test.go:1855: [hint_c] // and its effects stand, neither a confirmed stop nor an unconfirmed one.
+internal/acp/agent_test.go:1876: [hint_c] if r.StopReason != acpsdk.StopReasonCancelled || !strings.Contains(text, "already finished") || strings.Contains(text, "could not confirm") {
+internal/acp/agent_test.go:2010: [hint_c] if r.StopReason != acpsdk.StopReasonCancelled || !strings.Contains(text, "already finished") || strings.Contains(text, "could not confirm") {
+internal/acp/agent_test.go:2021: [hint_c] // its end, so it says so instead of reporting a confirmed stop.
+internal/acp/agent_test.go:2055: [hint_c] t.Fatalf("got %+v, text %q; want the already-finished note, not a confirmed stop", r, text)
+internal/acp/agent_test.go:2116: [hint_c] // A Stop fleet sent but could not yet confirm (202) is settled by the turn's
+internal/acp/agent_test.go:2117: [hint_c] // own stream: a turn.cancelled that follows confirms it as a clean stop; no
+internal/acp/agent_test.go:2118: [hint_c] // terminal frame at all leaves it unconfirmed, and the prompt says the turn
+internal/acp/agent_test.go:2121: [hint_c] // prompt says it had already finished, neither a clean stop nor unconfirmed.
+internal/acp/agent_test.go:2122: [hint_c] func TestUnconfirmedStopIsSettledByTheStream(t *testing.T) {
+internal/acp/agent_test.go:2155: [hint_c] if r.StopReason != acpsdk.StopReasonCancelled || !strings.Contains(text, "already finished") || strings.Contains(text, "could not confirm") {
+internal/acp/agent_test.go:2163: [hint_c] for _, confirms := range []bool{true, false} {
+internal/acp/agent_test.go:2164: [hint_c] t.Run(map[bool]string{true: "stream confirms", false: "never confirmed"}[confirms], func(t *testing.T) {
+internal/acp/agent_test.go:2180: [hint_c] if confirms {
+internal/acp/agent_test.go:2198: [hint_c] unconfirmed := strings.Contains(h.client.text(), "could not confirm")
+internal/acp/agent_test.go:2199: [hint_c] if r.StopReason != acpsdk.StopReasonCancelled || unconfirmed == confirms {
+internal/acp/agent_test.go:2200: [hint_c] t.Fatalf("got %+v, text %q; want unconfirmed=%v", r, h.client.text(), !confirms)
+internal/acp/run.go:39: [hint_c] fs.StringVar(&f.PublicURL, "public-url", "", "web UI base URL for approval and conversation links (default $FLEET_PUBLIC_BASE_URL / $FLEET_PUBLIC_URL, ignored when --server is set)")
+internal/acp/run_test.go:64: [MCP] send(`{"jsonrpc":"2.0","id":2,"method":"session/new","params":{"cwd":"/tmp","mcpServers":[]}}`)
+internal/acp/translate.go:20: [hint_c] //	                     a staged call awaits approval)
+internal/acp/translate.go:21: [hint_c] //	tool.approval_required → a text pointer to the fleet approval card, sent
+internal/acp/translate.go:46: [hint_c] approvals     []stagedApproval
+internal/acp/translate.go:50: [hint_c] // awaiting counts, per tool name, approval cards created (a
+internal/acp/translate.go:51: [hint_c] // tool.approval_required event) whose placeholder result has not been seen
+internal/acp/translate.go:65: [hint_c] type stagedApproval struct{ id, tool string }
+internal/acp/translate.go:67: [hint_c] // approvalSentinel prefixes the placeholder result of a tool call that was
+internal/acp/translate.go:68: [hint_c] // staged for approval rather than run.
+internal/acp/translate.go:69: [hint_c] const approvalSentinel = "APPROVAL_REQUIRED:"
+internal/acp/translate.go:71: [hint_c] // previewEmailTool stages a display-only card (a draft preview whose one
+internal/acp/translate.go:72: [hint_c] // action is Dismiss), announced with the same tool.approval_required event as
+internal/acp/translate.go:73: [hint_c] // a real approval; previewSentinel prefixes its placeholder result.
+internal/acp/translate.go:75: [hint_c] previewEmailTool = "preview_email"
+internal/acp/translate.go:76: [hint_c] previewSentinel  = "PREVIEW_DISPLAYED:"
+internal/acp/translate.go:108: [hint_c] // turn.cancelled: the one frame that confirms a Stop.
+internal/acp/translate.go:173: [hint_c] case strings.HasPrefix(ev.Str("text"), previewSentinel):
+internal/acp/translate.go:174: [hint_c] // preview_email has no execution path: its card IS the result
+internal/acp/translate.go:177: [hint_c] case strings.HasPrefix(ev.Str("text"), approvalSentinel) && t.awaiting[name] > 0:
+internal/acp/translate.go:179: [hint_c] // APPROVAL_REQUIRED placeholder. When a card was actually
+internal/acp/translate.go:182: [hint_c] // staging itself failed) nothing can be approved, so it stays
+internal/acp/translate.go:191: [hint_c] case "tool.approval_required":
+internal/acp/translate.go:192: [hint_c] if id := ev.Str("approval_id"); id != "" {
+internal/acp/translate.go:193: [hint_c] t.approvals = append(t.approvals, stagedApproval{id: id, tool: ev.Str("tool")})
+internal/acp/translate.go:194: [hint_c] if ev.Str("tool") != previewEmailTool {
+internal/acp/translate.go:198: [hint_c] case "tool.approval_superseded":
+internal/acp/translate.go:199: [hint_c] kept := t.approvals[:0]
+internal/acp/translate.go:200: [hint_c] for _, a := range t.approvals {
+internal/acp/translate.go:205: [hint_c] t.approvals = kept
+internal/acp/translate.go:244: [hint_c] // flushApprovals appends a pointer for every approval still pending when the
+internal/acp/translate.go:246: [hint_c] func (t *translator) flushApprovals(pointer func(convID, approvalID, tool string) string) {
+internal/acp/translate.go:247: [hint_c] for _, a := range t.approvals {
+internal/admincli/backup.go:146: [hint_c] // verifyDump confirms a freshly-written file is a valid pg custom-format archive
+internal/admincli/backup.go:232: [hint_c] // confirmation prompt is only shown to a human, never in a pipe/CI). Uses the
+internal/admincli/backup.go:297: [hint_c] noConfirm := fs.Bool("no-confirm", false, "skip the interactive overwrite confirmation (for scripted restores)")
+internal/admincli/backup.go:323: [hint_c] // Restore OVERWRITES the live database (--clean --if-exists). Confirm on a TTY
+internal/admincli/backup.go:324: [hint_c] // unless --no-confirm; in a pipe/CI a confirmation can't be answered, so a
+internal/admincli/backup.go:325: [hint_c] // non-TTY without --no-confirm is refused rather than silently proceeding.
+internal/admincli/backup.go:326: [hint_c] if !*noConfirm {
+internal/admincli/backup.go:328: [hint_c] return errf(1, "refusing to overwrite the %s database without confirmation: pass --no-confirm for scripted restores", *db)
+internal/admincli/backup_extra_test.go:72: [hint_b] t.Errorf("env fallback: got %q", got)
+internal/admincli/backup_extra_test.go:95: [hint_b] t.Errorf("env-file fallback: got %q, want /mnt/from-file", got)
+internal/admincli/backup_extra_test.go:132: [hint_b] // prune, not a silent fall back to the 30-day default — pruning backups off
+internal/admincli/backup_extra_test.go:145: [hint_b] t.Errorf("the returned fallback should stay the default 30, got %d", got)
+internal/admincli/bootstrap.go:14: [hint_c] // cmdBootstrap wraps scripts/bootstrap.sh. It forwards --postgres / --dry-run /
+internal/admincli/bundle_residue_test.go:29: [MCP] if err := os.WriteFile(filepath.Join(dir, "manifest.yaml"), []byte("mcp_servers: []\n"), 0o600); err != nil {
+internal/admincli/caddyfile_test.go:68: [hint_b] // settings survive on the API route, and the web tier stays the fallback.
+internal/admincli/caddyfile_test.go:130: [hint_b] t.Errorf("empty address overrides must fall back to the defaults:\n%s", def)
+internal/admincli/caddyfile_test.go:229: [hint_c] // TestDoctorDryRunPlansCaddyfileCheck — the dry-run checklist must name the
+internal/admincli/caddyfile_test.go:232: [hint_c] func TestDoctorDryRunPlansCaddyfileCheck(t *testing.T) {
+internal/admincli/caddyfile_test.go:233: [hint_c] out := runScriptDryRun(t, "doctor.sh", "--dry-run")
+internal/admincli/caddyfile_test.go:239: [hint_c] t.Errorf("doctor --dry-run plan missing %q\n--- output ---\n%s", want, out)
+internal/admincli/caddyfile_test.go:244: [hint_c] // TestBootstrapDryRunPlansAPIRouting — with --enable-web --domain the plan
+internal/admincli/caddyfile_test.go:246: [hint_c] func TestBootstrapDryRunPlansAPIRouting(t *testing.T) {
+internal/admincli/caddyfile_test.go:247: [hint_c] out := runScriptDryRun(t, "bootstrap.sh", "--dry-run", "--postgres=local", "--enable-web", "--domain", "fleet.example.com")
+internal/admincli/caddyfile_test.go:255: [hint_c] t.Errorf("bootstrap --dry-run plan missing %q\n--- output ---\n%s", want, out)
+internal/admincli/cleanup.go:29: [hint_c] //   - --dry-run: report what would be examined without deleting anything.
+internal/admincli/cleanup.go:37: [hint_c] case "--dry-run", "-n":
+internal/admincli/cleanup.go:38: [hint_c] opts.dryRun = true
+internal/admincli/cleanup.go:42: [hint_c] fmt.Fprintln(os.Stderr, "usage: fleet cleanup [--dry-run] [--deep]")
+internal/admincli/cleanup.go:48: [hint_c] return errf(2, "cleanup: unknown flag %q (want --dry-run and/or --deep)", a)
+internal/admincli/cleanup.go:55: [hint_c] dryRun, deep bool
+internal/admincli/cleanup.go:73: [hint_c] // tests can substitute a fake: with the real host, a `--dry-run` runs
+internal/admincli/cleanup.go:78: [hint_c] // no prune step applied to this box (no podman, no Go toolchain, or --dry-run)
+internal/admincli/cleanup.go:101: [hint_c] } else if opts.dryRun {
+internal/admincli/cleanup.go:104: [hint_c] fmt.Fprintln(h.out, "[dry-run] would run: podman image prune -f")
+internal/admincli/cleanup.go:106: [hint_c] fmt.Fprintln(h.out, "[dry-run] would run: podman system prune -f")
+internal/admincli/cleanup.go:118: [hint_c] if opts.dryRun {
+internal/admincli/cleanup.go:119: [hint_c] fmt.Fprintln(h.out, "[dry-run] would run: go clean -cache -testcache")
+internal/admincli/cleanup.go:126: [hint_c] if !opts.dryRun {
+internal/admincli/cleanup.go:133: [hint_c] // Reported on a dry run too: --dry-run is what an operator uses to ask what
+internal/admincli/cleanup_host_test.go:42: [hint_c] // succeeded, when no step applied (tools absent), and on --dry-run (which
+internal/admincli/cleanup_host_test.go:69: [hint_c] {"--dry-run never prunes, so a failing df is still 0", cleanupOpts{dryRun: true, deep: true}, map[string]bool{"podman": true, "go": true},
+internal/admincli/cleanup_host_test.go:81: [hint_c] if tc.opts.dryRun && !strings.Contains(f.out.String(), "[dry-run] would run: podman image prune -f") {
+internal/admincli/cleanup_host_test.go:82: [hint_c] t.Errorf("dry-run should announce the prune it would run:\n%s", f.out.String())
+internal/admincli/cleanup_test.go:13: [hint_c] // `podman system df` on the developer's machine for every --dry-run.
+internal/admincli/cleanup_test.go:28: [hint_c] // flags loudly, and treat --dry-run as strictly read-only (asserted here by
+internal/admincli/cleanup_test.go:39: [hint_c] if code := cmdCleanup([]string{"--dry-run"}); code != 0 {
+internal/admincli/cleanup_test.go:40: [hint_c] t.Errorf("--dry-run: exit %d, want 0", code)
+internal/admincli/cleanup_test.go:42: [hint_c] if code := cmdCleanup([]string{"--dry-run", "--deep"}); code != 0 {
+internal/admincli/cleanup_test.go:43: [hint_c] t.Errorf("--dry-run --deep: exit %d, want 0", code)
+internal/admincli/cleanup_test.go:50: [hint_c] if code := Run([]string{"cleanup", "--dry-run"}); code != 0 {
+internal/admincli/cleanup_test.go:51: [hint_c] t.Errorf("Run(cleanup --dry-run): exit %d, want 0", code)
+internal/admincli/diagnose.go:230: [MCP] fmt.Fprintf(&sb, "mcp_servers: %d\n", len(b.MCPCatalog))
+internal/admincli/diagnose_test.go:117: [hint_c] // TestCaptureHealthReusesStatusChecks confirms the status section reuses the real
+internal/admincli/doctor.go:17: [hint_c] // It forwards every flag verbatim (--check / --no-restart / --node / --dry-run)
+internal/admincli/doctor.go:29: [hint_c] // --dry-run, which prints the checklist). `fleet update` is still the only
+internal/admincli/doctor.go:39: [hint_b] // The fallback cannot honor doctor's flags, so say which ones it is
+internal/admincli/doctor.go:41: [hint_c] // --dry-run's "touch nothing" promise: status's sandbox probe launches
+internal/admincli/doctor.go:42: [hint_c] // a container, so it is skipped for a dry run.
+internal/admincli/doctor.go:46: [hint_c] case "--dry-run":
+internal/admincli/doctor.go:55: [hint_b] fmt.Fprintf(os.Stderr, "fleet doctor: the status fallback ignores %s (they need scripts/doctor.sh).\n", strings.Join(dropped, " "))
+internal/admincli/doctor_test.go:14: [hint_c] // TestDoctorDryRunSmoke — `doctor.sh --dry-run` must succeed on any host (no
+internal/admincli/doctor_test.go:19: [hint_c] func TestDoctorDryRunSmoke(t *testing.T) {
+internal/admincli/doctor_test.go:20: [hint_c] out := runScriptDryRun(t, "doctor.sh", "--dry-run")
+internal/admincli/doctor_test.go:41: [hint_c] t.Errorf("doctor --dry-run checklist missing %q\n--- output ---\n%s", want, out)
+internal/admincli/doctor_test.go:52: [hint_c] for _, want := range []string{"--check", "--no-restart", "--dry-run"} {
+internal/admincli/doctor_test.go:61: [hint_c] // preview).
+internal/admincli/env.go:312: [hint_c] // pick via dnf if its binary is absent (after a Y/n confirm), and returns the
+internal/admincli/env_test.go:297: [hint_b] // keep the test hermetic. Fall back to skipping when none is installed
+internal/admincli/flags.go:45: [hint_c] // When confirm is set and we prompted interactively, the value is entered twice
+internal/admincli/flags.go:48: [hint_c] func resolveSecret(flagVal, prompt string, confirm bool) (string, error) {
+internal/admincli/flags.go:64: [hint_c] if confirm {
+internal/admincli/flags.go:65: [hint_c] again, err := promptHidden("confirm " + prompt)
+internal/admincli/flags.go:112: [hint_b] // demanded --database-url — the same fallback keystore.go already applies for
+internal/admincli/flags.go:201: [hint_c] // boolFlags (bare name, no dashes — e.g. "dry-run") never consumes the next
+internal/admincli/flags.go:205: [hint_c] // `fleet import bundle.json --dry-run` both bind bundle.json as the positional
+internal/admincli/import.go:31: [hint_c] //	fleet import chat-bundle.json --dry-run
+internal/admincli/import.go:51: [hint_d] migrationBundleVersion = 1
+internal/admincli/import.go:98: [hint_b] FallbackModel          *string    `json:"fallback_model,omitempty"`
+internal/admincli/import.go:170: [hint_c] dryRun := fs.Bool("dry-run", false, "validate and print the plan without writing")
+internal/admincli/import.go:177: [hint_c] "dry-run": true, "live-only": true, "overwrite": true,
+internal/admincli/import.go:183: [hint_c] return errf(1, "usage: fleet import <bundle.json> [--dry-run] [--live-only] [--overwrite]")
+internal/admincli/import.go:206: [hint_b] // same at serve time). Both DSN resolvers fall back to the generic
+internal/admincli/import.go:212: [hint_b] // fallback: an explicit --*-database-url flag or FLEET_*_DATABASE_URL var
+internal/admincli/import.go:220: [hint_b] (bundle.Chat != nil && dsnFromGenericFallback(*chatDB, "FLEET_CHAT_DATABASE_URL")) ||
+internal/admincli/import.go:221: [hint_b] (bundle.Sched != nil && dsnFromGenericFallback(*schedDB, "FLEET_SCHED_DATABASE_URL"))
+internal/admincli/import.go:233: [hint_c] if *dryRun {
+internal/admincli/import.go:234: [hint_c] fmt.Println("dry-run: validating and planning only — nothing will be written")
+internal/admincli/import.go:246: [hint_c] err = importChatSection(ctx, chatStore, bundle.Chat, *dryRun, stats)
+internal/admincli/import.go:259: [hint_c] dryRun:    *dryRun,
+internal/admincli/import.go:266: [hint_c] if !*dryRun {
+internal/admincli/import.go:269: [hint_c] printImportSummary(stats, *dryRun)
+internal/admincli/import.go:276: [hint_b] // dsnFromGenericFallback reports whether a section's DSN resolution reached the
+internal/admincli/import.go:277: [hint_b] // generic DATABASE_URL fallback: no explicit --*-database-url flag and no
+internal/admincli/import.go:279: [hint_b] // fallback-resolved target is ambiguous between the two stores, an explicit
+internal/admincli/import.go:281: [hint_b] func dsnFromGenericFallback(explicit, sectionEnv string) bool {
+internal/admincli/import.go:287: [MCP] // name the target deployment doesn't know: an unknown optional_mcp_servers_enabled
+internal/admincli/import.go:332: [hint_c] func importChatSection(ctx context.Context, chatStore *store.Store, sec *chatSection, dryRun bool, stats *importStats) error {
+internal/admincli/import.go:334: [hint_c] if dryRun {
+internal/admincli/import.go:363: [MCP] for _, name := range c.OptionalMCPServersEnabled {
+internal/admincli/import.go:376: [hint_c] if dryRun {
+internal/admincli/import.go:423: [hint_c] if dryRun {
+internal/admincli/import.go:458: [hint_c] if !dryRun {
+internal/admincli/import.go:499: [hint_c] dryRun bool
+internal/admincli/import.go:514: [hint_c] dryRun := opts.dryRun
+internal/admincli/import.go:536: [hint_c] if !dryRun {
+internal/admincli/import.go:555: [hint_c] // is neither in the bundle nor in fleet — identically in dry-run and real
+internal/admincli/import.go:556: [hint_c] // runs, instead of dry-run passing what the real run's FK would fail (#714).
+internal/admincli/import.go:586: [hint_c] if !dryRun {
+internal/admincli/import.go:610: [hint_c] // Orphan check, identical in dry-run and real runs: a log whose task is
+internal/admincli/import.go:637: [hint_c] if !dryRun {
+internal/admincli/import.go:664: [hint_c] // It only reads, so it runs in dry-run too: the printed plan can never pass
+internal/admincli/import.go:692: [hint_b] // fallback, trigger type) matches a task created through the public API, then
+internal/admincli/import.go:737: [hint_b] FallbackModel:          bt.FallbackModel,
+internal/admincli/import.go:815: [hint_c] func printImportSummary(stats *importStats, dryRun bool) {
+internal/admincli/import.go:817: [hint_c] if dryRun {
+internal/admincli/import_lease_test.go:23: [hint_c] // reported as an error (exit 3), and --dry-run must refuse identically because
+internal/admincli/import_lease_test.go:89: [hint_c] {path, "--overwrite", "--dry-run", "--sched-database-url", dsn},
+internal/admincli/import_test.go:71: [hint_b] // legacy CHAT_TEST_DATABASE_URL fallback).
+internal/admincli/import_test.go:304: [hint_c] bools := map[string]bool{"dry-run": true, "live-only": true, "overwrite": true}
+internal/admincli/import_test.go:310: [hint_c] {[]string{"bundle.json", "--dry-run"}, "bundle.json", []string{"--dry-run"}},
+internal/admincli/import_test.go:312: [hint_c] {[]string{"--dry-run", "bundle.json"}, "bundle.json", []string{"--dry-run"}},
+internal/admincli/import_test.go:348: [hint_b] t.Errorf("sched-only bundle on generic DATABASE_URL fallback: got exit %d, want 1", code)
+internal/admincli/import_test.go:352: [hint_b] t.Errorf("chat-only bundle on generic DATABASE_URL fallback: got exit %d, want 1", code)
+internal/admincli/import_test.go:441: [hint_c] // Re-run the import (dry-run first — must not write either).
+internal/admincli/import_test.go:442: [hint_c] if code := cmdImport([]string{path, "--dry-run", "--sched-database-url", dsn}); code != 0 {
+internal/admincli/import_test.go:443: [hint_c] t.Fatalf("dry-run re-import: exit %d", code)
+internal/admincli/keystore.go:23: [hint_b] // resolve the same env vars against ITS cwd and fall back to ./data there, so a
+internal/admincli/main.go:12: [hint_c] //	fleet bootstrap [--postgres=local|external] [--client-config <url|path>] [--enable-service] [--dry-run]
+internal/admincli/main.go:13: [hint_c] //	fleet update    [--no-pull] [--client-config <dir>] [--service <name>] [--yes] [--dry-run]
+internal/admincli/main.go:15: [hint_c] //	fleet doctor    [--check] [--no-restart] [--node] [--dry-run]
+internal/admincli/main.go:19: [hint_c] //	fleet timers install [--backup] [--maintenance] [--src <dir>] [--dry-run]
+internal/admincli/main.go:42: [hint_c] //	fleet import <bundle.json> [--dry-run] [--live-only]
+internal/admincli/main.go:47: [hint_c] // drift (wraps scripts/doctor.sh; needs root except --check/--dry-run).
+internal/admincli/main.go:175: [hint_c] (dry-run the boot: every env knob, the bundle manifest, MCP catalog,
+internal/admincli/main.go:186: [hint_c] fleet bootstrap [--postgres=local|external] [--client-config <url|path>] [--enable-service] [--dry-run]
+internal/admincli/main.go:187: [hint_c] fleet update    [--check] [--no-pull] [--client-config <dir>] [--service <name>] [--branch <name>] [--adopt-units] [--no-node-repair] [--yes] [--dry-run]
+internal/admincli/main.go:192: [hint_c] fleet cleanup   [--dry-run] [--deep]                 (reclaim build cruft: dangling podman layers + Go caches)
+internal/admincli/main.go:194: [hint_c] fleet doctor    [--check] [--no-restart] [--node] [--dry-run]  (deep box pass: diagnose AND repair drift — packages, rootless
+internal/admincli/main.go:196: [hint_c] Needs root; --check only diagnoses; --dry-run prints the checklist;
+internal/admincli/main.go:205: [hint_c] fleet timers install [--backup] [--maintenance] [--dry-run]
+internal/admincli/main.go:208: [hint_c] installed unit. Needs root except --dry-run; on a box without
+internal/admincli/main.go:260: [hint_b,hint_c] fleet sched task set-model --model <slug> [--fallback-model <slug>] [--from-model <slug>] [--dry-run] [--no-confirm]
+internal/admincli/main.go:273: [hint_c] fleet task import [--from tasks.yaml] [--format json|yaml] [--dry-run] [--conflict error|skip|replace]   (definition-only import; #238)
+internal/admincli/main.go:297: [hint_c] fleet worktree prune [--workspace DIR] [--older-than 24h] [--dry-run]
+internal/admincli/main.go:308: [hint_c] fleet import <bundle.json> [--dry-run] [--live-only]   (ingest a chat/moc migration bundle; idempotent re-runs)
+internal/admincli/requirements_validate_test.go:16: [MCP] bad := "Refresh the page.\n" + models.ExecutionRequirementsMarker + "\n" + `{"mcp_servers":["fast_io + fastio_helpers","pages"]}`
+internal/admincli/requirements_validate_test.go:44: [MCP] bad := "Refresh the page.\n" + models.ExecutionRequirementsMarker + "\n" + `{"mcp_servers":["fast_io + fastio_helpers","pages"]}`
+internal/admincli/sched_dlq_replay_test.go:50: [MCP] Prompt:           "Refresh.\n" + models.ExecutionRequirementsMarker + "\n" + `{"mcp_servers":["fast_io + fastio_helpers"]}`,
+internal/admincli/sched_dlq_replay_test.go:75: [MCP] corrected := "Refresh.\n" + models.ExecutionRequirementsMarker + "\n" + `{"mcp_servers":["fast_io","fastio_helpers"]}`
+internal/admincli/sched_task.go:26: [hint_d] const taskExportVersion = 1
+internal/admincli/sched_task.go:265: [MCP] mcpTools := fs.Int("mcp-tools", 0, "number of MCP tool definitions in scope")
+internal/admincli/sched_task.go:277: [MCP] if *mcpTools < 0 {
+internal/admincli/sched_task.go:281: [MCP] systemToks, toolToks, promptToks := agentcore.EstimateTokens(*systemPrompt, *prompt, *mcpTools)
+internal/admincli/sched_task.go:549: [hint_b] // schedTaskSetModel bulk re-assigns the pinned model (and optional fallback)
+internal/admincli/sched_task.go:551: [hint_c] // --dry-run prints the matched tasks without writing. Fleet-wide, operator-only.
+internal/admincli/sched_task.go:553: [hint_b] // --fallback-model is optional: omit it to leave existing fallback_model
+internal/admincli/sched_task.go:554: [hint_b] // values untouched; pass --fallback-model="" to clear them. A fleet-wide
+internal/admincli/sched_task.go:555: [hint_c] // write requires a TTY confirmation (or --no-confirm), matching restore (#1120).
+internal/admincli/sched_task.go:560: [hint_b] fallback := fs.String("fallback-model", "", "optional fallback model slug (omit to keep existing; '' clears it to NULL)")
+internal/admincli/sched_task.go:562: [hint_c] dryRun := fs.Bool("dry-run", false, "print the tasks that would change without writing")
+internal/admincli/sched_task.go:563: [hint_c] noConfirm := fs.Bool("no-confirm", false, "skip the interactive confirmation (for scripted bulk updates)")
+internal/admincli/sched_task.go:570: [hint_b] fallbackArg := optionalFlag(fs, "fallback-model", fallback)
+internal/admincli/sched_task.go:578: [hint_c] if *dryRun {
+internal/admincli/sched_task.go:588: [hint_b,hint_c] fmt.Print(formatSetModelDryRun(t, *model, fallbackArg))
+internal/admincli/sched_task.go:591: [hint_c] fmt.Fprintf(os.Stderr, "dry-run: %d scheduled task(s) would be re-assigned\n", n)
+internal/admincli/sched_task.go:595: [hint_b,hint_c] if code := confirmBulkMutation(*noConfirm, setModelConfirmPrompt(*model, fallbackArg, *fromModel)); code != 0 {
+internal/admincli/sched_task.go:599: [hint_b] updated, err := st.BulkUpdateScheduledTaskModel(ctx, *model, fallbackArg, *fromModel)
+internal/admincli/sched_task.go:627: [hint_b,hint_c] func formatSetModelDryRun(t *models.Task, newModel string, fallback *string) string {
+internal/admincli/sched_task.go:632: [hint_b] return fmt.Sprintf("%s\tmodel %s → %s\tfallback %s\n", t.ID, cur, newModel, formatFallbackChange(t.FallbackModel, fallback))
+internal/admincli/sched_task.go:635: [hint_b] func formatFallbackChange(current *string, next *string) string {
+internal/admincli/sched_task.go:649: [hint_b,hint_c] func setModelConfirmPrompt(model string, fallback *string, fromModel string) string {
+internal/admincli/sched_task.go:654: [hint_b] extra := "existing fallback_model values will be kept"
+internal/admincli/sched_task.go:655: [hint_b] if fallback != nil {
+internal/admincli/sched_task.go:656: [hint_b] if *fallback == "" {
+internal/admincli/sched_task.go:657: [hint_b] extra = "fallback_model will be cleared"
+internal/admincli/sched_task.go:659: [hint_b] extra = "fallback_model will be set to " + *fallback
+internal/admincli/sched_task.go:665: [hint_c] // confirmBulkMutation is the restore-style gate for fleet-wide writes (#1120):
+internal/admincli/sched_task.go:666: [hint_c] // --no-confirm proceeds; a TTY prompts [y/N]; a non-TTY without --no-confirm
+internal/admincli/sched_task.go:668: [hint_c] func confirmBulkMutation(noConfirm bool, warning string) int {
+internal/admincli/sched_task.go:669: [hint_c] if noConfirm {
+internal/admincli/sched_task.go:673: [hint_c] return errf(1, "refusing fleet-wide mutation without confirmation: pass --no-confirm for scripted updates (or --dry-run to preview)")
+internal/admincli/sched_task_set_model_test.go:18: [hint_b] fb := fs.String("fallback-model", "", "")
+internal/admincli/sched_task_set_model_test.go:22: [hint_b] return optionalFlag(fs, "fallback-model", fb)
+internal/admincli/sched_task_set_model_test.go:28: [hint_b] got := parse("--fallback-model", "")
+internal/admincli/sched_task_set_model_test.go:32: [hint_b] got = parse("--fallback-model", "fb/new")
+internal/admincli/sched_task_set_model_test.go:38: [hint_b] func TestFormatFallbackChange(t *testing.T) {
+internal/admincli/sched_task_set_model_test.go:53: [hint_b] if got := formatFallbackChange(tc.current, tc.next); got != tc.want {
+internal/admincli/sched_task_set_model_test.go:60: [hint_c] func TestFormatSetModelDryRun_ShowsEveryField(t *testing.T) {
+internal/admincli/sched_task_set_model_test.go:64: [hint_b] task := &models.Task{ID: id, Model: &model, FallbackModel: &fb}
+internal/admincli/sched_task_set_model_test.go:65: [hint_c] got := formatSetModelDryRun(task, "new/model", nil)
+internal/admincli/sched_task_set_model_test.go:69: [hint_b] if !strings.Contains(got, "fallback fb/old (unchanged)") {
+internal/admincli/sched_task_set_model_test.go:70: [hint_b] t.Errorf("missing unchanged fallback: %q", got)
+internal/admincli/sched_task_set_model_test.go:72: [hint_c] cleared := formatSetModelDryRun(task, "new/model", ptr(""))
+internal/admincli/sched_task_set_model_test.go:73: [hint_b] if !strings.Contains(cleared, "fallback fb/old → <cleared>") {
+internal/admincli/sched_task_set_model_test.go:78: [hint_c] func TestSetModelConfirmPrompt(t *testing.T) {
+internal/admincli/sched_task_set_model_test.go:79: [hint_c] got := setModelConfirmPrompt("new/model", nil, "")
+internal/admincli/sched_task_set_model_test.go:80: [hint_b] if !strings.Contains(got, "existing fallback_model values will be kept") {
+internal/admincli/sched_task_set_model_test.go:84: [hint_c] got = setModelConfirmPrompt("new/model", &empty, "old/model")
+internal/admincli/sched_task_set_model_test.go:85: [hint_b] if !strings.Contains(got, "fallback_model will be cleared") {
+internal/admincli/sched_task_set_model_test.go:93: [hint_c] func TestConfirmBulkMutation_RefusesNonTTY(t *testing.T) {
+internal/admincli/sched_task_set_model_test.go:97: [hint_c] if code := confirmBulkMutation(false, "test mutation"); code != 1 {
+internal/admincli/sched_task_set_model_test.go:98: [hint_c] t.Fatalf("non-TTY without --no-confirm: got %d, want 1", code)
+internal/admincli/sched_task_set_model_test.go:100: [hint_c] if code := confirmBulkMutation(true, "test mutation"); code != 0 {

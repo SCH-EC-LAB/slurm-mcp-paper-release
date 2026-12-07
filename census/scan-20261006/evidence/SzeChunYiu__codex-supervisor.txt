@@ -1,0 +1,370 @@
+codex-supervisor.sh:27: [hint_c] #   queue                     show queued tasks per lane (count + next preview)
+codex-supervisor.sh:45: [hint_c] #   CODEX_SUPERVISOR_CMD             codex command (default: codex --dangerously-bypass-approvals-and-sandbox)
+codex-supervisor.sh:124: [MCP] # Supervisor panes are MCP-free by default. `codex -c mcp_servers={}` only
+codex-supervisor.sh:127: [MCP] # [mcp_servers.*] sections. Set CODEX_SUPERVISOR_MCP_MODE=inherit if a lane
+codex-supervisor.sh:134: [hint_c] CODEX_BASE_CMD="${CODEX_SUPERVISOR_CMD:-codex --dangerously-bypass-approvals-and-sandbox}"
+codex-supervisor.sh:182: [hint_b] # /goal should describe fallback work-finding when its queue is empty).
+codex-supervisor.sh:264: [slurm_ident] # file is a superset and a SLURM node only has budget for a subset (the CEO's
+codex-supervisor.sh:278: [slurm_ident] # node (LUNARC compute nodes routinely host 4-6 team sessions inside one SLURM
+codex-supervisor.sh:308: [hint_b] # remote/LUNARC sessions can fall back to an 80x24 terminal and Codex wraps at
+codex-supervisor.sh:900: [hint_d] [[ "$age_min" =~ ^[0-9]+$ ]] || age_min=5
+codex-supervisor.sh:944: [MCP] /^\[/ { in_mcp = ($0 ~ /^\[mcp_servers(\.|])/); }
+codex-supervisor.sh:1588: [hint_c] prompt_submission_confirmed() {
+codex-supervisor.sh:1642: [hint_c] capture_preview() {
+codex-supervisor.sh:1643: [hint_c] local cap="$1" limit="${2:-60}" line last="" preview
+codex-supervisor.sh:1652: [hint_c] preview="${words[*]}"
+codex-supervisor.sh:1654: [hint_c] preview=""
+codex-supervisor.sh:1656: [hint_c] printf '%s\n' "${preview:0:limit}"
+codex-supervisor.sh:1836: [hint_b] # Fall back to the state file the daemon wrote on `start`.
+codex-supervisor.sh:2109: [hint_d] for ((n=1; n<=count; n++)); do
+codex-supervisor.sh:2254: [hint_d] # CODEX_SUPERVISOR_FORCE_OPEN=1.
+codex-supervisor.sh:2517: [hint_c] # Returns 0 on confirmed-active, 1 on give-up.
+codex-supervisor.sh:2549: [hint_c] if prompt_submission_confirmed "$target" "$before_cap" "$cap"; then
+codex-supervisor.sh:2560: [hint_d] for ((n=1; n<=3; n++)); do
+codex-supervisor.sh:2564: [hint_c] if prompt_submission_confirmed "$target" "$before_cap" "$cap"; then
+codex-supervisor.sh:2569: [hint_c] # No confirmation -- retry (up to 3 attempts total)
+codex-supervisor.sh:2596: [hint_c] # UNCONFIRMED means Codex received the keystrokes but the supervisor
+codex-supervisor.sh:2599: [hint_c] # when many panes hit UNCONFIRMED at once and never recovered. Force a
+codex-supervisor.sh:2602: [hint_c] log "[pane $i ${LANE_LABELS[$i]}] sent but UNCONFIRMED (retries exhausted) — respawning: $(printf '%.60s' "$prompt")..."
+codex-supervisor.sh:2603: [hint_c] respawn_pane_and_prompt "$i" "$prompt" "send unconfirmed"
+codex-supervisor.sh:2904: [hint_c] log "[pane $i $_rlane] ready/idle retry UNCONFIRMED"
+codex-supervisor.sh:2906: [hint_c] respawn_pane_and_prompt "$i" "$_rnext" "ready/idle retry unconfirmed"
+codex-supervisor.sh:2994: [hint_b] # Fall back to the state file.
+codex-supervisor.sh:3139: [hint_d] local n=0 killed_pids=()
+codex-supervisor.sh:3176: [hint_d] local pids n=0
+codex-supervisor.sh:4208: [hint_c] tail=$(capture_preview "$cap" 60)
+codex-supervisor.sh:4230: [hint_c] printf '%s%-15s %5s  %s%s\n' "$C_BOLD" 'QUEUE FILE' 'COUNT' 'NEXT TASK PREVIEW' "$C_RESET"
+tests/test_ai_factory_docs.sh:51: [hint_c] grep -q "type=code|data|approval|infra|empirical|external" "$ROOT/docs/blocker-schema.md"
+tests/test_capture_state.sh:58: [hint_c] preview="$(CODEX_SUPERVISOR_TEST_SOURCE=1 bash -c \
+tests/test_capture_state.sh:59: [hint_c] 'source "$1"; capture_preview "$2" 60' \
+tests/test_capture_state.sh:61: [hint_c] if [[ "$preview" != "last line with spaces" ]]; then
+tests/test_capture_state.sh:62: [hint_c] printf 'expected normalized last-line preview, got: %s\n' "$preview" >&2
+tests/test_capture_state.sh:66: [hint_c] preview="$(CODEX_SUPERVISOR_TEST_SOURCE=1 bash -c \
+tests/test_capture_state.sh:67: [hint_c] 'source "$1"; capture_preview "$2" 4' \
+tests/test_capture_state.sh:69: [hint_c] if [[ "$preview" != "abcd" ]]; then
+tests/test_capture_state.sh:70: [hint_c] printf 'expected preview limit to be applied, got: %s\n' "$preview" >&2
+tests/test_ceo_manager_contract.sh:40: [slurm_ident] scheduler = "slurm"
+tests/test_ceo_manager_contract.sh:41: [slurm_ident] slurm_slots = 1
+tests/test_ceo_manager_contract.sh:42: [slurm_ident] slurm_max_panes = 8
+tests/test_ceo_manager_contract.sh:43: [slurm_ident] slurm_job_name = "csup-station"
+tests/test_ceo_manager_contract.sh:47: [hint_d] schema_version = 1
+tests/test_ceo_manager_contract.sh:61: [SLURM] *"squeue"*) echo "123|cn001"; exit 0 ;;
+tests/test_cleanup_scope.sh:120: [hint_d] PERIODIC_WORKTREE_AGE_MIN=999999
+tests/test_cleanup_scope.sh:206: [hint_b] [[ "$PROJECTS_ROOT" == "$HOME/Desktop/projects" ]] || { echo "root projects path should fall back" >&2; exit 1; }
+tests/test_cleanup_scope.sh:207: [hint_b] [[ "$(CODEX_SUPERVISOR_PROJECTS_ROOT=relative/projects safe_root_env_path CODEX_SUPERVISOR_PROJECTS_ROOT "$HOME/Desktop/projects")" == "$HOME/Desktop/projects" ]] || { echo "relative projects root should fall back" >&2; 
+tests/test_cleanup_scope.sh:208: [hint_b] [[ "$TMP_SWEEP_ROOT" == "/private/tmp" ]] || { echo "oversized tmp sweep root should fall back" >&2; exit 1; }
+tests/test_cleanup_scope.sh:209: [hint_b] [[ "$SUPERPOWERS_WORKTREES_ROOT" == "$HOME/.config/superpowers/worktrees" ]] || { echo "relative superpowers root should fall back" >&2; exit 1; }
+tests/test_cleanup_scope.sh:210: [hint_b] [[ "$DIAGNOSTIC_MESSAGES_ROOT" == "/private/var/log/DiagnosticMessages" ]] || { echo "relative diagnostics root should fall back" >&2; exit 1; }
+tests/test_csup_absolute_remote_paths.sh:12: [slurm_ident] scheduler = "slurm"
+tests/test_csup_absolute_remote_paths.sh:13: [slurm_ident] slurm_job_name = "mcaccel-sup"
+tests/test_csup_absolute_remote_paths.sh:14: [slurm_ident] slurm_workdir = "/remote/alloc"
+tests/test_csup_absolute_remote_paths.sh:19: [hint_d] schema_version = 1
+tests/test_csup_absolute_remote_paths.sh:32: [SLURM] *squeue*) echo 555 ;;
+tests/test_csup_dynamic_workers.sh:19: [hint_d] schema_version = 1
+tests/test_csup_dynamic_workers.sh:71: [hint_c] dry_run="$(
+tests/test_csup_dynamic_workers.sh:81: [hint_c] "$CSUP" govern --dry-run --project=proj-open
+tests/test_csup_dynamic_workers.sh:84: [hint_c] if [[ "$dry_run" != *"START proj-open/mac-mini session=proj-open-main lanes=generated-only dynamic_workers=4 panes=6 queued=4"* ]]; then
+tests/test_csup_dynamic_workers.sh:85: [hint_c] printf 'govern dry-run should count blocker and open queues as generated dynamic-worker work, got:\n%s\n' "$dry_run" >&2
+tests/test_csup_factory_audit.sh:22: [hint_d] schema_version = 1
+tests/test_csup_factory_audit.sh:58: [hint_c] type=code|data|approval|infra|empirical|external
+tests/test_csup_factory_audit.sh:76: [hint_d] if [[ "$audit" != *"FACTORY proj-factory/mac-mini status=RED blockers=1 open=1 lane=1 prompts=1"* ]]; then
+tests/test_csup_factory_audit.sh:94: [hint_d] schema_version = 1
+tests/test_csup_factory_audit.sh:114: [hint_d] if [[ "$missing" != *"FACTORY proj-missing/mac-mini status=RED blockers=0 open=0 lane=0 prompts=1"* ]]; then
+tests/test_csup_factory_run_local_max_panes.sh:19: [hint_d] schema_version = 1
+tests/test_csup_factory_run_local_max_panes.sh:67: [hint_c] "$CSUP" factory-run proj --host=mac-mini --dry-run --max-panes=4
+tests/test_csup_factory_run_local_max_panes.sh:70: [hint_c] [[ "$out" == *"FACTORY-RUN proj/mac-mini scenario=resume work=5 blockers=0 mode=dry-run delegate=govern"* ]] || {
+tests/test_csup_factory_run_no_work.sh:14: [slurm_ident] scheduler = "slurm"
+tests/test_csup_factory_run_no_work.sh:15: [slurm_ident] slurm_job_name = "csup-station"
+tests/test_csup_factory_run_no_work.sh:16: [slurm_ident] slurm_slots = "2"
+tests/test_csup_factory_run_no_work.sh:17: [slurm_ident] slurm_max_panes = "8"
+tests/test_csup_factory_run_no_work.sh:18: [slurm_ident] slurm_workdir = "/remote/alloc"
+tests/test_csup_factory_run_no_work.sh:23: [hint_d] schema_version = 1
+tests/test_csup_factory_run_no_work.sh:56: [SLURM] if grep -q "squeue\\|sbatch\\|srun" "$TMPDIR/ssh.log"; then
+tests/test_csup_factory_run_no_work.sh:57: [slurm_ident] printf 'factory-run must not touch SLURM when no work is queued\n' >&2
+tests/test_csup_factory_run_skips_existing_session.sh:14: [slurm_ident] scheduler = "slurm"
+tests/test_csup_factory_run_skips_existing_session.sh:15: [slurm_ident] slurm_job_name = "csup-station"
+tests/test_csup_factory_run_skips_existing_session.sh:16: [slurm_ident] slurm_slots = "1"
+tests/test_csup_factory_run_skips_existing_session.sh:17: [slurm_ident] slurm_max_panes = "8"
+tests/test_csup_factory_run_skips_existing_session.sh:18: [slurm_ident] slurm_workdir = "/remote/alloc"
+tests/test_csup_factory_run_skips_existing_session.sh:23: [hint_d] schema_version = 1
+tests/test_csup_factory_run_skips_existing_session.sh:41: [SLURM] *"squeue"*"csup-station"*) echo "111|cx01"; exit 0 ;;
+tests/test_csup_factory_run_slurm_resume.sh:14: [slurm_ident] scheduler = "slurm"
+tests/test_csup_factory_run_slurm_resume.sh:15: [slurm_ident] slurm_job_name = "csup-station"
+tests/test_csup_factory_run_slurm_resume.sh:16: [slurm_ident] slurm_slots = "2"
+tests/test_csup_factory_run_slurm_resume.sh:17: [slurm_ident] slurm_max_panes = "8"
+tests/test_csup_factory_run_slurm_resume.sh:18: [slurm_ident] slurm_workdir = "/remote/alloc"
+tests/test_csup_factory_run_slurm_resume.sh:24: [hint_d] schema_version = 1
+tests/test_csup_factory_run_slurm_resume.sh:47: [SLURM] *"squeue"*"csup-station"*) echo "111|cx01"; exit 0 ;;
+tests/test_csup_factory_run_slurm_resume.sh:71: [SLURM] if grep -q "sbatch" "$TMPDIR/ssh.log"; then
+tests/test_csup_factory_run_station_fixed_panes_env.sh:14: [slurm_ident] scheduler = "slurm"
+tests/test_csup_factory_run_station_fixed_panes_env.sh:15: [slurm_ident] slurm_job_name = "csup-station"
+tests/test_csup_factory_run_station_fixed_panes_env.sh:16: [slurm_ident] slurm_slots = "1"
+tests/test_csup_factory_run_station_fixed_panes_env.sh:17: [slurm_ident] slurm_max_panes = "5"
+tests/test_csup_factory_run_station_fixed_panes_env.sh:18: [slurm_ident] slurm_workdir = "/remote/alloc"
+tests/test_csup_factory_run_station_fixed_panes_env.sh:23: [hint_d] schema_version = 1
+tests/test_csup_factory_run_station_fixed_panes_env.sh:45: [SLURM] *"squeue"*"csup-station"*) echo "111|cx01"; exit 0 ;;
+tests/test_csup_factory_run_station_fixed_panes_env.sh:64: [hint_d] [[ "$out" == *"csup: station mode=apply project=proj host=lunarc sessions=1 workers=4 panes_per_session=5"* ]] || {
+tests/test_csup_factory_run_station_fixed_panes_env.sh:69: [hint_b] echo "ok: factory-run and station agree on invalid fixed pane env fallback"
+tests/test_csup_governor.sh:19: [hint_d] schema_version = 1
+tests/test_csup_governor.sh:99: [hint_c] dry_run="$(
+tests/test_csup_governor.sh:108: [hint_c] "$CSUP" govern --dry-run
+tests/test_csup_governor.sh:111: [hint_c] if [[ "$dry_run" != *"START proj-a/mac-mini session=proj-a-main lanes=worker-a,bugs dynamic_workers=2 panes=6 queued=5"* ]]; then
+tests/test_csup_governor.sh:112: [hint_c] printf 'govern dry-run should propose queued lanes in priority order, got:\n%s\n' "$dry_run" >&2
+tests/test_csup_governor.sh:115: [hint_c] if [[ "$dry_run" != *"capacity=8 pane(s) bottleneck=session_cap"* ]]; then
+tests/test_csup_governor.sh:116: [hint_c] printf 'govern dry-run should explain the current capacity bottleneck, got:\n%s\n' "$dry_run" >&2
+tests/test_csup_governor.sh:120: [hint_c] bad_fixed_panes_dry_run="$(
+tests/test_csup_governor.sh:130: [hint_c] "$CSUP" govern --dry-run
+tests/test_csup_governor.sh:133: [hint_c] if [[ "$bad_fixed_panes_dry_run" != *"START proj-a/mac-mini session=proj-a-main lanes=worker-a,bugs dynamic_workers=2 panes=6 queued=5"* ]]; then
+tests/test_csup_governor.sh:134: [hint_c] printf 'govern should ignore invalid CSUP_GOVERNOR_FIXED_PANES instead of crashing, got:\n%s\n' "$bad_fixed_panes_dry_run" >&2
+tests/test_csup_governor.sh:138: [hint_c] huge_fixed_panes_dry_run="$(
+tests/test_csup_governor.sh:148: [hint_c] "$CSUP" govern --dry-run
+tests/test_csup_governor.sh:151: [hint_c] if [[ "$huge_fixed_panes_dry_run" != *"START proj-a/mac-mini session=proj-a-main lanes=worker-a,bugs dynamic_workers=2 panes=6 queued=5"* ]]; then
+tests/test_csup_governor.sh:152: [hint_c] printf 'govern should clamp oversized CSUP_GOVERNOR_FIXED_PANES to the safe default, got:\n%s\n' "$huge_fixed_panes_dry_run" >&2
+tests/test_csup_governor.sh:156: [hint_c] capped_dry_run="$(
+tests/test_csup_governor.sh:165: [hint_c] "$CSUP" govern --dry-run --max-panes=4
+tests/test_csup_governor.sh:168: [hint_c] if [[ "$capped_dry_run" != *"capacity=4 pane(s)"* ]]; then
+tests/test_csup_governor.sh:169: [hint_c] printf 'govern --max-panes should cap computed capacity, got:\n%s\n' "$capped_dry_run" >&2
+tests/test_csup_governor.sh:172: [hint_c] if [[ "$capped_dry_run" != *"bottleneck=operator_cap"* ]]; then
+tests/test_csup_governor.sh:173: [hint_c] printf 'govern --max-panes should explain operator-cap bottleneck, got:\n%s\n' "$capped_dry_run" >&2
+tests/test_csup_governor.sh:176: [hint_c] if [[ "$capped_dry_run" != *"START proj-a/mac-mini session=proj-a-main lanes=worker-a,bugs dynamic_workers=0 panes=4 queued=5"* ]]; then
+tests/test_csup_governor.sh:177: [hint_c] printf 'govern --max-panes should cap the started pane count before adding dynamic workers, got:\n%s\n' "$capped_dry_run" >&2
+tests/test_csup_governor.sh:185: [hint_c] "$CSUP" govern --dry-run --max-panes=0 >/tmp/csup-governor-max-panes.out 2>/tmp/csup-governor-max-panes.err; then
+tests/test_csup_governor.sh:191: [hint_c] json_dry_run="$(
+tests/test_csup_governor.sh:200: [hint_c] "$CSUP" govern --dry-run --json
+tests/test_csup_governor.sh:203: [hint_c] python3 - "$json_dry_run" <<'PY'
+tests/test_csup_governor.sh:222: [hint_c] json_capped_dry_run="$(
+tests/test_csup_governor.sh:231: [hint_c] "$CSUP" govern --dry-run --json --max-panes=4
+tests/test_csup_governor.sh:234: [hint_c] python3 - "$json_capped_dry_run" <<'PY'
+tests/test_csup_governor.sh:258: [hint_c] grep -q "govern --json is only supported with --dry-run" /tmp/csup-governor-json-apply.err
+tests/test_csup_governor.sh:337: [hint_d] schema_version = 1
+tests/test_csup_lunarc_alias_socket.sh:15: [slurm_ident] scheduler = "slurm"
+tests/test_csup_lunarc_alias_socket.sh:16: [slurm_ident] slurm_job_name = "nnbar-csup"
+tests/test_csup_lunarc_alias_socket.sh:17: [slurm_ident] slurm_max_panes = "8"
+tests/test_csup_lunarc_alias_socket.sh:23: [hint_d] schema_version = 1
+tests/test_csup_lunarc_alias_socket.sh:38: [SLURM] *"squeue"*"nnbar-csup"*) echo "333|cn018"; exit 0 ;;
+tests/test_csup_lunarc_alias_socket.sh:49: [hint_c] "$CSUP" station proj --host=sim-lunarc --sessions=1 --workers=2 --dry-run >/tmp/csup-alias.out
+tests/test_csup_lunarc_refuses_login_node_start.sh:18: [hint_d] schema_version = 1
+tests/test_csup_lunarc_refuses_login_node_start.sh:53: [slurm_ident] echo "ok: csup refuses non-SLURM LUNARC starts on the login node"
+tests/test_csup_no_local_eval.sh:11: [slurm_ident] # SSH shell boundary, but local status, direct SSH, and LUNARC-compute SLURM paths must not
+tests/test_csup_no_local_eval.sh:29: [hint_d] schema_version = 1
+tests/test_csup_numeric_python_snippets.sh:62: [slurm_ident] match = re.search(r"slurm_remote_load_room\(\) \{.*?python3 - <<'PY'\n(.*?)\nPY", text, re.S)
+tests/test_csup_numeric_python_snippets.sh:63: [slurm_ident] assert match, "could not locate slurm remote load Python snippet"
+tests/test_csup_project_roots_registry.sh:11: [hint_d] schema_version = 1
+tests/test_csup_project_roots_registry.sh:47: [hint_b] echo "ok: csup records discovered project roots for dashboard fallback"
+tests/test_csup_slurm_start.sh:16: [slurm_ident] scheduler = "slurm"
+tests/test_csup_slurm_start.sh:17: [slurm_ident] slurm_job_name = "mcaccel-sup"
+tests/test_csup_slurm_start.sh:18: [slurm_ident] slurm_workdir = "/remote/alloc"
+tests/test_csup_slurm_start.sh:23: [hint_d] schema_version = 1
+tests/test_csup_slurm_start.sh:36: [SLURM] *squeue*) echo 555 ;;
+tests/test_csup_slurm_start.sh:49: [SLURM] grep -q "squeue .*mcaccel-sup" "$TMPDIR/log.txt"
+tests/test_csup_slurm_start.sh:50: [SLURM] grep -q "nohup setsid env -u LD_LIBRARY_PATH srun --jobid=.*555.*--overlap" "$TMPDIR/log.txt"
+tests/test_csup_slurm_start.sh:51: [slurm_ident] grep -q "disown; echo started slurm_job=555" "$TMPDIR/log.txt"
+tests/test_csup_slurm_start.sh:56: [SLURM] echo "ok: csup starts LUNARC hosts through a persistent SLURM srun step"
+tests/test_csup_staff.sh:14: [slurm_ident] scheduler = "slurm"
+tests/test_csup_staff.sh:15: [slurm_ident] slurm_job_name = "csup-station"
+tests/test_csup_staff.sh:16: [slurm_ident] slurm_slots = "1"
+tests/test_csup_staff.sh:17: [slurm_ident] slurm_max_panes = "8"
+tests/test_csup_staff.sh:18: [slurm_ident] slurm_workdir = "/remote/alloc"
+tests/test_csup_staff.sh:23: [hint_d] schema_version = 1
+tests/test_csup_staff.sh:37: [SLURM] *"squeue"*"csup-station"*) echo "111|cx01"; exit 0 ;;
+tests/test_csup_staff.sh:50: [hint_c] "$CSUP" staff proj --host=lunarc --dry-run 2>&1
+tests/test_csup_staff.sh:61: [hint_c] "$CSUP" gm-start proj --host=lunarc --dry-run 2>&1
+tests/test_csup_staff.sh:63: [hint_c] [[ "$out_gm_boot" == *"CEO-BOOT proj/lunarc session=proj-lunarc action=start_real_ceo_first panes=1 mode=dry-run"* ]] || {
+tests/test_csup_staff.sh:72: [slurm_ident] printf 'expected GM note for no-work SLURM shrink, got:\n%s\n' "$out_no_work" >&2
+tests/test_csup_staff.sh:80: [SLURM] *"squeue"*"csup-station"*) echo "111|cx01"; exit 0 ;;
+tests/test_csup_staff.sh:93: [slurm_ident] CSUP_SLURM_WAIT_SECS=0 \
+tests/test_csup_staff.sh:119: [slurm_ident] CSUP_SLURM_WAIT_SECS=0 \
+tests/test_csup_staff.sh:121: [hint_c] "$CSUP" staff proj --host=lunarc --scenario=resume --dry-run 2>&1
+tests/test_csup_station_allocate.sh:14: [slurm_ident] scheduler = "slurm"
+tests/test_csup_station_allocate.sh:15: [slurm_ident] slurm_job_name = "csup-station"
+tests/test_csup_station_allocate.sh:16: [slurm_ident] slurm_slots = "2"
+tests/test_csup_station_allocate.sh:17: [slurm_ident] slurm_cpus = "8"
+tests/test_csup_station_allocate.sh:18: [slurm_ident] slurm_mem = "16G"
+tests/test_csup_station_allocate.sh:19: [slurm_ident] slurm_max_panes = "8"
+tests/test_csup_station_allocate.sh:20: [slurm_ident] slurm_workdir = "/remote/alloc"
+tests/test_csup_station_allocate.sh:26: [hint_d] schema_version = 1
+tests/test_csup_station_allocate.sh:42: [SLURM] *"squeue"*"csup-station-2"*) exit 0 ;;
+tests/test_csup_station_allocate.sh:43: [SLURM] *"squeue"*"csup-station"*) echo "111|cx01"; exit 0 ;;
+tests/test_csup_station_allocate.sh:45: [SLURM] *"sbatch"*"csup-station-2"*) echo 222; exit 0 ;;
+tests/test_csup_station_allocate.sh:56: [slurm_ident] CSUP_SLURM_WAIT_SECS=0 \
+tests/test_csup_station_allocate.sh:76: [slurm_ident] [[ "$out" == *"HOLD proj/lunarc slot=2 job_name=csup-station-2 sessions_waiting=1 reason=slurm_queue"* ]] || {
+tests/test_csup_station_allocate.sh:88: [SLURM] printf 'holder sbatch must run from slurm_workdir so stdout/state stay off home\n' >&2
+tests/test_csup_station_allocate.sh:105: [slurm_ident] echo "ok: station allocates existing slots, books new SLURM slots, and reports queue holds"
+tests/test_csup_station_batches_srun_starts.sh:14: [slurm_ident] scheduler = "slurm"
+tests/test_csup_station_batches_srun_starts.sh:15: [slurm_ident] slurm_job_name = "csup-station"
+tests/test_csup_station_batches_srun_starts.sh:16: [slurm_ident] slurm_slots = "1"
+tests/test_csup_station_batches_srun_starts.sh:17: [slurm_ident] slurm_max_panes = "128"
+tests/test_csup_station_batches_srun_starts.sh:18: [slurm_ident] slurm_start_batch_size = "32"
+tests/test_csup_station_batches_srun_starts.sh:19: [slurm_ident] slurm_workdir = "/remote/alloc"
+tests/test_csup_station_batches_srun_starts.sh:25: [hint_d] schema_version = 1
+tests/test_csup_station_batches_srun_starts.sh:40: [SLURM] *"squeue"*"csup-station"*) echo "111|cx01"; exit 0 ;;
+tests/test_csup_station_batches_srun_starts.sh:68: [SLURM] launch_count=$(grep -o "nohup setsid env -u LD_LIBRARY_PATH srun" "$TMPDIR/ssh.log" | wc -l | tr -d ' ')
+tests/test_csup_station_batches_srun_starts.sh:70: [SLURM] printf 'expected one persistent srun launch for eighteen station sessions, got %s; log:\n' "$launch_count" >&2
+tests/test_csup_station_batches_srun_starts.sh:75: [slurm_ident] grep -q 'SLURM_JOB_ID' "$TMPDIR/ssh.log" || {
+tests/test_csup_station_batches_srun_starts.sh:76: [SLURM] printf 'expected compute-node guard in batched srun launch, log:\n' >&2
+tests/test_csup_station_batches_srun_starts.sh:81: [SLURM] echo "ok: station batches >100 panes of supervisor starts into one persistent srun step"
+tests/test_csup_station_caps_project_nodes.sh:14: [slurm_ident] scheduler = "slurm"
+tests/test_csup_station_caps_project_nodes.sh:15: [slurm_ident] slurm_job_name = "csup-station"
+tests/test_csup_station_caps_project_nodes.sh:16: [slurm_ident] slurm_slots = "4"
+tests/test_csup_station_caps_project_nodes.sh:17: [slurm_ident] slurm_cpus = "8"
+tests/test_csup_station_caps_project_nodes.sh:18: [slurm_ident] slurm_mem = "16G"
+tests/test_csup_station_caps_project_nodes.sh:19: [slurm_ident] slurm_max_panes = "8"
+tests/test_csup_station_caps_project_nodes.sh:20: [slurm_ident] slurm_workdir = "/remote/alloc"
+tests/test_csup_station_caps_project_nodes.sh:26: [hint_d] schema_version = 1
+tests/test_csup_station_caps_project_nodes.sh:40: [SLURM] *"squeue"*"csup-station-3"*) echo "333|cx03"; exit 0 ;;
+tests/test_csup_station_caps_project_nodes.sh:41: [SLURM] *"squeue"*"csup-station-2"*) echo "222|cx02"; exit 0 ;;
+tests/test_csup_station_caps_project_nodes.sh:42: [SLURM] *"squeue"*"csup-station"*) echo "111|cx01"; exit 0 ;;
+tests/test_csup_station_caps_project_nodes.sh:55: [hint_c] "$CSUP" station proj --host=lunarc --sessions=1 --workers=4 --dry-run 2>&1
+tests/test_csup_station_caps_project_nodes.sh:73: [slurm_ident] echo "ok: station caps each project at two SLURM computer nodes by default"
+tests/test_csup_station_existing_slot.sh:14: [slurm_ident] scheduler = "slurm"
+tests/test_csup_station_existing_slot.sh:15: [slurm_ident] slurm_job_name = "csup-station"
+tests/test_csup_station_existing_slot.sh:16: [slurm_ident] slurm_slots = "2"
+tests/test_csup_station_existing_slot.sh:17: [slurm_ident] slurm_max_panes = "8"
+tests/test_csup_station_existing_slot.sh:18: [slurm_ident] slurm_workdir = "/remote/alloc"
+tests/test_csup_station_existing_slot.sh:24: [hint_d] schema_version = 1
+tests/test_csup_station_existing_slot.sh:40: [SLURM] *"squeue"*"csup-station"*) echo "111|cx01"; exit 0 ;;
+tests/test_csup_station_existing_slot.sh:60: [SLURM] if grep -q "sbatch" "$TMPDIR/ssh.log"; then
+tests/test_csup_station_existing_slot.sh:70: [slurm_ident] echo "ok: station starts requested dynamic workers on an existing SLURM allocation with room"
+tests/test_csup_station_prefers_existing_after_empty_slot.sh:14: [slurm_ident] scheduler = "slurm"
+tests/test_csup_station_prefers_existing_after_empty_slot.sh:15: [slurm_ident] slurm_job_name = "csup-station"
+tests/test_csup_station_prefers_existing_after_empty_slot.sh:16: [slurm_ident] slurm_slots = "2"
+tests/test_csup_station_prefers_existing_after_empty_slot.sh:17: [slurm_ident] slurm_max_panes = "8"
+tests/test_csup_station_prefers_existing_after_empty_slot.sh:18: [slurm_ident] slurm_workdir = "/remote/alloc"
+tests/test_csup_station_prefers_existing_after_empty_slot.sh:24: [hint_d] schema_version = 1
+tests/test_csup_station_prefers_existing_after_empty_slot.sh:38: [SLURM] *"squeue"*"csup-station-2"*) echo "222|cx02"; exit 0 ;;
+tests/test_csup_station_prefers_existing_after_empty_slot.sh:39: [SLURM] *"squeue"*"csup-station"*) exit 0 ;;
+tests/test_csup_station_prefers_existing_after_empty_slot.sh:58: [SLURM] if grep -q "sbatch" "$TMPDIR/ssh.log"; then
+tests/test_csup_station_respects_remote_load_room.sh:14: [slurm_ident] scheduler = "slurm"
+tests/test_csup_station_respects_remote_load_room.sh:15: [slurm_ident] slurm_job_name = "csup-station"
+tests/test_csup_station_respects_remote_load_room.sh:16: [slurm_ident] slurm_slots = "1"
+tests/test_csup_station_respects_remote_load_room.sh:17: [slurm_ident] slurm_max_panes = "20"
+tests/test_csup_station_respects_remote_load_room.sh:18: [slurm_ident] slurm_workdir = "/remote/alloc"
+tests/test_csup_station_respects_remote_load_room.sh:24: [hint_d] schema_version = 1
+tests/test_csup_station_respects_remote_load_room.sh:44: [SLURM] *"squeue"*"csup-station"*) echo "111|cx01"; exit 0 ;;
+tests/test_csup_station_wait_secs_env.sh:14: [slurm_ident] scheduler = "slurm"
+tests/test_csup_station_wait_secs_env.sh:15: [slurm_ident] slurm_job_name = "csup-station"
+tests/test_csup_station_wait_secs_env.sh:16: [slurm_ident] slurm_slots = "1"
+tests/test_csup_station_wait_secs_env.sh:17: [slurm_ident] slurm_max_panes = "5"
+tests/test_csup_station_wait_secs_env.sh:18: [slurm_ident] slurm_workdir = "/remote/alloc"
+tests/test_csup_station_wait_secs_env.sh:23: [hint_d] schema_version = 1
+tests/test_csup_station_wait_secs_env.sh:45: [SLURM] *"squeue"*"csup-station"*) exit 0 ;;
+tests/test_csup_station_wait_secs_env.sh:46: [SLURM] *"sbatch"*) echo "222"; exit 0 ;;
+tests/test_csup_station_wait_secs_env.sh:56: [slurm_ident] CSUP_SLURM_WAIT_SECS=bad \
+tests/test_csup_station_wait_secs_env.sh:62: [slurm_ident] printf 'expected station to submit instead of crashing on invalid CSUP_SLURM_WAIT_SECS, got:\n%s\n' "$out" >&2
+tests/test_csup_station_wait_secs_env.sh:65: [slurm_ident] [[ "$out" == *"HOLD proj/lunarc slot=1 job_name=csup-station sessions_waiting=1 reason=slurm_queue"* ]] || {
+tests/test_csup_station_wait_secs_env.sh:66: [slurm_ident] printf 'expected station to finish with queue hold under invalid CSUP_SLURM_WAIT_SECS, got:\n%s\n' "$out" >&2
+tests/test_csup_station_wait_secs_env.sh:70: [slurm_ident] echo "ok: station sanitizes invalid SLURM wait timeout env"
+tests/test_csup_status_continues_after_host_failure.sh:22: [hint_d] schema_version = 1
+tests/test_csup_steward.sh:154: [hint_b] printf 'oversized steward caps should fall back to safe defaults (first lines):\n%s\n' "$(printf '%s\n' "$huge_cap_out" | sed -n '1,3p')" >&2
+tests/test_csup_tmpdir_fallback.sh:12: [hint_d] schema_version = 1
+tests/test_csup_tmpdir_fallback.sh:30: [hint_b] CSUP_TMPDIR_FALLBACK="$TMPBASE/alt-tmp" \
+tests/test_csup_tmpdir_fallback.sh:36: [hint_b] printf 'expected csup to keep Python-backed TOML parsing working with fallback TMPDIR, got:\n%s\n' "$out" >&2
+tests/test_csup_tmpdir_fallback.sh:85: [hint_b] echo "ok: csup selects a writable TMPDIR fallback before Python-backed parsing"
+tests/test_csup_tunnel_fallback_pid.sh:14: [slurm_ident] scheduler = "slurm"
+tests/test_csup_tunnel_fallback_pid.sh:15: [slurm_ident] slurm_job_name = "csup-station"
+tests/test_csup_tunnel_fallback_pid.sh:19: [hint_d] schema_version = 1
+tests/test_csup_tunnel_fallback_pid.sh:33: [SLURM] *"squeue"*"csup-station"*) echo "111|${FAKE_SLURM_NODE:-cx01}"; exit 0 ;;
+tests/test_csup_tunnel_fallback_pid.sh:66: [slurm_ident] FAKE_SLURM_NODE='cx[01' \
+tests/test_csup_tunnel_fallback_pid.sh:73: [slurm_ident] grep -q 'skipping unsafe SLURM node name for tunnel: cx\[01' "$TMPDIR/unsafe-node.out" || {
+tests/test_csup_tunnel_fallback_pid.sh:93: [hint_b] printf 'expected invalid tunnel port env values to fall back to defaults, got:\n%s\n' "$bad_port_help" >&2
+tests/test_csup_tunnel_fallback_pid.sh:146: [hint_b] echo "ok: csup tunnel records fallback ssh pids and avoids duplicate forwards"
+tests/test_dashboard_async_metrics.sh:129: [slurm_ident] {"lunarc": {"ssh": "lunarc", "scheduler": "slurm"}},
+tests/test_dashboard_async_metrics.sh:151: [slurm_ident] "role": "slurm",
+tests/test_dashboard_async_metrics.sh:165: [slurm_ident] "lunarc": {"ssh": "lunarc", "scheduler": "slurm", "slurm_job_name": "mcaccel-sup"},
+tests/test_dashboard_async_metrics.sh:166: [slurm_ident] "lunarc-d": {"ssh": "lunarc-babbloo", "scheduler": "slurm", "slurm_job_name": "mcaccel-sup"},
+tests/test_dashboard_env_sanitize.sh:88: [hint_d] CSUP_MAX_TMUX_SOCKET_SCAN=999999 \
+tests/test_dashboard_generated_lanes.sh:58: [slurm_ident] def fake_runner_factory(host, hosts, me, timeout, retries=1, slurm_job_id=""):
+tests/test_dashboard_latest_tail_refresh.sh:32: [slurm_ident] def fake_host_runner(host, hosts, me, timeout, retries=1, slurm_job_id=""):
+tests/test_dashboard_live_station_sessions.sh:24: [slurm_ident] "scheduler": "slurm",
+tests/test_dashboard_live_station_sessions.sh:25: [slurm_ident] "slurm_job_name": "ng-csup-a",
+tests/test_dashboard_live_station_sessions.sh:44: [slurm_ident] def fake_host_runner(host, hosts_arg, me, *, timeout, retries=0, slurm_job_id=""):
+tests/test_dashboard_live_station_sessions.sh:46: [slurm_ident] assert slurm_job_id == "3061936"
+tests/test_dashboard_live_station_sessions.sh:73: [slurm_ident] print("ok: dashboard adds live station tmux sessions for configured SLURM hosts")
+tests/test_dashboard_live_station_sessions.sh:84: [hint_b] loader = importlib.machinery.SourceFileLoader("csup_dashboard_under_test_fallback", str(path))
+tests/test_dashboard_live_station_sessions.sh:85: [hint_b] spec = importlib.util.spec_from_loader("csup_dashboard_under_test_fallback", loader)
+tests/test_dashboard_live_station_sessions.sh:93: [slurm_ident] "scheduler": "slurm",
+tests/test_dashboard_live_station_sessions.sh:94: [slurm_ident] "slurm_job_name": "ng-csup-a",
+tests/test_dashboard_live_station_sessions.sh:133: [slurm_ident] print("ok: dashboard falls back to bounded station candidates when SLURM tmux discovery is empty")
+tests/test_dashboard_live_station_sessions.sh:152: [slurm_ident] "scheduler": "slurm",
+tests/test_dashboard_live_station_sessions.sh:153: [slurm_ident] "slurm_job_name": "ng-csup-a",
+tests/test_dashboard_metrics.sh:207: [slurm_ident] "role": "slurm" if hosts.get(host, {}).get("scheduler") == "slurm" else "ssh",
+tests/test_dashboard_metrics.sh:222: [slurm_ident] {"laptop": {"ssh": "laptop"}, "lunarc": {"ssh": "lunarc", "scheduler": "slurm"}},
+tests/test_dashboard_metrics.sh:232: [slurm_ident] {"laptop": {"ssh": "laptop"}, "lunarc": {"ssh": "lunarc", "scheduler": "slurm"}},
+tests/test_dashboard_monitor_trace.sh:48: [slurm_ident] def fake_host_runner(host, hosts, me, timeout, retries=1, slurm_job_id=""):
+tests/test_dashboard_monitorless_and_ordinals.sh:41: [slurm_ident] mod.host_runner = lambda host, hosts, me, timeout=5, retries=0, slurm_job_id="": fake_runner
+tests/test_dashboard_probe_latency_accounting.sh:38: [slurm_ident] {"lunarc": {"ssh": "lunarc", "scheduler": "slurm", "slurm_job_name": "mcaccel-sup"}},
+tests/test_dashboard_probe_latency_accounting.sh:61: [slurm_ident] key = ("slurm-job", "lunarc", "mcaccel-sup", "mac-mini")
+tests/test_dashboard_probe_latency_accounting.sh:73: [slurm_ident] {"lunarc": {"ssh": "lunarc", "scheduler": "slurm", "slurm_job_name": "mcaccel-sup"}},
+tests/test_dashboard_probe_latency_accounting.sh:82: [slurm_ident] # SLURM aliases that share the LUNARC control master and job name should share
+tests/test_dashboard_probe_latency_accounting.sh:84: [SLURM] # own squeue probe and can make the dashboard mark only some aliases offline
+tests/test_dashboard_probe_latency_accounting.sh:87: [slurm_ident] "lunarc": {"ssh": "lunarc", "scheduler": "slurm", "slurm_job_name": "mcaccel-sup"},
+tests/test_dashboard_probe_latency_accounting.sh:88: [slurm_ident] "lunarc-d": {"ssh": "lunarc-babbloo", "scheduler": "slurm", "slurm_job_name": "mcaccel-sup"},
+tests/test_dashboard_probe_latency_accounting.sh:114: [slurm_ident] # SLURM streaming should be one per allocation/job, not one per SSH alias.
+tests/test_dashboard_probe_latency_accounting.sh:129: [slurm_ident] assert conn_c is not conn_a, "different SLURM jobs must keep separate streamers"
+tests/test_dashboard_probe_latency_accounting.sh:132: [SLURM] # While a SLURM streamer is warming, do not fall through to per-session srun
+tests/test_dashboard_probe_latency_accounting.sh:133: [hint_b] # fallback. The fallback is slower and can starve streamer startup by holding
+tests/test_dashboard_probe_latency_accounting.sh:142: [hint_b] fallback_calls = {"n": 0}
+tests/test_dashboard_probe_latency_accounting.sh:146: [hint_b] fallback_calls["n"] += 1
+tests/test_dashboard_probe_latency_accounting.sh:158: [slurm_ident] {"lunarc": {"ssh": "lunarc", "scheduler": "slurm"}},
+tests/test_dashboard_probe_latency_accounting.sh:165: [SLURM,hint_b] assert fallback_calls["n"] == 0, "warming streamer should not trigger fallback srun capture"
+tests/test_dashboard_project_dedup.sh:11: [hint_d] schema_version = 1
+tests/test_dashboard_project_dedup.sh:38: [hint_b] mod.DIRECT_PROJECT_FALLBACKS = {}
+tests/test_dashboard_project_roots_registry.sh:11: [hint_d] schema_version = 1
+tests/test_dashboard_project_roots_registry.sh:111: [hint_b] assert mod.bounded_env_file_path("MISSING_TEST_ENV", pathlib.Path("fallback")) == pathlib.Path("fallback")
+tests/test_dashboard_project_roots_registry.sh:115: [hint_b] assert mod.bounded_env_file_path("CSUP_PROJECT_ROOTS_FILE", pathlib.Path("fallback")) == pathlib.Path("fallback")
+tests/test_dashboard_project_roots_registry.sh:130: [slurm_ident] "scheduler": "slurm",
+tests/test_dashboard_project_roots_registry.sh:131: [slurm_ident] "slurm_job_name": "mcaccel-sup",
+tests/test_dashboard_project_roots_registry.sh:151: [slurm_ident] assert merged["team-build-lunarc"]["scheduler"] == "slurm", merged
+tests/test_dashboard_project_roots_registry.sh:152: [slurm_ident] assert merged["team-build-lunarc"]["slurm_job_name"] == "mcaccel-sup", merged
+tests/test_dashboard_project_roots_registry.sh:170: [slurm_ident] assert effective["lunarc"]["scheduler"] == "slurm", effective
+tests/test_dashboard_project_roots_registry.sh:175: [slurm_ident] assert effective_from_instance["lunarc"]["scheduler"] == "slurm", effective_from_instance
+tests/test_dashboard_remote_initial_async.sh:28: [slurm_ident] def fake_host_runner(host, hosts, me, timeout, retries=1, slurm_job_id=""):
+tests/test_dashboard_remote_initial_async.sh:73: [slurm_ident] def failing_host_runner(host, hosts, me, timeout, retries=1, slurm_job_id=""):
+tests/test_dashboard_remote_initial_async.sh:140: [slurm_ident] def counted_failing_host_runner(host, hosts, me, timeout, retries=1, slurm_job_id=""):
+tests/test_dashboard_slurm_runner.sh:28: [slurm_ident] "scheduler": "slurm",
+tests/test_dashboard_slurm_runner.sh:29: [slurm_ident] "slurm_job_name": "mcaccel-sup",
+tests/test_dashboard_slurm_runner.sh:34: [slurm_ident] "scheduler": "slurm",
+tests/test_dashboard_slurm_runner.sh:35: [slurm_ident] "slurm_job_name": "mcaccel-sup",
+tests/test_dashboard_slurm_runner.sh:48: [SLURM] if "squeue" in joined:
+tests/test_dashboard_slurm_runner.sh:89: [SLURM] assert ssh_true_calls["n"] == 0, "SLURM probe should combine SSH reachability and squeue"
+tests/test_dashboard_slurm_runner.sh:90: [slurm_ident] runner = mod.host_runner("lunarc", hosts, me="mac-mini", slurm_job_id=probe["job_id"])
+tests/test_dashboard_slurm_runner.sh:94: [SLURM] assert squeue_calls["n"] == 1, "cached job_id should avoid a second squeue call"
+tests/test_dashboard_slurm_runner.sh:96: [SLURM] assert "srun --jobid=3041294 --overlap" in remote_cmd, remote_cmd
+tests/test_dashboard_slurm_runner.sh:103: [SLURM] assert "timeout 20s srun --jobid=3041294" in seen[-1][-1], seen[-1][-1]
+tests/test_dashboard_slurm_runner.sh:109: [slurm_ident] runner_alias = mod.host_runner("lunarc-c", hosts, me="mac-mini", slurm_job_id=probe_alias["job_id"])
+tests/test_dashboard_slurm_runner.sh:127: [slurm_ident] runner = mod.host_runner("lunarc", hosts, me="mac-mini", slurm_job_id="3041294")
+tests/test_dashboard_slurm_runner.sh:130: [SLURM] assert active["max"] == 1, f"LUNARC SSH+srun calls should be serialized per ssh target, saw {active['max']}"
+tests/test_dashboard_slurm_runner.sh:169: [SLURM] print("ok: dashboard wraps LUNARC captures with ssh+srun active allocation and cached job id")
+tests/test_dashboard_smooth_rendering.sh:48: [hint_b] assert 'id="compact-toggle"' in html, "compact cards should remain an optional fallback"
+tests/test_dashboard_state_discovery.sh:48: [hint_b] mod.DIRECT_PROJECT_FALLBACKS = {}
+tests/test_dashboard_state_discovery.sh:65: [hint_d] (home / f".codex-supervisor-overflow-{i}.state").write_text("BROKEN=1\n")
+tests/test_dashboard_stream_resilience.sh:62: [slurm_ident] mod.known_hosts = lambda: {"ng-content-lunarc": {"ssh": "lunarc", "scheduler": "slurm"}}
+tests/test_dashboard_streaming_cache_tail_lane.sh:43: [slurm_ident] mod.host_runner = lambda host, hosts, me, timeout, retries=1, slurm_job_id="": (
+tests/test_dashboard_streaming_cache_tail_lane.sh:44: [hint_b] lambda cmd: subprocess.CompletedProcess(cmd, 1, "", "streaming path should not run fallback capture")
+tests/test_dashboard_streaming_cache_tail_lane.sh:50: [slurm_ident] "remote-slurm",
+tests/test_dashboard_streaming_cache_tail_lane.sh:51: [slurm_ident] {"remote-slurm": {"ssh": "lunarc", "scheduler": "slurm"}},
+tests/test_dashboard_streaming_cache_tail_lane.sh:67: [slurm_ident] monitor = mod.get_monitor_status("remote-slurm", "remote-session")
+tests/test_even_grid_numeric_inputs.sh:30: [hint_b] [[ "$layout" != *" tiled"* ]] || { echo "malformed dimensions should sanitize into a layout, not fall back to tiled" >&2; exit 1; }
+tests/test_mcp_free_startup.sh:19: [MCP] [mcp_servers.filesystem]
+tests/test_mcp_free_startup.sh:23: [MCP] [mcp_servers.github.env]
+tests/test_mcp_free_startup.sh:48: [MCP] if grep -q 'mcp_servers' "$SUP_CODEX_HOME/config.toml"; then
+tests/test_mcp_free_startup.sh:70: [hint_d] $0 == header { in_section=1; next }
+tests/test_mcp_free_startup.sh:86: [hint_c] if [[ "$cmd" != *"--dangerously-bypass-approvals-and-sandbox"* ]]; then
+tests/test_pane_auto_continue.sh:128: [hint_c] echo "ready/idle panes with unconfirmed prompt send should respawn into a clean TUI" >&2
+tests/test_pane_auto_continue.sh:135: [hint_d] CODEX_SUPERVISOR_RESPAWN_COOLDOWN=5 \
+tests/test_pane_auto_continue.sh:136: [hint_d] CODEX_SUPERVISOR_HARD_LIMIT_COOLDOWN=3600 \
+tests/test_pane_auto_continue.sh:185: [hint_b] echo "invalid pane health numeric env values should fall back and still recover usage limits" >&2
+tests/test_pane_auto_continue.sh:192: [hint_d] CODEX_SUPERVISOR_RESPAWN_COOLDOWN=999999 \
+tests/test_pane_auto_continue.sh:193: [hint_d] CODEX_SUPERVISOR_HARD_LIMIT_COOLDOWN=999999999 \
+tests/test_pane_auto_continue.sh:216: [hint_b] echo "oversized pane health numeric env values should fall back and still recover usage limits" >&2
+tests/test_pane_auto_continue.sh:304: [hint_b] echo "invalid iteration cap should fall back to default instead of crashing" >&2
+tests/test_process_cleanup_scope.sh:11: [hint_d] schema_version = 1
+tests/test_queue_display_counts.sh:34: [hint_c] printf 'queue output should count and preview only valid /goal lines, got:\n%s\n' "$out" >&2
+tests/test_queue_display_counts.sh:38: [hint_c] printf 'queue preview should not select malformed /goal-like lines, got:\n%s\n' "$out" >&2
+tests/test_runtime_cleanup.sh:42: [hint_d] PERIODIC_WORKTREE_AGE_MIN=5
+tests/test_send_prompt_uses_tmux_buffer.sh:80: [hint_c] echo "spinner pane titles should confirm active Codex work without repeated re-paste loops" >&2
+tests/test_send_prompt_uses_tmux_buffer.sh:168: [hint_c] echo "stale scrollback activity must not confirm a newly pasted prompt" >&2
+tests/test_state_file_helpers.sh:81: [hint_b] printf 'unsafe explicit runtime files should fall back under supervisor run dir, got:\n%s\n' "$unsafe_runtime_paths" >&2
+tests/test_tmux_window_spec.sh:27: [hint_b] fallback_spec="$(CODEX_SUPERVISOR_TEST_SOURCE=1 CODEX_SUPERVISOR_TMUX_X=0 CODEX_SUPERVISOR_TMUX_Y=wide bash -c '
+tests/test_tmux_window_spec.sh:32: [hint_b] if [[ "$fallback_spec" != "240x70" ]]; then
+tests/test_tmux_window_spec.sh:33: [hint_b] printf 'expected invalid tmux detached window spec to fall back to 240x70, got: %s\n' "$fallback_spec" >&2

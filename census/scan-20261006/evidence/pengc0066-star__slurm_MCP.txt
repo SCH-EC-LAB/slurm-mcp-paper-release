@@ -1,0 +1,148 @@
+mcp_hpc_server.py:1: [slurm_ident] """MCP server for managing Slurm clusters over SSH.
+mcp_hpc_server.py:6: [slurm_ident] - Tool: ``list_jobs`` to query the Slurm queue
+mcp_hpc_server.py:7: [SLURM] - Tool: ``submit_slurm_job`` to upload and submit an ``sbatch`` script
+mcp_hpc_server.py:14: [slurm_ident] - ``SLURM_SSH_HOST``: SSH hostname of the login node
+mcp_hpc_server.py:15: [slurm_ident] - ``SLURM_SSH_USERNAME``: SSH username
+mcp_hpc_server.py:18: [slurm_ident] - ``SLURM_SSH_PORT``: SSH port, default ``22``
+mcp_hpc_server.py:19: [slurm_ident] - ``SLURM_SSH_KEY_PATH``: private key path for key-based auth
+mcp_hpc_server.py:20: [slurm_ident] - ``SLURM_SSH_PASSWORD``: password for password-based auth
+mcp_hpc_server.py:21: [slurm_ident] - ``SLURM_SSH_ALLOW_UNKNOWN_HOSTS``: ``true`` to auto-trust unknown host keys
+mcp_hpc_server.py:22: [SLURM] - ``SLURM_REMOTE_WORKDIR``: remote directory for temporary sbatch scripts
+mcp_hpc_server.py:23: [slurm_ident] - ``SLURM_CONNECT_TIMEOUT``: SSH connect timeout in seconds
+mcp_hpc_server.py:24: [slurm_ident] - ``SLURM_COMMAND_TIMEOUT``: remote command timeout in seconds
+mcp_hpc_server.py:25: [slurm_ident] - ``SLURM_LOG_MAX_BYTES``: max bytes to read from a log resource
+mcp_hpc_server.py:55: [MCP] from mcp.server.fastmcp import FastMCP
+mcp_hpc_server.py:91: [slurm_ident] """Raised when a submitted Slurm script violates safety policies."""
+mcp_hpc_server.py:96: [slurm_ident] """Configuration for the MCP server and remote Slurm environment."""
+mcp_hpc_server.py:104: [slurm_ident] remote_workdir: str = "/tmp/mcp-slurm"
+mcp_hpc_server.py:113: [slurm_ident] host = os.getenv("SLURM_SSH_HOST", "").strip()
+mcp_hpc_server.py:114: [slurm_ident] username = os.getenv("SLURM_SSH_USERNAME", "").strip()
+mcp_hpc_server.py:116: [slurm_ident] raise ConfigurationError("Missing required environment variable: SLURM_SSH_HOST")
+mcp_hpc_server.py:118: [slurm_ident] raise ConfigurationError("Missing required environment variable: SLURM_SSH_USERNAME")
+mcp_hpc_server.py:120: [slurm_ident] remote_workdir = os.getenv("SLURM_REMOTE_WORKDIR", "/tmp/mcp-slurm").strip() or "/tmp/mcp-slurm"
+mcp_hpc_server.py:122: [slurm_ident] raise ConfigurationError("SLURM_REMOTE_WORKDIR must be an absolute POSIX path.")
+mcp_hpc_server.py:124: [slurm_ident] key_path = os.getenv("SLURM_SSH_KEY_PATH")
+mcp_hpc_server.py:131: [slurm_ident] ssh_port=int(os.getenv("SLURM_SSH_PORT", "22")),
+mcp_hpc_server.py:133: [slurm_ident] ssh_password=os.getenv("SLURM_SSH_PASSWORD"),
+mcp_hpc_server.py:134: [slurm_ident] allow_unknown_hosts=os.getenv("SLURM_SSH_ALLOW_UNKNOWN_HOSTS", "false").strip().lower()
+mcp_hpc_server.py:137: [slurm_ident] connect_timeout=int(os.getenv("SLURM_CONNECT_TIMEOUT", "15")),
+mcp_hpc_server.py:138: [slurm_ident] command_timeout=int(os.getenv("SLURM_COMMAND_TIMEOUT", "60")),
+mcp_hpc_server.py:139: [slurm_ident] log_max_bytes=int(os.getenv("SLURM_LOG_MAX_BYTES", "200000")),
+mcp_hpc_server.py:154: [slurm_ident] """Structured representation of a Slurm job entry."""
+mcp_hpc_server.py:168: [slurm_ident] """Structured representation of a Slurm partition entry."""
+mcp_hpc_server.py:179: [slurm_ident] """Result of validating a submitted Slurm script."""
+mcp_hpc_server.py:195: [slurm_ident] class SSHSlurmClient:
+mcp_hpc_server.py:196: [slurm_ident] """Minimal SSH/SFTP client for remote Slurm operations."""
+mcp_hpc_server.py:248: [hint_b] """Load a private key with explicit fallback across common key formats."""
+mcp_hpc_server.py:386: [slurm_ident] """Validate Slurm scripts before they are uploaded and submitted."""
+mcp_hpc_server.py:419: [slurm_ident] def inspect_slurm_script(self, script_content: str) -> GuardReport:
+mcp_hpc_server.py:420: [SLURM] """Inspect an ``sbatch`` script for obviously dangerous commands."""
+mcp_hpc_server.py:423: [slurm_ident] return GuardReport(False, ["The Slurm script is empty."])
+mcp_hpc_server.py:425: [slurm_ident] return GuardReport(False, ["The Slurm script contains NUL bytes and is not valid text."])
+mcp_hpc_server.py:432: [slurm_ident] "The first line of the Slurm script must start with '#!' followed by an interpreter path, "
+mcp_hpc_server.py:446: [SLURM] if "#SBATCH" not in script_content:
+mcp_hpc_server.py:447: [SLURM] violations.append("The script does not contain any #SBATCH directives and does not look like an sbatch file.")
+mcp_hpc_server.py:454: [slurm_ident] report = self.inspect_slurm_script(script_content)
+mcp_hpc_server.py:460: [slurm_ident] """Classify common Slurm/HPC failure modes from log text."""
+mcp_hpc_server.py:502: [slurm_ident] "Increase the Slurm memory request, reduce in-process memory usage, "
+mcp_hpc_server.py:553: [slurm_ident] f"pip/conda, and ensure the Slurm script activates that environment first: {', '.join(missing_modules)}."
+mcp_hpc_server.py:583: [slurm_ident] "No known error signature was detected. Inspect the full Slurm stdout/stderr, "
+mcp_hpc_server.py:584: [SLURM] "scheduler state via sacct/scontrol, and environment setup before retrying."
+mcp_hpc_server.py:589: [slurm_ident] class SlurmLogResolver:
+mcp_hpc_server.py:590: [slurm_ident] """Resolve the standard output path for a completed or running Slurm job."""
+mcp_hpc_server.py:592: [slurm_ident] def __init__(self, client: SSHSlurmClient):
+mcp_hpc_server.py:596: [slurm_ident] """Resolve the stdout log path for a Slurm job ID."""
+mcp_hpc_server.py:598: [SLURM] scontrol = self.client.execute(f"scontrol show job {shlex.quote(job_id)}")
+mcp_hpc_server.py:599: [SLURM] if scontrol.exit_code != 0:
+mcp_hpc_server.py:601: [SLURM] f"Unable to inspect job {job_id} with scontrol: {self._best_error(scontrol)}"
+mcp_hpc_server.py:604: [SLURM] job_name = self._extract_scontrol_field(scontrol.stdout, "JobName")
+mcp_hpc_server.py:605: [SLURM] workdir = self._extract_scontrol_field(scontrol.stdout, "WorkDir")
+mcp_hpc_server.py:606: [SLURM] stdout_path = self._extract_scontrol_field(scontrol.stdout, "StdOut")
+mcp_hpc_server.py:608: [SLURM] sacct = self.client.execute(
+mcp_hpc_server.py:609: [SLURM] f"sacct -j {shlex.quote(job_id)} --format=JobIDRaw,JobName,WorkDir -P -n"
+mcp_hpc_server.py:611: [SLURM] if sacct.exit_code == 0:
+mcp_hpc_server.py:612: [SLURM] for row in self._parse_sacct_rows(sacct.stdout):
+mcp_hpc_server.py:624: [SLURM] stderr_path=self._extract_scontrol_field(scontrol.stdout, "StdErr"),
+mcp_hpc_server.py:668: [slurm_ident] client: SSHSlurmClient,
+mcp_hpc_server.py:675: [slurm_ident] resolved_stdout = self._expand_slurm_path(stdout_path, job_id, job_name)
+mcp_hpc_server.py:676: [slurm_ident] resolved_stderr = self._expand_slurm_path(stderr_path, job_id, job_name)
+mcp_hpc_server.py:684: [slurm_ident] candidate = posix_join(workdir, f"slurm-{job_id}.out")
+mcp_hpc_server.py:698: [slurm_ident] candidate = posix_join(workdir, f"slurm-{job_id}.err")
+mcp_hpc_server.py:716: [slurm_ident] def _expand_slurm_path(self, remote_path: str | None, job_id: str, job_name: str | None) -> str | None:
+mcp_hpc_server.py:736: [slurm_ident] self.client = SSHSlurmClient(config)
+mcp_hpc_server.py:739: [slurm_ident] self.log_resolver = SlurmLogResolver(self.client)
+mcp_hpc_server.py:745: [slurm_ident] """List Slurm jobs in a structured format."""
+mcp_hpc_server.py:749: [SLURM] f"squeue -h{user_clause} "
+mcp_hpc_server.py:754: [SLURM] raise SSHCommandError(f"squeue failed: {(result.stderr or result.stdout).strip()}")
+mcp_hpc_server.py:778: [slurm_ident] """List Slurm partitions in a structured format."""
+mcp_hpc_server.py:780: [SLURM] result = self.client.execute("sinfo -h -o '%P|%a|%l|%D|%t'")
+mcp_hpc_server.py:782: [SLURM] raise SSHCommandError(f"sinfo failed: {(result.stderr or result.stdout).strip()}")
+mcp_hpc_server.py:806: [SLURM] sacct = self.client.execute(
+mcp_hpc_server.py:807: [SLURM] f"sacct -j {quoted_job_id} --format=JobIDRaw,JobName,State,ExitCode,Reason,Partition,WorkDir -P -n"
+mcp_hpc_server.py:809: [SLURM] scontrol = self.client.execute(f"scontrol show job {quoted_job_id}")
+mcp_hpc_server.py:811: [SLURM] if sacct.exit_code != 0 and scontrol.exit_code != 0:
+mcp_hpc_server.py:815: [SLURM] (sacct.stderr or sacct.stdout).strip(),
+mcp_hpc_server.py:816: [SLURM] (scontrol.stderr or scontrol.stdout).strip(),
+mcp_hpc_server.py:832: [SLURM] for row in self.log_resolver._parse_sacct_rows_extended(sacct.stdout):
+mcp_hpc_server.py:844: [SLURM] self.log_resolver._extract_scontrol_field(scontrol.stdout, "JobName") or ""
+mcp_hpc_server.py:846: [SLURM] status["state"] = self.log_resolver._extract_scontrol_field(scontrol.stdout, "JobState") or status["state"]
+mcp_hpc_server.py:847: [SLURM] status["reason"] = self.log_resolver._extract_scontrol_field(scontrol.stdout, "Reason") or status["reason"]
+mcp_hpc_server.py:849: [SLURM] self.log_resolver._extract_scontrol_field(scontrol.stdout, "Partition") or status["partition"]
+mcp_hpc_server.py:851: [SLURM] status["workdir"] = self.log_resolver._extract_scontrol_field(scontrol.stdout, "WorkDir") or status["workdir"]
+mcp_hpc_server.py:858: [SLURM] stdout_path=self.log_resolver._extract_scontrol_field(scontrol.stdout, "StdOut"),
+mcp_hpc_server.py:859: [SLURM] stderr_path=self.log_resolver._extract_scontrol_field(scontrol.stdout, "StdErr"),
+mcp_hpc_server.py:865: [slurm_ident] def submit_slurm_job(self, script_content: str) -> dict[str, Any]:
+mcp_hpc_server.py:866: [SLURM] """Upload an sbatch script to the remote workspace and submit it safely."""
+mcp_hpc_server.py:873: [slurm_ident] f"mcp_job_{time.strftime('%Y%m%dT%H%M%S')}_{uuid.uuid4().hex[:8]}.slurm",
+mcp_hpc_server.py:877: [SLURM] submit_cmd = f"sbatch --parsable {shlex.quote(remote_path)}"
+mcp_hpc_server.py:880: [SLURM] raise SSHCommandError(f"sbatch failed: {(result.stderr or result.stdout).strip()}")
+mcp_hpc_server.py:885: [SLURM] raise SSHCommandError(f"Unable to parse Job ID from sbatch output: {stdout}")
+mcp_hpc_server.py:908: [slurm_ident] """Read the standard output log for a Slurm job ID."""
+mcp_hpc_server.py:943: [MCP] mcp = FastMCP(
+mcp_hpc_server.py:944: [slurm_ident] name="slurm-hpc",
+mcp_hpc_server.py:946: [slurm_ident] "Tools in this server operate on a remote Slurm cluster over SSH. "
+mcp_hpc_server.py:948: [SLURM] "submit_slurm_job to submit validated sbatch scripts, job_log://{job_id} to read stdout logs, "
+mcp_hpc_server.py:955: [MCP] @mcp.tool()
+mcp_hpc_server.py:957: [slurm_ident] """List current Slurm jobs visible from the configured login node.
+mcp_hpc_server.py:960: [slurm_ident] user: Optional Slurm username filter. When omitted, the server returns
+mcp_hpc_server.py:961: [SLURM] all jobs visible to the connected account via ``squeue``.
+mcp_hpc_server.py:979: [MCP] @mcp.tool()
+mcp_hpc_server.py:980: [slurm_ident] def submit_slurm_job(script_content: str) -> dict[str, Any]:
+mcp_hpc_server.py:981: [SLURM] """Validate, upload, and submit an ``sbatch`` script to the Slurm cluster.
+mcp_hpc_server.py:984: [slurm_ident] script_content: Full text of the Slurm batch script. The content should
+mcp_hpc_server.py:985: [SLURM] include a shebang and the required ``#SBATCH`` directives.
+mcp_hpc_server.py:989: [slurm_ident] - ``job_id``: the parsed Slurm Job ID
+mcp_hpc_server.py:991: [SLURM] - ``scheduler_message``: the raw ``sbatch --parsable`` output
+mcp_hpc_server.py:1000: [SLURM] fails, the script is rejected by Action Guard, or ``sbatch`` returns a
+mcp_hpc_server.py:1005: [slurm_ident] return get_service().submit_slurm_job(script_content)
+mcp_hpc_server.py:1007: [slurm_ident] LOGGER.exception("submit_slurm_job failed")
+mcp_hpc_server.py:1008: [slurm_ident] raise RuntimeError(f"submit_slurm_job failed: {exc}") from exc
+mcp_hpc_server.py:1011: [MCP] @mcp.tool()
+mcp_hpc_server.py:1027: [MCP] @mcp.tool()
+mcp_hpc_server.py:1029: [slurm_ident] """Query the scheduler-visible status of a specific Slurm job.
+mcp_hpc_server.py:1032: [slurm_ident] job_id: Slurm Job ID to inspect.
+mcp_hpc_server.py:1048: [slurm_ident] """Read the standard output log for a Slurm job.
+mcp_hpc_server.py:1051: [slurm_ident] job_id: Slurm Job ID whose stdout log should be retrieved.
+mcp_hpc_server.py:1059: [SLURM] The server first queries ``scontrol show job`` to locate ``StdOut``.
+mcp_hpc_server.py:1060: [SLURM] If that path is not available, it falls back to ``sacct`` and common
+mcp_hpc_server.py:1061: [slurm_ident] Slurm naming conventions such as ``slurm-<jobid>.out``.
+mcp_hpc_server.py:1071: [MCP] @mcp.tool()
+mcp_hpc_server.py:1077: [slurm_ident] from a Slurm job.
+tests/test_mcp_server.py:5: [MCP] fastmcp_module = types.ModuleType("mcp.server.fastmcp")
+tests/test_mcp_server.py:8: [MCP] class _FakeFastMCP:
+tests/test_mcp_server.py:29: [MCP] fastmcp_module.FastMCP = _FakeFastMCP
+tests/test_mcp_server.py:30: [MCP] server_module = types.ModuleType("mcp.server")
+tests/test_mcp_server.py:31: [MCP] server_module.fastmcp = fastmcp_module
+tests/test_mcp_server.py:35: [MCP] sys.modules.setdefault("mcp.server", server_module)
+tests/test_mcp_server.py:36: [MCP] sys.modules.setdefault("mcp.server.fastmcp", fastmcp_module)
+tests/test_mcp_server.py:38: [slurm_ident] from mcp_hpc_server import ActionGuard, ErrorDiagnoser, HPCMCPService, ServerConfig, SlurmLogResolver
+tests/test_mcp_server.py:65: [MCP] class MCPServerLogicTests(unittest.TestCase):
+tests/test_mcp_server.py:76: [slurm_ident] report = guard.inspect_slurm_script("echo hello\n")
+tests/test_mcp_server.py:82: [SLURM] normalized = service._normalize_batch_script("\ufeff\n\n#!/bin/bash\r\n#SBATCH --job-name=x\r\n")
+tests/test_mcp_server.py:96: [SLURM] "sinfo -h -o",
+tests/test_mcp_server.py:110: [SLURM] "sacct -j 37285107",
+tests/test_mcp_server.py:116: [SLURM] "scontrol show job 37285107",
+tests/test_mcp_server.py:120: [slurm_ident] "StdOut=/work/home/acuh962xut/slurm-37285107.out "
+tests/test_mcp_server.py:121: [slurm_ident] "StdErr=/work/home/acuh962xut/slurm-37285107.err "
+tests/test_mcp_server.py:128: [slurm_ident] service.log_resolver = SlurmLogResolver(service.client)
+tests/test_mcp_server.py:132: [slurm_ident] self.assertTrue(status["stdout_path"].endswith("slurm-37285107.out"))

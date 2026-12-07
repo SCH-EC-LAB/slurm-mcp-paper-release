@@ -1,0 +1,146 @@
+src/compute_mcp/config.py:103: [hint_d] # other users/jobs.  Relevant for benchmark trust; "unknown" when the
+src/compute_mcp/config.py:113: [hint_b] # order: the caller should try the entries in order and fall back to the
+src/compute_mcp/config.py:120: [slurm_ident] # tunnel is opened to discover a dynamic endpoint (e.g. a Slurm job's
+src/compute_mcp/config.py:126: [SLURM] # ``scancel`` the Slurm job).  It runs on an explicit stop, gateway shutdown
+src/compute_mcp/config.py:250: [hint_c] # Out-of-band client enrollment (see enrollment.py).  Approval is always an
+src/compute_mcp/config.py:402: [hint_b] # Fall back to a token supplied by the external tokens file.
+src/compute_mcp/control.py:38: [hint_b] # Fallback HTTP client timeout for commands that do not know a provisioning
+src/compute_mcp/control.py:43: [hint_d] PROVISION_HANDSHAKE_MARGIN = 60.0
+src/compute_mcp/control.py:65: [hint_b] # Fall back to reading the plaintext token from a tokens file, if present.
+src/compute_mcp/control.py:139: [hint_c] p = sub.add_parser("approve", help="approve an enrollment request (admin)")
+src/compute_mcp/control.py:247: [hint_c] elif cmd == "approve":
+src/compute_mcp/control.py:249: [hint_c] "POST", f"/v1/enroll-requests/{args.request_id}/approve"
+src/compute_mcp/control.py:254: [hint_c] lambda b: f"approved {b['request_id']}: client {b['client_id']}",
+src/compute_mcp/enrollment.py:4: [hint_c] """Out-of-band client enrollment with operator approval.
+src/compute_mcp/enrollment.py:8: [hint_c] pending entry in an in-memory queue.  An operator must approve it on the gateway
+src/compute_mcp/enrollment.py:18: [hint_c] - The plaintext token is held in memory only between approval and the first
+src/compute_mcp/enrollment.py:20: [hint_c] - Approval is always an explicit human action; there is no path from an
+src/compute_mcp/enrollment.py:33: [hint_c] APPROVED = "approved"
+src/compute_mcp/enrollment.py:58: [hint_c] # Plaintext token is populated on approval and cleared after first delivery.
+src/compute_mcp/enrollment.py:90: [hint_c] # A client id already queued (or approved but not yet collected) cannot
+src/compute_mcp/enrollment.py:94: [hint_c] r.client_id == client_id and r.status in (PENDING, APPROVED)
+src/compute_mcp/enrollment.py:139: [hint_c] def approve(self, request_id: str) -> tuple[PendingEnrollment, str]:
+src/compute_mcp/enrollment.py:140: [hint_c] """Mark a pending request approved and mint its token."""
+src/compute_mcp/enrollment.py:143: [hint_c] request.status = APPROVED
+src/compute_mcp/enrollment.py:145: [hint_c] elif request.status not in (APPROVED, CONSUMED):
+src/compute_mcp/enrollment.py:147: [hint_c] f"request {request_id!r} is {request.status}, cannot approve"
+src/compute_mcp/gateway.py:37: [hint_c] APPROVED,
+src/compute_mcp/gateway.py:976: [hint_c] """Unauthenticated: queue an enrollment request for operator approval."""
+src/compute_mcp/gateway.py:1014: [hint_c] "awaiting operator approval",
+src/compute_mcp/gateway.py:1030: [hint_c] """Poll a request with its poll secret; deliver the token once approved."""
+src/compute_mcp/gateway.py:1040: [hint_c] if pending.status == APPROVED:
+src/compute_mcp/gateway.py:1043: [hint_c] {"status": APPROVED, "client_id": pending.client_id, "token": token}
+src/compute_mcp/gateway.py:1048: [hint_c] async def approve_enrollment(self, request_id: str) -> PendingEnrollment:
+src/compute_mcp/gateway.py:1049: [hint_c] """Operator action: mint a token, append the client, reload, approve."""
+src/compute_mcp/gateway.py:1077: [hint_c] self.enrollments.approve(request_id)
+src/compute_mcp/gateway.py:1080: [hint_c] "approved enrollment %s: client %r -> targets %s",
+src/compute_mcp/gateway.py:1123: [hint_c] async def h_enroll_approve(self, request: web.Request) -> web.Response:
+src/compute_mcp/gateway.py:1126: [hint_c] pending = await self.approve_enrollment(request.match_info["request"])
+src/compute_mcp/gateway.py:1259: [hint_d] written = 0
+src/compute_mcp/gateway.py:1335: [hint_c] router.add_post("/v1/enroll-requests/{request}/approve", self.h_enroll_approve)
+src/compute_mcp/gateway.py:1365: [hint_c] "\nEnrollment is enabled: approve a request with 'approve <id>' "
+src/compute_mcp/gateway.py:1425: [hint_c] "enrollments | approve <id> | deny <id> | quit"
+src/compute_mcp/gateway.py:1479: [hint_c] elif cmd in ("approve", "deny"):
+src/compute_mcp/gateway.py:1553: [hint_c] if action == "approve":
+src/compute_mcp/gateway.py:1554: [hint_c] pending = await self.approve_enrollment(request_id)
+src/compute_mcp/gateway.py:1556: [hint_c] f"approved {pending.request_id}: client {pending.client_id!r} "
+src/compute_mcp/gateway.py:1756: [hint_c] "and you approve it on the gateway console ('approve <id>')."
+src/compute_mcp/handshake.py:8: [hint_c] operator to approve the request on the gateway console, and, on approval,
+src/compute_mcp/handshake.py:106: [hint_c] raise HandshakeError("timed out waiting for approval")
+src/compute_mcp/handshake.py:185: [hint_c] parser.add_argument("--timeout", type=float, default=900.0, help="seconds to wait for approval (default: 900)")
+src/compute_mcp/handshake.py:202: [hint_c] "Approve it on the gateway operator console:\n"
+src/compute_mcp/handshake.py:204: [hint_c] f"    gateway> approve {request_id}\n"
+src/compute_mcp/handshake.py:205: [hint_c] "\nWaiting for approval ",
+src/compute_mcp/handshake.py:215: [hint_c] if status != "approved":
+src/compute_mcp/handshake.py:221: [hint_c] print("\napproval returned no token (already collected?).")
+src/compute_mcp/handshake.py:224: [hint_c] print(f"\nApproved. Token for client {client_id!r} received.")
+src/compute_mcp/handshake.py:240: [hint_c] print(json.dumps({"status": "approved", "client_id": client_id,
+src/compute_mcp/mcp_server.py:8: [MCP] MCP Python SDK (v2 ``MCPServer``) with stdio transport.
+src/compute_mcp/mcp_server.py:23: [MCP] from mcp.server.mcpserver import MCPServer
+src/compute_mcp/mcp_server.py:130: [hint_d] written = 0
+src/compute_mcp/mcp_server.py:292: [MCP] def build_server(client: GatewayClient) -> MCPServer:
+src/compute_mcp/mcp_server.py:293: [MCP] mcp = MCPServer(
+src/compute_mcp/mcp_server.py:308: [hint_b] "order and fall back to the first working one. Remote agents do not "
+src/compute_mcp/mcp_server.py:313: [MCP] @mcp.tool()
+src/compute_mcp/mcp_server.py:320: [slurm_ident] - "exclusive": the system is dedicated to this task (e.g. a Slurm
+src/compute_mcp/mcp_server.py:321: [hint_d] allocation), so benchmarks are meaningful;
+src/compute_mcp/mcp_server.py:322: [hint_d] - "shared": other users/jobs may run concurrently, so benchmark
+src/compute_mcp/mcp_server.py:337: [hint_b] caller should try the entries in order and fall back to the first working
+src/compute_mcp/mcp_server.py:346: [MCP] @mcp.tool()
+src/compute_mcp/mcp_server.py:350: [hint_d] Check `sharing` before trusting benchmark numbers: only an
+src/compute_mcp/mcp_server.py:364: [hint_b] the entries in order and fall back to the first working one. An empty
+src/compute_mcp/mcp_server.py:373: [MCP] @mcp.tool()
+src/compute_mcp/mcp_server.py:407: [MCP] @mcp.tool()
+src/compute_mcp/mcp_server.py:425: [MCP] @mcp.tool()
+src/compute_mcp/mcp_server.py:432: [MCP] @mcp.tool()
+src/compute_mcp/mcp_server.py:453: [MCP] @mcp.tool()
+src/compute_mcp/mcp_server.py:462: [MCP] @mcp.tool()
+src/compute_mcp/mcp_server.py:467: [MCP] @mcp.tool()
+src/compute_mcp/mcp_server.py:473: [MCP] @mcp.tool()
+src/compute_mcp/mcp_server.py:483: [MCP] @mcp.tool()
+src/compute_mcp/mcp_server.py:492: [MCP] @mcp.tool()
+src/compute_mcp/mcp_server.py:504: [MCP] @mcp.tool()
+src/compute_mcp/mcp_server.py:511: [MCP] @mcp.tool()
+src/compute_mcp/mcp_server.py:518: [MCP] @mcp.tool()
+src/compute_mcp/mcp_server.py:525: [MCP] @mcp.tool()
+src/compute_mcp/mcp_server.py:532: [MCP] @mcp.tool()
+src/compute_mcp/mcp_server.py:544: [MCP] @mcp.tool()
+src/compute_mcp/mcp_server.py:579: [MCP] @mcp.tool()
+src/compute_mcp/mcp_server.py:611: [MCP] @mcp.tool()
+src/compute_mcp/mcp_server.py:628: [MCP] @mcp.tool()
+src/compute_mcp/ssh_backend.py:210: [hint_b] # No explicit source and no pin: fall back to asyncssh's default
+src/compute_mcp/tunnel.py:298: [hint_b] fallback_user: str,
+src/compute_mcp/tunnel.py:304: [hint_b] username = info["user"] or fallback_user
+src/compute_mcp/tunnel.py:431: [hint_b] """Owns one :class:`RouteTunnel` per target and handles failover."""
+src/compute_mcp/tunnel.py:491: [hint_b] fallback_user=target.user,
+src/compute_mcp/tunnel.py:672: [SLURM] release the target (e.g. ``scancel`` the Slurm job) before the tunnel is
+src/compute_mcp/tunnel.py:700: [hint_b] route connection.  Failover always follows the target's own
+tests/test_config.py:253: [SLURM] base_raw(close_command=["scancel", "--name", "job"], close_command_timeout=45)
+tests/test_config.py:256: [SLURM] assert t.close_command == ("scancel", "--name", "job")
+tests/test_config.py:267: [SLURM] raw = base_raw(transport="direct", ssh_targets=[], close_command=["scancel"])
+tests/test_enrollment.py:9: [hint_c] APPROVED,
+tests/test_enrollment.py:27: [hint_c] def test_approve_delivers_token_once():
+tests/test_enrollment.py:30: [hint_c] mgr.approve(pending.request_id)
+tests/test_enrollment.py:31: [hint_c] assert pending.status == APPROVED
+tests/test_gateway.py:714: [hint_d] mgr = TunnelManager(SSHConfig(internal_port_min=31700, internal_port_max=31710))
+tests/test_gateway.py:1309: [hint_c] async def test_enroll_request_approve_delivers_token(tmp_path, monkeypatch):
+tests/test_gateway.py:1322: [hint_c] # Pending until approved.
+tests/test_gateway.py:1326: [hint_c] # Admin can see it and approve it.
+tests/test_gateway.py:1332: [hint_c] f"/v1/enroll-requests/{rid}/approve", headers=auth("admin-token")
+tests/test_gateway.py:1339: [hint_c] assert body["status"] == "approved" and body["token"]
+tests/test_gateway.py:1429: [hint_c] async def test_approve_rolls_back_token_when_config_append_fails(tmp_path, monkeypatch):
+tests/test_gateway.py:1459: [hint_c] await gw.approve_enrollment(pending.request_id)
+tests/test_gateway.py:2191: [SLURM] def _close_gateway(close_command=("scancel", "--name", "terok-dev")):
+tests/test_gateway.py:2269: [SLURM] target = _tunnel_target(interactive_auth=True, close_command=("scancel",))
+tests/test_handshake.py:54: [hint_c] """Drive request -> approve -> poll -> .bashrc against a live gateway."""
+tests/test_handshake.py:92: [hint_c] # Approve directly through the gateway API as admin.
+tests/test_handshake.py:98: [hint_c] async with s.post(f"{base}/v1/enroll-requests/{rid}/approve") as r:
+tests/test_handshake.py:102: [hint_c] assert result["status"] == "approved"
+tests/test_mcp_server.py:31: [MCP] from compute_mcp.mcp_server import _matches
+tests/test_mcp_server.py:82: [MCP] from compute_mcp.mcp_server import _upload_tree
+tests/test_mcp_server.py:105: [MCP] from compute_mcp.mcp_server import _upload_tree
+tests/test_mcp_server.py:125: [MCP] from compute_mcp.mcp_server import _download_tree
+tests/test_route_integration.py:308: [hint_c] decrypt the key.  This pins the user-approved requirement that one factor
+tests/test_ssh_backend.py:167: [hint_b] # A pin must not silently fall back to ~/.ssh/known_hosts: an empty trusted
+tests/test_tunnel.py:62: [hint_d] ssh = SSHConfig(internal_port_min=31000, internal_port_max=31005)
+tests/test_tunnel.py:70: [hint_b] async def test_failover_uses_first_working_route(monkeypatch):
+tests/test_tunnel.py:71: [hint_d] mgr = TunnelManager(SSHConfig(internal_port_min=31200, internal_port_max=31300))
+tests/test_tunnel.py:98: [hint_b] # Make every allocated local port "reachable" so the failover picks the
+tests/test_tunnel.py:110: [hint_d] mgr = TunnelManager(SSHConfig(internal_port_min=31310, internal_port_max=31320))
+tests/test_tunnel.py:134: [hint_d] mgr = TunnelManager(SSHConfig(internal_port_min=31330, internal_port_max=31340))
+tests/test_tunnel.py:171: [hint_d] mgr = TunnelManager(SSHConfig(internal_port_min=31400, internal_port_max=31410))
+tests/test_tunnel.py:304: [hint_d] mgr = TunnelManager(SSHConfig(internal_port_min=31700, internal_port_max=31710))
+tests/test_tunnel.py:353: [hint_d] mgr = TunnelManager(SSHConfig(internal_port_min=31720, internal_port_max=31730))
+tests/test_tunnel.py:389: [hint_d] mgr = TunnelManager(SSHConfig(internal_port_min=31740, internal_port_max=31750))
+tests/test_tunnel.py:431: [hint_d] mgr = TunnelManager(SSHConfig(internal_port_min=31500, internal_port_max=31510))
+tests/test_tunnel.py:450: [hint_d] mgr = TunnelManager(SSHConfig(internal_port_min=31520, internal_port_max=31530))
+tests/test_tunnel.py:462: [hint_d] mgr = TunnelManager(SSHConfig(internal_port_min=31540, internal_port_max=31550))
+tests/test_tunnel.py:512: [hint_d] mgr = TunnelManager(SSHConfig(internal_port_min=31600, internal_port_max=31610))
+tests/test_tunnel.py:530: [hint_d] mgr = TunnelManager(SSHConfig(internal_port_min=31610, internal_port_max=31620))
+tests/test_tunnel.py:554: [hint_d] mgr = TunnelManager(SSHConfig(internal_port_min=31660, internal_port_max=31670))
+tests/test_tunnel.py:557: [SLURM] close_command=("scancel", "--name", "my job"),
+tests/test_tunnel.py:571: [SLURM] assert command == "scancel --name 'my job'"
+tests/test_tunnel.py:579: [hint_d] mgr = TunnelManager(SSHConfig(internal_port_min=31670, internal_port_max=31680))
+tests/test_tunnel.py:581: [SLURM] make_target("hal", ["hal"]), close_command=("scancel",)
+tests/test_tunnel.py:597: [hint_d] mgr = TunnelManager(SSHConfig(internal_port_min=31680, internal_port_max=31690))
+tests/test_tunnel.py:599: [SLURM] make_target("hal", ["hal"]), close_command=("scancel",)

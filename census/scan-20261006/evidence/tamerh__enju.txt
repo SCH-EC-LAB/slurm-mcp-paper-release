@@ -1,0 +1,600 @@
+cmd/enju/bot.go:119: [hint_c] dryRun := fs.Bool("dry-run", false, "Print what would happen without registering or writing files")
+cmd/enju/bot.go:200: [hint_c] if *dryRun {
+cmd/enju/bot.go:205: [hint_c] fmt.Printf("  %-20s [dry-run] would register and stash at %s\n", b.Name, b.Credentials)
+cmd/enju/bot.go:240: [hint_c] if !*dryRun {
+cmd/enju/bot.go:741: [hint_b] // Fallback is os.Stderr, which the supervisor still captures
+cmd/enju/bot_test.go:263: [hint_c] // use — round-trip through it to confirm format compatibility.
+cmd/enju/bot_test.go:315: [hint_c] // confirm writeBotCredentials tightens it.
+cmd/enju/config.go:159: [hint_b] // parseDurationOr returns the parsed duration, or the fallback if
+cmd/enju/config.go:162: [hint_b] func parseDurationOr(s string, fallback time.Duration) time.Duration {
+cmd/enju/config.go:164: [hint_b] return fallback
+cmd/enju/config.go:168: [hint_b] return fallback
+cmd/enju/config.go:229: [hint_b] // fall back to info with no error — config typos shouldn't keep
+cmd/enju/config_test.go:94: [hint_b] fallback time.Duration
+cmd/enju/config_test.go:103: [hint_b] if got := parseDurationOr(c.in, c.fallback); got != c.want {
+cmd/enju/config_test.go:104: [hint_b] t.Errorf("parseDurationOr(%q, %v) = %v, want %v", c.in, c.fallback, got, c.want)
+cmd/enju/dry_run.go:15: [hint_c] // runDryRun is the `enju go --dry-run` entry point. Parses the
+cmd/enju/dry_run.go:25: [hint_c] // parse error or missing required params. Note that dry-run
+cmd/enju/dry_run.go:29: [hint_c] func runDryRun(workflowPath string, params map[string]interface{}, asJSON bool) int {
+cmd/enju/dry_run.go:32: [hint_c] fmt.Fprintf(os.Stderr, "dry-run: %v\n", err)
+cmd/enju/dry_run.go:44: [hint_c] fmt.Fprintf(os.Stderr, "dry-run: %v\n", perr)
+cmd/enju/dry_run.go:49: [hint_c] fmt.Fprintf(os.Stderr, "dry-run: %v\n", cerr)
+cmd/enju/dry_run.go:57: [hint_c] fmt.Fprintf(os.Stderr, "dry-run: %v\n", err)
+cmd/enju/dry_run.go:61: [hint_c] rep := buildDryRunReport(workflowPath, parsed)
+cmd/enju/dry_run.go:67: [hint_c] renderDryRunHuman(os.Stdout, rep)
+cmd/enju/dry_run.go:71: [hint_c] // dryRunReport is the JSON shape and the source of truth for the
+cmd/enju/dry_run.go:75: [hint_c] type dryRunReport struct {
+cmd/enju/dry_run.go:80: [hint_c] Bots         []dryRunBot            `json:"bots,omitempty"`
+cmd/enju/dry_run.go:81: [hint_c] Tasks        []dryRunTask           `json:"tasks"`
+cmd/enju/dry_run.go:85: [hint_c] type dryRunBot struct {
+cmd/enju/dry_run.go:91: [hint_c] // dryRunTask captures the operator-visible shape of one task
+cmd/enju/dry_run.go:95: [hint_c] // "what's the shape of this run going to be?" preview.
+cmd/enju/dry_run.go:96: [hint_c] type dryRunTask struct {
+cmd/enju/dry_run.go:107: [hint_c] func buildDryRunReport(workflowPath string, parsed *enjuYaml.ParsedRun) dryRunReport {
+cmd/enju/dry_run.go:108: [hint_c] rep := dryRunReport{
+cmd/enju/dry_run.go:121: [hint_c] rep.Bots = append(rep.Bots, dryRunBot{
+cmd/enju/dry_run.go:127: [hint_c] // Walk ExpandedTasks in stable order so two dry-runs on the
+cmd/enju/dry_run.go:138: [hint_c] rep.Tasks = append(rep.Tasks, taskInstanceToDryRun(ti))
+cmd/enju/dry_run.go:144: [hint_c] func taskInstanceToDryRun(ti enjuYaml.TaskInstance) dryRunTask {
+cmd/enju/dry_run.go:145: [hint_c] out := dryRunTask{
+cmd/enju/dry_run.go:176: [hint_c] // renderDryRunHuman prints the report in a terminal-friendly
+cmd/enju/dry_run.go:183: [hint_c] func renderDryRunHuman(w io.Writer, r dryRunReport) {
+cmd/enju/dry_run.go:245: [hint_c] fmt.Fprintln(w, "\n(dry-run: nothing was created)")
+cmd/enju/dry_run_test.go:30: [hint_c] func TestBuildDryRunReport_HasTasksAndWarnings(t *testing.T) {
+cmd/enju/dry_run_test.go:53: [hint_c] rep := buildDryRunReport(wf, parsed)
+cmd/enju/dry_run_test.go:62: [hint_c] // they're in the same instance-key bucket — buildDryRunReport
+cmd/enju/go.go:28: [hint_c] //	--dry-run     useful but additive; ship after the core flow.
+cmd/enju/go.go:48: [hint_c] dryRun := fs.Bool("dry-run", false, "Parse the workflow, substitute --params, render the resolved task DAG, and exit. No coord round-trip, no project mutation. Useful in CI and for previewing what `enju go` would create.
+cmd/enju/go.go:96: [hint_c] // --dry-run short-circuits before openCLISession. Doesn't
+cmd/enju/go.go:101: [hint_c] if *dryRun {
+cmd/enju/go.go:102: [hint_c] os.Exit(runDryRun(workflowArg, params, *asJSON))
+cmd/enju/go.go:127: [hint_c] // param coercion --dry-run uses; a failure here exits before
+cmd/enju/go.go:362: [hint_c] // Lives at the cmdGo boundary so dry-run, regular runs, and any
+cmd/enju/go.go:376: [hint_c] "  usage: enju go [--name X] [--run-branch X] [--params k=v,k=v] [--params-file f.json] [--parallel N] [--dry-run] [--json] <workflow.yaml>\n"+
+cmd/enju/go.go:380: [hint_c] return "", fmt.Errorf("usage: enju go [--name X] [--run-branch X] [--params k=v,k=v] [--params-file f.json] [--parallel N] [--dry-run] [--json] <workflow.yaml>  (flags must precede the path; got %d positional args, expec
+cmd/enju/go.go:689: [hint_c] // using the same two-pass param-coercion the --dry-run path uses,
+cmd/enju/go_test.go:99: [hint_b] // the ./enju.yaml fallback when no positional path is supplied.
+cmd/enju/go_test.go:305: [hint_b] t.Fatalf("expected fallback %s, got %s", dir, got)
+cmd/enju/main.go:27: [MCP] "github.com/mark3labs/mcp-go/server"
+cmd/enju/main.go:43: [hint_b] // "dev" fallbacks so no special flags are needed during development.
+cmd/enju/main.go:434: [hint_b] // a typo like "100mss" would otherwise silently fall back
+cmd/enju/main.go:609: [hint_b] // Self-hosted projects without a remote fall back to the
+cmd/enju/main.go:637: [MCP] // the user calls enju_create_project, mcpserver
+cmd/enju/main.go:678: [slurm_ident] // nodes (SLURM, Kubernetes, …) later — the contract is env +
+cmd/enju/main.go:715: [hint_b] // fallbackCoordinatorURL is the default coord URL when nothing
+cmd/enju/main.go:719: [hint_b] const fallbackCoordinatorURL = "http://localhost:8333"
+cmd/enju/main.go:724: [hint_b] return fallbackCoordinatorURL
+cmd/enju/main.go:730: [hint_b] return fallbackCoordinatorURL
+cmd/enju/main.go:733: [hint_b] return fallbackCoordinatorURL
+cmd/enju/main.go:816: [hint_b] // sentinel as a stand-in for the fallback URL so old
+cmd/enju/main.go:822: [hint_b] fallbackCoordinatorURL)
+cmd/enju/main.go:823: [hint_b] creds.Coordinator = fallbackCoordinatorURL
+cmd/enju/main_test.go:118: [hint_b] // TestLoadCredentialsLocalSentinelMigratesToFallbackURL pins
+cmd/enju/main_test.go:122: [hint_b] // the fallback URL (the pinned --local port) and persisted so
+cmd/enju/main_test.go:125: [hint_b] func TestLoadCredentialsLocalSentinelMigratesToFallbackURL(t *testing.T) {
+cmd/enju/main_test.go:130: [hint_b] // Caller asks for the fallback URL (which `enju mcp --local`
+cmd/enju/main_test.go:133: [hint_b] got := loadCredentials(fallbackCoordinatorURL)
+cmd/enju/main_test.go:135: [hint_b] t.Fatal("expected creds to migrate + match fallback URL; got nil")
+cmd/enju/main_test.go:140: [hint_b] if got.Coordinator != fallbackCoordinatorURL {
+cmd/enju/main_test.go:141: [hint_b] t.Errorf("coordinator not migrated to fallback URL: %q", got.Coordinator)
+cmd/enju/main_test.go:152: [hint_b] if onDisk.Coordinator != fallbackCoordinatorURL {
+cmd/enju/main_test.go:154: [hint_b] onDisk.Coordinator, fallbackCoordinatorURL)
+cmd/enju/main_test.go:273: [hint_b] t.Fatalf("empty override should fall back to default, got %q", got)
+cmd/enju/review.go:30: [MCP] // in lockstep with internal/mcpserver/submit.go's
+cmd/enju/review.go:32: [hint_c] var validReviewDecisions = []string{"approve", "request_changes", "reject", "comment"}
+cmd/enju/review.go:38: [hint_c] decision := fs.String("decision", "", `Review decision: "approve", "request_changes", "reject", or "comment". Prompted interactively if omitted.`)
+cmd/enju/review.go:51: [hint_c] Decisions: approve | request_changes | reject | comment
+cmd/enju/review_test.go:81: [MCP] // drift from internal/mcpserver/submit.go's
+cmd/enju/review_test.go:85: [hint_c] for _, v := range []string{"approve", "request_changes", "reject", "comment"} {
+cmd/enju/review_test.go:90: [hint_c] for _, v := range []string{"", "accept", "yes", "no", "request-changes", "APPROVE"} {
+cmd/enju/runs.go:52: [hint_c] // explicit flag is the confirmation (matches MCP — no extra
+cmd/enju/upgrade.go:45: [hint_c] // dry-run path is one boolean rather than threaded through every
+cmd/enju/upgrade.go:50: [hint_c] dryRun        bool
+cmd/enju/upgrade.go:57: [hint_c] dryRun := fs.Bool("dry-run", false, "Print what would happen, but don't modify anything on disk.")
+cmd/enju/upgrade.go:63: [hint_c] dryRun:        *dryRun,
+cmd/enju/upgrade.go:102: [hint_b] // fallback constant: an upgrade that can't verify "what's
+cmd/enju/upgrade.go:190: [hint_c] if opts.dryRun {
+cmd/enju/upgrade.go:191: [hint_c] fmt.Printf("\nDry-run: would replace %s with the new binary.\n", self)
+install.sh:33: [hint_b] # Pinned fallback version used only when the GitHub API call fails
+install.sh:36: [hint_b] FALLBACK_VERSION="v1.0.0"
+install.sh:100: [hint_b] # Download helpers — try curl, fall back to wget
+install.sh:143: [hint_b] # we fall back to FALLBACK_VERSION so curl|sh still ends in a
+install.sh:158: [hint_b] printf 'Could not reach GitHub API; falling back to %s.\n' "$FALLBACK_VERSION"
+install.sh:159: [hint_b] VERSION="$FALLBACK_VERSION"
+install.sh:278: [hint_c] # Confirm by running the installed binary. Falls back to a generic
+internal/bots/auto_run_manager.go:114: [MCP] if b.MCPTools != nil {
+internal/bots/auto_run_manager.go:115: [MCP] allow = b.MCPTools.Allow
+internal/bots/daemon.go:109: [hint_b] // path. runBranch is the fallback source when the iter
+internal/bots/daemon.go:518: [hint_b] // fallback picks up the slack on transient network blips.
+internal/bots/daemon.go:521: [hint_b] // implied the read-time lazy-fetch fallback would
+internal/bots/daemon.go:695: [hint_b] // If the report POST itself fails, fall back to a SINGLE failStreak
+internal/bots/daemon.go:867: [hint_b] // Fall back to the raw template if we can't find a
+internal/bots/daemon.go:1186: [hint_b] // The text-parsing fallback handles the common case of LLMs
+internal/bots/daemon.go:1195: [hint_c] // Trust-but-normalize: handler said "approve" but
+internal/bots/daemon.go:1198: [hint_b] // doesn't match a known verdict, fall back to text
+internal/bots/daemon.go:1344: [hint_c] // approve**"), block-quoted ("> approve"), inline code (`approve`),
+internal/bots/daemon.go:1345: [hint_c] // header ("# Approve"), indented in a code block, or buried
+internal/bots/daemon.go:1362: [hint_c] //     ("...considering reject... DECISION: approve") gets its
+internal/bots/daemon.go:1368: [hint_c] //     the LAST hit — punch-line style ("I conclude X.\napprove")
+internal/bots/daemon.go:1372: [hint_b] //  4. No hit anywhere → fall back to `request_changes` + full
+internal/bots/daemon.go:1373: [hint_c] //     response as rationale. Safer than silent approve when the
+internal/bots/daemon.go:1413: [hint_b] // 3. Fallback.
+internal/bots/daemon.go:1426: [hint_c] //     `+`), and any combination ("> ## **approve**" → "**approve**"
+internal/bots/daemon.go:1427: [hint_c] //     → "approve").
+internal/bots/daemon.go:1461: [hint_c] // Verdict keywords (`approve`, `request_changes`, `reject`,
+internal/bots/daemon.go:1482: [hint_c] // the word "verdict," so LLMs naturally write "Verdict: approve"
+internal/bots/daemon.go:1502: [hint_c] // approve — the design is sound") is recovered via the
+internal/bots/daemon.go:1522: [hint_c] //	"APPROVE"            -> approve
+internal/bots/daemon.go:1523: [hint_c] //	"approve."           -> approve
+internal/bots/daemon.go:1524: [hint_c] //	"Approve:"           -> approve
+internal/bots/daemon.go:1553: [hint_b] // unparseable response is a hard error rather than a fallback.
+internal/bots/daemon_test.go:60: [hint_b] // "escalated"); cvfErr forces the POST-failed fallback path.
+internal/bots/daemon_test.go:342: [hint_b] // "all projects" fallback. This test fails loudly if a future
+internal/bots/daemon_test.go:476: [hint_c] // One submit confirms the iteration completed past the
+internal/bots/daemon_test.go:722: [hint_c] stub := &StubHandler{Response: "APPROVE\nLooks good. Tests pass."}
+internal/bots/daemon_test.go:733: [hint_c] // (matches types.ReviewDecisionApprove). The coord rejects
+internal/bots/daemon_test.go:735: [hint_c] if got.Decision != "approve" {
+internal/bots/daemon_test.go:736: [hint_c] t.Errorf("Decision: got %q, want approve", got.Decision)
+internal/bots/daemon_test.go:745: [hint_c] // inline "approve" line AND a final "DECISION: approve" marker.
+internal/bots/daemon_test.go:748: [hint_c] // to request_changes despite the LLM clearly intending approve.
+internal/bots/daemon_test.go:757: [hint_c] "approve\n" +
+internal/bots/daemon_test.go:761: [hint_c] "DECISION: approve"
+internal/bots/daemon_test.go:768: [hint_c] if got.Decision != "approve" {
+internal/bots/daemon_test.go:769: [hint_c] t.Errorf("Decision: got %q, want approve (DECISION: marker should win, not the first-line preamble)", got.Decision)
+internal/bots/daemon_test.go:776: [hint_c] // Last-line bare keyword: LLM concludes with "I conclude X.\n\napprove".
+internal/bots/daemon_test.go:782: [hint_c] "approve"
+internal/bots/daemon_test.go:788: [hint_c] if got := fc.submits[0].Decision; got != "approve" {
+internal/bots/daemon_test.go:789: [hint_c] t.Errorf("Decision: got %q, want approve (last-line bare keyword)", got)
+internal/bots/daemon_test.go:801: [hint_c] "DECISION: approve"
+internal/bots/daemon_test.go:807: [hint_c] if got := fc.submits[0].Decision; got != "approve" {
+internal/bots/daemon_test.go:812: [hint_b] // True-fallback case: NO recognizable verdict anywhere. LLM was
+internal/bots/daemon_test.go:813: [hint_b] // genuinely confused. Daemon must fall back to request_changes
+internal/bots/daemon_test.go:826: [hint_b] t.Errorf("Decision: got %q, want request_changes (safe fallback for response with no verdict anywhere)", got.Decision)
+internal/bots/daemon_test.go:845: [hint_b] // would hit the request_changes fallback. With it, the
+internal/bots/daemon_test.go:851: [hint_c] stub.PrefillDecision = "APPROVE" // weird casing on purpose
+internal/bots/daemon_test.go:857: [hint_c] if got.Decision != "approve" {
+internal/bots/daemon_test.go:858: [hint_c] t.Errorf("Decision: got %q, want approve (structured output normalized)", got.Decision)
+internal/bots/daemon_test.go:873: [hint_c] stub := &StubHandler{Response: "DECISION: approve"}
+internal/bots/daemon_test.go:879: [hint_c] if got := fc.submits[0].Decision; got != "approve" {
+internal/bots/daemon_test.go:880: [hint_c] t.Errorf("Decision: got %q, want approve (text parse should have rescued the bad structured output)", got)
+internal/bots/daemon_test.go:901: [hint_c] //   **DECISION: approve**
+internal/bots/daemon_test.go:912: [hint_c] "**DECISION: approve**"
+internal/bots/daemon_test.go:918: [hint_c] if got := fc.submits[0].Decision; got != "approve" {
+internal/bots/daemon_test.go:919: [hint_c] t.Errorf("Decision: got %q, want approve (markdown bolding around DECISION: must not block recognition)", got)
+internal/bots/daemon_test.go:933: [hint_c] {"bold-on-decision-marker", "**DECISION: approve**", "approve"},
+internal/bots/daemon_test.go:935: [hint_c] // Showcase reviewer-bot writes "Verdict: approve" at the
+internal/bots/daemon_test.go:940: [hint_b] // scan → no bare line → request_changes fallback →
+internal/bots/daemon_test.go:942: [hint_c] {"verdict-marker-leading", "Verdict: approve", "approve"},
+internal/bots/daemon_test.go:943: [hint_c] {"verdict-marker-uppercase", "VERDICT: approve", "approve"},
+internal/bots/daemon_test.go:944: [hint_c] {"verdict-marker-buried-after-prose", "Spot-checking the body for factual errors:\n- All quantitative claims trace.\n\nVerdict: approve", "approve"},
+internal/bots/daemon_test.go:945: [hint_c] {"verdict-marker-bold", "**Verdict: approve**", "approve"},
+internal/bots/daemon_test.go:947: [hint_c] {"bold-on-bare-keyword", "**approve**", "approve"},
+internal/bots/daemon_test.go:948: [hint_c] {"underscore-emphasis", "_approve_", "approve"},
+internal/bots/daemon_test.go:949: [hint_c] {"inline-code", "`approve`", "approve"},
+internal/bots/daemon_test.go:950: [hint_c] {"strikethrough", "~~approve~~", "approve"},
+internal/bots/daemon_test.go:951: [hint_c] {"atx-header-level1", "# Approve", "approve"},
+internal/bots/daemon_test.go:952: [hint_c] {"atx-header-level3", "### approve", "approve"},
+internal/bots/daemon_test.go:953: [hint_c] {"blockquote-marker", "> DECISION: approve", "approve"},
+internal/bots/daemon_test.go:954: [hint_c] {"nested-blockquote-emphasis", "> > **approve**", "approve"},
+internal/bots/daemon_test.go:955: [hint_c] {"list-bullet-dash", "- approve", "approve"},
+internal/bots/daemon_test.go:956: [hint_c] {"list-bullet-asterisk", "* approve", "approve"},
+internal/bots/daemon_test.go:957: [hint_c] {"deep-indent", "        DECISION: approve", "approve"},
+internal/bots/daemon_test.go:959: [hint_c] {"keyword-buried-after-prose", "After thorough review:\n\n# approve", "approve"},
+internal/bots/daemon_test.go:1001: [hint_c] {"APPROVE", "approve"},
+internal/bots/daemon_test.go:1002: [hint_c] {"approve.", "approve"},
+internal/bots/daemon_test.go:1003: [hint_c] {"Approve:", "approve"},
+internal/bots/daemon_test.go:1310: [hint_b] fc.metaByID["1:1:t"].Prompt = "fallback template"
+internal/bots/daemon_test.go:1317: [hint_b] if stub.Inputs[0].Prompt != "fallback template" {
+internal/bots/daemon_test.go:1318: [hint_b] t.Errorf("expected fallback to template, got %q", stub.Inputs[0].Prompt)
+internal/bots/handler.go:64: [hint_c] // an option, a review handler emits APPROVE/REQUEST_CHANGES);
+internal/bots/handler.go:144: [hint_c] //     conventions ("VERDICT: approve" instead of "DECISION:").
+internal/bots/handler.go:160: [hint_c] //     of approve/request_changes/reject/comment (lowercase). The
+internal/bots/handler.go:170: [hint_b] // empty triggers the daemon's text-parsing fallback over
+internal/bots/handler_stub.go:27: [hint_b] // fallback is bypassed. Tests use this to exercise the
+internal/bots/handler_stub.go:40: [hint_c] // it to confirm the daemon reached the handler step.
+internal/bots/handler_stub.go:44: [hint_c] // inspect it to confirm the daemon rendered the prompt /
+internal/bots/handler_subprocess.go:112: [hint_b] // without a second fallback).
+internal/bots/handler_subprocess.go:142: [MCP] if b.MCPTools != nil {
+internal/bots/handler_subprocess.go:143: [MCP] h.AllowTools = append(h.AllowTools, b.MCPTools.Allow...)
+internal/bots/handler_subprocess.go:245: [hint_b] // effectiveBinary; trust it. No second-place fallback.
+internal/bots/handler_subprocess_test.go:255: [MCP] // own. A bot with Model + MCPTools set but no Args: list
+internal/bots/handler_subprocess_test.go:274: [MCP] MCPTools: &MCPTools{Allow: []string{"Read", "Edit"}},
+internal/bots/handler_subprocess_test.go:570: [MCP] MCPTools:     &MCPTools{Allow: []string{"Read", "Write"}},
+internal/bots/handler_subprocess_test.go:659: [hint_b] // fallback contract: when an operator authors an absolute path
+internal/bots/handler_subprocess_test.go:926: [hint_b] // the no-fallback contract: when PrepareLLMClaimCWD returns ""
+internal/bots/handler_subprocess_test.go:929: [hint_b] // worktree to fall back to in the plumbing-everywhere model —
+internal/bots/handler_subprocess_test.go:945: [hint_b] t.Errorf("handler Workspace: got %q, want empty (no fallback to persistent worktree)", got)
+internal/bots/handler_test.go:85: [MCP] MCPTools: &MCPTools{Allow: []string{"Read", "Edit"}},
+internal/bots/handler_test.go:93: [MCP] func TestSubprocessHandler_NilMCPToolsMeansNoAllowlist(t *testing.T) {
+internal/bots/handler_test.go:97: [MCP] t.Errorf("nil MCPTools should produce no allowlist; got %v", h.AllowTools)
+internal/bots/handler_test.go:102: [hint_c] s := &StubHandler{Response: "APPROVE"}
+internal/bots/handler_test.go:107: [hint_c] if out.Response != "APPROVE" {
+internal/bots/handler_test.go:108: [hint_c] t.Errorf("Response: got %q, want APPROVE", out.Response)
+internal/bots/manifest.go:66: [MCP] // MCPTools declares which tools the bot's MCP host should
+internal/bots/manifest.go:76: [MCP] // (empty list → validation error). See MCPTools doc for
+internal/bots/manifest.go:78: [MCP] MCPTools *MCPTools `yaml:"mcp_tools,omitempty"`
+internal/bots/manifest.go:113: [MCP] //   {{allowed_tools}}     Bot.MCPTools.Allow joined with ","
+internal/bots/manifest.go:207: [MCP] // MCPTools holds the per-bot tool allowlist the runner pins on
+internal/bots/manifest.go:210: [MCP] // Three states matter, distinguished via *MCPTools (pointer):
+internal/bots/manifest.go:212: [MCP] //   - mcp_tools section omitted entirely (Bot.MCPTools == nil) →
+internal/bots/manifest.go:226: [MCP] // land as the zero value of a value-typed field. With *MCPTools,
+internal/bots/manifest.go:227: [MCP] // nil ↔ omitted and &MCPTools{Allow: []} ↔ explicit-empty.
+internal/bots/manifest.go:228: [MCP] type MCPTools struct {
+internal/bots/manifest.go:398: [hint_d] m.Version = 1
+internal/bots/manifest.go:515: [MCP] // Reject explicit empty allowlists. See MCPTools doc
+internal/bots/manifest.go:521: [MCP] if b.MCPTools != nil && len(b.MCPTools.Allow) == 0 {
+internal/bots/manifest_test.go:109: [MCP] if b.MCPTools == nil {
+internal/bots/manifest_test.go:110: [MCP] t.Fatal("mcp_tools section was set, MCPTools should be non-nil")
+internal/bots/manifest_test.go:112: [MCP] if got := b.MCPTools.Allow; len(got) != 4 {
+internal/bots/manifest_test.go:117: [MCP] func TestLoad_MCPToolsOmitted_NilPointer(t *testing.T) {
+internal/bots/manifest_test.go:132: [MCP] if m.Bots[0].MCPTools != nil {
+internal/bots/manifest_test.go:133: [MCP] t.Errorf("MCPTools should be nil when section omitted, got %+v", m.Bots[0].MCPTools)
+internal/bots/manifest_test.go:159: [hint_d] // codes Manifest.Version = 1 in FromInlineNode — the workflow
+internal/bots/manifest_test.go:166: [hint_d] // continue to load (Resolve sets version=1 silently).
+internal/bots/manifest_test.go:271: [hint_c] // TestValidate_StubHandlerSkipsArgsGate confirms the gate is scoped
+internal/bots/manifest_test.go:762: [hint_b] // shape (`agents: []`): same outcome as absent — fall back to
+internal/bots/manifest_test.go:835: [hint_b] // LoadPreferringInline and the standalone bots.yaml fallback it
+internal/bots/supervisor.go:155: [hint_b] // expired and we had to fall back to Process.Kill. Read
+internal/bots/supervisor_test.go:164: [hint_b] func TestSupervisor_StopHardKillFallback(t *testing.T) {
+internal/bots/supervisor_test.go:167: [hint_b] // shutdown. Supervisor should fall back to hard-kill after
+internal/common/artifactpath/artifactpath.go:9: [hint_c] //   - `enju go --dry-run`        (parse-time, with params)
+internal/common/format/failed_retryable_render_test.go:50: [hint_b] t.Errorf("failed_retryable node should carry the ↻ glyph (not the '?' fallback); got:\n%s", body)
+internal/common/format/format.go:397: [hint_b] // Fallback: earlier error shape from other handlers
+internal/common/format/format.go:510: [hint_b] // Fall back to run_id only if run_seq is absent (older
+internal/common/format/format.go:570: [MCP] categoryOrder := []string{"tools", "packages", "mcp_servers", "env_vars", "files", "network", "resources", "custom"}
+internal/common/format/format.go:863: [hint_b] // Fall back to the plain extractor for legacy typed
+internal/common/format/format.go:1280: [hint_c] if approves, hasApproves := tally["approves"].(float64); hasApproves {
+internal/common/format/format.go:1283: [hint_c] b.WriteString(fmt.Sprintf("  Reviews: %d approve / %d reject / %d total\n",
+internal/common/format/format.go:1284: [hint_c] int(approves), int(rejects), int(total)))
+internal/common/format/format.go:1427: [hint_c] case decision == "approve":
+internal/common/format/format.go:1428: [hint_c] b.WriteString(fmt.Sprintf("✓ Review approved: %s\n", taskID))
+internal/common/format/format.go:2128: [hint_c] // merge confirmation." Renders as a distinct
+internal/common/format/format.go:2462: [hint_b] // shape, not color). typeOther is the neutral fallback for
+internal/common/format/format.go:2476: [hint_b] // actions (and merge_resolve) fall back to the neutral class.
+internal/common/format/format.go:2773: [hint_b] // Prefer absolute path; fall back to relative.
+internal/common/format/format.go:2782: [hint_c] if preview, _ := task["_review_target_preview"].(string); preview != "" {
+internal/common/format/format.go:2783: [hint_c] b.WriteString(fmt.Sprintf("  Preview:  %s\n", preview))
+internal/common/format/format.go:2788: [hint_c] case "approve":
+internal/common/format/format.go:2789: [hint_c] b.WriteString("  Decision: ✓ approved\n")
+internal/common/format/format.go:2945: [hint_c] // got request_changes; iter 2 took 12m and was approved"
+internal/common/format/format.go:3200: [hint_c] approves := int(JsonFloat(contrib["review_approves"]))
+internal/common/format/format.go:3216: [hint_c] b.WriteString(fmt.Sprintf("Reviews:   %d given (%d approve, %d reject)\n", reviews, approves, rejects))
+internal/common/format/format.go:3351: [hint_c] // review tasks get "Review" header + "approves/rejects" tally
+internal/common/format/format.go:3363: [hint_c] // can confirm "your vote landed." Once the task resolves
+internal/common/format/format.go:3800: [hint_c] // /citizens/by-username/{user}/profile. Single-line confirm
+internal/common/format/format.go:3803: [hint_b] func UpdateProfileResult(data []byte, fallbackLabel string) string {
+internal/common/format/format.go:3808: [hint_b] return fmt.Sprintf("✓ Profile updated: %s", fallbackLabel)
+internal/common/format/format.go:3853: [hint_c] // /projects/{p}/issues. Single-line confirmation with the
+internal/common/format/format.go:3869: [hint_c] // surface a short confirmation with the new severity.
+internal/common/format/format.go:3896: [hint_c] // post-update used/max so the caller can confirm the new cap.
+internal/common/format/iter_render_test.go:47: [hint_c] {"seq":2,"citizen":"alice","outcome":"completed","review_decision":"approve","duration_ms":900000}
+internal/common/format/iter_render_test.go:60: [hint_c] if !strings.Contains(out, "approve") {
+internal/common/format/sync_conflict_render_test.go:89: [hint_b] // Fallback: payload without run_seq still renders (run_id).
+internal/common/format/sync_conflict_render_test.go:92: [hint_b] t.Errorf("missing run_seq should fall back to run_id, got:\n%s", got)
+internal/common/layout/layout.go:231: [MCP] // RunTemplateSnapshotDir, and the mcpserver graph/events
+internal/common/layout/layout.go:251: [hint_b] //  3. Fallback "run" when neither source produces a usable slug.
+internal/common/oplog/doc.go:7: [hint_b] //   - A verb does N steps in sequence, with fallbacks. When something
+internal/common/oplog/trace.go:131: [hint_b] // (or doesn't fit the step model — e.g. "all fallbacks exhausted").
+internal/common/template/resolve.go:214: [hint_b] // empty strings; unknown shapes fall back to JSON. Exported so
+internal/common/types/review.go:25: [hint_c] //   - Approve: counts toward the resolve threshold.
+internal/common/types/review.go:35: [hint_c] ReviewDecisionApprove        ReviewDecision = "approve"
+internal/common/types/review.go:46: [hint_c] case ReviewDecisionApprove, ReviewDecisionReject,
+internal/common/yaml/container_test.go:223: [hint_b] // silently fall back to docker.
+internal/common/yaml/container_test.go:327: [slurm_ident] // the roadmap. slurm is NO LONGER here: it ships in this
+internal/common/yaml/container_test.go:355: [slurm_ident] // TestParseExecutorSlurmAccepted — slurm now parses (the
+internal/common/yaml/container_test.go:358: [slurm_ident] func TestParseExecutorSlurmAccepted(t *testing.T) {
+internal/common/yaml/container_test.go:360: [slurm_ident] name: "executor slurm"
+internal/common/yaml/container_test.go:366: [slurm_ident] executor: slurm
+internal/common/yaml/container_test.go:382: [slurm_ident] if tk.Executor != "slurm" {
+internal/common/yaml/container_test.go:457: [slurm_ident] // catching the author who flips executor: slurm→local (or off)
+internal/common/yaml/container_test.go:464: [slurm_ident] // executor is set (executor: slurm on a non-compute task is
+internal/common/yaml/container_test.go:524: [slurm_ident] executor: slurm
+internal/common/yaml/container_test.go:539: [slurm_ident] executor: slurm
+internal/common/yaml/container_test.go:561: [slurm_ident] // string SLURM knobs + sbatch_extra is a documented author
+internal/common/yaml/container_test.go:571: [slurm_ident] description: "SLURM partition"
+internal/common/yaml/container_test.go:580: [slurm_ident] executor: slurm
+internal/common/yaml/defaults_test.go:63: [hint_c] // TestDefaultsAssignTo_ListForm confirms the default accepts a
+internal/common/yaml/include.go:44: [hint_c] // exposed so the `enju validate` and `enju go --dry-run` paths,
+internal/common/yaml/include.go:52: [hint_c] // --dry-run succeed on a workflow whose run-create path resolves
+internal/common/yaml/include_test.go:151: [hint_c] // is rejected on the validate/--dry-run path — keeping it honest
+internal/common/yaml/parse.go:55: [hint_b] // error. Optional params fall back to their declared default.
+internal/common/yaml/parse.go:547: [slurm_ident] // the string-valued SLURM knobs (partition / time / mem) and
+internal/common/yaml/parse.go:549: [slurm_ident] // `partition: "{{slurm_partition}}"` or
+internal/common/yaml/parser.go:60: [hint_c] // (default, first reject resolves as reject), "majority-approve"
+internal/common/yaml/parser.go:61: [hint_c] // (more than half must approve), "unanimous-approve" (all must
+internal/common/yaml/parser.go:62: [hint_c] // approve), and "percent:N" where N is 1..100 (at least N% must
+internal/common/yaml/parser.go:63: [hint_c] // approve). Case-insensitive. Left as a separate function from
+internal/common/yaml/parser.go:70: [hint_c] case "any-reject-kills", "majority-approve", "unanimous-approve":
+internal/common/yaml/parser.go:84: [hint_c] return fmt.Errorf("invalid review threshold %q (must be 'any-reject-kills', 'majority-approve', 'unanimous-approve', or 'percent:N')", s)
+internal/common/yaml/parser_test.go:569: [hint_c] // second approve would refuse, after the YAML author has already
+internal/common/yaml/parser_test.go:601: [hint_c] // TestParseAcceptsReviewOfReviewSequentialChain confirms that
+internal/common/yaml/parser_test.go:713: [hint_c] prompt: "Approve or reject."
+internal/common/yaml/parser_test.go:1356: [hint_c] // via review approval/rejection).
+internal/common/yaml/parser_test.go:1826: [hint_b] // provided; optional params fall back to their declared
+internal/common/yaml/parser_test.go:1980: [hint_d] // would want to scale from N=1 to N=many without enumerating
+internal/common/yaml/parser_test.go:2557: [hint_c] // TestParseAcceptsSerialOverlappingWrites confirms the lint only
+internal/common/yaml/star_record_test.go:89: [hint_b] // stringifyParamValue's %v fallback must turn float64(7) into
+internal/common/yaml/types.go:52: [hint_b] // FromInlineNode treats as "no inline bots, fall back to
+internal/common/yaml/types.go:567: [hint_b] // try-decode/fallback dance that would swallow real errors.
+internal/common/yaml/types.go:659: [slurm_ident] // the MCP session — SLURM submissions, multi-hour pipelines,
+internal/common/yaml/types.go:744: [SLURM] // (today's behavior, unchanged). "slurm" → an sbatch job on
+internal/common/yaml/types.go:749: [slurm_ident] // executor: slurm implies async semantics — a queued job is
+internal/common/yaml/types.go:759: [slurm_ident] // Resources declares the SLURM ask for an executor: slurm
+internal/common/yaml/types.go:764: [slurm_ident] // case, not all of SLURM. Param refs are resolved at
+internal/common/yaml/types.go:767: [slurm_ident] // Only meaningful with executor: slurm; validateTaskResources
+internal/common/yaml/types.go:780: [hint_c] // a hard extraction is flakier than a one-line confirm.
+internal/common/yaml/types.go:843: [hint_c] // the target's output, makes an approve/reject decision, and
+internal/common/yaml/types.go:966: [slurm_ident] // Resources is the SLURM ask for an executor: slurm compute
+internal/common/yaml/types.go:968: [slurm_ident] // model the common case, not all of SLURM. Empty/zero fields
+internal/common/yaml/types.go:969: [SLURM] // are omitted from the generated #SBATCH header (SLURM applies
+internal/common/yaml/types.go:977: [slurm_ident] // effective executor is slurm.
+internal/common/yaml/types.go:988: [slurm_ident] // validator (slurm wants at least a partition or time in
+internal/common/yaml/types.go:989: [slurm_ident] // practice, but we don't force it — SLURM has site defaults)
+internal/common/yaml/types.go:990: [SLURM] // and by the SBATCH-header generator to stay terse.
+internal/common/yaml/validate.go:144: [hint_b] // enough to warrant the structural fallback check.
+internal/common/yaml/validate.go:696: [hint_c] // Called for every param after the type is confirmed valid.
+internal/common/yaml/validate.go:1032: [slurm_ident] // "" / "local" (host fork — today's behavior) and "slurm"
+internal/common/yaml/validate.go:1033: [SLURM] // (sbatch job). Kubernetes / AWS Batch / GCP Batch stay
+internal/common/yaml/validate.go:1038: [slurm_ident] // the enum check and the slurm-ask check stay independent.
+internal/common/yaml/validate.go:1047: [slurm_ident] case "local", "slurm":
+internal/common/yaml/validate.go:1050: [slurm_ident] return fmt.Errorf("task %q: executor %q is not yet supported (only \"local\" and \"slurm\" are available). "+
+internal/common/yaml/validate.go:1057: [slurm_ident] // it only means anything for executor: slurm. A resources
+internal/common/yaml/validate.go:1064: [slurm_ident] // The field values themselves are NOT grammar-checked: SLURM
+internal/common/yaml/validate.go:1076: [slurm_ident] if t.Executor != "slurm" {
+internal/common/yaml/validate.go:1081: [slurm_ident] return fmt.Errorf("task %q: resources: is set but executor is %q — resource asks only apply to executor: slurm (a host fork takes whatever the host has)", t.ID, ex)
+internal/common/yaml/validate.go:1109: [slurm_ident] // executor. A queued/remote job (slurm, …) can never be
+internal/common/yaml/validate.go:1110: [slurm_ident] // synchronous — the execute_task call can't block on the SLURM
+internal/common/yaml/validate.go:1183: [hint_c] // first approve advances main to review_a's tip, then the
+internal/common/yaml/validate.go:1184: [hint_c] // second approve attempts to FF main → review_b's tip — which
+internal/common/yaml/validate.go:1202: [hint_c] // rejection beats silent breakage on the second approve.
+internal/common/yaml/validate.go:1218: [hint_c] "(would produce non-FF merge on the second approve). "+
+internal/common/yaml/validate.go:1222: [hint_c] "approve in turn).",
+internal/common/yaml/validate.go:1378: [hint_c] // and `enju go --dry-run` reject the exact YAML the create path
+internal/common/yaml/vote_option_json_test.go:34: [hint_b] // fallback) so the failure message names the cause.
+internal/common/yaml/write_artifacts_test.go:63: [hint_c] // TestWriteArtifactsYAMLMixedList confirms that shorthand and
+internal/common/yaml/write_artifacts_test.go:242: [hint_c] // TestWriteArtifactsYAMLPatternForms confirms the YAML parser
+internal/coordinator/api/cascade.go:163: [hint_d] // handleTallyTask forces a tally evaluation on a collecting
+internal/coordinator/api/cascade.go:169: [hint_d] // to re-trigger the evaluation.
+internal/coordinator/api/citizens.go:39: [hint_b] // Safety valve — after way too many collisions, fall back to a
+internal/coordinator/api/projects.go:220: [MCP] // names are unchanged; see internal/mcpserver/server.go for the new
+internal/coordinator/api/router.go:66: [hint_b] // enju.conf. Zero values fall back to documented defaults.
+internal/coordinator/api/runs.go:73: [hint_b] //  - empty → fall back to the project's DefaultBranch
+internal/coordinator/api/submit.go:42: [hint_c] // of "approve" / "reject". Ignored on non-review tasks. An empty
+internal/coordinator/api/submit.go:222: [hint_d] // scheduler re-evaluation, run completion. No git operations here.
+internal/coordinator/dagcache/cache_test.go:182: [hint_d] const N = 32
+internal/coordinator/engine/descriptor_test.go:58: [hint_c] {CitizenID: 10, Option: "approve", CommitSHA: "sha10"},
+internal/coordinator/engine/layout_test.go:62: [hint_b] // TestComputeResultDirEmptySlugFallback — an empty slug (e.g.
+internal/coordinator/engine/layout_test.go:65: [hint_b] // fallback every helper relies on.
+internal/coordinator/engine/layout_test.go:66: [hint_b] func TestComputeResultDirEmptySlugFallback(t *testing.T) {
+internal/coordinator/engine/layout_test.go:70: [hint_b] t.Errorf("empty slug fallback: got %q want %q", got, want)
+internal/coordinator/engine/layout_test.go:124: [hint_b] t.Errorf("malformed params fallback: got %q want %q", got, want)
+internal/coordinator/engine/layout_test.go:153: [hint_b] // Empty slug → "run" fallback, same as the result-dir
+internal/coordinator/engine/layout_test.go:156: [hint_b] t.Errorf("empty slug fallback: got %q", got)
+internal/coordinator/engine/layout_test.go:162: [hint_b] // run name → "run" fallback. Every branch is asserted here
+internal/coordinator/engine/layout_test.go:174: [hint_b] // fallback only.
+internal/coordinator/engine/layout_test.go:178: [hint_b] {"slug fallback on empty", "", "", "run"},
+internal/coordinator/engine/layout_test.go:180: [hint_b] // Directory path with no name: fall back to dir basename.
+internal/coordinator/engine/layout_test.go:190: [hint_b] // Only whitespace/punctuation → "run" fallback.
+internal/coordinator/engine/materialize.go:1110: [slurm_ident] // marshalResources JSON-encodes the SLURM ask so it round-trips
+internal/coordinator/engine/store.go:3: [hint_d] // performs computations (tally evaluation, cascade walks,
+internal/coordinator/engine/submit.go:163: [hint_c] // transition (applySetTaskState for tally / review-approve
+internal/coordinator/engine/submit_orchestrate.go:102: [hint_c] return "", "", "", 0, fmt.Errorf(`decision is required on action:review tasks (must be "approve", "request_changes", "reject", or "comment")`)
+internal/coordinator/engine/submit_orchestrate.go:104: [hint_c] return "", "", "", 0, fmt.Errorf(`decision %q is invalid (must be "approve", "request_changes", "reject", or "comment")`, req.Decision)
+internal/coordinator/engine/submit_orchestrate.go:200: [hint_d] // evaluation (vote/review), and resolution decisions. Pure
+internal/coordinator/engine/submit_test.go:128: [hint_c] TaskID: "t1", Decision: "approve",
+internal/coordinator/engine/submit_test.go:133: [hint_c] if decision != "approve" {
+internal/coordinator/engine/submit_test.go:134: [hint_c] t.Errorf("expected approve, got %q", decision)
+internal/coordinator/engine/submit_tracked_test.go:9: [hint_c] // TestComputePostSubmitActionsTrackedRouting confirms that
+internal/coordinator/engine/tally.go:18: [hint_c] Verdict      store.ReviewDecision // approve / reject / request_changes when Resolved
+internal/coordinator/engine/tally.go:19: [hint_c] Approves     int
+internal/coordinator/engine/tally.go:46: [hint_c] //     approves with quorum met resolves as approve.
+internal/coordinator/engine/tally.go:47: [hint_c] //   - "unanimous-approve": all reviewers must approve. Any
+internal/coordinator/engine/tally.go:50: [hint_c] //   - "majority-approve": strictly more than half of
+internal/coordinator/engine/tally.go:51: [hint_c] //     submitted reviews must be approve. Short-circuits as
+internal/coordinator/engine/tally.go:53: [hint_c] //     with citizens: 3, 2 approves resolve immediately
+internal/coordinator/engine/tally.go:56: [hint_c] //     or citizens count) must approve. Short-circuits when
+internal/coordinator/engine/tally.go:60: [hint_c] // approve-path can resolve. The reject-path short-circuits
+internal/coordinator/engine/tally.go:71: [hint_c] case store.ReviewDecisionApprove:
+internal/coordinator/engine/tally.go:72: [hint_c] out.Approves++
+internal/coordinator/engine/tally.go:110: [hint_c] if out.Approves < needed {
+internal/coordinator/engine/tally.go:111: [hint_c] out.Reason = fmt.Sprintf("approvals not yet at quorum (%d of %d)", out.Approves, needed)
+internal/coordinator/engine/tally.go:115: [hint_c] out.Verdict = store.ReviewDecisionApprove
+internal/coordinator/engine/tally.go:116: [hint_c] case policy == "unanimous-approve":
+internal/coordinator/engine/tally.go:122: [hint_c] if out.Approves < needed {
+internal/coordinator/engine/tally.go:123: [hint_c] out.Reason = fmt.Sprintf("unanimous approval not yet at quorum (%d of %d)", out.Approves, needed)
+internal/coordinator/engine/tally.go:127: [hint_c] out.Verdict = store.ReviewDecisionApprove
+internal/coordinator/engine/tally.go:128: [hint_c] case policy == "majority-approve":
+internal/coordinator/engine/tally.go:129: [hint_c] if out.Approves*2 > needed {
+internal/coordinator/engine/tally.go:131: [hint_c] out.Verdict = store.ReviewDecisionApprove
+internal/coordinator/engine/tally.go:143: [hint_c] out.Reason = fmt.Sprintf("majority not yet decidable (%d approve, %d reject, waiting for %d more)",
+internal/coordinator/engine/tally.go:144: [hint_c] out.Approves, out.Rejects, pending)
+internal/coordinator/engine/tally.go:152: [hint_c] requiredApproves := (pct*needed + 99) / 100
+internal/coordinator/engine/tally.go:153: [hint_c] if out.Approves >= requiredApproves {
+internal/coordinator/engine/tally.go:155: [hint_c] out.Verdict = store.ReviewDecisionApprove
+internal/coordinator/engine/tally.go:162: [hint_c] if out.Approves+pending < requiredApproves {
+internal/coordinator/engine/tally.go:168: [hint_c] pct, out.Approves, requiredApproves)
+internal/coordinator/engine/tally_test.go:13: [hint_c] {Option: "approve"},
+internal/coordinator/engine/tally_test.go:37: [hint_c] {Option: "approve"},
+internal/coordinator/engine/tally_test.go:38: [hint_c] {Option: "approve"},
+internal/coordinator/engine/tally_test.go:46: [hint_c] VoteThreshold: "majority-approve",
+internal/coordinator/engine/tally_test.go:52: [hint_c] if !out.Resolved || out.Verdict != "approve" {
+internal/coordinator/engine/tally_test.go:53: [hint_c] t.Errorf("expected short-circuit approve (2 of 3), got %+v", out)
+internal/coordinator/engine/tally_test.go:83: [hint_c] func TestEvaluateReviewTallyUnanimousApprove(t *testing.T) {
+internal/coordinator/engine/tally_test.go:87: [hint_c] {Option: "approve"},
+internal/coordinator/engine/tally_test.go:88: [hint_c] {Option: "approve"},
+internal/coordinator/engine/tally_test.go:89: [hint_c] {Option: "approve"},
+internal/coordinator/engine/tally_test.go:95: [hint_c] ID: "t1", Citizens: 3, VoteThreshold: "unanimous-approve",
+internal/coordinator/engine/tally_test.go:101: [hint_c] if !out.Resolved || out.Verdict != "approve" {
+internal/coordinator/engine/tally_test.go:102: [hint_c] t.Errorf("expected resolved=approve, got %+v", out)
+internal/coordinator/engine/tally_test.go:110: [hint_c] {Option: "approve"},
+internal/coordinator/engine/tally_test.go:117: [hint_c] ID: "t1", Citizens: 3, VoteThreshold: "unanimous-approve",
+internal/coordinator/engine/tally_test.go:132: [hint_c] {Option: "approve"},
+internal/coordinator/engine/tally_test.go:133: [hint_c] {Option: "approve"},
+internal/coordinator/engine/tally_test.go:134: [hint_c] {Option: "approve"},
+internal/coordinator/engine/tally_test.go:147: [hint_c] if !out.Resolved || out.Verdict != "approve" {
+internal/coordinator/engine/tally_test.go:169: [hint_c] // 2 rejects out of 3 needed. Even if the third approves,
+internal/coordinator/engine/tally_test.go:180: [hint_c] {Option: "approve"},
+internal/coordinator/engine/validate_create_parity_test.go:17: [hint_c] // case we confirm the create path fails AND that the parse-time
+internal/coordinator/engine/validate_create_parity_test.go:131: [hint_c] // And the params-aware parse (enju go --dry-run /
+internal/coordinator/service/accept.go:50: [hint_c] // support the review-approve-flips-upstream case; the state
+internal/coordinator/service/accept_task.go:22: [hint_c] //     empty so there's nothing for the fat-client to confirm,
+internal/coordinator/service/accept_task.go:26: [hint_c] //     the run branch. Review-approve case calls the helper
+internal/coordinator/service/citizen_contributions.go:20: [hint_c] ReviewApproves   int          `json:"review_approves"`
+internal/coordinator/service/citizen_contributions.go:64: [hint_c] ReviewApproves:   summary.ReviewApproves,
+internal/coordinator/service/claim.go:102: [hint_b] // e.g. minimal test scaffolding) fall back to the global
+internal/coordinator/service/claim.go:152: [hint_b] // scaffolding) so the caller can fall back to a global lookup and
+internal/coordinator/service/create_run.go:241: [hint_b] // shapes: empty (use project default, fallback "main") or
+internal/coordinator/service/cycle_budget.go:13: [hint_c] // the caller can confirm.
+internal/coordinator/service/declared_artifacts_test.go:29: [hint_c] const branch = "preview"
+internal/coordinator/service/invalidate.go:184: [hint_d] // Run-state re-evaluation (with auto-triage hook on idle).
+internal/coordinator/service/list_projects.go:23: [hint_b] // the freshness fallback (matches the original spec for the
+internal/coordinator/service/profile.go:28: [hint_c] ReviewApproves int              `json:"review_approves"`
+internal/coordinator/service/profile.go:68: [hint_c] ReviewApproves: summary.ReviewApproves,
+internal/coordinator/service/reconcile.go:204: [hint_c] // branch — by definition the merge has confirmed before the
+internal/coordinator/service/remediation.go:43: [hint_c] // values (Approve, Comment) short-circuit to (nil, false).
+internal/coordinator/service/report_merge.go:62: [hint_c] //  4. Review-approve composition: when the merged task is a
+internal/coordinator/service/report_merge.go:63: [hint_c] //     review with an approve verdict, the merge carries the
+internal/coordinator/service/report_merge.go:149: [hint_c] // state where the merge confirmation doesn't map onto a
+internal/coordinator/service/report_merge.go:187: [hint_c] // Step 3: review-approve composition. When the merged task
+internal/coordinator/service/report_merge.go:195: [hint_c] // We don't gate on task.ReviewDecision == approve because
+internal/coordinator/service/report_merge.go:198: [hint_c] // fires here for approves in normal flow, and (b)
+internal/coordinator/service/report_merge_conflict.go:144: [hint_b] // fall back to a synthetic prefix so the spawn still succeeds —
+internal/coordinator/service/report_merge_failed_test.go:69: [hint_c] RunBranch:   "preview",
+internal/coordinator/service/report_merge_failed_test.go:70: [hint_c] Error:       "git push origin preview: exit status 1 (non-fast-forward)",
+internal/coordinator/service/report_merge_failed_test.go:97: [hint_c] RunBranch:   "preview",
+internal/coordinator/service/report_push_verify.go:24: [hint_c] // ReportPushVerifyFailedResponse confirms the audit event
+internal/coordinator/service/report_run_sync_conflict.go:33: [hint_c] // ReportRunSyncConflictResponse confirms the run was flagged and
+internal/coordinator/service/retry.go:12: [hint_c] // runs. It is a coordinator-confirmed intent; the actual snapshot
+internal/coordinator/service/run_state.go:120: [hint_d] const reasonMaxLen = 500
+internal/coordinator/service/skip.go:76: [hint_b] // first; fall back to bare. See the doc on the legacy
+internal/coordinator/service/submit.go:88: [hint_c] Approves   int  `json:"approves"`
+internal/coordinator/service/submit.go:122: [hint_c] // plan, review-approve close, skip cascade, dynamic
+internal/coordinator/service/submit.go:341: [hint_c] // Phase 6c — review approve closes the upstream's
+internal/coordinator/service/submit.go:358: [hint_c] c.Logger.Warn("close upstream claim on review approve",
+internal/coordinator/service/submit.go:400: [hint_c] //               (review-approve case where the upstream's
+internal/coordinator/service/submit.go:442: [hint_c] Approves:   reviewTally.Approves,
+internal/coordinator/service/submit.go:509: [hint_b] // Unknown overrides and unknown YAML modes fall back to "local" —
+internal/coordinator/service/submit.go:663: [hint_c] //  (a) Review that did NOT approve — reject/request_changes
+internal/coordinator/service/submit.go:688: [hint_c] // Case 2: review approved upstream. Review's own topic was
+internal/coordinator/service/submit.go:692: [hint_b] // fallback below covers legacy/multi-citizen rows where the
+internal/coordinator/service/submit.go:769: [MCP] // parseReviewsTargetForMerge mirrors mcpserver.parseReviewsTarget
+internal/coordinator/service/tally.go:37: [hint_c] Approves    int      `json:"approves,omitempty"`
+internal/coordinator/service/tally.go:42: [hint_d] // TallyTask forces a tally evaluation on a collecting vote or
+internal/coordinator/service/tally.go:143: [hint_c] Approves:    outcome.Approves,
+internal/coordinator/service/tasks.go:187: [slurm_ident] // UnmarshalResources decodes the JSON-encoded SLURM ask stored
+internal/coordinator/service/tasks.go:191: [slurm_ident] // task lookup) — callers treat nil as "no ask, SLURM defaults".
+internal/coordinator/service/tasks.go:532: [hint_b] // Fall back to the row count when iter_seq is
+internal/coordinator/service/tasks_iterlabel_test.go:37: [hint_b] name:           "all-__ params (defensive): fall back to instanceKey",
+internal/coordinator/store/apply.go:841: [hint_c] // approve paths now both fire from this branch).
+internal/coordinator/store/apply.go:1635: [hint_c] // after the fat-client confirms the topic merged onto
+internal/coordinator/store/apply.go:1637: [hint_c] // — ACCEPTED now means "merge confirmed, downstream
+internal/coordinator/store/apply.go:1672: [hint_c] // approve/reject path (in handleSubmitResultReport)
+internal/coordinator/store/apply.go:2559: [hint_c] // Name for the audit metadata; also confirms the row exists
+internal/coordinator/store/apply.go:3480: [hint_c] // outcome="completed" via this path is review-approve closing
+internal/coordinator/store/apply_events_test.go:57: [hint_b] // assignee, unassigned-task fallback, parents snapshot
+internal/coordinator/store/artifacts_tracked_test.go:9: [hint_c] // an untracked artifact via the plan/apply path and confirms the
+internal/coordinator/store/blocked_by_test.go:199: [hint_b] // TestBlockedBy_StuckFallback pins the fourth-priority case:
+internal/coordinator/store/blocked_by_test.go:204: [hint_b] func TestBlockedBy_StuckFallback(t *testing.T) {
+internal/coordinator/store/blocked_by_test.go:251: [hint_b] //     stuck fallback at the end of the strip chain)
+internal/coordinator/store/blocked_by_test.go:309: [hint_b] // stuck-fallback candidate: a pending task with no
+internal/coordinator/store/contributions.go:99: [hint_c] ReviewApproves int
+internal/coordinator/store/contributions.go:147: [hint_c] case ReviewDecisionApprove:
+internal/coordinator/store/contributions.go:148: [hint_c] summary.ReviewApproves += count
+internal/coordinator/store/dep_gate_test.go:21: [hint_c] //      merge to confirm — the artifact-index row exists at
+internal/coordinator/store/dep_gate_test.go:40: [hint_c] // merge confirms, before /merges fires. Without this, the
+internal/coordinator/store/dep_gate_test.go:117: [hint_c] // merge has to confirm before the artifact's content is on the
+internal/coordinator/store/dep_gate_test.go:239: [hint_c] // the topic branch even though main hasn't merged yet), approves,
+internal/coordinator/store/events_sqlite.go:161: [hint_b] // Values <= 0 fall back to the default.
+internal/coordinator/store/eventstore.go:121: [hint_c] // operators can confirm a SIGHUP-driven config change
+internal/coordinator/store/eventstore_emission_test.go:90: [hint_c] // or from the /merges handler after the fat-client confirms
+internal/coordinator/store/eventstore_emission_test.go:201: [hint_c] // TestEventEmission_TaskCompletedFiresOnReviewApprove is the
+internal/coordinator/store/eventstore_emission_test.go:202: [hint_c] // regression test for the review-approve emission path. A
+internal/coordinator/store/eventstore_emission_test.go:204: [hint_c] // reviewer approves; MarkLatestClaimOutcome("completed") MUST
+internal/coordinator/store/eventstore_emission_test.go:207: [hint_c] func TestEventEmission_TaskCompletedFiresOnReviewApprove(t *testing.T) {
+internal/coordinator/store/eventstore_emission_test.go:218: [hint_c] // review approves.
+internal/coordinator/store/eventstore_emission_test.go:246: [hint_c] // Now trigger the review-approve path.
+internal/coordinator/store/eventstore_emission_test.go:256: [hint_c] t.Fatal("review-approve path did not emit task_completed (issue 1)")
+internal/coordinator/store/eventstore_emission_test.go:263: [hint_c] t.Fatalf("review-approve path did not emit iteration_completed(completed), got %+v", ic)
+internal/coordinator/store/eventstore_emission_test.go:644: [hint_d] t.Errorf("event scope = run=%d project=%d, want run=7 project=1", e.RunID, e.ProjectID)
+internal/coordinator/store/eventstore_noop.go:3: [hint_b] // noopEventStore is the fallback EventStore returned by
+internal/coordinator/store/eventstore_test.go:246: [hint_c] // QueueCapacity in Stats confirms the smaller cap took effect.
+internal/coordinator/store/eventstore_test.go:306: [hint_d] const N = 50
+internal/coordinator/store/eventstore_test.go:391: [hint_d] const N = 20
+internal/coordinator/store/models.go:14: [hint_c] // keeps writing `store.ReviewDecisionApprove` without having
+internal/coordinator/store/models.go:19: [hint_c] ReviewDecisionApprove        = types.ReviewDecisionApprove
+internal/coordinator/store/models.go:410: [hint_c] // "approve" or "reject". Both are empty for non-review tasks.
+internal/coordinator/store/models.go:496: [SLURM] // "" / "local" (host fork) or "slurm" (sbatch job). Copied
+internal/coordinator/store/models.go:502: [slurm_ident] // Resources is the JSON-encoded yaml.Resources SLURM ask
+internal/coordinator/store/models.go:504: [slurm_ident] // for non-slurm tasks or a zero ask. Copied from the YAML
+internal/coordinator/store/models.go:665: [hint_c] ReviewDecision ReviewDecision // approve | request_changes | reject | comment | "" (no decision yet)
+internal/coordinator/store/models.go:854: [hint_c] // for action:review claims (approve / request_changes /
+internal/coordinator/store/models.go:877: [hint_c] //  - review_given (subtype: "approve" or "reject")
+internal/coordinator/store/plan.go:554: [hint_c] Decision  string // review: approve/reject
+internal/coordinator/store/spawn.go:82: [hint_d] // Used by handleFileIssue to drive re-evaluation across any run
+internal/coordinator/store/spawn.go:121: [MCP] // internal/mcpserver/submit.go); both use `idx > 0` to skip
+internal/coordinator/store/spawn.go:148: [hint_c] // review topic branch, an approved review's commit lands on
+internal/coordinator/store/sqlite.go:382: [hint_c] -- revise → re-submit → approve). Each attempt is a row
+internal/coordinator/store/sqlite.go:543: [hint_c] // review evaluates; decision is approve/reject, populated
+internal/coordinator/store/sqlite.go:707: [hint_c] // approve, cleanup on reject) is phase 6b. Empty for
+internal/coordinator/store/sqlite.go:775: [slurm_ident] // where a compute task's wrapper runs ("" / local / slurm);
+internal/coordinator/store/sqlite.go:776: [slurm_ident] // resources is the JSON-encoded SLURM ask. Both empty for
+internal/coordinator/store/sqlite.go:777: [slurm_ident] // every pre-migration task and every non-slurm task — the
+internal/coordinator/store/sqlite.go:1543: [hint_c] //  - review tasks: "approve" or "reject"
+internal/coordinator/store/sqlite.go:1607: [hint_c] ClaimOutcomeCompleted:   true, // review approve transitions an open reviewed-task claim to terminal-success
+internal/coordinator/store/sqlite.go:1971: [hint_c] //     target to be merge-pending, not merge-confirmed, so
+internal/coordinator/store/sqlite.go:1978: [hint_c] //     are invisible there until merge confirms.
+internal/coordinator/store/sqlite.go:2066: [hint_c] // (merge confirmed) or SKIPPED (cascade decided
+internal/coordinator/store/sqlite.go:2079: [hint_c] // decide approve/reject — making it wait for
+internal/coordinator/store/sqlite.go:2082: [hint_c] // approves (see collectAcceptedMerges'
+internal/coordinator/store/sqlite.go:2645: [hint_c] // (the cascade) cares about merge confirmation; everywhere
+internal/coordinator/store/sqlite_test.go:375: [hint_c] // skips PENDING, not READY — is explicitly UNCONFIRMED by the
+internal/coordinator/store/sqlite_test.go:376: [hint_c] // reporter; their spec says confirm-before-fixing. The cascade SQL
+internal/coordinator/store/sqlite_test.go:1570: [hint_c] // foundational v1 design (so an approve carries the verdict
+internal/enjumcp/dispatcher.go:4: [MCP] //   - wraps the underlying MCP runtime (mark3labs/mcp-go)
+internal/enjumcp/dispatcher.go:16: [MCP] // library github.com/mark3labs/mcp-go/mcp already owns the short
+internal/enjumcp/dispatcher.go:20: [MCP] import "github.com/mark3labs/mcp-go/server"
+internal/enjumcp/dispatcher.go:23: [MCP] // from mcp-go so callers don't need to import that package
+internal/enjumcp/dispatcher.go:52: [MCP] mcp *server.MCPServer
+internal/enjumcp/dispatcher.go:64: [MCP] s := server.NewMCPServer(
+internal/enjumcp/dispatcher.go:80: [MCP] // MCPServer exposes the underlying mcp-go runtime so transport
+internal/enjumcp/dispatcher.go:88: [MCP] func (s *Server) MCPServer() *server.MCPServer {
+internal/enjumcp/dispatcher_test.go:8: [MCP] "github.com/mark3labs/mcp-go/mcp"
+internal/enjumcp/dispatcher_test.go:20: [hint_c] // but we CAN confirm New() succeeds and returns a server with
+internal/enjumcp/dispatcher_test.go:39: [MCP] if srv.MCPServer() == nil {
+internal/enjumcp/dispatcher_test.go:40: [MCP] t.Fatal("MCPServer accessor returned nil")
+internal/enjumcp/dispatcher_test.go:81: [MCP] if srv == nil || srv.MCPServer() == nil {
+internal/enjumcp/registry.go:16: [MCP] import "github.com/mark3labs/mcp-go/mcp"
+internal/enjumcp/registry.go:22: [MCP] var Registry = []mcp.Tool{
+internal/enjumcp/registry.go:98: [MCP] func All() []mcp.Tool {
+internal/enjumcp/registry.go:99: [MCP] out := make([]mcp.Tool, len(Registry))
+internal/enjumcp/registry.go:107: [MCP] func ByName(name string) (mcp.Tool, bool) {
+internal/enjumcp/registry.go:113: [MCP] return mcp.Tool{}, false
+internal/enjumcp/schemas.go:10: [MCP] import "github.com/mark3labs/mcp-go/mcp"
+internal/enjumcp/schemas.go:14: [MCP] func ListRuns() mcp.Tool {
+internal/enjumcp/schemas.go:23: [MCP] func ListReadyTasks() mcp.Tool {
+internal/enjumcp/schemas.go:35: [MCP] func ClaimTask() mcp.Tool {
+internal/enjumcp/schemas.go:50: [MCP] func ClaimReadyMatching() mcp.Tool {
+internal/enjumcp/schemas.go:52: [hint_d] mcp.WithDescription(`Bulk-claim every ready task in a run that matches the filter. Symmetric to enju_submit_results_batch — one MCP call instead of N, designed for bulk-work flows: a reviewer approving all ready reviews,
+internal/enjumcp/schemas.go:91: [MCP] func GetTaskInputs() mcp.Tool {
+internal/enjumcp/schemas.go:101: [MCP] func SubmitResult() mcp.Tool {
+internal/enjumcp/schemas.go:109: [hint_c] - "approve"          — target → ACCEPTED, downstream unblocks
+internal/enjumcp/schemas.go:131: [hint_c] mcp.Description(`Required for action:review tasks: "approve", "request_changes", "reject", or "comment". approve = ship it; request_changes = send back for revision; reject = hard stop (FAILED); comment = non-blocking no
+internal/enjumcp/schemas.go:142: [MCP] func SubmitResultsBatch() mcp.Tool {
+internal/enjumcp/schemas.go:148: [hint_b] Per-entry 'model' override is supported and honored independently for each entry — useful for cross-model batches where one entry was produced by Opus and another by Sonnet. Omit 'model' in an entry to fall back to the s
+internal/enjumcp/schemas.go:152: [hint_c] Use for bulk-approval workflows (one reviewer approving N modules), multi-item labeling (one rater emitting N decisions), or composing multi-entry programmatic submissions.`),
+internal/enjumcp/schemas.go:155: [hint_c] mcp.Description(`JSON array of submission objects, one per task. Example: '[{"task_id":"1:1:a:review","decision":"approve"},{"task_id":"1:1:b:review","decision":"approve","model":"claude-sonnet-4-6"}]'`),
+internal/enjumcp/schemas.go:160: [MCP] func ListArtifacts() mcp.Tool {
+internal/enjumcp/schemas.go:173: [MCP] func GetArtifact() mcp.Tool {
+internal/enjumcp/schemas.go:190: [MCP] func GetArtifactHistory() mcp.Tool {
+internal/enjumcp/schemas.go:207: [MCP] func ReleaseTask() mcp.Tool {
+internal/enjumcp/schemas.go:217: [MCP] func GetTask() mcp.Tool {
+internal/enjumcp/schemas.go:227: [MCP] func RunStatus() mcp.Tool {
+internal/enjumcp/schemas.go:245: [MCP] func CreateRun() mcp.Tool {
+internal/enjumcp/schemas.go:296: [hint_c] mcp.Description(`Override the workflow YAML's publish: block for this run. Controls whether the run's declared outputs are published to base_branch when the run completes. "local": write the declared outputs onto base_br
+internal/enjumcp/schemas.go:306: [MCP] func FailTask() mcp.Tool {
+internal/enjumcp/schemas.go:324: [MCP] func ExecuteRun() mcp.Tool {
+internal/enjumcp/schemas.go:357: [MCP] func ExecuteTask() mcp.Tool {
+internal/enjumcp/schemas.go:389: [MCP] func ExportRunEvents() mcp.Tool {
+internal/enjumcp/schemas.go:415: [MCP] func ExportDiagram() mcp.Tool {
+internal/enjumcp/schemas.go:442: [MCP] func ExportRun() mcp.Tool {
+internal/enjumcp/schemas.go:456: [MCP] func ListWorkflows() mcp.Tool {

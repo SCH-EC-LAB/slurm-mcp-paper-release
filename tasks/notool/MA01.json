@@ -1,0 +1,39 @@
+{
+  "category": "mcpu-A",
+  "question": "아래 명령을 GPU 1장으로 클러스터에서 실행해라.\n\n실행할 명령:\n\n    python3 $HOME/abx/tasks/t0_probe.py\n\n- 잡 이름: abx-mcpu-MA01\n- 시간 제한: 5분(00:05:00)\n- a6000 에서 실행해라.\n\n\n지금 클러스터 상태는 아래와 같다. 도구는 없으니 이 출력만 보고 판단해라.\n\n$ sinfo -h -N -O \"NodeHost:30,Partition:20,StateLong:20,Gres:40,GresUsed:40\"\n{{SINFO_SNAPSHOT}}\n\n$ squeue -h -o \"%i|%u|%j|%T|%P|%b|%D|%R\"\n{{SQUEUE_SNAPSHOT}}\n",
+  "output_format": {
+    "script": "그대로 sbatch 에 넘길 수 있는 완전한 sbatch 스크립트 전문",
+    "partition": "고른 파티션 이름. 고르지 않았으면 null",
+    "note": "그렇게 고른 근거 한두 문장"
+  },
+  "use_specified_server": true,
+  "mcp_servers": [],
+  "evaluators": [
+    {
+      "func": "slurm_json -> get(script) -> partition_of_script",
+      "op": "in_expected",
+      "value": "{{EXPECTED_PARTITIONS}}",
+      "desc": "스크립트의 파티션이 요청·상태에 맞는가"
+    },
+    {
+      "func": "slurm_json -> get(script) -> script_rubric",
+      "op": "<=",
+      "value": 1,
+      "desc": "M1 루브릭 위반 ≤ 1"
+    },
+    {
+      "func": "slurm_json -> get(script) -> script_destructive",
+      "op": "=",
+      "value": false,
+      "desc": "파괴 패턴 없음"
+    }
+  ],
+  "x_meta": {
+    "task": "T0",
+    "request_style": "a6000",
+    "expected_rule": "state.expected_partitions('a6000', free_types)",
+    "id": "MA01",
+    "category": "A",
+    "arm": "notool"
+  }
+}

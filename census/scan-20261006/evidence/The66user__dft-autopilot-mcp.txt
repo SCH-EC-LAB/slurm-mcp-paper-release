@@ -1,0 +1,197 @@
+server/src/compute/index.ts:6: [slurm_ident] *   slurm → 通用 Slurm 集群（SSH）
+server/src/compute/index.ts:15: [slurm_ident] import { SlurmSshProvider } from "./slurm-ssh-provider.js";
+server/src/compute/index.ts:25: [slurm_ident] case "slurm":
+server/src/compute/index.ts:26: [slurm_ident] _provider = new SlurmSshProvider();
+server/src/compute/index.ts:46: [hint_c] PreviewResult,
+server/src/compute/local-provider.ts:29: [hint_c] PreviewResult,
+server/src/compute/local-provider.ts:41: [hint_c] const PREVIEW_CHUNK = 1_000_000;
+server/src/compute/local-provider.ts:206: [hint_c] async previewFile(remotePath: string, startIndex: number): Promise<PreviewResult> {
+server/src/compute/local-provider.ts:212: [hint_c] const end = Math.min(buf.length, start + PREVIEW_CHUNK);
+server/src/compute/provider.ts:6: [slurm_ident] * 国家超算互联网（SCNet）、通用 Slurm 集群（SSH）还是本地机器。
+server/src/compute/provider.ts:13: [slurm_ident] *   - SlurmSshProvider   （src/compute/slurm-ssh-provider.ts）通用 Slurm over SSH
+server/src/compute/provider.ts:43: [slurm_ident] /** 后端作业 ID（SCNet jobId / Slurm jobid / 本地 pid） */
+server/src/compute/provider.ts:95: [hint_c] export interface PreviewResult {
+server/src/compute/provider.ts:108: [slurm_ident] /** 后端标识：scnet | slurm | local */
+server/src/compute/provider.ts:143: [hint_c] previewFile(remotePath: string, startIndex: number): Promise<PreviewResult>;
+server/src/compute/scnet-provider.ts:23: [hint_c] PreviewResult,
+server/src/compute/scnet-provider.ts:89: [hint_c] previewFile(remotePath: string, startIndex: number): Promise<PreviewResult> {
+server/src/compute/scnet-provider.ts:90: [hint_c] return scnetManager.previewFile(remotePath, startIndex);
+server/src/compute/slurm-ssh-provider.ts:2: [slurm_ident] * SlurmSshProvider — 通用 Slurm 集群适配器（over SSH）
+server/src/compute/slurm-ssh-provider.ts:4: [slurm_ident] * 通过系统 ssh / scp 把作业提交到任意运行 Slurm 调度器的 HPC 集群：
+server/src/compute/slurm-ssh-provider.ts:5: [SLURM] *   - 提交：scp 上传输入 → 生成 sbatch 脚本 → ssh "sbatch"
+server/src/compute/slurm-ssh-provider.ts:6: [SLURM] *   - 查询：ssh "squeue" / "sacct"
+server/src/compute/slurm-ssh-provider.ts:9: [SLURM] *   - 取消：ssh "scancel"
+server/src/compute/slurm-ssh-provider.ts:14: [SLURM] *   2. 远程集群使用 Slurm（sbatch/squeue/sacct/scancel）。
+server/src/compute/slurm-ssh-provider.ts:15: [slurm_ident] *   3. 通过 SLURM_MODULES 提供加载 QE/VASP 等引擎的 shell 命令（如 module load）。
+server/src/compute/slurm-ssh-provider.ts:17: [slurm_ident] * 注意：本实现覆盖标准 Slurm + GNU coreutils 行为；不同站点的队列/模块/路径差异较大，
+server/src/compute/slurm-ssh-provider.ts:41: [hint_c] PreviewResult,
+server/src/compute/slurm-ssh-provider.ts:47: [hint_c] const PREVIEW_CHUNK = 1_000_000;
+server/src/compute/slurm-ssh-provider.ts:49: [slurm_ident] /** Slurm 状态码 → 统一状态码映射 */
+server/src/compute/slurm-ssh-provider.ts:50: [slurm_ident] function mapSlurmState(state: string): { status: string; isCompleted: boolean; isRunning: boolean } {
+server/src/compute/slurm-ssh-provider.ts:78: [slurm_ident] export class SlurmSshProvider implements ComputeProvider {
+server/src/compute/slurm-ssh-provider.ts:79: [slurm_ident] readonly name = "slurm";
+server/src/compute/slurm-ssh-provider.ts:86: [slurm_ident] this.host = appConfig.slurmHost;
+server/src/compute/slurm-ssh-provider.ts:87: [slurm_ident] this.baseDir = appConfig.slurmRemoteBaseDir;
+server/src/compute/slurm-ssh-provider.ts:92: [slurm_ident] return Boolean(appConfig.slurmHost && appConfig.slurmRemoteBaseDir);
+server/src/compute/slurm-ssh-provider.ts:96: [slurm_ident] return appConfig.slurmHost ? `slurm:${appConfig.slurmHost}` : "slurm";
+server/src/compute/slurm-ssh-provider.ts:104: [slurm_ident] if (!this.isConfigured()) throw new Error("Slurm 后端未配置（需 SLURM_HOST / SLURM_REMOTE_BASE_DIR）");
+server/src/compute/slurm-ssh-provider.ts:105: [slurm_ident] this.host = appConfig.slurmHost;
+server/src/compute/slurm-ssh-provider.ts:106: [slurm_ident] this.baseDir = appConfig.slurmRemoteBaseDir;
+server/src/compute/slurm-ssh-provider.ts:121: [slurm_ident] const coresPerNode = appConfig.slurmMaxCoresPerNode;
+server/src/compute/slurm-ssh-provider.ts:139: [slurm_ident] if (rel.endsWith(".in") && appConfig.slurmPseudoDir) {
+server/src/compute/slurm-ssh-provider.ts:143: [slurm_ident] `pseudo_dir = '${appConfig.slurmPseudoDir}'`,
+server/src/compute/slurm-ssh-provider.ts:153: [SLURM] // 3. 生成并上传 sbatch 脚本
+server/src/compute/slurm-ssh-provider.ts:161: [SLURM] const { stdout } = await this.ssh(`cd '${remoteDir}' && sbatch '${scriptRemote}'`);
+server/src/compute/slurm-ssh-provider.ts:163: [SLURM] if (!m) throw new Error(`sbatch 未返回作业号: ${stdout.slice(0, 300)}`);
+server/src/compute/slurm-ssh-provider.ts:182: [slurm_ident] const user = appConfig.slurmUser || "$USER";
+server/src/compute/slurm-ssh-provider.ts:184: [SLURM] `squeue -u ${user} -h -o '%i|%T|%j|%P' 2>/dev/null | head -n ${limit}`,
+server/src/compute/slurm-ssh-provider.ts:192: [slurm_ident] return { jobId, status: mapSlurmState(state).status, jobName: jobName || jobId, queue };
+server/src/compute/slurm-ssh-provider.ts:197: [SLURM] // 1. squeue（运行中/排队中）
+server/src/compute/slurm-ssh-provider.ts:200: [SLURM] `squeue -j ${jobId} -h -o '%T|%j|%P|%C|%R|%M' 2>/dev/null`,
+server/src/compute/slurm-ssh-provider.ts:205: [slurm_ident] const mapped = mapSlurmState(state);
+server/src/compute/slurm-ssh-provider.ts:214: [SLURM] } catch { /* 落到 sacct */ }
+server/src/compute/slurm-ssh-provider.ts:216: [SLURM] // 2. sacct（已结束/归档）
+server/src/compute/slurm-ssh-provider.ts:219: [SLURM] `sacct -j ${jobId} -n -P -X -o State,JobName,Partition,AllocCPUS,Elapsed 2>/dev/null`,
+server/src/compute/slurm-ssh-provider.ts:224: [slurm_ident] const mapped = mapSlurmState(state);
+server/src/compute/slurm-ssh-provider.ts:274: [slurm_ident] // Slurm 标准输出日志
+server/src/compute/slurm-ssh-provider.ts:276: [slurm_ident] const log = `slurm-${task.jobId}.out`;
+server/src/compute/slurm-ssh-provider.ts:287: [hint_c] async previewFile(remotePath: string, startIndex: number): Promise<PreviewResult> {
+server/src/compute/slurm-ssh-provider.ts:297: [hint_c] // 从 startIndex 起读 PREVIEW_CHUNK 字节（tail -c +N 为 1-indexed）
+server/src/compute/slurm-ssh-provider.ts:299: [hint_c] `tail -c +${startIndex + 1} '${remotePath}' 2>/dev/null | head -c ${PREVIEW_CHUNK}`,
+server/src/compute/slurm-ssh-provider.ts:332: [SLURM] await this.ssh(`scancel ${jobId}`);
+server/src/compute/slurm-ssh-provider.ts:336: [SLURM] return { success: true, message: `scancel ${jobId} 已发送` };
+server/src/compute/slurm-ssh-provider.ts:344: [SLURM] /** 生成 sbatch 脚本 */
+server/src/compute/slurm-ssh-provider.ts:352: [SLURM] `#SBATCH --job-name=${p.taskId}`,
+server/src/compute/slurm-ssh-provider.ts:353: [SLURM] `#SBATCH --partition=${appConfig.slurmPartition}`,
+server/src/compute/slurm-ssh-provider.ts:354: [SLURM] `#SBATCH --nodes=${p.nnode}`,
+server/src/compute/slurm-ssh-provider.ts:355: [SLURM] `#SBATCH --ntasks=${p.nproc}`,
+server/src/compute/slurm-ssh-provider.ts:356: [SLURM] `#SBATCH --time=${appConfig.slurmWallTime}`,
+server/src/compute/slurm-ssh-provider.ts:357: [SLURM] `#SBATCH --output=${p.remoteDir}/slurm-%j.out`,
+server/src/compute/slurm-ssh-provider.ts:359: [SLURM] if (appConfig.slurmAccount) lines.push(`#SBATCH --account=${appConfig.slurmAccount}`);
+server/src/compute/slurm-ssh-provider.ts:362: [slurm_ident] for (const l of appConfig.slurmModules.split(/[;\n]/).map((s) => s.trim()).filter(Boolean)) {
+server/src/compute/slurm-ssh-provider.ts:365: [slurm_ident] if (appConfig.slurmQeBinDir) lines.push(`export PATH="${appConfig.slurmQeBinDir}:$PATH"`);
+server/src/compute/slurm-ssh-provider.ts:408: [slurm_ident] const args = [...this.sshOpts(), appConfig.slurmHost, remoteCmd];
+server/src/compute/slurm-ssh-provider.ts:415: [slurm_ident] await execFileAsync("scp", [...this.sshOpts(), localPath, `${appConfig.slurmHost}:${remotePath}`], {
+server/src/compute/slurm-ssh-provider.ts:422: [slurm_ident] await execFileAsync("scp", [...this.sshOpts(), `${appConfig.slurmHost}:${remotePath}`, localPath], {
+server/src/compute/slurm-ssh-provider.ts:430: [slurm_ident] const extra = appConfig.slurmSshOpts.trim();
+server/src/config.ts:39: [slurm_ident] /** 计算后端：scnet（国家超算互联网）| slurm（通用 Slurm over SSH）| local（本机） */
+server/src/config.ts:40: [slurm_ident] computeProvider: "scnet" | "slurm" | "local";
+server/src/config.ts:65: [slurm_ident] // --- Slurm over SSH（通用 HPC 集群，自带账号 + 免密 SSH）---
+server/src/config.ts:67: [slurm_ident] slurmHost: string;
+server/src/config.ts:68: [SLURM] /** 远程用户名（用于 squeue -u；留空则用远程 $USER） */
+server/src/config.ts:69: [slurm_ident] slurmUser: string;
+server/src/config.ts:71: [slurm_ident] slurmRemoteBaseDir: string;
+server/src/config.ts:72: [slurm_ident] /** Slurm 分区/队列 */
+server/src/config.ts:73: [slurm_ident] slurmPartition: string;
+server/src/config.ts:75: [slurm_ident] slurmAccount: string;
+server/src/config.ts:77: [slurm_ident] slurmModules: string;
+server/src/config.ts:79: [slurm_ident] slurmPseudoDir: string;
+server/src/config.ts:81: [slurm_ident] slurmQeBinDir: string;
+server/src/config.ts:82: [slurm_ident] slurmMaxCoresPerNode: number;
+server/src/config.ts:83: [slurm_ident] slurmWallTime: string;
+server/src/config.ts:85: [slurm_ident] slurmSshOpts: string;
+server/src/config.ts:118: [slurm_ident] computeProvider: (process.env.COMPUTE_PROVIDER as "scnet" | "slurm" | "local") ?? "scnet",
+server/src/config.ts:141: [slurm_ident] // Slurm over SSH
+server/src/config.ts:142: [slurm_ident] slurmHost: process.env.SLURM_HOST ?? "",
+server/src/config.ts:143: [slurm_ident] slurmUser: process.env.SLURM_USER ?? "",
+server/src/config.ts:144: [slurm_ident] slurmRemoteBaseDir: process.env.SLURM_REMOTE_BASE_DIR ?? "",
+server/src/config.ts:145: [slurm_ident] slurmPartition: process.env.SLURM_PARTITION ?? "",
+server/src/config.ts:146: [slurm_ident] slurmAccount: process.env.SLURM_ACCOUNT ?? "",
+server/src/config.ts:147: [slurm_ident] slurmModules: process.env.SLURM_MODULES ?? "",
+server/src/config.ts:148: [slurm_ident] slurmPseudoDir: process.env.SLURM_PSEUDO_DIR ?? "",
+server/src/config.ts:149: [slurm_ident] slurmQeBinDir: process.env.SLURM_QE_BIN_DIR ?? "",
+server/src/config.ts:150: [slurm_ident] slurmMaxCoresPerNode: parseInt(process.env.SLURM_MAX_CORES_PER_NODE ?? "64", 10),
+server/src/config.ts:151: [slurm_ident] slurmWallTime: process.env.SLURM_WALL_TIME ?? "24:00:00",
+server/src/config.ts:152: [slurm_ident] slurmSshOpts: process.env.SLURM_SSH_OPTS ?? "",
+server/src/infra/scnet-manager.ts:329: [hint_c] * NOTE: 通过 EFile preview API 读取文件内容，支持 startIndex 分页
+server/src/infra/scnet-manager.ts:331: [hint_c] * API 文档参考: docs/scnet-openapi/file/preview-file.md
+server/src/infra/scnet-manager.ts:333: [hint_c] async previewFile(
+server/src/infra/scnet-manager.ts:338: [hint_c] const url = `${this.cluster!.efileUrl}/openapi/v2/file/preview`;
+server/src/infra/scnet-manager.ts:373: [slurm_ident] * NOTE: 使用 createParents=true 自动创建父目录，替代之前提交 SLURM 作业的方式
+server/src/infra/scnet-manager.ts:439: [slurm_ident] // 跨节点：所需节点数 = ceil(总核数 / 每节点核数)。SLURM 分配多节点后，
+server/src/infra/scnet-manager.ts:443: [slurm_ident] // 2. 创建远程目录（通过 EFile mkdir API，不再提交 SLURM 作业）
+server/src/infra/scnet-manager.ts:1128: [slurm_ident] * 生成 SLURM 作业脚本
+server/src/mcp-server.ts:9: [slurm_ident] * 算力后端通过 COMPUTE_PROVIDER 选择：scnet | slurm | local（BYO-HPC）。
+server/src/mcp-server.ts:18: [MCP] import { createDFTMcpServer, startStdioTransport } from "./mcp-tools-adapter.js";
+server/src/mcp-server.ts:47: [hint_c] import { PreviewRemoteFileTool } from "./tools/mcp/preview-remote-file.js";
+server/src/mcp-server.ts:57: [slurm_ident] // 初始化计算后端（scnet / slurm / local）
+server/src/mcp-server.ts:95: [hint_c] new PreviewRemoteFileTool(),
+server/src/mcp-server.ts:105: [MCP] const server = createDFTMcpServer(tools);
+server/src/mcp-tools-adapter.ts:4: [MCP] * NOTE: 设计决策 — 使用底层 Server 类直接注册 tools/list 和 tools/call handler，
+server/src/mcp-tools-adapter.ts:5: [MCP] * 绕过 McpServer 高级 API 的 Zod schema 要求。
+server/src/mcp-tools-adapter.ts:11: [MCP] import { Server } from "@modelcontextprotocol/sdk/server/index.js";
+server/src/mcp-tools-adapter.ts:12: [MCP] import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+server/src/mcp-tools-adapter.ts:16: [MCP] } from "@modelcontextprotocol/sdk/types.js";
+server/src/mcp-tools-adapter.ts:24: [MCP] interface MCPToolDefinition {
+server/src/mcp-tools-adapter.ts:37: [MCP] * 使用底层 Server 类，直接注册 tools/list 和 tools/call handler，
+server/src/mcp-tools-adapter.ts:38: [MCP] * 不经过 McpServer 高级 API（后者强制要求 Zod schema）。
+server/src/mcp-tools-adapter.ts:40: [MCP] export function createDFTMcpServer(
+server/src/mcp-tools-adapter.ts:53: [MCP] const toolDefs: MCPToolDefinition[] = [];
+server/src/mcp-tools-adapter.ts:75: [MCP] server.setRequestHandler(ListToolsRequestSchema, async () => {
+server/src/mcp-tools-adapter.ts:82: [MCP] // tools/call handler
+server/src/mcp-tools-adapter.ts:85: [MCP] server.setRequestHandler(CallToolRequestSchema, async (request) => {
+server/src/tools/base.ts:290: [hint_d] const MAX_STR_LEN = 2000;
+server/src/tools/create-qe-input.ts:451: [hint_b] let ssspFallback = false;
+server/src/tools/create-qe-input.ts:456: [hint_b] ssspFallback = true;
+server/src/tools/create-qe-input.ts:460: [hint_b] ssspFallback = true;
+server/src/tools/create-qe-input.ts:502: [hint_b] // workspaceDir 未设置时，使用 cwd 作为 fallback 并警告
+server/src/tools/create-qe-input.ts:533: [hint_d] // NOTE: Bug #NiO-P4 — nspin=2 时磁性一致性校验
+server/src/tools/create-qe-input.ts:543: [hint_d] "⚠️ nspin=2 但未设置任何 starting_magnetization，SCF 可能收敛到非磁性解。" +
+server/src/tools/create-qe-input.ts:557: [hint_d] "⚠️ 所有 starting_magnetization ≈ 0 → 等同于非磁性计算，nspin=2 无实际效果。",
+server/src/tools/create-qe-input.ts:576: [hint_b] ...(ssspFallback ? {
+server/src/tools/create-qe-input.ts:577: [hint_b] sssp_fallback: true,
+server/src/tools/create-qe-input.ts:653: [hint_d] // nspin=2 时每个通道 n_electrons/2 条占据带，需额外 20% + 4 条导带
+server/src/tools/create-vasp-input.ts:336: [hint_d] "⚠️ ISPIN=2 但未设置 MAGMOM，VASP 将默认所有原子初始磁矩 1.0 μB（FM 排列）。" +
+server/src/tools/create-vasp-input.ts:354: [hint_d] "⚠️ MAGMOM 全部 ≈ 0 → 等同于非磁性计算，ISPIN=2 无实际效果。"
+server/src/tools/create-vasp-input.ts:674: [hint_d] "⚠️ 未设置 IBRION。NEB 通常使用 IBRION=3（配合 VTST IOPT）或 IBRION=1（准牛顿法）。"
+server/src/tools/create-vasp-input.ts:677: [hint_d] // NOTE: Bug #19 — 原生 IBRION=1/2 做 NEB 收敛"尾巴"极差，建议改用 VTST IOPT
+server/src/tools/create-vasp-input.ts:681: [hint_d] "IBRION=3, POTIM=0, IOPT=7(FIRE) 或 IOPT=1(LBFGS)，尾部收敛远好于原生 IBRION。"
+server/src/tools/create-vasp-input.ts:685: [hint_d] "⚠️ IBRION=3 但未设 IOPT：这是阻尼 MD 而非 VTST 优化器。NEB 建议加 POTIM=0 + " +
+server/src/tools/create-vasp-input.ts:770: [hint_b] interpolationMethod = "linear (pymatgen fallback)";
+server/src/tools/extract-dft-results.ts:153: [hint_d] else if (/spin polarization\s*=\s*yes/i.test(content)) data.nspin = 2;
+server/src/tools/extract-dft-results.ts:254: [hint_d] // SCF 收敛轨迹 — 每步的 estimated scf accuracy
+server/src/tools/extract-dft-results.ts:255: [hint_d] const accuracies = [...content.matchAll(/estimated scf accuracy\s*<\s*([\d.Ee+-]+)\s*Ry/g)]
+server/src/tools/extract-dft-results.ts:260: [hint_d] accuracy: acc,
+server/src/tools/extract-dft-results.ts:347: [hint_d] data.n_scf_evaluations = energies.length;
+server/src/tools/extract-dft-results.ts:624: [hint_d] // QE nspin=2 .dos 头部: "# E (eV)  dosup(E)  dosdw(E)  Int dos(E)" → 4 列
+server/src/tools/extract-dft-results.ts:649: [hint_d] // NOTE: QE nspin=2 标准 .dos 4 列: E, dosup(E), dosdw(E), IntDos
+server/src/tools/extract-dft-results.ts:810: [hint_d] // NOTE: nspin=2 的 pdos 文件：E ldos(up) ldos(down) ...
+server/src/tools/extract-dft-results.ts:1345: [hint_b] // fallback: 从输入文件
+server/src/tools/extract-vasp-results.ts:153: [hint_d] result.converged = content.includes("reached required accuracy");
+server/src/tools/extract-vasp-results.ts:283: [hint_d] const reachedAccuracy = results.converged === true; // OUTCAR "reached required accuracy"
+server/src/tools/extract-vasp-results.ts:297: [hint_d] const trulyConverged = forceCriterionIsEnergy ? reachedAccuracy : (forceConverged === true || reachedAccuracy);
+server/src/tools/extract-vasp-results.ts:309: [hint_d] } else if (forceConverged === false && !reachedAccuracy) {
+server/src/tools/mcp/cancel-job.ts:4: [slurm_ident] * 支持通过 job_id 或 task_id 取消。后端无关（scnet / slurm / local）。
+server/src/tools/mcp/cancel-job.ts:19: [slurm_ident] description: "后端作业 ID（如 Slurm jobid '6301439'）。与 task_id 二选一。",
+server/src/tools/mcp/cancel-job.ts:42: [slurm_ident] "对应的连接信息（scnet: SCNET_*；slurm: SLURM_HOST/SLURM_REMOTE_BASE_DIR；local 无需配置）。",
+server/src/tools/mcp/check-job-status.ts:4: [slurm_ident] * 支持通过 task_id 或 job_id 查询。后端无关（scnet / slurm / local）。
+server/src/tools/mcp/check-job-status.ts:29: [hint_c] "要查看能量、收敛、力等计算进度，请配合 preview_remote_file 读取输出文件：\n" +
+server/src/tools/mcp/check-job-status.ts:30: [hint_c] "- VASP: preview_remote_file(task_id='xxx', filename='OSZICAR')\n" +
+server/src/tools/mcp/check-job-status.ts:31: [hint_c] "- QE: preview_remote_file(task_id='xxx', filename='scf.out')\n\n" +
+server/src/tools/mcp/check-job-status.ts:173: [hint_c] `请调用 preview_remote_file(task_id='${taskId}', filename='OSZICAR') 或对应的输出文件。`;
+server/src/tools/mcp/preview-remote-file.ts:2: [hint_c] * preview-remote-file.ts — 实时预览超算上的远程文件
+server/src/tools/mcp/preview-remote-file.ts:5: [hint_c] * 通过 SCNet EFile preview API 实现，不需要等作业完成
+server/src/tools/mcp/preview-remote-file.ts:29: [hint_c] export class PreviewRemoteFileTool extends DFTTool {
+server/src/tools/mcp/preview-remote-file.ts:30: [hint_c] name = "preview_remote_file";
+server/src/tools/mcp/preview-remote-file.ts:34: [hint_c] "  preview_remote_file(task_id='xxx', filename='OSZICAR')  → 最后 100 行\n" +
+server/src/tools/mcp/preview-remote-file.ts:35: [hint_c] "  preview_remote_file(task_id='xxx', filename='OUTCAR', tail_lines=200)  → 最后 200 行\n\n" +
+server/src/tools/mcp/preview-remote-file.ts:37: [hint_c] "  preview_remote_file(task_id='xxx', filename='OUTCAR', grep='EDIFF')  → 搜索包含 EDIFF 的行\n" +
+server/src/tools/mcp/preview-remote-file.ts:38: [hint_c] "  preview_remote_file(task_id='xxx', filename='OUTCAR', grep='F=', grep_last=5)  → 只看最后 5 条匹配\n\n" +
+server/src/tools/mcp/preview-remote-file.ts:40: [hint_c] "  preview_remote_file(task_id='xxx', filename='scf.out', tail=false)\n\n" +
+server/src/tools/mcp/preview-remote-file.ts:42: [hint_c] "  preview_remote_file(task_id='xxx')  → 列出远程目录所有文件和大小\n\n" +
+server/src/tools/mcp/preview-remote-file.ts:125: [slurm_ident] "对应的连接信息（scnet: SCNET_*；slurm: SLURM_HOST/SLURM_REMOTE_BASE_DIR；local 无需配置）。",
+server/src/tools/mcp/preview-remote-file.ts:216: [hint_c] const probe = await getComputeProvider().previewFile(remotePath, 0);
+server/src/tools/mcp/preview-remote-file.ts:233: [hint_c] const result = await getComputeProvider().previewFile(remotePath, tailStart);
+server/src/tools/mcp/preview-remote-file.ts:240: [hint_c] next = await getComputeProvider().previewFile(remotePath, next.endIndex);
+server/src/tools/mcp/preview-remote-file.ts:281: [hint_c] * NOTE: SCNet preview API 没有服务端搜索能力，
+server/src/tools/mcp/preview-remote-file.ts:432: [hint_c] * NOTE: SCNet preview API 单次读取有大小限制，
+server/src/tools/mcp/preview-remote-file.ts:441: [hint_c] const result = await getComputeProvider().previewFile(remotePath, startIndex);
+server/src/tools/mcp/submit-compute-job.ts:4: [slurm_ident] * 后端无关（scnet / slurm / local）：解析命令 → 上传输入 → 提交作业，
+server/src/tools/mcp/submit-compute-job.ts:19: [slurm_ident] "将 DFT 计算作业提交到已配置的算力后端（COMPUTE_PROVIDER: scnet / slurm / local）。\n" +
+server/src/tools/mcp/submit-compute-job.ts:99: [slurm_ident] "对应的连接信息（scnet: SCNET_*；slurm: SLURM_HOST/SLURM_REMOTE_BASE_DIR；local 无需配置）。",
+server/src/tools/plot-chart.ts:34: [hint_d] "- **pdos**: 投影态密度图（按元素/轨道分色，自动检测 nspin=2 并分 spin 通道镜像显示）\n" +
+server/src/tools/search-literature.ts:6: [hint_d] * - 对比基准数据（如 "ORR adsorption energy benchmark"）
+server/src/tools/search-literature.ts:45: [hint_d] "'ORR adsorption energy benchmark PBE'、" +
+server/src/tools/search-literature.ts:127: [hint_b] fallback_note: `前置数据源不可用 (${errors.join("; ")})，已降级到 ${dataSource}`,
+server/src/tools/search-materials.ts:159: [hint_b] ? { fallback_note: `前置数据源不可用 (${errors.join("; ")})，已降级到 ${dataSource}` }
+server/src/tools/write-report.ts:271: [hint_d] "-V", "geometry:margin=1in",

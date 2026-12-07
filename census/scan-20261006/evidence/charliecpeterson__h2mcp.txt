@@ -1,0 +1,333 @@
+src/index.ts:6: [slurm_ident] * Exposes SLURM job management and cluster information tools
+src/index.ts:10: [MCP] import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+src/index.ts:11: [MCP] import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+src/index.ts:61: [slurm_ident] import { convertUgeToSlurm } from "./tools/migrate.js";
+src/index.ts:73: [slurm_ident] // SLURM context for clients. The canonical copy lives next to slurm.conf so
+src/index.ts:75: [hint_b] // is the fallback if that path is missing or unreadable.
+src/index.ts:76: [slurm_ident,hint_b] const SLURM_CONTEXT_FALLBACK = resolve(__dirname, "..", "kb", "AGENTS.md");
+src/index.ts:77: [slurm_ident] const SLURM_CONTEXT_DEFAULT = "/u/systems/slurm/config/etc/slurm/AGENTS.md";
+src/index.ts:79: [slurm_ident] function readSlurmContext(): string {
+src/index.ts:81: [slurm_ident] process.env.HOFFMAN2_SLURM_CONTEXT ?? SLURM_CONTEXT_DEFAULT,
+src/index.ts:82: [slurm_ident,hint_b] SLURM_CONTEXT_FALLBACK,
+src/index.ts:88: [hint_b] // try the next candidate
+src/index.ts:91: [slurm_ident] return "SLURM context unavailable. See https://www.hoffman2.idre.ucla.edu or email hpc@ucla.edu.";
+src/index.ts:101: [MCP] const server = new McpServer(
+src/index.ts:108: [slurm_ident] "Hoffman2 HPC cluster tools for UCLA's SLURM-based cluster.",
+src/index.ts:111: [slurm_ident] "scripts — is in the hoffman2://slurm/context resource, kept in sync with the live scheduler.",
+src/index.ts:115: [SLURM] "- Every job script MUST include '#SBATCH -A <account>'. Many users have multiple accounts and sbatch fails without one. Find accounts via my_partitions / my_account_info.",
+src/index.ts:120: [hint_c] "SAFETY (confirm before acting; every tool runs as the real user):",
+src/index.ts:122: [hint_c] "- Before any destructive or compute-launching action (cancel_job, hold_job, run_on_compute): state the target (job ID/name or exact command), then confirm.",
+src/index.ts:140: [slurm_ident] "- NEVER emit UGE/SGE syntax (qsub, qrsh, #$ directives); the docs site still shows it. Always translate to SLURM.",
+src/index.ts:165: [MCP] server.tool(
+src/index.ts:167: [slurm_ident] "List running and pending SLURM jobs for a user (defaults to current user)",
+src/index.ts:172: [MCP] server.tool(
+src/index.ts:174: [SLURM] "Show full details for a specific SLURM job via scontrol",
+src/index.ts:175: [slurm_ident] { jobId: z.string().describe("SLURM job ID") },
+src/index.ts:179: [MCP] server.tool(
+src/index.ts:181: [slurm_ident] "Query completed job history from the SLURM accounting database",
+src/index.ts:191: [MCP] server.tool(
+src/index.ts:193: [SLURM] "Show CPU/memory efficiency metrics for a completed job (via seff or sacct)",
+src/index.ts:194: [slurm_ident] { jobId: z.string().describe("SLURM job ID") },
+src/index.ts:198: [MCP] server.tool(
+src/index.ts:200: [slurm_ident] "Cancel a SLURM job (only your own jobs)",
+src/index.ts:201: [slurm_ident] { jobId: z.string().describe("SLURM job ID to cancel") },
+src/index.ts:205: [MCP] server.tool(
+src/index.ts:207: [slurm_ident] "Place a pending SLURM job on hold",
+src/index.ts:208: [slurm_ident] { jobId: z.string().describe("SLURM job ID to hold") },
+src/index.ts:212: [MCP] server.tool(
+src/index.ts:214: [slurm_ident] "Release a held SLURM job so it can be scheduled",
+src/index.ts:215: [slurm_ident] { jobId: z.string().describe("SLURM job ID to release") },
+src/index.ts:219: [MCP] server.tool(
+src/index.ts:221: [slurm_ident] "PREFERRED for chat: write a SLURM job script to disk AND submit it in one atomic call. Returns the absolute path, the validation report, and the SLURM job ID. Use this whenever the user asks to 'submit a job' or 'run X 
+src/index.ts:224: [SLURM] content: z.string().describe("Full script content including shebang and #SBATCH directives"),
+src/index.ts:225: [SLURM] array: z.string().optional().describe("Job array spec, e.g. '1-100', '1-100:2', '0-9%4' (added as #SBATCH --array)"),
+src/index.ts:226: [SLURM] dependency: z.string().optional().describe("Run only after another job, e.g. 'afterok:12345', 'afterany:111:222', 'singleton' (added as #SBATCH --dependency)"),
+src/index.ts:234: [MCP] server.tool(
+src/index.ts:242: [MCP] server.tool(
+src/index.ts:249: [MCP] server.tool(
+src/index.ts:251: [SLURM] "Tail stdout (or stderr) of a chat-submitted job's run directory. Accepts either the jobid (resolved via the runs/<jobid> symlink) or the timestamped run-dir name. Use this whenever the user asks 'what did the job print'
+src/index.ts:253: [slurm_ident] jobIdOrName: z.string().describe("SLURM jobid (e.g. '1523') or the run-dir name (e.g. '2026-04-26T19-48-09-runsdir_smoke')"),
+src/index.ts:260: [MCP] server.tool(
+src/index.ts:262: [hint_c] "Delete run directories older than N days (default 30) from the MCP workspace's runs/ directory ($SCRATCH/hoffman2mcptemp/runs by default; note $SCRATCH itself purges after 14 days), plus any broken jobid symlinks. Use O
+src/index.ts:265: [hint_c] dryRun: z.boolean().optional().describe("If true, only report what would be deleted (default true the first time the user asks)"),
+src/index.ts:267: [hint_c] async ({ olderThanDays, dryRun }) => callTool(() => cleanRuns({ olderThanDays, dryRun })),
+src/index.ts:270: [MCP] server.tool(
+src/index.ts:272: [slurm_ident] "Materialize a SLURM job script (written in chat) to disk in the MCP workspace ($SCRATCH/hoffman2mcptemp by default) and return its absolute path. Call this BEFORE validate_job_script and submit_job — those tools require
+src/index.ts:275: [SLURM] content: z.string().describe("Full script content including the shebang (e.g. #!/bin/bash) and all #SBATCH directives"),
+src/index.ts:276: [SLURM] array: z.string().optional().describe("Job array spec, e.g. '1-100', '1-100:2', '0-9%4' (added as #SBATCH --array)"),
+src/index.ts:277: [SLURM] dependency: z.string().optional().describe("Run only after another job, e.g. 'afterok:12345', 'singleton' (added as #SBATCH --dependency)"),
+src/index.ts:282: [MCP] server.tool(
+src/index.ts:284: [slurm_ident] "Check a SLURM job script for common issues BEFORE submitting. Validates: account flag, partition/QOS settings, memory, walltime, GPU consistency, module availability, UGE syntax, and path issues. Always run this before 
+src/index.ts:285: [slurm_ident] { scriptPath: z.string().describe("Path to the SLURM job script to validate") },
+src/index.ts:289: [MCP] server.tool(
+src/index.ts:291: [SLURM] "Submit a SLURM batch job script via sbatch. Consider running validate_job_script first to catch issues.",
+src/index.ts:292: [slurm_ident] { scriptPath: z.string().describe("Path to the SLURM job script to submit") },
+src/index.ts:296: [MCP] server.tool(
+src/index.ts:299: [slurm_ident] { jobId: z.string().describe("SLURM job ID to diagnose") },
+src/index.ts:303: [MCP] server.tool(
+src/index.ts:307: [slurm_ident] jobId: z.string().describe("SLURM job ID the user needs help with"),
+src/index.ts:313: [MCP] server.tool(
+src/index.ts:315: [slurm_ident] "Explain why a pending job isn't running yet. Shows the SLURM reason with a human-readable explanation, queue position, partition availability, and specific suggestions. Use this when a user asks 'why isn't my job runnin
+src/index.ts:316: [slurm_ident] { jobId: z.string().describe("SLURM job ID that is pending") },
+src/index.ts:320: [MCP] server.tool(
+src/index.ts:322: [SLURM] "Generate the srun command for the USER to start an interactive compute session. Returns the command for them to copy/paste — do NOT run this command yourself. Use this when a user asks 'how do I get a shell on a compute
+src/index.ts:328: [slurm_ident] account: z.string().optional().describe("SLURM account name"),
+src/index.ts:335: [MCP] server.tool(
+src/index.ts:337: [SLURM] "Run a quick one-off command on a compute node via srun (non-interactive). Use this for tasks that need compute resources but don't warrant a full job script — e.g. testing a binary, checking GPU access, verifying a modu
+src/index.ts:344: [slurm_ident] account: z.string().optional().describe("SLURM account name"),
+src/index.ts:354: [MCP] server.tool(
+src/index.ts:360: [MCP] server.tool(
+src/index.ts:362: [slurm_ident] "Show detailed configuration for a specific SLURM partition",
+src/index.ts:367: [MCP] server.tool(
+src/index.ts:379: [MCP] server.tool(
+src/index.ts:386: [MCP] server.tool(
+src/index.ts:392: [MCP] server.tool(
+src/index.ts:398: [MCP] server.tool(
+src/index.ts:409: [MCP] server.tool(
+src/index.ts:411: [SLURM] "Read a SLURM job's stdout or stderr file. Reads from the start by default, or set fromEnd=true to tail the last lines (use that for running/long jobs). Give either a jobId (path resolved via scontrol) or a direct filePa
+src/index.ts:413: [SLURM] jobId: z.string().optional().describe("SLURM job ID (path resolved via scontrol)"),
+src/index.ts:423: [MCP] server.tool(
+src/index.ts:428: [slurm_ident] jobId: z.string().optional().describe("SLURM job ID"),
+src/index.ts:440: [MCP] server.tool(
+src/index.ts:446: [MCP] server.tool(
+src/index.ts:452: [MCP] server.tool(
+src/index.ts:468: [MCP] server.tool(
+src/index.ts:475: [MCP] server.tool(
+src/index.ts:482: [MCP] server.tool(
+src/index.ts:493: [MCP] server.tool(
+src/index.ts:499: [MCP] server.tool(
+src/index.ts:501: [hint_b] "Fetch a page from the Hoffman2 documentation website (hoffman2.idre.ucla.edu). Use as a fallback when built-in knowledge is insufficient, or to get the latest information. Check the sitemap first for valid paths.",
+src/index.ts:506: [MCP] server.tool(
+src/index.ts:512: [MCP] server.tool(
+src/index.ts:520: [slurm_ident] // TOOLS — UGE/SGE to SLURM Migration
+src/index.ts:523: [MCP] server.tool(
+src/index.ts:525: [SLURM] "Convert a UGE/SGE job script to SLURM. Translates #$ directives to #SBATCH, maps environment variables ($JOB_ID→$SLURM_JOB_ID, $SGE_TASK_ID→$SLURM_ARRAY_TASK_ID, etc.), and converts resource requests (-l h_data, -pe sha
+src/index.ts:527: [slurm_ident] async ({ script }) => callTool(() => convertUgeToSlurm(script)),
+src/index.ts:535: [slurm_ident] "slurm-context",
+src/index.ts:536: [slurm_ident] "hoffman2://slurm/context",
+src/index.ts:538: [slurm_ident] description: "Hoffman2 SLURM context — partitions, QOS, GPUs, routing, storage, and example scripts. Read before writing or validating job scripts.",
+src/index.ts:544: [slurm_ident] uri: "hoffman2://slurm/context",
+src/index.ts:546: [slurm_ident] text: readSlurmContext(),
+src/index.ts:576: [slurm_ident] "Help diagnose why a SLURM job failed",
+src/index.ts:585: [slurm_ident] `My SLURM job ${jobId} failed on Hoffman2. ` +
+src/index.ts:603: [slurm_ident] "I'm new to Hoffman2 and need help submitting my first SLURM job. " +
+src/index.ts:681: [slurm_ident] "Convert a UGE/SGE job script to SLURM for the new Hoffman2 cluster",
+src/index.ts:692: [slurm_ident] "I need to convert my old UGE/SGE job script to SLURM for the new Hoffman2 cluster. " +
+src/tools/account.ts:10: [slurm_ident] import { parseHomeQuotaPercent } from "../util/slurm.js";
+src/tools/account.ts:34: [SLURM] parts.push(`**You MUST include '#SBATCH -A <account>' in every job script.**`);
+src/tools/account.ts:71: [SLURM] `squeue -u ${shellQuote(user)} --format="%.10i %.20j %.10P %.8T %.12M" --noheader`,
+src/tools/account.ts:109: [SLURM] `sshare -U -u ${shellQuote(user)} -P --format=Account,FairShare --noheader 2>&1`,
+src/tools/cluster.ts:2: [SLURM] * Cluster information tools — wraps sinfo, scontrol, sshare
+src/tools/cluster.ts:6: [slurm_ident] import { splitCols, normState } from "../util/slurm.js";
+src/tools/cluster.ts:12: [SLURM] `sinfo --format="%P|%a|%l|%D|%t|%N" --noheader`,
+src/tools/cluster.ts:30: [SLURM] const out = await execOrThrow(`scontrol show partition ${shellQuote(partitionName)}`);
+src/tools/cluster.ts:43: [SLURM] // column layout for each branch, including the fragile `sinfo -l`).
+src/tools/cluster.ts:44: [SLURM] let cmd = `sinfo -N --format="%N|%P|%T|%c|%m|%G" --noheader`;
+src/tools/cluster.ts:98: [SLURM] `sinfo --format="%P|%l|%D|%G" --noheader`,
+src/tools/cluster.ts:112: [SLURM] ? `WARNING: You have ${accounts.length} accounts (${accounts.join(", ")}). You MUST specify '#SBATCH -A <account>' in every job script.`
+src/tools/cluster.ts:125: [SLURM] `sshare -U -u ${shellQuote(user)} -P --format=Account,FairShare,NormShares,EffectvUsage --noheader 2>&1`,
+src/tools/diagnose.ts:6: [SLURM] * raw scontrol/sacct output.
+src/tools/diagnose.ts:10: [slurm_ident] import { scontrolGetter } from "../util/slurm.js";
+src/tools/diagnose.ts:86: [hint_a] suggestion: "Check that the right CUDA module is loaded (module_search cuda). Verify GPU was allocated with --gres=gpu:N. Check nvidia-smi output in the job.",
+src/tools/diagnose.ts:101: [SLURM] // ── 1. Get job details from scontrol ──
+src/tools/diagnose.ts:102: [SLURM] const detail = await exec(`scontrol show job ${jobId} 2>&1`);
+src/tools/diagnose.ts:120: [SLURM] // Job not in scontrol anymore, try sacct
+src/tools/diagnose.ts:121: [SLURM] const sacct = await exec(
+src/tools/diagnose.ts:122: [SLURM] `sacct -j ${jobId} --format=JobID%15,JobName%25,Partition%12,State%15,ExitCode%8,Elapsed%12,MaxRSS%12,ReqMem%10,ReqCPUS%6,AllocNodes%6,ReqTRES%60 --noheader --parsable2 2>&1`,
+src/tools/diagnose.ts:124: [SLURM] if (sacct.stdout.trim()) {
+src/tools/diagnose.ts:125: [SLURM] const lines = sacct.stdout.trim().split("\n");
+src/tools/diagnose.ts:138: [slurm_ident] // ReqTRES encodes GPUs as gres/gpu=N (ReqGRES was removed in SLURM 24.05)
+src/tools/diagnose.ts:152: [SLURM] sections.unshift(`(Job ${jobId} has left scontrol — using accounting data)`);
+src/tools/diagnose.ts:154: [SLURM] // Parse scontrol output
+src/tools/diagnose.ts:194: [SLURM] diagnosis.push("Job was cancelled (likely by the user via scancel)");
+src/tools/diagnose.ts:201: [slurm_ident] // SLURM reports ExitCode as code:signal, so an OOM kill shows as signal 9
+src/tools/docs.ts:64: [SLURM] // Extract the template description from the first comment after #SBATCH lines
+src/tools/interactive.ts:4: [SLURM] * 1. interactive_session — generates an srun command for the USER to copy/paste
+src/tools/interactive.ts:7: [SLURM] * 2. run_on_compute — executes a one-off command on a compute node via srun
+src/tools/interactive.ts:60: [hint_a] notes.push("- Verify GPU access: nvidia-smi");
+src/tools/interactive.ts:82: [SLURM] // Build srun command (non-interactive)
+src/tools/interactive.ts:83: [SLURM] const parts: string[] = ["srun"];
+src/tools/interactive.ts:100: [SLURM] // Set a generous timeout: srun may queue for a bit before running
+src/tools/interactive.ts:120: [SLURM] // Filter out srun informational messages
+src/tools/interactive.ts:123: [SLURM] .filter((l) => !l.includes("srun: job") || l.includes("error"))
+src/tools/interactive.ts:150: [SLURM] const parts: string[] = ["srun"];
+src/tools/jobs.ts:2: [SLURM] * Job management tools — wraps squeue, scontrol, sacct, seff, scancel
+src/tools/jobs.ts:6: [slurm_ident] import { parseScontrol } from "../util/slurm.js";
+src/tools/jobs.ts:23: [SLURM] `squeue -u ${shellQuote(user)} --format="%.10i %.20j %.10P %.8T %.12M %.6D %.20R %.10q" --noheader`,
+src/tools/jobs.ts:40: [SLURM] const out = await execOrThrow(`scontrol show job ${id}`);
+src/tools/jobs.ts:57: [SLURM] `sacct -u ${shellQuote(user)} -S ${shellQuote(start)} -E ${shellQuote(end)} --format=${fmt} --noheader --parsable2`,
+src/tools/jobs.ts:97: [SLURM,hint_b] // seff is a perl script that may not exist everywhere; fall back to sacct
+src/tools/jobs.ts:103: [SLURM,hint_b] // Fallback: manual efficiency from sacct
+src/tools/jobs.ts:105: [SLURM] `sacct -j ${id} --format=JobID,Elapsed,TotalCPU,MaxRSS,ReqMem,ReqCPUS,State --noheader --parsable2`,
+src/tools/jobs.ts:117: [SLURM] `squeue -j ${id} --format="%u" --noheader`,
+src/tools/jobs.ts:127: [SLURM] await execOrThrow(`scancel ${id}`);
+src/tools/jobs.ts:135: [SLURM] await execOrThrow(`scontrol hold ${id}`);
+src/tools/jobs.ts:141: [SLURM] await execOrThrow(`scontrol release ${id}`);
+src/tools/jobs.ts:157: [SLURM] if (!scriptContent.match(/#SBATCH\s+(-A|--account)/)) {
+src/tools/jobs.ts:169: [SLURM] `Job script is missing '#SBATCH -A <account>' and you have multiple accounts: ${accounts.join(", ")}. ` +
+src/tools/jobs.ts:170: [SLURM] `Add '#SBATCH -A <account>' to the script before submitting. Do NOT retry without fixing this.`,
+src/tools/jobs.ts:176: [SLURM] // which override in-script #SBATCH. The two-step submit path can't, so refuse a
+src/tools/jobs.ts:192: [SLURM] const result = await exec(`sbatch ${flagsStr ? flagsStr + " " : ""}${shellQuote(safePath)}`);
+src/tools/jobs.ts:194: [slurm_ident] // Strip ANSI color codes from SLURM error output
+src/tools/jobs.ts:203: [SLURM] `Add '#SBATCH -A <account>' to the job script. Do NOT retry without fixing this.`,
+src/tools/jobs.ts:221: [SLURM] throw new Error(stderr || result.stdout.trim() || "sbatch failed with no error message");
+src/tools/jobs.ts:224: [SLURM] // sbatch success message (e.g. "Submitted batch job 12345")
+src/tools/jobs.ts:232: [SLURM] .map((l) => l.replace(/^sbatch:\s*(error:\s*)?/, "").trim())
+src/tools/jobs.ts:238: [SLURM] // PENDING/CONFIGURING here, so scontrol already has them as absolute paths.
+src/tools/jobs.ts:248: [SLURM] const show = await exec(`scontrol show job ${jobId}`);
+src/tools/migrate.test.ts:19: [slurm_ident] assert.match(out, /OMP_NUM_THREADS=\$SLURM_CPUS_PER_TASK/);
+src/tools/migrate.test.ts:20: [slurm_ident] assert.match(out, /SLURM_NTASKS/); // the note about the MPI case
+src/tools/migrate.test.ts:37: [SLURM] assert.match(out, /#SBATCH -A/);
+src/tools/migrate.ts:2: [slurm_ident] * UGE/SGE → SLURM migration tool
+src/tools/migrate.ts:4: [slurm_ident] * Converts UGE job scripts and commands to SLURM equivalents.
+src/tools/migrate.ts:11: [slurm_ident] slurm: string;
+src/tools/migrate.ts:16: [SLURM] * Convert a single #$ directive line to #SBATCH equivalent(s).
+src/tools/migrate.ts:22: [slurm_ident] // -cwd — SLURM defaults to submit directory, no equivalent needed
+src/tools/migrate.ts:24: [slurm_ident] return { slurm: "# (removed: SLURM defaults to submit directory)", notes: "SLURM runs from the submission directory by default" };
+src/tools/migrate.ts:37: [SLURM] return { slurm: `#SBATCH --output=${path}` };
+src/tools/migrate.ts:48: [SLURM] return { slurm: `#SBATCH --error=${path}` };
+src/tools/migrate.ts:53: [slurm_ident] return { slurm: "# (removed: set --output only, no --error, to merge stderr into stdout)", notes: "In SLURM, omit --error to merge stderr into stdout, or use 2>&1 in script" };
+src/tools/migrate.ts:59: [SLURM] return { slurm: `#SBATCH --job-name=${nameMatch[1].trim()}` };
+src/tools/migrate.ts:66: [SLURM] return { slurm: `#SBATCH --mail-user=${email}` };
+src/tools/migrate.ts:77: [slurm_ident] // UGE '-m s' (suspend) has no SLURM equivalent — SLURM REQUEUE is a
+src/tools/migrate.ts:79: [slurm_ident] const dropped = sge.includes("s") ? { notes: "UGE '-m s' (mail on suspend) has no SLURM equivalent and was dropped." } : {};
+src/tools/migrate.ts:80: [SLURM] return { slurm: `#SBATCH --mail-type=${types.join(",")}`, ...dropped };
+src/tools/migrate.ts:86: [slurm_ident] // SGE uses colon for step, SLURM uses % for throttle but : for step too
+src/tools/migrate.ts:87: [slurm_ident] // SGE: -t 1-49:1 → SLURM: --array=1-49:1 (same syntax for step)
+src/tools/migrate.ts:88: [SLURM] return { slurm: `#SBATCH --array=${arrayMatch[1].trim()}` };
+src/tools/migrate.ts:98: [SLURM] slurm: `#SBATCH --ntasks=1\n#SBATCH --cpus-per-task=${slots}`,
+src/tools/migrate.ts:104: [SLURM] slurm: `#SBATCH --ntasks=${slots}`,
+src/tools/migrate.ts:110: [SLURM] slurm: `#SBATCH --nodes=${slots}\n#SBATCH --exclusive`,
+src/tools/migrate.ts:116: [SLURM] slurm: `#SBATCH --ntasks=${slots}`,
+src/tools/migrate.ts:129: [SLURM] return { slurm: "#SBATCH --export=ALL", notes: "SLURM exports environment by default" };
+src/tools/migrate.ts:135: [slurm_ident] return { slurm: `# (removed: use #!/bin/bash at top of script instead)`, notes: `UGE -S ${shellMatch[1]} → just use the shebang line` };
+src/tools/migrate.ts:146: [slurm_ident] const slurmLines: string[] = [];
+src/tools/migrate.ts:156: [SLURM] slurmLines.push(`#SBATCH --time=${rtMatch[1]}`);
+src/tools/migrate.ts:163: [SLURM] slurmLines.push(`#SBATCH --mem-per-cpu=${hdataMatch[1]}`);
+src/tools/migrate.ts:164: [slurm_ident] notes.push("UGE h_data is per-slot (per-core) memory, which maps to SLURM --mem-per-cpu (per-core). Total = value x cores requested.");
+src/tools/migrate.ts:171: [SLURM] slurmLines.push(`#SBATCH --mem-per-cpu=${hvmemMatch[1]}`);
+src/tools/migrate.ts:178: [SLURM] slurmLines.push("#SBATCH --exclusive");
+src/tools/migrate.ts:184: [SLURM] slurmLines.push("#SBATCH --qos=highp");
+src/tools/migrate.ts:185: [slurm_ident] notes.push("UGE 'highp' maps to --qos=highp in SLURM. This gives priority access to your PI's nodes and allows walltimes beyond 24h (up to 72h). No --partition needed — the cluster routes automatically.");
+src/tools/migrate.ts:212: [slurm_ident] notes.push(`UGE gpu_mem=${gpuMemMatch[1]} has no direct SLURM equivalent. Use --constraint to select GPU types with sufficient VRAM.`);
+src/tools/migrate.ts:219: [SLURM] slurmLines.push(`#SBATCH --constraint=${archMatch[1].replace(/\\\*/g, "*")}`);
+src/tools/migrate.ts:220: [SLURM] notes.push("CPU architecture constraints may use different feature names in SLURM. Check available features with: sinfo -o '%N %f'");
+src/tools/migrate.ts:230: [SLURM] slurmLines.push(`#SBATCH --gres=gpu:${gpuCount}`);
+src/tools/migrate.ts:238: [slurm_ident] slurm: slurmLines.join("\n"),
+src/tools/migrate.ts:246: [slurm_ident] "$JOB_ID": "$SLURM_JOB_ID",
+src/tools/migrate.ts:247: [slurm_ident] "${JOB_ID}": "${SLURM_JOB_ID}",
+src/tools/migrate.ts:248: [slurm_ident] "$SGE_TASK_ID": "$SLURM_ARRAY_TASK_ID",
+src/tools/migrate.ts:249: [slurm_ident] "${SGE_TASK_ID}": "${SLURM_ARRAY_TASK_ID}",
+src/tools/migrate.ts:250: [slurm_ident] "$SGE_TASK_FIRST": "$SLURM_ARRAY_TASK_MIN",
+src/tools/migrate.ts:251: [slurm_ident] "${SGE_TASK_FIRST}": "${SLURM_ARRAY_TASK_MIN}",
+src/tools/migrate.ts:252: [slurm_ident] "$SGE_TASK_LAST": "$SLURM_ARRAY_TASK_MAX",
+src/tools/migrate.ts:253: [slurm_ident] "${SGE_TASK_LAST}": "${SLURM_ARRAY_TASK_MAX}",
+src/tools/migrate.ts:254: [slurm_ident] "$SGE_TASK_STEPSIZE": "$SLURM_ARRAY_TASK_STEP",
+src/tools/migrate.ts:255: [slurm_ident] "${SGE_TASK_STEPSIZE}": "${SLURM_ARRAY_TASK_STEP}",
+src/tools/migrate.ts:256: [slurm_ident] "$NSLOTS": "$SLURM_CPUS_PER_TASK",
+src/tools/migrate.ts:257: [slurm_ident] "${NSLOTS}": "${SLURM_CPUS_PER_TASK}",
+src/tools/migrate.ts:258: [slurm_ident] "$TASK_ID": "$SLURM_ARRAY_TASK_ID",
+src/tools/migrate.ts:259: [slurm_ident] "${TASK_ID}": "${SLURM_ARRAY_TASK_ID}",
+src/tools/migrate.ts:293: [slurm_ident] if (result.slurm) outputLines.push(result.slurm);
+src/tools/migrate.ts:302: [slurm_ident] // Skip UGE module init sourcing (not needed in SLURM)
+src/tools/migrate.ts:304: [slurm_ident] outputLines.push("# (removed: module init sourcing not needed in SLURM)");
+src/tools/migrate.ts:310: [slurm_ident] outputLines.push("# (removed: set_qrsh_env not needed in SLURM)");
+src/tools/migrate.ts:323: [slurm_ident] // $NSLOTS is ambiguous: for shared/threaded PEs it is the SLURM
+src/tools/migrate.ts:325: [slurm_ident,hint_c] // it is the task count ($SLURM_NTASKS). Flag it so the user can confirm.
+src/tools/migrate.ts:328: [slurm_ident] "$NSLOTS was mapped to $SLURM_CPUS_PER_TASK (correct for shared/threaded PEs). For MPI/distributed jobs, change it to $SLURM_NTASKS.",
+src/tools/migrate.ts:333: [SLURM] hasAccount = outputLines.some((l) => l.match(/#SBATCH\s+(-A|--account)/));
+src/tools/migrate.ts:341: [SLURM] warnings.push("IMPORTANT: Add '#SBATCH -A <account>' with your SLURM account name. Use 'my_partitions' to find your accounts.");
+src/tools/migrate.ts:360: [slurm_ident] export async function convertUgeToSlurm(script: string): Promise<string> {
+src/tools/migrate.ts:363: [slurm_ident] return "This does not appear to be a UGE/SGE job script (no #$ directives found). If this is already a SLURM script, no conversion is needed.";
+src/tools/migrate.ts:369: [slurm_ident] "Converted UGE/SGE script to SLURM:",
+src/tools/modules.ts:32: [hint_b] // Fall back to module avail for broader matching
+src/tools/output.ts:2: [slurm_ident] * Job output/error file tools — read, tail, and search SLURM output files
+src/tools/output.ts:6: [slurm_ident] import { parseScontrol } from "../util/slurm.js";
+src/tools/output.ts:12: [SLURM] * (fromEnd, i.e. tail, for live/long output). Resolves the path from scontrol
+src/tools/output.ts:61: [SLURM] // ── helper: resolve output path from scontrol ──────────────────────────────
+src/tools/output.ts:68: [SLURM] const out = await execOrThrow(`scontrol show job ${id}`);
+src/tools/output.ts:72: [SLURM] `Could not find ${field} path for job ${id}. The job may have been purged from scontrol. ` +
+src/tools/queue.ts:9: [slurm_ident] import { splitCols, normState, gpuCount, scontrolGetter } from "../util/slurm.js";
+src/tools/queue.ts:13: [slurm_ident] /** Parse a SLURM memory string (e.g. "4G", "500M", "512000") to MB */
+src/tools/queue.ts:29: [slurm_ident] // ── Known SLURM pending reasons and human-readable explanations ────────────
+src/tools/queue.ts:82: [SLURM] explanation: "Job is held by the user (scontrol hold was used).",
+src/tools/queue.ts:121: [SLURM] const detail = await exec(`scontrol show job ${clean} 2>&1`);
+src/tools/queue.ts:170: [slurm_ident] parts.push(`SLURM Reason: ${reason}`);
+src/tools/queue.ts:172: [SLURM] // Match reason — SLURM reasons in scontrol use underscores for spaces
+src/tools/queue.ts:203: [slurm_ident] parts.push(`\nUnrecognized reason: "${reason}". This may be a site-specific or newer SLURM reason code.`);
+src/tools/queue.ts:215: [SLURM] const depCheck = await exec(`squeue -j ${depId} --format="%.8T" --noheader 2>&1`);
+src/tools/queue.ts:220: [SLURM] const depHist = await exec(`sacct -j ${depId} --format=State --noheader --parsable2 2>&1`);
+src/tools/queue.ts:231: [SLURM] `squeue -p ${shellQuote(partition)} --state=PENDING --format="%.10i %.10Q" --noheader --sort=-Q 2>&1`,
+src/tools/queue.ts:246: [SLURM] `sinfo -p ${shellQuote(partition)} -N --format="%N|%c|%m|%G|%t" --noheader 2>&1`,
+src/tools/queue.ts:323: [SLURM] const pcheck = await exec(`scontrol show partition ${shellQuote(acct)} 2>&1`);
+src/tools/queue.ts:342: [SLURM] `sinfo -p ${shellQuote(partition)} -N --format="%N|%c|%m|%G|%T" --noheader 2>&1`,
+src/tools/queue.ts:403: [SLURM] `sinfo -p ${shellQuote(partition)} -N --format="%N|%G|%t" --noheader 2>&1`,
+src/tools/queue.ts:422: [SLURM] `squeue -p ${shellQuote(partition)} --format="%.8T" --noheader 2>&1`,
+src/tools/queue.ts:434: [SLURM] const partInfo = await exec(`scontrol show partition ${shellQuote(partition)} 2>&1`);
+src/tools/queue.ts:443: [SLURM] `squeue -u ${shellQuote(user)} --format="%.10i %.20j %.10P %.8T %.12M %.30R" --noheader 2>&1`,
+src/tools/scripts.test.ts:9: [SLURM] assert.ok(lines.includes("#SBATCH --array=1-100:2"));
+src/tools/scripts.test.ts:10: [SLURM] assert.ok(lines.includes("#SBATCH --dependency=afterok:12345"));
+src/tools/scripts.test.ts:12: [SLURM] assert.ok(lines.indexOf("#SBATCH --array=1-100:2") < lines.indexOf("echo hi"));
+src/tools/scripts.ts:8: [SLURM] *           ├── stdout.log        (sbatch --output, written by SLURM)
+src/tools/scripts.ts:9: [SLURM] *           └── stderr.log        (sbatch --error, written by SLURM)
+src/tools/scripts.ts:16: [SLURM] *     output / error / chdir to the run dir via sbatch CLI flags so user
+src/tools/scripts.ts:29: [slurm_ident] import { parseHomeQuotaPercent } from "../util/slurm.js";
+src/tools/scripts.ts:64: [slurm_ident] "content must start with a shebang (e.g. '#!/bin/bash'). Include the full SLURM script."
+src/tools/scripts.ts:102: [slurm_ident] /** SLURM array spec, e.g. "1-100", "1-100:2", "0-9%4", "1,5,9". */
+src/tools/scripts.ts:104: [slurm_ident] /** SLURM dependency, e.g. "afterok:12345", "afterany:111:222", "singleton". */
+src/tools/scripts.ts:113: [SLURM] * Inject `#SBATCH --array=` / `#SBATCH --dependency=` directives after the
+src/tools/scripts.ts:127: [SLURM] directives.push(`#SBATCH --array=${array}`);
+src/tools/scripts.ts:134: [SLURM] directives.push(`#SBATCH --dependency=${dependency}`);
+src/tools/scripts.ts:189: [SLURM] // override matching #SBATCH directives in the script.
+src/tools/scripts.ts:304: [SLURM] "(the env var is propagated to compute nodes via sbatch --export=ALL).",
+src/tools/scripts.ts:439: [hint_c] export async function cleanRuns(args: { olderThanDays?: number; dryRun?: boolean } = {}): Promise<string> {
+src/tools/scripts.ts:441: [hint_c] // Default to a dry run: deletion only happens on an explicit dryRun=false.
+src/tools/scripts.ts:442: [hint_c] const dryRun = args.dryRun !== false;
+src/tools/scripts.ts:460: [hint_c] if (!dryRun) {
+src/tools/scripts.ts:468: [hint_c] removed.push(`  ${dryRun ? "WOULD-DEL" : "deleted "}  ${e.name}  (${fmtSize(size)})`);
+src/tools/scripts.ts:482: [hint_c] if (!dryRun) {
+src/tools/scripts.ts:485: [hint_c] linkCleaned.push(`  ${dryRun ? "WOULD-DEL" : "removed "}  ${name} (broken)`);
+src/tools/scripts.ts:491: [hint_c] `${dryRun ? "[dry-run] " : ""}Cleaning runs older than ${days} day(s) under ${root}`,
+src/tools/scripts.ts:499: [hint_c] `${dryRun ? "Would free" : "Freed"} approximately ${fmtSize(bytesFreed)}.`,
+src/tools/scripts.ts:501: [hint_c] if (dryRun) {
+src/tools/scripts.ts:502: [hint_c] lines.push("Re-run with dryRun=false to actually delete.");
+src/tools/storage.ts:6: [slurm_ident] import { parseHomeQuotaPercent } from "../util/slurm.js";
+src/tools/validate.test.ts:5: [slurm_ident] test("parseWalltimeHours handles every SLURM --time form", () => {
+src/tools/validate.test.ts:30: [SLURM] "#!/bin/bash\n#SBATCH --time=24:00:00\n#SBATCH -A pi_foo\n#SBATCH --exclusive\necho hi\n",
+src/tools/validate.ts:2: [slurm_ident] * Job script validation tool — checks a SLURM job script for common issues
+src/tools/validate.ts:15: [slurm_ident] * Parse a SLURM --time value into hours. Returns null if unparseable.
+src/tools/validate.ts:35: [SLURM] * Collect #SBATCH directives from a job script into a {flag: value} map.
+src/tools/validate.ts:41: [SLURM] const m = line.match(/^\s*#SBATCH\s+(-[-\w]+=?.+)/);
+src/tools/validate.ts:57: [SLURM] * #SBATCH --output/--error directives that write to a backed-up, quota-limited
+src/tools/validate.ts:89: [SLURM] // ── Collect all #SBATCH directives ──
+src/tools/validate.ts:107: [SLURM] message: `Missing '#SBATCH -A <account>'. You have multiple accounts: ${accounts.join(", ")}. This MUST be specified or sbatch will fail.`,
+src/tools/validate.ts:125: [SLURM] const pcheck = await exec(`scontrol show partition ${shellQuote(partition)} 2>&1`);
+src/tools/validate.ts:180: [hint_a] if (!gres && (content.includes("nvidia-smi") || content.includes("CUDA_VISIBLE_DEVICES") || content.includes("--device cuda") || content.includes(".cuda()"))) {
+src/tools/validate.ts:183: [SLURM,hint_a] message: "Script appears to use GPU (nvidia-smi, CUDA references) but no --gres=gpu:N is specified. Add '#SBATCH --gres=gpu:N' to request GPU(s).",
+src/tools/validate.ts:218: [slurm_ident] message: "Script contains UGE/SGE directives (#$). Hoffman2 now uses SLURM. Use the convert_uge_script tool to convert this script.",
+src/tools/validate.ts:229: [slurm_ident] message: `Possible relative path in: "${line.trim()}". SLURM runs from the submit directory by default, but using absolute paths is safer.`,
+src/tools/validate.ts:246: [hint_c] message: `Module '${modName}' may not be available — modules_lookup found no match. Use module_search to confirm the correct name.`,
+src/tools/validate.ts:275: [SLURM] // Show the SBATCH directives found
+src/tools/validate.ts:277: [SLURM] parts.push(`\n### Parsed SBATCH directives\n${directiveList || "  (none found)"}`);
+src/util/shell.ts:2: [slurm_ident] * Safe shell command execution for SLURM CLI wrappers.
+src/util/shell.ts:20: [slurm_ident] * Validate that a string is a SLURM job ID before it reaches the shell.
+src/util/shell.ts:75: [SLURM] * Use this for commands that must succeed (sinfo, squeue, etc).
+src/util/slurm.test.ts:3: [slurm_ident] import { splitCols, normState, gpuCount, parseScontrol, scontrolGetter, parseHomeQuotaPercent } from "./slurm.js";
+src/util/slurm.test.ts:5: [SLURM] // Real `scontrol show job` output (whitespace-separated key=value tokens).
+src/util/slurm.test.ts:6: [SLURM] const SCONTROL = `JobId=1768 JobName=sc_probe
+src/util/slurm.test.ts:16: [slurm_ident] StdErr=/tmp/slurm-1768.out
+src/util/slurm.test.ts:17: [slurm_ident] StdOut=/tmp/slurm-1768.out`;
+src/util/slurm.test.ts:51: [SLURM] const m = parseScontrol(SCONTROL);
+src/util/slurm.test.ts:59: [slurm_ident] assert.equal(m.get("StdErr"), "/tmp/slurm-1768.out");
+src/util/slurm.test.ts:63: [SLURM] const m = parseScontrol(SCONTROL);
+src/util/slurm.test.ts:71: [hint_b] test("scontrolGetter returns values or the fallback", () => {
+src/util/slurm.test.ts:72: [SLURM] const field = scontrolGetter(SCONTROL);
+src/util/slurm.ts:2: [slurm_ident] * Parsing helpers for SLURM and related cluster CLI output.
+src/util/slurm.ts:4: [SLURM] * sinfo/sacct/squeue all accept `-o "%x|%y|%z"`. Formatting with an explicit
+src/util/slurm.ts:11: [slurm_ident] /** Split a `|`-delimited SLURM line into trimmed fields. */
+src/util/slurm.ts:17: [slurm_ident] * Normalize a SLURM node state: drop the trailing status flag and lowercase.
+src/util/slurm.ts:26: [slurm_ident] /** Extract the GPU count from a SLURM GRES/TRES string: `gpu:8`,
+src/util/slurm.ts:34: [SLURM] * Parse `scontrol show <entity>` output into a key→value map. The output is
+src/util/slurm.ts:51: [hint_b] /** Convenience getter over parseScontrol: `field("JobState")` → value or fallback. */
+src/util/slurm.ts:52: [hint_b] export function scontrolGetter(output: string): (key: string, fallback?: string) => string {
+src/util/slurm.ts:54: [hint_b] return (key, fallback = "unknown") => map.get(key) ?? fallback;

@@ -1,0 +1,176 @@
+scripts/live_smoke.sh:80: [MCP] "$python_bin" -m pazuzu.mcp_server \
+scripts/mcp_probe.py:8: [MCP] from mcp import ClientSession
+scripts/mcp_probe.py:9: [MCP] from mcp.client.streamable_http import streamable_http_client
+src/pazuzu/__init__.py:4: [slurm_ident] from .slurm import SlurmHandle, SlurmJob, SlurmResources, SlurmStatus
+src/pazuzu/__init__.py:12: [slurm_ident] "SlurmHandle",
+src/pazuzu/__init__.py:13: [slurm_ident] "SlurmJob",
+src/pazuzu/__init__.py:14: [slurm_ident] "SlurmResources",
+src/pazuzu/__init__.py:15: [slurm_ident] "SlurmStatus",
+src/pazuzu/client.py:12: [slurm_ident] from .slurm import (
+src/pazuzu/client.py:13: [slurm_ident] SlurmHandle,
+src/pazuzu/client.py:14: [slurm_ident] SlurmJob,
+src/pazuzu/client.py:15: [slurm_ident] SlurmStatus,
+src/pazuzu/client.py:19: [slurm_ident] render_slurm_script,
+src/pazuzu/client.py:80: [slurm_ident] async def slurm_queue(self) -> CommandResult:
+src/pazuzu/client.py:81: [slurm_ident] """Return the current remote user's compact Slurm queue."""
+src/pazuzu/client.py:84: [SLURM] 'squeue -u "$USER" -o "%.18i %.28j %.10T %.12M %.10l %.20R"',
+src/pazuzu/client.py:88: [slurm_ident] async def inspect_slurm_job(self, job_id: str) -> CommandResult:
+src/pazuzu/client.py:89: [SLURM] """Return `scontrol show job -o` output for one numeric job ID."""
+src/pazuzu/client.py:93: [SLURM] f"scontrol show job -o {shlex.quote(job_id)}", timeout=30.0
+src/pazuzu/client.py:96: [slurm_ident] async def submit_slurm(self, job: SlurmJob) -> SlurmHandle:
+src/pazuzu/client.py:99: [SLURM] command = f"mkdir -p -- {shlex.quote(job.log_dir)} && sbatch --parsable"
+src/pazuzu/client.py:100: [slurm_ident] result = await self.run(command, stdin=render_slurm_script(job), timeout=30.0)
+src/pazuzu/client.py:101: [SLURM] self._require_success(result, "sbatch")
+src/pazuzu/client.py:107: [slurm_ident] async def slurm_status(self, job_id: str) -> SlurmStatus:
+src/pazuzu/client.py:108: [slurm_ident] """Return compact live or accounting status for one Slurm job."""
+src/pazuzu/client.py:112: [SLURM] f"squeue -h -j {job_id} -o '%i|%T|%M|%l|%R'", timeout=30.0
+src/pazuzu/client.py:120: [SLURM] f"sacct -n -P -X -j {job_id} --format=JobIDRaw,State,Elapsed,ExitCode",
+src/pazuzu/client.py:123: [SLURM] self._require_success(accounted, "sacct")
+src/pazuzu/client.py:127: [SLURM] self._require_success(queued, "squeue")
+src/pazuzu/client.py:128: [slurm_ident] return SlurmStatus(job_id=job_id, state="UNKNOWN", source="none")
+src/pazuzu/client.py:130: [slurm_ident] async def cancel_slurm(self, job_id: str) -> CommandResult:
+src/pazuzu/client.py:131: [SLURM] """Cancel one job without replaying an uncertain `scancel`."""
+src/pazuzu/client.py:134: [SLURM] result = await self.run(f"scancel -- {job_id}", timeout=30.0)
+src/pazuzu/client.py:135: [SLURM] self._require_success(result, "scancel")
+src/pazuzu/mcp_server.py:12: [slurm_ident] from .slurm import SlurmJob, SlurmResources
+src/pazuzu/mcp_server.py:18: [slurm_ident] replays a command after an uncertain disconnect. Slurm submission and
+src/pazuzu/mcp_server.py:53: [MCP] """Create the optional FastMCP adapter without owning SSH state."""
+src/pazuzu/mcp_server.py:56: [MCP] from mcp.server.fastmcp import FastMCP
+src/pazuzu/mcp_server.py:62: [MCP] server = FastMCP(
+src/pazuzu/mcp_server.py:72: [MCP] @server.tool(name="connection_health")
+src/pazuzu/mcp_server.py:78: [MCP] @server.tool(name="reconnect")
+src/pazuzu/mcp_server.py:84: [MCP] @server.tool(name="execute")
+src/pazuzu/mcp_server.py:97: [MCP,slurm_ident] @server.tool(name="slurm_queue")
+src/pazuzu/mcp_server.py:98: [slurm_ident] async def slurm_queue() -> dict[str, Any]:
+src/pazuzu/mcp_server.py:99: [slurm_ident] """Return the current user's compact Slurm queue."""
+src/pazuzu/mcp_server.py:101: [slurm_ident] result = await client.slurm_queue()
+src/pazuzu/mcp_server.py:104: [MCP,slurm_ident] @server.tool(name="inspect_slurm_job")
+src/pazuzu/mcp_server.py:105: [slurm_ident] async def inspect_slurm_job(job_id: str) -> dict[str, Any]:
+src/pazuzu/mcp_server.py:106: [SLURM] """Return bounded `scontrol show job -o` output for one numeric job ID."""
+src/pazuzu/mcp_server.py:108: [slurm_ident] result = await client.inspect_slurm_job(job_id)
+src/pazuzu/mcp_server.py:111: [MCP,slurm_ident] @server.tool(name="submit_slurm_job")
+src/pazuzu/mcp_server.py:112: [slurm_ident] async def submit_slurm_job(
+src/pazuzu/mcp_server.py:131: [SLURM] """Render and submit one generic Slurm job without replaying `sbatch`."""
+src/pazuzu/mcp_server.py:133: [slurm_ident] resources = SlurmResources(
+src/pazuzu/mcp_server.py:147: [slurm_ident] job = SlurmJob(
+src/pazuzu/mcp_server.py:155: [slurm_ident] return (await client.submit_slurm(job)).as_dict()
+src/pazuzu/mcp_server.py:157: [MCP,slurm_ident] @server.tool(name="slurm_job_status")
+src/pazuzu/mcp_server.py:158: [slurm_ident] async def slurm_job_status(job_id: str) -> dict[str, Any]:
+src/pazuzu/mcp_server.py:161: [slurm_ident] return (await client.slurm_status(job_id)).as_dict()
+src/pazuzu/mcp_server.py:163: [MCP,slurm_ident] @server.tool(name="cancel_slurm_job")
+src/pazuzu/mcp_server.py:164: [slurm_ident] async def cancel_slurm_job(job_id: str) -> dict[str, Any]:
+src/pazuzu/mcp_server.py:165: [SLURM] """Cancel one Slurm job without replaying an uncertain `scancel`."""
+src/pazuzu/mcp_server.py:167: [slurm_ident] return _command_result(await client.cancel_slurm(job_id))
+src/pazuzu/mcp_server.py:169: [MCP] @server.tool(name="tail_remote_file")
+src/pazuzu/slurm.py:1: [slurm_ident] """Pure types, rendering, and parsing for generic Slurm jobs."""
+src/pazuzu/slurm.py:45: [slurm_ident] raise ValueError(f"{name} must be a non-empty Slurm token without whitespace")
+src/pazuzu/slurm.py:53: [slurm_ident] def _slurm_path(name: str, value: str) -> None:
+src/pazuzu/slurm.py:56: [SLURM] raise ValueError(f"{name} must not contain whitespace in an sbatch directive")
+src/pazuzu/slurm.py:60: [slurm_ident] """Return one safe numeric Slurm job ID."""
+src/pazuzu/slurm.py:68: [slurm_ident] class SlurmResources:
+src/pazuzu/slurm.py:69: [slurm_ident] """Portable Slurm resources with explicit host memory and walltime."""
+src/pazuzu/slurm.py:105: [slurm_ident] class SlurmJob:
+src/pazuzu/slurm.py:106: [slurm_ident] """One shell-free command and its generic Slurm execution context."""
+src/pazuzu/slurm.py:112: [slurm_ident] resources: SlurmResources
+src/pazuzu/slurm.py:118: [slurm_ident] if not isinstance(self.resources, SlurmResources):
+src/pazuzu/slurm.py:119: [slurm_ident] raise TypeError("resources must be SlurmResources")
+src/pazuzu/slurm.py:131: [slurm_ident] _slurm_path("log_dir", self.log_dir)
+src/pazuzu/slurm.py:155: [slurm_ident] class SlurmHandle:
+src/pazuzu/slurm.py:168: [slurm_ident] class SlurmStatus:
+src/pazuzu/slurm.py:187: [slurm_ident] def render_slurm_script(job: SlurmJob) -> str:
+src/pazuzu/slurm.py:188: [SLURM] """Render one deterministic sbatch script without touching the filesystem."""
+src/pazuzu/slurm.py:193: [SLURM] f"#SBATCH --job-name={job.name}",
+src/pazuzu/slurm.py:202: [SLURM] lines.append(f"#SBATCH --{option}={value}")
+src/pazuzu/slurm.py:205: [SLURM] f"#SBATCH --nodes={resources.nodes}",
+src/pazuzu/slurm.py:206: [SLURM] f"#SBATCH --ntasks-per-node={resources.tasks_per_node}",
+src/pazuzu/slurm.py:207: [SLURM] f"#SBATCH --cpus-per-task={resources.cpus_per_task}",
+src/pazuzu/slurm.py:208: [SLURM] f"#SBATCH --mem={resources.memory_gb_per_node}G",
+src/pazuzu/slurm.py:209: [SLURM] f"#SBATCH --time={resources.time_limit}",
+src/pazuzu/slurm.py:213: [SLURM] lines.append(f"#SBATCH --gres=gpu:{resources.gpus_per_node}")
+src/pazuzu/slurm.py:215: [SLURM] lines.append(f"#SBATCH --array={resources.array}")
+src/pazuzu/slurm.py:217: [SLURM] lines.append(f"#SBATCH --dependency={resources.dependency}")
+src/pazuzu/slurm.py:220: [SLURM] f"#SBATCH --output={job.stdout_pattern}",
+src/pazuzu/slurm.py:221: [SLURM] f"#SBATCH --error={job.stderr_pattern}",
+src/pazuzu/slurm.py:233: [slurm_ident] def parse_submission(stdout: str, job: SlurmJob) -> SlurmHandle:
+src/pazuzu/slurm.py:234: [SLURM] """Parse `sbatch --parsable` output into a stable handle."""
+src/pazuzu/slurm.py:238: [SLURM] raise ValueError("sbatch did not return a job ID")
+src/pazuzu/slurm.py:240: [slurm_ident] return SlurmHandle(
+src/pazuzu/slurm.py:248: [slurm_ident] def parse_squeue(job_id: str, stdout: str) -> SlurmStatus | None:
+src/pazuzu/slurm.py:249: [SLURM] """Parse Pazuzu's compact `squeue` format."""
+src/pazuzu/slurm.py:254: [slurm_ident] return SlurmStatus(
+src/pazuzu/slurm.py:257: [SLURM] source="squeue",
+src/pazuzu/slurm.py:265: [slurm_ident] def parse_sacct(job_id: str, stdout: str) -> SlurmStatus | None:
+src/pazuzu/slurm.py:266: [SLURM] """Parse Pazuzu's compact `sacct` format, ignoring job steps."""
+src/pazuzu/slurm.py:272: [slurm_ident] return SlurmStatus(
+src/pazuzu/slurm.py:275: [SLURM] source="sacct",
+src/pazuzu/slurm.py:283: [slurm_ident] "SlurmHandle",
+src/pazuzu/slurm.py:284: [slurm_ident] "SlurmJob",
+src/pazuzu/slurm.py:285: [slurm_ident] "SlurmResources",
+src/pazuzu/slurm.py:286: [slurm_ident] "SlurmStatus",
+src/pazuzu/slurm.py:290: [slurm_ident] "render_slurm_script",
+src/pazuzu/supervisor.py:79: [hint_d] self._generation = 0
+src/pazuzu/supervisor.py:290: [hint_c] # Confirm or clear a failed probe quickly instead of a minute later.
+src/pazuzu/transport.py:325: [hint_b] """Run one channel with direct SSH fallback explicitly disabled."""
+src/pazuzu/transport.py:495: [hint_b] """Build the service channel, with direct SSH fallback disabled."""
+tests/fake_ssh.py:173: [SLURM] if command.startswith("mkdir -p -- ") and command.endswith(" && sbatch --parsable"):
+tests/fake_ssh.py:178: [slurm_ident] current["slurm_job_id"] = str(current.get("slurm_job_id", "12345"))
+tests/fake_ssh.py:179: [slurm_ident] current["slurm_state"] = "RUNNING"
+tests/fake_ssh.py:182: [slurm_ident] print(f"{submitted['slurm_job_id']};fake-cluster")
+tests/fake_ssh.py:184: [SLURM] if command.startswith("squeue -h -j "):
+tests/fake_ssh.py:186: [slurm_ident] if current.get("slurm_state") in {"PENDING", "RUNNING"}:
+tests/fake_ssh.py:188: [slurm_ident] f"{current['slurm_job_id']}|{current['slurm_state']}|"
+tests/fake_ssh.py:192: [slurm_ident] print("slurm_load_jobs error: Invalid job id specified", file=sys.stderr)
+tests/fake_ssh.py:194: [SLURM] if command.startswith("sacct -n -P -X -j "):
+tests/fake_ssh.py:196: [slurm_ident] if current.get("slurm_state"):
+tests/fake_ssh.py:197: [slurm_ident] print(f"{current['slurm_job_id']}|{current['slurm_state']}|00:02|0:0")
+tests/fake_ssh.py:199: [SLURM] if command.startswith("scancel -- "):
+tests/fake_ssh.py:200: [slurm_ident] update_state(lambda current: current.update(slurm_state="CANCELLED"))
+tests/test_bridge.py:38: [hint_b] def test_bridge_reuses_the_master_without_direct_fallback(self) -> None:
+tests/test_gateway.py:12: [slurm_ident] from pazuzu import PazuzuClient, SlurmJob, SlurmResources
+tests/test_gateway.py:206: [slurm_ident] queue = await client.slurm_queue()
+tests/test_gateway.py:207: [slurm_ident] job = await client.inspect_slurm_job("12345")
+tests/test_gateway.py:212: [SLURM] self.assertIn("squeue -u", queue.stdout)
+tests/test_gateway.py:213: [SLURM] self.assertEqual("ran:scontrol show job -o 12345\n", job.stdout)
+tests/test_gateway.py:236: [slurm_ident] await client.inspect_slurm_job("job-1")
+tests/test_gateway.py:242: [slurm_ident] async def test_public_client_owns_generic_slurm_lifecycle(self) -> None:
+tests/test_gateway.py:244: [slurm_ident] job = SlurmJob(
+tests/test_gateway.py:249: [slurm_ident] resources=SlurmResources(
+tests/test_gateway.py:259: [slurm_ident] handle = await client.submit_slurm(job)
+tests/test_gateway.py:260: [slurm_ident] running = await client.slurm_status(handle.job_id)
+tests/test_gateway.py:261: [slurm_ident] cancelled = await client.cancel_slurm(handle.job_id)
+tests/test_gateway.py:262: [slurm_ident] terminal = await client.slurm_status(handle.job_id)
+tests/test_gateway.py:272: [SLURM] self.assertIn("#SBATCH --mem=32G", script)
+tests/test_gateway.py:273: [SLURM] self.assertIn("#SBATCH --gres=gpu:1", script)
+tests/test_mcp.py:12: [MCP] from mcp import ClientSession, StdioServerParameters
+tests/test_mcp.py:13: [MCP] from mcp.client.stdio import stdio_client
+tests/test_mcp.py:59: [MCP] "pazuzu.mcp_server",
+tests/test_mcp.py:76: [slurm_ident] "submit_slurm_job",
+tests/test_mcp.py:89: [slurm_ident] status = await session.call_tool("slurm_job_status", {"job_id": "12345"})
+tests/test_mcp.py:93: [slurm_ident] "cancel_slurm_job",
+tests/test_mcp.py:96: [slurm_ident] "inspect_slurm_job",
+tests/test_mcp.py:98: [slurm_ident] "slurm_queue",
+tests/test_mcp.py:99: [slurm_ident] "slurm_job_status",
+tests/test_mcp.py:100: [slurm_ident] "submit_slurm_job",
+tests/test_shell.py:457: [hint_d] generation=1,
+tests/test_slurm.py:5: [slurm_ident] from pazuzu import SlurmJob, SlurmResources
+tests/test_slurm.py:6: [slurm_ident] from pazuzu.slurm import parse_sacct, parse_squeue, render_slurm_script
+tests/test_slurm.py:9: [slurm_ident] class SlurmTests(unittest.TestCase):
+tests/test_slurm.py:10: [slurm_ident] def resources(self, **changes: object) -> SlurmResources:
+tests/test_slurm.py:19: [slurm_ident] return SlurmResources(**values)  # type: ignore[arg-type]
+tests/test_slurm.py:22: [slurm_ident] job = SlurmJob(
+tests/test_slurm.py:31: [slurm_ident] script = render_slurm_script(job)
+tests/test_slurm.py:33: [SLURM] self.assertIn("#SBATCH --cpus-per-task=4", script)
+tests/test_slurm.py:34: [SLURM] self.assertIn("#SBATCH --mem=32G", script)
+tests/test_slurm.py:43: [SLURM] self.resources(partition="gpu\n#SBATCH --exclusive")
+tests/test_slurm.py:45: [slurm_ident] SlurmJob(
+tests/test_slurm.py:52: [SLURM] with self.assertRaisesRegex(ValueError, "sbatch directive"):
+tests/test_slurm.py:53: [slurm_ident] SlurmJob(
+tests/test_slurm.py:57: [SLURM] log_dir="/remote/logs\n#SBATCH --exclusive",
+tests/test_slurm.py:64: [slurm_ident] job = SlurmJob(
+tests/test_ssh.py:167: [SLURM] await supervisor.execute("sbatch job.sh")
+tests/test_ssh.py:190: [hint_d] supervisor._generation = 1
+tests/test_ssh.py:229: [hint_d] supervisor._generation = 1
+tests/test_ssh.py:265: [hint_d] supervisor._generation = 1
+tests/test_ssh.py:315: [hint_d] supervisor._generation = 1
+tests/test_transfer.py:24: [hint_d] generation=3,
+tests/test_transfer.py:29: [hint_b] def test_cp_reuses_the_master_without_direct_fallback(self) -> None:

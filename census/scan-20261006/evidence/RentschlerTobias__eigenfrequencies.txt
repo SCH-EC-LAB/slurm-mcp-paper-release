@@ -1,0 +1,268 @@
+cluster/_submit_de_common.sh:2: [SLURM] # Shared in-allocation body for the DE submit variants. NOT passed to sbatch
+cluster/_submit_de_common.sh:4: [SLURM] # submit_de_combined.sh, submit_de.sh) that carry the #SBATCH header.
+cluster/_submit_de_common.sh:10: [slurm_ident] #   DE_POP_SIZE    population                  (default: SLURM_NNODES * SLURM_NTASKS_PER_NODE)
+cluster/_submit_de_common.sh:26: [slurm_ident] # CRITICAL: $0 is rewritten by SLURM to /var/spool/slurmd/jobXXXX/slurm_script,
+cluster/_submit_de_common.sh:27: [slurm_ident] # so use $SLURM_SUBMIT_DIR instead of computing from $0.
+cluster/_submit_de_common.sh:28: [slurm_ident] REPO_ROOT="${SLURM_SUBMIT_DIR:-$PWD}"
+cluster/_submit_de_common.sh:32: [SLURM] # does not have the package installed). Keeps host srun + enroot FEniCSx paths
+cluster/_submit_de_common.sh:36: [slurm_ident] POP_SIZE="${DE_POP_SIZE:-$((SLURM_NNODES * SLURM_NTASKS_PER_NODE))}"
+cluster/_submit_de_common.sh:58: [slurm_ident] export OMP_NUM_THREADS="${OMP_NUM_THREADS:-${SLURM_CPUS_PER_TASK:-1}}"
+cluster/_submit_de_common.sh:76: [slurm_ident] echo "[DE] SLURM: $SLURM_NNODES nodes x $SLURM_NTASKS_PER_NODE tasks/node, job $SLURM_JOB_ID"
+cluster/_submit_de_common.sh:83: [SLURM] srun -N "$SLURM_NNODES" -n "$SLURM_NNODES" \
+cluster/_submit_de_common.sh:86: [SLURM] # ── Start workers via srun (one task per worker, distributed across nodes) ──
+cluster/_submit_de_common.sh:87: [SLURM] echo "[DE] Starting $POP_SIZE workers via srun (distributed across $SLURM_NNODES nodes)..."
+cluster/_submit_de_common.sh:89: [SLURM] srun -n 1 -N 1 python3 -u turbine_runner/server_de.py "$i" \
+cluster/_submit_de_common.sh:98: [SLURM] # Workers are backgrounded srun steps; they terminate when this job ends.
+cluster/_submit_de_common.sh:99: [SLURM] # NOTE: no scancel $SLURM_JOB_ID here — that would mark this job CANCELLED.
+cluster/batch_env.sh:2: [SLURM] # Batch-safe environment shim for sbatch jobs. Source it, do not execute it:
+cluster/batch_env.sh:7: [slurm_ident] # non-interactive SLURM contexts. Differs from sourcing cluster_env.sh directly
+cluster/batch_env.sh:17: [slurm_ident] # Workspace resolution: prefer an explicit $WS (SLURM-injected by the wrapper),
+cluster/batch_env.sh:18: [hint_b] # fall back to ws_find on the login node. cluster_env.sh has its own ws_find
+cluster/batch_env.sh:19: [hint_b] # fallback, but we resolve here so the failure message is local and explicit
+cluster/batch_env.sh:34: [slurm_ident] # SLURM_JOB_ID is set; the stub below keeps that contract on the dev machine
+cluster/batch_env.sh:36: [slurm_ident] SLURM_JOB_ID="${SLURM_JOB_ID:-qa}" \
+cluster/batch_env.sh:40: [SLURM] # and interactive_setup.sh:29 use, so a batch job, an interactive srun session
+cluster/cluster_env.sh:23: [SLURM] # the login shell and every sbatch job that sources this file agree.
+cluster/cluster_env.sh:61: [slurm_ident] # Batch jobs (SLURM_JOB_ID set) skip this — no socket to export, no TTY for passphrase prompts.
+cluster/cluster_env.sh:62: [slurm_ident] if [ -z "${SLURM_JOB_ID:-}" ]; then
+cluster/debug_dev.sh:2: [SLURM] #SBATCH --partition=dev_cpu_il
+cluster/debug_dev.sh:3: [SLURM] #SBATCH --time=00:30:00
+cluster/debug_dev.sh:4: [SLURM] #SBATCH --ntasks=1
+cluster/debug_dev.sh:5: [SLURM] #SBATCH --cpus-per-task=12
+cluster/debug_dev.sh:6: [SLURM] #SBATCH --output=cluster/logs/latest/slurm-%j.out
+cluster/debug_dev.sh:7: [SLURM] #SBATCH --error=cluster/logs/latest/slurm-%j.err
+cluster/debug_dev.sh:9: [SLURM] # One-command sbatch debug harness for the 2-candidate CFD smoke.
+cluster/debug_dev.sh:11: [SLURM] #   cd ${EIGENFREQUENCIES_REPO} && sbatch cluster/debug_dev.sh
+cluster/debug_dev.sh:12: [SLURM] #   cd ${EIGENFREQUENCIES_REPO} && EVAL_CONFIG=cfd sbatch cluster/debug_dev.sh
+cluster/debug_dev.sh:14: [hint_c,hint_d] # DRY_RUN=1 validates everything locally without submitting:
+cluster/debug_dev.sh:16: [hint_c,hint_d] #   DRY_RUN=1 WS=/tmp/fake-qa bash cluster/debug_dev.sh
+cluster/debug_dev.sh:23: [slurm_ident] # SLURM sets this in batch; default to DRYTEST for local QA so set -u stays safe.
+cluster/debug_dev.sh:24: [slurm_ident] SLURM_JOB_ID="${SLURM_JOB_ID:-DRYTEST}"
+cluster/debug_dev.sh:26: [slurm_ident] # SLURM writes to cluster/logs/latest/ relative to the submission CWD. Ensure it
+cluster/debug_dev.sh:44: [SLURM] echo "usage: EVAL_CONFIG=native|cfd sbatch $0" >&2
+cluster/debug_dev.sh:93: [hint_c] # Validate the config in DRY_RUN without invoking hydroflow-opt.
+cluster/debug_dev.sh:94: [hint_c] dry_run_validate() {
+cluster/debug_dev.sh:165: [hint_b] # (a) Resolve results.jsonl: primary $RUN_DIR/results.jsonl; fallback to any
+cluster/debug_dev.sh:219: [hint_d] out.write("no failed evaluations\n")
+cluster/debug_dev.sh:229: [slurm_ident] printf 'probe logs missing (probe ran? check slurm .err)\n' \
+cluster/debug_dev.sh:240: [slurm_ident] "'cluster debug: ${EVAL_CONFIG} smoke ${SLURM_JOB_ID}'"
+cluster/debug_dev.sh:250: [slurm_ident] LOG_DIR="$REPO/cluster/logs/$SLURM_JOB_ID"
+cluster/debug_dev.sh:253: [hint_c] if [ "${DRY_RUN:-0}" = "1" ]; then
+cluster/debug_dev.sh:254: [hint_c] dry_run_validate
+cluster/debug_dev.sh:259: [hint_c] # Non-DRY_RUN: invoke the smoke submit script and keep collecting evidence even
+cluster/debug_dev.sh:267: [slurm_ident] export PROBE_OUT="$REPO/cluster/logs/$SLURM_JOB_ID/probe-solve-shell"
+cluster/debug_dev.sh:273: [slurm_ident] # Move this job's SLURM .out/.err from cluster/logs/latest into the job log dir.
+cluster/debug_dev.sh:274: [slurm_ident] if [ -f "$LATEST_DIR/slurm-$SLURM_JOB_ID.out" ]; then
+cluster/debug_dev.sh:275: [slurm_ident] mv "$LATEST_DIR/slurm-$SLURM_JOB_ID.out" "$LOG_DIR/"
+cluster/debug_dev.sh:277: [slurm_ident] if [ -f "$LATEST_DIR/slurm-$SLURM_JOB_ID.err" ]; then
+cluster/debug_dev.sh:278: [slurm_ident] mv "$LATEST_DIR/slurm-$SLURM_JOB_ID.err" "$LOG_DIR/"
+cluster/debug_dev.sh:285: [slurm_ident] ln -s "$SLURM_JOB_ID" "$LATEST_DIR"
+cluster/debug_dev.sh:299: [slurm_ident] print_summary "$SLURM_JOB_ID"
+cluster/diagnose_cfd_build.sh:6: [SLURM] # Run it on an interactive node (salloc). The production path hides this: it
+cluster/export_dtoo_enroot.sh:55: [SLURM] echo "[export]   3. Run smoke test: sbatch cluster/submit_dtoo_enroot_smoke.sh"
+cluster/export_fenicsx_enroot.sh:76: [SLURM] echo "[export]   3. Smoke test:  sbatch cluster/submit_fenicsx_enroot_smoke.sh"
+cluster/interactive_setup.sh:10: [SLURM] # window opened with `srun --jobid=<id> --overlap --pty bash` starts empty too).
+cluster/interactive_setup.sh:19: [SLURM] echo "interactive_setup:   salloc -p dev_cpu_il -N1 --exclusive -t 00:30:00" >&2
+cluster/measure_modal_memory.py:7: [hint_d] at once? ``concurrent_evaluations`` in the cluster configs rests on ~28.6 GB
+cluster/measure_modal_memory.py:101: [slurm_ident] False on a compute node without a user manager -- under Slurm, say -- where
+cluster/probe_openfoam_cd_order.sh:10: [hint_d] # Background: a candidate evaluation produces nothing at all — no artifacts, no
+cluster/probe_solve_shell.sh:49: [hint_c] EXPORTS='export MPI_LAUNCHER=mpirun; export OMPI_ALLOW_RUN_AS_ROOT=1; export OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1; '
+cluster/run_de.sh:7: [hint_d] # Defaults: POP_SIZE=4, MAX_GEN=2, SEED=42 (quick smoke test)
+cluster/submit_de.sh:2: [SLURM] #SBATCH --job-name=de_opti
+cluster/submit_de.sh:3: [SLURM] #SBATCH --output=de_opti_%j.out
+cluster/submit_de.sh:4: [SLURM] #SBATCH --time=00:30:00
+cluster/submit_de.sh:5: [SLURM] #SBATCH --nodes=8
+cluster/submit_de.sh:6: [SLURM] #SBATCH --ntasks-per-node=32
+cluster/submit_de.sh:7: [SLURM] #SBATCH --cpus-per-task=2
+cluster/submit_de.sh:8: [SLURM] #SBATCH --hint=nomultithread
+cluster/submit_de.sh:9: [SLURM] #SBATCH --partition=dev_cpu_il
+cluster/submit_de.sh:10: [SLURM] #SBATCH --dependency=singleton
+cluster/submit_de.sh:21: [SLURM] #   sbatch --partition=cpu_il --nodes=4 --ntasks-per-node=4 --cpus-per-task=16 \
+cluster/submit_de.sh:25: [hint_d] # DE_MAX_GEN=1.
+cluster/submit_de.sh:34: [slurm_ident] COMMON_DIR="${SLURM_SUBMIT_DIR:-$SCRIPT_DIR}/cluster"
+cluster/submit_de_cfd_only.sh:2: [SLURM] #SBATCH --job-name=de_cfd_only
+cluster/submit_de_cfd_only.sh:3: [SLURM] #SBATCH --output=de_cfd_only_%j.out
+cluster/submit_de_cfd_only.sh:4: [SLURM] #SBATCH --time=00:30:00
+cluster/submit_de_cfd_only.sh:5: [SLURM] #SBATCH --nodes=4
+cluster/submit_de_cfd_only.sh:6: [SLURM] #SBATCH --ntasks-per-node=4
+cluster/submit_de_cfd_only.sh:7: [SLURM] #SBATCH --cpus-per-task=16
+cluster/submit_de_cfd_only.sh:8: [SLURM] #SBATCH --hint=nomultithread
+cluster/submit_de_cfd_only.sh:9: [SLURM] #SBATCH --partition=dev_cpu_il
+cluster/submit_de_cfd_only.sh:14: [hint_d] # keep queue short: 4 nodes x 4 workers x 16 cores, POP_SIZE=16, MAX_GEN=100,
+cluster/submit_de_cfd_only.sh:18: [SLURM] #   sbatch --partition=dev_cpu_il --nodes=6 --time=00:30:00 \
+cluster/submit_de_cfd_only.sh:19: [hint_d] #          --export=ALL,DE_MAX_GEN=1 cluster/submit_de_cfd_only.sh
+cluster/submit_de_cfd_only.sh:30: [slurm_ident] # $BASH_SOURCE resolves to the spooled copy under SLURM; cluster/ sits next to it
+cluster/submit_de_cfd_only.sh:31: [slurm_ident] # only in the submit dir, so prefer SLURM_SUBMIT_DIR when inside an allocation.
+cluster/submit_de_cfd_only.sh:32: [slurm_ident] COMMON_DIR="${SLURM_SUBMIT_DIR:-$SCRIPT_DIR}/cluster"
+cluster/submit_de_combined.sh:2: [SLURM] #SBATCH --job-name=de_combined
+cluster/submit_de_combined.sh:3: [SLURM] #SBATCH --output=de_combined_%j.out
+cluster/submit_de_combined.sh:4: [SLURM] #SBATCH --time=24:00:00
+cluster/submit_de_combined.sh:5: [SLURM] #SBATCH --nodes=4
+cluster/submit_de_combined.sh:6: [SLURM] #SBATCH --ntasks-per-node=4
+cluster/submit_de_combined.sh:7: [SLURM] #SBATCH --cpus-per-task=16
+cluster/submit_de_combined.sh:8: [SLURM] #SBATCH --hint=nomultithread
+cluster/submit_de_combined.sh:9: [SLURM] #SBATCH --partition=cpu_il
+cluster/submit_de_combined.sh:14: [hint_d] # workers x 16 cores, POP_SIZE=16, MAX_GEN=100, 24h walltime (~4-6h expected).
+cluster/submit_de_combined.sh:17: [SLURM] #   sbatch --partition=dev_cpu_il --nodes=8 --time=00:30:00 \
+cluster/submit_de_combined.sh:18: [hint_d] #          --export=ALL,DE_MAX_GEN=1 cluster/submit_de_combined.sh
+cluster/submit_de_combined.sh:29: [slurm_ident] # $BASH_SOURCE resolves to the spooled copy under SLURM; cluster/ sits next to it
+cluster/submit_de_combined.sh:30: [slurm_ident] # only in the submit dir, so prefer SLURM_SUBMIT_DIR when inside an allocation.
+cluster/submit_de_combined.sh:31: [slurm_ident] COMMON_DIR="${SLURM_SUBMIT_DIR:-$SCRIPT_DIR}/cluster"
+cluster/submit_de_resonance_only.sh:2: [SLURM] #SBATCH --job-name=de_resonance_only
+cluster/submit_de_resonance_only.sh:3: [SLURM] #SBATCH --output=de_resonance_only_%j.out
+cluster/submit_de_resonance_only.sh:4: [SLURM] #SBATCH --time=24:00:00
+cluster/submit_de_resonance_only.sh:5: [SLURM] #SBATCH --nodes=4
+cluster/submit_de_resonance_only.sh:6: [SLURM] #SBATCH --ntasks-per-node=4
+cluster/submit_de_resonance_only.sh:7: [SLURM] #SBATCH --cpus-per-task=16
+cluster/submit_de_resonance_only.sh:8: [SLURM] #SBATCH --hint=nomultithread
+cluster/submit_de_resonance_only.sh:9: [SLURM] #SBATCH --partition=cpu_il
+cluster/submit_de_resonance_only.sh:18: [hint_d] # workers x 16 cores, POP_SIZE=16, MAX_GEN=100, 24h walltime
+cluster/submit_de_resonance_only.sh:22: [SLURM] #   sbatch --partition=dev_cpu_il --nodes=8 --time=00:30:00 \
+cluster/submit_de_resonance_only.sh:23: [hint_d] #          --export=ALL,DE_MAX_GEN=1 cluster/submit_de_resonance_only.sh
+cluster/submit_de_resonance_only.sh:35: [slurm_ident] # $BASH_SOURCE resolves to the spooled copy under SLURM; cluster/ sits next to it
+cluster/submit_de_resonance_only.sh:36: [slurm_ident] # only in the submit dir, so prefer SLURM_SUBMIT_DIR when inside an allocation.
+cluster/submit_de_resonance_only.sh:37: [slurm_ident] COMMON_DIR="${SLURM_SUBMIT_DIR:-$SCRIPT_DIR}/cluster"
+cluster/submit_dtoo_enroot_smoke.sh:2: [SLURM] #SBATCH --job-name=dtOO_enroot_smoke
+cluster/submit_dtoo_enroot_smoke.sh:3: [SLURM] #SBATCH --output=dtOO_enroot_smoke_%j.out
+cluster/submit_dtoo_enroot_smoke.sh:4: [SLURM] #SBATCH --time=00:05:00
+cluster/submit_dtoo_enroot_smoke.sh:5: [SLURM] #SBATCH --nodes=1
+cluster/submit_dtoo_enroot_smoke.sh:6: [SLURM] #SBATCH --ntasks-per-node=1
+cluster/submit_dtoo_enroot_smoke.sh:7: [SLURM] #SBATCH --cpus-per-task=1
+cluster/submit_dtoo_enroot_smoke.sh:8: [SLURM] #SBATCH --partition=dev_cpu_il
+cluster/submit_dtoo_enroot_smoke.sh:20: [slurm_ident] echo "[dtOO-enroot-smoke] job=$SLURM_JOB_ID"
+cluster/submit_dtoo_enroot_smoke.sh:39: [SLURM] srun -n1 -N1 enroot start --root "$ENROOT_IMAGE" bash -c '
+cluster/submit_eigenfreq.sh:2: [slurm_ident] # SLURM submit script for eigenfrequencies optimisation on bwUniCluster 3.0.
+cluster/submit_eigenfreq.sh:10: [SLURM] #   sbatch cluster/submit_eigenfreq.sh
+cluster/submit_eigenfreq.sh:12: [SLURM] # Key env vars (override via environment before sbatch):
+cluster/submit_eigenfreq.sh:19: [slurm_ident] #   PARTITION       SLURM partition                       (default: dev)
+cluster/submit_eigenfreq.sh:24: [SLURM] #SBATCH --job-name=eigenfreq
+cluster/submit_eigenfreq.sh:25: [SLURM] #SBATCH --partition=dev
+cluster/submit_eigenfreq.sh:26: [SLURM] #SBATCH --nodes=2
+cluster/submit_eigenfreq.sh:27: [SLURM] #SBATCH --ntasks-per-node=4
+cluster/submit_eigenfreq.sh:28: [SLURM] #SBATCH --cpus-per-task=1
+cluster/submit_eigenfreq.sh:29: [SLURM] #SBATCH --mem-per-cpu=4000
+cluster/submit_eigenfreq.sh:30: [SLURM] #SBATCH --time=00:30:00
+cluster/submit_eigenfreq.sh:31: [SLURM] #SBATCH --output=run_log/eigenfreq_%j.out
+cluster/submit_eigenfreq.sh:38: [slurm_ident] N_NODES="${SLURM_NNODES:-2}"
+cluster/submit_eigenfreq.sh:39: [slurm_ident] N_TASKS_NODE="${SLURM_NTASKS_PER_NODE:-4}"
+cluster/submit_eigenfreq.sh:45: [slurm_ident] SCRATCH="${TMPDIR:-/scratch/slurm_tmpdir/job_${SLURM_JOB_ID}}"
+cluster/submit_eigenfreq.sh:46: [slurm_ident] RUN_DIR="${REPO}/runs/${EVAL_MODE}_${SLURM_JOB_ID}"
+cluster/submit_eigenfreq.sh:70: [slurm_ident] echo "[eigenfreq] JOB_ID=${SLURM_JOB_ID}"
+cluster/submit_eigenfreq.sh:74: [SLURM] # One srun task per worker — all in background.
+cluster/submit_eigenfreq.sh:76: [SLURM] srun -n1 --exclusive \
+cluster/submit_fenicsx_enroot_smoke.sh:2: [SLURM] #SBATCH --job-name=fenicsx_enroot_smoke
+cluster/submit_fenicsx_enroot_smoke.sh:3: [SLURM] #SBATCH --output=fenicsx_enroot_smoke_%j.out
+cluster/submit_fenicsx_enroot_smoke.sh:4: [SLURM] #SBATCH --time=00:10:00
+cluster/submit_fenicsx_enroot_smoke.sh:5: [SLURM] #SBATCH --nodes=1
+cluster/submit_fenicsx_enroot_smoke.sh:6: [SLURM] #SBATCH --ntasks-per-node=1
+cluster/submit_fenicsx_enroot_smoke.sh:7: [SLURM] #SBATCH --cpus-per-task=4
+cluster/submit_fenicsx_enroot_smoke.sh:8: [SLURM] #SBATCH --partition=dev_cpu_il
+cluster/submit_fenicsx_enroot_smoke.sh:31: [slurm_ident] echo "[fenicsx-enroot-smoke] job=${SLURM_JOB_ID:-none}"
+cluster/submit_fenicsx_enroot_smoke.sh:58: [SLURM] srun -n1 -N1 enroot start --root \
+cluster/submit_hydroflow_opt.sh:2: [SLURM] #SBATCH --job-name=hydroflow_opt
+cluster/submit_hydroflow_opt.sh:3: [SLURM] #SBATCH --output=hydroflow_opt_%j.out
+cluster/submit_hydroflow_opt.sh:4: [SLURM] #SBATCH --time=48:00:00
+cluster/submit_hydroflow_opt.sh:5: [SLURM] #SBATCH --nodes=1
+cluster/submit_hydroflow_opt.sh:6: [SLURM] #SBATCH --ntasks=1
+cluster/submit_hydroflow_opt.sh:7: [SLURM] #SBATCH --exclusive
+cluster/submit_hydroflow_opt.sh:8: [SLURM] #SBATCH --partition=cpu_il
+cluster/submit_hydroflow_opt.sh:12: [SLURM] #   sbatch cluster/submit_hydroflow_opt.sh cluster/configs/tistos-cfd-only.toml
+cluster/submit_hydroflow_opt.sh:24: [SLURM] # #SBATCH lines against the config's [resources] before starting anything, so a
+cluster/submit_hydroflow_opt.sh:34: [SLURM] echo "usage: sbatch $0 CONFIG.toml" >&2
+cluster/submit_hydroflow_opt.sh:47: [slurm_ident] echo "[submit] host=$(hostname 2>/dev/null || echo unknown) job=${SLURM_JOB_ID:-none}"
+cluster/submit_hydroflow_opt.sh:61: [slurm_ident] # but it has no idea what SLURM actually granted. A config claiming 40 cores in
+cluster/submit_hydroflow_opt.sh:74: [hint_d] print(res.get("available_cpus", 1), res.get("concurrent_evaluations", 1),
+cluster/submit_hydroflow_opt.sh:85: [slurm_ident] ALLOC_CPUS="${SLURM_CPUS_PER_TASK:-${SLURM_CPUS_ON_NODE:-$(nproc)}}"
+cluster/submit_hydroflow_opt.sh:86: [slurm_ident] if [[ -n "${SLURM_MEM_PER_NODE:-}" ]]; then
+cluster/submit_hydroflow_opt.sh:87: [slurm_ident] ALLOC_MEM_GB=$(( SLURM_MEM_PER_NODE / 1024 ))
+cluster/submit_hydroflow_opt.sh:99: [slurm_ident,hint_c] # Outside a SLURM job (the documented login-node DRY_RUN) there is no
+cluster/submit_hydroflow_opt.sh:100: [slurm_ident] # allocation to scale to: SLURM_CPUS_PER_TASK/SLURM_CPUS_ON_NODE are unset and
+cluster/submit_hydroflow_opt.sh:104: [slurm_ident] if [[ -n "${SLURM_JOB_ID:-}" ]] && (( CFG_CPUS > ALLOC_CPUS )); then
+cluster/submit_hydroflow_opt.sh:110: [hint_d] # islands must not exceed concurrent_evaluations (runner.py:519-526).
+cluster/submit_hydroflow_opt.sh:124: [hint_d] echo "[submit] ERROR: islands ($CFG_ISLANDS) > concurrent_evaluations ($CFG_CONC)." >&2
+cluster/submit_hydroflow_opt.sh:138: [hint_d] echo "[submit]          Lower concurrent_evaluations (and islands with it)." >&2
+cluster/submit_hydroflow_opt.sh:168: [hint_d] -e "s|^concurrent_evaluations *=.*|concurrent_evaluations = $CFG_CONC|" \
+cluster/submit_hydroflow_opt.sh:175: [hint_d] # `resume` reuse a finished evaluation instead of recomputing it — pointed at
+cluster/submit_hydroflow_opt.sh:200: [SLURM] # budgeted minutes (sacct: 20 s CPU over 30 min wall — pure IO wait), and the
+cluster/submit_hydroflow_opt.sh:207: [hint_b] # if a stage turns IO-bound again, the fallback is copying the unpacked tree
+cluster/submit_hydroflow_opt.sh:210: [hint_c] if [[ "${DRY_RUN:-0}" != "1" && -n "${TMPDIR:-}" && "${STAGE_IMAGES:-1}" == "1" ]]; then
+cluster/submit_hydroflow_opt.sh:239: [slurm_ident] # unpacks under a private name — the SLURM job id is globally unique,
+cluster/submit_hydroflow_opt.sh:245: [slurm_ident] tmp_name="$name.${SLURM_JOB_ID:-$$}"
+cluster/submit_hydroflow_opt.sh:270: [hint_c] # A warning, not an error: the documented login-node DRY_RUN (see the
+cluster/submit_hydroflow_opt.sh:273: [hint_c] echo "[submit] WARNING: image staging skipped (DRY_RUN=${DRY_RUN:-0}, TMPDIR=${TMPDIR:-<unset>}, STAGE_IMAGES=${STAGE_IMAGES:-1})." >&2
+cluster/submit_hydroflow_opt.sh:279: [hint_c] # the staging branch on purpose, so a login-node DRY_RUN catches it too.
+cluster/submit_hydroflow_opt.sh:358: [hint_c,hint_d] # DRY_RUN=1 stops here: everything is validated — resources, config, case
+cluster/submit_hydroflow_opt.sh:361: [hint_c] if [[ "${DRY_RUN:-0}" == "1" ]]; then
+cluster/submit_hydroflow_opt.sh:362: [hint_c,hint_d] echo "[submit] DRY_RUN=1 — stopping after check, nothing evaluated."
+cluster/submit_hydroflow_opt.sh:367: [hint_d] # Resuming picks up at the last checkpoint and reuses every evaluation that
+cluster/summarize_run.py:13: [hint_b,hint_d] ``evaluations/*/outcome.json`` when it does not. That fallback is the normal
+cluster/summarize_run.py:22: [hint_d] of the expected evaluations are in, so a "pass" on 12 of 32 is visibly partial.
+cluster/summarize_run.py:75: [hint_d] """Read the run's evaluation records. Returns ``(records, source)``.
+cluster/summarize_run.py:79: [hint_d] walltime killed. The per-candidate ``evaluations/*/outcome.json`` files are
+cluster/summarize_run.py:97: [hint_d] # evaluations/*/outcome.json and not **/outcome.json: a re-evaluated
+cluster/summarize_run.py:98: [hint_d] # candidate keeps its superseded runs under evaluations/<id>/attempts/,
+cluster/summarize_run.py:100: [hint_d] outcomes = sorted((run_dir / "evaluations").glob("*/outcome.json"))
+cluster/summarize_run.py:103: [hint_d] f"no evaluations found in {run_dir}: neither results.jsonl "
+cluster/summarize_run.py:104: [hint_d] f"nor evaluations/*/outcome.json"
+cluster/summarize_run.py:115: [hint_d] return records, "evaluations/*/outcome.json"
+cluster/summarize_run.py:119: [hint_d] """Expected evaluation count and run status from manifest.json.
+cluster/summarize_run.py:155: [hint_d] progress = f"evaluations: {len(records)}"
+demo/beam/beam_fem_validation.py:195: [hint_d] size=4, color=disp_mag, colorscale="Viridis", cmin=0, cmax=max_disp,
+demo/beam/beam_fem_validation.py:300: [hint_d] size=4, color=disp, colorscale="Viridis", cmin=0, cmax=max_d,
+demo/beam/beam_fem_validation.py:346: [hint_d] dict(mode="immediate", frame=dict(duration=0, redraw=True),
+demo/beam/beam_fem_validation.py:347: [hint_d] transition=dict(duration=0)),
+demo/beam/beam_fem_validation.py:357: [hint_d] len=0.8,
+demo/beam/beam_fem_validation.py:364: [hint_d] transition=dict(duration=0),
+demo/beam/beam_fem_validation.py:400: [hint_d] mesh_resolution=0.1,
+demo/beam/beam_fem_validation.py:404: [hint_d] freq_min=0.0,
+demo/beam/beam_spline_optimization.py:26: [hint_d] mesh_resolution=0.1,
+demo/beam/beam_spline_optimization.py:36: [hint_d] f_min=0.0,
+demo/beam/main.py:21: [hint_d] mesh_resolution=0.1,
+demo/beam/main.py:25: [hint_d] freq_min=0.0,
+demo/beam/solver.py:136: [hint_b] # Fallback: try without shift-invert
+docs/source/conf.py:25: [MCP] "fastmcp",
+showcase.py:62: [hint_d] margin_fraction=0.05,  # oder 5% der Mittenfrequenz
+src/eigenfrequencies/api.py:36: [hint_d] """Outcome of one modal-analysis + penalty evaluation.
+src/eigenfrequencies/config.py:73: [hint_b] """Mesh input and volume-meshing fallback options.
+src/eigenfrequencies/config.py:76: [hint_b] ``step_path`` (gmsh OCC, ``fallback_element_size``) at load time. At least
+src/eigenfrequencies/config.py:83: [hint_b] is unset, fallback for broken/surface-only meshes otherwise
+src/eigenfrequencies/config.py:85: [hint_b] fallback_element_size: Target element size used by the fallback mesher
+src/eigenfrequencies/config.py:94: [hint_b] fallback_element_size: float = 0.05
+src/eigenfrequencies/config.py:192: [hint_d] """Aggregate configuration for one modal-analysis + penalty evaluation.
+src/eigenfrequencies/config.py:195: [hint_b] other sub-configs fall back to their defaults.
+src/eigenfrequencies/io/load.py:45: [hint_b] """Fallback A: mesh a 3-D volume from a STEP/BREP CAD file (gmsh OCC).
+src/eigenfrequencies/io/load.py:68: [hint_b] """Fallback B: build a volume from a closed surface mesh.
+src/eigenfrequencies/io/load.py:114: [hint_b] _volume_mesh_from_cad(mesh_cfg.step_path, mesh_cfg.fallback_element_size, out_msh)
+src/eigenfrequencies/io/load.py:119: [hint_b] """Return a 3-D dolfinx volume mesh, running the fallback only if needed."""
+src/eigenfrequencies/io/load.py:133: [hint_b] print(f"[mesh_prep] volume-meshing fallback triggered ({reason})")
+src/eigenfrequencies/io/load.py:139: [hint_b] mesh_cfg.step_path, mesh_cfg.fallback_element_size, out_msh
+src/eigenfrequencies/io/load.py:144: [hint_b] msh_path, mesh_cfg.fallback_element_size, out_msh
+src/eigenfrequencies/io/load.py:150: [hint_b] f"Fallback failed to produce a 3-D volume mesh: {out_msh}"
+src/eigenfrequencies/provenance.py:112: [slurm_ident] - slurm_job_id: str | None  (from SLURM_JOB_ID env, null if absent)
+src/eigenfrequencies/provenance.py:117: [slurm_ident] slurm_job_id = os.environ.get("SLURM_JOB_ID")
+src/eigenfrequencies/provenance.py:128: [slurm_ident] "slurm_job_id": slurm_job_id,
+src/eigenfrequencies/schema.py:75: [hint_b] # Complex Union – fall back to permissive string
+src/eigenfrequencies/solver/core.py:108: [hint_c] # Report the clamped-node bounding box so the user can confirm it is the hub.
+src/eigenfrequencies/solver/rayleigh.py:7: [hint_d] restores dense-reference accuracy.
+src/eigenfrequencies/solver/scipy_backend.py:59: [hint_b] # clamped fallback) is prohibitively slow at this size.
+src/eigenfrequencies/validation/beam/cli.py:72: [hint_d] freq_min=0.0,
+tests/conftest.py:5: [hint_b] error.  Tests then fall back to serial execution.
+tests/conftest.py:17: [hint_b] help="no-op fallback when pytest-xdist is missing",
+tests/io/test_provenance.py:66: [slurm_ident] def test_slurm_job_id_null_when_absent(self):
+tests/io/test_provenance.py:67: [slurm_ident] assert provenance.generate(_minimal_config())["slurm_job_id"] is None
+tests/io/test_provenance.py:81: [slurm_ident] "slurm_job_id",
+tests/io/test_provenance.py:88: [slurm_ident] """SLURM_JOB_ID and PROVENANCE_CONTAINER env vars are captured."""
+tests/io/test_provenance.py:90: [slurm_ident] def test_slurm_job_id_from_env(self):
+tests/io/test_provenance.py:92: [slurm_ident] with patch.dict(os.environ, {"SLURM_JOB_ID": "12345"}, clear=False):
+tests/io/test_provenance.py:94: [slurm_ident] assert result["slurm_job_id"] == "12345"
+tests/physics/test_bc.py:45: [hint_d] cfg_hub = hub_clamp(axis="x", hub_center=(1.0, 2.0), hub_radius=0.2, axial_min=0.0, axial_max=1.0)
+tests/physics/test_bc.py:46: [hint_d] cfg_clamp = clamp(axis="x", hub_center=(1.0, 2.0), hub_radius=0.2, axial_min=0.0, axial_max=1.0)
+tests/physics/test_bc.py:74: [hint_d] cfg = clamp(axis="z", hub_center=(0.0, 0.0), hub_radius=1.0, axial_min=0.0, axial_max=0.5)
+tests/solver/test_scipy_backend.py:26: [hint_d] _MAC_MIN = 0.999
+tests/solver/test_scipy_backend.py:89: [hint_d] mesh_resolution=0.1,
+tests/solver/test_slepc_backend.py:25: [hint_d] _MAC_MIN = 0.999
+tests/validation/test_beam.py:40: [hint_d] mesh_resolution=0.05,
+tests/validation/test_beam.py:43: [hint_d] freq_min=0.0,
+tests/validation/test_testcase.py:7: [hint_d] Skipped unless RUN_TESTCASE_VALIDATION=1 (resource-heavy). Runs only inside the
+tests/validation/test_testcase.py:10: [hint_d] docker run --rm -i -e PYTHONUNBUFFERED=1 -e RUN_TESTCASE_VALIDATION=1 \
+tests/validation/test_testcase.py:32: [hint_d] reason="heavyweight (~3 min, ~29 GB RAM); set RUN_TESTCASE_VALIDATION=1",

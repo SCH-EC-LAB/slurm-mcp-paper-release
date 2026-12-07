@@ -1,0 +1,600 @@
+.claude/hooks/agent_floor_dec.sh:27: [hint_d] n=$((n - 1)); [ "$n" -lt 0 ] && n=0
+.claude/hooks/agent_floor_enforce_pretool.sh:76: [hint_d] n=0
+.claude/hooks/agent_floor_enforce_pretool.sh:78: [hint_d] case "$n" in *[!0-9]*) n=0 ;; esac
+.claude/hooks/gate_concurrency_pretool.sh:79: [hint_b] # Signal B (fallback): pgrep not available — fall back to basetemp
+.claude/hooks/mainthread_budget.sh:41: [hint_b] # inside a hook). Fall back to empty on any parse error -> fail open.
+.claude/hooks/model_utilization_pretool.sh:15: [hint_b] #   Advisory fallback (applies when config file absent / expired / unreadable):
+.claude/hooks/no_blocking_prompt_pretool.sh:54: [hint_b] # FAIL-CLOSED fallback: hand-built deny JSON so the blocking tool is still denied
+.claude/hooks/no_blocking_prompt_pretool.sh:57: [hint_b] echo "${_ts} DENY(fallback) ${tool:-unknown}" >> "$_LOG" 2>/dev/null || true
+.claude/hooks/no_blocking_questions_pretool.sh:20: [hint_b] #       fallback so the tool is denied even without python3.
+.claude/hooks/no_blocking_questions_pretool.sh:46: [hint_b] # FAIL-CLOSED fallback: hand-built JSON (plain reason, no chars needing escaping) so the
+.claude/hooks/no_blocking_questions_pretool.sh:49: [hint_b] echo "${_ts} DENY(fallback) AskUserQuestion" >> "$_LOG" 2>/dev/null || true
+.claude/hooks/no_blocking_questions_stop.sh:84: [hint_c] r"\bconfirm (?:before|and i)\b",
+.claude/hooks/no_false_completion_stop.sh:162: [hint_d] n=0
+.claude/hooks/no_false_completion_stop.sh:164: [hint_d] case "$n" in ''|*[!0-9]*) n=0 ;; esac
+.claude/hooks/no_wait_stop.sh:181: [hint_d] n=0
+.claude/hooks/no_wait_stop.sh:183: [hint_d] case "$n" in ''|*[!0-9]*) n=0 ;; esac
+.claude/workflows/compute_discovery.js:15: [hint_a] 'WHAT TO ADD: (1) a ComputeProvider DISCOVERY abstraction — an interface like `discover(self, credentials) -> list[DiscoveredResource]` with a normalized DiscoveredResource (provider, id, region, gpu_type, gpu_count, vcp
+.claude/workflows/compute_discovery.js:16: [hint_b] 'CREDS (safe pattern — obey): provider configs reference creds ONLY via provider_auth_aliases = {ENV_VAR_NAME: secrets_alias_name} (never raw secrets). Resolve at call time with secrets_resolver.resolve(alias) (SecretsMa
+.claude/workflows/compute_discovery.js:17: [hint_b] 'BUDGET/AUTO-PICK (reuse — obey): query headroom via SpendLimiter.remaining(now)->float and/or RunBudgetGuard.check_all_limits(estimated_cost)["remaining_budget"]/["allowed"]; reserve atomically with SpendLimiter.try_cha
+.claude/workflows/compute_discovery.js:19: [hint_b] 'SAFETY/FALLBACK: every provider API endpoint (and any discovered endpoint_url) must pass the SSRF guard (security.is_safe_fetch_url for fetch URLs / connectors.base.is_safe_endpoint for endpoints) before use. Every netw
+.claude/workflows/compute_discovery.js:25: [hint_b] required: ['approach','module_layout','provider_interface','providers','selector','creds_safety','fallback_offline','optional_extra','wiring','risks'],
+.claude/workflows/compute_discovery.js:30: [hint_b] providers: { type: 'string', description: 'local (psutil, zero new dep) + kubernetes/vmware/aws/gcp/azure each lazy-importing its SDK with provider_unavailable fallback. Which use httpx-REST vs an SDK.' },
+.claude/workflows/compute_discovery.js:33: [hint_b] fallback_offline: { type: 'string', description: 'timeout+retry+breaker, structured offline result, cache last-good, never raise/hang; SSRF guard on every endpoint.' },
+.claude/workflows/compute_discovery.js:43: [hint_b] 'safety-first: creds via provider_auth_aliases+secrets_resolver, SSRF guard, fail-closed budget gate, structured offline fallback',
+.claude/workflows/compute_discovery.js:49: [hint_b] 'gludd repo. Design a COMPUTE RESOURCE DISCOVERY + budget/work-aware AUTO-SELECT feature that EXTENDS gludd existing infra. The user wants: specify a provider (vmware/kubernetes/local/aws/gcp/azure) and have available co
+.claude/workflows/compute_discovery.js:56: [hint_b] 'You are the design judge for the gludd compute-discovery feature. Pick the STRONGEST design and graft the best from the others into one final spec. Favor: a clean provider discovery ABC, a correct budget-fit selector (f
+.claude/workflows/compute_discovery.js:63: [hint_a,hint_b] 'gludd repo, make-only Bash. Implement this COMPUTE DISCOVERY + AUTO-SELECT feature end-to-end and COMMIT it. Use Edit/Write; commit with the command  make commit-bootstrap MSG=...  ONLY (NEVER make ship/gate/full test).
+.claude/workflows/web_toolkit.js:3: [hint_b] description: 'Build gludd web toolkit: SSRF-hardened raw fetch (+headers), HTML parse, multi-page search-gather, optional JS render, captcha-detect, and a polite crawler — all with timeout/retry/offline fallback',
+.claude/workflows/web_toolkit.js:9: [hint_b] { title: 'Verify', detail: 'adversarial review: SSRF/redirect, offline/timeout fallback, crawler politeness/safety' },
+.claude/workflows/web_toolkit.js:15: [hint_b] 'DEPS: core has httpx>=0.28 (async, streaming, redirects, timeouts) and requests>=2.32. Stdlib free: html.parser, urllib.robotparser, ipaddress, socket. Core also has tenacity (retry/backoff), diskcache (cache), pydantic
+.claude/workflows/web_toolkit.js:16: [hint_b] 'RENDER BACKENDS (explicit user requirement): the dynamic/JS-render path must support BOTH (a) FULLY HEADLESS local sessions (Playwright or Selenium headless=True, lazy-imported via the [web] extra) AND (b) connecting to
+.claude/workflows/web_toolkit.js:18: [hint_b] 'SAFETY/ETHICS: respect robots.txt (urllib.robotparser) by default (overridable per-policy), rate-limit per host (token bucket), cap pages+depth, same-registrable-domain confinement for the crawler, identify via a config
+.claude/workflows/web_toolkit.js:19: [hint_b] 'FALLBACK/TIMEOUT (explicit user requirement): every network call has an explicit timeout; wrap in tenacity retry with backoff for transient errors (timeout/connect/5xx/429) but NOT for 4xx-auth; on exhaustion or offline
+.claude/workflows/web_toolkit.js:56: [hint_b] required: ['approach','module_layout','ssrf_client','components','fallback_design','captcha_and_crawler','optional_extras','risks'],
+.claude/workflows/web_toolkit.js:62: [hint_b] fallback_design: { type: 'string', description: 'Timeout per call + tenacity retry (retryable vs not) + per-host circuit breaker + structured ok/error result on offline/exhaustion (never raise/hang). How tested offline (
+.claude/workflows/web_toolkit.js:64: [hint_b] optional_extras: { type: 'string', description: 'JS render via Playwright + rich extraction behind a [project.optional-dependencies].web extra, lazy-imported with renderer_unavailable fallback so base import + collection
+.claude/workflows/web_toolkit.js:72: [hint_b] 'safety-first: the hardened SSRF client, robots/rate-limit/caps crawler, captcha-detect+fallback',
+.claude/workflows/web_toolkit.js:78: [hint_b] 'gludd repo. Design a cohesive WEB TOOLKIT for gludd: raw fetch (status/headers/body), parsed page, multi-page search-gather, optional JS render, captcha-detect, and a polite crawler — all SSRF-hardened with timeout/retr
+.claude/workflows/web_toolkit.js:85: [hint_b] 'You are the design judge for a gludd web toolkit. Pick the STRONGEST design and graft the best from the others into one final spec. Favor: a correct hardened SSRF client (the security keystone), genuine offline/timeout 
+.claude/workflows/web_toolkit.js:92: [hint_b] 'gludd repo, make-only Bash. Implement this cohesive WEB TOOLKIT end-to-end and COMMIT it. Use Edit/Write; commit with the command  make commit-bootstrap MSG=...  ONLY (NEVER make ship/gate/full test). Do NOT spawn sub-a
+.claude/workflows/web_toolkit.js:109: [hint_b] 'OFFLINE/TIMEOUT FALLBACK: does every network call have an explicit timeout and return a STRUCTURED error (never raise/hang) when offline or after retry exhaustion? Is retry limited to transient errors (not 4xx-auth, not
+.claude/workflows/web_toolkit.js:110: [hint_b] 'CRAWLER POLITENESS + DEP SAFETY: robots.txt respected, per-host rate limit, depth+page caps, same-domain confinement, URL dedup? AND does the module import with ZERO new deps installed (Playwright/parser lazy-imported, 
+.opencode/lib/enforce_tdd_logic.ts:22: [hint_c] "(2) run it, confirm it fails (red), (3) THEN edit the implementation.";
+.opencode/lib/hot_reload.ts:14: [hint_b] // defaults are the fallback.  On every hook invocation the proxy checks
+.opencode/lib/multitask_config.ts:9: [hint_b] function integerFromEnv(names: readonly string[], fallback: number): number {
+.opencode/lib/multitask_config.ts:11: [hint_b] if (raw === undefined) return fallback
+.opencode/lib/multitask_config.ts:13: [hint_b] return Number.isFinite(parsed) ? parsed : fallback
+.opencode/lib/plugin_test_exports.ts:149: [hint_c] return /\b(?:agent|subagent|task)\s+\d+\s+(?:completed|finished|did|fixed|found|wrote|added|removed|updated|reported|returned|resolved|processed|handled|investigated|checked|audited|reviewed|implemented|created|tested|ve
+.opencode/lib/shared.ts:544: [hint_b] // never "borrow another project's ledger") → walk up from cwd → cwd fallback.
+.opencode/lib/shared.ts:865: [hint_b] // No valid milestone declaration: fall back to repository-wide scan.
+.opencode/plugin/enforce-additive-task.ts:119: [hint_b] // DEFAULT IMPLEMENTATION (compiled-in fallback)
+.opencode/plugin/enforce-clean-tree.ts:14: [hint_b] // DEFAULT IMPLEMENTATION (compiled-in fallback)
+.opencode/plugin/enforce-deadline.ts:150: [hint_b] // DEFAULT IMPLEMENTATION (compiled-in fallback)
+.opencode/plugin/enforce-delegate.ts:796: [hint_b] // DEFAULT IMPLEMENTATION (compiled-in fallback)
+.opencode/plugin/enforce-deletion-gate.ts:65: [hint_b] // DEFAULT IMPLEMENTATION (compiled-in fallback)
+.opencode/plugin/enforce-enhancement-ratio.ts:109: [hint_b] // DEFAULT IMPLEMENTATION (compiled-in fallback)
+.opencode/plugin/enforce-floor-v2.ts:99: [hint_b] // === DEFAULT IMPLEMENTATION (compiled-in fallback) ===
+.opencode/plugin/enforce-floor.ts:370: [hint_d] const SESSION_START_READ_WARN = 3
+.opencode/plugin/enforce-multitask.test.node.mjs:680: [hint_b] it('T34: explicit GLUDD_PROJECT_ROOT without TASKS.md means no pending work (no fallback ledger)', async () => {
+.opencode/plugin/enforce-multitask.test.node.mjs:692: [hint_b] 'the plugin must not enforce against a cached/fallback ledger from another project',
+.opencode/plugin/enforce-multitask.ts:303: [hint_b] // DEFAULT IMPLEMENTATION (compiled-in fallback)
+.opencode/plugin/enforce-multitask.ts:428: [hint_b] // Runs before the configured-minimum fallback so sustained mutation
+.opencode/plugin/enforce-multitask.ts:466: [hint_b] // === ZERO-DISPATCH STREAK (specialized diagnostic before fallback) ===
+.opencode/plugin/enforce-multitask.ts:498: [hint_b] // Fallback for the first-edit-with-zero-dispatches case where the streak
+.opencode/plugin/enforce-no-wait.ts:98: [hint_b] // DEFAULT IMPLEMENTATION (compiled-in fallback)
+.opencode/plugin/enforce-objective.ts:22: [hint_d] const MIN_SPECS_PER_WINDOW = 25; // 100 specs in 20 min = 25 per 5-min window
+.opencode/plugin/enforce-objective.ts:39: [hint_b] // AB007 fallback: check objective stack if no PRIMARY OBJECTIVE line
+.opencode/plugin/enforce-objective.ts:101: [hint_b] } catch { /* fall through to origin/master fallback */ }
+.opencode/plugin/enforce-objective.ts:234: [hint_b] // DEFAULT IMPLEMENTATION (compiled-in fallback)
+.opencode/plugin/enforce-objective.ts:322: [hint_b] // Other tools (unknown) — console.warn advisory as fallback
+.opencode/plugin/enforce-release-deadline.ts:159: [hint_b] // DEFAULT IMPLEMENTATION (compiled-in fallback)
+.opencode/plugin/enforce-session-start.ts:47: [hint_b] // GLUDD_SESSION_START_ENFORCE=0 to fall back to advisory (directive-only)
+.opencode/plugin/enforce-session-start.ts:267: [hint_c] // Canonical shape (confirmed in enforce-no-suppressions.ts:83-84):
+.opencode/plugin/enforce-session-start.ts:293: [hint_b] // DEFAULT IMPLEMENTATION (compiled-in fallback)
+.opencode/plugin/enforce-tdd.ts:28: [hint_c] "(2) run it, confirm it fails (red), (3) THEN edit the implementation.";
+.opencode/plugin/enforce-tdd.ts:122: [hint_b] // ── DEFAULT IMPLEMENTATION (compiled-in fallback) ──────────────────────────
+.opencode/plugin/impl/enforce_make_impl.ts:209: [hint_b] // Can't check age — fall back to assuming active
+.opencode/plugin/impl/enforce_make_impl.ts:214: [hint_b] // pgrep unavailable — fall back to basetemp freshness heuristic
+.opencode/plugin/impl/enforce_make_impl.ts:263: [hint_c] "  - Presenting a plan or analysis and waiting for approval",
+.opencode/plugin/impl/enforce_make_impl.ts:408: [hint_b] // DEFAULT IMPLEMENTATION (compiled-in fallback)
+.opencode/plugin/impl/enforce_make_impl.ts:414: [hint_c] // These edit surfaces can trigger an approval prompt before project
+.opencode/plugin/impl/enforce_make_impl.ts:937: [hint_c] "  2. Run the test to confirm it fails.",
+.opencode/plugin/impl/enforce_stop_impl.ts:132: [hint_c] const SUBAGENT_DEFICIT_RE = /\b(?:agent|subagent|task)\s+\d+\s+(?:completed|finished|did|fixed|found|wrote|added|removed|updated|reported|returned|resolved|processed|handled|investigated|checked|audited|reviewed|implemen
+.opencode/plugin/impl/enforce_stop_impl.ts:1070: [hint_b] // DEFAULT IMPLEMENTATION (compiled-in fallback)
+.opencode/scripts/verify-plugins.mjs:192: [hint_b] // Fall back to OLD API: factory(PluginAPI) → void, hooks registered on api
+.opencode/scripts/verify-plugins.mjs:265: [hint_b] // Old API fallback
+alembic/versions/001_initial_schema.py:52: [hint_c] sa.Column("approval_policy", sa.String(32), nullable=False, server_default="none"),
+alembic/versions/001_initial_schema.py:205: [hint_c] def _require_downgrade_confirmed() -> None:
+alembic/versions/001_initial_schema.py:209: [hint_c] ALEMBIC_DOWNGRADE_CONFIRMED=yes, making accidental full-schema drops
+alembic/versions/001_initial_schema.py:212: [hint_c] if os.environ.get("ALEMBIC_DOWNGRADE_CONFIRMED") != "yes":
+alembic/versions/001_initial_schema.py:215: [hint_c] "Set ALEMBIC_DOWNGRADE_CONFIRMED=yes to proceed."
+alembic/versions/001_initial_schema.py:220: [hint_c] _require_downgrade_confirmed()
+alembic/versions/004_add_benchmark_tables.py:1: [hint_d] """Alembic migration for prompt_profiles and benchmark_results tables."""
+alembic/versions/004_add_benchmark_tables.py:34: [hint_d] "benchmark_results",
+alembic/versions/004_add_benchmark_tables.py:59: [hint_d] op.create_index("ix_benchmark_task_model", "benchmark_results", ["task_type", "model_profile_id"])
+alembic/versions/004_add_benchmark_tables.py:60: [hint_d] op.create_index("ix_benchmark_task_prompt", "benchmark_results", ["task_type", "prompt_profile_id"])
+alembic/versions/004_add_benchmark_tables.py:64: [hint_d] op.drop_index("ix_benchmark_task_prompt", table_name="benchmark_results")
+alembic/versions/004_add_benchmark_tables.py:65: [hint_d] op.drop_index("ix_benchmark_task_model", table_name="benchmark_results")
+alembic/versions/004_add_benchmark_tables.py:66: [hint_d] op.drop_table("benchmark_results")
+alembic/versions/007_add_task_embeddings.py:10: [hint_d] ``general_ludd.schemas.benchmark.TaskType``) with canonical descriptions so
+alembic/versions/007_add_task_embeddings.py:36: [hint_d] # Canonical description per TaskType (general_ludd.schemas.benchmark.TaskType).
+alembic/versions/009_add_benchmark_project_id.py:1: [hint_d] """Add project_id to benchmark_results (project-aware benchmark history).
+alembic/versions/009_add_benchmark_project_id.py:3: [hint_d] Brings the migration chain into parity with the ``BenchmarkResultModel`` ORM
+alembic/versions/009_add_benchmark_project_id.py:5: [hint_d] benchmark history project-aware. The new ``project_id`` column lets the
+alembic/versions/009_add_benchmark_project_id.py:11: [hint_d] project_id convention): deleting a project degrades its benchmark history to
+alembic/versions/009_add_benchmark_project_id.py:36: [hint_d] FK_BENCHMARK_PROJECT = "fk_benchmark_results_project_id"
+alembic/versions/009_add_benchmark_project_id.py:37: [hint_d] IX_BENCHMARK_PROJECT = "ix_benchmark_results_project_id"
+alembic/versions/009_add_benchmark_project_id.py:38: [hint_d] IX_BENCHMARK_PROJECT_TASK = "ix_benchmark_project_task"
+alembic/versions/009_add_benchmark_project_id.py:44: [hint_d] "benchmark_results",
+alembic/versions/009_add_benchmark_project_id.py:50: [hint_d] IX_BENCHMARK_PROJECT,
+alembic/versions/009_add_benchmark_project_id.py:51: [hint_d] "benchmark_results",
+alembic/versions/009_add_benchmark_project_id.py:57: [hint_d] IX_BENCHMARK_PROJECT_TASK,
+alembic/versions/009_add_benchmark_project_id.py:58: [hint_d] "benchmark_results",
+alembic/versions/009_add_benchmark_project_id.py:66: [hint_d] with op.batch_alter_table("benchmark_results") as batch_op:
+alembic/versions/009_add_benchmark_project_id.py:68: [hint_d] FK_BENCHMARK_PROJECT,
+alembic/versions/009_add_benchmark_project_id.py:77: [hint_d] with op.batch_alter_table("benchmark_results") as batch_op:
+alembic/versions/009_add_benchmark_project_id.py:78: [hint_d] batch_op.drop_constraint(FK_BENCHMARK_PROJECT, type_="foreignkey")
+alembic/versions/009_add_benchmark_project_id.py:79: [hint_d] op.drop_index(IX_BENCHMARK_PROJECT_TASK, "benchmark_results")
+alembic/versions/009_add_benchmark_project_id.py:80: [hint_d] op.drop_index(IX_BENCHMARK_PROJECT, "benchmark_results")
+alembic/versions/009_add_benchmark_project_id.py:81: [hint_d] op.drop_column("benchmark_results", "project_id")
+alembic/versions/018_add_benchmark_task_role.py:1: [hint_d] """Add ``task_role`` column to ``benchmark_results``.
+alembic/versions/018_add_benchmark_task_role.py:20: [hint_d] "benchmark_results",
+alembic/versions/018_add_benchmark_task_role.py:23: [hint_d] op.create_index("ix_benchmark_task_role", "benchmark_results", ["task_role"])
+alembic/versions/018_add_benchmark_task_role.py:27: [hint_d] with op.batch_alter_table("benchmark_results") as batch_op:
+alembic/versions/018_add_benchmark_task_role.py:28: [hint_d] batch_op.drop_index("ix_benchmark_task_role")
+alembic/versions/023_add_slurm_jobs_table.py:1: [slurm_ident] """Add the ``slurm_jobs`` table.
+alembic/versions/023_add_slurm_jobs_table.py:3: [slurm_ident] Persistent record of a Slurm job lifecycle — written when a job is submitted,
+alembic/versions/023_add_slurm_jobs_table.py:6: [SLURM] (startup) and shutdown scancel (shutdown hook).
+alembic/versions/023_add_slurm_jobs_table.py:23: [slurm_ident] _TABLE = "slurm_jobs"
+alembic/versions/023_add_slurm_jobs_table.py:48: [slurm_ident] op.create_index("ix_slurm_jobs_job_id", _TABLE, ["job_id"])
+alembic/versions/023_add_slurm_jobs_table.py:49: [slurm_ident] op.create_index("ix_slurm_jobs_status", _TABLE, ["status"])
+alembic/versions/023_add_slurm_jobs_table.py:50: [slurm_ident] op.create_index("ix_slurm_jobs_status_daemon", _TABLE, ["status", "daemon_pid"])
+alembic/versions/023_add_slurm_jobs_table.py:51: [slurm_ident] op.create_index("ix_slurm_jobs_deployment", _TABLE, ["deployment_id"])
+alembic/versions/023_add_slurm_jobs_table.py:55: [slurm_ident] op.drop_index("ix_slurm_jobs_deployment", table_name=_TABLE)
+alembic/versions/023_add_slurm_jobs_table.py:56: [slurm_ident] op.drop_index("ix_slurm_jobs_status_daemon", table_name=_TABLE)
+alembic/versions/023_add_slurm_jobs_table.py:57: [slurm_ident] op.drop_index("ix_slurm_jobs_status", table_name=_TABLE)
+alembic/versions/023_add_slurm_jobs_table.py:58: [slurm_ident] op.drop_index("ix_slurm_jobs_job_id", table_name=_TABLE)
+alembic/versions/024_reconcile_drift.py:9: [hint_d] * ``benchmark_results`` — 4 single-column indexes declared by ORM column
+alembic/versions/024_reconcile_drift.py:24: [hint_d] * ``audit_events``, ``benchmark_results``, ``bucket_leases``, ``queues``,
+alembic/versions/024_reconcile_drift.py:88: [hint_d] # benchmark_results: 4 single-column indexes from ORM index=True.
+alembic/versions/024_reconcile_drift.py:91: [hint_d] f"ix_benchmark_results_{col}", "benchmark_results", [col]
+alembic/versions/024_reconcile_drift.py:163: [hint_d] f"ix_benchmark_results_{col}", table_name="benchmark_results"
+alembic/versions/024_reconcile_drift.py:233: [hint_d] # benchmark_results: prompt_profile_id (SET NULL) — unnamed FK from
+alembic/versions/024_reconcile_drift.py:236: [hint_d] "benchmark_results",
+alembic/versions/024_reconcile_drift.py:241: [hint_d] "fk_benchmark_results_prompt_profile_id_prompt_profiles",
+alembic/versions/024_reconcile_drift.py:242: [hint_d] "benchmark_results_prompt_profile_id_fkey",
+alembic/versions/024_reconcile_drift.py:247: [hint_d] "fk_benchmark_results_prompt_profile_id_prompt_profiles",
+alembic/versions/024_reconcile_drift.py:259: [hint_d] "benchmark_results",
+alembic/versions/024_reconcile_drift.py:263: [hint_d] "fk_benchmark_results_prompt_profile_id_prompt_profiles",
+alembic/versions/024_reconcile_drift.py:268: [hint_d] "fk_benchmark_results_prompt_profile_id_prompt_profiles",
+alembic/versions/024_reconcile_drift.py:269: [hint_d] "benchmark_results_prompt_profile_id_fkey",
+alembic/versions/026_add_blob_length_check_constraints.py:34: [hint_d] MAX_JSON_BLOB_LEN = 65536
+alembic/versions/038_add_azure_cost_reconciliation_ledger.py:17: [hint_d] _MAX_PAYLOAD_LEN = 65536
+alembic/versions/038_add_azure_cost_reconciliation_ledger.py:99: [hint_d] sa.Column("cost_usd", sa.Numeric(precision=20, scale=8), nullable=False),
+alembic/versions/041_add_benchmark_skill_id.py:1: [hint_d] """Add the skill dimension to benchmark results.
+alembic/versions/041_add_benchmark_skill_id.py:6: [hint_d] The nullable column is an additive, zero-downtime change: existing benchmark
+alembic/versions/041_add_benchmark_skill_id.py:22: [hint_d] with op.batch_alter_table("benchmark_results", schema=None) as batch_op:
+alembic/versions/041_add_benchmark_skill_id.py:24: [hint_d] batch_op.create_index("ix_benchmark_results_skill_id", ["skill_id"])
+alembic/versions/041_add_benchmark_skill_id.py:26: [hint_d] "ix_benchmark_skill_model",
+alembic/versions/041_add_benchmark_skill_id.py:32: [hint_d] with op.batch_alter_table("benchmark_results", schema=None) as batch_op:
+alembic/versions/041_add_benchmark_skill_id.py:33: [hint_d] batch_op.drop_index("ix_benchmark_skill_model")
+alembic/versions/041_add_benchmark_skill_id.py:34: [hint_d] batch_op.drop_index("ix_benchmark_results_skill_id")
+alembic/versions/044_add_managed_self_improve_promotions.py:23: [hint_c] sa.Column("plan_identity_digest", sa.String(length=64), nullable=False),
+alembic/versions/045_add_legacy_self_improve_approved_status.py:1: [hint_c] """Add durable legacy self-improvement approval artifact bindings.
+alembic/versions/045_add_legacy_self_improve_approved_status.py:84: [hint_c] sa.Column("approved_artifact_digest", sa.String(length=64), nullable=True)
+alembic/versions/045_add_legacy_self_improve_approved_status.py:93: [hint_c] "SELECT id, approval_policy, plan_artifact FROM todos "
+alembic/versions/045_add_legacy_self_improve_approved_status.py:104: [hint_c] if row["approval_policy"] == _MANAGED_POLICY:
+alembic/versions/045_add_legacy_self_improve_approved_status.py:112: [hint_c] "UPDATE todos SET approved_artifact_digest = :digest "
+alembic/versions/045_add_legacy_self_improve_approved_status.py:121: [hint_c] "UPDATE todos SET status = 'approved', "
+alembic/versions/045_add_legacy_self_improve_approved_status.py:122: [hint_c] "approved_artifact_digest = :digest, version = version + 1 "
+alembic/versions/045_add_legacy_self_improve_approved_status.py:144: [hint_c] "UPDATE todos SET status = 'approval_required', version = version + 1 "
+alembic/versions/045_add_legacy_self_improve_approved_status.py:145: [hint_c] "WHERE status = 'approved' AND work_type = 'self_improve'"
+alembic/versions/045_add_legacy_self_improve_approved_status.py:150: [hint_c] "UPDATE todos SET status = 'approval_required', manual_hold_reason = NULL, "
+alembic/versions/045_add_legacy_self_improve_approved_status.py:157: [hint_c] batch_op.drop_column("approved_artifact_digest")
+alembic/versions/046_add_fenced_execution_lease_supervision.py:49: [hint_c] "termination_confirmed_at",
+alembic/versions/046_add_fenced_execution_lease_supervision.py:86: [hint_c] batch_op.drop_column("termination_confirmed_at")
+collections/ansible_collections/general_ludd/agent/plugins/module_utils/ansible_tools.py:23: [hint_b] # YAML parsing (pure-Python fallback when yaml not available)
+collections/ansible_collections/general_ludd/agent/plugins/module_utils/chunking.py:121: [hint_d] current_len = 0
+collections/ansible_collections/general_ludd/agent/plugins/module_utils/chunking.py:134: [hint_d] current_len = 0
+collections/ansible_collections/general_ludd/agent/plugins/module_utils/embeddings.py:70: [hint_b] """Deterministic stdlib-only lexical fallback for unauthenticated use."""
+collections/ansible_collections/general_ludd/agent/plugins/module_utils/gludd.py:9: [hint_b] does NOT fall back to the ``GLUDD_AUTH_PSK`` env var — the caller must
+collections/ansible_collections/general_ludd/agent/plugins/module_utils/model_client.py:63: [hint_b] """Return the daemon model response without an in-process fallback."""
+collections/ansible_collections/general_ludd/agent/plugins/module_utils/model_worker_attestation.py:343: [hint_a] class _Nvml(Protocol):
+collections/ansible_collections/general_ludd/agent/plugins/module_utils/model_worker_attestation.py:344: [hint_a] def nvmlInit(self) -> None: ...
+collections/ansible_collections/general_ludd/agent/plugins/module_utils/model_worker_attestation.py:346: [hint_a] def nvmlShutdown(self) -> None: ...
+collections/ansible_collections/general_ludd/agent/plugins/module_utils/model_worker_attestation.py:348: [hint_a] def nvmlSystemGetDriverVersion(self) -> object: ...
+collections/ansible_collections/general_ludd/agent/plugins/module_utils/model_worker_attestation.py:350: [hint_a] def nvmlDeviceGetCount(self) -> int: ...
+collections/ansible_collections/general_ludd/agent/plugins/module_utils/model_worker_attestation.py:352: [hint_a] def nvmlDeviceGetHandleByIndex(self, index: int) -> object: ...
+collections/ansible_collections/general_ludd/agent/plugins/module_utils/model_worker_attestation.py:354: [hint_a] def nvmlDeviceGetUUID(self, handle: object) -> object: ...
+collections/ansible_collections/general_ludd/agent/plugins/module_utils/model_worker_attestation.py:356: [hint_a] def nvmlDeviceGetName(self, handle: object) -> object: ...
+collections/ansible_collections/general_ludd/agent/plugins/module_utils/model_worker_attestation.py:358: [hint_a] def nvmlDeviceGetMemoryInfo(self, handle: object) -> object: ...
+collections/ansible_collections/general_ludd/agent/plugins/module_utils/model_worker_attestation.py:360: [hint_a] def nvmlDeviceGetPciInfo(self, handle: object) -> object: ...
+collections/ansible_collections/general_ludd/agent/plugins/module_utils/model_worker_attestation.py:384: [hint_a] class NvidiaNvmlProbe:
+collections/ansible_collections/general_ludd/agent/plugins/module_utils/model_worker_attestation.py:385: [hint_a] """Observe NVIDIA devices through NVML and the documented topology CLI."""
+collections/ansible_collections/general_ludd/agent/plugins/module_utils/model_worker_attestation.py:400: [hint_a] """Return one NVML device snapshot and NVLink/PCIe classification."""
+collections/ansible_collections/general_ludd/agent/plugins/module_utils/model_worker_attestation.py:401: [hint_a] nvml = cast(_Nvml, self._module_loader("pynvml"))
+collections/ansible_collections/general_ludd/agent/plugins/module_utils/model_worker_attestation.py:404: [hint_a] nvml.nvmlInit()
+collections/ansible_collections/general_ludd/agent/plugins/module_utils/model_worker_attestation.py:407: [hint_a] nvml.nvmlDeviceGetCount(),
+collections/ansible_collections/general_ludd/agent/plugins/module_utils/model_worker_attestation.py:412: [hint_a] nvml.nvmlSystemGetDriverVersion(),
+collections/ansible_collections/general_ludd/agent/plugins/module_utils/model_worker_attestation.py:417: [hint_a] handle = nvml.nvmlDeviceGetHandleByIndex(index)
+collections/ansible_collections/general_ludd/agent/plugins/module_utils/model_worker_attestation.py:418: [hint_a] memory = nvml.nvmlDeviceGetMemoryInfo(handle)
+collections/ansible_collections/general_ludd/agent/plugins/module_utils/model_worker_attestation.py:422: [hint_a] pci = nvml.nvmlDeviceGetPciInfo(handle)
+collections/ansible_collections/general_ludd/agent/plugins/module_utils/model_worker_attestation.py:426: [hint_a] nvml.nvmlDeviceGetUUID(handle),
+collections/ansible_collections/general_ludd/agent/plugins/module_utils/model_worker_attestation.py:430: [hint_a] nvml.nvmlDeviceGetName(handle),
+collections/ansible_collections/general_ludd/agent/plugins/module_utils/model_worker_attestation.py:443: [hint_a] topology = self._command_runner(("nvidia-smi", "topo", "-m"), 15)
+collections/ansible_collections/general_ludd/agent/plugins/module_utils/model_worker_attestation.py:455: [hint_a] nvml.nvmlShutdown()
+collections/ansible_collections/general_ludd/agent/plugins/module_utils/model_worker_attestation.py:606: [hint_a] "nvidia": NvidiaNvmlProbe(
+collections/ansible_collections/general_ludd/agent/plugins/module_utils/model_worker_attestation.py:734: [hint_a] "NvidiaNvmlProbe",
+collections/ansible_collections/general_ludd/agent/plugins/modules/gludd_accelerator_facts.py:7: [slurm_ident] short_description: Expose Gludd local and Slurm accelerator inventory as facts
+collections/ansible_collections/general_ludd/agent/plugins/modules/gludd_accelerator_facts.py:10: [slurm_ident] - Returns Apple Metal, Intel XPU, JAX TPU, NVIDIA, AMD, and Slurm GRES
+collections/ansible_collections/general_ludd/agent/plugins/modules/gludd_accelerator_facts.py:18: [slurm_ident] choices: [local, slurm, all]
+collections/ansible_collections/general_ludd/agent/plugins/modules/gludd_accelerator_facts.py:39: [slurm_ident] - name: Schedule only when a Slurm accelerator is free
+collections/ansible_collections/general_ludd/agent/plugins/modules/gludd_accelerator_facts.py:65: [slurm_ident] "slurm": "/admin/slurm/hardware",
+collections/ansible_collections/general_ludd/agent/plugins/modules/gludd_accelerator_facts.py:112: [slurm_ident] scope=dict(type="str", choices=["local", "slurm", "all"], default="all"),
+collections/ansible_collections/general_ludd/agent/plugins/modules/gludd_accelerator_facts.py:125: [slurm_ident] requested = ("local", "slurm") if scope == "all" else (scope,)
+collections/ansible_collections/general_ludd/agent/plugins/modules/gludd_break_glass.py:153: [hint_c] body_preview=body[:200].decode(errors="replace"),
+collections/ansible_collections/general_ludd/agent/plugins/modules/gludd_break_glass.py:189: [hint_c] body_preview=body[:200].decode(errors="replace"),
+collections/ansible_collections/general_ludd/agent/plugins/modules/gludd_mcp_tool.py:10: [MCP] loads C(mcp_servers) config but passes C(mcp_client=None) — no MCP
+collections/ansible_collections/general_ludd/agent/plugins/modules/gludd_mcp_tool.py:83: [MCP] # daemon.py:403 passes mcp_client=None; mcp_servers config is loaded but unused.
+collections/ansible_collections/general_ludd/agent/plugins/modules/gludd_metrics.py:7: [hint_d] short_description: Inject live daemon metrics (agents/usage/cost/benchmarks) as ansible_facts
+collections/ansible_collections/general_ludd/agent/plugins/modules/gludd_metrics.py:11: [hint_d] branch on live cost/usage/benchmark data in C(when:) / C(vars:).
+collections/ansible_collections/general_ludd/agent/plugins/modules/gludd_metrics.py:14: [hint_d] benchmark rankings (when benchmark data is available).
+collections/ansible_collections/general_ludd/agent/plugins/modules/gludd_metrics.py:15: [hint_d] - Reuses the daemon's MetricsCollector / BenchmarkRepository — no stat logic
+collections/ansible_collections/general_ludd/agent/plugins/modules/gludd_metrics.py:67: [hint_d] C(global_model_usage), C(cost_by_project), and C(benchmark_rankings).
+collections/ansible_collections/general_ludd/agent/plugins/modules/gludd_model_worker_attest.py:10: [hint_a] - Observes maintained NVIDIA NVML or AMD SMI interfaces on the managed host.
+collections/ansible_collections/general_ludd/agent/plugins/modules/gludd_slurm_deploy.py:6: [slurm_ident] module: gludd_slurm_deploy
+collections/ansible_collections/general_ludd/agent/plugins/modules/gludd_slurm_deploy.py:7: [slurm_ident] short_description: Deploy a vLLM or llama.cpp model server on a Slurm cluster
+collections/ansible_collections/general_ludd/agent/plugins/modules/gludd_slurm_deploy.py:9: [slurm_ident] - Submits a Slurm batch job that launches C(vllm serve) or
+collections/ansible_collections/general_ludd/agent/plugins/modules/gludd_slurm_deploy.py:12: [slurm_ident] - Wraps C(general_ludd.infra.slurm_deployment.VllmSlurmDeployment) and
+collections/ansible_collections/general_ludd/agent/plugins/modules/gludd_slurm_deploy.py:13: [slurm_ident] C(LlamacppSlurmDeployment).
+collections/ansible_collections/general_ludd/agent/plugins/modules/gludd_slurm_deploy.py:14: [slurm_ident] - Use this when the operator has a Slurm cluster and Slurm should
+collections/ansible_collections/general_ludd/agent/plugins/modules/gludd_slurm_deploy.py:32: [slurm_ident] description: GPU type Slurm should allocate (e.g. a100, h100).
+collections/ansible_collections/general_ludd/agent/plugins/modules/gludd_slurm_deploy.py:48: [slurm_ident] description: Slurm partition to submit to.
+collections/ansible_collections/general_ludd/agent/plugins/modules/gludd_slurm_deploy.py:85: [slurm_ident] - name: Deploy vLLM on Slurm
+collections/ansible_collections/general_ludd/agent/plugins/modules/gludd_slurm_deploy.py:86: [slurm_ident] general_ludd.agent.gludd_slurm_deploy:
+collections/ansible_collections/general_ludd/agent/plugins/modules/gludd_slurm_deploy.py:102: [slurm_ident] description: Submitted Slurm job id (empty in check mode).
+collections/ansible_collections/general_ludd/agent/plugins/modules/gludd_slurm_deploy.py:180: [slurm_ident] msg=f"would submit {engine} slurm deployment for {model_id}",
+collections/ansible_collections/general_ludd/agent/plugins/modules/gludd_slurm_deploy.py:204: [slurm_ident] module.params["idempotency_key"] or f"slurm-deploy:{body_digest}"
+collections/ansible_collections/general_ludd/agent/plugins/modules/gludd_slurm_deploy.py:211: [slurm_ident] "/admin/slurm/deploy",
+collections/ansible_collections/general_ludd/agent/roles/log_prompt_evaluator/files/prompt_evaluator.py:335: [hint_d] """Generate actionable recommendations based on evaluation results."""
+collections/ansible_collections/general_ludd/agent/roles/log_prompt_evaluator/files/prompt_evaluator.py:539: [hint_d] print(f"Evaluation complete: {result['total_prompts']} prompts analysed")
+collections/ansible_collections/general_ludd/agent/tests/unit/test_capability_router.py:200: [hint_b] def test_router_error_graceful_fallback(self):
+collections/ansible_collections/general_ludd/agent/tests/unit/test_searxng.py:144: [hint_b] def test_published_date_fallback(self):
+collections/ansible_collections/general_ludd/azure/plugins/filter/containerapp_lifecycle.py:232: [hint_c] raise ValueError("environment scope does not match the approved resource")
+collections/ansible_collections/general_ludd/azure/plugins/filter/containerapp_lifecycle.py:251: [hint_c] raise ValueError("app environment does not match the approved environment")
+collections/ansible_collections/general_ludd/azure/plugins/filter/containerapp_lifecycle.py:305: [hint_c] raise ValueError("approved workload profile is absent or ambiguous")
+collections/ansible_collections/general_ludd/azure/plugins/filter/containerapp_lifecycle.py:307: [hint_c] raise ValueError("approved workload profile type drifted")
+collections/ansible_collections/general_ludd/azure/plugins/filter/containerapp_lifecycle.py:367: [hint_c] raise ValueError("metric name is not the approved GPU metric")
+collections/ansible_collections/general_ludd/azure/plugins/filter/containerapp_lifecycle.py:395: [hint_c] raise ValueError("metric revision does not match the approved revision")
+collections/ansible_collections/general_ludd/azure/plugins/filter/containerapp_lifecycle.py:431: [hint_c] """Return one bounded, secret-free observation for the approved resources."""
+collections/ansible_collections/general_ludd/azure/plugins/filter/containerapp_lifecycle.py:457: [hint_c] raise ValueError("app revision does not match the approved revision")
+collections/ansible_collections/general_ludd/azure/plugins/filter/containerapp_lifecycle.py:596: [hint_b] action="failover_profile_or_region",
+collections/ansible_collections/general_ludd/azure/plugins/filter/containerapp_lifecycle.py:654: [hint_c] raise ValueError("environment is not owned by the approved identity")
+collections/ansible_collections/general_ludd/azure/plugins/filter/containerapp_lifecycle.py:656: [hint_c] raise ValueError("app is not owned by the approved identity")
+collections/ansible_collections/general_ludd/azure/plugins/filter/containerapp_lifecycle.py:676: [hint_c] raise ValueError("environment is not owned by the approved identity")
+collections/ansible_collections/general_ludd/azure/plugins/filter/containerapp_lifecycle.py:678: [hint_c] raise ValueError("app is not owned by the approved identity")
+collections/ansible_collections/general_ludd/azure/plugins/filter/containerapp_lifecycle.py:681: [hint_c] raise ValueError("approved workload profile has insufficient capacity")
+collections/ansible_collections/general_ludd/behavioral/plugins/module_utils/animal_behavior.py:458: [hint_d] "Demonstrated syntactic comprehension: correctly interpreted novel sentences like 'Put the ball on the hat' vs. 'Put the hat on the ball' (reversible sentences testing word-order understanding) at ~75% accuracy without p
+collections/ansible_collections/general_ludd/behavioral/plugins/module_utils/animal_behavior.py:480: [hint_d] "Syntactic understanding: correctly interpreted novel sentences with relational structure — 'SURFBOARD OVER PIPE FETCH' (take surfboard to the pipe) vs. 'PIPE OVER SURFBOARD FETCH' (take pipe to the surfboard) — 75-85% a
+collections/ansible_collections/general_ludd/behavioral/plugins/module_utils/animal_behavior.py:518: [hint_d] "significance": "Corvids possess episodic-like memory and some show mirror self-recognition, previously considered uniquely human or great-ape capacities; these findings forced a fundamental re-evaluation of the neural r
+collections/ansible_collections/general_ludd/behavioral/plugins/module_utils/behavioral_cues.py:289: [hint_c] "disapproval": ["surprise", "sadness"],
+collections/ansible_collections/general_ludd/behavioral/plugins/module_utils/behavioral_cues.py:445: [hint_d] "note": "Voice stress analysis (VSA) reliability is debated; polygraph (physiological channels) shows higher accuracy",
+collections/ansible_collections/general_ludd/behavioral/plugins/module_utils/neuroscience.py:372: [hint_c] "confirmation_bias": {
+collections/ansible_collections/general_ludd/behavioral/plugins/module_utils/neuroscience.py:374: [hint_c] "description": "Tendency to search for, interpret, and recall information that confirms pre-existing beliefs",
+collections/ansible_collections/general_ludd/behavioral/plugins/module_utils/neuroscience.py:381: [hint_c] "mitigation": ["actively_seek_disconfirming_evidence", "devils_advocate", "blind_data_analysis"],
+collections/ansible_collections/general_ludd/behavioral/plugins/module_utils/neuroscience.py:454: [hint_d] "description": "Overall positive impression of a person influences evaluations of specific traits",
+collections/ansible_collections/general_ludd/behavioral/plugins/module_utils/neuroscience.py:461: [hint_d] "mitigation": ["rate_individual_dimensions_independently", "blind_evaluation", "structured_interviews"],
+collections/ansible_collections/general_ludd/behavioral/plugins/module_utils/neuroscience.py:464: [hint_d] "category": "self_evaluation",
+collections/ansible_collections/general_ludd/behavioral/plugins/module_utils/neuroscience.py:465: [hint_d] "description": "Subjective confidence in judgments is systematically greater than objective accuracy",
+collections/ansible_collections/general_ludd/behavioral/plugins/module_utils/neuroscience.py:466: [hint_c] "mechanism": "Confirmation bias + illusion of control + difficulty imagining being wrong",
+collections/ansible_collections/general_ludd/behavioral/plugins/module_utils/neuroscience.py:475: [hint_d] "category": "self_evaluation",
+collections/ansible_collections/general_ludd/behavioral/plugins/module_utils/neuroscience.py:483: [hint_d] "mitigation": ["competency_based_assessment", "feedback_loops", "comparative_benchmarks"],
+collections/ansible_collections/general_ludd/behavioral/plugins/module_utils/neuroscience.py:915: [hint_c] "confirmation_bias": [
+collections/ansible_collections/general_ludd/behavioral/plugins/module_utils/neuroscience.py:916: [hint_c] "proves what i always", "knew it all along", "confirms my",
+collections/ansible_collections/general_ludd/behavioral/plugins/module_utils/neuroscience.py:980: [hint_c] recommendation = "High cognitive bias detected — multiple patterns present. Apply debiasing: seek disconfirming evidence, consider base rates, broaden framing."
+collections/ansible_collections/general_ludd/behavioral/plugins/module_utils/neuroscience.py:1170: [hint_d] emotional_accuracy, attention_to_other, verbal_acknowledgment.
+collections/ansible_collections/general_ludd/behavioral/plugins/module_utils/neuroscience.py:1185: [hint_d] emotional_accuracy = float(interaction_context.get("emotional_accuracy", 0.0))
+collections/ansible_collections/general_ludd/behavioral/plugins/module_utils/neuroscience.py:1189: [hint_d] cognitive_empathy = (perspective_taking + emotional_accuracy) / 2.0
+collections/ansible_collections/general_ludd/behavioral/plugins/module_utils/neuroscience.py:1468: [hint_d] recommendation = f"Profile most consistent with {top_matches[0][0]} — clinical evaluation recommended."
+collections/ansible_collections/general_ludd/behavioral/plugins/module_utils/social_engineering.py:268: [hint_c] "description": "Backhanded compliments or subtle insults designed to undermine confidence and increase the victim's need for the manipulator's approval",
+collections/ansible_collections/general_ludd/behavioral/plugins/module_utils/social_engineering.py:862: [hint_c] info_keywords = ["verify", "confirm", "update your", "validate your", "account information"]
+collections/ansible_collections/general_ludd/binary_re/plugins/module_utils/deobfuscate_runtime.py:175: [hint_d] _VALID_PRINTABLE_MIN = 32
+collections/ansible_collections/general_ludd/binary_re/plugins/module_utils/deobfuscate_runtime.py:196: [hint_d] strings = _extract_printable_strings(decoded, min_len=3)
+collections/ansible_collections/general_ludd/binary_re/plugins/module_utils/deobfuscate_runtime.py:216: [hint_d] native_strings = _extract_printable_strings(data, min_len=4)
+collections/ansible_collections/general_ludd/binary_re/plugins/module_utils/disassembler.py:1: [hint_b] """Multi-architecture binary disassembler via capstone (with fallback).
+collections/ansible_collections/general_ludd/binary_re/plugins/module_utils/elf_parser.py:23: [hint_d] ET_DYN = 3
+collections/ansible_collections/general_ludd/binary_re/plugins/module_utils/elf_parser.py:111: [hint_d] STT_SECTION = 3
+collections/ansible_collections/general_ludd/binary_re/plugins/module_utils/macho_parser.py:85: [hint_d] LC_BUILD_VERSION = 0x32
+collections/ansible_collections/general_ludd/binary_re/plugins/module_utils/macho_parser.py:88: [hint_d] LC_MAIN = 0x80000028
+collections/ansible_collections/general_ludd/binary_re/tests/unit/test_disassembler.py:313: [hint_b] class TestCapstoneFallback:
+collections/ansible_collections/general_ludd/binary_re/tests/unit/test_prompt_injection_detector.py:85: [hint_d] position=42,
+collections/ansible_collections/general_ludd/e2e_test_gen/roles/analyze_code_paths/files/analyze_code_paths.py:15: [hint_b] parsing, but the AST fallback is always available.
+collections/ansible_collections/general_ludd/e2e_test_gen/roles/verify_coverage/files/verify_coverage.py:550: [hint_d] span = 0
+collections/ansible_collections/general_ludd/e2e_test_gen/roles/verify_coverage/files/verify_coverage.py:688: [hint_b] # Prefer JSON; fall back to XML if JSON absent (e.g. older pytest-cov).
+collections/ansible_collections/general_ludd/forensics/plugins/module_utils/photo_forensics.py:204: [hint_b] complete TIFF IFD table. This fallback keeps the public metadata contract
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/authority_registry.py:181: [hint_c] "instruments": ["competition_clearance", "merger_approval", "state_aid_authorization", "trade_agreement"],
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/authority_registry.py:290: [hint_c] "note": "Building control via local authority or approved inspector.",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/borders.py:389: [hint_b] # Case-insensitive fallback.
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/borders.py:447: [hint_b] Unknown passports fall back to visa-required with an error note.
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/civic_services.py:1066: [hint_c] "expedited": "direct deposit payment within 1-2 weeks of approval",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/civic_services.py:1302: [hint_c] "Zoning approval and distance-measurement from schools/churches",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/civic_services.py:1388: [hint_c] "roster of approved handguns, ammunition background check"
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/civic_services.py:1401: [hint_c] "Secure storage: approved gun safe bolted to structure; ammunition separate",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/civic_services.py:1471: [hint_c] "Approval required for handling products of animal origin (meat, dairy, fish)",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/civic_services.py:1756: [hint_c] "tracking_url": "https://tools.usps.com/go/TrackConfirmAction",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/classification_markings.py:173: [hint_c] "must obtain originator approval before further "
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/conflicts_treaties.py:1415: [hint_c] "Confirmation of charges",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/conflicts_treaties.py:1435: [hint_c] "Indictment confirmation",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/conflicts_treaties.py:1456: [hint_c] "Indictment confirmation",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/decision_makers.py:66: [hint_c] "approve_treaties",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/decision_makers.py:67: [hint_c] "confirm_appointments",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/decision_makers.py:154: [hint_c] "appointment_process": "nominated by President, confirmed by Senate",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/decision_makers.py:191: [hint_c] "appointment_process": "nominated by member states, approved by Parliament",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/decision_makers.py:230: [hint_c] "appointment_process": "nominated by President, confirmed by Senate",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/decision_makers.py:793: [hint_c] "selection": "appointed by President, confirmed by National Assembly",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/decision_makers.py:805: [hint_c] "selection": "appointed by President, confirmed by National Assembly (6-yr term, non-renewable)",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/decision_makers.py:813: [hint_c] "selection": "proposed by Speaker of Riksdag, confirmed by negative vote",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/elections_voting.py:316: [hint_c] "appointment": "nominated by President, confirmed by Senate; no more than 3 from one party",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/elections_voting.py:326: [hint_c] "appointment": "nominated by political parties represented in House of Commons; confirmed by Speaker's Committee",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/governing_bodies.py:326: [hint_c] "Commissioners appointed by member states; Parliament confirms; legislative initiative.",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/info_classification.py:36: [hint_c] "description": "Approved for unrestricted public release.",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/info_classification.py:237: [hint_c] "FDO -- Foreign Disclosure Office approved",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/info_classification.py:437: [hint_d] "description": "Audit, evaluation, and investigation arm of Congress.",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/legal_systems.py:66: [hint_c] "judge_selection": "presidential_appointment_with_senate_confirmation (federal); varies by state (election, appointment, or merit selection)",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/legal_systems.py:314: [hint_c] "note": "Sharia (Islamic law) is the primary source of law. The Basic Law confirms the Quran and Sunnah as the constitution.",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/licenses_permits.py:134: [hint_c] "typical_duration": "Annual confirmation statement",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/licenses_permits.py:135: [hint_c] "renewal_requirements": ["confirmation statement filing", "annual accounts"],
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/postal_delivery.py:115: [hint_c] "url_template": "https://tools.usps.com/go/TrackConfirmAction?tLabels={tracking_number}",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/public_finance.py:114: [hint_c] "approves the draft in summer. Budget bill goes to the "
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/public_finance.py:181: [hint_c] "ministry. Cabinet approves the draft in December. Diet "
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/public_finance.py:182: [hint_c] "deliberates and approves by March 31. Supplementary "
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/public_finance.py:216: [hint_c] "parliamentary approval. The Parliamentary Budget Officer "
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/public_finance.py:396: [hint_d] "description": "Long-term government debt security with maturity typically greater than 10 years. Fixed-rate coupon payments; benchmark for a country's sovereign yield curve.",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/public_finance.py:559: [hint_d] "benchmark": "FTSE Global All Cap + Bloomberg Global Aggregate",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/public_finance.py:574: [hint_d] "benchmark": "Custom multi-asset reference portfolio",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/public_finance.py:589: [hint_d] "benchmark": "Proprietary multi-asset reference portfolio",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/public_finance.py:604: [hint_d] "benchmark": "Multi-asset reference portfolio",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/public_finance.py:619: [hint_d] "benchmark": "GIC Reference Portfolio (65% global equities, 35% global bonds)",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/public_finance.py:634: [hint_d] "benchmark": "Internal return targets; publishes total shareholder return annually.",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/public_finance.py:649: [hint_d] "benchmark": "Multi-strategy domestic and international portfolio",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/public_finance.py:664: [hint_d] "benchmark": "Liquid foreign-currency assets (IMF SDR basket currencies)",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/public_finance.py:679: [hint_d] "benchmark": "CPI + 4-5% target return over rolling 10-year periods",
+collections/ansible_collections/general_ludd/governance/plugins/module_utils/public_finance.py:694: [hint_d] "benchmark": "Multi-asset reference portfolio",
+collections/ansible_collections/general_ludd/language/plugins/module_utils/model_client.py:4: [hint_b] Deterministic fallback work crosses the same authenticated daemon boundary via
+collections/ansible_collections/general_ludd/language/plugins/module_utils/model_client.py:63: [hint_b] authenticated fallback reports ``"service"`` and a fail-closed result
+collections/ansible_collections/general_ludd/language/plugins/module_utils/model_client.py:111: [hint_b] logger.debug("language service fallback failed", exc_info=True)
+collections/ansible_collections/general_ludd/language/plugins/module_utils/model_client.py:191: [hint_b] logger.debug("language service fallback failed", exc_info=True)
+collections/ansible_collections/general_ludd/language/tests/test_language_analysis_behavior.py:61: [hint_d] limited = analyzer.frequency_analysis(top_n=1)
+collections/ansible_collections/general_ludd/language/tests/test_service_boundary_coverage.py:40: [hint_b] TestFrequencyFallback = detection_tests.TestFrequencyFallback
+collections/ansible_collections/general_ludd/networking/roles/networking/files/generate_test_pcap.py:97: [hint_d] version=1, flags=0x00, seq=1, timestamp=1715894400000000,
+collections/ansible_collections/general_ludd/networking/roles/networking/files/generate_test_pcap.py:105: [hint_d] version=1, flags=0x04, seq=2, timestamp=1715894401000000,
+collections/ansible_collections/general_ludd/networking/roles/networking/files/generate_test_pcap.py:113: [hint_d] version=1, flags=0x01, seq=3, timestamp=1715894402000000,
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:11: [hint_d] * **CIS Benchmark** scores — per-benchmark pass/fail percentage computed
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:24: [hint_d] CIS-RHEL9 controls this collection audits", not the full CIS benchmark
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:55: [hint_b] # references. Kept intentionally small; unknown controls fall back to a
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:69: [hint_b] NIST_FALLBACK_TITLE = "Security control (see NIST SP 800-53 for description)"
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:73: [hint_d] _CIS_BENCHMARK_RE = re.compile(r"^(CIS-\S+)\s+(.+)$")
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:98: [hint_d] """Pass/fail state of a single CIS benchmark control id."""
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:100: [hint_d] benchmark: str
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:108: [hint_d] """Per-benchmark CIS compliance score.
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:111: [hint_d] base audits for this benchmark (not the full CIS catalog). ``score_percent``
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:115: [hint_d] benchmark: str
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:176: [hint_d] m = _CIS_BENCHMARK_RE.match(cid)
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:179: [hint_d] return m.group(1), cid  # (benchmark, full_control_id)
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:201: [hint_d] STIG status, NIST 800-53 mapping, per-benchmark CIS scores, and a
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:264: [hint_b] title=NIST_800_53_TITLES.get(ctrl, NIST_FALLBACK_TITLE),
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:270: [hint_d] # Build the universe of audited CIS controls per benchmark from the KB.
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:271: [hint_d] benchmark_controls: dict[str, list[str]] = {}
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:277: [hint_d] benchmark, _ = parsed
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:278: [hint_d] bucket = benchmark_controls.setdefault(benchmark, [])
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:283: [hint_d] failed_by_benchmark: dict[str, list[str]] = {}
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:284: [hint_d] for benchmark in sorted(benchmark_controls):
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:285: [hint_d] for cid in benchmark_controls[benchmark]:
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:294: [hint_d] benchmark=benchmark,
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:299: [hint_d] failed_by_benchmark.setdefault(benchmark, []).append(cid)
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:302: [hint_d] benchmark=benchmark,
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:307: [hint_d] cis_control_rows.sort(key=lambda c: (c.benchmark, c.control_id))
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:310: [hint_d] for benchmark in sorted(benchmark_controls):
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:311: [hint_d] total = len(benchmark_controls[benchmark])
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:312: [hint_d] failed = len(failed_by_benchmark.get(benchmark, []))
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:316: [hint_d] benchmark=benchmark,
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:321: [hint_d] failed_control_ids=sorted(failed_by_benchmark.get(benchmark, [])),
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:414: [hint_d] lines.append("## CIS Benchmark Scores")
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:417: [hint_d] lines.append("| Benchmark | Score | Passed | Failed | Total |")
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:421: [hint_d] f"| {sc.benchmark} | {sc.score_percent}% | {sc.passed_controls} | "
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:426: [hint_d] "not the full CIS benchmark catalog._")
+collections/ansible_collections/general_ludd/os_expert/module_utils/compliance_report.py:428: [hint_d] lines.append("_No CIS benchmark controls in scope._")
+collections/ansible_collections/general_ludd/os_expert/module_utils/hardening_guide.py:8: [hint_d] (CIS Benchmarks, NIST SP 800-53, STIG).
+collections/ansible_collections/general_ludd/os_expert/module_utils/hardening_guide.py:128: [hint_c] "applications are confirmed compatible."
+collections/ansible_collections/general_ludd/os_expert/module_utils/hardening_guide.py:211: [hint_d] "sudo sed -i 's/minlen=[0-9]*/minlen=14/' /etc/security/pwquality.conf",
+collections/ansible_collections/general_ludd/os_expert/module_utils/hardening_guide.py:444: [hint_c] "WSUS/SCCM posture and ensure security rollups are approved."
+collections/ansible_collections/general_ludd/os_expert/module_utils/hardening_guide.py:570: [hint_d] lines.append(f"**CIS Benchmark:** {', '.join(rec.cis_controls)}")
+collections/ansible_collections/general_ludd/os_expert/tests/unit/test_compliance_report.py:4: [hint_d] NIST SP 800-53 control mapping, per-benchmark CIS scoring, the phased
+collections/ansible_collections/general_ludd/os_expert/tests/unit/test_compliance_report.py:135: [hint_d] def test_one_score_per_benchmark(self, mixed_findings):
+collections/ansible_collections/general_ludd/os_expert/tests/unit/test_compliance_report.py:137: [hint_d] benchmarks = {s.benchmark for s in report.cis_scores}
+collections/ansible_collections/general_ludd/os_expert/tests/unit/test_compliance_report.py:138: [hint_d] assert "CIS-RHEL9" in benchmarks
+collections/ansible_collections/general_ludd/os_expert/tests/unit/test_compliance_report.py:139: [hint_d] assert "CIS-Win11" in benchmarks
+collections/ansible_collections/general_ludd/os_expert/tests/unit/test_compliance_report.py:160: [hint_d] # Trigger every KB entry — every benchmark control is failed
+collections/ansible_collections/general_ludd/os_expert/tests/unit/test_compliance_report.py:168: [hint_d] rhel = next(s for s in report.cis_scores if s.benchmark == "CIS-RHEL9")
+collections/ansible_collections/general_ludd/os_expert/tests/unit/test_compliance_report.py:280: [hint_d] assert "## CIS Benchmark Scores" in md
+collections/ansible_collections/general_ludd/os_expert/tests/unit/test_hardening_guide.py:195: [hint_d] # ---- CIS Benchmark mapping ---------------------------------------------------
+collections/ansible_collections/general_ludd/os_expert/tests/unit/test_hardening_guide.py:197: [hint_d] # Machine-parseable CIS control id format: "CIS-<Benchmark> <section>"
+collections/ansible_collections/general_ludd/os_expert/tests/unit/test_hardening_guide.py:209: [hint_d] """Each cis_controls entry must match the CIS-<Benchmark> <section> shape."""
+collections/ansible_collections/general_ludd/os_expert/tests/unit/test_hardening_guide.py:223: [hint_d] """LSEC-* entries must reference CIS-RHEL9 or CIS-Ubuntu benchmarks."""
+collections/ansible_collections/general_ludd/os_expert/tests/unit/test_hardening_guide.py:230: [hint_d] ), f"{fid}: Linux finding must map to RHEL/Ubuntu CIS benchmark"
+collections/ansible_collections/general_ludd/os_expert/tests/unit/test_hardening_guide.py:233: [hint_d] """WSEC-* entries must reference the CIS-Win11 benchmark."""
+collections/ansible_collections/general_ludd/os_expert/tests/unit/test_hardening_guide.py:239: [hint_d] ), f"{fid}: Windows finding must map to CIS-Win benchmark"
+collections/ansible_collections/general_ludd/os_expert/tests/unit/test_hardening_guide.py:257: [hint_d] assert "CIS Benchmark" in md
+collections/ansible_collections/general_ludd/os_expert/tests/unit/test_managed_python_boundary.py:192: [hint_b] def test_collection_has_no_ambient_python_interpreter_fallback() -> None:
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/advanced_math.py:165: [hint_d] "fundamental_group": "Z/2 for n>=2; Z for n=1",
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/advanced_math.py:212: [hint_d] "stability": "conditionally stable; simple but low accuracy",
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/advanced_math.py:395: [hint_d] v_sign = 1.0
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/advanced_math.py:762: [hint_d] "RPn": "Z/2 for n>=2; Z for n=1",
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/advanced_math.py:836: [hint_d] sign = 1 if pos % 2 == 0 else -1
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/astronomy.py:13: [hint_d] M_SUN = 1.98847e30
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/astronomy.py:14: [hint_d] R_SUN = 6.957e8
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/astronomy.py:15: [hint_d] L_SUN = 3.828e26
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/astrophysics.py:42: [hint_c] {"type": "Ib", "progenitor": "Massive star (>25 Msun) that lost H envelope via winds or binary interaction.", "peak_mag": -17.5, "energy_erg": 1e51, "spectrum": "No hydrogen, He I lines present. Core-collapse origin.", "
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/astrophysics.py:66: [hint_c] {"source": "solar_neutrinos", "flavor": "electron neutrino (nu_e)", "energy_range_MeV": "0.1-18", "flux_cm2_s": 6.5e10, "detection": "Radiochemical (Cl, Ga), Cherenkov (Super-K, SNO), scintillator (Borexino).", "physics"
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/mechanistic_interpretability.py:13: [hint_d] SUPERVISION_EVALUATION     -- dict of evaluation metrics with descriptions
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/mechanistic_interpretability.py:32: [hint_d] train_probing_classifier(layer_activations, labels, epochs, lr)           -> weights + accuracy dict
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/mechanistic_interpretability.py:45: [hint_d] grokking_detect(loss_history, accuracy_history, threshold)               -> grokking detection dict
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/mechanistic_interpretability.py:168: [hint_d] SUPERVISION_EVALUATION: dict[str, str] = {
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/mechanistic_interpretability.py:728: [hint_d] Returns weights (one per class), bias, accuracy, and loss history.
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/mechanistic_interpretability.py:731: [hint_d] return {"weights": [], "bias": [0.0], "accuracy": 0.0, "loss_history": []}
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/mechanistic_interpretability.py:768: [hint_d] accuracy = correct / n_samples
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/mechanistic_interpretability.py:773: [hint_d] "accuracy": accuracy,
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/mechanistic_interpretability.py:1042: [hint_d] queries despite perfect forward accuracy.
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/mechanistic_interpretability.py:1130: [hint_d] "forward_accuracy": forward_acc,
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/mechanistic_interpretability.py:1131: [hint_d] "reverse_accuracy": reverse_acc,
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/mechanistic_interpretability.py:1200: [hint_d] accuracy_history: list[float],
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/mechanistic_interpretability.py:1205: [hint_d] Scans training curves to find when validation accuracy crosses threshold
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/mechanistic_interpretability.py:1215: [hint_d] early_mean = _mean(accuracy_history[:early_phase_end])
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/mechanistic_interpretability.py:1218: [hint_d] window_mean = _mean(accuracy_history[step:step + 10])
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/mechanistic_interpretability.py:1226: [hint_d] "memorization_phase": {"start": 0, "end": n, "mean_accuracy": _mean(accuracy_history)},
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/mechanistic_interpretability.py:1231: [hint_d] pre_acc = _mean(accuracy_history[:grokking_step])
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/mechanistic_interpretability.py:1232: [hint_d] post_acc = _mean(accuracy_history[grokking_step:])
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/mechanistic_interpretability.py:1239: [hint_d] "mean_accuracy": pre_acc,
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/mechanistic_interpretability.py:1245: [hint_d] "mean_accuracy": post_acc,
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/mechanistic_interpretability.py:1304: [hint_d] # Evaluation metrics
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/paper_reviewer.py:39: [hint_d] evidence_words = ("accuracy", "converges", "demonstrate", "show")
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/paper_reviewer.py:54: [hint_d] if clean and any(word in clean.lower() for word in ("finding", "show", "demonstrate", "accuracy", "converges")):
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/particle_experiments.py:220: [hint_c] "data_release": "Data Preview",
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/physics_adapter.py:30: [hint_d] We benchmark the method against an exact baseline and report uncertainty.
+collections/ansible_collections/general_ludd/physics/plugins/module_utils/quantum_mechanics.py:680: [hint_d] # Approximate cross-sections for common processes (in barns, 1 barn = 1e-28 m^2)
+collections/ansible_collections/general_ludd/radio/plugins/module_utils/antenna_types.py:431: [hint_d] diameter_m_in = 1.0
+collections/ansible_collections/general_ludd/radio/plugins/module_utils/freq_engine.py:13: [hint_c] compliance check → approve/deny with structured results.
+collections/ansible_collections/general_ludd/radio/plugins/module_utils/freq_engine.py:192: [hint_c] approved: Whether the allocation was granted.
+collections/ansible_collections/general_ludd/radio/plugins/module_utils/freq_engine.py:201: [hint_c] approved: bool
+collections/ansible_collections/general_ludd/radio/plugins/module_utils/freq_engine.py:211: [hint_c] "approved": self.approved,
+collections/ansible_collections/general_ludd/radio/plugins/module_utils/freq_engine.py:300: [hint_c] approved=False,
+collections/ansible_collections/general_ludd/radio/plugins/module_utils/freq_engine.py:308: [hint_c] approved=True,
+collections/ansible_collections/general_ludd/radio/plugins/module_utils/freq_engine.py:385: [hint_d] engine = FreqEngine(itu_region=2)
+collections/ansible_collections/general_ludd/radio/plugins/module_utils/freq_engine.py:386: [hint_d] engine.register_band(BandPlan("2m", 144_000_000, 148_000_000, region=2))
+collections/ansible_collections/general_ludd/radio/plugins/module_utils/freq_engine.py:388: [hint_d] AllocationRequest(146_520_000, 12_500, itu_region=2)
+collections/ansible_collections/general_ludd/radio/plugins/module_utils/frequency_allocations.py:28: [hint_d] get_itu_bands(region=2) -> unified region accessor (1, 2, or 3)
+collections/ansible_collections/general_ludd/radio/plugins/module_utils/protocol_decoder.py:197: [hint_b] # can fail closed and allow protocol-specific raw-byte fallbacks.
+collections/ansible_collections/general_ludd/radio/plugins/module_utils/protocol_decoder.py:415: [hint_d] function = 0
+collections/ansible_collections/general_ludd/radio/roles/marine_decode/files/marine_decode.py:81: [hint_d] ("position_accuracy", 1), ("longitude", 28), ("latitude", 27),
+collections/ansible_collections/general_ludd/radio/roles/marine_decode/files/marine_decode.py:92: [hint_d] ("position_accuracy", 1), ("longitude", 28), ("latitude", 27),
+collections/ansible_collections/general_ludd/radio/roles/marine_decode/files/marine_decode.py:103: [hint_d] ("position_accuracy", 1), ("longitude", 28), ("latitude", 27),
+collections/ansible_collections/general_ludd/radio/roles/marine_decode/files/marine_decode.py:115: [hint_d] ("position_accuracy", 1), ("longitude", 28), ("latitude", 27),
+collections/ansible_collections/general_ludd/radio/roles/marine_decode/files/marine_decode.py:139: [hint_d] ("altitude", 12), ("sog", 10), ("position_accuracy", 1),
+collections/ansible_collections/general_ludd/radio/roles/marine_decode/files/marine_decode.py:155: [hint_d] ("sog", 10), ("position_accuracy", 1),
+collections/ansible_collections/general_ludd/radio/roles/marine_decode/files/marine_decode.py:167: [hint_d] ("position_accuracy", 1), ("longitude", 28), ("latitude", 27),
+collections/ansible_collections/general_ludd/radio/roles/marine_decode/files/marine_decode.py:182: [hint_d] ("position_accuracy", 1), ("raim", 1),
+collections/ansible_collections/general_ludd/radio/roles/marine_decode/files/marine_decode.py:338: [hint_d] "accuracy": "high" if decoded.get("position_accuracy") else "low",
+collections/ansible_collections/general_ludd/radio/roles/marine_decode/files/marine_decode.py:428: [hint_c] "content_preview": message_text[:300],
+collections/ansible_collections/general_ludd/radio/tests/unit/test_decoder_edge_contracts.py:109: [hint_b] def test_digital_decoders_preserve_fallback_shapes(
+collections/ansible_collections/general_ludd/radio/tests/unit/test_decoder_edge_contracts.py:293: [hint_b] def test_marine_fallback_auto_routing_and_unknown_frequency(
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:31: [hint_d] bp = BandPlan(name="2m", start_hz=144_000_000, end_hz=148_000_000, itu_region=2)
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:44: [hint_d] itu_region=2,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:56: [hint_d] bp = BandPlan(name="6m", start_hz=50_000_000, end_hz=54_000_000, itu_region=2)
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:60: [hint_d] bp = BandPlan(name="10m", start_hz=28_000_000, end_hz=29_700_000, itu_region=2)
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:64: [hint_d] bp = BandPlan(name="40m", start_hz=7_000_000, end_hz=7_300_000, itu_region=2)
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:72: [hint_d] a = BandPlan(name="A", start_hz=100_000_000, end_hz=200_000_000, itu_region=2)
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:73: [hint_d] b = BandPlan(name="B", start_hz=150_000_000, end_hz=250_000_000, itu_region=2)
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:74: [hint_d] c = BandPlan(name="C", start_hz=300_000_000, end_hz=400_000_000, itu_region=2)
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:82: [hint_d] BandPlan(name="bad", start_hz=100, end_hz=200, itu_region=0)
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:84: [hint_d] BandPlan(name="bad", start_hz=100, end_hz=200, itu_region=5)
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:88: [hint_d] BandPlan(name="bad", start_hz=200_000_000, end_hz=100_000_000, itu_region=2)
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:95: [hint_d] itu_region=2,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:130: [hint_d] itu_region=1,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:153: [hint_d] itu_region=2,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:164: [hint_d] itu_region=2,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:174: [hint_d] itu_region=2,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:188: [hint_c] approved=True,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:194: [hint_c] assert result.approved is True
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:201: [hint_c] approved=False,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:206: [hint_c] assert result.approved is False
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:211: [hint_c] approved=True,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:220: [hint_c] assert d["approved"] is True
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:275: [hint_d] BandPlan(name="2m", start_hz=144_000_000, end_hz=148_000_000, itu_region=2),
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:276: [hint_d] BandPlan(name="70cm", start_hz=420_000_000, end_hz=450_000_000, itu_region=2),
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:288: [hint_d] BandPlan(name="10m", start_hz=28_000_000, end_hz=29_700_000, itu_region=2),
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:295: [hint_d] BandPlan(name="6m", start_hz=50_000_000, end_hz=54_000_000, itu_region=2),
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:311: [hint_d] BandPlan(name="2m", start_hz=144_000_000, end_hz=148_000_000, itu_region=2, max_power_w=1500),
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:319: [hint_d] BandPlan(name="2m", start_hz=144_000_000, end_hz=148_000_000, itu_region=2),
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:327: [hint_d] BandPlan(name="2m", start_hz=144_000_000, end_hz=148_000_000, itu_region=2, max_power_w=100),
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:342: [hint_d] BandPlan(name="2m", start_hz=144_000_000, end_hz=148_000_000, itu_region=2, max_power_w=1500),
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:347: [hint_d] itu_region=2,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:350: [hint_c] assert result.approved is True
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:356: [hint_d] BandPlan(name="2m", start_hz=144_000_000, end_hz=148_000_000, itu_region=2),
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:361: [hint_d] itu_region=2,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:364: [hint_c] assert result.approved is False
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:368: [hint_d] BandPlan(name="70cm", start_hz=420_000_000, end_hz=450_000_000, itu_region=2, max_power_w=1500),
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:373: [hint_d] itu_region=2,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:376: [hint_c] assert result.approved is True
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:469: [hint_d] engine = FreqEngine(itu_region=2)
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:474: [hint_d] engine = FreqEngine(itu_region=2)
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:475: [hint_d] bp = BandPlan(name="2m", start_hz=144_000_000, end_hz=148_000_000, itu_region=2)
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:480: [hint_d] engine = FreqEngine(itu_region=2)
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:481: [hint_d] bp = BandPlan(name="4m", start_hz=70_000_000, end_hz=70_500_000, itu_region=1)
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:486: [hint_d] engine = FreqEngine(itu_region=2)
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:487: [hint_d] engine.register_band(BandPlan(name="2m", start_hz=144_000_000, end_hz=148_000_000, itu_region=2))
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:493: [hint_d] engine = FreqEngine(itu_region=2)
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:498: [hint_d] engine = FreqEngine(itu_region=2)
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:500: [hint_d] BandPlan(name="2m", start_hz=144_000_000, end_hz=148_000_000, itu_region=2, max_power_w=1500)
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:502: [hint_d] req = AllocationRequest(center_freq_hz=146_520_000, bandwidth_hz=12_500, itu_region=2)
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:504: [hint_c] assert result.approved is True
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:508: [hint_d] engine = FreqEngine(itu_region=2)
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:509: [hint_d] engine.register_band(BandPlan(name="6m", start_hz=50_000_000, end_hz=54_000_000, itu_region=2))
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:510: [hint_d] engine.register_band(BandPlan(name="2m", start_hz=144_000_000, end_hz=148_000_000, itu_region=2))
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:516: [hint_d] engine = FreqEngine(itu_region=2)
+collections/ansible_collections/general_ludd/radio/tests/unit/test_freq_engine.py:518: [hint_d] BandPlan(name="2m", start_hz=144_000_000, end_hz=148_000_000, itu_region=2, max_power_w=1500)
+collections/ansible_collections/general_ludd/radio/tests/unit/test_radio_contracts.py:31: [hint_d] itu_region=2,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_radio_contracts.py:50: [hint_d] itu_region=2,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_radio_contracts.py:68: [hint_d] itu_region=2,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_radio_contracts.py:78: [hint_d] itu_region=2,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_radio_contracts.py:88: [hint_d] itu_region=2,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_radio_contracts.py:102: [hint_d] itu_region=2,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_radio_contracts.py:114: [hint_d] itu_region=2,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_radio_contracts.py:191: [hint_d] itu_region=2,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_radio_contracts.py:201: [hint_d] itu_region=2,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_radio_contracts.py:211: [hint_d] itu_region=0,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_radio_contracts.py:219: [hint_d] itu_region=4,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_radio_contracts.py:228: [hint_d] itu_region=2,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_radio_contracts.py:247: [hint_d] itu_region=2,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_radio_contracts.py:254: [hint_d] itu_region=2,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_radio_contracts.py:261: [hint_d] itu_region=2,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_radio_contracts.py:297: [hint_d] symbol_rate_baud_min=1200,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_radio_contracts.py:299: [hint_d] bandwidth_hz_min=12_500,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_radio_contracts.py:321: [hint_d] bandwidth_hz_min=30,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_radio_contracts.py:338: [hint_d] symbol_rate_baud_min=1200,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_radio_contracts.py:363: [hint_d] symbol_rate_baud_min=9600,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_radio_contracts.py:372: [hint_d] symbol_rate_baud_min=300,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_radio_contracts.py:977: [hint_d] itu_region=2,
+collections/ansible_collections/general_ludd/radio/tests/unit/test_runtime_boundary.py:242: [hint_b] fallback = signal_identify_runtime.signal_identify(input_file=str(iq_file))
+collections/ansible_collections/general_ludd/radio/tests/unit/test_runtime_boundary.py:243: [hint_b] assert "numpy/scipy not available" in fallback["warning"]
+collections/ansible_collections/general_ludd/radio/tests/unit/test_signal_analysis.py:93: [hint_d] n = 1024
+collections/ansible_collections/general_ludd/radio/tests/unit/test_signal_analysis.py:113: [hint_d] n = 512
+collections/ansible_collections/general_ludd/radio/tests/unit/test_signal_analysis.py:163: [hint_d] n = 256
+collections/ansible_collections/general_ludd/radio/tests/unit/test_signal_analysis.py:181: [hint_d] n = 256
+collections/ansible_collections/general_ludd/radio/tests/unit/test_signal_analysis.py:194: [hint_d] n = 256
+collections/ansible_collections/general_ludd/radio/tests/unit/test_signal_analysis.py:210: [hint_d] n = 256
+collections/ansible_collections/general_ludd/radio/tests/unit/test_signal_analysis.py:328: [hint_d] n = 1024
+collections/ansible_collections/general_ludd/radio/tests/unit/test_signal_analysis.py:351: [hint_d] n = 512
+collections/ansible_collections/general_ludd/radio/tests/unit/test_signal_analysis.py:363: [hint_d] n = 1024
+collections/ansible_collections/general_ludd/radio/tests/unit/test_signal_analysis.py:384: [hint_d] n = 1024
+collections/ansible_collections/general_ludd/travel/plugins/module_utils/accommodation.py:5: [hint_c] HotelBooker - book a hotel room, confirm/cancel bookings
+collections/ansible_collections/general_ludd/travel/plugins/module_utils/accommodation.py:342: [hint_c] confirmation_code=f"H{_new_id()[:8].upper()}",
+collections/ansible_collections/general_ludd/travel/plugins/module_utils/accommodation.py:356: [hint_c] def confirm(self, booking_id: str) -> HotelBooking:
+collections/ansible_collections/general_ludd/travel/plugins/module_utils/accommodation.py:358: [hint_c] confirmed = HotelBooking(
+collections/ansible_collections/general_ludd/travel/plugins/module_utils/accommodation.py:359: [hint_c] confirmation_code=booking.confirmation_code,
+collections/ansible_collections/general_ludd/travel/plugins/module_utils/accommodation.py:367: [hint_c] status=BookingStatus.confirmed,
+collections/ansible_collections/general_ludd/travel/plugins/module_utils/accommodation.py:370: [hint_c] confirmed.booking_id = booking.booking_id
+collections/ansible_collections/general_ludd/travel/plugins/module_utils/accommodation.py:371: [hint_c] self._bookings[booking.booking_id] = confirmed
+collections/ansible_collections/general_ludd/travel/plugins/module_utils/accommodation.py:372: [hint_c] return confirmed
+collections/ansible_collections/general_ludd/travel/plugins/module_utils/accommodation.py:377: [hint_c] confirmation_code=booking.confirmation_code,
+collections/ansible_collections/general_ludd/travel/plugins/module_utils/contracts.py:64: [hint_c] confirmed = "confirmed"
+collections/ansible_collections/general_ludd/travel/plugins/module_utils/contracts.py:71: [hint_c] awaiting_approval = "awaiting_approval"
+collections/ansible_collections/general_ludd/travel/plugins/module_utils/contracts.py:72: [hint_c] approved = "approved"
+collections/ansible_collections/general_ludd/travel/plugins/module_utils/contracts.py:207: [hint_c] confirmation_code: str | None = None
+collections/ansible_collections/general_ludd/travel/plugins/module_utils/contracts.py:337: [hint_c] confirmation_code: str = Field(min_length=1)
+collections/ansible_collections/general_ludd/travel/plugins/module_utils/contracts.py:426: [hint_c] confirmation_code: str = Field(min_length=1)
+collections/ansible_collections/general_ludd/travel/plugins/module_utils/contracts.py:463: [hint_c] confirmation_code: str = Field(min_length=1)
+collections/ansible_collections/general_ludd/travel/plugins/module_utils/contracts.py:497: [hint_c] confirmation_code: str = Field(min_length=1)
+collections/ansible_collections/general_ludd/travel/plugins/module_utils/contracts.py:532: [hint_c] confirmation_code: str = Field(min_length=1)
+collections/ansible_collections/general_ludd/travel/plugins/module_utils/contracts.py:709: [hint_c] approval_token: str | None = None
+collections/ansible_collections/general_ludd/travel/plugins/module_utils/contracts.py:710: [hint_c] approved_by: str | None = None
+collections/ansible_collections/general_ludd/travel/plugins/module_utils/contracts.py:711: [hint_c] approved_at: datetime | None = None
+collections/ansible_collections/general_ludd/travel/plugins/module_utils/output_parser.py:267: [hint_c] confirmation_code=f"JSON-{_time.time_ns() % 1000000:06d}",
+collections/ansible_collections/general_ludd/travel/plugins/module_utils/output_parser.py:328: [hint_c] confirmation_code=f"JSON-{_time.time_ns() % 1000000:06d}",
+collections/ansible_collections/general_ludd/travel/plugins/module_utils/output_parser.py:354: [hint_b] # Text-based fallback parsers
+collections/ansible_collections/general_ludd/travel/plugins/module_utils/output_parser.py:382: [hint_c] confirmation_code=f"SRNX-{_time.time_ns() % 1000000:06d}",
+collections/ansible_collections/general_ludd/travel/plugins/module_utils/output_parser.py:423: [hint_c] confirmation_code=f"SRNX-{_time.time_ns() % 1000000:06d}",
+collections/ansible_collections/general_ludd/travel/plugins/module_utils/transport.py:39: [hint_c] def _confirm_code() -> str:
+collections/ansible_collections/general_ludd/travel/plugins/module_utils/transport.py:98: [hint_c] confirmation_code=_confirm_code(),
+collections/ansible_collections/general_ludd/travel/plugins/module_utils/transport.py:150: [hint_c] confirmation_code=_confirm_code(),
+collections/ansible_collections/general_ludd/travel/plugins/module_utils/transport.py:202: [hint_c] confirmation_code=_confirm_code(),
+collections/ansible_collections/general_ludd/travel/plugins/modules/flight_search.py:165: [hint_c] confirmation_code=f"{airline}{flight_number}",
+collections/ansible_collections/general_ludd/travel/plugins/modules/hotel_search.py:162: [hint_c] confirmation_code=f"{name[:6].upper()}-{_datetime.datetime.now().strftime('%Y%m%d')}",
+collections/ansible_collections/general_ludd/travel/plugins/modules/searxng_search.py:211: [hint_c] confirmation_code=f"SRNX-{_time.time_ns() % 1000000:06d}",
+collections/ansible_collections/general_ludd/travel/plugins/modules/searxng_search.py:262: [hint_c] confirmation_code=f"SRNX-{_time.time_ns() % 1000000:06d}",
+collections/ansible_collections/general_ludd/web/roles/framework_integration/files/framework_integration.py:68: [hint_b] <Suspense fallback={<Loading />}>
+collections/ansible_collections/general_ludd/web/roles/framework_integration/files/framework_integration.py:274: [hint_c] "body_preview": body[:500],
+demos/nf_features_demo.py:490: [hint_d] freq = analyzer.frequency_analysis(top_n=5)
+demos/nf_features_demo.py:491: [hint_d] bigrams = analyzer.extract_ngrams(n=2, unit="word")
+molecule/mock_daemon/server.py:152: [hint_d] "benchmark_rankings": [
+molecule/mock_daemon/server.py:524: [hint_b] "fallback": False,

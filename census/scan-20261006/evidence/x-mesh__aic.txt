@@ -1,0 +1,600 @@
+aic-client/src/agent/chat_tui.rs:12: [hint_b] //! 측(session)이 `ChatOut::Direct`(reedline/stdin)로 fallback한다.
+aic-client/src/agent/chat_tui.rs:189: [hint_c] /// NeedsConfirm 명령 확인 요청. prompt(예: `⚠ … 실행? [y/N]`)를 입력 줄에 띄우고,
+aic-client/src/agent/chat_tui.rs:191: [hint_c] Confirm(String, tokio::sync::oneshot::Sender<bool>),
+aic-client/src/agent/chat_tui.rs:841: [hint_c] confirm: Option<&str>,
+aic-client/src/agent/chat_tui.rs:844: [hint_c] // popup 높이: spin/confirm 중엔 0, 아니면 후보 수를 (가용 높이 - 입력1·구분선1·status1·로그1=4)로 clamp.
+aic-client/src/agent/chat_tui.rs:845: [hint_c] let pop_n = if spin.is_some() || confirm.is_some() {
+aic-client/src/agent/chat_tui.rs:901: [hint_c] // 입력 줄: confirm(확인 프롬프트, 노랑) > thinking(spinner) > 일반 입력 순.
+aic-client/src/agent/chat_tui.rs:902: [hint_c] match (confirm, spin) {
+aic-client/src/agent/chat_tui.rs:1333: [hint_b] /// 클립보드 복사 — OSC 52(원격 ssh 포함 1차 경로)와 시스템 도구(pbcopy 등, 로컬 fallback)를
+aic-client/src/agent/chat_tui.rs:1485: [hint_c] fn rebuild_stream_preview(
+aic-client/src/agent/chat_tui.rs:1610: [hint_c] // NeedsConfirm 확인 모드: Some(tx)면 확인 대기 중(입력 줄을 confirm_prompt로 대체, 키는 y/n 전용).
+aic-client/src/agent/chat_tui.rs:1611: [hint_c] let mut confirm_pending: Option<tokio::sync::oneshot::Sender<bool>> = None;
+aic-client/src/agent/chat_tui.rs:1612: [hint_c] let mut confirm_prompt = String::new();
+aic-client/src/agent/chat_tui.rs:1639: [hint_c] || confirm_pending.is_some()
+aic-client/src/agent/chat_tui.rs:1690: [hint_c] let confirm_ref = confirm_pending.as_ref().map(|_| confirm_prompt.as_str());
+aic-client/src/agent/chat_tui.rs:1719: [hint_c] confirm_ref,
+aic-client/src/agent/chat_tui.rs:1774: [hint_c] // NeedsConfirm 확인 모드(최우선): y/Y면 승인(true), 그 외 모든 키(n/N/Esc/Enter/…)는
+aic-client/src/agent/chat_tui.rs:1775: [hint_c] // 거부(false). 입력 줄은 confirm_prompt로 대체되어 있고, textarea/slash/history/search는
+aic-client/src/agent/chat_tui.rs:1777: [hint_c] Some(Ok(Event::Key(k))) if confirm_pending.is_some() => {
+aic-client/src/agent/chat_tui.rs:1778: [hint_c] let approved = matches!(k.code, KeyCode::Char('y') | KeyCode::Char('Y'));
+aic-client/src/agent/chat_tui.rs:1779: [hint_c] if let Some(tx) = confirm_pending.take() {
+aic-client/src/agent/chat_tui.rs:1780: [hint_c] let _ = tx.send(approved);
+aic-client/src/agent/chat_tui.rs:1782: [hint_c] confirm_prompt.clear();
+aic-client/src/agent/chat_tui.rs:2262: [hint_c] Some(rebuild_stream_preview(&mut log, base, &stream_buf, &mut scroll));
+aic-client/src/agent/chat_tui.rs:2302: [hint_c] Some(OutMsg::Confirm(prompt, tx)) => {
+aic-client/src/agent/chat_tui.rs:2304: [hint_c] confirm_prompt = prompt;
+aic-client/src/agent/chat_tui.rs:2305: [hint_c] confirm_pending = Some(tx);
+aic-client/src/agent/chat_tui.rs:2608: [hint_c] fn rebuild_stream_preview_replaces_from_base() {
+aic-client/src/agent/chat_tui.rs:2612: [hint_c] let base = super::rebuild_stream_preview(&mut log, 2, "hello\nworld", &mut scroll);
+aic-client/src/agent/chat_tui.rs:2616: [hint_c] let base = super::rebuild_stream_preview(&mut log, base, "hello\nworld!!", &mut scroll);
+aic-client/src/agent/chat_tui.rs:2622: [hint_c] fn rebuild_stream_preview_trims_over_cap_and_adjusts_base() {
+aic-client/src/agent/chat_tui.rs:2627: [hint_c] let new_base = super::rebuild_stream_preview(&mut log, base, "p1\np2\np3", &mut scroll);
+aic-client/src/agent/chat_tui.rs:2693: [hint_c] fn draw_full_confirm_replaces_input_with_prompt() {
+aic-client/src/agent/chat_tui.rs:2694: [hint_c] // 기능 A: 확인 모드면 입력 줄(prompt+textarea) 대신 confirm_prompt를 그린다.
+aic-client/src/agent/chat_tui.rs:2695: [hint_c] // popup 후보를 줘도 confirm이 우선이라 popup은 그려지지 않는다.
+aic-client/src/agent/chat_tui.rs:2720: [hint_c] // 입력 줄(row 5 = height-3)에 confirm prompt가 보인다.
+aic-client/src/agent/chat_tui.rs:2722: [hint_c] assert!(row5.contains("[y/N]"), "confirm prompt(입력 줄): {row5:?}");
+aic-client/src/agent/chat_tui.rs:2723: [hint_c] // confirm 우선 → popup 후보(diagnose/doctor)는 화면에 없다.
+aic-client/src/agent/chat_tui.rs:2726: [hint_c] "confirm 중 popup 미표시: {all:?}"
+aic-client/src/agent/chat_tui.rs:2840: [SLURM] fn sinfo(tokens: usize) -> super::SessionInfo {
+aic-client/src/agent/chat_tui.rs:2851: [SLURM] super::status_with_ctx("· load 1.0", &sinfo(0)),
+aic-client/src/agent/chat_tui.rs:2855: [SLURM] super::status_with_ctx("· load", &sinfo(12_345)),
+aic-client/src/agent/chat_tui.rs:2859: [SLURM] assert_eq!(super::status_with_ctx("s", &sinfo(999)), "s · ctx ~999");
+aic-client/src/agent/chat_tui.rs:2860: [SLURM] assert_eq!(super::status_with_ctx("s", &sinfo(1000)), "s · ctx ~1k");
+aic-client/src/agent/chat_tui.rs:3084: [SLURM] let line = super::build_status_line(&segs, &sinfo(1500), false, 200);
+aic-client/src/agent/chat_tui.rs:3091: [SLURM] let rec = super::build_status_line(&segs, &sinfo(0), true, 200);
+aic-client/src/agent/chat_tui.rs:3174: [SLURM] let status = super::status_with_ctx("· load", &sinfo(12_000));
+aic-client/src/agent/chat_tui.rs:3206: [SLURM] let status = super::build_status_line(&segs, &sinfo(0), false, 200);
+aic-client/src/agent/diagnose.rs:268: [hint_c] /// execute_with_corr이 출력을 redact한다. confirm 클로저는 항상 거부 — NeedsConfirm/Dangerous가 섞여도
+aic-client/src/agent/diagnose.rs:356: [hint_c] /// 흐름: 증상→`select_probes`(고정 Safe probe)→각 probe를 `execute_with_corr`로 실행(confirm
+aic-client/src/agent/diagnose.rs:357: [hint_c] /// 클로저는 항상 거부 → NeedsConfirm/Dangerous는 자동 실행 안 됨)→redacted 스냅샷. `dispatcher`가
+aic-client/src/agent/diagnose.rs:604: [hint_b] /// 블록이 없으면 None(= follow-up 제안 없음, zero-cost fallback). 순수 함수(테스트 가능).
+aic-client/src/agent/diagnose.rs:681: [hint_d] /// 별도 검증에서 정한 값이다(`docs/PROBE-SELECTION-EVALUATION.md`). 더 낮추면 관계없는 probe만
+aic-client/src/agent/diagnose.rs:2298: [hint_b] // 블록 없음 → None (zero-cost fallback).
+aic-client/src/agent/diagnose.rs:2626: [hint_b] // structured probe가 실행 실패/빈 출력이면 기존 text scanner를 fallback으로 유지한다.
+aic-client/src/agent/diagnose.rs:2649: [hint_b] fn scan_journal_daemon_errors_handles_fallback_malformed_and_bounds() {
+aic-client/src/agent/mcp.rs:11: [hint_c] //! - **변경 도구 confirm** — `auto_approve`에 없는 tool은 실행 전 사용자 확인(호출부 session에서 게이팅).
+aic-client/src/agent/mcp.rs:39: [MCP] struct McpToolDef {
+aic-client/src/agent/mcp.rs:40: [MCP] /// 서버에서의 원래 이름(예: `search`). tools/call에 그대로 보낸다.
+aic-client/src/agent/mcp.rs:52: [MCP] struct McpServer {
+aic-client/src/agent/mcp.rs:56: [hint_c] /// 확인 없이 자동 실행할 tool 원래 이름들. 그 외는 호출 전 confirm.
+aic-client/src/agent/mcp.rs:57: [hint_c] auto_approve: HashSet<String>,
+aic-client/src/agent/mcp.rs:66: [MCP] tools: Vec<McpToolDef>,
+aic-client/src/agent/mcp.rs:69: [hint_c] /// config의 MCP 서버들을 묶은 클라이언트. read-only 도구는 자동, 변경 도구는 confirm 후 실행한다.
+aic-client/src/agent/mcp.rs:72: [MCP] servers: Vec<McpServer>,
+aic-client/src/agent/mcp.rs:88: [MCP] servers.push(McpServer {
+aic-client/src/agent/mcp.rs:92: [hint_c] auto_approve: sc.auto_approve.iter().cloned().collect(),
+aic-client/src/agent/mcp.rs:156: [hint_c] /// 실행 전 사용자 확인이 필요한가. auto_approve에 있는 read-only tool은 false(자동), 그 외 true.
+aic-client/src/agent/mcp.rs:158: [hint_c] pub fn needs_confirm(&self, full_name: &str) -> bool {
+aic-client/src/agent/mcp.rs:160: [hint_c] Some((server, tool)) => !server.auto_approve.contains(&tool.name),
+aic-client/src/agent/mcp.rs:165: [MCP] /// tool을 호출한다(tools/call). 결과 content를 텍스트로 합쳐 redact + cap해서 반환한다.
+aic-client/src/agent/mcp.rs:171: [MCP] // MCP tools/call의 arguments는 object여야 한다. 모델이 null/스칼라를 보내면 {}로 정규화한다.
+aic-client/src/agent/mcp.rs:181: [MCP] "tools/call",
+aic-client/src/agent/mcp.rs:198: [MCP] fn find(&self, full_name: &str) -> Option<(&McpServer, &McpToolDef)> {
+aic-client/src/agent/mcp.rs:210: [MCP] async fn connect_server(http: &reqwest::Client, server: &mut McpServer) -> Result<(), ToolError> {
+aic-client/src/agent/mcp.rs:266: [MCP] Some(McpToolDef {
+aic-client/src/agent/mcp.rs:281: [MCP] server: &McpServer,
+aic-client/src/agent/mcp.rs:311: [MCP] server: &McpServer,
+aic-client/src/agent/mcp.rs:361: [MCP] server: &McpServer,
+aic-client/src/agent/mcp.rs:374: [MCP] server: &McpServer,
+aic-client/src/agent/mcp.rs:416: [MCP] /// tools/call 결과의 `content[]`를 텍스트로 합친다. text 블록은 그대로, 그 외(resource 등)는 raw JSON.
+aic-client/src/agent/mcp.rs:448: [MCP] use aic_common::McpServerConfig;
+aic-client/src/agent/mcp.rs:453: [MCP] McpServerConfig {
+aic-client/src/agent/mcp.rs:457: [hint_c] auto_approve: vec![],
+aic-client/src/agent/mcp.rs:463: [MCP] McpServerConfig {
+aic-client/src/agent/mcp.rs:467: [hint_c] auto_approve: vec![],
+aic-client/src/agent/net_inventory.rs:123: [hint_b] fn host_id(fallback: &str) -> String {
+aic-client/src/agent/net_inventory.rs:132: [hint_b] fallback.to_string()
+aic-client/src/agent/probes.rs:831: [hint_b] /// 토픽 → 진단 계획. 알 수 없는 토픽은 generic으로 fallback하되 원 라벨을 보존한다.
+aic-client/src/agent/probes.rs:1045: [hint_b] fn triage_plan_mapping_and_fallback() {
+aic-client/src/agent/proc_groups.rs:235: [hint_b] fn without_cpu_baseline_no_numbers_and_rss_fallback() {
+aic-client/src/agent/remote/mod.rs:90: [hint_b] /// 원격 셸/명령 실패 — exit ≠ 0, channel-open 실패 포함. 패턴 미일치 시 fallback.
+aic-client/src/agent/remote/mod.rs:135: [hint_b] ///   [`RemoteErr`], 미일치 fallback [`RemoteErr`].
+aic-client/src/agent/remote/mod.rs:194: [hint_b] // 7) duration fallback: connect_timeout 안에 exit이면 unreachable로 추정
+aic-client/src/agent/remote/tofu.rs:6: [hint_c] //! confirm UI, mpsc 직렬화)은 호출자 책임.
+aic-client/src/agent/remote/tofu.rs:10: [hint_c] //! 3. **TUI/stdin confirm**(호출자) — fingerprint를 사용자에게 노출
+aic-client/src/agent/remote/tofu.rs:14: [hint_c] //! confirm UI에서 fingerprint를 외부 채널로 검증할 것을 사용자에게 안내해야 한다.
+aic-client/src/agent/remote/tofu.rs:102: [hint_c] /// `ssh-keygen -l -f /dev/stdin`을 호출해 SHA256 fingerprint를 받는다 — confirm UI 노출용.
+aic-client/src/agent/run_command.rs:6: [hint_c] //! - **NeedsConfirm** → TTY confirm 필수(non-TTY는 거부).
+aic-client/src/agent/run_command.rs:82: [hint_c] /// `confirm(command, cwd_display, reason)`은 NeedsConfirm일 때만 호출된다.
+aic-client/src/agent/run_command.rs:88: [hint_c] confirm: impl FnOnce(&str, &str, &str) -> bool,
+aic-client/src/agent/run_command.rs:90: [hint_c] execute_with_corr(args, sandbox, "-", confirm)
+aic-client/src/agent/run_command.rs:99: [hint_c] confirm: impl FnOnce(&str, &str, &str) -> bool,
+aic-client/src/agent/run_command.rs:126: [hint_c] RiskLevel::NeedsConfirm => "NeedsConfirm(confirm)",
+aic-client/src/agent/run_command.rs:161: [hint_c] RiskLevel::NeedsConfirm => {
+aic-client/src/agent/run_command.rs:162: [hint_c] if confirm(command, &cwd_display, &reason) {
+aic-client/src/agent/run_command.rs:164: [hint_c] "run_command_confirmed",
+aic-client/src/agent/run_command.rs:219: [hint_c] /// `AIC_DEBUG` 또는 `AIC_VERBOSE`가 `1|true`면 ON. blocked/denied/NeedsConfirm 등 **보안 경고는
+aic-client/src/agent/run_command.rs:678: [hint_c] /// mutation/위험 명령(NeedsConfirm 등급)에만 적용한다 — read-only 진단은 전역 read를 허용한다.
+aic-client/src/agent/run_command.rs:985: [hint_c] // echo는 risk_guard safelist → Safe → confirm 없이 자동 실행.
+aic-client/src/agent/run_command.rs:987: [hint_c] panic!("Safe는 confirm을 호출하지 않아야 함")
+aic-client/src/agent/run_command.rs:998: [hint_c] panic!("Dangerous는 confirm 없이 차단")
+aic-client/src/agent/run_command.rs:1009: [hint_c] panic!("Unknown은 confirm 없이 차단")
+aic-client/src/agent/run_command.rs:1016: [hint_c] fn needs_confirm_denied_when_confirmer_false() {
+aic-client/src/agent/run_command.rs:1018: [hint_c] // git commit류는 NeedsConfirm. confirmer가 false(=non-TTY 거부 모사)면 실행 안 됨.
+aic-client/src/agent/run_command.rs:1027: [hint_c] fn curl_get_is_needs_confirm_denied_in_non_tty() {
+aic-client/src/agent/run_command.rs:1028: [hint_c] // G2: curl GET은 NeedsConfirm(http.egress)이라 confirmer=false(비-TTY)에서 자동 거부 → 미실행.
+aic-client/src/agent/run_command.rs:1048: [hint_c] fn needs_confirm_runs_when_confirmer_true() {
+aic-client/src/agent/run_command.rs:1052: [hint_c] // git status는 Safe일 수 있으니 이 테스트는 NeedsConfirm 명령으로.
+aic-client/src/agent/run_command.rs:1056: [hint_c] // git status가 Safe면 confirm 미호출. 결과는 어쨌든 실행/오류 텍스트.
+aic-client/src/agent/run_command.rs:1157: [hint_c] // mutation(NeedsConfirm)은 traversal/절대경로를 차단하고 sandbox 안으로 강제한다.
+aic-client/src/agent/run_command.rs:1520: [hint_c] fn execute_ps_shortcut_runs_bounded_without_confirm() {
+aic-client/src/agent/run_command.rs:1524: [hint_c] panic!("정규화된 Safe 명령은 confirm을 호출하지 않아야 함")
+aic-client/src/agent/run_command.rs:1583: [hint_c] // NeedsConfirm + confirmer=false → [denied] + 다음 행동.
+aic-client/src/agent/session.rs:789: [hint_c] - Only state-changing or risky commands require confirmation; read-only diagnostics run automatically.\n\
+aic-client/src/agent/session.rs:793: [hint_c] for reads, and mutation/egress still require confirmation or are blocked.\n\
+aic-client/src/agent/session.rs:798: [hint_c] confirm and is rejected outside the sandbox or on secret files.\n";
+aic-client/src/agent/session.rs:936: [hint_c] /// NeedsConfirm 명령 확인. y면 true, 그 외(거부/Esc/비-TTY)는 false(기본 거부).
+aic-client/src/agent/session.rs:938: [hint_c] /// - Tui: `OutMsg::Confirm`으로 ChatLoop에 위임하고 oneshot으로 결과를 받는다(EventStream과
+aic-client/src/agent/session.rs:940: [hint_c] async fn confirm(&self, prompt: &str) -> bool {
+aic-client/src/agent/session.rs:958: [hint_c] .send(super::chat_tui::OutMsg::Confirm(prompt.to_string(), rtx))
+aic-client/src/agent/session.rs:1037: [hint_c] /// chat tool-calling에 노출하고, 변경 도구는 confirm 후 실행한다. 연결은 `run()`에서 비동기로 수행.
+aic-client/src/agent/session.rs:1202: [hint_b] // 재발 시 `AIC_NO_TUI=1`로 Direct(reedline) fallback. non-TTY/파이프는 항상 Direct.
+aic-client/src/agent/session.rs:1492: [hint_c] // 변경 도구는 exec_tool에서 confirm 게이팅.
+aic-client/src/agent/session.rs:1789: [hint_c] // run_command는 별도 정책 경로(risk_guard + confirm). 비활성 시 거부.
+aic-client/src/agent/session.rs:1802: [hint_c] // risk 선평가 — NeedsConfirm일 때만 sink(Direct stdin / Tui y·n UI)로 확인을 받는다.
+aic-client/src/agent/session.rs:1803: [hint_c] // Safe는 confirm을 호출하지 않고 자동 실행, Dangerous/Unknown은 execute_with_corr가
+aic-client/src/agent/session.rs:1813: [hint_c] let approved = if assessment.level == RiskLevel::NeedsConfirm {
+aic-client/src/agent/session.rs:1814: [hint_c] // 위험 이유(reason)를 confirm 프롬프트에 함께 보여 사용자가 근거로 판단하게 한다.
+aic-client/src/agent/session.rs:1817: [hint_c] .confirm(&format!("⚠ {command} — {reason} [y/N]"))
+aic-client/src/agent/session.rs:1820: [hint_c] // Safe는 confirm 미호출(아래 클로저는 호출되지 않음), Dangerous/Unknown은 차단됨.
+aic-client/src/agent/session.rs:1827: [hint_c] move |_, _, _| approved,
+aic-client/src/agent/session.rs:1831: [hint_c] // mutation 도구: 쓰기 전 미리보기를 note로 출력하고 confirm을 받는다.
+aic-client/src/agent/session.rs:1832: [hint_c] // (sandbox 경계·secrets 위반은 confirm 후 tools::execute가 최종 거부한다.)
+aic-client/src/agent/session.rs:1834: [hint_c] let preview = build_write_preview(&call.name, &args, &self.sandbox);
+aic-client/src/agent/session.rs:1835: [hint_c] self.out.note(&preview).await;
+aic-client/src/agent/session.rs:1836: [hint_c] let ok = self.out.confirm(&format!("⚠ {path} 쓰기? [y/N]")).await;
+aic-client/src/agent/session.rs:1867: [hint_c] // MCP 도구(mem-mesh 등): auto_approve의 read-only는 자동 실행, 그 외(변경 도구)는 confirm.
+aic-client/src/agent/session.rs:1868: [hint_c] let needs_confirm = self
+aic-client/src/agent/session.rs:1871: [hint_c] .is_some_and(|m| m.needs_confirm(&call.name));
+aic-client/src/agent/session.rs:1872: [hint_c] let approved = if needs_confirm {
+aic-client/src/agent/session.rs:1874: [hint_c] .confirm(&format!("⚠ MCP 도구 {} 실행? [y/N]", call.name))
+aic-client/src/agent/session.rs:1879: [hint_c] if !approved {
+aic-client/src/agent/session.rs:2225: [hint_c] let preview = candidates
+aic-client/src/agent/session.rs:2239: [hint_c] preview
+aic-client/src/agent/session.rs:2241: [hint_c] if !self.out.confirm(&prompt).await {
+aic-client/src/agent/session.rs:2288: [hint_c] let preview = match crate::workload::inspect(candidate_id) {
+aic-client/src/agent/session.rs:2311: [hint_c] preview.id,
+aic-client/src/agent/session.rs:2312: [hint_c] preview.fingerprint,
+aic-client/src/agent/session.rs:2313: [hint_c] preview.selector,
+aic-client/src/agent/session.rs:2316: [hint_c] if !self.out.confirm(&prompt).await {
+aic-client/src/agent/session.rs:2455: [hint_b] /// fallback하고 짧은 사유만 표시한다. 출력은 stderr 전용, read-only 세션에서는 비활성.
+aic-client/src/agent/session.rs:2520: [hint_b] /// 성공: markdown 렌더(TTY)/raw(파이프)로 stderr 출력. 실패/timeout: raw 증거 fallback.
+aic-client/src/agent/session.rs:2546: [hint_b] // 경로에만 반영되지 않는다(추론 모델처럼 first-token이 느린 조합에서 fallback으로 드러난다).
+aic-client/src/agent/session.rs:2582: [hint_b] self.analysis_fallback(kind, &format!("provider 오류: {}", err_kind(&e)), snapshot)
+aic-client/src/agent/session.rs:2586: [hint_b] self.analysis_fallback(
+aic-client/src/agent/session.rs:2638: [hint_c] // Safe 명령이라 confirm은 호출되지 않지만, 비대화형 안전을 위해 거부 클로저 전달.
+aic-client/src/agent/session.rs:2659: [hint_b] async fn analysis_fallback(&self, kind: &'static str, reason: &str, snapshot: &str) {
+aic-client/src/agent/session.rs:2660: [hint_b] adbg!("{kind} run={} fallback reason={}", self.run_id, reason);
+aic-client/src/agent/session.rs:2663: [hint_b] serde_json::json!({ "run_id": self.run_id, "analyzed": false, "fallback": reason }),
+aic-client/src/agent/session.rs:2681: [hint_b] // 분석 모드에서는 본문을 안 찍었으므로, fallback 시 raw 증거(요약/cap된)를 출력한다.
+aic-client/src/agent/session.rs:2929: [hint_c] /// 내면 `exec_tool`이 risk 선평가 + confirm UI(기능 A)를 거쳐 실행/거부한다(상태 변경은 확인 후).
+aic-client/src/agent/session.rs:3180: [hint_c] if let Some(mp) = r.memo_preview_line() {
+aic-client/src/agent/session.rs:3261: [hint_b] // unknown target은 조용히 compact로 fallback하지 않고 명확히 거부 + 사용 가능 섹션 안내.
+aic-client/src/agent/session.rs:3721: [hint_b] /// `/local` 분석 단발 LLM 호출의 최대 대기 시간(초). 초과 시 raw fallback.
+aic-client/src/agent/session.rs:3865: [hint_b] /// `AIC_LOCAL_NO_ANALYZE=1|true`이면 `/local`을 raw fallback처럼 동작시킨다(분석 opt-out).
+aic-client/src/agent/session.rs:4045: [hint_b] // Unknown/Lost는 notice()가 항상 Some이라 여기 도달하지 않는다(방어적 fallback).
+aic-client/src/agent/session.rs:4298: [hint_c] const WRITE_PREVIEW_STR_CAP: usize = 200;
+aic-client/src/agent/session.rs:4300: [hint_c] const WRITE_PREVIEW_HEAD_LINES: usize = 10;
+aic-client/src/agent/session.rs:4303: [hint_c] fn cap_preview_str(s: &str, max: usize) -> String {
+aic-client/src/agent/session.rs:4312: [hint_c] /// 간단 라인 표시(MVP). 파일 읽기 실패는 새 파일로 간주한다(secrets/경계는 confirm 후 거부).
+aic-client/src/agent/session.rs:4313: [hint_c] fn build_write_preview(name: &str, args: &serde_json::Value, sandbox: &Sandbox) -> String {
+aic-client/src/agent/session.rs:4333: [hint_c] .take(WRITE_PREVIEW_HEAD_LINES)
+aic-client/src/agent/session.rs:4334: [hint_c] .map(|l| format!("  {}", cap_preview_str(l, WRITE_PREVIEW_STR_CAP)))
+aic-client/src/agent/session.rs:4341: [hint_c] if new_lines > WRITE_PREVIEW_HEAD_LINES {
+aic-client/src/agent/session.rs:4344: [hint_c] new_lines - WRITE_PREVIEW_HEAD_LINES
+aic-client/src/agent/session.rs:4360: [hint_c] cap_preview_str(old_string, WRITE_PREVIEW_STR_CAP),
+aic-client/src/agent/session.rs:4361: [hint_c] cap_preview_str(new_string, WRITE_PREVIEW_STR_CAP)
+aic-client/src/agent/session.rs:4727: [hint_c] fn workload_next_steps_require_explicit_enable_confirmation() {
+aic-client/src/agent/session.rs:4762: [hint_d] assert!(rendered.contains("supported=0 total=100 shown=0 omitted=0"));
+aic-client/src/agent/session.rs:4764: [hint_d] assert!(raw.contains("supported=0 total=100 shown=32 omitted=68 (raw)"));
+aic-client/src/agent/session.rs:6079: [hint_b] // fallback이 출력하는 것과 동일한 스냅샷. 분석 실패 시 이 본문이 그대로 표시된다.
+aic-client/src/agent/session.rs:6098: [hint_c] fn write_preview_new_file() {
+aic-client/src/agent/session.rs:6102: [hint_c] let preview = build_write_preview("write_file", &args, &sb);
+aic-client/src/agent/session.rs:6103: [hint_c] assert!(preview.contains("새 파일 new.txt"));
+aic-client/src/agent/session.rs:6104: [hint_c] assert!(preview.contains("(3줄)"));
+aic-client/src/agent/session.rs:6105: [hint_c] assert!(preview.contains("line1"));
+aic-client/src/agent/session.rs:6109: [hint_c] fn write_preview_overwrite_existing() {
+aic-client/src/agent/session.rs:6114: [hint_c] let preview = build_write_preview("write_file", &args, &sb);
+aic-client/src/agent/session.rs:6115: [hint_c] assert!(preview.contains("덮어쓰기"));
+aic-client/src/agent/session.rs:6116: [hint_c] assert!(preview.contains("2줄 → 3줄"));
+aic-client/src/agent/session.rs:6120: [hint_c] fn write_preview_edit_shows_diff_lines() {
+aic-client/src/agent/session.rs:6128: [hint_c] let preview = build_write_preview("edit_file", &args, &sb);
+aic-client/src/agent/session.rs:6129: [hint_c] assert!(preview.contains("[edit_file] f.txt"));
+aic-client/src/agent/session.rs:6130: [hint_c] assert!(preview.contains("- foo"));
+aic-client/src/agent/session.rs:6131: [hint_c] assert!(preview.contains("+ bar"));
+aic-client/src/agent/session.rs:6135: [hint_c] fn write_preview_caps_long_lines() {
+aic-client/src/agent/session.rs:6144: [hint_c] let preview = build_write_preview("edit_file", &args, &sb);
+aic-client/src/agent/session.rs:6146: [hint_c] assert!(!preview.contains(&long));
+aic-client/src/agent/session.rs:6147: [hint_c] assert!(preview.contains('…'));
+aic-client/src/agent/snapshot_capture.rs:82: [hint_c] // Safe 명령이라 confirm 미호출이지만 비대화 안전을 위해 거부 클로저 전달(NeedsConfirm 자동 실행 안 됨).
+aic-client/src/agent/symptom_rules.rs:12: [hint_d] //! 않는다는 결론의 근거는 `docs/PROBE-SELECTION-EVALUATION.md`에 있다.
+aic-client/src/agent/sys_sampler.rs:1239: [hint_d] let mut longest_run = 0usize;
+aic-client/src/agent/sys_sampler.rs:1240: [hint_d] let mut cur_run = 0usize;
+aic-client/src/agent/sys_sampler.rs:1251: [hint_d] cur_run = 0;
+aic-client/src/agent/sys_sampler.rs:2175: [hint_d] // refill(>256MiB 급증) → 즉시 철회(여전히 Warn=5GiB이지만 회수 신호).
+aic-client/src/agent/tool_record.rs:8: [hint_c] //! 따라서 `/last` preview·`/raw`는 항상 redacted/capped이며 secrets 원문을 보관/표시하지
+aic-client/src/agent/tool_record.rs:104: [hint_c] let preview = head_lines(&self.output, 12);
+aic-client/src/agent/tool_record.rs:105: [hint_c] lines.push("--- output (redacted, preview) ---".to_string());
+aic-client/src/agent/tool_record.rs:106: [hint_c] lines.push(preview);
+aic-client/src/agent/tool_record.rs:224: [hint_c] /// run_command가 비활성(read-only)이면 안내만 한다. LLM에 turn을 위임하고 confirm UI를 거친다.
+aic-client/src/agent/tool_record.rs:2655: [hint_b] // docker 섹션은 Probe Catalog 설명 fallback으로 커버된다.
+aic-client/src/agent/tool_record.rs:2789: [hint_c] // /last preview에도 원문 없음.
+aic-client/src/agent/tools.rs:374: [hint_c] // 사용자 확인(confirm)·미리보기는 호출부(`session::exec_tool`)가 책임진다.
+aic-client/src/agent/tools.rs:394: [hint_c] /// confirm은 호출부(`exec_tool`)가 이미 받은 뒤이므로 여기선 검증 후 즉시 쓴다.
+aic-client/src/agent/tools.rs:452: [hint_c] 변경 전 사용자 confirm을 거친다. secrets 파일은 거부된다.",
+aic-client/src/agent/tools.rs:470: [hint_c] 변경 전 사용자 confirm을 거친다. secrets 파일은 거부된다.",
+aic-client/src/agent/types.rs:448: [hint_b] "choices": [{ "message": { "content": "fallback", "tool_calls": [] } }]
+aic-client/src/agent/types.rs:452: [hint_b] Some(ChatResponse::Text("fallback".to_string()))
+aic-client/src/agent/ui.rs:6: [hint_b] //! 1줄로 fallback한다. 폭이 좁으면 compact status로 줄인다.
+aic-client/src/agent/ui.rs:169: [hint_c] "policy: Safe→auto · NeedsConfirm→confirm(y/N) · Dangerous/Unknown→block"
+aic-client/src/agent/ui.rs:190: [hint_d] RunState::On => "off: aic chat --no-run  (or AIC_AGENT_NO_RUN=1)".to_string(),
+aic-client/src/agent/ui.rs:226: [hint_b] /// 판정해야 한다. 그렇지 않으면 비대화형 fallback 경로(stdout으로 prompt 출력)에서
+aic-client/src/agent/ui.rs:228: [hint_b] /// interactive가 아니면 단순 ASCII(`you> `)로 fallback한다.
+aic-client/src/agent/ui.rs:358: [hint_b] fn prompt_label_is_ascii_fallback_when_not_interactive() {
+aic-client/src/agent/ui.rs:359: [hint_b] // cargo test 환경은 stdin/stdout이 비-TTY이므로 ASCII fallback이어야 한다.
+aic-client/src/audit.rs:240: [hint_b] // 키를 **얻어야만** append한다. 키를 못 얻는데 새 fallback 키로 이어 쓰면 chain이 깨지므로
+aic-client/src/audit.rs:381: [hint_d] /// audit HMAC 키 backend: **기본 file**, `AIC_AUDIT_KEYCHAIN=1`일 때만 OS keychain opt-in.
+aic-client/src/audit.rs:382: [hint_d] /// `AIC_NO_KEYCHAIN=1`은 최우선 off. keychain opt-in 시 평문 file 키는 keychain으로 마이그레이션 시도.
+aic-client/src/audit.rs:385: [hint_b] /// framework Mach IPC가 무한 block하는 것을 막는다. 초과 시 file fallback으로 degrade.
+aic-client/src/audit.rs:390: [hint_d] /// audit HMAC 키를 로드/생성한다. **keychain opt-in(`AIC_AUDIT_KEYCHAIN=1`) 시 프로세스 내 1회만**
+aic-client/src/audit.rs:459: [hint_b] /// timeout을 적용한 keychain store(best-effort). block되면 file fallback에 맡긴다.
+aic-client/src/audit.rs:481: [hint_b] eprintln!("[audit] keychain {op} timed out — audit HMAC 키를 file fallback으로 사용");
+aic-client/src/audit.rs:507: [hint_d] /// audit HMAC 키 backend로 keychain을 쓸지. **기본은 file(off)**, `AIC_AUDIT_KEYCHAIN=1`일 때만
+aic-client/src/audit.rs:508: [hint_d] /// opt-in. `AIC_NO_KEYCHAIN=1`은 최우선으로 off. 단위 테스트는 항상 file.
+aic-client/src/audit.rs:582: [hint_b] // 5) keychain 비활성 또는 저장 실패 시 file fallback
+aic-client/src/audit.rs:781: [hint_d] let n = 2;
+aic-client/src/audit.rs:1047: [hint_b] // log가 비어 있으면 allow_new=true → file fallback 키 생성 + append 성공(기존 동작 유지).
+aic-client/src/chat_registry.rs:5: [hint_c] //! 파일을 남긴다. 실행 권한이나 대화 전문은 저장하지 않고, 세션 식별/상태/마지막 입력 preview만 저장한다.
+aic-client/src/chat_registry.rs:15: [hint_c] const PREVIEW_LIMIT: usize = 180;
+aic-client/src/chat_registry.rs:86: [hint_c] rec.last_input = Some(truncate_preview(input));
+aic-client/src/chat_registry.rs:168: [hint_c] fn truncate_preview(value: &str) -> String {
+aic-client/src/chat_registry.rs:170: [hint_c] if redacted.chars().count() <= PREVIEW_LIMIT {
+aic-client/src/chat_registry.rs:175: [hint_c] .take(PREVIEW_LIMIT.saturating_sub(1))
+aic-client/src/daemon_install.rs:105: [hint_b] let fallback = resolve_aicd_path()?;
+aic-client/src/daemon_install.rs:106: [hint_b] if is_under_home(&fallback) {
+aic-client/src/daemon_install.rs:110: [hint_b] fallback.display(),
+aic-client/src/daemon_install.rs:111: [hint_b] fallback.display()
+aic-client/src/daemon_install.rs:114: [hint_b] Ok(fallback)
+aic-client/src/daemon_install.rs:811: [hint_b] let fallback = match platform {
+aic-client/src/daemon_install.rs:815: [hint_b] (fallback, false)
+aic-client/src/daemon_install.rs:862: [hint_b] // Modern: `launchctl bootstrap gui/$UID <plist>`. fallback: `load`.
+aic-client/src/daemon_install.rs:877: [hint_b] // legacy fallback
+aic-client/src/doctor.rs:353: [hint_d] 기존 keychain 저장 chain이 있다면: (1) 계속 검증/사용하려면 `AIC_AUDIT_KEYCHAIN=1`로 실행, \
+aic-client/src/doctor.rs:620: [hint_c] // 사용자가 dry-run 단계에서 알 수 있도록 doctor에서 미리 경고한다.
+aic-client/src/doctor.rs:1398: [hint_d] // (1) keychain chain 계속: AIC_AUDIT_KEYCHAIN=1, (2) 새 file chain: audit.log 백업/rotate.
+aic-client/src/doctor.rs:1400: [hint_d] AUDIT_UPGRADE_HINT.contains("AIC_AUDIT_KEYCHAIN=1"),
+aic-client/src/error_analyzer.rs:23: [hint_b] Example B — history fallback (no output):\n\
+aic-client/src/error_analyzer.rs:89: [hint_b] && !is_history_fallback(record)
+aic-client/src/error_analyzer.rs:189: [hint_d] /// 문구는 `docs/ERROR-CAUSE-EVALUATION.md`에서 측정한 것과 글자 그대로 같다. 바꾸면 그 수치가
+aic-client/src/error_analyzer.rs:282: [hint_b] let is_history_fallback = record.output_lines.len() == 1
+aic-client/src/error_analyzer.rs:285: [hint_b] let output_section = if is_history_fallback {
+aic-client/src/error_analyzer.rs:306: [hint_b] // history fallback과 다르고, LLM이 cmd 이름을 환각으로 만들어내는 것을 막아야 한다.
+aic-client/src/error_analyzer.rs:314: [hint_b] let history_note = if record.exit_code == -1 || is_history_fallback {
+aic-client/src/error_analyzer.rs:783: [hint_c] "Check permissions and ownership with `ls -l`. For system paths, confirm ownership and access policy before changing permissions.",
+aic-client/src/error_analyzer.rs:837: [hint_b] fn is_history_fallback(record: &CommandRecord) -> bool {
+aic-client/src/error_analyzer.rs:1491: [hint_b] fn deterministic_result_history_fallback_not_exit_only() {
+aic-client/src/error_analyzer.rs:1657: [hint_b] // ── parse_response: 빈 / fallback / 부분 매칭 ──────────────
+aic-client/src/error_analyzer.rs:1660: [hint_b] fn parse_response_unstructured_fallback() {
+aic-client/src/history.rs:125: [hint_b] // aicd registry fallback — 가장 최근 세션.
+aic-client/src/hook_install.rs:32: [hint_d] export AIC_SESSION=1
+aic-client/src/hook_install.rs:93: [hint_d] export AIC_SESSION=1
+aic-client/src/jev.rs:7: [hint_d] //! 도입 근거는 `docs/ERROR-CAUSE-EVALUATION.md`의 측정이다. 출력을 보지 않고 라벨한 64건에서
+aic-client/src/keychain.rs:10: [hint_b] //! Linux headless 환경 등 keychain 사용 불가 시 호출자는 환경 변수로 fallback 가능.
+aic-client/src/llm_dispatcher.rs:295: [hint_b] /// 다른 provider type은 단발 `send()`로 fallback (callback에 전체 응답 1회 전달).
+aic-client/src/llm_dispatcher.rs:302: [hint_b] // CliBackend는 streaming 미지원 — fallback
+aic-client/src/llm_dispatcher.rs:654: [hint_b] /// 동일하되 `stream:true`만 추가한다. CLI 등 미지원 provider는 버퍼링으로 fallback(보통 CLI는
+aic-client/src/main.rs:14: [hint_c] use dialoguer::{theme::ColorfulTheme, Confirm, Input, Select};
+aic-client/src/main.rs:164: [hint_c] dry_run: bool,
+aic-client/src/main.rs:210: [hint_c] dry_run: bool,
+aic-client/src/main.rs:231: [hint_c] dry_run: bool,
+aic-client/src/main.rs:406: [hint_c] dry_run: bool,
+aic-client/src/main.rs:472: [hint_c] /// (운영자) 프로세스 트레이스 — Linux strace(침습: 대상 느려짐), macOS는 비침습 sample. confirm + timeout.
+aic-client/src/main.rs:543: [hint_c] /// NeedsConfirm은 사용자 확인을 받는다. `--yes`는 Safe 등급에만 효과가 있다.
+aic-client/src/main.rs:545: [hint_c] /// Safe 등급에서만 자동 진행. NeedsConfirm/Dangerous에는 영향이 없다.
+aic-client/src/main.rs:566: [hint_c] dry_run: bool,
+aic-client/src/main.rs:904: [hint_c] /// 후보 root cause(가설)를 관리한다 — 추가/support/refute/confirm/reject로 원인에 수렴시킨다.
+aic-client/src/main.rs:947: [hint_c] /// (O3) incident report를 등록된 목적지(`[outbound.targets.<name>]`)로 내보낸다 — redaction + confirm gate + audit.
+aic-client/src/main.rs:956: [hint_c] dry_run: bool,
+aic-client/src/main.rs:957: [hint_c] /// confirm 프롬프트 없이 전송한다(비-interactive 필수).
+aic-client/src/main.rs:997: [hint_c] /// 가설을 확정한다(Confirmed = probable cause).
+aic-client/src/main.rs:998: [hint_c] Confirm {
+aic-client/src/main.rs:1283: [hint_c] /// 자동 confirm flow는 후속(1.1).
+aic-client/src/main.rs:1611: [hint_c] dry_run,
+aic-client/src/main.rs:1613: [hint_c] if let Err(e) = handle_enroll(&server, &auth_key, dry_run).await {
+aic-client/src/main.rs:1629: [hint_c] dry_run,
+aic-client/src/main.rs:1635: [hint_c] handle_doctor_fix(dry_run).await;
+aic-client/src/main.rs:1722: [hint_c] dry_run,
+aic-client/src/main.rs:1734: [hint_d] 끄려면 `--no-run`(또는 AIC_AGENT_NO_RUN=1). 1회성 `aic chat \"질문\"`은 \
+aic-client/src/main.rs:1739: [hint_c] handle_chat(prompt, dry_run, cli.provider, context, no_run || read_only).await
+aic-client/src/main.rs:1835: [hint_c] dry_run,
+aic-client/src/main.rs:1837: [hint_c] }) => handle_fix(record, yes, dry_run, session, cli.provider).await,
+aic-client/src/main.rs:1901: [hint_c] handle_record_by_prefix(prefix, cli.session.clone(), cli.dry_run, cli.provider)
+aic-client/src/main.rs:1922: [hint_c] if let Err(e) = handle_default(prompt, cli.dry_run, cli.provider, cli.context).await {
+aic-client/src/main.rs:2065: [hint_c] async fn handle_enroll(server: &str, auth_key: &str, dry_run: bool) -> anyhow::Result<()> {
+aic-client/src/main.rs:2076: [hint_c] if dry_run {
+aic-client/src/main.rs:2077: [hint_c] print_enroll_dry_run(server)?;
+aic-client/src/main.rs:2244: [hint_c] /// `aic enroll --dry-run`: 일회용 key는 검증 형식만 확인하고, 서버로 보내지 않는다.
+aic-client/src/main.rs:2247: [hint_c] fn print_enroll_dry_run(server: &str) -> anyhow::Result<()> {
+aic-client/src/main.rs:2250: [hint_c] println!("dry-run: 변경하지 않습니다");
+aic-client/src/main.rs:2762: [hint_c] let preview: Vec<String> = matched
+aic-client/src/main.rs:2775: [hint_c] preview.join("\n")
+aic-client/src/main.rs:4127: [hint_b] // 아래 fallback까지 내려가면 실패를 두 번 반복하고 원인은 그대로 남으므로 여기서 멈춘다.
+aic-client/src/main.rs:4242: [hint_b] /// `aic top [--interval N]`: ratatui 라이브 TUI. 비-TTY는 status --watch로 fallback.
+aic-client/src/main.rs:4249: [hint_b] // 비-TTY: ratatui 대신 watch 텍스트 모드로 fallback
+aic-client/src/main.rs:4408: [hint_d] /// 2. `-z AIC_SESSION` — 이미 PTY 안이면 재진입 금지 (무한루프 차단; pty_manager가 `AIC_SESSION=1` set)
+aic-client/src/main.rs:4416: [hint_d] /// 띄운 PTY 셸은 `AIC_SESSION=1` 때문에 가드 2에 걸려 통과 → 그제서야 source 실행.
+aic-client/src/main.rs:5268: [hint_d] /// exit code: 단일 — ok/ok_warn=0, 그 외=1. 그룹 — 모든 호스트 ok/ok_warn이면 0, 하나라도
+aic-client/src/main.rs:5648: [hint_c] /// TTY confirm → ssh-keyscan → known_hosts append. 성공하면 true(retry 필요).
+aic-client/src/main.rs:5823: [hint_c] /// `aic hosts trust <name>` — RFC-005 §4.1 TOFU step 2~4 (scan + confirm + append).
+aic-client/src/main.rs:6038: [hint_b] "{COL_YELLOW}⚠{COL_RESET} aicd registry 조회 실패 — file-system scan으로 fallback: {e}"
+aic-client/src/main.rs:6299: [hint_c] async fn handle_doctor_fix(dry_run: bool) {
+aic-client/src/main.rs:6302: [hint_c] if dry_run {
+aic-client/src/main.rs:6303: [hint_c] format!(" {COL_DIM}(dry-run){COL_RESET}")
+aic-client/src/main.rs:6315: [hint_c] } else if dry_run {
+aic-client/src/main.rs:6316: [hint_c] println!("  {COL_YELLOW}⚠{COL_RESET} aicd 응답 없음 — (dry-run) 데몬 시작 예정");
+aic-client/src/main.rs:6334: [hint_c] if !dry_run {
+aic-client/src/main.rs:6354: [hint_c] doctor_fix_rc_markers(dry_run);
+aic-client/src/main.rs:6358: [hint_c] doctor_fix_stale_artifacts(dry_run);
+aic-client/src/main.rs:6360: [hint_c] // 5. registry inactive 1시간 초과 prune. dry-run이면 항상 안내만, 아니면 ping
+aic-client/src/main.rs:6362: [hint_c] if dry_run {
+aic-client/src/main.rs:6363: [hint_c] println!("  {COL_DIM}↳ (dry-run) registry prune (--older-than-secs 3600) 예정{COL_RESET}");
+aic-client/src/main.rs:6389: [hint_c] fn doctor_fix_rc_markers(dry_run: bool) {
+aic-client/src/main.rs:6431: [hint_c] if !dry_run {
+aic-client/src/main.rs:6524: [hint_c] if dry_run {
+aic-client/src/main.rs:6544: [hint_c] fn doctor_fix_stale_artifacts(dry_run: bool) {
+aic-client/src/main.rs:6573: [hint_c] if dry_run {
+aic-client/src/main.rs:6642: [hint_b] "일반 대화 fallback을 사용하거나 tool-calling 지원 provider를 선택하세요",
+aic-client/src/main.rs:6687: [hint_b] "일반 대화 fallback을 사용하거나 provider 설정을 확인하세요",
+aic-client/src/main.rs:7706: [hint_c] if Confirm::with_theme(&theme)
+aic-client/src/main.rs:7821: [hint_b] /// 2. `aicd`가 없으면 기존 file-system scan(`list_sessions()`)으로 fallback —
+aic-client/src/main.rs:7996: [hint_c] // 세션 단위가 아닌 registry 전체의 inactive 세션 정리 — 파괴적이므로 confirm.
+aic-client/src/main.rs:8083: [hint_b] "{COL_YELLOW}⚠{COL_RESET} aicd registry 조회 실패 — file-system scan으로 fallback: {e}"
+aic-client/src/main.rs:8089: [hint_b] // Fallback: 기존 file-system scan 동작.
+aic-client/src/main.rs:8250: [hint_c] RiskLevel::NeedsConfirm => {
+aic-client/src/main.rs:8251: [hint_c] if !confirm_yes_no("이 명령을 다시 실행할까요?") {
+aic-client/src/main.rs:8258: [hint_c] // 덮어쓰므로 --yes를 무시하고 confirm을 강제한다.
+aic-client/src/main.rs:8265: [hint_c] if (!yes || overwrite) && !confirm_yes_no("이 명령을 다시 실행할까요?") {
+aic-client/src/main.rs:8291: [hint_c] dry_run: bool,
+aic-client/src/main.rs:8392: [hint_c] if dry_run {
+aic-client/src/main.rs:8394: [hint_c] println!("{COL_DIM}--dry-run: 실행 없이 종료{COL_RESET}");
+aic-client/src/main.rs:8398: [hint_c] // 4. risk-aware confirm.
+aic-client/src/main.rs:8414: [hint_c] RiskLevel::NeedsConfirm => {
+aic-client/src/main.rs:8415: [hint_c] if !confirm_yes_no("이 명령을 실행할까요?") {
+aic-client/src/main.rs:8421: [hint_c] if !yes && !confirm_yes_no("이 명령을 실행할까요?") {
+aic-client/src/main.rs:8840: [hint_c] RiskLevel::NeedsConfirm => format!("{COL_YELLOW}needs-confirm{COL_RESET}"),
+aic-client/src/main.rs:8846: [hint_c] fn confirm_yes_no(question: &str) -> bool {
+aic-client/src/main.rs:8867: [hint_c] if !confirm_yes_no(&q) {
+aic-client/src/main.rs:8884: [hint_c] /// Linux: `timeout <dur> strace -f -p <pid>`(strace는 stderr 출력). 침습적 — confirm gate 뒤에서만 호출된다.
+aic-client/src/main.rs:9013: [hint_b] HistoryFallback,
+aic-client/src/main.rs:9112: [hint_b] /// - 설정 + 유효 + 소켓 미존재 → 안내 메시지 + `HistoryFallback`
+aic-client/src/main.rs:9113: [hint_b] /// - 설정 + 형식 오류 → 경고 + `HistoryFallback`
+aic-client/src/main.rs:9120: [hint_d] // AIC_SESSION=1이면 세션 안이지만 ID를 잃은 경우 → 히스토리 폴백
+aic-client/src/main.rs:9124: [hint_b,hint_d] debug_log!("session  AIC_SESSION=1이지만 AIC_SESSION_ID 미설정 → history fallback");
+aic-client/src/main.rs:9126: [hint_b] debug_log!("session  aic-session 밖 → history fallback");
+aic-client/src/main.rs:9128: [hint_b] return SessionSocket::HistoryFallback;
+aic-client/src/main.rs:9138: [hint_b] return SessionSocket::HistoryFallback;
+aic-client/src/main.rs:9153: [hint_b] return SessionSocket::HistoryFallback;
+aic-client/src/main.rs:9162: [hint_b] async fn history_fallback_or_repl(
+aic-client/src/main.rs:9168: [hint_c] dry_run: bool,
+aic-client/src/main.rs:9175: [hint_c] if dry_run {
+aic-client/src/main.rs:9176: [hint_c] print_dry_run(
+aic-client/src/main.rs:9309: [hint_c] dry_run: bool,
+aic-client/src/main.rs:9344: [hint_c] dry_run,
+aic-client/src/main.rs:9369: [hint_b] SessionSocket::HistoryFallback => None,
+aic-client/src/main.rs:9390: [hint_c] dry_run: bool,
+aic-client/src/main.rs:9398: [hint_c] // AIC_AGENT_NO_RUN)로만 끈다. 보안 게이트(risk_guard/validator/confirm)는 그대로.
+aic-client/src/main.rs:9429: [hint_c] if dry_run {
+aic-client/src/main.rs:9430: [hint_c] print_dry_run(
+aic-client/src/main.rs:9446: [hint_c] if dry_run {
+aic-client/src/main.rs:9447: [hint_c] print_dry_run(
+aic-client/src/main.rs:10060: [hint_c] dry_run,
+aic-client/src/main.rs:10063: [hint_c] rca_send(id, &to, dry_run, yes).await?;
+aic-client/src/main.rs:10070: [hint_c] /// 렌더 → OutboundPayload(생성 시 redaction 강제) → config에서 목적지·어댑터 resolve → dry-run이면
+aic-client/src/main.rs:10071: [hint_c] /// 미리보기만, 아니면 confirm gate 후 전송 → 성공/실패를 HMAC audit에 기록. deny-by-default이므로
+aic-client/src/main.rs:10073: [hint_c] async fn rca_send(id: Option<String>, to: &str, dry_run: bool, yes: bool) -> anyhow::Result<()> {
+aic-client/src/main.rs:10075: [hint_c] render_dry_run, FileAdapter, OutboundAdapter, WebhookAdapter,
+aic-client/src/main.rs:10095: [hint_c] // dry-run: 실제 전송 없이 "이렇게 나갑니다"(redacted)만 출력하고 종료.
+aic-client/src/main.rs:10096: [hint_c] if dry_run {
+aic-client/src/main.rs:10097: [hint_c] println!("=== dry-run: '{to}'로 전송될 내용(redacted, 실제 전송 안 함) ===");
+aic-client/src/main.rs:10098: [hint_c] println!("{}", render_dry_run(&payload));
+aic-client/src/main.rs:10102: [hint_c] // confirm gate: 외부 전송은 되돌리기 어려우므로 명시적 동의를 받는다(--yes 또는 interactive y).
+aic-client/src/main.rs:10106: [hint_c] anyhow::bail!("비-interactive 환경에서는 --yes가 필요합니다(외부 전송 confirm gate).");
+aic-client/src/main.rs:10203: [hint_c] /// `aic rca hypothesis <op>` 디스패치 — 가설 추가/support/refute/confirm/reject/list.
+aic-client/src/main.rs:10229: [hint_c] HypothesisOp::Confirm {
+aic-client/src/main.rs:10234: [hint_c] } => rca_hyp_update(incident, &hid, HypothesisAction::Confirm, note, json)?,
+aic-client/src/main.rs:10517: [hint_c] dry_run: bool,
+aic-client/src/main.rs:10554: [hint_c] if dry_run {
+aic-client/src/main.rs:10555: [hint_c] print_dry_run(
+aic-client/src/main.rs:10583: [hint_c] dry_run,
+aic-client/src/main.rs:10648: [hint_b] history_fallback_or_repl(
+aic-client/src/main.rs:10654: [hint_c] dry_run,
+aic-client/src/main.rs:10664: [hint_b] // Ok(None) = cascade 가 "record 없음" 으로 수렴 — 상위 fallback 진입.
+aic-client/src/main.rs:10669: [hint_b] history_fallback_or_repl(
+aic-client/src/main.rs:10675: [hint_c] dry_run,
+aic-client/src/main.rs:10683: [hint_b] SessionSocket::HistoryFallback => {
+aic-client/src/main.rs:10687: [hint_b] history_fallback_or_repl(
+aic-client/src/main.rs:10693: [hint_c] dry_run,
+aic-client/src/main.rs:10708: [hint_c] dry_run,
+aic-client/src/main.rs:10724: [hint_c] dry_run: bool,
+aic-client/src/main.rs:10811: [hint_c] if dry_run {
+aic-client/src/main.rs:10812: [hint_c] print_dry_run(
+aic-client/src/main.rs:10894: [hint_c] let preview: String = ll.chars().take(60).collect();
+aic-client/src/main.rs:10895: [hint_c] eprint!("\r{COL_DIM}[Thinking] {preview}\x1b[K{COL_RESET}");
+aic-client/src/main.rs:10940: [hint_c] if dry_run {
+aic-client/src/main.rs:10941: [hint_c] print_dry_run(
+aic-client/src/main.rs:11330: [hint_d] /// - `AIC_AUTO_RUN=1` → prompt 없이 실행 (단, destructive면 prompt 강제)
+aic-client/src/main.rs:11331: [hint_c] /// - 그 외: dialoguer::Confirm
+aic-client/src/main.rs:11380: [hint_c] match Confirm::with_theme(&ColorfulTheme::default())
+aic-client/src/main.rs:11453: [hint_c] /// `aic --dry-run` 미리보기 — 실제 LLM 호출 없이 비용/timeout/토큰 추정 출력.
+aic-client/src/main.rs:11454: [hint_c] fn print_dry_run(mode: &str, prompt: &str, provider: &str, model: &str, llm: &LlmConfig) {
+aic-client/src/main.rs:11459: [hint_c] println!("{COL_CYAN}{COL_BOLD}🔍 Dry-run preview{COL_RESET}");
+aic-client/src/main.rs:11496: [hint_c] // 정확한 단가는 https://www.anthropic.com/pricing 참조; 여기 매핑은 dry-run
+aic-client/src/outbound/adapter.rs:6: [hint_c] //! 임의 외부 URL로 데이터가 나가는 경로는 Phase 2에서 열리지 않는다. confirm gate와 config·CLI 진입점은
+aic-client/src/outbound/adapter.rs:67: [hint_c] /// 파이프라인(정규화→redaction→기록)을 CI에서 검증하는 dry-run 겸 검증용이다. 네트워크를 타지 않는다.
+aic-client/src/outbound/adapter.rs:113: [hint_d] let mut n = 1u32;
+aic-client/src/outbound/adapter.rs:211: [hint_c] /// (O2) dry-run 미리보기 — 실제 전송 없이 "이렇게 나갑니다"를 보여준다. 페이로드가 이미 redacted이므로
+aic-client/src/outbound/adapter.rs:212: [hint_c] /// 그대로 pretty JSON으로 렌더한다. O3의 `--dry-run`이 confirm gate 전에 호출한다.
+aic-client/src/outbound/adapter.rs:213: [hint_c] pub fn render_dry_run(payload: &OutboundPayload) -> String {
+aic-client/src/outbound/adapter.rs:333: [hint_c] fn dry_run_renders_redacted_without_sending() {
+aic-client/src/outbound/adapter.rs:334: [hint_c] let out = render_dry_run(&payload());
+aic-client/src/outbound/mod.rs:6: [hint_c] //! 경계(SRE-SCOPE-BOUNDARY 로드맵 4): 외부 전송은 redaction + confirm gate + HMAC audit 3종 + allowlist
+aic-client/src/outbound/mod.rs:7: [hint_c] //! deny-by-default를 거친다. 이 중 redaction과 정책·audit 스키마를 여기서 고정하고, confirm gate와 실제
+aic-client/src/rca.rs:106: [hint_c] /// 후보 root cause의 수렴 상태. Proposed에서 evidence로 support/refute가 쌓이며 Confirmed(=probable cause)
+aic-client/src/rca.rs:107: [hint_c] /// 또는 Rejected로 수렴한다. Confirmed/Rejected는 terminal이라 support/refute가 더는 status를 바꾸지 않는다.
+aic-client/src/rca.rs:114: [hint_c] Confirmed,
+aic-client/src/rca.rs:122: [hint_c] HypothesisStatus::Confirmed | HypothesisStatus::Rejected
+aic-client/src/rca.rs:127: [hint_c] /// incident의 후보 원인 하나. support/refute 카운트로 수렴 정도를 표현하고, confirm/reject로 확정한다.
+aic-client/src/rca.rs:326: [hint_c] /// Confirm/Reject는 terminal 상태로 확정한다.
+aic-client/src/rca.rs:331: [hint_c] Confirm,
+aic-client/src/rca.rs:340: [hint_c] HypothesisAction::Confirm => "confirmed",
+aic-client/src/rca.rs:394: [hint_c] /// 가설 상태를 전이한다. Support/Refute는 카운트++(terminal 아니면 Supported/Refuted로), Confirm/Reject는
+aic-client/src/rca.rs:420: [hint_c] HypothesisAction::Confirm => h.status = HypothesisStatus::Confirmed,
+aic-client/src/rca.rs:440: [hint_c] /// 가장 유력한 원인 — Confirmed가 있으면 그것, 없으면 Rejected/Refuted가 아니면서 support>0인 후보 중
+aic-client/src/rca.rs:445: [hint_c] .find(|h| h.status == HypothesisStatus::Confirmed)
+aic-client/src/rca.rs:1293: [hint_d] let n = 8usize;
+aic-client/src/rca.rs:1457: [hint_c] // confirm → terminal; 이후 refute는 status를 안 바꾼다.
+aic-client/src/rca.rs:1458: [hint_c] update_hypothesis(&mut meta, "H2", HypothesisAction::Confirm, None).unwrap();
+aic-client/src/rca.rs:1463: [hint_c] HypothesisStatus::Confirmed
+aic-client/src/rca.rs:1476: [hint_c] fn probable_cause_prefers_confirmed_then_none_without_support() {
+aic-client/src/rca.rs:1484: [hint_c] // H1 net +2, H2 confirmed → confirmed가 우선.
+aic-client/src/rca.rs:1487: [hint_c] update_hypothesis(&mut meta, "H2", HypothesisAction::Confirm, None).unwrap();
+aic-client/src/repl.rs:260: [hint_b] /// TTY일 때만 Some. 비-TTY/초기화 실패 시 None → read_line fallback.
+aic-client/src/repl.rs:266: [hint_b] /// 아니면 fallback(read_line)을 준비한다.
+aic-client/src/repl.rs:754: [hint_b] fn enter_accepts_menu_then_submits_with_history_fallback() {
+aic-client/src/risk_guard.rs:21: [hint_c] NeedsConfirm,
+aic-client/src/risk_guard.rs:30: [hint_c] pub fn allows_auto_confirm(self) -> bool {
+aic-client/src/risk_guard.rs:46: [hint_c] RiskLevel::NeedsConfirm => 1,
+aic-client/src/risk_guard.rs:69: [hint_c] fn needs_confirm(rule: &'static str, reason: impl Into<String>) -> Self {
+aic-client/src/risk_guard.rs:71: [hint_c] level: RiskLevel::NeedsConfirm,
+aic-client/src/risk_guard.rs:230: [hint_c] // 단, 등급은 최소 NeedsConfirm로 고정해 "어떤 명령이든 sudo로는 더 위험하다"는
+aic-client/src/risk_guard.rs:259: [hint_c] // ── Safe rules (sudo 동반 시는 floor에 따라 NeedsConfirm로 끌어올림) ──
+aic-client/src/risk_guard.rs:262: [hint_c] asm = RiskAssessment::needs_confirm(
+aic-client/src/risk_guard.rs:269: [hint_c] // ── NeedsConfirm rules ─────────────────────────────────────────
+aic-client/src/risk_guard.rs:270: [hint_c] if let Some(asm) = match_needs_confirm(head, &rest) {
+aic-client/src/risk_guard.rs:275: [hint_c] return RiskAssessment::needs_confirm(
+aic-client/src/risk_guard.rs:383: [hint_c] /// 한 번 더 확인이 필요한 호출자가 confirm을 강제하는 데 쓴다.
+aic-client/src/risk_guard.rs:622: [hint_c] // 단순 rm은 NeedsConfirm로 처리(아래 fallthrough에서).
+aic-client/src/risk_guard.rs:738: [hint_c] /// 지정했는지. 지정 시 임의 서버로의 DNS exfil이 가능하므로 NeedsConfirm으로 올린다.
+aic-client/src/risk_guard.rs:787: [hint_c] /// 없으면 GET류(읽기/egress)로 본다. 둘 다 NeedsConfirm이지만 사유/rule을 구분한다.
+aic-client/src/risk_guard.rs:816: [hint_c] fn match_needs_confirm(head: &str, args: &[&str]) -> Option<RiskAssessment> {
+aic-client/src/risk_guard.rs:817: [hint_c] let needs_confirm_heads: &[&str] = &[
+aic-client/src/risk_guard.rs:830: [hint_c] if needs_confirm_heads.contains(&head) {
+aic-client/src/risk_guard.rs:831: [hint_c] return Some(RiskAssessment::needs_confirm(
+aic-client/src/risk_guard.rs:836: [hint_c] // curl/wget은 GET 포함 모든 네트워크 요청을 NeedsConfirm으로 본다(G2: egress/exfil).
+aic-client/src/risk_guard.rs:838: [hint_c] // 비-TTY에서는 confirm이 거부되어 실행되지 않는다. POST/upload/output은 더 명확한 write.
+aic-client/src/risk_guard.rs:841: [hint_c] return Some(RiskAssessment::needs_confirm(
+aic-client/src/risk_guard.rs:846: [hint_c] return Some(RiskAssessment::needs_confirm(
+aic-client/src/risk_guard.rs:855: [hint_c] return Some(RiskAssessment::needs_confirm(
+aic-client/src/risk_guard.rs:866: [hint_c] return Some(RiskAssessment::needs_confirm(
+aic-client/src/risk_guard.rs:874: [hint_c] return Some(RiskAssessment::needs_confirm(
+aic-client/src/risk_guard.rs:884: [hint_c] return Some(RiskAssessment::needs_confirm("git.mutate", "git 상태 변경"));
+aic-client/src/risk_guard.rs:891: [hint_c] return Some(RiskAssessment::needs_confirm(
+aic-client/src/risk_guard.rs:983: [hint_c] // (DNS exfil 축소 — match_needs_confirm의 dns.custom_resolver가 받는다).
+aic-client/src/risk_guard.rs:996: [hint_c] // 모든 네트워크 요청을 match_needs_confirm으로 흘려보내 GET=http.egress / write=http.write로
+aic-client/src/risk_guard.rs:997: [hint_c] // NeedsConfirm 분류한다.
+aic-client/src/risk_guard.rs:1046: [hint_c] // 떨어져 자동 실행되지 않는다(NeedsConfirm와 동일하게 auto-confirm 불가).
+aic-client/src/risk_guard.rs:1118: [hint_c] // reload/daemon-reload 등은 allowlist 밖 → match_needs_confirm(systemctl 유지)이 받는다.
+aic-client/src/risk_guard.rs:1250: [hint_c] // `sudo aic proc-fd-top`은 호출부(`classify_single`)의 sudo floor가 NeedsConfirm으로
+aic-client/src/risk_guard.rs:1452: [hint_c] fn systemctl_read_subcommand_safe_mutation_needs_confirm() {
+aic-client/src/risk_guard.rs:1462: [hint_c] // mutation 서브커맨드는 NeedsConfirm 유지(자동 실행 금지).
+aic-client/src/risk_guard.rs:1463: [hint_c] assert_eq!(lvl("systemctl start nginx"), RiskLevel::NeedsConfirm);
+aic-client/src/risk_guard.rs:1464: [hint_c] assert_eq!(lvl("systemctl restart nginx"), RiskLevel::NeedsConfirm);
+aic-client/src/risk_guard.rs:1465: [hint_c] assert_eq!(lvl("systemctl daemon-reload"), RiskLevel::NeedsConfirm);
+aic-client/src/risk_guard.rs:1466: [hint_c] assert_eq!(lvl("systemctl mask foo"), RiskLevel::NeedsConfirm);
+aic-client/src/risk_guard.rs:1467: [hint_c] // sudo 동반 read는 floor에 의해 NeedsConfirm(권한 escalation)로 끌어올려진다.
+aic-client/src/risk_guard.rs:1468: [hint_c] assert_eq!(lvl("sudo systemctl status nginx"), RiskLevel::NeedsConfirm);
+aic-client/src/risk_guard.rs:1514: [hint_c] // 일반 push는 NeedsConfirm.
+aic-client/src/risk_guard.rs:1515: [hint_c] assert_eq!(lvl("git push origin main"), RiskLevel::NeedsConfirm);
+aic-client/src/risk_guard.rs:1522: [hint_c] assert_eq!(lvl("terraform apply -auto-approve"), RiskLevel::Dangerous);
+aic-client/src/risk_guard.rs:1535: [hint_c] fn needs_confirm_mutations() {
+aic-client/src/risk_guard.rs:1536: [hint_c] assert_eq!(lvl("npm install"), RiskLevel::NeedsConfirm);
+aic-client/src/risk_guard.rs:1537: [hint_c] assert_eq!(lvl("cargo update -p foo"), RiskLevel::NeedsConfirm);
+aic-client/src/risk_guard.rs:1538: [hint_c] assert_eq!(lvl("git commit -m 'msg'"), RiskLevel::NeedsConfirm);
+aic-client/src/risk_guard.rs:1539: [hint_c] assert_eq!(lvl("docker run -it ubuntu"), RiskLevel::NeedsConfirm);
+aic-client/src/risk_guard.rs:1540: [hint_c] assert_eq!(lvl("mv a b"), RiskLevel::NeedsConfirm);
+aic-client/src/risk_guard.rs:1541: [hint_c] assert_eq!(lvl("rm tmpfile"), RiskLevel::NeedsConfirm);
+aic-client/src/risk_guard.rs:1550: [hint_c] // npm install (NeedsConfirm) ; npm test (Safe) → NeedsConfirm.
+aic-client/src/risk_guard.rs:1551: [hint_c] assert_eq!(lvl("npm install ; npm test"), RiskLevel::NeedsConfirm);
+aic-client/src/risk_guard.rs:1586: [hint_b] assert_eq!(lvl("ls /nope || echo fallback"), RiskLevel::Safe);
+aic-client/src/risk_guard.rs:1601: [hint_c] // fd duplication은 파일 덮어쓰기가 아니다 — confirm 강제 대상 아님.
+aic-client/src/risk_guard.rs:1679: [hint_c] fn allows_auto_confirm_only_for_safe() {
+aic-client/src/risk_guard.rs:1680: [hint_c] assert!(RiskLevel::Safe.allows_auto_confirm());
+aic-client/src/risk_guard.rs:1681: [hint_c] assert!(!RiskLevel::NeedsConfirm.allows_auto_confirm());
+aic-client/src/risk_guard.rs:1682: [hint_c] assert!(!RiskLevel::Dangerous.allows_auto_confirm());
+aic-client/src/risk_guard.rs:1683: [hint_c] assert!(!RiskLevel::Unknown.allows_auto_confirm());
+aic-client/src/risk_guard.rs:1699: [hint_c] RiskLevel::Safe.max(RiskLevel::NeedsConfirm),
+aic-client/src/risk_guard.rs:1700: [hint_c] RiskLevel::NeedsConfirm
+aic-client/src/risk_guard.rs:1703: [hint_c] RiskLevel::NeedsConfirm.max(RiskLevel::Dangerous),
+aic-client/src/risk_guard.rs:1711: [hint_c] RiskLevel::Unknown.max(RiskLevel::NeedsConfirm),
+aic-client/src/risk_guard.rs:1730: [hint_c] fn curl_get_needs_confirm_post_needs_confirm() {
+aic-client/src/risk_guard.rs:1731: [hint_c] // G2: GET도 자동 실행(Safe)이 아니라 NeedsConfirm(http.egress) — exfil 방지.
+aic-client/src/risk_guard.rs:1732: [hint_c] // 비-TTY에서는 NeedsConfirm이 자동 거부되어 실행되지 않는다.
+aic-client/src/risk_guard.rs:1733: [hint_c] assert_eq!(lvl("curl https://example.com"), RiskLevel::NeedsConfirm);
+aic-client/src/risk_guard.rs:1734: [hint_c] assert_eq!(lvl("wget https://example.com"), RiskLevel::NeedsConfirm);
+aic-client/src/risk_guard.rs:1739: [hint_c] // 데이터 유출 형태도 GET이지만 동일하게 NeedsConfirm으로 차단(자동실행 안 됨).
+aic-client/src/risk_guard.rs:1742: [hint_c] RiskLevel::NeedsConfirm
+aic-client/src/risk_guard.rs:1745: [hint_c] // POST/upload/output 플래그는 더 명확한 write — NeedsConfirm(http.write) 유지(완화 금지).
+aic-client/src/risk_guard.rs:1753: [hint_c] assert_eq!(lvl(cmd), RiskLevel::NeedsConfirm, "{cmd}");
+aic-client/src/risk_guard.rs:1762: [hint_c] fn dns_default_resolver_safe_custom_needs_confirm() {
+aic-client/src/risk_guard.rs:1770: [hint_c] // custom resolver/explicit server → NeedsConfirm(dns.custom_resolver).
+aic-client/src/risk_guard.rs:1771: [hint_c] assert_eq!(lvl("dig @8.8.8.8 example.com"), RiskLevel::NeedsConfirm);
+aic-client/src/risk_guard.rs:1772: [hint_c] assert_eq!(lvl("nslookup example.com 8.8.8.8"), RiskLevel::NeedsConfirm);
+aic-client/src/risk_guard.rs:1773: [hint_c] assert_eq!(lvl("host example.com ns.evil"), RiskLevel::NeedsConfirm);
+aic-client/src/risk_guard.rs:1776: [hint_c] RiskLevel::NeedsConfirm
+aic-client/src/risk_guard.rs:1808: [hint_c] // sudo + safe → NeedsConfirm (floor).
+aic-client/src/risk_guard.rs:1809: [hint_c] assert_eq!(lvl("sudo ls /etc"), RiskLevel::NeedsConfirm);
+aic-client/src/risk_guard.rs:1810: [hint_c] // sudo + unknown → NeedsConfirm (floor).
+aic-client/src/risk_guard.rs:1811: [hint_c] assert_eq!(lvl("sudo someweirdtool"), RiskLevel::NeedsConfirm);
+aic-client/src/risk_guard.rs:1813: [hint_c] assert_eq!(lvl("sudo -E git status"), RiskLevel::NeedsConfirm);
+aic-client/src/risk_guard.rs:1814: [hint_c] assert_eq!(lvl("sudo -u user ls"), RiskLevel::NeedsConfirm);
+aic-client/src/snapshot_store.rs:115: [hint_c] if let Some(mp) = self.memo_preview_line() {
+aic-client/src/snapshot_store.rs:125: [hint_c] pub fn memo_preview_line(&self) -> Option<String> {
+aic-client/src/snapshot_store.rs:128: [hint_c] .map(|m| format!("memo: {}", memo_preview(m, MEMO_PREVIEW_CHARS)))
+aic-client/src/snapshot_store.rs:134: [hint_c] const MEMO_PREVIEW_CHARS: usize = 60;
+aic-client/src/snapshot_store.rs:138: [hint_c] fn memo_preview(memo: &str, max_chars: usize) -> String {
+aic-client/src/snapshot_store.rs:717: [hint_c] fn memo_preview_collapses_newlines_and_truncates_on_char_boundary() {
+aic-client/src/snapshot_store.rs:719: [hint_c] assert_eq!(memo_preview("한 줄\n둘째 줄\t셋", 40), "한 줄 둘째 줄 셋");
+aic-client/src/snapshot_store.rs:723: [hint_c] let out = memo_preview(&long, 60);
+aic-client/src/snapshot_store.rs:729: [hint_c] assert_eq!(memo_preview("짧다", 60), "짧다");
+aic-client/src/top.rs:5: [hint_b] //! - 비-TTY 환경에서는 caller가 텍스트 모드로 fallback해야 함
+aic-client/src/uds_client.rs:434: [hint_b] /// Phase 3.2 read path cascade — aicd → session socket (→ 상위 레이어의 shell history fallback).
+aic-client/src/uds_client.rs:441: [hint_b] /// fallback 브랜치가 **컴파일 단계에서 제거된다**. aicd 가 실패하거나 flag=false 여도
+aic-client/src/uds_client.rs:443: [hint_b] /// history fallback 으로 넘어간다. flag=false 인 경우에는 진입 시점에 한 번
+aic-client/src/uds_client.rs:444: [hint_b] /// `tracing::warn!("이 빌드는 세션 로컬 소켓 fallback을 지원하지 않습니다")` 를 남긴다.
+aic-client/src/uds_client.rs:446: [hint_b] /// "shell history fallback" 은 `get_last_command` 시나리오에만 존재하며, 이는 main.rs
+aic-client/src/uds_client.rs:531: [hint_b] /// **Phase 3.5 차이 (R7.1)**: session socket fallback 이 제거된다. flag=true 에서
+aic-client/src/uds_client.rs:551: [hint_b] // (2) session socket fallback.
+aic-client/src/uds_client.rs:567: [hint_b] /// Phase 3.5 변형: session local socket fallback 이 제거되었다 (R7.1).
+aic-client/src/uds_client.rs:578: [hint_b] "이 빌드는 세션 로컬 소켓 fallback을 지원하지 않습니다"
+aic-client/src/uds_client.rs:590: [hint_b] // aicd 자체가 없는 경우. Phase 3.5 에는 session socket fallback 이 없으므로
+aic-client/src/uds_client.rs:603: [hint_b] /// **Phase 3.5 차이 (R7.1)**: session socket fallback 제거. flag=true 에서
+aic-client/src/uds_client.rs:628: [hint_b] /// Phase 3.5 변형: session local socket fallback 이 제거되었다 (R7.1).
+aic-client/src/uds_client.rs:638: [hint_b] "이 빌드는 세션 로컬 소켓 fallback을 지원하지 않습니다"
+aic-client/src/uds_client.rs:652: [hint_b] /// **Phase 3.5 차이 (R7.1)**: session socket fallback 제거.
+aic-client/src/uds_client.rs:687: [hint_b] /// Phase 3.5 변형: session local socket fallback 이 제거되었다 (R7.1).
+aic-client/src/uds_client.rs:693: [hint_b] "이 빌드는 세션 로컬 소켓 fallback을 지원하지 않습니다"
+aic-client/src/uds_client.rs:706: [hint_b] /// **Phase 3.5 차이 (R7.1)**: session socket fallback 제거.
+aic-client/src/uds_client.rs:733: [hint_b] /// Phase 3.5 변형: session local socket fallback 이 제거되었다 (R7.1).
+aic-client/src/uds_client.rs:742: [hint_b] "이 빌드는 세션 로컬 소켓 fallback을 지원하지 않습니다"
+aic-client/src/uds_client.rs:877: [hint_b] // 조용히 남아 있는다. 반대로 fallback 이 일어났다면 session mock 쪽에서도
+aic-client/src/uds_client.rs:949: [hint_b] // 아래 cascade 테스트들은 session socket fallback 을 상정한 시나리오이므로
+aic-client/src/uds_client.rs:1038: [hint_b] // 두 IPC 경로 모두 "record 없음" → 상위 레이어의 history fallback 을 위해 Ok(None).
+aic-client/src/uds_client.rs:1052: [hint_b] "두 경로 모두 record 없음이면 Ok(None) 이어야 history fallback 이 트리거된다"
+aic-client/src/uds_client.rs:1175: [hint_b] let lines = vec!["fallback-line".to_string()];
+aic-client/src/uds_client.rs:1277: [hint_b] // Phase 3.5 빌드에서는 session local socket fallback 이 제거된다. 따라서:
+aic-client/src/uds_client.rs:1317: [hint_b] // aicd 가 "record 없음" 으로 graceful Error → Phase 3.5 는 session fallback 이
+aic-client/src/uds_client.rs:1357: [hint_b] "aicd 연결 실패 시에도 Phase 3.5 는 session fallback 없이 Ok(None)"
+aic-client/src/uds_client.rs:1433: [hint_b] "Phase 3.5 에서는 session socket fallback 이 없어야 한다"
+aic-client/src/update.rs:5: [hint_b] //!   rename으로 교체. 디렉토리 권한이 없으면 `sudo install`로 fallback하고, 교체 중
+aic-client/src/web.rs:1358: [hint_b] return None; // 미설치/권한 → fallback
+aic-client/src/web.rs:1483: [hint_b] /// 신호)를, macOS는 `ps` fallback(state/wchan)을 준다. 종료/권한 부족은 available:false.
+aic-client/src/web.rs:1731: [hint_b] // chat run 수집(mark_stale + process fallback)은 전체 프로세스 스캔(sysinfo refresh)을 돈다 —
+aic-client/src/web.rs:1737: [hint_b] let history_fallback = chat_history_fallback();
+aic-client/src/web.rs:1740: [hint_b] chat_runs.extend(chat_process_fallback(
+aic-client/src/web.rs:1741: [hint_b] history_fallback.as_ref(),
+aic-client/src/web.rs:1748: [hint_b] if let Some(history) = history_fallback {
+aic-client/src/web.rs:1924: [hint_c] "output_preview": truncate_chars(&output, 4000),
+aic-client/src/web.rs:1982: [hint_b] fn chat_history_fallback() -> Option<crate::chat_registry::ChatRunRecord> {
+aic-client/src/web.rs:2022: [hint_b] fn chat_process_fallback(

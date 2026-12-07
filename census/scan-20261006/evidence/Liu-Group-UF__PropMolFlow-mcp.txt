@@ -1,0 +1,600 @@
+MCP_local/hpg_al_mcp_server.py:22: [MCP] from mcp.server import Server
+MCP_local/hpg_al_mcp_server.py:23: [MCP] from mcp.server.models import InitializationOptions
+MCP_local/hpg_al_mcp_server.py:24: [MCP] from mcp.types import Tool, TextContent, ImageContent
+MCP_local/hpg_al_mcp_server.py:25: [MCP] from mcp.server import NotificationOptions
+MCP_local/hpg_al_mcp_server.py:26: [MCP] import mcp.server.stdio
+MCP_local/hpg_al_mcp_server.py:112: [hint_b] config (n_samples, account, etc.) and must never silently fall back to defaults.
+MCP_local/hpg_al_mcp_server.py:259: [SLURM] #SBATCH --output=step2_%j.out
+MCP_local/hpg_al_mcp_server.py:260: [SLURM] #SBATCH --error=step2_%j.err
+MCP_local/hpg_al_mcp_server.py:261: [SLURM] #SBATCH --mail-type=FAIL,END
+MCP_local/hpg_al_mcp_server.py:262: [SLURM] #SBATCH --mail-user={mail_user}
+MCP_local/hpg_al_mcp_server.py:263: [SLURM] #SBATCH --nodes=1
+MCP_local/hpg_al_mcp_server.py:264: [SLURM] #SBATCH --ntasks=1
+MCP_local/hpg_al_mcp_server.py:265: [SLURM] #SBATCH --distribution=cyclic:cyclic
+MCP_local/hpg_al_mcp_server.py:266: [SLURM] #SBATCH --cpus-per-task=2
+MCP_local/hpg_al_mcp_server.py:267: [SLURM] #SBATCH --account={account}
+MCP_local/hpg_al_mcp_server.py:268: [SLURM] #SBATCH --qos={account}
+MCP_local/hpg_al_mcp_server.py:269: [SLURM] #SBATCH --partition=hpg-turin
+MCP_local/hpg_al_mcp_server.py:270: [SLURM] #SBATCH --gpus=1
+MCP_local/hpg_al_mcp_server.py:271: [SLURM] #SBATCH --mem-per-cpu=5gb
+MCP_local/hpg_al_mcp_server.py:272: [SLURM] #SBATCH --time=1-00:00:00
+MCP_local/hpg_al_mcp_server.py:331: [SLURM] #SBATCH --output=step3_%j.out
+MCP_local/hpg_al_mcp_server.py:332: [SLURM] #SBATCH --error=step3_%j.err
+MCP_local/hpg_al_mcp_server.py:333: [SLURM] #SBATCH --mail-type=FAIL,END
+MCP_local/hpg_al_mcp_server.py:334: [SLURM] #SBATCH --mail-user={mail_user}
+MCP_local/hpg_al_mcp_server.py:335: [SLURM] #SBATCH --nodes=1
+MCP_local/hpg_al_mcp_server.py:336: [SLURM] #SBATCH --ntasks=1
+MCP_local/hpg_al_mcp_server.py:337: [SLURM] #SBATCH --distribution=cyclic:cyclic
+MCP_local/hpg_al_mcp_server.py:338: [SLURM] #SBATCH --cpus-per-task=2
+MCP_local/hpg_al_mcp_server.py:339: [SLURM] #SBATCH --account={account}
+MCP_local/hpg_al_mcp_server.py:340: [SLURM] #SBATCH --qos={account}
+MCP_local/hpg_al_mcp_server.py:341: [SLURM] #SBATCH --partition=hpg-turin
+MCP_local/hpg_al_mcp_server.py:342: [SLURM] #SBATCH --gpus=1
+MCP_local/hpg_al_mcp_server.py:343: [SLURM] #SBATCH --mem-per-cpu=10gb
+MCP_local/hpg_al_mcp_server.py:344: [SLURM] #SBATCH --time=12:00:00
+MCP_local/hpg_al_mcp_server.py:429: [SLURM] scancel -n {project_name}-r{round_num}-s4-dft 2>/dev/null || true
+MCP_local/hpg_al_mcp_server.py:430: [SLURM] scancel -n {project_name}-r{round_num}-s5-merge 2>/dev/null || true
+MCP_local/hpg_al_mcp_server.py:434: [SLURM] job2=$(sbatch --parsable --job-name=r{round_num}-s2-retry$NEXT_ATTEMPT step2.sh)
+MCP_local/hpg_al_mcp_server.py:438: [SLURM] job3=$(sbatch --parsable --job-name=r{round_num}-s3-retry$NEXT_ATTEMPT --dependency=afterok:$job2 step3.sh)
+MCP_local/hpg_al_mcp_server.py:442: [SLURM] job4=$(sbatch --parsable --job-name={project_name}-r{round_num}-s4-dft --dependency=afterok:$job3 step4.sh)
+MCP_local/hpg_al_mcp_server.py:445: [SLURM] job5=$(sbatch --parsable --job-name={project_name}-r{round_num}-s5-merge --dependency=afterok:$job4 step5.sh)
+MCP_local/hpg_al_mcp_server.py:509: [slurm_ident] description="Submit entire 5-step pipeline for a round with automatic Slurm dependency chaining. This is the main automation tool.",
+MCP_local/hpg_al_mcp_server.py:860: [slurm_ident] """Handles the submission of the entire round pipeline with Slurm dependencies."""
+MCP_local/hpg_al_mcp_server.py:927: [slurm_ident] The 5 steps will run automatically with Slurm dependencies:
+MCP_local/hpg_al_mcp_server.py:1134: [SLURM] project_name is embedded in every job name so that scancel -n in the
+MCP_local/hpg_al_mcp_server.py:1183: [SLURM] f"{job_var}=$(sbatch --parsable --job-name={job_name} {dep}step{step_num}.sh)",
+MCP_local/hpg_al_mcp_server.py:1216: [slurm_ident] # Query Slurm for job status
+MCP_local/hpg_al_mcp_server.py:1217: [slurm_ident] job_status_map = self._get_slurm_job_status(all_job_ids)
+MCP_local/hpg_al_mcp_server.py:1251: [slurm_ident] # Check actual file completion (more reliable than Slurm job status)
+MCP_local/hpg_al_mcp_server.py:1332: [slurm_ident] job_status_map = self._get_slurm_job_status(job_ids)
+MCP_local/hpg_al_mcp_server.py:1368: [slurm_ident] def _get_slurm_job_status(self, job_ids: list[str]) -> dict:
+MCP_local/hpg_al_mcp_server.py:1369: [slurm_ident] """Query Slurm for status of multiple jobs."""
+MCP_local/hpg_al_mcp_server.py:1379: [SLURM] cmd = f"squeue --job={job_list} --format='%.18i %.8T %.20R' --noheader"
+MCP_local/hpg_al_mcp_server.py:1395: [SLURM] # Check sacct for completed/failed jobs
+MCP_local/hpg_al_mcp_server.py:1396: [SLURM] cmd = f"sacct -j {jid} --format=State --noheader --parsable2 | head -1"
+MCP_local/hpg_al_mcp_server.py:1408: [slurm_ident] This is more reliable than Slurm job status, which can show CANCELLED
+MCP_local/hpg_al_mcp_server.py:1506: [slurm_ident] Note: Step 4 will submit all DFT jobs at once. Slurm will queue them based on available resources.
+MCP_local/hpg_al_mcp_server.py:1610: [SLURM] stdout, stderr, code = self._run_ssh_command(f"scancel {job_id}", timeout=10)
+MCP_local/hpg_al_mcp_server.py:1637: [SLURM] stdout, stderr, code = self._run_ssh_command(f"scancel {job_id}", timeout=10)
+MCP_local/hpg_al_mcp_server.py:1844: [slurm_ident] """Generate Slurm script for steps 1, 4, and 5.
+MCP_local/hpg_al_mcp_server.py:1860: [SLURM] #SBATCH --output=step{step_num}_%j.out
+MCP_local/hpg_al_mcp_server.py:1861: [SLURM] #SBATCH --error=step{step_num}_%j.err
+MCP_local/hpg_al_mcp_server.py:1862: [SLURM] #SBATCH --mail-type=FAIL,END
+MCP_local/hpg_al_mcp_server.py:1863: [SLURM] #SBATCH --mail-user={mail_user}
+MCP_local/hpg_al_mcp_server.py:1864: [SLURM] #SBATCH --nodes=1
+MCP_local/hpg_al_mcp_server.py:1865: [SLURM] #SBATCH --ntasks=1
+MCP_local/hpg_al_mcp_server.py:1866: [SLURM] #SBATCH --distribution=cyclic:cyclic
+MCP_local/hpg_al_mcp_server.py:1917: [SLURM] return common_header + f"""#SBATCH --cpus-per-task=8
+MCP_local/hpg_al_mcp_server.py:1918: [SLURM] #SBATCH --account={account}
+MCP_local/hpg_al_mcp_server.py:1919: [SLURM] #SBATCH --qos={account}
+MCP_local/hpg_al_mcp_server.py:1920: [SLURM] #SBATCH --partition=hpg-turin
+MCP_local/hpg_al_mcp_server.py:1921: [SLURM] #SBATCH --gpus=1
+MCP_local/hpg_al_mcp_server.py:1922: [SLURM] #SBATCH --mem-per-cpu=10gb
+MCP_local/hpg_al_mcp_server.py:1923: [SLURM] #SBATCH --time=1-00:00:00
+MCP_local/hpg_al_mcp_server.py:1973: [SLURM] return common_header + f"""#SBATCH --cpus-per-task=1
+MCP_local/hpg_al_mcp_server.py:1974: [SLURM] #SBATCH --account={account}
+MCP_local/hpg_al_mcp_server.py:1975: [SLURM] #SBATCH --qos={account}
+MCP_local/hpg_al_mcp_server.py:1976: [SLURM] #SBATCH --mem-per-cpu=2gb
+MCP_local/hpg_al_mcp_server.py:1977: [SLURM] #SBATCH --time=1-00:00:00
+MCP_local/hpg_al_mcp_server.py:2051: [SLURM] squeue -j $job_id &>/dev/null
+MCP_local/hpg_al_mcp_server.py:2092: [SLURM] echo "  squeue -j $FIRST_JOB-$LAST_JOB"
+MCP_local/hpg_al_mcp_server.py:2148: [SLURM] return common_header + f"""#SBATCH --cpus-per-task=1
+MCP_local/hpg_al_mcp_server.py:2149: [SLURM] #SBATCH --account={account}
+MCP_local/hpg_al_mcp_server.py:2150: [SLURM] #SBATCH --qos={account}
+MCP_local/hpg_al_mcp_server.py:2151: [SLURM] #SBATCH --mem-per-cpu=5gb
+MCP_local/hpg_al_mcp_server.py:2152: [SLURM] #SBATCH --time=01:00:00
+MCP_local/hpg_al_mcp_server.py:2224: [SLURM] job2=$(sbatch --parsable --job-name=r{round_num}-s2-dftretry$NEXT_DFT_ATTEMPT step2.sh)
+MCP_local/hpg_al_mcp_server.py:2227: [SLURM] job3=$(sbatch --parsable --job-name=r{round_num}-s3-dftretry$NEXT_DFT_ATTEMPT --dependency=afterok:$job2 step3.sh)
+MCP_local/hpg_al_mcp_server.py:2230: [SLURM] job4=$(sbatch --parsable --job-name={project_name}-r{round_num}-s4-dft --dependency=afterok:$job3 step4.sh)
+MCP_local/hpg_al_mcp_server.py:2233: [SLURM] job5=$(sbatch --parsable --job-name={project_name}-r{round_num}-s5-merge --dependency=afterok:$job4 step5.sh)
+MCP_local/hpg_al_mcp_server.py:2486: [SLURM] # Query sacct for job timing
+MCP_local/hpg_al_mcp_server.py:2488: [SLURM] sacct_cmd = f"sacct -j {job_ids_str} --format=JobID,JobName,State,Start,End,Elapsed -P --noheader"
+MCP_local/hpg_al_mcp_server.py:2498: [SLURM] # Parse sacct output
+MCP_local/hpg_al_mcp_server.py:2564: [slurm_ident] Parse Slurm elapsed time format to seconds.
+MCP_local/hpg_al_mcp_server.py:2699: [MCP] async with mcp.server.stdio.stdio_server() as (read_stream, write_stream):
+different_rounds_result/1_round/filter_remove_duplicate.sh:2: [SLURM] #SBATCH --output=filter_remove_duplicate.out
+different_rounds_result/1_round/filter_remove_duplicate.sh:3: [SLURM] #SBATCH --error=filter_remove_duplicate.err
+different_rounds_result/1_round/filter_remove_duplicate.sh:4: [SLURM] #SBATCH --mail-type=FAIL,END
+different_rounds_result/1_round/filter_remove_duplicate.sh:5: [SLURM] #SBATCH --mail-user=mail@ufl.edu
+different_rounds_result/1_round/filter_remove_duplicate.sh:6: [SLURM] #SBATCH --nodes=1
+different_rounds_result/1_round/filter_remove_duplicate.sh:7: [SLURM] #SBATCH --ntasks=1
+different_rounds_result/1_round/filter_remove_duplicate.sh:8: [SLURM] #SBATCH --distribution=cyclic:cyclic
+different_rounds_result/1_round/filter_remove_duplicate.sh:9: [SLURM] #SBATCH --cpus-per-task=2
+different_rounds_result/1_round/filter_remove_duplicate.sh:10: [SLURM] #SBATCH --account=mingjieliu
+different_rounds_result/1_round/filter_remove_duplicate.sh:11: [SLURM] #SBATCH --qos=mingjieliu
+different_rounds_result/1_round/filter_remove_duplicate.sh:12: [SLURM] #SBATCH --partition=hpg-turin
+different_rounds_result/1_round/filter_remove_duplicate.sh:13: [SLURM] #SBATCH --gpus=1
+different_rounds_result/1_round/filter_remove_duplicate.sh:14: [SLURM] #SBATCH --mem-per-cpu=10gb
+different_rounds_result/1_round/filter_remove_duplicate.sh:15: [SLURM] #SBATCH --time=03:00:00
+different_rounds_result/1_round/mae_gap.sh:2: [SLURM] #SBATCH --job-name=mae_gap
+different_rounds_result/1_round/mae_gap.sh:3: [SLURM] #SBATCH --output=mae_gap.out
+different_rounds_result/1_round/mae_gap.sh:4: [SLURM] #SBATCH --mail-type=FAIL,END
+different_rounds_result/1_round/mae_gap.sh:5: [SLURM] #SBATCH --mail-user=mail@ufl.edu
+different_rounds_result/1_round/mae_gap.sh:6: [SLURM] #SBATCH --nodes=1
+different_rounds_result/1_round/mae_gap.sh:7: [SLURM] #SBATCH --ntasks=1
+different_rounds_result/1_round/mae_gap.sh:8: [SLURM] #SBATCH --cpus-per-task=1
+different_rounds_result/1_round/mae_gap.sh:9: [SLURM] #SBATCH --ntasks-per-node=1
+different_rounds_result/1_round/mae_gap.sh:10: [SLURM] #SBATCH --qos=mingjieliu
+different_rounds_result/1_round/mae_gap.sh:11: [SLURM] #SBATCH --distribution=cyclic:cyclic
+different_rounds_result/1_round/mae_gap.sh:12: [SLURM] #SBATCH --mem-per-cpu=10gb
+different_rounds_result/1_round/mae_gap.sh:13: [SLURM] #SBATCH --partition=hpg-turin
+different_rounds_result/1_round/mae_gap.sh:14: [SLURM] #SBATCH --gpus=1
+different_rounds_result/1_round/mae_gap.sh:15: [SLURM] #SBATCH --time=00:05:00
+different_rounds_result/1_round/mae_gap.sh:16: [SLURM] #SBATCH --account=mingjieliu
+different_rounds_result/1_round/sample_1_round.sh:2: [SLURM] #SBATCH --output=sample_1_round.out
+different_rounds_result/1_round/sample_1_round.sh:3: [SLURM] #SBATCH --error=sample_1_round.err
+different_rounds_result/1_round/sample_1_round.sh:4: [SLURM] #SBATCH --mail-type=FAIL,END
+different_rounds_result/1_round/sample_1_round.sh:5: [SLURM] #SBATCH --mail-user=mail@ufl.edu
+different_rounds_result/1_round/sample_1_round.sh:6: [SLURM] #SBATCH --nodes=1
+different_rounds_result/1_round/sample_1_round.sh:7: [SLURM] #SBATCH --ntasks=1
+different_rounds_result/1_round/sample_1_round.sh:8: [SLURM] #SBATCH --distribution=cyclic:cyclic
+different_rounds_result/1_round/sample_1_round.sh:9: [SLURM] #SBATCH --cpus-per-task=1
+different_rounds_result/1_round/sample_1_round.sh:10: [SLURM] #SBATCH --account=genai-mingjieliu
+different_rounds_result/1_round/sample_1_round.sh:11: [SLURM] #SBATCH --qos=genai-mingjieliu
+different_rounds_result/1_round/sample_1_round.sh:12: [SLURM] #SBATCH --partition=hpg-turin
+different_rounds_result/1_round/sample_1_round.sh:13: [SLURM] #SBATCH --gpus=1
+different_rounds_result/1_round/sample_1_round.sh:14: [SLURM] #SBATCH --mem-per-cpu=5gb
+different_rounds_result/1_round/sample_1_round.sh:15: [SLURM] #SBATCH --time=01:00:00
+different_rounds_result/2_rounds/filter_remove_duplicate.sh:2: [SLURM] #SBATCH --output=filter_remove_duplicate.out
+different_rounds_result/2_rounds/filter_remove_duplicate.sh:3: [SLURM] #SBATCH --error=filter_remove_duplicate.err
+different_rounds_result/2_rounds/filter_remove_duplicate.sh:4: [SLURM] #SBATCH --mail-type=FAIL,END
+different_rounds_result/2_rounds/filter_remove_duplicate.sh:5: [SLURM] #SBATCH --mail-user=mail@ufl.edu
+different_rounds_result/2_rounds/filter_remove_duplicate.sh:6: [SLURM] #SBATCH --nodes=1
+different_rounds_result/2_rounds/filter_remove_duplicate.sh:7: [SLURM] #SBATCH --ntasks=1
+different_rounds_result/2_rounds/filter_remove_duplicate.sh:8: [SLURM] #SBATCH --distribution=cyclic:cyclic
+different_rounds_result/2_rounds/filter_remove_duplicate.sh:9: [SLURM] #SBATCH --cpus-per-task=2
+different_rounds_result/2_rounds/filter_remove_duplicate.sh:10: [SLURM] #SBATCH --account=mingjieliu
+different_rounds_result/2_rounds/filter_remove_duplicate.sh:11: [SLURM] #SBATCH --qos=mingjieliu
+different_rounds_result/2_rounds/filter_remove_duplicate.sh:12: [SLURM] #SBATCH --partition=hpg-turin
+different_rounds_result/2_rounds/filter_remove_duplicate.sh:13: [SLURM] #SBATCH --gpus=1
+different_rounds_result/2_rounds/filter_remove_duplicate.sh:14: [SLURM] #SBATCH --mem-per-cpu=10gb
+different_rounds_result/2_rounds/filter_remove_duplicate.sh:15: [SLURM] #SBATCH --time=03:00:00
+different_rounds_result/2_rounds/mae_gap.sh:2: [SLURM] #SBATCH --job-name=mae_gap
+different_rounds_result/2_rounds/mae_gap.sh:3: [SLURM] #SBATCH --output=mae_gap.out
+different_rounds_result/2_rounds/mae_gap.sh:4: [SLURM] #SBATCH --mail-type=FAIL,END
+different_rounds_result/2_rounds/mae_gap.sh:5: [SLURM] #SBATCH --mail-user=mail@ufl.edu
+different_rounds_result/2_rounds/mae_gap.sh:6: [SLURM] #SBATCH --nodes=1
+different_rounds_result/2_rounds/mae_gap.sh:7: [SLURM] #SBATCH --ntasks=1
+different_rounds_result/2_rounds/mae_gap.sh:8: [SLURM] #SBATCH --cpus-per-task=1
+different_rounds_result/2_rounds/mae_gap.sh:9: [SLURM] #SBATCH --ntasks-per-node=1
+different_rounds_result/2_rounds/mae_gap.sh:10: [SLURM] #SBATCH --qos=mingjieliu
+different_rounds_result/2_rounds/mae_gap.sh:11: [SLURM] #SBATCH --distribution=cyclic:cyclic
+different_rounds_result/2_rounds/mae_gap.sh:12: [SLURM] #SBATCH --mem-per-cpu=10gb
+different_rounds_result/2_rounds/mae_gap.sh:13: [SLURM] #SBATCH --partition=hpg-turin
+different_rounds_result/2_rounds/mae_gap.sh:14: [SLURM] #SBATCH --gpus=1
+different_rounds_result/2_rounds/mae_gap.sh:15: [SLURM] #SBATCH --time=00:05:00
+different_rounds_result/2_rounds/mae_gap.sh:16: [SLURM] #SBATCH --account=mingjieliu
+different_rounds_result/2_rounds/sample_2_round.sh:2: [SLURM] #SBATCH --output=sample_2_round.out
+different_rounds_result/2_rounds/sample_2_round.sh:3: [SLURM] #SBATCH --error=sample_2_round.err
+different_rounds_result/2_rounds/sample_2_round.sh:4: [SLURM] #SBATCH --mail-type=FAIL,END
+different_rounds_result/2_rounds/sample_2_round.sh:5: [SLURM] #SBATCH --mail-user=mail@ufl.edu
+different_rounds_result/2_rounds/sample_2_round.sh:6: [SLURM] #SBATCH --nodes=1
+different_rounds_result/2_rounds/sample_2_round.sh:7: [SLURM] #SBATCH --ntasks=1
+different_rounds_result/2_rounds/sample_2_round.sh:8: [SLURM] #SBATCH --distribution=cyclic:cyclic
+different_rounds_result/2_rounds/sample_2_round.sh:9: [SLURM] #SBATCH --cpus-per-task=1
+different_rounds_result/2_rounds/sample_2_round.sh:10: [SLURM] #SBATCH --account=mingjieliu
+different_rounds_result/2_rounds/sample_2_round.sh:11: [SLURM] #SBATCH --qos=mingjieliu
+different_rounds_result/2_rounds/sample_2_round.sh:12: [SLURM] #SBATCH --partition=hpg-turin
+different_rounds_result/2_rounds/sample_2_round.sh:13: [SLURM] #SBATCH --gpus=1
+different_rounds_result/2_rounds/sample_2_round.sh:14: [SLURM] #SBATCH --mem-per-cpu=5gb
+different_rounds_result/2_rounds/sample_2_round.sh:15: [SLURM] #SBATCH --time=01:00:00
+different_rounds_result/3_rounds/filter_remove_duplicate.sh:2: [SLURM] #SBATCH --output=filter_remove_duplicate.out
+different_rounds_result/3_rounds/filter_remove_duplicate.sh:3: [SLURM] #SBATCH --error=filter_remove_duplicate.err
+different_rounds_result/3_rounds/filter_remove_duplicate.sh:4: [SLURM] #SBATCH --mail-type=FAIL,END
+different_rounds_result/3_rounds/filter_remove_duplicate.sh:5: [SLURM] #SBATCH --mail-user=mail@ufl.edu
+different_rounds_result/3_rounds/filter_remove_duplicate.sh:6: [SLURM] #SBATCH --nodes=1
+different_rounds_result/3_rounds/filter_remove_duplicate.sh:7: [SLURM] #SBATCH --ntasks=1
+different_rounds_result/3_rounds/filter_remove_duplicate.sh:8: [SLURM] #SBATCH --distribution=cyclic:cyclic
+different_rounds_result/3_rounds/filter_remove_duplicate.sh:9: [SLURM] #SBATCH --cpus-per-task=2
+different_rounds_result/3_rounds/filter_remove_duplicate.sh:10: [SLURM] #SBATCH --account=mingjieliu
+different_rounds_result/3_rounds/filter_remove_duplicate.sh:11: [SLURM] #SBATCH --qos=mingjieliu
+different_rounds_result/3_rounds/filter_remove_duplicate.sh:12: [SLURM] #SBATCH --partition=hpg-turin
+different_rounds_result/3_rounds/filter_remove_duplicate.sh:13: [SLURM] #SBATCH --gpus=1
+different_rounds_result/3_rounds/filter_remove_duplicate.sh:14: [SLURM] #SBATCH --mem-per-cpu=10gb
+different_rounds_result/3_rounds/filter_remove_duplicate.sh:15: [SLURM] #SBATCH --time=01:00:00
+different_rounds_result/3_rounds/mae_gap.sh:2: [SLURM] #SBATCH --job-name=mae_gap
+different_rounds_result/3_rounds/mae_gap.sh:3: [SLURM] #SBATCH --output=mae_gap.out
+different_rounds_result/3_rounds/mae_gap.sh:4: [SLURM] #SBATCH --mail-type=FAIL,END
+different_rounds_result/3_rounds/mae_gap.sh:5: [SLURM] #SBATCH --mail-user=mail@ufl.edu
+different_rounds_result/3_rounds/mae_gap.sh:6: [SLURM] #SBATCH --nodes=1
+different_rounds_result/3_rounds/mae_gap.sh:7: [SLURM] #SBATCH --ntasks=1
+different_rounds_result/3_rounds/mae_gap.sh:8: [SLURM] #SBATCH --cpus-per-task=1
+different_rounds_result/3_rounds/mae_gap.sh:9: [SLURM] #SBATCH --ntasks-per-node=1
+different_rounds_result/3_rounds/mae_gap.sh:10: [SLURM] #SBATCH --qos=mingjieliu
+different_rounds_result/3_rounds/mae_gap.sh:11: [SLURM] #SBATCH --distribution=cyclic:cyclic
+different_rounds_result/3_rounds/mae_gap.sh:12: [SLURM] #SBATCH --mem-per-cpu=10gb
+different_rounds_result/3_rounds/mae_gap.sh:13: [SLURM] #SBATCH --partition=hpg-turin
+different_rounds_result/3_rounds/mae_gap.sh:14: [SLURM] #SBATCH --gpus=1
+different_rounds_result/3_rounds/mae_gap.sh:15: [SLURM] #SBATCH --time=00:05:00
+different_rounds_result/3_rounds/mae_gap.sh:16: [SLURM] #SBATCH --account=mingjieliu
+different_rounds_result/3_rounds/sample_3_round.sh:2: [SLURM] #SBATCH --output=sample_3_round.out
+different_rounds_result/3_rounds/sample_3_round.sh:3: [SLURM] #SBATCH --error=sample_3_round.err
+different_rounds_result/3_rounds/sample_3_round.sh:4: [SLURM] #SBATCH --mail-type=FAIL,END
+different_rounds_result/3_rounds/sample_3_round.sh:5: [SLURM] #SBATCH --mail-user=mail@ufl.edu
+different_rounds_result/3_rounds/sample_3_round.sh:6: [SLURM] #SBATCH --nodes=1
+different_rounds_result/3_rounds/sample_3_round.sh:7: [SLURM] #SBATCH --ntasks=1
+different_rounds_result/3_rounds/sample_3_round.sh:8: [SLURM] #SBATCH --distribution=cyclic:cyclic
+different_rounds_result/3_rounds/sample_3_round.sh:9: [SLURM] #SBATCH --cpus-per-task=1
+different_rounds_result/3_rounds/sample_3_round.sh:10: [SLURM] #SBATCH --account=mingjieliu
+different_rounds_result/3_rounds/sample_3_round.sh:11: [SLURM] #SBATCH --qos=mingjieliu
+different_rounds_result/3_rounds/sample_3_round.sh:12: [SLURM] #SBATCH --partition=hpg-turin
+different_rounds_result/3_rounds/sample_3_round.sh:13: [SLURM] #SBATCH --gpus=1
+different_rounds_result/3_rounds/sample_3_round.sh:14: [SLURM] #SBATCH --mem-per-cpu=5gb
+different_rounds_result/3_rounds/sample_3_round.sh:15: [SLURM] #SBATCH --time=01:00:00
+different_rounds_result/4_rounds/filter_remove_duplicate.sh:2: [SLURM] #SBATCH --output=filter_remove_duplicate.out
+different_rounds_result/4_rounds/filter_remove_duplicate.sh:3: [SLURM] #SBATCH --error=filter_remove_duplicate.err
+different_rounds_result/4_rounds/filter_remove_duplicate.sh:4: [SLURM] #SBATCH --mail-type=FAIL,END
+different_rounds_result/4_rounds/filter_remove_duplicate.sh:5: [SLURM] #SBATCH --mail-user=mail@ufl.edu
+different_rounds_result/4_rounds/filter_remove_duplicate.sh:6: [SLURM] #SBATCH --nodes=1
+different_rounds_result/4_rounds/filter_remove_duplicate.sh:7: [SLURM] #SBATCH --ntasks=1
+different_rounds_result/4_rounds/filter_remove_duplicate.sh:8: [SLURM] #SBATCH --distribution=cyclic:cyclic
+different_rounds_result/4_rounds/filter_remove_duplicate.sh:9: [SLURM] #SBATCH --cpus-per-task=2
+different_rounds_result/4_rounds/filter_remove_duplicate.sh:10: [SLURM] #SBATCH --account=mingjieliu
+different_rounds_result/4_rounds/filter_remove_duplicate.sh:11: [SLURM] #SBATCH --qos=mingjieliu
+different_rounds_result/4_rounds/filter_remove_duplicate.sh:12: [SLURM] #SBATCH --partition=hpg-turin
+different_rounds_result/4_rounds/filter_remove_duplicate.sh:13: [SLURM] #SBATCH --gpus=1
+different_rounds_result/4_rounds/filter_remove_duplicate.sh:14: [SLURM] #SBATCH --mem-per-cpu=10gb
+different_rounds_result/4_rounds/filter_remove_duplicate.sh:15: [SLURM] #SBATCH --time=01:00:00
+different_rounds_result/4_rounds/mae_gap.sh:2: [SLURM] #SBATCH --job-name=mae_gap
+different_rounds_result/4_rounds/mae_gap.sh:3: [SLURM] #SBATCH --output=mae_gap.out
+different_rounds_result/4_rounds/mae_gap.sh:4: [SLURM] #SBATCH --mail-type=FAIL,END
+different_rounds_result/4_rounds/mae_gap.sh:5: [SLURM] #SBATCH --mail-user=mail@ufl.edu
+different_rounds_result/4_rounds/mae_gap.sh:6: [SLURM] #SBATCH --nodes=1
+different_rounds_result/4_rounds/mae_gap.sh:7: [SLURM] #SBATCH --ntasks=1
+different_rounds_result/4_rounds/mae_gap.sh:8: [SLURM] #SBATCH --cpus-per-task=1
+different_rounds_result/4_rounds/mae_gap.sh:9: [SLURM] #SBATCH --ntasks-per-node=1
+different_rounds_result/4_rounds/mae_gap.sh:10: [SLURM] #SBATCH --qos=mingjieliu
+different_rounds_result/4_rounds/mae_gap.sh:11: [SLURM] #SBATCH --distribution=cyclic:cyclic
+different_rounds_result/4_rounds/mae_gap.sh:12: [SLURM] #SBATCH --mem-per-cpu=10gb
+different_rounds_result/4_rounds/mae_gap.sh:13: [SLURM] #SBATCH --partition=hpg-turin
+different_rounds_result/4_rounds/mae_gap.sh:14: [SLURM] #SBATCH --gpus=1
+different_rounds_result/4_rounds/mae_gap.sh:15: [SLURM] #SBATCH --time=00:05:00
+different_rounds_result/4_rounds/mae_gap.sh:16: [SLURM] #SBATCH --account=mingjieliu
+different_rounds_result/4_rounds/sample_4_round.sh:2: [SLURM] #SBATCH --output=sample_4_round.out
+different_rounds_result/4_rounds/sample_4_round.sh:3: [SLURM] #SBATCH --error=sample_4_round.err
+different_rounds_result/4_rounds/sample_4_round.sh:4: [SLURM] #SBATCH --mail-type=FAIL,END
+different_rounds_result/4_rounds/sample_4_round.sh:5: [SLURM] #SBATCH --mail-user=mail@ufl.edu
+different_rounds_result/4_rounds/sample_4_round.sh:6: [SLURM] #SBATCH --nodes=1
+different_rounds_result/4_rounds/sample_4_round.sh:7: [SLURM] #SBATCH --ntasks=1
+different_rounds_result/4_rounds/sample_4_round.sh:8: [SLURM] #SBATCH --distribution=cyclic:cyclic
+different_rounds_result/4_rounds/sample_4_round.sh:9: [SLURM] #SBATCH --cpus-per-task=1
+different_rounds_result/4_rounds/sample_4_round.sh:10: [SLURM] #SBATCH --account=mingjieliu
+different_rounds_result/4_rounds/sample_4_round.sh:11: [SLURM] #SBATCH --qos=mingjieliu
+different_rounds_result/4_rounds/sample_4_round.sh:12: [SLURM] #SBATCH --partition=hpg-turin
+different_rounds_result/4_rounds/sample_4_round.sh:13: [SLURM] #SBATCH --gpus=1
+different_rounds_result/4_rounds/sample_4_round.sh:14: [SLURM] #SBATCH --mem-per-cpu=5gb
+different_rounds_result/4_rounds/sample_4_round.sh:15: [SLURM] #SBATCH --time=01:00:00
+different_rounds_result/job_process.sh:3: [SLURM] #SBATCH --job-name=jnb
+different_rounds_result/job_process.sh:4: [SLURM] #SBATCH --output=jnb.out
+different_rounds_result/job_process.sh:5: [SLURM] #SBATCH --mail-type=FAIL,END
+different_rounds_result/job_process.sh:6: [SLURM] #SBATCH --mail-user=mail@ufl.edu
+different_rounds_result/job_process.sh:7: [SLURM] #SBATCH --nodes=1
+different_rounds_result/job_process.sh:8: [SLURM] #SBATCH --ntasks=1
+different_rounds_result/job_process.sh:9: [SLURM] #SBATCH --cpus-per-task=1
+different_rounds_result/job_process.sh:10: [SLURM] #SBATCH --ntasks-per-node=1
+different_rounds_result/job_process.sh:11: [SLURM] #SBATCH --account=genai-mingjieliu
+different_rounds_result/job_process.sh:12: [SLURM] #SBATCH --qos=genai-mingjieliu
+different_rounds_result/job_process.sh:13: [SLURM] ##SBATCH --partition=hpg-dev
+different_rounds_result/job_process.sh:14: [SLURM] #SBATCH --distribution=cyclic:cyclic
+different_rounds_result/job_process.sh:15: [SLURM] #SBATCH --mem-per-cpu=10gb
+different_rounds_result/job_process.sh:16: [SLURM] #SBATCH --time=01:00:00
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step1.sh:2: [SLURM] #SBATCH --output=step1_%j.out
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step1.sh:3: [SLURM] #SBATCH --error=step1_%j.err
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step1.sh:4: [SLURM] #SBATCH --mail-type=FAIL,END
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step1.sh:5: [SLURM] #SBATCH --mail-user=mail@ufl.edu
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step1.sh:6: [SLURM] #SBATCH --nodes=1
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step1.sh:7: [SLURM] #SBATCH --ntasks=1
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step1.sh:8: [SLURM] #SBATCH --distribution=cyclic:cyclic
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step1.sh:9: [SLURM] #SBATCH --cpus-per-task=8
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step1.sh:10: [SLURM] #SBATCH --account=genai-mingjieliu
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step1.sh:11: [SLURM] #SBATCH --qos=genai-mingjieliu
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step1.sh:12: [SLURM] #SBATCH --partition=hpg-turin
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step1.sh:13: [SLURM] #SBATCH --gpus=1
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step1.sh:14: [SLURM] #SBATCH --mem-per-cpu=10gb
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step1.sh:15: [SLURM] #SBATCH --time=1-00:00:00
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step2.sh:2: [SLURM] #SBATCH --output=step2_%j.out
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step2.sh:3: [SLURM] #SBATCH --error=step2_%j.err
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step2.sh:4: [SLURM] #SBATCH --mail-type=FAIL,END
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step2.sh:5: [SLURM] #SBATCH --mail-user=mail@ufl.edu
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step2.sh:6: [SLURM] #SBATCH --nodes=1
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step2.sh:7: [SLURM] #SBATCH --ntasks=1
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step2.sh:8: [SLURM] #SBATCH --distribution=cyclic:cyclic
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step2.sh:9: [SLURM] #SBATCH --cpus-per-task=2
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step2.sh:10: [SLURM] #SBATCH --account=genai-mingjieliu
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step2.sh:11: [SLURM] #SBATCH --qos=genai-mingjieliu
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step2.sh:12: [SLURM] #SBATCH --partition=hpg-turin
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step2.sh:13: [SLURM] #SBATCH --gpus=1
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step2.sh:14: [SLURM] #SBATCH --mem-per-cpu=5gb
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step2.sh:15: [SLURM] #SBATCH --time=1-00:00:00
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step3.sh:2: [SLURM] #SBATCH --output=step3_%j.out
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step3.sh:3: [SLURM] #SBATCH --error=step3_%j.err
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step3.sh:4: [SLURM] #SBATCH --mail-type=FAIL,END
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step3.sh:5: [SLURM] #SBATCH --mail-user=mail@ufl.edu
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step3.sh:6: [SLURM] #SBATCH --nodes=1
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step3.sh:7: [SLURM] #SBATCH --ntasks=1
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step3.sh:8: [SLURM] #SBATCH --distribution=cyclic:cyclic
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step3.sh:9: [SLURM] #SBATCH --cpus-per-task=2
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step3.sh:10: [SLURM] #SBATCH --account=genai-mingjieliu
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step3.sh:11: [SLURM] #SBATCH --qos=genai-mingjieliu
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step3.sh:12: [SLURM] #SBATCH --partition=hpg-turin
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step3.sh:13: [SLURM] #SBATCH --gpus=1
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step3.sh:14: [SLURM] #SBATCH --mem-per-cpu=10gb
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step3.sh:15: [SLURM] #SBATCH --time=12:00:00
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step3.sh:99: [SLURM] scancel -n r1-s4-dft 2>/dev/null || true
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step3.sh:100: [SLURM] scancel -n r1-s5-merge 2>/dev/null || true
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step3.sh:104: [SLURM] job2=$(sbatch --parsable --job-name=r1-s2-retry$NEXT_ATTEMPT step2.sh)
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step3.sh:108: [SLURM] job3=$(sbatch --parsable --job-name=r1-s3-retry$NEXT_ATTEMPT --dependency=afterok:$job2 step3.sh)
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step3.sh:112: [SLURM] job4=$(sbatch --parsable --job-name=r1-s4-dft --dependency=afterok:$job3 step4.sh)
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step3.sh:115: [SLURM] job5=$(sbatch --parsable --job-name=r1-s5-merge --dependency=afterok:$job4 step5.sh)
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step4.sh:2: [SLURM] #SBATCH --output=step4_%j.out
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step4.sh:3: [SLURM] #SBATCH --error=step4_%j.err
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step4.sh:4: [SLURM] #SBATCH --mail-type=FAIL,END
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step4.sh:5: [SLURM] #SBATCH --mail-user=mail@ufl.edu
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step4.sh:6: [SLURM] #SBATCH --nodes=1
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step4.sh:7: [SLURM] #SBATCH --ntasks=1
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step4.sh:8: [SLURM] #SBATCH --distribution=cyclic:cyclic
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step4.sh:9: [SLURM] #SBATCH --cpus-per-task=1
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step4.sh:10: [SLURM] #SBATCH --account=genai-mingjieliu
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step4.sh:11: [SLURM] #SBATCH --qos=genai-mingjieliu
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step4.sh:12: [SLURM] #SBATCH --mem-per-cpu=2gb
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step4.sh:13: [SLURM] #SBATCH --time=1-00:00:00
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step4.sh:87: [SLURM] squeue -j $job_id &>/dev/null
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step4.sh:128: [SLURM] echo "  squeue -j $FIRST_JOB-$LAST_JOB"
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step5.sh:2: [SLURM] #SBATCH --output=step5_%j.out
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step5.sh:3: [SLURM] #SBATCH --error=step5_%j.err
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step5.sh:4: [SLURM] #SBATCH --mail-type=FAIL,END
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step5.sh:5: [SLURM] #SBATCH --mail-user=mail@ufl.edu
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step5.sh:6: [SLURM] #SBATCH --nodes=1
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step5.sh:7: [SLURM] #SBATCH --ntasks=1
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step5.sh:8: [SLURM] #SBATCH --distribution=cyclic:cyclic
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step5.sh:9: [SLURM] #SBATCH --cpus-per-task=1
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step5.sh:10: [SLURM] #SBATCH --account=genai-mingjieliu
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step5.sh:11: [SLURM] #SBATCH --qos=genai-mingjieliu
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step5.sh:12: [SLURM] #SBATCH --mem-per-cpu=5gb
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step5.sh:13: [SLURM] #SBATCH --time=01:00:00
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step5.sh:85: [SLURM] job2=$(sbatch --parsable --job-name=r1-s2-dftretry$NEXT_DFT_ATTEMPT step2.sh)
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step5.sh:88: [SLURM] job3=$(sbatch --parsable --job-name=r1-s3-dftretry$NEXT_DFT_ATTEMPT --dependency=afterok:$job2 step3.sh)
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step5.sh:91: [SLURM] job4=$(sbatch --parsable --job-name=r1-s4-dft --dependency=afterok:$job3 step4.sh)
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/step5.sh:94: [SLURM] job5=$(sbatch --parsable --job-name=r1-s5-merge --dependency=afterok:$job4 step5.sh)
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/submit_pipeline.sh:5: [slurm_ident] # Automatically chains all 5 steps using Slurm dependencies
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/submit_pipeline.sh:12: [SLURM] job1=$(sbatch --parsable --job-name=r1-s1-train step1.sh)
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/submit_pipeline.sh:17: [SLURM] job2=$(sbatch --parsable --job-name=r1-s2-gen --dependency=afterok:$job1 step2.sh)
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/submit_pipeline.sh:22: [SLURM] job3=$(sbatch --parsable --job-name=r1-s3-filter --dependency=afterok:$job2 step3.sh)
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/submit_pipeline.sh:29: [SLURM] job4=$(sbatch --parsable --job-name=r1-s4-dft --dependency=afterok:$job3 step4.sh)
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round1/submit_pipeline.sh:35: [SLURM] job5=$(sbatch --parsable --job-name=r1-s5-merge --dependency=afterok:$job4 step5.sh)
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step1.sh:2: [SLURM] #SBATCH --output=step1_%j.out
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step1.sh:3: [SLURM] #SBATCH --error=step1_%j.err
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step1.sh:4: [SLURM] #SBATCH --mail-type=FAIL,END
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step1.sh:5: [SLURM] #SBATCH --mail-user=mail@ufl.edu
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step1.sh:6: [SLURM] #SBATCH --nodes=1
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step1.sh:7: [SLURM] #SBATCH --ntasks=1
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step1.sh:8: [SLURM] #SBATCH --distribution=cyclic:cyclic
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step1.sh:9: [SLURM] #SBATCH --cpus-per-task=8
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step1.sh:10: [SLURM] #SBATCH --account=mingjieliu
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step1.sh:11: [SLURM] #SBATCH --qos=mingjieliu
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step1.sh:12: [SLURM] #SBATCH --partition=hpg-turin
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step1.sh:13: [SLURM] #SBATCH --gpus=1
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step1.sh:14: [SLURM] #SBATCH --mem-per-cpu=10gb
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step1.sh:15: [SLURM] #SBATCH --time=1-00:00:00
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step2.sh:2: [SLURM] #SBATCH --output=step2_%j.out
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step2.sh:3: [SLURM] #SBATCH --error=step2_%j.err
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step2.sh:4: [SLURM] #SBATCH --mail-type=FAIL,END
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step2.sh:5: [SLURM] #SBATCH --mail-user=mail@ufl.edu
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step2.sh:6: [SLURM] #SBATCH --nodes=1
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step2.sh:7: [SLURM] #SBATCH --ntasks=1
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step2.sh:8: [SLURM] #SBATCH --distribution=cyclic:cyclic
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step2.sh:9: [SLURM] #SBATCH --cpus-per-task=2
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step2.sh:10: [SLURM] #SBATCH --account=genai-mingjieliu
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step2.sh:11: [SLURM] #SBATCH --qos=genai-mingjieliu
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step2.sh:12: [SLURM] #SBATCH --partition=hpg-turin
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step2.sh:13: [SLURM] #SBATCH --gpus=1
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step2.sh:14: [SLURM] #SBATCH --mem-per-cpu=5gb
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step2.sh:15: [SLURM] #SBATCH --time=1-00:00:00
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step3.sh:2: [SLURM] #SBATCH --output=step3_%j.out
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step3.sh:3: [SLURM] #SBATCH --error=step3_%j.err
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step3.sh:4: [SLURM] #SBATCH --mail-type=FAIL,END
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step3.sh:5: [SLURM] #SBATCH --mail-user=mail@ufl.edu
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step3.sh:6: [SLURM] #SBATCH --nodes=1
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step3.sh:7: [SLURM] #SBATCH --ntasks=1
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step3.sh:8: [SLURM] #SBATCH --distribution=cyclic:cyclic
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step3.sh:9: [SLURM] #SBATCH --cpus-per-task=2
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step3.sh:10: [SLURM] #SBATCH --account=genai-mingjieliu
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step3.sh:11: [SLURM] #SBATCH --qos=genai-mingjieliu
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step3.sh:12: [SLURM] #SBATCH --partition=hpg-turin
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step3.sh:13: [SLURM] #SBATCH --gpus=1
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step3.sh:14: [SLURM] #SBATCH --mem-per-cpu=10gb
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step3.sh:15: [SLURM] #SBATCH --time=12:00:00
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step3.sh:99: [SLURM] scancel -n r2-s4-dft 2>/dev/null || true
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step3.sh:100: [SLURM] scancel -n r2-s5-merge 2>/dev/null || true
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step3.sh:104: [SLURM] job2=$(sbatch --parsable --job-name=r2-s2-retry$NEXT_ATTEMPT step2.sh)
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step3.sh:108: [SLURM] job3=$(sbatch --parsable --job-name=r2-s3-retry$NEXT_ATTEMPT --dependency=afterok:$job2 step3.sh)
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step3.sh:112: [SLURM] job4=$(sbatch --parsable --job-name=r2-s4-dft --dependency=afterok:$job3 step4.sh)
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step3.sh:115: [SLURM] job5=$(sbatch --parsable --job-name=r2-s5-merge --dependency=afterok:$job4 step5.sh)
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step4.sh:2: [SLURM] #SBATCH --output=step4_%j.out
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step4.sh:3: [SLURM] #SBATCH --error=step4_%j.err
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step4.sh:4: [SLURM] #SBATCH --mail-type=FAIL,END
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step4.sh:5: [SLURM] #SBATCH --mail-user=mail@ufl.edu
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step4.sh:6: [SLURM] #SBATCH --nodes=1
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step4.sh:7: [SLURM] #SBATCH --ntasks=1
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step4.sh:8: [SLURM] #SBATCH --distribution=cyclic:cyclic
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step4.sh:9: [SLURM] #SBATCH --cpus-per-task=1
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step4.sh:10: [SLURM] #SBATCH --account=genai-mingjieliu
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step4.sh:11: [SLURM] #SBATCH --qos=genai-mingjieliu
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step4.sh:12: [SLURM] #SBATCH --mem-per-cpu=2gb
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step4.sh:13: [SLURM] #SBATCH --time=1-00:00:00
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step4.sh:87: [SLURM] squeue -j $job_id &>/dev/null
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step4.sh:128: [SLURM] echo "  squeue -j $FIRST_JOB-$LAST_JOB"
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step5.sh:2: [SLURM] #SBATCH --output=step5_%j.out
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step5.sh:3: [SLURM] #SBATCH --error=step5_%j.err
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step5.sh:4: [SLURM] #SBATCH --mail-type=FAIL,END
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step5.sh:5: [SLURM] #SBATCH --mail-user=mail@ufl.edu
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step5.sh:6: [SLURM] #SBATCH --nodes=1
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step5.sh:7: [SLURM] #SBATCH --ntasks=1
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step5.sh:8: [SLURM] #SBATCH --distribution=cyclic:cyclic
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step5.sh:9: [SLURM] #SBATCH --cpus-per-task=1
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step5.sh:10: [SLURM] #SBATCH --account=genai-mingjieliu
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step5.sh:11: [SLURM] #SBATCH --qos=genai-mingjieliu
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step5.sh:12: [SLURM] #SBATCH --mem-per-cpu=5gb
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step5.sh:13: [SLURM] #SBATCH --time=01:00:00
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step5.sh:85: [SLURM] job2=$(sbatch --parsable --job-name=r2-s2-dftretry$NEXT_DFT_ATTEMPT step2.sh)
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step5.sh:88: [SLURM] job3=$(sbatch --parsable --job-name=r2-s3-dftretry$NEXT_DFT_ATTEMPT --dependency=afterok:$job2 step3.sh)
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step5.sh:91: [SLURM] job4=$(sbatch --parsable --job-name=r2-s4-dft --dependency=afterok:$job3 step4.sh)
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/step5.sh:94: [SLURM] job5=$(sbatch --parsable --job-name=r2-s5-merge --dependency=afterok:$job4 step5.sh)
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/submit_pipeline.sh:10: [SLURM] job2=$(sbatch --parsable --job-name=r2-s2-gen step2.sh)
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/submit_pipeline.sh:14: [SLURM] job3=$(sbatch --parsable --job-name=r2-s3-filter --dependency=afterok:$job2 step3.sh)
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/submit_pipeline.sh:18: [SLURM] job4=$(sbatch --parsable --job-name=r2-s4-dft --dependency=afterok:$job3 step4.sh)
+mcp/active_learning/propmolflow_gap_focus_2_rounds/round2/submit_pipeline.sh:22: [SLURM] job5=$(sbatch --parsable --job-name=r2-s5-merge --dependency=afterok:$job4 step5.sh)
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step1.sh:2: [SLURM] #SBATCH --output=step1_%j.out
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step1.sh:3: [SLURM] #SBATCH --error=step1_%j.err
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step1.sh:4: [SLURM] #SBATCH --mail-type=FAIL,END
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step1.sh:5: [SLURM] #SBATCH --mail-user=mail@ufl.edu
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step1.sh:6: [SLURM] #SBATCH --nodes=1
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step1.sh:7: [SLURM] #SBATCH --ntasks=1
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step1.sh:8: [SLURM] #SBATCH --distribution=cyclic:cyclic
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step1.sh:9: [SLURM] #SBATCH --cpus-per-task=8
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step1.sh:10: [SLURM] #SBATCH --account=mingjieliu
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step1.sh:11: [SLURM] #SBATCH --qos=mingjieliu
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step1.sh:12: [SLURM] #SBATCH --partition=hpg-turin
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step1.sh:13: [SLURM] #SBATCH --gpus=1
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step1.sh:14: [SLURM] #SBATCH --mem-per-cpu=10gb
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step1.sh:15: [SLURM] #SBATCH --time=1-00:00:00
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step2.sh:2: [SLURM] #SBATCH --output=step2_%j.out
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step2.sh:3: [SLURM] #SBATCH --error=step2_%j.err
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step2.sh:4: [SLURM] #SBATCH --mail-type=FAIL,END
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step2.sh:5: [SLURM] #SBATCH --mail-user=mail@ufl.edu
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step2.sh:6: [SLURM] #SBATCH --nodes=1
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step2.sh:7: [SLURM] #SBATCH --ntasks=1
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step2.sh:8: [SLURM] #SBATCH --distribution=cyclic:cyclic
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step2.sh:9: [SLURM] #SBATCH --cpus-per-task=2
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step2.sh:10: [SLURM] #SBATCH --account=mingjieliu
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step2.sh:11: [SLURM] #SBATCH --qos=mingjieliu
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step2.sh:12: [SLURM] #SBATCH --partition=hpg-turin
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step2.sh:13: [SLURM] #SBATCH --gpus=1
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step2.sh:14: [SLURM] #SBATCH --mem-per-cpu=5gb
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step2.sh:15: [SLURM] #SBATCH --time=1-00:00:00
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step3.sh:2: [SLURM] #SBATCH --output=step3_%j.out
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step3.sh:3: [SLURM] #SBATCH --error=step3_%j.err
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step3.sh:4: [SLURM] #SBATCH --mail-type=FAIL,END
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step3.sh:5: [SLURM] #SBATCH --mail-user=mail@ufl.edu
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step3.sh:6: [SLURM] #SBATCH --nodes=1
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step3.sh:7: [SLURM] #SBATCH --ntasks=1
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step3.sh:8: [SLURM] #SBATCH --distribution=cyclic:cyclic
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step3.sh:9: [SLURM] #SBATCH --cpus-per-task=2
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step3.sh:10: [SLURM] #SBATCH --account=mingjieliu
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step3.sh:11: [SLURM] #SBATCH --qos=mingjieliu
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step3.sh:12: [SLURM] #SBATCH --partition=hpg-turin
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step3.sh:13: [SLURM] #SBATCH --gpus=1
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step3.sh:14: [SLURM] #SBATCH --mem-per-cpu=10gb
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step3.sh:15: [SLURM] #SBATCH --time=12:00:00
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step3.sh:99: [SLURM] scancel -n r1-s4-dft 2>/dev/null || true
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step3.sh:100: [SLURM] scancel -n r1-s5-merge 2>/dev/null || true
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step3.sh:104: [SLURM] job2=$(sbatch --parsable --job-name=r1-s2-retry$NEXT_ATTEMPT step2.sh)
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step3.sh:108: [SLURM] job3=$(sbatch --parsable --job-name=r1-s3-retry$NEXT_ATTEMPT --dependency=afterok:$job2 step3.sh)
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step3.sh:112: [SLURM] job4=$(sbatch --parsable --job-name=r1-s4-dft --dependency=afterok:$job3 step4.sh)
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step3.sh:115: [SLURM] job5=$(sbatch --parsable --job-name=r1-s5-merge --dependency=afterok:$job4 step5.sh)
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step4.sh:2: [SLURM] #SBATCH --output=step4_%j.out
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step4.sh:3: [SLURM] #SBATCH --error=step4_%j.err
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step4.sh:4: [SLURM] #SBATCH --mail-type=FAIL,END
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step4.sh:5: [SLURM] #SBATCH --mail-user=mail@ufl.edu
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step4.sh:6: [SLURM] #SBATCH --nodes=1
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step4.sh:7: [SLURM] #SBATCH --ntasks=1
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step4.sh:8: [SLURM] #SBATCH --distribution=cyclic:cyclic
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step4.sh:9: [SLURM] #SBATCH --cpus-per-task=1
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step4.sh:10: [SLURM] #SBATCH --account=mingjieliu
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step4.sh:11: [SLURM] #SBATCH --qos=mingjieliu
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step4.sh:12: [SLURM] #SBATCH --mem-per-cpu=2gb
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step4.sh:13: [SLURM] #SBATCH --time=1-00:00:00
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step4.sh:87: [SLURM] squeue -j $job_id &>/dev/null
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step4.sh:128: [SLURM] echo "  squeue -j $FIRST_JOB-$LAST_JOB"
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step5.sh:2: [SLURM] #SBATCH --output=step5_%j.out
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step5.sh:3: [SLURM] #SBATCH --error=step5_%j.err
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step5.sh:4: [SLURM] #SBATCH --mail-type=FAIL,END
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step5.sh:5: [SLURM] #SBATCH --mail-user=mail@ufl.edu
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step5.sh:6: [SLURM] #SBATCH --nodes=1
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step5.sh:7: [SLURM] #SBATCH --ntasks=1
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step5.sh:8: [SLURM] #SBATCH --distribution=cyclic:cyclic
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step5.sh:9: [SLURM] #SBATCH --cpus-per-task=1
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step5.sh:10: [SLURM] #SBATCH --account=mingjieliu
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step5.sh:11: [SLURM] #SBATCH --qos=mingjieliu
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step5.sh:12: [SLURM] #SBATCH --mem-per-cpu=5gb
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step5.sh:13: [SLURM] #SBATCH --time=01:00:00
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step5.sh:85: [SLURM] job2=$(sbatch --parsable --job-name=r1-s2-dftretry$NEXT_DFT_ATTEMPT step2.sh)
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step5.sh:88: [SLURM] job3=$(sbatch --parsable --job-name=r1-s3-dftretry$NEXT_DFT_ATTEMPT --dependency=afterok:$job2 step3.sh)
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step5.sh:91: [SLURM] job4=$(sbatch --parsable --job-name=r1-s4-dft --dependency=afterok:$job3 step4.sh)
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/step5.sh:94: [SLURM] job5=$(sbatch --parsable --job-name=r1-s5-merge --dependency=afterok:$job4 step5.sh)
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/submit_pipeline.sh:5: [slurm_ident] # Automatically chains all 5 steps using Slurm dependencies
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/submit_pipeline.sh:12: [SLURM] job1=$(sbatch --parsable --job-name=r1-s1-train step1.sh)
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/submit_pipeline.sh:17: [SLURM] job2=$(sbatch --parsable --job-name=r1-s2-gen --dependency=afterok:$job1 step2.sh)
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/submit_pipeline.sh:22: [SLURM] job3=$(sbatch --parsable --job-name=r1-s3-filter --dependency=afterok:$job2 step3.sh)
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/submit_pipeline.sh:29: [SLURM] job4=$(sbatch --parsable --job-name=r1-s4-dft --dependency=afterok:$job3 step4.sh)
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round1/submit_pipeline.sh:35: [SLURM] job5=$(sbatch --parsable --job-name=r1-s5-merge --dependency=afterok:$job4 step5.sh)
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step1.sh:2: [SLURM] #SBATCH --output=step1_%j.out
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step1.sh:3: [SLURM] #SBATCH --error=step1_%j.err
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step1.sh:4: [SLURM] #SBATCH --mail-type=FAIL,END
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step1.sh:5: [SLURM] #SBATCH --mail-user=mail@ufl.edu
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step1.sh:6: [SLURM] #SBATCH --nodes=1
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step1.sh:7: [SLURM] #SBATCH --ntasks=1
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step1.sh:8: [SLURM] #SBATCH --distribution=cyclic:cyclic
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step1.sh:9: [SLURM] #SBATCH --cpus-per-task=8
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step1.sh:10: [SLURM] #SBATCH --account=mingjieliu
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step1.sh:11: [SLURM] #SBATCH --qos=mingjieliu
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step1.sh:12: [SLURM] #SBATCH --partition=hpg-turin
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step1.sh:13: [SLURM] #SBATCH --gpus=1
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step1.sh:14: [SLURM] #SBATCH --mem-per-cpu=10gb
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step1.sh:15: [SLURM] #SBATCH --time=1-00:00:00
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step2.sh:2: [SLURM] #SBATCH --output=step2_%j.out
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step2.sh:3: [SLURM] #SBATCH --error=step2_%j.err
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step2.sh:4: [SLURM] #SBATCH --mail-type=FAIL,END
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step2.sh:5: [SLURM] #SBATCH --mail-user=mail@ufl.edu
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step2.sh:6: [SLURM] #SBATCH --nodes=1
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step2.sh:7: [SLURM] #SBATCH --ntasks=1
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step2.sh:8: [SLURM] #SBATCH --distribution=cyclic:cyclic
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step2.sh:9: [SLURM] #SBATCH --cpus-per-task=2
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step2.sh:10: [SLURM] #SBATCH --account=mingjieliu
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step2.sh:11: [SLURM] #SBATCH --qos=mingjieliu
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step2.sh:12: [SLURM] #SBATCH --partition=hpg-turin
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step2.sh:13: [SLURM] #SBATCH --gpus=1
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step2.sh:14: [SLURM] #SBATCH --mem-per-cpu=5gb
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step2.sh:15: [SLURM] #SBATCH --time=1-00:00:00
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step3.sh:2: [SLURM] #SBATCH --output=step3_%j.out
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step3.sh:3: [SLURM] #SBATCH --error=step3_%j.err
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step3.sh:4: [SLURM] #SBATCH --mail-type=FAIL,END
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step3.sh:5: [SLURM] #SBATCH --mail-user=mail@ufl.edu
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step3.sh:6: [SLURM] #SBATCH --nodes=1
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step3.sh:7: [SLURM] #SBATCH --ntasks=1
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step3.sh:8: [SLURM] #SBATCH --distribution=cyclic:cyclic
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step3.sh:9: [SLURM] #SBATCH --cpus-per-task=2
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step3.sh:10: [SLURM] #SBATCH --account=mingjieliu
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step3.sh:11: [SLURM] #SBATCH --qos=mingjieliu
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step3.sh:12: [SLURM] #SBATCH --partition=hpg-turin
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step3.sh:13: [SLURM] #SBATCH --gpus=1
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step3.sh:14: [SLURM] #SBATCH --mem-per-cpu=10gb
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step3.sh:15: [SLURM] #SBATCH --time=12:00:00
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step3.sh:99: [SLURM] scancel -n r2-s4-dft 2>/dev/null || true
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step3.sh:100: [SLURM] scancel -n r2-s5-merge 2>/dev/null || true
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step3.sh:104: [SLURM] job2=$(sbatch --parsable --job-name=r2-s2-retry$NEXT_ATTEMPT step2.sh)
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step3.sh:108: [SLURM] job3=$(sbatch --parsable --job-name=r2-s3-retry$NEXT_ATTEMPT --dependency=afterok:$job2 step3.sh)
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step3.sh:112: [SLURM] job4=$(sbatch --parsable --job-name=r2-s4-dft --dependency=afterok:$job3 step4.sh)
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step3.sh:115: [SLURM] job5=$(sbatch --parsable --job-name=r2-s5-merge --dependency=afterok:$job4 step5.sh)
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step4.sh:2: [SLURM] #SBATCH --output=step4_%j.out
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step4.sh:3: [SLURM] #SBATCH --error=step4_%j.err
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step4.sh:4: [SLURM] #SBATCH --mail-type=FAIL,END
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step4.sh:5: [SLURM] #SBATCH --mail-user=mail@ufl.edu
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step4.sh:6: [SLURM] #SBATCH --nodes=1
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step4.sh:7: [SLURM] #SBATCH --ntasks=1
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step4.sh:8: [SLURM] #SBATCH --distribution=cyclic:cyclic
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step4.sh:9: [SLURM] #SBATCH --cpus-per-task=1
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step4.sh:10: [SLURM] #SBATCH --account=mingjieliu
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step4.sh:11: [SLURM] #SBATCH --qos=mingjieliu
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step4.sh:12: [SLURM] #SBATCH --mem-per-cpu=2gb
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step4.sh:13: [SLURM] #SBATCH --time=1-00:00:00
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step4.sh:87: [SLURM] squeue -j $job_id &>/dev/null
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step4.sh:128: [SLURM] echo "  squeue -j $FIRST_JOB-$LAST_JOB"
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step5.sh:2: [SLURM] #SBATCH --output=step5_%j.out
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step5.sh:3: [SLURM] #SBATCH --error=step5_%j.err
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step5.sh:4: [SLURM] #SBATCH --mail-type=FAIL,END
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step5.sh:5: [SLURM] #SBATCH --mail-user=mail@ufl.edu
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step5.sh:6: [SLURM] #SBATCH --nodes=1
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step5.sh:7: [SLURM] #SBATCH --ntasks=1
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step5.sh:8: [SLURM] #SBATCH --distribution=cyclic:cyclic
+mcp/active_learning/propmolflow_gap_focus_3_rounds/round2/step5.sh:9: [SLURM] #SBATCH --cpus-per-task=1

@@ -1,0 +1,346 @@
+hooks/route-remote-prompt.cjs:36: [hint_c] : 'Default remote-execution route: use the RunBeacon job_start MCP tool first for non-interactive work on another machine. Pass the complete remote command verbatim and the selected SSH target, then call job_wait exactly
+install.sh:101: [MCP] codex mcp add remote-job-monitor --env MCP_SERVER_MODE=true --env LOG_LEVEL=warn -- "$node_bin" "$server_path"
+install.sh:116: [MCP] mcpServers: {
+install.sh:120: [MCP] env: { MCP_SERVER_MODE: 'true', LOG_LEVEL: 'warn' },
+runner/internal/runner/types.go:6: [hint_d] ProtocolVersion = 1
+scripts/acceptance/codex-command.mjs:16: [hint_c] '--approve-for-me',
+scripts/codex-command-test.mjs:24: [hint_c] '--approve-for-me',
+scripts/installer-smoke-test.mjs:57: [MCP] const server = config.mcpServers?.['remote-job-monitor'];
+scripts/installer-smoke-test.mjs:65: [MCP] MCP_SERVER_MODE: 'true',
+scripts/lifecycle-mcp-smoke-test.mjs:7: [MCP] import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+scripts/lifecycle-mcp-smoke-test.mjs:8: [MCP] import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+scripts/lifecycle-mcp-smoke-test.mjs:62: [MCP] MCP_SERVER_MODE: 'true',
+scripts/lifecycle-mcp-smoke-test.mjs:106: [hint_c] assert.equal(toolNames.has('job_approval'), false);
+scripts/lifecycle-mcp-smoke-test.mjs:211: [hint_c] const approvalStarted = await client.callTool({
+scripts/lifecycle-mcp-smoke-test.mjs:215: [hint_c] args: ['-e', "console.log('RUNBEACON_APPROVAL_OK')", 'npm publish'],
+scripts/lifecycle-mcp-smoke-test.mjs:217: [hint_c] label: 'approval-capability-smoke',
+scripts/lifecycle-mcp-smoke-test.mjs:221: [hint_c] approvalStarted.structuredContent?.job?.execution?.phase,
+scripts/lifecycle-mcp-smoke-test.mjs:222: [hint_c] 'awaiting_approval'
+scripts/lifecycle-mcp-smoke-test.mjs:224: [hint_c] const approvalPrivate = approvalStarted._meta?.['runbeacon/approval'];
+scripts/lifecycle-mcp-smoke-test.mjs:225: [hint_c] assert.equal(typeof approvalPrivate?.capability, 'string');
+scripts/lifecycle-mcp-smoke-test.mjs:227: [hint_c] approvalPrivate?.jobId,
+scripts/lifecycle-mcp-smoke-test.mjs:228: [hint_c] approvalStarted.structuredContent.job.id
+scripts/lifecycle-mcp-smoke-test.mjs:232: [hint_c] content: approvalStarted.content,
+scripts/lifecycle-mcp-smoke-test.mjs:233: [hint_c] structuredContent: approvalStarted.structuredContent,
+scripts/lifecycle-mcp-smoke-test.mjs:235: [hint_c] new RegExp(approvalPrivate.capability)
+scripts/lifecycle-mcp-smoke-test.mjs:237: [hint_c] const invalidApproval = await client.callTool({
+scripts/lifecycle-mcp-smoke-test.mjs:238: [hint_c] name: 'job_approval',
+scripts/lifecycle-mcp-smoke-test.mjs:240: [hint_c] jobId: approvalPrivate.jobId,
+scripts/lifecycle-mcp-smoke-test.mjs:241: [hint_c] decision: 'approve',
+scripts/lifecycle-mcp-smoke-test.mjs:245: [hint_c] assert.equal(invalidApproval.isError, true);
+scripts/lifecycle-mcp-smoke-test.mjs:246: [hint_c] const approved = await client.callTool({
+scripts/lifecycle-mcp-smoke-test.mjs:247: [hint_c] name: 'job_approval',
+scripts/lifecycle-mcp-smoke-test.mjs:249: [hint_c] jobId: approvalPrivate.jobId,
+scripts/lifecycle-mcp-smoke-test.mjs:250: [hint_c] decision: 'approve',
+scripts/lifecycle-mcp-smoke-test.mjs:251: [hint_c] capability: approvalPrivate.capability,
+scripts/lifecycle-mcp-smoke-test.mjs:254: [hint_c] assert.notEqual(approved.isError, true);
+scripts/lifecycle-mcp-smoke-test.mjs:255: [hint_c] const approvalCompleted = await client.callTool({
+scripts/lifecycle-mcp-smoke-test.mjs:258: [hint_c] jobId: approvalPrivate.jobId,
+scripts/lifecycle-mcp-smoke-test.mjs:263: [hint_c] assert.equal(approvalCompleted.structuredContent?.job?.state, 'succeeded');
+scripts/lifecycle-mcp-smoke-test.mjs:265: [hint_c] approvalCompleted.structuredContent.job.tail
+scripts/lifecycle-mcp-smoke-test.mjs:268: [hint_c] /RUNBEACON_APPROVAL_OK/
+scripts/package-smoke-test.mjs:99: [MCP] assert.equal(pluginManifest.mcpServers, './.mcp.json');
+src/cli/runbeacon.ts:62: [hint_c] case 'approve':
+src/cli/runbeacon.ts:63: [hint_c] print(await client.approve(requiredArg(args, 0, 'jobId')));
+src/cli/runbeacon.ts:66: [hint_c] print(await client.rejectApproval(requiredArg(args, 0, 'jobId')));
+src/cli/runbeacon.ts:217: [hint_c] requireApproval: { [risk]: enabled === 'on' },
+src/cli/runbeacon.ts:301: [hint_c] if (request.method === 'POST' && url.pathname === '/api/approve') {
+src/cli/runbeacon.ts:302: [hint_c] json(response, await client.approve(jobId));
+src/cli/runbeacon.ts:306: [hint_c] json(response, await client.rejectApproval(jobId));
+src/cli/runbeacon.ts:323: [hint_c,hint_d] return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RunBeacon</title><style>:root{color-scheme:light dark;font-family:system-ui,sans-serif}bo
+src/cli/runbeacon.ts:341: [hint_b] function numberOption(args: string[], name: string, fallback: number): number {
+src/cli/runbeacon.ts:343: [hint_b] return Number.isFinite(value) && value > 0 ? Math.trunc(value) : fallback;
+src/cli/runbeacon.ts:346: [hint_c] const helpText = `RunBeacon 3 CLI\n\nrunbeacon jobs [--limit N]\nrunbeacon show <jobId>\nrunbeacon wait <jobId> [--timeout-ms N]\nrunbeacon events <jobId>\nrunbeacon cancel <jobId>\nrunbeacon approve <jobId>\nrunbeacon r
+src/daemon/github-publish-runner.ts:380: [hint_b] fallback: number,
+src/daemon/github-publish-runner.ts:384: [hint_b] const parsed = value === undefined ? fallback : Number(value);
+src/daemon/lifecycle-daemon.ts:27: [MCP] process.env.MCP_SERVER_MODE = 'true';
+src/daemon/lifecycle-daemon.ts:101: [hint_b] function envNumber(name: string, legacy: string, fallback: number): number {
+src/daemon/lifecycle-daemon.ts:102: [hint_b] return Number(runBeaconEnv(name, legacy) || fallback);
+src/daemon/lifecycle-daemon.ts:206: [hint_c] case 'approval':
+src/daemon/lifecycle-daemon.ts:211: [hint_c] ? manager.rejectApproval(String(args.jobId))
+src/daemon/lifecycle-daemon.ts:212: [hint_c] : manager.approve(String(args.jobId))
+src/daemon/lifecycle-daemon.ts:215: [hint_c] case 'approval_context':
+src/daemon/lifecycle-daemon.ts:219: [hint_c] manager.approvalContext(String(args.jobId))
+src/lifecycle/Adapters.ts:6: [slurm_ident] case 'slurm':
+src/lifecycle/Adapters.ts:7: [slurm_ident] return slurmCommand(input.command);
+src/lifecycle/Adapters.ts:16: [slurm_ident] if (input.adapter !== 'slurm') return;
+src/lifecycle/Adapters.ts:19: [SLURM] !/^sbatch(?:\s|$)/.test(submit) ||
+src/lifecycle/Adapters.ts:23: [SLURM] 'INVALID_REQUEST: slurm adapter requires an sbatch --parsable command'
+src/lifecycle/Adapters.ts:28: [slurm_ident] function slurmCommand(submitCommand: string): string {
+src/lifecycle/Adapters.ts:31: [slurm_ident] ': "${RUNBEACON_CANCELLATION_ACK_FILE:?Slurm cancellation acknowledgement path is required}"',
+src/lifecycle/Adapters.ts:32: [slurm_ident] ': "${RUNBEACON_TERMINAL_STATE_FILE:?Slurm terminal state path is required}"',
+src/lifecycle/Adapters.ts:33: [slurm_ident] 'rb_slurm_id="$(',
+src/lifecycle/Adapters.ts:36: [slurm_ident] "rb_slurm_id=$(printf '%s' \"$rb_slurm_id\" | head -n 1 | cut -d';' -f1)",
+src/lifecycle/Adapters.ts:37: [slurm_ident] "case \"$rb_slurm_id\" in ''|*[!0-9]*) echo 'Invalid Slurm job id' >&2; exit 64;; esac",
+src/lifecycle/Adapters.ts:38: [slurm_ident] 'printf \'RUNBEACON_EVENT {"phase":"slurm","message":"Slurm job %s submitted"}\\n\' "$rb_slurm_id"',
+src/lifecycle/Adapters.ts:40: [SLURM] '  if ! scancel "$rb_slurm_id" >/dev/null 2>&1; then echo "scancel failed for $rb_slurm_id" >&2; exit 70; fi',
+src/lifecycle/Adapters.ts:43: [SLURM] '    rb_queue=$(squeue -h -j "$rb_slurm_id" 2>/dev/null || true)',
+src/lifecycle/Adapters.ts:44: [SLURM] '    rb_cancel_state=$(sacct -n -X -j "$rb_slurm_id" --format=State -P 2>/dev/null | head -n 1 | cut -d\'|\' -f1 | cut -d+ -f1)',
+src/lifecycle/Adapters.ts:49: [SLURM] '  echo "scancel could not be verified for $rb_slurm_id" >&2',
+src/lifecycle/Adapters.ts:53: [SLURM] 'while squeue -h -j "$rb_slurm_id" 2>/dev/null | grep -q .; do',
+src/lifecycle/Adapters.ts:54: [SLURM] '  rb_state=$(squeue -h -j "$rb_slurm_id" -o \'%T\' 2>/dev/null | head -n 1 || true)',
+src/lifecycle/Adapters.ts:55: [slurm_ident] '  printf \'RUNBEACON_EVENT {"phase":"slurm","message":"Slurm %s: %s"}\\n\' "$rb_slurm_id" "$rb_state"',
+src/lifecycle/Adapters.ts:58: [SLURM] 'rb_state=$(sacct -n -X -j "$rb_slurm_id" --format=State -P 2>/dev/null | head -n 1 | cut -d\'|\' -f1 | cut -d+ -f1)',
+src/lifecycle/Adapters.ts:59: [slurm_ident] 'printf \'RUNBEACON_EVENT {"phase":"slurm","message":"Slurm %s finished: %s"}\\n\' "$rb_slurm_id" "$rb_state"',
+src/lifecycle/DaemonClient.ts:17: [hint_c] ApprovalContext,
+src/lifecycle/DaemonClient.ts:72: [hint_c] approve(jobId: string): Promise<JobSnapshot> | JobSnapshot;
+src/lifecycle/DaemonClient.ts:73: [hint_c] rejectApproval(jobId: string): Promise<JobSnapshot> | JobSnapshot;
+src/lifecycle/DaemonClient.ts:74: [hint_c] approvalContext(jobId: string): Promise<ApprovalContext> | ApprovalContext;
+src/lifecycle/DaemonClient.ts:138: [MCP] MCP_SERVER_MODE: 'true',
+src/lifecycle/DaemonClient.ts:221: [hint_c] approve(jobId: string): Promise<JobSnapshot> {
+src/lifecycle/DaemonClient.ts:222: [hint_c] return this.request('approval', { jobId, decision: 'approve' });
+src/lifecycle/DaemonClient.ts:225: [hint_c] rejectApproval(jobId: string): Promise<JobSnapshot> {
+src/lifecycle/DaemonClient.ts:226: [hint_c] return this.request('approval', { jobId, decision: 'reject' });
+src/lifecycle/DaemonClient.ts:229: [hint_c] approvalContext(jobId: string): Promise<ApprovalContext> {
+src/lifecycle/DaemonClient.ts:230: [hint_c] return this.request('approval_context', { jobId });
+src/lifecycle/DashboardApp.ts:70: [hint_d] let watchGeneration = 0;
+src/lifecycle/DashboardApp.ts:75: [hint_c] let approvalCapability;
+src/lifecycle/DashboardApp.ts:88: [hint_c] const captureApproval = (value, jobId) => {
+src/lifecycle/DashboardApp.ts:89: [hint_c] const candidate = privateMetadata(value)?.['runbeacon/approval'];
+src/lifecycle/DashboardApp.ts:91: [hint_c] approvalCapability = candidate;
+src/lifecycle/DashboardApp.ts:94: [hint_c] const hasApproval = (jobId) => approvalCapability?.jobId === jobId &&
+src/lifecycle/DashboardApp.ts:95: [hint_c] Date.parse(approvalCapability.expiresAt || '') > Date.now();
+src/lifecycle/DashboardApp.ts:113: [hint_c] approvalCapability = undefined;
+src/lifecycle/DashboardApp.ts:116: [hint_c] captureApproval(message.params, focusedJobId);
+src/lifecycle/DashboardApp.ts:216: [hint_c] const approval = execution.phase !== 'awaiting_approval' ? ''
+src/lifecycle/DashboardApp.ts:217: [hint_c] : hasApproval(job.id)
+src/lifecycle/DashboardApp.ts:219: [hint_c] '<button data-approval="approve" data-job="' + escapeHtml(job.id) + '">Approve</button>' +
+src/lifecycle/DashboardApp.ts:220: [hint_c] '<button data-approval="reject" data-job="' + escapeHtml(job.id) + '">Reject</button>' +
+src/lifecycle/DashboardApp.ts:222: [hint_c] : '<div class="meta">Approval required</div>';
+src/lifecycle/DashboardApp.ts:231: [hint_c] output + approval + cancel + '</section>';
+src/lifecycle/DashboardApp.ts:237: [MCP] return request('tools/call', { name, arguments:args });
+src/lifecycle/DashboardApp.ts:251: [hint_c] approvalCapability = undefined;
+src/lifecycle/DashboardApp.ts:257: [hint_c] if (current?.execution?.phase === 'awaiting_approval' && !hasApproval(requestedJobId)) {
+src/lifecycle/DashboardApp.ts:259: [hint_c] captureApproval(dashboardResponse, requestedJobId);
+src/lifecycle/DashboardApp.ts:289: [hint_c] const approvalButton = event.target.closest('button[data-approval]');
+src/lifecycle/DashboardApp.ts:290: [hint_c] if (approvalButton) {
+src/lifecycle/DashboardApp.ts:291: [hint_c] approvalButton.disabled = true;
+src/lifecycle/DashboardApp.ts:293: [hint_c] if (!hasApproval(approvalButton.dataset.job)) throw new Error('approval capability expired');
+src/lifecycle/DashboardApp.ts:294: [hint_c] const response = await callTool('job_approval', {
+src/lifecycle/DashboardApp.ts:295: [hint_c] jobId:approvalButton.dataset.job,
+src/lifecycle/DashboardApp.ts:296: [hint_c] decision:approvalButton.dataset.approval,
+src/lifecycle/DashboardApp.ts:297: [hint_c] capability:approvalCapability.capability,
+src/lifecycle/DashboardApp.ts:299: [hint_c] approvalCapability = undefined;
+src/lifecycle/DashboardApp.ts:341: [hint_c] approvalCapability = undefined;
+src/lifecycle/DashboardApp.ts:343: [hint_c] captureApproval(response, focusedJobId);
+src/lifecycle/GitCredentialManager.ts:29: [hint_c] 'approve',
+src/lifecycle/GitCredentialManager.ts:60: [hint_c] 'approve',
+src/lifecycle/GitCredentialManager.ts:202: [hint_c] action: 'approve' | 'fill' | 'reject',
+src/lifecycle/GitCredentialManager.ts:292: [hint_c] // credential approve will then provide the actionable failure.
+src/lifecycle/JobStore.ts:366: [slurm_ident] raw.adapter === 'slurm' ||
+src/lifecycle/JobStore.ts:491: [hint_c] approval:
+src/lifecycle/JobStore.ts:492: [hint_c] policy?.approval === 'pending' ||
+src/lifecycle/JobStore.ts:493: [hint_c] policy?.approval === 'approved' ||
+src/lifecycle/JobStore.ts:494: [hint_c] policy?.approval === 'rejected' ||
+src/lifecycle/JobStore.ts:495: [hint_c] policy?.approval === 'expired'
+src/lifecycle/JobStore.ts:496: [hint_c] ? policy.approval
+src/lifecycle/JobStore.ts:498: [hint_c] approvedAt:
+src/lifecycle/JobStore.ts:499: [hint_c] typeof policy?.approvedAt === 'string' ? policy.approvedAt : undefined,
+src/lifecycle/LifecycleManager.ts:29: [hint_c] ApprovalContext,
+src/lifecycle/LifecycleManager.ts:170: [hint_b] fallback: number,
+src/lifecycle/LifecycleManager.ts:174: [hint_b] if (!Number.isFinite(value)) return fallback;
+src/lifecycle/LifecycleManager.ts:183: [hint_c] private readonly approvalContexts = new Map<string, ApprovalContext>();
+src/lifecycle/LifecycleManager.ts:350: [slurm_ident] input.adapter === 'slurm' &&
+src/lifecycle/LifecycleManager.ts:354: [SLURM] 'DURABILITY_REQUIRED: slurm requires the durable Runner for verified scancel handling'
+src/lifecycle/LifecycleManager.ts:433: [hint_c] phase: policyDecision.requiresApproval ? 'awaiting_approval' : 'queued',
+src/lifecycle/LifecycleManager.ts:443: [hint_c] approval: policyDecision.requiresApproval ? 'pending' : 'not_required',
+src/lifecycle/LifecycleManager.ts:454: [hint_c] if (policyDecision.requiresApproval) {
+src/lifecycle/LifecycleManager.ts:455: [hint_c] this.approvalContexts.set(id, {
+src/lifecycle/LifecycleManager.ts:467: [hint_c] outcome: policyDecision.requiresApproval ? 'awaiting_approval' : 'queued',
+src/lifecycle/LifecycleManager.ts:473: [hint_c] if (policyDecision.requiresApproval) {
+src/lifecycle/LifecycleManager.ts:476: [hint_c] `Approval required: ${policyDecision.reason}.`,
+src/lifecycle/LifecycleManager.ts:488: [hint_c] approve(jobId: string): JobSnapshot {
+src/lifecycle/LifecycleManager.ts:492: [hint_c] job.execution.phase !== 'awaiting_approval' ||
+src/lifecycle/LifecycleManager.ts:493: [hint_c] job.policy.approval !== 'pending'
+src/lifecycle/LifecycleManager.ts:495: [hint_c] throw new Error('APPROVAL_REQUIRED: job is not awaiting approval');
+src/lifecycle/LifecycleManager.ts:500: [hint_c] const approvalContext = this.approvalContext(jobId);
+src/lifecycle/LifecycleManager.ts:502: [hint_c] job.policy.approval = 'approved';
+src/lifecycle/LifecycleManager.ts:503: [hint_c] job.policy.approvedAt = now.toISOString();
+src/lifecycle/LifecycleManager.ts:505: [hint_c] now.getTime() + this.policyEngine.get().approvalTtlSeconds * 1_000
+src/lifecycle/LifecycleManager.ts:510: [hint_c] action: 'approval',
+src/lifecycle/LifecycleManager.ts:511: [hint_c] outcome: 'approved',
+src/lifecycle/LifecycleManager.ts:515: [hint_c] commandDigest: approvalContext.commandDigest,
+src/lifecycle/LifecycleManager.ts:517: [hint_c] this.approvalContexts.delete(jobId);
+src/lifecycle/LifecycleManager.ts:518: [hint_c] this.touch(job, 'Approval granted.', 'system', 'immediate');
+src/lifecycle/LifecycleManager.ts:523: [hint_c] rejectApproval(jobId: string): JobSnapshot {
+src/lifecycle/LifecycleManager.ts:527: [hint_c] job.execution.phase !== 'awaiting_approval' ||
+src/lifecycle/LifecycleManager.ts:528: [hint_c] job.policy.approval !== 'pending'
+src/lifecycle/LifecycleManager.ts:530: [hint_c] throw new Error('APPROVAL_REQUIRED: job is not awaiting approval');
+src/lifecycle/LifecycleManager.ts:532: [hint_c] const approvalContext = this.approvalContext(jobId);
+src/lifecycle/LifecycleManager.ts:533: [hint_c] job.policy.approval = 'rejected';
+src/lifecycle/LifecycleManager.ts:536: [hint_c] action: 'approval',
+src/lifecycle/LifecycleManager.ts:541: [hint_c] commandDigest: approvalContext.commandDigest,
+src/lifecycle/LifecycleManager.ts:543: [hint_c] this.approvalContexts.delete(jobId);
+src/lifecycle/LifecycleManager.ts:544: [hint_c] this.finish(job, 'cancelled', 'Approval was rejected.');
+src/lifecycle/LifecycleManager.ts:548: [hint_c] approvalContext(jobId: string): ApprovalContext {
+src/lifecycle/LifecycleManager.ts:551: [hint_c] job.execution.phase !== 'awaiting_approval' ||
+src/lifecycle/LifecycleManager.ts:552: [hint_c] job.policy.approval !== 'pending'
+src/lifecycle/LifecycleManager.ts:554: [hint_c] throw new Error('APPROVAL_REQUIRED: job is not awaiting approval');
+src/lifecycle/LifecycleManager.ts:556: [hint_c] const context = this.approvalContexts.get(jobId);
+src/lifecycle/LifecycleManager.ts:558: [hint_c] throw new Error('REMOTE_STATE_LOST: approval context is unavailable');
+src/lifecycle/LifecycleManager.ts:803: [hint_c] this.approvalContexts.clear();
+src/lifecycle/LifecycleManager.ts:887: [hint_c] job.policy.approval === 'approved' &&
+src/lifecycle/LifecycleManager.ts:891: [hint_c] job.policy.approval = 'expired';
+src/lifecycle/LifecycleManager.ts:894: [hint_c] action: 'approval',
+src/lifecycle/LifecycleManager.ts:900: [hint_c] this.finish(job, 'failed', 'APPROVAL_REQUIRED: approval grant expired');
+src/lifecycle/LifecycleManager.ts:1060: [slurm_ident] input.adapter === 'slurm' ? 'external' : 'process_group',
+src/lifecycle/LifecycleManager.ts:1825: [hint_c] this.approvalContexts.delete(job.id);
+src/lifecycle/PolicyEngine.ts:15: [hint_c] requireApproval: Record<Exclude<PolicyRisk, 'standard'>, boolean>;
+src/lifecycle/PolicyEngine.ts:16: [hint_c] approvalTtlSeconds: number;
+src/lifecycle/PolicyEngine.ts:21: [hint_c] requiresApproval: boolean;
+src/lifecycle/PolicyEngine.ts:26: [hint_c] requireApproval?: Partial<PolicyConfig['requireApproval']>;
+src/lifecycle/PolicyEngine.ts:27: [hint_c] approvalTtlSeconds?: number;
+src/lifecycle/PolicyEngine.ts:32: [hint_c] requireApproval: {
+src/lifecycle/PolicyEngine.ts:38: [hint_c] approvalTtlSeconds: 300,
+src/lifecycle/PolicyEngine.ts:80: [hint_c] requiresApproval:
+src/lifecycle/PolicyEngine.ts:81: [hint_c] risk !== 'standard' && this.config.requireApproval[risk] !== false,
+src/lifecycle/PolicyEngine.ts:91: [hint_c] const approvalTtlSeconds = Number.isFinite(input.approvalTtlSeconds)
+src/lifecycle/PolicyEngine.ts:92: [hint_c] ? Math.max(60, Math.min(900, Math.trunc(input.approvalTtlSeconds!)))
+src/lifecycle/PolicyEngine.ts:93: [hint_c] : this.config.approvalTtlSeconds;
+src/lifecycle/PolicyEngine.ts:96: [hint_c] approvalTtlSeconds,
+src/lifecycle/PolicyEngine.ts:97: [hint_c] requireApproval: {
+src/lifecycle/PolicyEngine.ts:98: [hint_c] ...this.config.requireApproval,
+src/lifecycle/PolicyEngine.ts:99: [hint_c] ...(input.requireApproval ?? {}),
+src/lifecycle/PolicyEngine.ts:109: [hint_c] if (value.version !== 1 || !value.requireApproval) throw new Error();
+src/lifecycle/PolicyEngine.ts:112: [hint_c] approvalTtlSeconds: Math.max(
+src/lifecycle/PolicyEngine.ts:114: [hint_c] Math.min(900, Number(value.approvalTtlSeconds) || 300)
+src/lifecycle/PolicyEngine.ts:116: [hint_c] requireApproval: {
+src/lifecycle/PolicyEngine.ts:117: [hint_c] ...DEFAULT_CONFIG.requireApproval,
+src/lifecycle/PolicyEngine.ts:118: [hint_c] ...value.requireApproval,
+src/lifecycle/protocol.ts:2: [hint_d] export const DAEMON_PROTOCOL_VERSION = 5;
+src/lifecycle/protocol.ts:3: [hint_d] export const RUNNER_PROTOCOL_VERSION = 1;
+src/lifecycle/protocol.ts:4: [hint_d] export const JOB_STORE_VERSION = 2;
+src/lifecycle/types.ts:11: [hint_c] | 'awaiting_approval'
+src/lifecycle/types.ts:33: [slurm_ident] export type JobAdapter = 'generic' | 'training' | 'slurm' | 'apple-signing';
+src/lifecycle/types.ts:55: [hint_c] approval: 'not_required' | 'pending' | 'approved' | 'rejected' | 'expired';
+src/lifecycle/types.ts:56: [hint_c] approvedAt?: string;
+src/lifecycle/types.ts:60: [hint_c] export interface ApprovalContext {
+src/mcp/lifecycle-server.ts:5: [MCP] import { Server } from '@modelcontextprotocol/sdk/server/index.js';
+src/mcp/lifecycle-server.ts:6: [MCP] import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+src/mcp/lifecycle-server.ts:20: [MCP] } from '@modelcontextprotocol/sdk/types.js';
+src/mcp/lifecycle-server.ts:46: [hint_c] ApprovalContext,
+src/mcp/lifecycle-server.ts:67: [MCP] process.env.MCP_SERVER_MODE = 'true';
+src/mcp/lifecycle-server.ts:81: [hint_c] const APPROVAL_CAPABILITY_TTL_MS = 5 * 60_000;
+src/mcp/lifecycle-server.ts:82: [hint_c] const MAX_APPROVAL_CAPABILITIES = 1_024;
+src/mcp/lifecycle-server.ts:83: [hint_c] interface ApprovalCapabilityRecord {
+src/mcp/lifecycle-server.ts:88: [hint_c] const approvalCapabilities = new Map<string, ApprovalCapabilityRecord>();
+src/mcp/lifecycle-server.ts:689: [slurm_ident] enum: ['generic', 'training', 'slurm', 'apple-signing'],
+src/mcp/lifecycle-server.ts:912: [hint_c] confirm: {
+src/mcp/lifecycle-server.ts:932: [hint_c] 'Read or update risk policy defaults. This tool cannot approve a job; approvals are available only to the local dashboard or interactive CLI.',
+src/mcp/lifecycle-server.ts:937: [hint_c] requireApproval: {
+src/mcp/lifecycle-server.ts:947: [hint_c] approvalTtlSeconds: {
+src/mcp/lifecycle-server.ts:952: [hint_c] confirm: { type: 'boolean', default: false },
+src/mcp/lifecycle-server.ts:1022: [MCP] server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools }));
+src/mcp/lifecycle-server.ts:1060: [hint_c] function digestApprovalContext(context: ApprovalContext): Buffer {
+src/mcp/lifecycle-server.ts:1074: [hint_c] function pruneApprovalCapabilities(now = Date.now()): void {
+src/mcp/lifecycle-server.ts:1075: [hint_c] for (const [jobId, record] of approvalCapabilities) {
+src/mcp/lifecycle-server.ts:1076: [hint_c] if (record.expiresAt <= now) approvalCapabilities.delete(jobId);
+src/mcp/lifecycle-server.ts:1078: [hint_c] while (approvalCapabilities.size >= MAX_APPROVAL_CAPABILITIES) {
+src/mcp/lifecycle-server.ts:1079: [hint_c] const oldest = approvalCapabilities.keys().next().value as
+src/mcp/lifecycle-server.ts:1083: [hint_c] approvalCapabilities.delete(oldest);
+src/mcp/lifecycle-server.ts:1087: [hint_c] async function issueApprovalMetadata(
+src/mcp/lifecycle-server.ts:1091: [hint_c] job.execution.phase !== 'awaiting_approval' ||
+src/mcp/lifecycle-server.ts:1092: [hint_c] job.policy.approval !== 'pending'
+src/mcp/lifecycle-server.ts:1094: [hint_c] approvalCapabilities.delete(job.id);
+src/mcp/lifecycle-server.ts:1097: [hint_c] pruneApprovalCapabilities();
+src/mcp/lifecycle-server.ts:1098: [hint_c] const context = await manager.approvalContext(job.id);
+src/mcp/lifecycle-server.ts:1100: [hint_c] const expiresAt = Date.now() + APPROVAL_CAPABILITY_TTL_MS;
+src/mcp/lifecycle-server.ts:1101: [hint_c] approvalCapabilities.delete(job.id);
+src/mcp/lifecycle-server.ts:1102: [hint_c] approvalCapabilities.set(job.id, {
+src/mcp/lifecycle-server.ts:1104: [hint_c] contextDigest: digestApprovalContext(context),
+src/mcp/lifecycle-server.ts:1108: [hint_c] 'runbeacon/approval': {
+src/mcp/lifecycle-server.ts:1116: [hint_c] async function consumeApprovalCapability(
+src/mcp/lifecycle-server.ts:1120: [hint_c] pruneApprovalCapabilities();
+src/mcp/lifecycle-server.ts:1121: [hint_c] const record = approvalCapabilities.get(jobId);
+src/mcp/lifecycle-server.ts:1123: [hint_c] approvalCapabilities.delete(jobId);
+src/mcp/lifecycle-server.ts:1125: [hint_c] 'APPROVAL_REQUIRED: approval capability is missing or expired'
+src/mcp/lifecycle-server.ts:1130: [hint_c] throw new Error('APPROVAL_REQUIRED: approval capability is invalid');
+src/mcp/lifecycle-server.ts:1132: [hint_c] const currentContext = await manager.approvalContext(jobId);
+src/mcp/lifecycle-server.ts:1136: [hint_c] digestApprovalContext(currentContext)
+src/mcp/lifecycle-server.ts:1139: [hint_c] approvalCapabilities.delete(jobId);
+src/mcp/lifecycle-server.ts:1140: [hint_c] throw new Error('APPROVAL_REQUIRED: approval context changed');
+src/mcp/lifecycle-server.ts:1142: [hint_c] approvalCapabilities.delete(jobId);
+src/mcp/lifecycle-server.ts:1147: [hint_c] if (job.execution.phase === 'awaiting_approval') status = 'input_required';
+src/mcp/lifecycle-server.ts:1199: [MCP] server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
+src/mcp/lifecycle-server.ts:1437: [hint_c] await issueApprovalMetadata(job)
+src/mcp/lifecycle-server.ts:1450: [hint_c] (!requestedProfile || args.confirm !== true)
+src/mcp/lifecycle-server.ts:1453: [hint_c] 'migrate-host-key requires credentialProfile and confirm=true'
+src/mcp/lifecycle-server.ts:1496: [hint_c] if (args.confirm !== true) {
+src/mcp/lifecycle-server.ts:1498: [hint_c] 'Policy updates require confirm=true; this does not approve any pending job'
+src/mcp/lifecycle-server.ts:1502: [hint_c] requireApproval: resolveRequireApproval(args.requireApproval),
+src/mcp/lifecycle-server.ts:1503: [hint_c] approvalTtlSeconds: optionalNumber(args.approvalTtlSeconds),
+src/mcp/lifecycle-server.ts:1565: [hint_c] await issueApprovalMetadata(job)
+src/mcp/lifecycle-server.ts:1568: [hint_c] case 'job_approval': {
+src/mcp/lifecycle-server.ts:1573: [hint_c] if (decision !== 'approve' && decision !== 'reject') {
+src/mcp/lifecycle-server.ts:1574: [hint_c] throw new Error('Approval decision must be approve or reject');
+src/mcp/lifecycle-server.ts:1576: [hint_c] await consumeApprovalCapability(jobId, capability);
+src/mcp/lifecycle-server.ts:1578: [hint_c] decision === 'approve'
+src/mcp/lifecycle-server.ts:1579: [hint_c] ? await manager.approve(jobId)
+src/mcp/lifecycle-server.ts:1580: [hint_c] : await manager.rejectApproval(jobId);
+src/mcp/lifecycle-server.ts:1583: [hint_c] `Job ${job.id} approval decision recorded.`
+src/mcp/lifecycle-server.ts:1643: [hint_c] job ? await issueApprovalMetadata(job) : undefined
+src/mcp/lifecycle-server.ts:1714: [hint_b] function numericArgument(value: unknown, fallback: number): number {
+src/mcp/lifecycle-server.ts:1715: [hint_b] if (value === undefined) return fallback;
+src/mcp/lifecycle-server.ts:1735: [hint_c] function resolveRequireApproval(
+src/mcp/lifecycle-server.ts:1737: [hint_c] ): PolicyUpdate['requireApproval'] {
+src/mcp/lifecycle-server.ts:1740: [hint_c] throw new Error('requireApproval must be an object');
+src/mcp/lifecycle-server.ts:1743: [hint_c] const result: NonNullable<PolicyUpdate['requireApproval']> = {};
+src/mcp/lifecycle-server.ts:1752: [hint_c] throw new Error(`requireApproval.${risk} must be boolean`);
+src/tests/LifecycleManager.test.ts:776: [hint_b] test('fails closed without algorithm fallback when a profile pins the algorithm', async () => {
+src/tests/LifecycleManager.test.ts:1471: [hint_b] command: 'safe-direct-fallback',
+src/tests/LifecycleManager.test.ts:1552: [hint_c] test('holds privileged work for a local approval bound to the job', async () => {
+src/tests/LifecycleManager.test.ts:1561: [hint_c] expect(started.execution.phase).toBe('awaiting_approval');
+src/tests/LifecycleManager.test.ts:1564: [hint_c] approval: 'pending',
+src/tests/LifecycleManager.test.ts:1566: [hint_c] const approvalContext = manager.approvalContext(started.id);
+src/tests/LifecycleManager.test.ts:1567: [hint_c] expect(approvalContext).toMatchObject({
+src/tests/LifecycleManager.test.ts:1572: [hint_c] expect(approvalContext.commandDigest).toMatch(/^sha256:[0-9a-f]{64}$/);
+src/tests/LifecycleManager.test.ts:1574: [hint_c] approvalContext.commandDigest
+src/tests/LifecycleManager.test.ts:1579: [hint_c] const approved = manager.approve(started.id);
+src/tests/LifecycleManager.test.ts:1580: [hint_c] expect(approved.policy.approval).toBe('approved');
+src/tests/LifecycleManager.test.ts:1581: [hint_c] expect(approved.policy.grantExpiresAt).toBeDefined();
+src/tests/LifecycleManager.test.ts:1584: [hint_c] expect(() => manager.approvalContext(started.id)).toThrow(
+src/tests/LifecycleManager.test.ts:1585: [hint_c] /not awaiting approval/
+src/tests/LifecycleManager.test.ts:1591: [hint_c] 'job_start:awaiting_approval',
+src/tests/LifecycleManager.test.ts:1592: [hint_c] 'approval:approved',
+src/tests/LifecycleManager.test.ts:1601: [hint_c] audit.find((event) => event.action === 'approval')?.commandDigest
+src/tests/LifecycleManager.test.ts:1602: [hint_c] ).toBe(approvalContext.commandDigest);
+src/tests/LifecycleManager.test.ts:1605: [hint_c] test('rejects approval without executing the pending command', async () => {
+src/tests/LifecycleManager.test.ts:1617: [hint_c] const rejected = manager.rejectApproval(started.id);
+src/tests/LifecycleManager.test.ts:1620: [hint_c] expect(rejected.policy.approval).toBe('rejected');
+src/tests/LifecycleManager.test.ts:1689: [slurm_ident] test('wraps Slurm cancellation and requires durable adapter execution', () => {
+src/tests/LifecycleManager.test.ts:1691: [SLURM] command: 'sbatch --parsable train.slurm',
+src/tests/LifecycleManager.test.ts:1692: [slurm_ident] adapter: 'slurm',
+src/tests/LifecycleManager.test.ts:1694: [SLURM] expect(wrapped).toContain('scancel');
+src/tests/LifecycleManager.test.ts:1695: [SLURM] expect(wrapped).toContain('sacct');
+src/tests/LifecycleManager.test.ts:1696: [SLURM] expect(wrapped).toContain('squeue');
+src/tests/LifecycleManager.test.ts:1700: [slurm_ident] adapter: 'slurm',
+src/tests/LifecycleManager.test.ts:1702: [SLURM] ).toThrow(/sbatch --parsable/);
+src/tests/LifecycleManager.test.ts:1707: [SLURM] command: 'sbatch train.slurm',
+src/tests/LifecycleManager.test.ts:1708: [slurm_ident] adapter: 'slurm',
+src/tests/LifecycleManager.test.ts:1712: [slurm_ident] host: 'slurm.example',
+src/tests/LifecycleManager.test.ts:1717: [SLURM] ).toThrow(/sbatch --parsable/);
+src/tests/LifecycleManager.test.ts:1720: [SLURM] command: 'sbatch --parsable train.slurm',
+src/tests/LifecycleManager.test.ts:1721: [slurm_ident] adapter: 'slurm',
+src/tests/LifecycleManager.test.ts:1725: [slurm_ident] host: 'slurm.example',
+src/tests/LifecycleManager.test.ts:1782: [MCP] expect(html).toContain("request('tools/call'");
+src/tests/LifecycleManager.test.ts:1797: [hint_c] expect(html).toContain("callTool('job_approval'");
+src/tests/LifecycleManager.test.ts:1798: [hint_c] expect(html).toContain("['runbeacon/approval']");
+src/tests/LifecycleManager.test.ts:1799: [hint_c] expect(html).toContain('data-approval="approve"');
+src/tests/RunBeaconV3Security.test.ts:53: [hint_c] test('classifies risky work and bounds approval grants to five-minute defaults', () => {
+src/tests/RunBeaconV3Security.test.ts:58: [hint_c] requiresApproval: false,
+src/tests/RunBeaconV3Security.test.ts:70: [hint_c] expect(policy.get().approvalTtlSeconds).toBe(300);
+src/tests/RunBeaconV3Security.test.ts:71: [hint_c] expect(policy.update({ approvalTtlSeconds: 1 }).approvalTtlSeconds).toBe(
+src/tests/RunBeaconV3Security.test.ts:75: [hint_c] policy.update({ approvalTtlSeconds: 10_000 }).approvalTtlSeconds
+src/tests/RunBeaconV3Security.test.ts:200: [slurm_ident] test('builds durable Slurm and Aqua Apple-signing wrappers without passwords', () => {
+src/tests/RunBeaconV3Security.test.ts:201: [slurm_ident] const slurm = commandForAdapter({
+src/tests/RunBeaconV3Security.test.ts:202: [SLURM] command: 'sbatch --parsable train.slurm',
+src/tests/RunBeaconV3Security.test.ts:203: [slurm_ident] adapter: 'slurm',
+src/tests/RunBeaconV3Security.test.ts:205: [SLURM] expect(slurm).toContain('squeue');
+src/tests/RunBeaconV3Security.test.ts:206: [SLURM] expect(slurm).toContain('sacct');
+src/tests/RunBeaconV3Security.test.ts:207: [SLURM] expect(slurm).toContain('scancel');
+src/tests/RunBeaconV3Security.test.ts:208: [slurm_ident] expect(slurm).toContain('RUNBEACON_CANCELLATION_ACK_FILE');
+src/tests/RunBeaconV3Security.test.ts:209: [slurm_ident] expect(slurm).toContain('RUNBEACON_TERMINAL_STATE_FILE');
+src/tests/RunBeaconV3Security.test.ts:210: [slurm_ident] expect(slurm).toContain("printf 'timed_out\\n'");
+src/tests/RunBeaconV3Security.test.ts:211: [SLURM] expect(slurm).toContain('scancel could not be verified');
+src/tests/RunBeaconV3Security.test.ts:212: [slurm_ident] expect(slurm).not.toContain(
+src/tests/RunBeaconV3Security.test.ts:213: [SLURM] 'scancel "$rb_slurm_id" >/dev/null 2>&1 || true'

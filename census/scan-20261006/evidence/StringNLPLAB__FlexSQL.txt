@@ -1,0 +1,361 @@
+claude_harness/src/db_tools.py:5: [MCP] mcp_server.py has no cross-project sys.path dependency.
+claude_harness/src/db_tools.py:22: [hint_d] def truncate_nested_data(data, max_str_len=20):
+claude_harness/src/db_tools.py:504: [hint_d] headers, data_rows, truncate_data=truncate, max_truncate_len=200
+claude_harness/src/launcher.py:3: [slurm_ident] launcher.py — SLURM array job launcher for CCSQL.
+claude_harness/src/launcher.py:5: [slurm_ident] Splits a dataset into N folds and submits a SLURM array job where each task
+claude_harness/src/launcher.py:17: [SLURM] --sbatch_args $'#SBATCH --time=4:00:00\\n#SBATCH --account=def-xiye17_cpu' \\
+claude_harness/src/launcher.py:21: [slurm_ident] The generated SLURM script activates CCSQL's .venv and calls run_fold.py.
+claude_harness/src/launcher.py:81: [slurm_ident] # ── SLURM submission ───────────────────────────────────────────────────────────
+claude_harness/src/launcher.py:84: [SLURM] """Submit a bash script to sbatch and return the job ID."""
+claude_harness/src/launcher.py:87: [SLURM] ["sbatch", "--parsable"],
+claude_harness/src/launcher.py:97: [SLURM] raise ValueError(f"sbatch returned unexpected output: {job_id!r}")
+claude_harness/src/launcher.py:100: [SLURM] print("--- sbatch submission FAILED ---", file=sys.stderr)
+claude_harness/src/launcher.py:108: [slurm_ident] # ── SLURM template ─────────────────────────────────────────────────────────────
+claude_harness/src/launcher.py:110: [slurm_ident] SLURM_TEMPLATE = """\
+claude_harness/src/launcher.py:112: [SLURM] #SBATCH --job-name=ccsql
+claude_harness/src/launcher.py:113: [SLURM] #SBATCH --output={log_dir}/ccsql_%A_%a.log
+claude_harness/src/launcher.py:114: [SLURM] #SBATCH --error={log_dir}/ccsql_%A_%a.err
+claude_harness/src/launcher.py:115: [SLURM] #SBATCH --nodes=1
+claude_harness/src/launcher.py:116: [SLURM] #SBATCH --cpus-per-task=4
+claude_harness/src/launcher.py:117: [SLURM] #SBATCH --mem=16GB
+claude_harness/src/launcher.py:118: [SLURM] #SBATCH --array=0-{array_max}{array_throttle}
+claude_harness/src/launcher.py:121: [slurm_ident] fold_file_path=$(sed -n "$((SLURM_ARRAY_TASK_ID + 1))p" "{folds_list_file}")
+claude_harness/src/launcher.py:122: [slurm_ident] echo "Array task $SLURM_ARRAY_TASK_ID  fold: $fold_file_path"
+claude_harness/src/launcher.py:146: [slurm_ident] description="Launch a SLURM array job for CCSQL (Claude Code text-to-SQL inference).",
+claude_harness/src/launcher.py:152: [slurm_ident] help="Number of parallel SLURM tasks (default: 20)")
+claude_harness/src/launcher.py:156: [SLURM] default="#SBATCH --time=2:00:00\n#SBATCH --account=def-xiye17_cpu",
+claude_harness/src/launcher.py:157: [SLURM] help="Extra #SBATCH directives inserted into the script")
+claude_harness/src/launcher.py:169: [slurm_ident] help="SLURM dependency (e.g. afterok:12345678). Omit for none.")
+claude_harness/src/launcher.py:180: [slurm_ident] log_dir = run_dir / "slurm_logs"
+claude_harness/src/launcher.py:190: [slurm_ident] print(f"--- CCSQL SLURM Launcher ---")
+claude_harness/src/launcher.py:204: [slurm_ident] # ── Build SLURM script ─────────────────────────────────────────────────────
+claude_harness/src/launcher.py:216: [slurm_ident] script = SLURM_TEMPLATE.format(
+claude_harness/src/launcher.py:220: [SLURM] dependency_line=f"#SBATCH --dependency={args.dependency}\n" if args.dependency else "",
+claude_harness/src/launcher.py:232: [slurm_ident] script_path = run_dir / "slurm_job.sh"
+claude_harness/src/launcher.py:234: [slurm_ident] print(f"SLURM script  : {script_path}")
+claude_harness/src/launcher.py:249: [SLURM] print(f"Monitor       : squeue -u $USER")
+claude_harness/src/launcher.py:250: [SLURM] print(f"Cancel all    : scancel {job_id}")
+claude_harness/src/mcp_launcher.py:30: [MCP] SERVER_SCRIPT = CCSQL_ROOT / "src" / "mcp_server.py"
+claude_harness/src/mcp_launcher.py:38: [MCP] class McpServerHandle:
+claude_harness/src/mcp_launcher.py:60: [MCP] FastMCP's /mcp endpoint rejects GET without proper MCP handshake (returns
+claude_harness/src/mcp_launcher.py:79: [MCP] def start_mcp_server(
+claude_harness/src/mcp_launcher.py:85: [MCP] ) -> McpServerHandle:
+claude_harness/src/mcp_launcher.py:164: [MCP] return McpServerHandle(proc=proc, url=url, log_path=log_path or Path("/dev/null"))
+claude_harness/src/mcp_launcher.py:168: [MCP] def running_mcp_server(**kwargs) -> Iterator[McpServerHandle]:
+claude_harness/src/mcp_launcher.py:170: [MCP] handle = start_mcp_server(**kwargs)
+claude_harness/src/mcp_launcher.py:190: [MCP] "mcpServers": {
+claude_harness/src/mcp_launcher.py:212: [MCP] with running_mcp_server(db_path=args.db_path, db_type=args.db_type) as h:
+claude_harness/src/mcp_server.py:36: [MCP] from fastmcp import FastMCP
+claude_harness/src/mcp_server.py:37: [MCP] from fastmcp.server.dependencies import get_http_headers
+claude_harness/src/mcp_server.py:79: [hint_b] via the generated .mcp.json). Stdio transport: fall back to the CCSQL_DB_ID
+claude_harness/src/mcp_server.py:131: [MCP] # ── FastMCP server ─────────────────────────────────────────────────────────────
+claude_harness/src/mcp_server.py:133: [MCP] mcp = FastMCP("snowflake-tools")
+claude_harness/src/mcp_server.py:136: [MCP] @mcp.tool()
+claude_harness/src/mcp_server.py:169: [MCP] @mcp.tool()
+claude_harness/src/mcp_server.py:182: [MCP] @mcp.tool()
+claude_harness/src/mcp_server.py:196: [MCP] @mcp.tool()
+claude_harness/src/mcp_server.py:219: [hint_d] result = format_results_to_markdown(headers, rows, truncate_data=truncate, max_truncate_len=200)
+claude_harness/src/mcp_server.py:228: [MCP] @mcp.tool()
+claude_harness/src/mcp_server.py:251: [MCP] @mcp.tool()
+claude_harness/src/mcp_server.py:287: [MCP] @mcp.tool()
+claude_harness/src/python_interpreter_worker.py:144: [hint_d] max_truncate_len=200,
+claude_harness/src/python_interpreter_worker.py:186: [hint_d] max_truncate_len=200,
+claude_harness/src/python_interpreter_worker.py:254: [MCP] # Extract DB context injected by mcp_server
+claude_harness/src/run_fold.py:22: [MCP] from mcp_launcher import running_mcp_server
+claude_harness/src/run_fold.py:65: [MCP] mcp_log_path = args.output_dir / f"mcp_server_{args.fold.stem}.log"
+claude_harness/src/run_fold.py:72: [MCP] with running_mcp_server(
+claude_harness/src/run_question.py:37: [MCP] from mcp_launcher import running_mcp_server, write_mcp_config
+claude_harness/src/run_question.py:226: [hint_c] def _csv_preview(csv_path: Path, max_rows: int = 10) -> tuple[str, int]:
+claude_harness/src/run_question.py:227: [hint_c] """Return (preview_text, total_row_count)."""
+claude_harness/src/run_question.py:238: [hint_c] preview = header + "\n" + "\n".join(shown)
+claude_harness/src/run_question.py:240: [hint_c] preview += f"\n... ({total - max_rows} more rows not shown)"
+claude_harness/src/run_question.py:241: [hint_c] return preview, total
+claude_harness/src/run_question.py:260: [hint_c] preview, total_rows = _csv_preview(csv_path, max_rows=10)
+claude_harness/src/run_question.py:263: [hint_d] "You are an independent verification agent for a text-to-SQL benchmark. "
+claude_harness/src/run_question.py:283: [hint_c] f"----- CSV OUTPUT ({total_rows} total rows) -----\n{preview}\n\n"
+claude_harness/src/run_question.py:396: [hint_b] # code (e.g. verifier fallbacks) may still read it, so keep setting it.
+claude_harness/src/run_question.py:435: [hint_b] # Execute — try formatted first, fall back to raw
+claude_harness/src/run_question.py:526: [MCP] with running_mcp_server(db_path=args.db_path, db_type="snowflake") as h:
+eval_spider20.sh:12: [hint_d] #     --gold_dir datasets/Spider2/spider2-snow/evaluation_suite/gold \
+eval_spider20.sh:15: [hint_d] # Step 2: Collect CSV files to evaluation folder for easy access
+eval_spider20.sh:17: [hint_d] echo "Step 2: Collecting CSV files to evaluation folder..."
+eval_spider20.sh:20: [hint_d] --output ${infer_folder}/evaluation
+eval_spider20.sh:23: [hint_d] --result_dir ${infer_folder}/evaluation \
+eval_spider20.sh:24: [hint_d] --gold_dir datasets/Spider2/spider2-snow/evaluation_suite/gold \
+src/chat.py:34: [hint_b] else:  # Fallback minimal loader
+src/chat.py:222: [hint_b] logger.info("Found JSON in text without ```json``` wrapper, using fallback extraction")
+src/chat.py:376: [hint_d] iteration = 0
+src/chat.py:744: [hint_b] logger.debug(f"Malformed JSON for {function_name} recovered via fallback (json error: {_json_err})")
+src/get_ddl.py:646: [hint_d] def truncate_nested_data(data, max_str_len=20):
+src/main.py:84: [hint_d] evaluation_agent: Optional[Chat] = None
+src/main.py:225: [hint_c] for plan_idx, plan_item in enumerate(plans):
+src/main.py:226: [hint_c] if plan_idx == args.planning_top_k:
+src/main.py:232: [hint_c] logger.error(f"Unexpected plan format for plan {plan_idx}: expected 3-tuple from plan_clarification, got {len(plan_item)}-tuple. Skipping.")
+src/main.py:236: [hint_c] with open(os.path.join(program_output_dir, f"sub_queries_plan_{plan_idx}.json"), "w") as f:
+src/main.py:320: [hint_c] for plan_idx, plan_item in enumerate(plans):
+src/main.py:321: [hint_c] if plan_idx == args.planning_top_k:
+src/main.py:326: [hint_c] logger.error(f"Unexpected plan format for plan {plan_idx}: expected 3-tuple from planning_no_diverse_generate, got {len(plan_item)}-tuple. Skipping.")
+src/main.py:330: [hint_c] with open(os.path.join(program_output_dir, f"sub_queries_plan_{plan_idx}.json"), "w") as f:
+src/main.py:335: [hint_d] # TODO: Look at this later if we want to do ablation study on this.
+src/main.py:349: [hint_d] evaluation_agent = Chat(
+src/main.py:357: [hint_c] for plan_idx, sub_sqls_for_plan in enumerate(sub_sqls_per_plan):
+src/main.py:363: [hint_c] with open(os.path.join(program_output_dir, f"sub_queries_plan_{plan_idx}.json"), "w") as _f:
+src/main.py:366: [hint_c] logger.info(f"<program plan_idx={plan_idx} program_id={program_candidate_id}> Start generation!")
+src/main.py:368: [hint_c] sub_queries_save_path = os.path.join(program_output_dir, f"sub_queries_plan_{plan_idx}.json")
+src/main.py:374: [hint_c] plan_item = plans[plan_idx]
+src/main.py:382: [hint_c] logger.warning(f"Unexpected plan format for plan {plan_idx}, setting current_plan to None")
+src/main.py:384: [hint_c] program_candidate_id_str = f"{plan_idx}_{program_candidate_id}" if (args.use_2step_batch_planning or args.use_no_diverse_planning) else program_candidate_id
+src/main.py:404: [hint_d] if (args.use_2step_batch_planning or args.use_no_diverse_planning) and evaluation_agent is not None:
+src/main.py:406: [hint_c,hint_d] logger.info(f"[self-eval] plan_idx={plan_idx} program_candidate_id={program_candidate_id} round={_eval_round}: starting evaluation.")
+src/main.py:417: [hint_d] evaluation_agent,
+src/main.py:432: [hint_c] logger.info(f"[self-eval] plan_idx={plan_idx} program_candidate_id={program_candidate_id} round={_eval_round}: makes_sense={makes_sense}, issue_type={issue_type}" + (f", feedback={feedback[:200]}..." if feedback and len(
+src/main.py:434: [hint_c] logger.info(f"[self-eval] plan_idx={plan_idx}: passed.")
+src/main.py:437: [hint_c] logger.info(f"[self-eval] plan_idx={plan_idx} round={_eval_round}: rejected but no feedback, cannot improve. Stopping.")
+src/main.py:441: [hint_c] logger.info(f"[self-eval] plan_idx={plan_idx}: rejected (plan issue). Re-running plan_clarification with feedback.")
+src/main.py:442: [hint_c] plan_input_single = [(plans[plan_idx][0], plans[plan_idx][1])]
+src/main.py:458: [hint_c] plans[plan_idx] = clarified_single[0]
+src/main.py:461: [hint_c] logger.info(f"[self-eval] plan_idx={plan_idx}: plan_clarification with feedback done. Retrying write_solution.")
+src/main.py:462: [hint_c] plan_item_new = plans[plan_idx]
+src/main.py:468: [hint_c] sub_sqls_per_plan[plan_idx] = sub_sqls_plan_new
+src/main.py:469: [hint_c] with open(os.path.join(program_output_dir, f"sub_queries_plan_{plan_idx}.json"), "w") as f:
+src/main.py:471: [hint_c] sub_sqls_for_plan = sub_sqls_per_plan[plan_idx]
+src/main.py:472: [hint_c] current_plan = plans[plan_idx][0] if len(plans[plan_idx]) >= 1 else current_plan
+src/main.py:500: [hint_c] log_prefix=f"[self-eval] q_id={q_id} plan_idx={plan_idx} program_candidate_id={program_candidate_id} (plan-issue): ",
+src/main.py:502: [hint_c] logger.info(f"[self-eval] plan_idx={plan_idx}: write_solution retry complete (after plan_clarification).")
+src/main.py:505: [hint_c,hint_d] logger.info(f"[self-eval] plan_idx={plan_idx}: rejected (implementation issue). Re-running write_solution with evaluation feedback.")
+src/main.py:512: [hint_d] f"### Previous program:\n```{ext}\n{old_program_content}\n```\n\n### Evaluation feedback:\n{feedback}"
+src/main.py:532: [hint_d] evaluation_feedback=full_feedback,
+src/main.py:543: [hint_c] log_prefix=f"[self-eval] q_id={q_id} plan_idx={plan_idx} program_candidate_id={program_candidate_id} (impl-issue): ",
+src/main.py:545: [hint_c] logger.info(f"[self-eval] plan_idx={plan_idx}: write_solution retry complete (with feedback).")
+src/main.py:554: [hint_d] for agent in (sub_sqls_agent, sql_stitching_agent, evaluation_agent):
+src/main.py:614: [hint_d] parser.add_argument('--use_no_diverse_planning', action="store_true", help="ablation of --use_2step_batch_planning: generate top_k plans sequentially with full tool access from the start (no batch diversity, no separate 
+src/main.py:619: [hint_d] parser.add_argument('--use_gold_tables', action="store_true", help="restrict DDL extraction and downstream planning to the gold-labeled tables for each question, skipping schema linking; used for upper-bound evaluation")
+src/main.py:623: [hint_d] parser.add_argument('--eval_gen_config', type=str, default=None, help='JSON string of OpenAI-compatible generation parameters applied to the self-evaluation agent only, e.g. \'{"temperature": 0.0}\'')
+src/main.py:624: [hint_d] parser.add_argument('--max_self_eval_rounds', type=int, default=3, help="maximum number of self-evaluation feedback rounds per program candidate; each round may trigger plan-level or implementation-level repair before gi
+src/main.py:628: [hint_d] parser.add_argument('--no-planning-repair', action='store_true', dest='no_planning_repair', help="ablation of self-evaluation repair: the evaluator only emits a correctness verdict + feedback (no plan/implementation issu
+src/main_slurm_launcher.py:3: [slurm_ident] main_slurm_launcher.py
+src/main_slurm_launcher.py:5: [slurm_ident] Splits a dataset into N folds and submits a SLURM array job where each
+src/main_slurm_launcher.py:14: [slurm_ident] The number of GPUs requested per SLURM task is automatically derived from
+src/main_slurm_launcher.py:20: [slurm_ident] python src/main_slurm_launcher.py \\
+src/main_slurm_launcher.py:31: [slurm_ident] python src/main_slurm_launcher.py \\
+src/main_slurm_launcher.py:116: [SLURM] """Submit a bash script to sbatch and return the job ID."""
+src/main_slurm_launcher.py:119: [SLURM] ["sbatch", "--parsable"],
+src/main_slurm_launcher.py:129: [SLURM] raise ValueError(f"sbatch returned unexpected output: {job_id!r}")
+src/main_slurm_launcher.py:132: [SLURM] print("--- sbatch submission FAILED ---", file=sys.stderr)
+src/main_slurm_launcher.py:149: [slurm_ident] # SLURM script templates
+src/main_slurm_launcher.py:154: [SLURM] #SBATCH --job-name=main2_vllm
+src/main_slurm_launcher.py:155: [SLURM] #SBATCH --output={log_dir}/main2_vllm_%A_%a.log
+src/main_slurm_launcher.py:156: [SLURM] #SBATCH --error={log_dir}/main2_vllm_%A_%a.err
+src/main_slurm_launcher.py:157: [SLURM] #SBATCH --nodes=1
+src/main_slurm_launcher.py:158: [SLURM] #SBATCH --gpus={gpu_name}{num_gpus}
+src/main_slurm_launcher.py:159: [SLURM] #SBATCH --cpus-per-task=8
+src/main_slurm_launcher.py:160: [SLURM] #SBATCH --mem=60GB
+src/main_slurm_launcher.py:161: [SLURM] #SBATCH --array=0-{array_max}{array_throttle}
+src/main_slurm_launcher.py:164: [slurm_ident] fold_file_path=$(sed -n "$((SLURM_ARRAY_TASK_ID + 1))p" "{folds_list_file}")
+src/main_slurm_launcher.py:165: [slurm_ident] echo "Array task $SLURM_ARRAY_TASK_ID  fold: $fold_file_path"
+src/main_slurm_launcher.py:170: [slurm_ident] port=$(( 10000 + SLURM_JOB_ID % 50000 ))
+src/main_slurm_launcher.py:171: [slurm_ident] echo "Using port $port (SLURM_ARRAY_TASK_ID=$SLURM_ARRAY_TASK_ID)"
+src/main_slurm_launcher.py:225: [SLURM] #SBATCH --job-name=main2_api
+src/main_slurm_launcher.py:226: [SLURM] #SBATCH --output={log_dir}/main2_api_%A_%a.log
+src/main_slurm_launcher.py:227: [SLURM] #SBATCH --error={log_dir}/main2_api_%A_%a.err
+src/main_slurm_launcher.py:228: [SLURM] #SBATCH --nodes=1
+src/main_slurm_launcher.py:229: [SLURM] #SBATCH --cpus-per-task=8
+src/main_slurm_launcher.py:230: [SLURM] #SBATCH --mem=120GB
+src/main_slurm_launcher.py:231: [SLURM] #SBATCH --array=0-{array_max}{array_throttle}
+src/main_slurm_launcher.py:234: [slurm_ident] fold_file_path=$(sed -n "$((SLURM_ARRAY_TASK_ID + 1))p" "{folds_list_file}")
+src/main_slurm_launcher.py:235: [slurm_ident] echo "Array task $SLURM_ARRAY_TASK_ID  fold: $fold_file_path"
+src/main_slurm_launcher.py:257: [slurm_ident] "Launch a SLURM array job for agentic text-to-SQL inference. "
+src/main_slurm_launcher.py:276: [SLURM] "#SBATCH --gpus automatically (default: 4)."
+src/main_slurm_launcher.py:279: [SLURM] help="Optional GPU type for #SBATCH --gpus (e.g. v100l, a100). "
+src/main_slurm_launcher.py:284: [slurm_ident] help="Number of parallel SLURM tasks.")
+src/main_slurm_launcher.py:288: [slurm_ident] # SLURM & paths
+src/main_slurm_launcher.py:289: [SLURM] parser.add_argument("--sbatch_args", default="#SBATCH --time=3:00:00",
+src/main_slurm_launcher.py:290: [SLURM] help="Extra #SBATCH directives inserted into the script.")
+src/main_slurm_launcher.py:311: [hint_d] help="Directory of gold .sql files (e.g. datasets/Spider2/spider2-snow/evaluation_suite/gold/sql). "
+src/main_slurm_launcher.py:316: [slurm_ident] parser.add_argument("--slurm_log_dir", default=f"run_{int(time.time())}")
+src/main_slurm_launcher.py:320: [slurm_ident] help="Project root the SLURM task should `cd` into before "
+src/main_slurm_launcher.py:329: [slurm_ident] run_dir = (args.base_dir / args.slurm_log_dir).resolve()
+src/main_slurm_launcher.py:330: [slurm_ident] log_dir = run_dir / "slurm_logs"
+src/main_slurm_launcher.py:340: [slurm_ident] print(f"--- main.py SLURM Launcher ---")
+src/main_slurm_launcher.py:359: [slurm_ident] # ── Build SLURM script ───────────────────────────────────────────────────
+src/main_slurm_launcher.py:405: [SLURM] print(f"Monitor       : squeue -u $USER")
+src/main_slurm_launcher.py:406: [SLURM] print(f"Cancel all    : scancel {job_id}")
+src/planning.py:116: [hint_c] plans_to_revise: List of tuples (plan_idx, plan_text, tables, invalid_tables)
+src/planning.py:130: [hint_c] for plan_idx, plan_text, tables, invalid_tables in plans_to_revise:
+src/planning.py:132: [hint_c] logger.info(f"Revising plan {plan_idx + 1} with invalid tables: {invalid_tables}")
+src/planning.py:184: [hint_c] logger.warning(f"No revision blocks found for plan {plan_idx + 1}, keeping original plan")
+src/planning.py:193: [hint_c] logger.warning(f"Revision response for plan {plan_idx + 1} is not a dictionary, keeping original plan")
+src/planning.py:202: [hint_c] logger.warning(f"Revised plan {plan_idx + 1} has no text, keeping original plan")
+src/planning.py:213: [hint_c] logger.warning(f"Revised plan {plan_idx + 1} still has invalid tables: {still_invalid}, keeping original plan")
+src/planning.py:216: [hint_c] logger.info(f"Successfully revised plan {plan_idx + 1}")
+src/planning.py:220: [hint_c] logger.warning(f"Failed to parse revision JSON for plan {plan_idx + 1}: {e}, keeping original plan")
+src/planning.py:224: [hint_c] logger.error(f"Error revising plan {plan_idx + 1}: {e}", exc_info=True)
+src/planning.py:785: [hint_d] feedback_per_plan: Optional dict mapping plan index to evaluation feedback string;
+src/planning.py:942: [hint_c] for plan_idx, (plan, plan_tables) in enumerate(plans):
+src/planning.py:944: [hint_c] logger.info(f"Clarifying plan {plan_idx + 1}/{len(plans)}")
+src/planning.py:969: [hint_c] if feedback_per_plan and plan_idx in feedback_per_plan:
+src/planning.py:972: [hint_d] "A program was generated from this plan and its output was evaluated. The evaluation found issues:\n\n"
+src/planning.py:973: [hint_c] f"{feedback_per_plan[plan_idx]}\n\n"
+src/planning.py:977: [hint_c] logger.debug(f"Clarification prompt for plan {plan_idx + 1}: {prompt}")
+src/planning.py:990: [hint_c] logger.debug(f"Clarification thoughts for plan {plan_idx + 1}: {response['thoughts']}")
+src/planning.py:991: [hint_c] logger.debug(f"Clarification response for plan {plan_idx + 1}: {response_blocks[0] if response_blocks else 'No blocks'}")
+src/planning.py:994: [hint_c] logger.warning(f"No clarification blocks found for plan {plan_idx + 1}, using original plan")
+src/planning.py:1002: [hint_c] logger.warning(f"Clarification response for plan {plan_idx + 1} is not a dictionary, using original plan")
+src/planning.py:1017: [hint_b] # Fallback: create empty dict with table names as keys
+src/planning.py:1021: [hint_c] logger.warning(f"Plan {plan_idx + 1} has unexpected 'tables' format: {type(plan_tables_raw)}")
+src/planning.py:1042: [hint_c] logger.error(f"Error composing queries for plan {plan_idx + 1}: {e}", exc_info=True)
+src/planning.py:1079: [hint_c] logger.error(f"Error composing queries for plan {plan_idx + 1}: {e}", exc_info=True)
+src/planning.py:1085: [hint_b] # Fallback to original plan if clarified plan is empty
+src/planning.py:1086: [hint_c] logger.warning(f"Clarified plan {plan_idx + 1} is empty, using original plan")
+src/planning.py:1090: [hint_c] logger.warning(f"Failed to parse clarification JSON for plan {plan_idx + 1}: {e}, using original plan")
+src/planning.py:1094: [hint_c] logger.error(f"Error clarifying plan {plan_idx + 1}: {e}", exc_info=True)
+src/planning.py:1115: [hint_d] Ablation of planning_batch_generate + plan_clarification: skips batch generation and
+src/planning.py:1256: [hint_b] logger.warning(f"No code blocks for plan {plan_num}, appending empty fallback")
+src/planning.py:1264: [hint_b] logger.warning(f"Plan {plan_num} response is not a dict, appending empty fallback")
+src/planning.py:1316: [hint_b] logger.warning(f"Failed to parse JSON for plan {plan_num}: {e}, appending empty fallback")
+src/preprocessing/normalize_spider2_snowflake.py:188: [hint_b] # Fallback: build from folder names; keep raw table part if present
+src/preprocessing/remove_null_columns.py:315: [hint_b] # Fallback: check parsed.expressions directly
+src/preprocessing/remove_null_columns.py:581: [hint_b] # Use JSON columns as fallback
+src/prompt_templates.py:403: [hint_c] 1. Confirm each table exists in the Table Overview. Use `list_columns` to inspect columns.
+src/py2sql/py2sf.py:126: [hint_d] os.path.join(db_path, "spider2-snow/evaluation_suite/snowflake_credential.json"), qid,
+src/py2sql/py2sf.py:293: [hint_c] logger.info(f"[Aborting {qid} program {kwargs.get('plan_id')}_{kwargs.get('impl_id')}: another program for this qid already found a consistent translation]")
+src/py2sql/py2sf.py:348: [hint_c] f"{params['qid']}.plan{params['plan_id']}_{params['impl_id']}.log",
+src/py2sql/py2sf.py:353: [hint_c] logger.info(f"Skipping {params['qid']} program {params['plan_id']}_{params['impl_id']}: another program already found a consistent translation")
+src/py2sql/py2sf.py:354: [hint_c] return {"qid": params['qid'], "plan_id": params['plan_id'], "impl_id": params['impl_id'], "success": False, "skipped": True}
+src/py2sql/py2sf.py:364: [hint_c] return {"qid": params['qid'], "plan_id": params['plan_id'], "impl_id": params['impl_id'], "success": success, "skipped": False}
+src/py2sql/py2sf.py:377: [hint_c] print(f"{now()} | qid={result['qid']} program={result['plan_id']}_{result['impl_id']} {status}")
+src/py2sql/py2sf.py:379: [hint_c] print(f"{now()} | Exception qid={params['qid']} program={params['plan_id']}_{params['impl_id']}: {e}")
+src/py2sql/py2sf.py:386: [hint_c] res = {'qid': params['qid'], 'plan_id': params.get('plan_id'), 'impl_id': params.get('impl_id')}
+src/py2sql/py2sf.py:527: [hint_c] plan_id, impl_id = map(int, ofile[len("program_output_"):-len(".csv")].split("_"))
+src/py2sql/py2sf.py:528: [hint_c] sql_file = os.path.join(args.input_experiment_dir, qid, f"program_{plan_id}_{impl_id}.sql")
+src/py2sql/py2sf.py:531: [hint_c] py_file = os.path.join(args.input_experiment_dir, qid, f"program_{plan_id}_{impl_id}.py")
+src/py2sql/py2sf.py:534: [hint_c] sql_files.append(os.path.join(args.output_dir, qid, f"query_{plan_id}_{impl_id}.sql"))
+src/py2sql/py2sf.py:536: [hint_c] sql_out_files.append(os.path.join(args.output_dir, qid, f"query_output_{plan_id}_{impl_id}.csv"))
+src/py2sql/py2sf.py:539: [hint_c] qid_plans.append(plans[plan_id])
+src/py2sql/py2sf.py:546: [hint_c] subquery_file = os.path.join(args.input_experiment_dir, f"{qid}/sub_queries_plan_{plan_id}.json")
+src/py2sql/py2sf.py:569: [hint_c] # py_file is .../program_{plan_id}_{impl_id}.py
+src/py2sql/py2sf.py:570: [hint_c] _, plan_id_str, impl_id_str = os.path.basename(py_file)[:-3].split('_')
+src/py2sql/py2sf.py:571: [hint_c] plan_id, impl_id = int(plan_id_str), int(impl_id_str)
+src/py2sql/py2sf.py:579: [hint_c] "plan_id": plan_id, "impl_id": impl_id,
+src/py2sql/py2sf.py:613: [hint_c] py_files, py_out_files, plan_ids, impl_ids = [], [], [], []
+src/py2sql/py2sf.py:615: [hint_c] plan_id, impl_id = map(int, ofile[len("program_output_"):-len(".csv")].split("_"))
+src/py2sql/py2sf.py:616: [hint_c] sql_file = os.path.join(args.input_experiment_dir, qid, f"program_{plan_id}_{impl_id}.sql")
+src/py2sql/py2sf.py:619: [hint_c] py_file = os.path.join(args.input_experiment_dir, qid, f"program_{plan_id}_{impl_id}.py")
+src/py2sql/py2sf.py:623: [hint_c] plan_ids.append(plan_id)
+src/py2sql/py2sf.py:635: [hint_c] # Build one task per program (plan_id, impl_id); pick the latest existing
+src/py2sql/py2sf.py:637: [hint_c] for plan_id, impl_id, py_out_file in zip(plan_ids, impl_ids, py_out_files):
+src/py2sql/py2sf.py:640: [hint_c] file_i = os.path.join(out_path, f"query_{plan_id}_{impl_id}.{i}.sql")
+src/py2sql/py2sf.py:644: [hint_c] file_i_repair_j = os.path.join(out_path, f"query_{plan_id}_{impl_id}.{i}.repair.{j}.sql")
+src/py2sql/py2sf.py:652: [hint_c] "qid": qid, "plan_id": plan_id, "impl_id": impl_id,
+src/py2sql/py2sqlite.py:244: [hint_c] logger.info(f"[Aborting {qid} program {kwargs.get('plan_id')}_{kwargs.get('impl_id')}: another program for this qid already found a consistent translation]")
+src/py2sql/py2sqlite.py:300: [hint_c] f"{params['qid']}.plan{params['plan_id']}_{params['impl_id']}.log",
+src/py2sql/py2sqlite.py:305: [hint_c] logger.info(f"Skipping {params['qid']} program {params['plan_id']}_{params['impl_id']}: another program already found a consistent translation")
+src/py2sql/py2sqlite.py:306: [hint_c] return {"qid": params['qid'], "plan_id": params['plan_id'], "impl_id": params['impl_id'], "success": False, "skipped": True}
+src/py2sql/py2sqlite.py:316: [hint_c] return {"qid": params['qid'], "plan_id": params['plan_id'], "impl_id": params['impl_id'], "success": success, "skipped": False}
+src/py2sql/py2sqlite.py:329: [hint_c] print(f"{now()} | qid={result['qid']} program={result['plan_id']}_{result['impl_id']} {status}")
+src/py2sql/py2sqlite.py:331: [hint_c] print(f"{now()} | Exception qid={params['qid']} program={params['plan_id']}_{params['impl_id']}: {e}")
+src/py2sql/py2sqlite.py:338: [hint_c] res = {'qid': params['qid'], 'plan_id': params.get('plan_id'), 'impl_id': params.get('impl_id')}
+src/py2sql/py2sqlite.py:442: [hint_d] # gold_exec_path = os.path.join(args.db_path, "datasets/Spider2/spider2-snow/evaluation_suite/gold/exec_result")
+src/py2sql/py2sqlite.py:487: [hint_c] plan_id, impl_id = map(int, ofile[len("program_output_"):-len(".csv")].split("_"))
+src/py2sql/py2sqlite.py:488: [hint_c] sql_file = os.path.join(args.input_experiment_dir, qid, f"program_{plan_id}_{impl_id}.sql")
+src/py2sql/py2sqlite.py:491: [hint_c] py_file = os.path.join(args.input_experiment_dir, qid, f"program_{plan_id}_{impl_id}.py")
+src/py2sql/py2sqlite.py:492: [hint_c] if os.path.exists(py_file) and subqueries[plan_id] is not None:
+src/py2sql/py2sqlite.py:494: [hint_c] sql_files.append(os.path.join(args.output_dir, qid, f"query_{plan_id}_{impl_id}.sql"))
+src/py2sql/py2sqlite.py:496: [hint_c] sql_out_files.append(os.path.join(args.output_dir, qid, f"query_output_{plan_id}_{impl_id}.csv"))
+src/py2sql/py2sqlite.py:499: [hint_c] qid_plans.append(plans[plan_id])
+src/py2sql/py2sqlite.py:501: [hint_c] qid_subqueries.append({db: f"SELECT {', '.join(columns)} FROM {db}" for db, columns in subqueries[plan_id].items()})
+src/py2sql/py2sqlite.py:503: [hint_c] for db, columns in subqueries[plan_id].items():
+src/py2sql/py2sqlite.py:530: [hint_c] # py_file is .../program_{plan_id}_{impl_id}.py
+src/py2sql/py2sqlite.py:531: [hint_c] _, plan_id_str, impl_id_str = os.path.basename(py_file)[:-3].split('_')
+src/py2sql/py2sqlite.py:532: [hint_c] plan_id, impl_id = int(plan_id_str), int(impl_id_str)
+src/py2sql/py2sqlite.py:539: [hint_c] "plan_id": plan_id, "impl_id": impl_id,
+src/py2sql/py2sqlite.py:573: [hint_c] py_files, py_out_files, plan_ids, impl_ids = [], [], [], []
+src/py2sql/py2sqlite.py:575: [hint_c] plan_id, impl_id = map(int, ofile[len("program_output_"):-len(".csv")].split("_"))
+src/py2sql/py2sqlite.py:576: [hint_c] sql_file = os.path.join(args.input_experiment_dir, qid, f"program_{plan_id}_{impl_id}.sql")
+src/py2sql/py2sqlite.py:579: [hint_c] py_file = os.path.join(args.input_experiment_dir, qid, f"program_{plan_id}_{impl_id}.py")
+src/py2sql/py2sqlite.py:583: [hint_c] plan_ids.append(plan_id)
+src/py2sql/py2sqlite.py:595: [hint_c] # Build one task per program (plan_id, impl_id); pick the latest existing
+src/py2sql/py2sqlite.py:597: [hint_c] for plan_id, impl_id, py_out_file in zip(plan_ids, impl_ids, py_out_files):
+src/py2sql/py2sqlite.py:600: [hint_c] file_i = os.path.join(out_path, f"query_{plan_id}_{impl_id}.{i}.sql")
+src/py2sql/py2sqlite.py:604: [hint_c] file_i_repair_j = os.path.join(out_path, f"query_{plan_id}_{impl_id}.{i}.repair.{j}.sql")
+src/py2sql/py2sqlite.py:612: [hint_c] "qid": qid, "plan_id": plan_id, "impl_id": impl_id,
+src/schema_linking.py:101: [hint_d] max_truncate_len=20,
+src/schema_linking.py:736: [hint_b] # Return empty list on error - will fall back to using all tables
+src/schema_linking_eval.py:38: [hint_b] # Fallback for the 'str' object error or other simple nodes
+src/solution_revision.py:16: [hint_d] evaluation_agent: Chat,
+src/solution_revision.py:32: [hint_d] Use an evaluation agent with python_interpreter and query_database tools to verify
+src/solution_revision.py:70: [hint_d] logger.warning(f"Failed to load program output CSV for evaluation: {e}")
+src/solution_revision.py:77: [hint_d] evaluation_agent.clear_chat_history()
+src/solution_revision.py:80: [hint_d] evaluation_agent.set_system_prompt(
+src/solution_revision.py:89: [hint_d] evaluation_agent.set_system_prompt(
+src/solution_revision.py:101: [hint_d] evaluation_agent.enable_tools(
+src/solution_revision.py:138: [hint_d] logger.info(f"[self-eval] Evaluation prompt:\n{prompt}")
+src/solution_revision.py:140: [hint_d] response = evaluation_agent.get_code_blocks(
+src/solution_revision.py:145: [hint_d] logger.info(f"[self-eval] Evaluation thoughts:\n{thoughts}")
+src/solution_revision.py:148: [hint_d] logger.info(f"[self-eval] Evaluation output text (JSON block):\n{blocks[0]}")
+src/solution_revision.py:150: [hint_d] logger.warning("Evaluation agent returned no JSON block; assuming makes_sense=False")
+src/solution_revision.py:151: [hint_d] return False, "Evaluation agent did not return a valid JSON verdict.", "implementation" if no_planning_repair else "plan"
+src/solution_revision.py:167: [hint_d] logger.warning(f"Failed to parse evaluation response: {e}")
+src/solution_revision.py:168: [hint_d] return False, f"Failed to parse evaluation: {e}", "implementation" if no_planning_repair else "plan"
+src/solution_writing.py:233: [hint_d] similarities_path: str = None, evaluation_feedback: str = None, flexible_format_retry: bool = False,
+src/solution_writing.py:261: [hint_b] logger.error(f"[{q_id}] OOM loading data frames in python_only mode — cannot fall back to SQL; skipping question")
+src/solution_writing.py:292: [hint_d] if evaluation_feedback:
+src/solution_writing.py:293: [hint_d] stitching_prompt += f"\n\n### Evaluation feedback (fix the implementation accordingly)\nA previous attempt was evaluated as incorrect. Use this feedback to produce a corrected program:\n{evaluation_feedback}"
+src/solution_writing.py:323: [hint_d] if evaluation_feedback:
+src/solution_writing.py:324: [hint_d] stitching_prompt += f"\n\n### Evaluation feedback (fix the implementation accordingly)\nA previous attempt was evaluated as incorrect. Use this feedback to produce a corrected program:\n{evaluation_feedback}"
+src/solution_writing.py:367: [hint_d] if evaluation_feedback:
+src/solution_writing.py:368: [hint_d] stitching_prompt += f"\n\n### Evaluation feedback (fix the implementation accordingly)\nA previous attempt was evaluated as incorrect. Use this feedback to produce a corrected program:\n{evaluation_feedback}"
+src/solution_writing.py:370: [hint_b] # Enable tools; fall back to SQL-only mode if data frames cannot fit in memory
+src/solution_writing.py:393: [hint_d] if evaluation_feedback:
+src/solution_writing.py:394: [hint_d] stitching_prompt += f"\n\n### Evaluation feedback (fix the implementation accordingly)\nA previous attempt was evaluated as incorrect. Use this feedback to produce a corrected program:\n{evaluation_feedback}"
+src/tools.py:49: [hint_d] max_truncate_len=200,
+src/tools.py:683: [hint_c] input_dataframes_formatter: Optional function(plan_idx) → formatted sub-query text.
+src/tools.py:699: [hint_c] def _build_header(program_content: str, plan_idx, prefix: str) -> str:
+src/tools.py:708: [hint_c] # Load used columns from plans.json[plan_idx][1] so we only
+src/tools.py:711: [hint_c] if plan_idx is not None:
+src/tools.py:716: [hint_c] if plan_idx < len(_plans):
+src/tools.py:717: [hint_c] used_columns = _plans[plan_idx][1]  # {table: [col, ...]}
+src/tools.py:729: [hint_c] df_text = input_dataframes_formatter(plan_idx)
+src/tools.py:746: [hint_c] plan_idx = None
+src/tools.py:749: [hint_c] plan_idx = int(program_id.split('_')[0])
+src/tools.py:762: [hint_c] header = _build_header(content, plan_idx, prefix)
+src/tools.py:975: [hint_c] "description": "The group index as a string, e.g. '0', '1', '2'. Do NOT pass 'plan_idx_program_idx' format like '0_0' or '1_0'."
+src/utils.py:348: [hint_d] * `dataframe.groupby([KEY1, ..., KEY_n])[COLUMN].idxmax() -> SELECT KEY1, ..., KEY_n, ROW_NUMBER() OVER (PARTITION BY KEY1, ..., KEY_n ORDER BY COLUMN DESC) AS RN FROM T QUALIFY RN = 1`
+src/utils.py:455: [hint_d] "`dataframe.groupby([KEY1, ..., KEY_n])[COLUMN].idxmax() -> SELECT KEY1, ..., KEY_n, ROW_NUMBER() OVER (PARTITION BY KEY1, ..., KEY_n ORDER BY COLUMN DESC) AS RN FROM T QUALIFY RN = 1`",
+utils/evaluate_passk.py:54: [hint_d] """Cache gold CSV loads to avoid repeated disk reads during evaluation."""
+utils/evaluate_passk.py:142: [hint_b] # Try CWD first, then fall back to <project_root>/datasets/Spider2/spider2-snow/snowflake_credential.json.
+utils/evaluate_passk.py:291: [hint_d] error_info = f"Evaluation Error: {str(e)}"
+utils/evaluate_passk.py:365: [hint_d] error_info = f"Evaluation Error: {str(e)}"
+utils/evaluate_passk.py:401: [hint_d] # For micro accuracy: element-wise OR of per_gold_scores across all predictions
+utils/evaluate_passk.py:639: [hint_d] These are the questions used for micro accuracy@k.
+utils/evaluate_passk.py:667: [hint_d] # Pre-compute the set of multi-gold questions (in jsonl) for micro accuracy@k
+utils/evaluate_passk.py:771: [hint_d] # --- Micro accuracy@k ---
+utils/evaluate_passk.py:773: [hint_d] # Micro accuracy@k = mean of per-question scores.
+utils/evaluate_passk.py:788: [hint_d] print(f"Micro accuracy@K: {micro_acc:.4f} "
+utils/evaluate_passk.py:806: [hint_d] # --- Min-plan (plan-0) accuracy ---
+utils/evaluate_passk.py:807: [hint_c] # For each question pick the single output with the lowest (plan_id, prog_id).
+utils/evaluate_passk.py:828: [hint_d] print(f"\nPlan-0 (min-plan) accuracy: "
+utils/evaluate_passk.py:860: [hint_d] print(f"Micro accuracy@K: {subset_micro_acc:.4f} "
+utils/evaluate_passk.py:874: [hint_d] print(f"Plan-0 (min-plan) accuracy: "
+utils/evaluate_passk.py:881: [hint_d] parser = argparse.ArgumentParser(description="Run evaluations for NLP models.")
+utils/evaluate_passk.py:892: [hint_d] parser.add_argument("--restrict_to_gold", action="store_true", default=False, help="Restrict evaluation to questions that have a gold SQL file in gold/sql/")
+utils/load_dataframes_worker.py:5: [hint_b] can detect the non-zero exit code to trigger SQL-only fallback.
+utils/merge_experiments.py:3: [hint_d] Merge two experiment folders into a combined folder for higher pass@k evaluation.
+utils/merge_experiments.py:7: [hint_c] - program_{plan_idx}_{prog_idx}.sql: SQL program files
+utils/merge_experiments.py:8: [hint_c] - program_output_{plan_idx}_{prog_idx}.csv: execution output files
+utils/merge_experiments.py:9: [hint_c] - sub_queries_plan_{plan_idx}.json: sub-query details per plan
+utils/merge_experiments.py:17: [hint_d] Derived files (evaluation/, major_vote/, etc.) are skipped since they
+utils/merge_experiments.py:35: [hint_d] "evaluation", "evaluation.csv", "evaluation_annotation.json",
+utils/merge_experiments.py:88: [hint_c] plan_idx = int(m.group(1)) + plan_offset
+utils/merge_experiments.py:91: [hint_c] new_name = f"program_{plan_idx}_{prog_idx}.{ext}"
+utils/merge_experiments.py:98: [hint_c] plan_idx = int(m.group(1)) + plan_offset
+utils/merge_experiments.py:100: [hint_c] new_name = f"program_output_{plan_idx}_{prog_idx}.csv"
+utils/merge_experiments.py:107: [hint_c] plan_idx = int(m.group(1)) + plan_offset
+utils/merge_experiments.py:108: [hint_c] new_name = f"sub_queries_plan_{plan_idx}.json"
+utils/merge_experiments.py:251: [hint_d] print("Re-run evaluation on the merged folder to compute pass@k metrics.")
+utils/merge_experiments.py:263: [hint_d] description="Merge two experiment folders for higher pass@k evaluation."
+utils/move_csv_to_evaluate_folder.py:78: [hint_d] default='evaluation',
+utils/move_csv_to_evaluate_folder.py:79: [hint_d] help="The name of the directory to save the copied files. Defaults to 'evaluation'."
+utils/recover_correct_program.py:59: [hint_c] p.add_argument("--dry_run", action="store_true", help="Report only; do not write changes.")
+utils/recover_correct_program.py:112: [hint_c] if args.dry_run:
+utils/recover_correct_program.py:113: [hint_c] print("\n[dry-run] no files written.")

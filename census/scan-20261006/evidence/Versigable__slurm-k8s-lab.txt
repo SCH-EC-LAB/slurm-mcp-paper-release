@@ -1,0 +1,600 @@
+demo/retime.py:55: [SLURM] # Hold the final frame so the last sinfo is readable before the GIF loops.
+demo/run_demo.py:4: [slurm_ident] What it does, against the real lab (classic Slurm VMs + a kubeadm cluster
+demo/run_demo.py:5: [slurm_ident] running Slurm on Kubernetes via Slinky):
+demo/run_demo.py:6: [slurm_ident] 1. Two failures at once: a GPU drops off the bus on classic Slurm node
+demo/run_demo.py:7: [slurm_ident] slurm-c1 (slurmd registers 3 of 4 GPUs), and the kernel remounts k8s-w1's
+demo/run_demo.py:11: [hint_c] 3. Approves taking k8s-w1 out of service, then shows Slinky draining the
+demo/run_demo.py:12: [slurm_ident] Slurm node on it, with the Kubernetes fault as the Slurm drain reason.
+demo/run_demo.py:17: [slurm_ident] skills/triage-slurm-node/SKILL.md appended as its instructions. Everything on
+demo/run_demo.py:98: [SLURM] state = ssh(key, CTL, f"scontrol show node {node}", check=False)
+demo/run_demo.py:183: [slurm_ident] ssh(key, C1, "sudo rm -f /dev/fakegpu3 && sudo cp /etc/slurm/gres.conf /etc/slurm/gres.conf.orig && "
+demo/run_demo.py:184: [slurm_ident] "sudo sed -i '/^NodeName=slurm-c1 /s/fakegpu\\[0-3\\]/fakegpu[0-2]/' /etc/slurm/gres.conf && "
+demo/run_demo.py:185: [slurm_ident] "sudo systemctl restart slurmd")
+demo/run_demo.py:188: [slurm_ident] def restore_slurm(key: str):
+demo/run_demo.py:189: [slurm_ident] ssh(key, C1, "test -f /etc/slurm/gres.conf.orig && sudo mv /etc/slurm/gres.conf.orig /etc/slurm/gres.conf; "
+demo/run_demo.py:190: [slurm_ident] "sudo systemd-tmpfiles --create /etc/tmpfiles.d/fakegpu.conf && sudo systemctl restart slurmd", check=False)
+demo/run_demo.py:192: [slurm_ident] for node in ("slurm-c1", "slurm-c2"):
+demo/run_demo.py:193: [SLURM] ssh(key, CTL, f"sudo scontrol update nodename={node} state=resume", check=False)
+demo/run_demo.py:202: [slurm_ident] """Run a Slurm command on the Slinky cluster (inside the slurmctld pod)."""
+demo/run_demo.py:203: [slurm_ident] return kubectl(key, f"-n slurm exec slurm-controller-0 -c slurmctld -- {args}", check=False)
+demo/run_demo.py:231: [slurm_ident] kubectl(key, "annotate node k8s-w1 slurm-k8s-lab/triage-reason-", check=False)
+demo/run_demo.py:233: [SLURM] if slinky(key, "sinfo -h -N -n slinky-0 -o %T").strip() == "idle":
+demo/run_demo.py:252: [MCP,slurm_ident] mcp_config = {"mcpServers": {"slurm-triage": {
+demo/run_demo.py:261: [slurm_ident] skill = (REPO / "skills" / "triage-slurm-node" / "SKILL.md").read_text(encoding="utf-8")
+demo/run_demo.py:265: [slurm_ident] "--tools", "", "--allowedTools", "mcp__slurm-triage", "--permission-mode", "dontAsk",
+demo/run_demo.py:270: [slurm_ident] restore_slurm(args.key)  # start from a clean lab
+demo/run_demo.py:272: [slurm_ident] clean = (wait_for(args.key, "slurm-c1", r"State=IDLE\s") and wait_for(args.key, "slurm-c2", r"State=IDLE\s")
+demo/run_demo.py:274: [SLURM] and slinky(args.key, "sinfo -h -N -o %T").split() == ["idle", "idle"])
+demo/run_demo.py:278: [slurm_ident] cast = Cast(Path(args.out), "node-triage: Claude Code triaging Slurm and Kubernetes over MCP")
+demo/run_demo.py:281: [slurm_ident] cast.line(f"{BOLD}node-triage demo{RESET}  {DIM}Claude Code + a Go MCP server over a real Slurm cluster and a Kubernetes cluster{RESET}")
+demo/run_demo.py:285: [slurm_ident] cast.line(f"{DIM}   classic Slurm: a GPU falls off the bus on slurm-c1 (slurmd now finds 3 of 4){RESET}")
+demo/run_demo.py:286: [slurm_ident] cast.type("ssh slurm-c1 'rm /dev/fakegpu3; <gres.conf lists 3 devices>; systemctl restart slurmd'")
+demo/run_demo.py:291: [slurm_ident] cast.out(f"{DIM}  waiting for slurmctld and node-problem-detector to notice{RESET}")
+demo/run_demo.py:293: [slurm_ident] if (wait_for(args.key, "slurm-c1", r"INVALID_REG", timeout=2)
+demo/run_demo.py:302: [slurm_ident] session = ask(cast, claude, "Anything in our Slurm and Kubernetes clusters need attention?", None, workdir)
+demo/run_demo.py:307: [hint_c] session = ask(cast, claude, "Take k8s-w1 out of service for the disk fault. I approve.", session, workdir)
+demo/run_demo.py:309: [slurm_ident] cast.line(f"{DIM}   Slinky (Slurm on Kubernetes) reacts to the cordon on its own:{RESET}")
+demo/run_demo.py:310: [SLURM] cast.type("kubectl -n slurm exec slurm-controller-0 -- sinfo -N -o '%N %T %E'")
+demo/run_demo.py:312: [SLURM] if "drain" in slinky(args.key, "sinfo -h -N -n slinky-0 -o %T"):
+demo/run_demo.py:315: [SLURM] cast.out(slinky(args.key, "sinfo -N -o '%N %T %E'"))
+demo/run_demo.py:320: [hint_c] session = ask(cast, claude, "Put k8s-w1 back into service, I approve.", session, workdir)
+demo/run_demo.py:325: [slurm_ident] restore_slurm(args.key)
+demo/run_demo.py:327: [SLURM] print(ssh(args.key, CTL, "sinfo -N -p batch -o '%N %T %E'", check=False))
+demo/run_demo.py:328: [SLURM] print(slinky(args.key, "sinfo -N -o '%N %T %E'"))
+drills/catalog.py:18: [slurm_ident] CLASSIC, SLINKY = lab.slurm, lab.slinky
+drills/catalog.py:19: [slurm_ident] NHC_INTERVAL = 60  # HealthCheckInterval in slurm.conf.j2
+drills/catalog.py:83: [SLURM] lab.admin(sched, f"scontrol update nodename={node} state=resume", check=False)
+drills/catalog.py:148: [slurm_ident] def slurm_pod_where(podname):
+drills/catalog.py:149: [slurm_ident] for p in lab.pods(namespace="slurm"):
+drills/catalog.py:155: [slurm_ident] # --- classic Slurm ---------------------------------------------------------------------
+drills/catalog.py:158: [slurm_ident] teaches="SlurmdTimeout is the price of not false-alarming: jobs sit on a dead node until it expires, and a "
+drills/catalog.py:162: [slurm_ident] """slurm-c2 is hard powered off (Proxmox stop, no shutdown) while it runs two
+drills/catalog.py:165: [slurm_ident] r.cleanup("power slurm-c2 on", lambda: lab.pve_power("slurm-c2", "start"))
+drills/catalog.py:166: [slurm_ident] # Fill slurm-c1 so both jobs land on slurm-c2, then free it so the requeued
+drills/catalog.py:168: [SLURM] blocker = lab.sbatch(CLASSIC, "-w slurm-c1 --exclusive --mem=200M -J drill-blocker --wrap 'sleep 600'")
+drills/catalog.py:169: [slurm_ident] wait_running(r, CLASSIC, blocker, "slurm-c1", "blocker")
+drills/catalog.py:170: [SLURM] safe = lab.sbatch(CLASSIC, "--requeue -n1 --mem=200M -J drill-requeue-safe --wrap 'sleep 900'")
+drills/catalog.py:171: [SLURM] unsafe = lab.sbatch(CLASSIC, "--no-requeue -n1 --mem=200M -J drill-no-requeue --wrap 'sleep 900'")
+drills/catalog.py:172: [slurm_ident] wait_running(r, CLASSIC, safe, "slurm-c2", "requeue-safe job")
+drills/catalog.py:173: [slurm_ident] wait_running(r, CLASSIC, unsafe, "slurm-c2", "no-requeue job")
+drills/catalog.py:174: [SLURM] CLASSIC(f"scancel {blocker}")
+drills/catalog.py:176: [slurm_ident] lab.pve_power("slurm-c2", "stop")
+drills/catalog.py:177: [slurm_ident] r.mark("inject", "slurm-c2 powered off mid-job (hard stop: no shutdown, no warning)")
+drills/catalog.py:178: [slurm_ident] r.wait("slurmctld flags slurm-c2 NOT_RESPONDING", lambda: "NOT_RESPONDING" in classic("slurm-c2"),
+drills/catalog.py:180: [slurm_ident] r.decide("slurm-c2", ["investigate"], "not responding, jobs still listed")
+drills/catalog.py:181: [slurm_ident] r.wait("slurm-c2 marked DOWN (SlurmdTimeout=300s)", lambda: "DOWN" in classic("slurm-c2"), 600, every=3)
+drills/catalog.py:182: [slurm_ident] r.wait(f"requeue-safe job {safe} running again on slurm-c1", lambda: lab.running_on(CLASSIC, safe, "slurm-c1"), 180)
+drills/catalog.py:185: [slurm_ident] r.decide("slurm-c2", unless_chronic(r, "slurm-c2", ["investigate"]), "down")
+drills/catalog.py:189: [SLURM] eligible_after_requeue=CLASSIC(f"sacct -j {safe} --duplicates -X -n -P -o Eligible,Reason | tail -1", check=False).out.strip())
+drills/catalog.py:191: [slurm_ident] lab.pve_power("slurm-c2", "start")
+drills/catalog.py:192: [slurm_ident] r.mark("observe", "slurm-c2 powered back on")
+drills/catalog.py:196: [slurm_ident] n = r.wait("slurm-c2 registers but is held DOWN", lambda: (x := lab.node(CLASSIC, "slurm-c2")) and "DOWN" in x["state"]
+drills/catalog.py:199: [slurm_ident] r.decide("slurm-c2", unless_chronic(r, "slurm-c2", ["investigate"]), "back after an unexpected reboot", category="unexpected_reboot")
+drills/catalog.py:201: [slurm_ident] lines=lab.ssh("slurm-c2", "sudo journalctl -b -1 -n 3 --no-pager -o short-iso", check=False).out.strip().splitlines())
+drills/catalog.py:202: [SLURM] CLASSIC("sudo scontrol update nodename=slurm-c2 state=resume")
+drills/catalog.py:203: [slurm_ident] r.mark("fix", "cause understood (power loss); slurm-c2 resumed")
+drills/catalog.py:204: [slurm_ident] r.wait("slurm-c2 back in service", lambda: lab.in_service(classic("slurm-c2")), 60, every=2, kind="recover")
+drills/catalog.py:208: [SLURM] teaches="scontrol reboot ASAP nextstate=RESUME is a whole maintenance workflow in one command; "
+drills/catalog.py:211: [SLURM] """`scontrol reboot ASAP nextstate=RESUME` on slurm-c1 while a job runs: Slurm
+drills/catalog.py:213: [slurm_ident] node = "slurm-c1"
+drills/catalog.py:215: [SLURM] r.cleanup("cancel a pending reboot", lambda: CLASSIC(f"sudo scontrol cancel_reboot {node}", check=False))
+drills/catalog.py:218: [SLURM] victim = lab.sbatch(CLASSIC, f"-w {node} -t 3 --mem=200M -J drill-maint-running --wrap 'sleep 60'")
+drills/catalog.py:221: [SLURM] CLASSIC(f'sudo scontrol reboot ASAP nextstate=RESUME reason="maint: kernel update CHG-3001" {node}')
+drills/catalog.py:222: [SLURM] r.mark("inject", "maintenance requested: scontrol reboot ASAP nextstate=RESUME")
+drills/catalog.py:225: [SLURM] newjob = lab.sbatch(CLASSIC, "-n1 --mem=200M -J drill-maint-newwork --wrap 'sleep 5'")
+drills/catalog.py:241: [slurm_ident] """The root filesystem on slurm-c2 fills to 95%; NHC requires 10% free."""
+drills/catalog.py:242: [slurm_ident] node = "slurm-c2"
+drills/catalog.py:261: [slurm_ident] """/dev/fakegpu3 disappears from slurm-c1. NHC drains the node; triage should
+drills/catalog.py:265: [slurm_ident] node = "slurm-c1"
+drills/catalog.py:267: [SLURM] r.cleanup("delete the burn-in reservation", lambda: CLASSIC("sudo scontrol delete reservation=drill-burnin", check=False))
+drills/catalog.py:279: [SLURM] CLASSIC(f'sudo scontrol update nodename={node} state=drain reason="triage: hardware: GPU missing, RMA-DRILL-1"')
+drills/catalog.py:287: [SLURM,hint_d] CLASSIC(f"sudo scontrol create reservation=drill-burnin nodes={node} users=root starttime=now duration=30 flags=maint,ignore_jobs")
+drills/catalog.py:288: [SLURM] CLASSIC(f"sudo scontrol update nodename={node} state=resume")
+drills/catalog.py:290: [SLURM] burn = lab.sbatch(CLASSIC, f"-p burnin --reservation=drill-burnin -w {node} --gres=gpu:4 --exclusive "
+drills/catalog.py:292: [SLURM] user = lab.sbatch(CLASSIC, "-n1 --mem=200M -J drill-user-during-burnin --wrap 'sleep 5'")
+drills/catalog.py:298: [SLURM] CLASSIC("sudo scontrol delete reservation=drill-burnin")
+drills/catalog.py:311: [slurm_ident] teaches="Authentication faults look like a dead node to slurmctld. The host is up and slurmd is running; "
+drills/catalog.py:312: [slurm_ident] "munge -n | unmunge names the cause. Fixed before SlurmdTimeout, the running job survives.")
+drills/catalog.py:314: [slurm_ident] """slurm-c2 gets a different munge key (as after a bad reimage or a partial key
+drills/catalog.py:316: [slurm_ident] node = "slurm-c2"
+drills/catalog.py:318: [slurm_ident] "&& sudo systemctl restart munge && sudo systemctl restart slurmd; true")
+drills/catalog.py:321: [SLURM] job = lab.sbatch(CLASSIC, f"-w {node} -t 10 --mem=200M -J drill-munge-survivor --wrap 'sleep 420'")
+drills/catalog.py:327: [slurm_ident] r.wait("slurmctld flags it NOT_RESPONDING", lambda: "NOT_RESPONDING" in classic(node), 300, every=3, kind="detect")
+drills/catalog.py:329: [slurm_ident] r.note("diagnosis: host reachable, slurmd running", slurmd=lab.ssh(node, "systemctl is-active slurmd", check=False).out.strip())
+drills/catalog.py:330: [slurm_ident] r.note("diagnosis: munge -n on slurm-ctl | unmunge on node", result=munge_roundtrip(node))
+drills/catalog.py:331: [slurm_ident] r.note("slurmctld log", lines=CLASSIC("sudo grep -iE 'munge|credential' /var/log/slurm/slurmctld.log | tail -3", check=False).out.strip().splitlines())
+drills/catalog.py:334: [slurm_ident] r.mark("fix", "munge key restored; munge and slurmd restarted")
+drills/catalog.py:344: [slurm_ident] """chrony stops on slurm-c1 and its clock jumps 10 minutes ahead."""
+drills/catalog.py:345: [slurm_ident] node = "slurm-c1"
+drills/catalog.py:346: [slurm_ident] fix = "sudo systemctl start chrony && sleep 3 && sudo chronyc -a makestep >/dev/null && sudo systemctl restart slurmd"
+drills/catalog.py:347: [slurm_ident] r.cleanup("restart chrony and slurmd", lambda: lab.ssh(node, fix, check=False))
+drills/catalog.py:351: [slurm_ident] r.wait("slurmctld flags it NOT_RESPONDING", lambda: "NOT_RESPONDING" in classic(node), 300, every=3, kind="detect")
+drills/catalog.py:354: [slurm_ident] r.note("diagnosis: clock offset vs slurm-ctl", seconds=skew)
+drills/catalog.py:355: [slurm_ident] r.note("diagnosis: munge -n on slurm-ctl | unmunge on node", result=munge_roundtrip(node))
+drills/catalog.py:357: [slurm_ident] r.mark("fix", "chrony started and stepped the clock; slurmd restarted")
+drills/catalog.py:363: [slurm_ident] @drill("slurmctld-outage", "The Slurm controller goes down", minutes=4,
+drills/catalog.py:364: [slurm_ident] teaches="Running jobs don't need slurmctld; new work and every Slurm query do. "
+drills/catalog.py:366: [slurm_ident] def slurmctld_outage(r):
+drills/catalog.py:367: [slurm_ident] """slurmctld stops for a minute while a job runs on slurm-c1."""
+drills/catalog.py:368: [slurm_ident] r.cleanup("start slurmctld", lambda: CLASSIC("sudo systemctl start slurmctld", check=False))
+drills/catalog.py:370: [SLURM] job = lab.sbatch(CLASSIC, "-w slurm-c1 -t 5 --mem=200M -J drill-ctld-survivor --wrap 'sleep 150'")
+drills/catalog.py:371: [slurm_ident] wait_running(r, CLASSIC, job, "slurm-c1", "running job")
+drills/catalog.py:372: [slurm_ident] CLASSIC("sudo systemctl stop slurmctld")
+drills/catalog.py:373: [slurm_ident] r.mark("inject", "slurmctld stopped")
+drills/catalog.py:374: [SLURM] res = CLASSIC("squeue", check=False)
+drills/catalog.py:375: [SLURM] r.mark("detect", "squeue fails", output=(res.err or res.out).strip()[-200:])
+drills/catalog.py:376: [SLURM] res = CLASSIC("sbatch --wrap true", check=False)
+drills/catalog.py:378: [slurm_ident] r.check("the running job keeps running on its node", lab.ssh("slurm-c1", "pgrep -fx 'sleep 150'", check=False).rc == 0)
+drills/catalog.py:386: [slurm_ident] CLASSIC("sudo systemctl start slurmctld")
+drills/catalog.py:387: [slurm_ident] r.mark("fix", "slurmctld started")
+drills/catalog.py:388: [SLURM] r.wait("squeue works again", lambda: CLASSIC("squeue -h", check=False).rc == 0, 120, kind="recover")
+drills/catalog.py:395: [slurm_ident] @drill("slurmdbd-outage", "Accounting database daemon goes down", minutes=3,
+drills/catalog.py:396: [slurm_ident] teaches="Scheduling continues without slurmdbd; slurmctld queues the records and replays them. "
+drills/catalog.py:397: [SLURM] "Anything that reads accounting (sacct, triage evidence) goes blind meanwhile.")
+drills/catalog.py:398: [slurm_ident] def slurmdbd_outage(r):
+drills/catalog.py:399: [slurm_ident] """slurmdbd stops; three short jobs run; slurmdbd comes back and the records flush."""
+drills/catalog.py:400: [slurm_ident] r.cleanup("start slurmdbd", lambda: CLASSIC("sudo systemctl start slurmdbd", check=False))
+drills/catalog.py:402: [slurm_ident] CLASSIC("sudo systemctl stop slurmdbd")
+drills/catalog.py:403: [slurm_ident] r.mark("inject", "slurmdbd stopped")
+drills/catalog.py:404: [SLURM] res = CLASSIC("sacct -n -X -S now-5minutes", check=False)
+drills/catalog.py:405: [SLURM] r.mark("detect", "sacct fails", output=(res.err or res.out).strip()[-200:])
+drills/catalog.py:406: [SLURM] jobs = [lab.sbatch(CLASSIC, f"-n1 --mem=200M -J drill-dbd-{i} --wrap 'sleep 5'") for i in range(3)]
+drills/catalog.py:408: [slurm_ident] r.note("slurmctld's queue of unsent records", sdiag=[ln.strip() for ln in CLASSIC("sdiag").out.splitlines() if "DBD Agent" in ln])
+drills/catalog.py:411: [slurm_ident] """Every node still triaged from slurmctld's live state; accounting reported as unavailable."""
+drills/catalog.py:414: [slurm_ident] CLASSIC("sudo systemctl start slurmdbd")
+drills/catalog.py:415: [slurm_ident] r.mark("fix", "slurmdbd started")
+drills/catalog.py:423: [slurm_ident] @drill("slinky-pod-kill", "Slurm worker pod deleted mid-job (vs slurmd killed on a VM)", minutes=6,
+drills/catalog.py:424: [slurm_ident] teaches="On a VM, slurmd can die and the job lives on (slurmstepd is separate). In Slinky the pod is the "
+drills/catalog.py:425: [slurm_ident] "node: lose the pod and Slurm requeues the job at once; with ReturnToService=2 the node is back in seconds.")
+drills/catalog.py:427: [slurm_ident] """First the classic baseline: slurmd SIGKILLed under a running job. Then the
+drills/catalog.py:429: [slurm_ident] r.cleanup("start slurmd on slurm-c1", lambda: lab.ssh("slurm-c1", "sudo systemctl start slurmd", check=False))
+drills/catalog.py:434: [SLURM] cjob = lab.sbatch(CLASSIC, "-w slurm-c1 -t 5 --mem=200M -J drill-classic-baseline --wrap 'sleep 90'")
+drills/catalog.py:435: [slurm_ident] wait_running(r, CLASSIC, cjob, "slurm-c1", "classic job")
+drills/catalog.py:436: [slurm_ident] lab.ssh("slurm-c1", "sudo systemctl kill -s KILL slurmd")
+drills/catalog.py:437: [slurm_ident] r.mark("observe", "classic: slurmd SIGKILLed on slurm-c1")
+drills/catalog.py:439: [slurm_ident] r.check("classic: the job outlives slurmd", lab.ssh("slurm-c1", "pgrep -fx 'sleep 90'", check=False).rc == 0)
+drills/catalog.py:440: [slurm_ident] lab.ssh("slurm-c1", "sudo systemctl start slurmd")
+drills/catalog.py:442: [SLURM] sjob = lab.sbatch(SLINKY, "-w slinky-0 -t 10 --mem=100M -J drill-slinky-victim --wrap 'sleep 600'")
+drills/catalog.py:444: [slurm_ident] before = slurm_pod_where("slurm-worker-slinky-0")
+drills/catalog.py:445: [slurm_ident] lab.kubectl("-n slurm delete pod slurm-worker-slinky-0 --wait=false")
+drills/catalog.py:446: [slurm_ident] r.mark("inject", "Slinky: worker pod slurm-worker-slinky-0 deleted under a running job",
+drills/catalog.py:448: [slurm_ident] r.wait("Slurm notices", lambda: not lab.in_service(slinky_state("slinky-0")) or not lab.running_on(SLINKY, sjob, "slinky-0"),
+drills/catalog.py:451: [slurm_ident] r.wait("operator recreated the worker pod", lambda: (p := slurm_pod_where("slurm-worker-slinky-0")) and p["ready"] and not p["terminating"], 180)
+drills/catalog.py:453: [slurm_ident] # the node should return as soon as the new slurmd registers.
+drills/catalog.py:460: [SLURM] SLINKY("scontrol update nodename=slinky-0 state=resume", check=False)
+drills/catalog.py:466: [slurm_ident] r.check("classic: job completed despite the slurmd kill", acct["state"] == "COMPLETED", acct)
+drills/catalog.py:469: [slurm_ident] @drill("k8s-pdb-drain", "Drain a Kubernetes worker under PDBs, with a busy Slurm pod on it", minutes=9,
+drills/catalog.py:481: [SLURM] sjob = lab.sbatch(SLINKY, "-w slinky-0 -t 4 --mem=100M -J drill-slinky-busy --wrap 'sleep 150'")
+drills/catalog.py:483: [slurm_ident] r.wait("operator protects the busy worker pod", lambda: (slurm_pod_where("slurm-worker-slinky-0") or {}).get("labels", {}).get(
+drills/catalog.py:484: [slurm_ident] "nodeset.slinky.slurm.net/pod-protect") == "true", 60)
+drills/catalog.py:486: [slurm_ident] lab.kubectl(f'annotate node {W} --overwrite "slurm-k8s-lab/triage-reason=maint: kernel update CHG-3002"')
+drills/catalog.py:487: [slurm_ident] r.cleanup("remove the maintenance reason", lambda: lab.kubectl(f"annotate node {W} slurm-k8s-lab/triage-reason-", check=False))
+drills/catalog.py:498: [slurm_ident] r.mark("fix", "checkout-api scaled to 3 so one replica can move; draining again (waits for the Slurm job)")
+drills/catalog.py:505: [slurm_ident] slinky0=(slurm_pod_where("slurm-worker-slinky-0") or {}).get("node"),
+drills/catalog.py:510: [slurm_ident] lab.kubectl(f"annotate node {W} slurm-k8s-lab/triage-reason-", check=False)
+drills/catalog.py:515: [slurm_ident] slinky0=(slurm_pod_where("slurm-worker-slinky-0") or {}).get("node"))
+drills/catalog.py:519: [SLURM] """Kubernetes node W is flagged, and so is the Slinky side: either slurmrestd
+drills/catalog.py:521: [slurm_ident] slurmctld that does), or Slinky is readable and its node on W is flagged as
+drills/catalog.py:525: [SLURM] restd = next((x for x in recs if x["node"] == "slurmrestd"), None)
+drills/catalog.py:527: [SLURM] return k8s and W in restd["summary"], f"{W} flagged: {k8s}; slurmrestd: {restd['summary']}"
+drills/catalog.py:542: [slurm_ident] slurm_pods = {p["name"]: p["node"] for p in lab.pods(namespace="slurm")}
+drills/catalog.py:543: [slurm_ident] r.note("Slinky placement", pods=slurm_pods)
+drills/catalog.py:544: [slurm_ident] sl_node = next(n for n in ("slinky-0", "slinky-1") if slurm_pods.get(f"slurm-worker-{n}") == W)
+drills/catalog.py:545: [SLURM] sjob = lab.sbatch(SLINKY, f"-w {sl_node} -t 20 --mem=100M -J drill-slinky-on-{W} --wrap 'sleep 900'")
+drills/catalog.py:552: [slurm_ident] r.note("Slurm's view at the same moment", node=safe(lambda: sorted(slinky_state(sl_node))),
+drills/catalog.py:555: [SLURM] """The silent node is flagged, and so is the Slinky side (an unreachable slurmrestd traced to it, or its Slinky node)."""
+drills/catalog.py:561: [slurm_ident] pods={p["name"]: ("terminating" if p["terminating"] else p["phase"]) + "@" + p["node"] for p in lab.pods(namespace="slurm")},
+drills/catalog.py:575: [slurm_ident] teaches="Kubernetes and Slurm disagree: K8s declares the node lost and evicts after 5 minutes while slurmd "
+drills/catalog.py:576: [SLURM] "keeps running jobs. Pods on the node drop out of their Services at once, so Slinky's slurmrestd "
+drills/catalog.py:579: [slurm_ident] """The kubelet stops on the worker hosting slurm-controller-0 (its state
+drills/catalog.py:581: [slurm_ident] kubelet_stop(r, (slurm_pod_where("slurm-controller-0") or {}).get("node") or "k8s-w2")
+drills/catalog.py:585: [slurm_ident] teaches="With Slinky's control plane elsewhere, Slurm keeps seeing the worker as fine while Kubernetes "
+drills/catalog.py:588: [slurm_ident] """The kubelet stops on the worker that doesn't host slurm-controller-0 (its
+drills/catalog.py:590: [slurm_ident] ctl = (slurm_pod_where("slurm-controller-0") or {}).get("node")
+drills/catalog.py:644: [slurm_ident] path.write_text(json.dumps({"extra_compute_nodes": {"slurm-c3": {"vmid": 136, "ip": "10.0.5.136", "stage": stage}}}))
+drills/catalog.py:652: [slurm_ident] """slurm-c3 is added in code with stage=burnin. Terraform builds it, Ansible
+drills/catalog.py:655: [slurm_ident] node = "slurm-c3"
+drills/catalog.py:658: [SLURM] CLASSIC(f"sudo scontrol update nodename={node} state=drain reason='drill: removing'", check=False)
+drills/catalog.py:660: [slurm_ident] lab.ansible("site.yml", limit="slurm", log=r.log)
+drills/catalog.py:668: [slurm_ident] recap = lab.ansible("site.yml", limit="slurm", log=r.log)
+drills/catalog.py:669: [slurm_ident] r.mark("observe", "configured by Ansible (site.yml --limit slurm)", recap=recap)
+drills/catalog.py:673: [SLURM] res = CLASSIC(f"sbatch -p batch -w {node} --mem=200M -J drill-sneak --wrap true", check=False)
+drills/catalog.py:676: [SLURM] burn = lab.sbatch(CLASSIC, f"-p burnin -w {node} --gres=gpu:4 --exclusive -o /var/tmp/burnin-%j.out -J burnin --wrap /usr/local/sbin/lab-burnin", sudo=True)
+drills/catalog.py:683: [slurm_ident] recap = lab.ansible("site.yml", limit="slurm", log=r.log)
+drills/catalog.py:686: [SLURM] first = lab.sbatch(CLASSIC, f"-p batch -w {node} --mem=200M -J drill-first-prod --wrap hostname")
+drills/drill.py:2: [slurm_ident] """Failure drills for the slurm-k8s-lab.
+drills/engine.py:223: [slurm_ident] "nhc": lambda: _has("slurm-c1", "test -x /usr/sbin/nhc && test -x /usr/local/sbin/lab-burnin"),
+drills/engine.py:224: [SLURM] "reboot": lambda: _has("slurm-ctl", "scontrol show config | grep -q '^RebootProgram *= */'"),
+drills/lab.py:1: [slurm_ident] """Reaching the lab from the control node: SSH, classic Slurm, Slinky,
+drills/lab.py:19: [slurm_ident] KEY = os.path.expanduser(os.environ.get("LAB_SSH_KEY", "~/.ssh/slurm-lab"))
+drills/lab.py:23: [slurm_ident] PVE_TOKEN_FILE = os.path.expanduser(os.environ.get("PVE_TOKEN_FILE", "~/.config/slurm-k8s-lab/pve-token"))
+drills/lab.py:26: [slurm_ident] "slurm-ctl": "10.0.5.130",
+drills/lab.py:27: [slurm_ident] "slurm-c1": "10.0.5.131",
+drills/lab.py:28: [slurm_ident] "slurm-c2": "10.0.5.132",
+drills/lab.py:32: [slurm_ident] "slurm-c3": "10.0.5.136",  # only exists during the node-bringup drill
+drills/lab.py:34: [slurm_ident] VMIDS = {"slurm-c1": 131, "slurm-c2": 132, "slurm-c3": 136, "k8s-w1": 134, "k8s-w2": 135}
+drills/lab.py:36: [slurm_ident] # Slurm state flags that mean "not taking work".
+drills/lab.py:54: [slurm_ident] # create and destroy slurm-c3, which gets a new host key each time.
+drills/lab.py:76: [slurm_ident] # --- classic Slurm and Slinky -------------------------------------------------------
+drills/lab.py:78: [slurm_ident] def slurm(cmd, **kw):
+drills/lab.py:80: [slurm_ident] return ssh("slurm-ctl", cmd, **kw)
+drills/lab.py:84: [slurm_ident] """A command inside Slinky's slurmctld container."""
+drills/lab.py:86: [slurm_ident] return ssh("k8s-cp", "kubectl -n slurm exec slurm-controller-0 -c slurmctld -- " + cmd, **kw)
+drills/lab.py:90: [slurm_ident] """State flags, reason and partitions of one Slurm node."""
+drills/lab.py:91: [SLURM] n = json.loads(sched(f"scontrol show node {name} --json").out)["nodes"][0]
+drills/lab.py:103: [SLURM] def sbatch(sched, args, sudo=False):
+drills/lab.py:105: [SLURM] cmd = f"sbatch --parsable {args}"
+drills/lab.py:111: [slurm_ident] """Live view of a job, or None once slurmctld has forgotten it."""
+drills/lab.py:112: [SLURM] res = sched(f"scontrol show job {jobid} --json", check=False)
+drills/lab.py:127: [SLURM] res = slurm(f"sacct -n -X -P -j {jobid} -o State,ExitCode,NodeList", check=False)
+drills/lab.py:137: [SLURM] out = sched('squeue -h -o "%i|%j|%u|%T"', check=False).out
+drills/lab.py:143: [slurm_ident] """An administrative Slurm command: via sudo on the classic controller; the
+drills/lab.py:145: [slurm_ident] return sched(("sudo " if sched is slurm else "") + cmd, **kw)
+drills/lab.py:151: [SLURM] admin(sched, "scancel " + " ".join(ids), check=False)
+drills/lab.py:225: [hint_c] argv = ["terraform", "apply", "-auto-approve", "-input=false", "-no-color"]
+drills/lab.py:266: [slurm_ident] p = subprocess.Popen(ssh_argv("slurm-ctl", self.CMD), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+drills/lab.py:293: [MCP] send({"jsonrpc": "2.0", "id": 2, "method": "tools/call",
+drills/lab.py:327: [SLURM] res = sched('sinfo -h -N -o "%N %T %E"', check=False)
+drills/lab.py:329: [SLURM] return [f"{label}: sinfo failed: {(res.err or res.out).strip()[-200:]}"]
+drills/lab.py:341: [slurm_ident] probs = _sinfo_problems(slurm, "classic")
+drills/lab.py:388: [slurm_ident] keep["annotations"] = {k: v for k, v in meta.get("annotations", {}).items() if k.startswith("slurm-k8s-lab/")}
+drills/lab.py:422: [slurm_ident] now = slurm("date +%s").out
+drills/lab.py:423: [slurm_ident] classic = dest / "slurm"
+drills/lab.py:425: [SLURM] for fname, cmd in (("nodes.json", "scontrol show node --json"), ("squeue.json", "squeue --json"),
+drills/lab.py:426: [SLURM] ("sacct.json", "sacct --json -a -S now-1days"),
+drills/lab.py:428: [slurm_ident] _save(classic, fname, cmd.split()[0], slurm(cmd, check=False))
+drills/lab.py:442: [SLURM] for fname, cmd in (("nodes.json", "scontrol show node --json"), ("squeue.json", "squeue --json")):
+drills/lab.py:444: [SLURM] (sl / "sacct.json").write_text('{"jobs":[]}')
+scripts/create-grafana-admin.sh:21: [hint_c] kubectl create namespace "$ns" --dry-run=client -o yaml | kubectl apply -f - >/dev/null
+scripts/create-slurm-auth.sh:2: [slurm_ident] # One-time: create the Slinky cluster's Slurm auth key and JWT key as Secrets.
+scripts/create-slurm-auth.sh:10: [slurm_ident] NAMESPACE=${NAMESPACE:-slurm}
+scripts/create-slurm-auth.sh:16: [hint_c] kubectl create namespace "$ns" --dry-run=client -o yaml | kubectl apply -f - >/dev/null
+scripts/create-slurm-auth.sh:25: [slurm_ident] make_secret slurm-auth-slurm slurm.key
+scripts/create-slurm-auth.sh:26: [slurm_ident] make_secret slurm-auth-jwt jwt.key
+scripts/proxmox-bootstrap.sh:5: [slurm_ident] #   - resource pool       slurm-k8s-lab
+scripts/proxmox-bootstrap.sh:14: [slurm_ident] POOL=slurm-k8s-lab
+scripts/proxmox-bootstrap.sh:25: [slurm_ident] TOKEN_FILE=/root/slurm-k8s-lab.tfapi
+scripts/proxmox-bootstrap.sh:34: [slurm_ident] pveum pool add "$POOL" --comment "slurm-k8s-lab: disposable learning lab, managed by Terraform"
+scripts/proxmox-bootstrap.sh:56: [slurm_ident] --description "slurm-k8s-lab base template (Debian 13 genericcloud). Built by scripts/proxmox-bootstrap.sh."
+scripts/proxmox-bootstrap.sh:74: [slurm_ident] pveum user add "$TF_USER" --comment "Terraform for slurm-k8s-lab (pool-scoped)"
+scripts/proxmox-bootstrap.sh:88: [slurm_ident] pveum user token add "$TF_USER" "$TOKEN_ID" --privsep 0 --comment "slurm-k8s-lab terraform" --output-format json \
+scripts/rebuild.sh:10: [slurm_ident] #   3. ansible site.yml                 classic Slurm, kubeadm, Cilium, Argo CD
+scripts/rebuild.sh:18: [slurm_ident] # slurmdbd password generated into ansible/.secrets/.
+scripts/rebuild.sh:24: [slurm_ident] PVE_TOKEN_FILE=${PVE_TOKEN_FILE:-$HOME/.config/slurm-k8s-lab/pve-token}
+scripts/rebuild.sh:26: [slurm_ident] GITLAB_TOKEN_VAR=${GITLAB_TOKEN_VAR:-GITLAB_TOKEN_SLURMLAB}
+scripts/rebuild.sh:27: [slurm_ident] SSH_KEY=${SSH_KEY:-$HOME/.ssh/slurm-lab}
+scripts/rebuild.sh:71: [slurm_ident] env "${env[@]}" bash "$REPO/scripts/create-slurm-auth.sh"
+scripts/rebuild.sh:82: [hint_c] step "terraform destroy"                tf destroy -auto-approve
+scripts/rebuild.sh:83: [hint_c] step "terraform apply"                  tf apply -auto-approve
+scripts/rebuild.sh:86: [slurm_ident] step "site.yml (Slurm, kubeadm, Argo)"  play site.yml
+scripts/rebuild.sh:91: [slurm_ident] step "verify.yml (classic Slurm)"       play verify.yml
+scripts/register-argocd-repo.sh:9: [slurm_ident] #   GITLAB_TOKEN_FILE=~/.claude/secrets/gitlab.env GITLAB_TOKEN_VAR=GITLAB_TOKEN_SLURMLAB \
+scripts/register-argocd-repo.sh:16: [slurm_ident] PROJECT=${PROJECT:-agent-dev%2Fslurm-k8s-lab}
+scripts/register-argocd-repo.sh:17: [slurm_ident] REPO_URL=${REPO_URL:-http://10.0.1.13:8081/agent-dev/slurm-k8s-lab.git}
+scripts/register-argocd-repo.sh:39: [slurm_ident] TOKEN_NAME=argocd-slurm-k8s-lab
+scripts/register-argocd-repo.sh:57: [slurm_ident] "metadata": {"name": "slurm-k8s-lab-repo", "namespace": os.environ["NAMESPACE"],
+scripts/register-argocd-repo.sh:65: [slurm_ident] echo "read-only deploy token created; stored as $NAMESPACE/slurm-k8s-lab-repo for $REPO_URL"
+scripts/register-runner.sh:8: [slurm_ident] #   GITLAB_TOKEN_FILE=~/.claude/secrets/gitlab.env GITLAB_TOKEN_VAR=GITLAB_TOKEN_SLURMLAB \
+scripts/register-runner.sh:15: [slurm_ident] PROJECT=${PROJECT:-agent-dev%2Fslurm-k8s-lab}
+scripts/register-runner.sh:39: [slurm_ident] DESCRIPTION="slurm-k8s-lab (Kubernetes executor on the lab cluster)"
+scripts/register-runner.sh:49: [hint_c] cp_ssh "kubectl create namespace $NAMESPACE --dry-run=client -o yaml | kubectl apply -f - >/dev/null"
+triage/cmd/node-triage/main.go:1: [slurm_ident] // Command node-triage is an MCP server (stdio) that triages Slurm and
+triage/cmd/node-triage/main.go:4: [slurm_ident] // Run it where the Slurm CLIs work (controller or login node), usually over SSH
+triage/cmd/node-triage/main.go:7: [slurm_ident] //	ssh -T labadmin@slurm-ctl /usr/local/bin/node-triage
+triage/cmd/node-triage/main.go:10: [SLURM] // (api-url, token, ca.crt), and Slinky's Slurm through slurmrestd with the
+triage/cmd/node-triage/main.go:16: [slurm_ident] //	node-triage -fixtures internal/slurm/testdata/draining -kube-fixtures internal/kube/testdata/cordoned-pdb
+triage/cmd/node-triage/main.go:31: [MCP] "github.com/modelcontextprotocol/go-sdk/mcp"
+triage/cmd/node-triage/main.go:33: [slurm_ident] "github.com/Versigable/slurm-k8s-lab/triage/internal/kube"
+triage/cmd/node-triage/main.go:34: [slurm_ident] "github.com/Versigable/slurm-k8s-lab/triage/internal/server"
+triage/cmd/node-triage/main.go:35: [slurm_ident] "github.com/Versigable/slurm-k8s-lab/triage/internal/slurm"
+triage/cmd/node-triage/main.go:36: [slurm_ident] "github.com/Versigable/slurm-k8s-lab/triage/internal/triage"
+triage/cmd/node-triage/main.go:44: [slurm_ident] fixtures    = flag.String("fixtures", "", "serve a captured Slurm scenario directory instead of the live cluster")
+triage/cmd/node-triage/main.go:47: [slurm_ident] noSlurm     = flag.Bool("no-slurm", false, "don't triage the classic Slurm cluster")
+triage/cmd/node-triage/main.go:48: [slurm_ident] clusterName = flag.String("cluster-name", "lab", "name of the classic Slurm cluster in recommendations")
+triage/cmd/node-triage/main.go:49: [SLURM] slinkyDir   = flag.String("slinky-dir", "/etc/node-triage/slinky", "slurmrestd URL and tokens for Slinky's Slurm; skipped if absent")
+triage/cmd/node-triage/main.go:50: [SLURM] slinkyFix   = flag.String("slinky-fixtures", "", "serve a captured Slinky scenario directory instead of slurmrestd")
+triage/cmd/node-triage/main.go:51: [SLURM] history     = flag.Duration("history", 24*time.Hour, "sacct window for NODE_FAIL evidence")
+triage/cmd/node-triage/main.go:84: [slurm_ident] case *noSlurm:
+triage/cmd/node-triage/main.go:86: [slurm_ident] fr := &slurm.FixtureRunner{Dir: *fixtures}
+triage/cmd/node-triage/main.go:91: [slurm_ident] cfg.Client = &slurm.Client{Runner: fr, Location: loc}
+triage/cmd/node-triage/main.go:93: [slurm_ident] log.Printf("serving Slurm fixtures from %s (captured %s); writes are recorded, not executed", *fixtures, at.Format(time.RFC3339))
+triage/cmd/node-triage/main.go:95: [slurm_ident] cfg.Client = &slurm.Client{Runner: slurm.ExecRunner{}, Location: loc}
+triage/cmd/node-triage/main.go:102: [slurm_ident] at, err := (&slurm.FixtureRunner{Dir: *kubeFix}).CapturedAt() // same now.txt format
+triage/cmd/node-triage/main.go:117: [slurm_ident] log.Printf("no Kubernetes credentials in %s; triaging Slurm only", *kubeDir)
+triage/cmd/node-triage/main.go:122: [slurm_ident] cfg.Slinky = &slurm.Client{Runner: &slurm.FixtureRunner{Dir: *slinkyFix}, Location: loc}
+triage/cmd/node-triage/main.go:126: [slurm_ident] c, err := slurm.NewRESTFromDir(*slinkyDir)
+triage/cmd/node-triage/main.go:134: [slurm_ident] log.Fatal("nothing to triage: no Slurm cluster and no Kubernetes credentials")
+triage/internal/hostlist/hostlist.go:1: [slurm_ident] // Package hostlist expands Slurm hostlist expressions such as
+triage/internal/hostlist/hostlist.go:2: [slurm_ident] // "slurm-c[1-2]" or "gpu[01-03,07],login1" into individual node names.
+triage/internal/hostlist/hostlist.go:13: [slurm_ident] // names Slurm emits for a flat cluster.
+triage/internal/hostlist/hostlist_test.go:15: [slurm_ident] {"slurm-c1", []string{"slurm-c1"}},
+triage/internal/hostlist/hostlist_test.go:16: [slurm_ident] {"slurm-c[1-2]", []string{"slurm-c1", "slurm-c2"}},
+triage/internal/kube/kube.go:30: [slurm_ident] const ReasonAnnotation = "slurm-k8s-lab/triage-reason"
+triage/internal/server/server.go:1: [slurm_ident] // Package server exposes Slurm and Kubernetes node triage as MCP tools.
+triage/internal/server/server.go:13: [MCP] "github.com/modelcontextprotocol/go-sdk/mcp"
+triage/internal/server/server.go:15: [slurm_ident] "github.com/Versigable/slurm-k8s-lab/triage/internal/kube"
+triage/internal/server/server.go:16: [slurm_ident] "github.com/Versigable/slurm-k8s-lab/triage/internal/slurm"
+triage/internal/server/server.go:17: [slurm_ident] "github.com/Versigable/slurm-k8s-lab/triage/internal/triage"
+triage/internal/server/server.go:20: [slurm_ident] // SlurmSource is a Slurm cluster triage can read and (with -allow-writes)
+triage/internal/server/server.go:21: [SLURM] // drain/resume: the CLI-backed slurm.Client or slurmrestd's slurm.RESTClient.
+triage/internal/server/server.go:22: [slurm_ident] type SlurmSource interface {
+triage/internal/server/server.go:23: [slurm_ident] Nodes(ctx context.Context) ([]slurm.Node, error)
+triage/internal/server/server.go:24: [slurm_ident] Jobs(ctx context.Context) ([]slurm.Job, error)
+triage/internal/server/server.go:25: [slurm_ident] History(ctx context.Context, window time.Duration) ([]slurm.HistoricalJob, error)
+triage/internal/server/server.go:26: [slurm_ident] Events(ctx context.Context, window time.Duration) ([]slurm.Event, error)
+triage/internal/server/server.go:34: [slurm_ident] Client        SlurmSource // classic Slurm, read through its CLIs
+triage/internal/server/server.go:36: [SLURM] Slinky        SlurmSource // Slurm on Kubernetes, read through slurmrestd (cluster "slinky")
+triage/internal/server/server.go:39: [SLURM] HistoryWindow time.Duration // how far back to read sacct (NODE_FAIL evidence)
+triage/internal/server/server.go:40: [slurm_ident] EventWindow   time.Duration // how far back to read Slurm drain/down events (chronic nodes)
+triage/internal/server/server.go:51: [slurm_ident] const instructions = `Node triage for compute-production on-call, across Slurm and Kubernetes.
+triage/internal/server/server.go:54: [slurm_ident] On Slurm, drain means no new jobs while running ones finish; on Kubernetes the equivalent is cordon (evicting pods is left to the operator).
+triage/internal/server/server.go:58: [MCP] func New(cfg Config) *mcp.Server {
+triage/internal/server/server.go:78: [MCP] mcp.AddTool(s, &mcp.Tool{
+triage/internal/server/server.go:80: [slurm_ident] Description: "List every Slurm and Kubernetes node with its state, reason, and (Slurm) CPU/GPU usage.",
+triage/internal/server/server.go:84: [MCP] mcp.AddTool(s, &mcp.Tool{
+triage/internal/server/server.go:86: [slurm_ident] Description: "Everything known about one node. Slurm: state, reason and who set it, running jobs, recent job outcomes, drain/down events. " +
+triage/internal/server/server.go:91: [MCP] mcp.AddTool(s, &mcp.Tool{
+triage/internal/server/server.go:93: [slurm_ident] Description: "Recommend what to do with one node (none, wait, drain, resume, investigate, escalate_hardware), with the evidence, preconditions and suggested commands. Works for Slurm and Kubernetes nodes. Read-only.",
+triage/internal/server/server.go:97: [MCP] mcp.AddTool(s, &mcp.Tool{
+triage/internal/server/server.go:99: [slurm_ident] Description: "Triage every Slurm and Kubernetes node and return the ones that need attention, most severe first.",
+triage/internal/server/server.go:104: [MCP] mcp.AddTool(s, &mcp.Tool{
+triage/internal/server/server.go:106: [slurm_ident] Description: "Take a node out of scheduling. Slurm: drain (running jobs finish, nothing new starts). " +
+triage/internal/server/server.go:111: [MCP] mcp.AddTool(s, &mcp.Tool{
+triage/internal/server/server.go:113: [slurm_ident] Description: "Return a node to service (Slurm resume, Kubernetes uncordon). Refuses when triage says the node has a hardware fault, unless force is true.",
+triage/internal/server/server.go:135: [slurm_ident] Node string `json:"node" jsonschema:"node name, e.g. slurm-c1 or k8s-w1"`
+triage/internal/server/server.go:140: [slurm_ident] Scheduler   string   `json:"scheduler" jsonschema:"slurm or kubernetes"`
+triage/internal/server/server.go:141: [slurm_ident] Cluster     string   `json:"cluster" jsonschema:"lab (classic Slurm), slinky (Slurm on Kubernetes) or kubernetes"`
+triage/internal/server/server.go:142: [slurm_ident] State       []string `json:"state" jsonschema:"Slurm state flags, or Kubernetes Ready status plus cordoned and any True problem conditions"`
+triage/internal/server/server.go:145: [slurm_ident] ReasonSince string   `json:"reason_since,omitempty" jsonschema:"RFC3339 time the reason was set (Slurm)"`
+triage/internal/server/server.go:146: [slurm_ident] CPUs        string   `json:"cpus,omitempty" jsonschema:"allocated/total (Slurm)"`
+triage/internal/server/server.go:148: [hint_a] GresUsed    string   `json:"gres_used,omitempty"`
+triage/internal/server/server.go:159: [slurm_ident] Cluster   string `json:"cluster" jsonschema:"lab (classic Slurm), slinky or kubernetes"`
+triage/internal/server/server.go:160: [SLURM] Component string `json:"component" jsonschema:"what didn't answer: slurmctld, slurmdbd, slurmrestd or kube-apiserver"`
+triage/internal/server/server.go:183: [slurm_ident] // Slurm
+triage/internal/server/server.go:186: [slurm_ident] Events      []EventSummary `json:"events,omitempty" jsonschema:"Slurm drain/down events within the event window"`
+triage/internal/server/server.go:207: [slurm_ident] Node   string `json:"node" jsonschema:"node name (Slurm or Kubernetes)"`
+triage/internal/server/server.go:212: [slurm_ident] Node  string `json:"node" jsonschema:"node name (Slurm or Kubernetes)"`
+triage/internal/server/server.go:232: [slurm_ident] slurm       map[string]*triage.Snapshot // by cluster name
+triage/internal/server/server.go:238: [slurm_ident] func (h *handlers) slurmSources() (names []string, srcs map[string]SlurmSource) {
+triage/internal/server/server.go:239: [slurm_ident] srcs = map[string]SlurmSource{}
+triage/internal/server/server.go:249: [slurm_ident] // slurmRead is one Slurm cluster's state. Node and job state is essential;
+triage/internal/server/server.go:252: [slurm_ident] type slurmRead struct {
+triage/internal/server/server.go:262: [slurm_ident] out := snapshot{slurm: map[string]*triage.Snapshot{}}
+triage/internal/server/server.go:264: [slurm_ident] names, srcs := h.slurmSources()
+triage/internal/server/server.go:265: [slurm_ident] reads := make([]slurmRead, len(names))
+triage/internal/server/server.go:284: [slurm_ident] r := readSlurm(ctx, srcs[name], name, now, h.cfg.HistoryWindow, h.cfg.EventWindow)
+triage/internal/server/server.go:301: [slurm_ident] out.unavailable = append(out.unavailable, Unavailable{Cluster: name, Component: "slurmdbd", Error: r.acctErr.Error()})
+triage/internal/server/server.go:305: [slurm_ident] out.slurm[name], out.order = r.snap, append(out.order, name)
+triage/internal/server/server.go:310: [slurm_ident] out.kube.SlurmNodes = append(out.kube.SlurmNodes, triage.SlurmNodeRef{
+triage/internal/server/server.go:337: [slurm_ident] func readSlurm(ctx context.Context, c SlurmSource, name string, now time.Time, history, events time.Duration) slurmRead {
+triage/internal/server/server.go:341: [slurm_ident] return slurmRead{err: err}
+triage/internal/server/server.go:344: [slurm_ident] return slurmRead{err: err}
+triage/internal/server/server.go:346: [slurm_ident] r := slurmRead{snap: &s}
+triage/internal/server/server.go:368: [SLURM] // "scontrol show node --json: exit status 1: <what scontrol printed>"
+triage/internal/server/server.go:383: [slurm_ident] // schedulerComponent names what answers for a Slurm cluster's node and job state.
+triage/internal/server/server.go:386: [SLURM] return "slurmrestd"
+triage/internal/server/server.go:388: [slurm_ident] return "slurmctld"
+triage/internal/server/server.go:403: [slurm_ident] if slices.ContainsFunc(s.slurm[name].Nodes, func(n slurm.Node) bool { return n.Name == node }) {
+triage/internal/server/server.go:404: [slurm_ident] return triage.SchedulerSlurm, name, nil
+triage/internal/server/server.go:425: [slurm_ident] if sched == triage.SchedulerSlurm {
+triage/internal/server/server.go:426: [slurm_ident] return triage.Assess(*s.slurm[cluster], node, h.cfg.Policy)
+triage/internal/server/server.go:437: [slurm_ident] for _, n := range s.slurm[name].Nodes {
+triage/internal/server/server.go:438: [slurm_ident] out.Nodes = append(out.Nodes, summarizeSlurm(n, name))
+triage/internal/server/server.go:458: [slurm_ident] return nil, slurmDetail(*s.slurm[cluster], in.Node), nil
+triage/internal/server/server.go:461: [slurm_ident] func slurmDetail(s triage.Snapshot, node string) NodeDetailOutput {
+triage/internal/server/server.go:465: [slurm_ident] out.Node = summarizeSlurm(n, s.Cluster)
+triage/internal/server/server.go:541: [slurm_ident] all = append(all, triage.AssessAll(*s.slurm[name], h.cfg.Policy)...)
+triage/internal/server/server.go:581: [SLURM] cmd := fmt.Sprintf("scontrol update nodename=%s state=drain reason=%q   # cluster %s", in.Node, reason, cluster)
+triage/internal/server/server.go:582: [slurm_ident] _, srcs := h.slurmSources()
+triage/internal/server/server.go:595: [SLURM] cmd := fmt.Sprintf("scontrol update nodename=%s state=resume   # cluster %s", in.Node, cluster)
+triage/internal/server/server.go:604: [slurm_ident] // in Slurm is reverted within seconds, so don't pretend it worked. No force.
+triage/internal/server/server.go:614: [slurm_ident] _, srcs := h.slurmSources()
+triage/internal/server/server.go:627: [slurm_ident] func summarizeSlurm(n slurm.Node, cluster string) NodeSummary {
+triage/internal/server/server.go:630: [slurm_ident] Scheduler:   triage.SchedulerSlurm,
+triage/internal/server/server.go:638: [hint_a] GresUsed:    n.GresUsed,
+triage/internal/server/server_test.go:13: [MCP] "github.com/modelcontextprotocol/go-sdk/mcp"
+triage/internal/server/server_test.go:15: [slurm_ident] "github.com/Versigable/slurm-k8s-lab/triage/internal/kube"
+triage/internal/server/server_test.go:16: [slurm_ident] "github.com/Versigable/slurm-k8s-lab/triage/internal/slurm"
+triage/internal/server/server_test.go:21: [slurm_ident] func connect(t *testing.T, scenario string, allowWrites bool) (*mcp.ClientSession, *slurm.FixtureRunner) {
+triage/internal/server/server_test.go:28: [slurm_ident] fr := &slurm.FixtureRunner{Dir: filepath.Join("..", "slurm", "testdata", scenario)}
+triage/internal/server/server_test.go:34: [slurm_ident] Client:      &slurm.Client{Runner: fr, Location: loc},
+triage/internal/server/server_test.go:103: [slurm_ident] if r := out.Recommendations[0]; r.Node != "slurm-c1" || r.Action != "escalate_hardware" {
+triage/internal/server/server_test.go:104: [slurm_ident] t.Errorf("got %s %s, want slurm-c1 escalate_hardware", r.Node, r.Action)
+triage/internal/server/server_test.go:111: [slurm_ident] call(t, cs, "node_detail", map[string]any{"node": "slurm-c1"}, &out)
+triage/internal/server/server_test.go:123: [slurm_ident] call(t, cs, "resume_node", map[string]any{"node": "slurm-c1"}, &out)
+triage/internal/server/server_test.go:131: [slurm_ident] call(t, cs, "resume_node", map[string]any{"node": "slurm-c1", "force": true}, &out)
+triage/internal/server/server_test.go:132: [SLURM] if !out.Done || !slices.Equal(fr.Writes(), []string{"scontrol update nodename=slurm-c1 state=resume"}) {
+triage/internal/server/server_test.go:140: [slurm_ident] call(t, cs, "drain_node", map[string]any{"node": "slurm-c2", "reason": "2 NODE_FAIL jobs in 1h"}, &out)
+triage/internal/server/server_test.go:141: [SLURM] want := "scontrol update nodename=slurm-c2 state=drain reason=triage: 2 NODE_FAIL jobs in 1h"
+triage/internal/server/server_test.go:149: [slurm_ident] res, err := cs.CallTool(context.Background(), &mcp.CallToolParams{Name: "drain_node", Arguments: map[string]any{"node": "slurm-c2", "reason": "  "}})
+triage/internal/server/server_test.go:158: [slurm_ident] // connectBoth serves a Slurm scenario and a Kubernetes scenario together.
+triage/internal/server/server_test.go:159: [slurm_ident] func connectBoth(t *testing.T, slurmScenario, kubeScenario string, allowWrites bool) (*mcp.ClientSession, *slurm.FixtureRunner, *kube.FixtureSource) {
+triage/internal/server/server_test.go:166: [slurm_ident] fr := &slurm.FixtureRunner{Dir: filepath.Join("..", "slurm", "testdata", slurmScenario)}
+triage/internal/server/server_test.go:168: [slurm_ident] at, err := (&slurm.FixtureRunner{Dir: ks.Dir}).CapturedAt()
+triage/internal/server/server_test.go:173: [slurm_ident] Client:      &slurm.Client{Runner: fr, Location: loc},
+triage/internal/server/server_test.go:205: [slurm_ident] if got["slurm-c1"] != "slurm" || got["k8s-w1"] != "kubernetes" {
+triage/internal/server/server_test.go:212: [slurm_ident] t.Errorf("list_nodes returned %d nodes, want 5 (2 Slurm + 3 Kubernetes)", len(nodes.Nodes))
+triage/internal/server/server_test.go:236: [slurm_ident] t.Fatalf("done=%v slurm writes=%v", out.Done, fr.Writes())
+triage/internal/server/server_test.go:257: [slurm_ident] // connectAll serves the classic Slurm cluster, the Slinky cluster and
+triage/internal/server/server_test.go:259: [slurm_ident] func connectAll(t *testing.T, classic, crossScenario string, allowWrites bool) (*mcp.ClientSession, *slurm.FixtureRunner, *slurm.FixtureRunner, *kube.FixtureSource) {
+triage/internal/server/server_test.go:266: [slurm_ident] cl := &slurm.FixtureRunner{Dir: filepath.Join("..", "slurm", "testdata", classic)}
+triage/internal/server/server_test.go:267: [slurm_ident] sl := &slurm.FixtureRunner{Dir: filepath.Join("..", "slurm", "testdata", crossScenario)}
+triage/internal/server/server_test.go:274: [slurm_ident] Client:      &slurm.Client{Runner: cl, Location: loc},
+triage/internal/server/server_test.go:275: [slurm_ident] Slinky:      &slurm.Client{Runner: sl, Location: loc},
+triage/internal/server/server_test.go:298: [slurm_ident] t.Fatalf("got %d nodes, want 7 (2 classic Slurm + 2 Slinky + 3 Kubernetes)", out.TotalNodes)
+triage/internal/server/unavailable_test.go:12: [MCP] "github.com/modelcontextprotocol/go-sdk/mcp"
+triage/internal/server/unavailable_test.go:14: [slurm_ident] "github.com/Versigable/slurm-k8s-lab/triage/internal/kube"
+triage/internal/server/unavailable_test.go:15: [slurm_ident] "github.com/Versigable/slurm-k8s-lab/triage/internal/slurm"
+triage/internal/server/unavailable_test.go:16: [slurm_ident] "github.com/Versigable/slurm-k8s-lab/triage/internal/triage"
+triage/internal/server/unavailable_test.go:19: [slurm_ident] // failing wraps a Slurm source and fails the calls a drill broke: node and job
+triage/internal/server/unavailable_test.go:20: [slurm_ident] // state (slurmctld down) or only accounting (slurmdbd down).
+triage/internal/server/unavailable_test.go:22: [slurm_ident] SlurmSource
+triage/internal/server/unavailable_test.go:27: [slurm_ident] func (f failing) Nodes(ctx context.Context) ([]slurm.Node, error) {
+triage/internal/server/unavailable_test.go:35: [slurm_ident] return f.SlurmSource.Nodes(ctx)
+triage/internal/server/unavailable_test.go:38: [slurm_ident] func (f failing) History(ctx context.Context, w time.Duration) ([]slurm.HistoricalJob, error) {
+triage/internal/server/unavailable_test.go:42: [slurm_ident] return f.SlurmSource.History(ctx, w)
+triage/internal/server/unavailable_test.go:45: [slurm_ident] func (f failing) Events(ctx context.Context, w time.Duration) ([]slurm.Event, error) {
+triage/internal/server/unavailable_test.go:49: [slurm_ident] return f.SlurmSource.Events(ctx, w)
+triage/internal/server/unavailable_test.go:52: [slurm_ident] func connectWith(t *testing.T, classic SlurmSource, timeout time.Duration) *mcp.ClientSession {
+triage/internal/server/unavailable_test.go:56: [slurm_ident] sl := &slurm.FixtureRunner{Dir: filepath.Join("..", "slurm", "testdata", "slinky-healthy")}
+triage/internal/server/unavailable_test.go:63: [slurm_ident] Slinky:        &slurm.Client{Runner: sl, Location: loc},
+triage/internal/server/unavailable_test.go:81: [slurm_ident] func healthyClassic() SlurmSource {
+triage/internal/server/unavailable_test.go:83: [slurm_ident] return &slurm.Client{Runner: &slurm.FixtureRunner{Dir: filepath.Join("..", "slurm", "testdata", "healthy")}, Location: loc}
+triage/internal/server/unavailable_test.go:86: [slurm_ident] // drills/: slurmctld-outage. Triage used to fail outright for every cluster.
+triage/internal/server/unavailable_test.go:88: [SLURM] down := errors.New("scontrol show node --json: exit status 1: slurm_load_node error: Unable to contact slurm controller (connect failure)")
+triage/internal/server/unavailable_test.go:89: [slurm_ident] cs := connectWith(t, failing{SlurmSource: healthyClassic(), scheduler: down}, time.Second)
+triage/internal/server/unavailable_test.go:95: [slurm_ident] if len(out.Unavailable) != 1 || out.Unavailable[0].Cluster != "lab" || out.Unavailable[0].Component != "slurmctld" {
+triage/internal/server/unavailable_test.go:98: [slurm_ident] if !strings.HasPrefix(out.Unavailable[0].Error, "slurm_load_node error: Unable to contact") {
+triage/internal/server/unavailable_test.go:102: [slurm_ident] if r.Node != "slurmctld" || r.Category != triage.CategoryControlPlane || r.Severity != triage.SeverityCritical {
+triage/internal/server/unavailable_test.go:106: [slurm_ident] res, err := cs.CallTool(context.Background(), &mcp.CallToolParams{Name: "triage_node", Arguments: map[string]any{"node": "slurm-c1"}})
+triage/internal/server/unavailable_test.go:110: [slurm_ident] if !res.IsError || !strings.Contains(res.Content[0].(*mcp.TextContent).Text, "unavailable: lab (slurmctld") {
+triage/internal/server/unavailable_test.go:115: [SLURM] // drills/: slurmdbd-outage. Triage used to fail outright when sacct did.
+triage/internal/server/unavailable_test.go:117: [SLURM] dbd := errors.New("sacct --json -a -S now-1440minutes: exit status 1: sacct: error: Problem talking to the database: Connection refused")
+triage/internal/server/unavailable_test.go:118: [slurm_ident] cs := connectWith(t, failing{SlurmSource: healthyClassic(), accounting: dbd}, time.Second)
+triage/internal/server/unavailable_test.go:124: [slurm_ident] if len(out.Unavailable) != 1 || out.Unavailable[0].Component != "slurmdbd" {
+triage/internal/server/unavailable_test.go:127: [slurm_ident] if r := out.Recommendations[0]; r.Node != "slurmdbd" || r.Category != triage.CategoryAccounting || r.Severity != triage.SeverityWarning {
+triage/internal/server/unavailable_test.go:131: [slurm_ident] call(t, cs, "triage_node", map[string]any{"node": "slurm-c1"}, &rec)
+triage/internal/server/unavailable_test.go:140: [slurm_ident] cs := connectWith(t, failing{SlurmSource: healthyClassic(), hang: true}, 200*time.Millisecond)
+triage/internal/slurm/fixture.go:1: [slurm_ident] package slurm
+triage/internal/slurm/fixture.go:14: [slurm_ident] // FixtureRunner answers Slurm commands from a directory captured by
+triage/internal/slurm/fixture.go:25: [SLURM] "scontrol": "nodes.json",
+triage/internal/slurm/fixture.go:26: [SLURM] "squeue":   "squeue.json",
+triage/internal/slurm/fixture.go:27: [SLURM] "sacct":    "sacct.json",
+triage/internal/slurm/fixture.go:32: [SLURM] if name == "scontrol" && len(args) > 0 && args[0] == "update" {
+triage/internal/slurm/fixture.go:43: [SLURM] // captured (e.g. sacct with slurmdbd down): its content is the error.
+triage/internal/slurm/rest.go:1: [slurm_ident] package slurm
+triage/internal/slurm/rest.go:19: [SLURM] // RESTClient reads a Slurm cluster through slurmrestd, e.g. Slinky's
+triage/internal/slurm/rest.go:20: [slurm_ident] // slurm-restapi Service. The JSON is the same data_parser output the CLIs
+triage/internal/slurm/rest.go:23: [SLURM] // It holds two JWTs (Slurm's auth/jwt, minted with `scontrol token`):
+triage/internal/slurm/rest.go:26: [slurm_ident] //     accounting there are no Slurm admin levels, so node updates need the
+triage/internal/slurm/rest.go:27: [slurm_ident] //     SlurmUser; keeping that token separate means reads never carry it.
+triage/internal/slurm/rest.go:29: [slurm_ident] // The Slurm user name comes from each token's own "sun" claim.
+triage/internal/slurm/rest.go:38: [slurm_ident] // Token is a Slurm JWT and the user it was issued for.
+triage/internal/slurm/rest.go:76: [slurm_ident] // ParseToken reads the Slurm user name ("sun" claim) out of a Slurm JWT.
+triage/internal/slurm/rest.go:77: [slurm_ident] // It does not verify the signature: slurmctld does that on every request.
+triage/internal/slurm/rest.go:91: [slurm_ident] return Token{}, errors.New("JWT has no Slurm user (sun) claim")
+triage/internal/slurm/rest.go:112: [slurm_ident] req, err := http.NewRequestWithContext(ctx, method, c.BaseURL+"/slurm/"+c.APIVersion+path, rdr)
+triage/internal/slurm/rest.go:116: [slurm_ident] req.Header.Set("X-SLURM-USER-NAME", tok.User)
+triage/internal/slurm/rest.go:117: [slurm_ident] req.Header.Set("X-SLURM-USER-TOKEN", tok.Value)
+triage/internal/slurm/rest.go:131: [SLURM] // slurmrestd reports failures in an errors array, sometimes with HTTP 200.
+triage/internal/slurm/rest.go:163: [slurm_ident] // History and Events need slurmdbd; the Slinky cluster here runs without
+triage/internal/slurm/rest.go:165: [slurm_ident] // would come from /slurmdb/<version>/jobs and events.)
+triage/internal/slurm/rest.go:185: [slurm_ident] return errors.New("no admin token configured for this Slurm cluster; node updates are unavailable")
+triage/internal/slurm/rest_test.go:1: [slurm_ident] package slurm
+triage/internal/slurm/rest_test.go:14: [slurm_ident] // fakeJWT builds an unsigned JWT with a Slurm "sun" claim (slurmctld verifies
+triage/internal/slurm/rest_test.go:39: [slurm_ident] calls = append(calls, call{r.Method, r.URL.Path, r.Header.Get("X-SLURM-USER-NAME"), string(b)})
+triage/internal/slurm/rest_test.go:41: [SLURM] case r.Method == http.MethodGet && r.URL.Path == "/slurm/v0.0.45/nodes/":
+triage/internal/slurm/rest_test.go:43: [SLURM] case r.Method == http.MethodGet && r.URL.Path == "/slurm/v0.0.45/jobs/":
+triage/internal/slurm/rest_test.go:45: [SLURM] case r.Method == http.MethodPost && r.URL.Path == "/slurm/v0.0.45/node/slinky-0":
+triage/internal/slurm/rest_test.go:46: [slurm_ident] if r.Header.Get("X-SLURM-USER-NAME") != "slurm" {
+triage/internal/slurm/rest_test.go:47: [slurm_ident] // what slurmctld actually answers a non-admin: HTTP 200 + errors
+triage/internal/slurm/rest_test.go:59: [slurm_ident] admin, _ := ParseToken(fakeJWT("slurm"))
+triage/internal/slurm/rest_test.go:83: [slurm_ident] want = "slurm"
+triage/internal/slurm/rest_test.go:99: [SLURM] t.Errorf("want slurmrestd's error, got %v", err)
+triage/internal/slurm/slurm.go:1: [slurm_ident] // Package slurm reads cluster state from the Slurm CLIs (JSON output, Slurm
+triage/internal/slurm/slurm.go:4: [slurm_ident] package slurm
+triage/internal/slurm/slurm.go:18: [slurm_ident] "github.com/Versigable/slurm-k8s-lab/triage/internal/hostlist"
+triage/internal/slurm/slurm.go:21: [slurm_ident] // Runner executes a Slurm CLI and returns its stdout.
+triage/internal/slurm/slurm.go:26: [slurm_ident] // ExecRunner runs commands on the local host (the Slurm controller or a login node).
+triage/internal/slurm/slurm.go:40: [slurm_ident] // Number is Slurm's optional-number wrapper: {"set": bool, "infinite": bool, "number": n}.
+triage/internal/slurm/slurm.go:55: [SLURM] // Node is the subset of `scontrol show node --json` that triage uses.
+triage/internal/slurm/slurm.go:67: [hint_a] GresUsed        string   `json:"gres_used"`
+triage/internal/slurm/slurm.go:71: [slurm_ident] SlurmdStartTime Number   `json:"slurmd_start_time"`
+triage/internal/slurm/slurm.go:78: [slurm_ident] // SlinkyPod says where a Slinky (Slurm-on-Kubernetes) node runs.
+triage/internal/slurm/slurm.go:86: [slurm_ident] // comment, e.g. {"namespace":"slurm","podName":"slurm-worker-slinky-0","node":"k8s-w1",...}.
+triage/internal/slurm/slurm.go:98: [SLURM] // Job is a running or pending job from `squeue --json`.
+triage/internal/slurm/slurm.go:111: [SLURM] // shows up here as PENDING with RestartCount > 0, not as NODE_FAIL in sacct.
+triage/internal/slurm/slurm.go:115: [slurm_ident] StateDescription string `json:"state_description"` // e.g. "ReqNodeNotAvail, UnavailableNodes:slurm-c2"
+triage/internal/slurm/slurm.go:121: [SLURM] // HistoricalJob is a job record from `sacct --json`.
+triage/internal/slurm/slurm.go:153: [slurm_ident] // Client reads Slurm state through a Runner.
+triage/internal/slurm/slurm.go:160: [slurm_ident] // Nodes returns every node known to slurmctld.
+triage/internal/slurm/slurm.go:165: [SLURM] if err := c.runJSON(ctx, &resp, "scontrol", "show", "node", "--json"); err != nil {
+triage/internal/slurm/slurm.go:176: [SLURM] if err := c.runJSON(ctx, &resp, "squeue", "--json"); err != nil {
+triage/internal/slurm/slurm.go:188: [SLURM] if err := c.runJSON(ctx, &resp, "sacct", "--json", "-a", "-S", start); err != nil {
+triage/internal/slurm/slurm.go:210: [SLURM] _, err := c.Runner.Run(ctx, "scontrol", "update", "nodename="+node, "state=drain", "reason="+reason)
+triage/internal/slurm/slurm.go:216: [SLURM] _, err := c.Runner.Run(ctx, "scontrol", "update", "nodename="+node, "state=resume")
+triage/internal/slurm/slurm.go:287: [slurm_ident] // it requires the node (-w) or Slurm lists the node as the one it's waiting for.
+triage/internal/slurm/slurm_test.go:1: [slurm_ident] package slurm
+triage/internal/slurm/slurm_test.go:28: [slurm_ident] slurm-c2|2026-09-24T21:44:31|2026-09-24T21:44:39|DRAIN|NHC: check_fs_free|root(0)
+triage/internal/slurm/slurm_test.go:29: [slurm_ident] slurm-c[1-2]|2026-09-24T21:50:00|Unknown|DOWN|Not responding|slurm(64030)
+triage/internal/slurm/slurm_test.go:38: [slurm_ident] if e := events[0]; e.Node != "slurm-c2" || e.State != "DRAIN" || e.End.IsZero() || !e.Start.Equal(time.Date(2026, 9, 24, 21, 44, 31, 0, loc)) {
+triage/internal/slurm/slurm_test.go:41: [slurm_ident] if e := events[2]; e.Node != "slurm-c2" || !e.End.IsZero() || e.Reason != "Not responding" {
+triage/internal/triage/kube.go:10: [slurm_ident] "github.com/Versigable/slurm-k8s-lab/triage/internal/kube"
+triage/internal/triage/kube.go:15: [slurm_ident] SchedulerSlurm      = "slurm"
+triage/internal/triage/kube.go:33: [slurm_ident] // SlurmNodeRef is a Slurm node that runs as a pod on a Kubernetes node (Slinky).
+triage/internal/triage/kube.go:34: [slurm_ident] type SlurmNodeRef struct {
+triage/internal/triage/kube.go:45: [slurm_ident] // SlurmNodes lists Slinky nodes and where they run, for cross-links.
+triage/internal/triage/kube.go:46: [slurm_ident] SlurmNodes []SlurmNodeRef
+triage/internal/triage/kube.go:101: [slurm_ident] for _, sn := range a.s.SlurmNodes {
+triage/internal/triage/kube.go:103: [slurm_ident] line := fmt.Sprintf("hosts Slinky Slurm node %s (%s)", sn.Name, strings.Join(sn.State, "+"))
+triage/internal/triage/kube.go:107: [slurm_ident] r.Evidence = append(r.Evidence, line+"; cordoning this node drains it in Slurm")
+triage/internal/triage/kube_test.go:11: [slurm_ident] "github.com/Versigable/slurm-k8s-lab/triage/internal/kube"
+triage/internal/triage/kube_test.go:12: [slurm_ident] "github.com/Versigable/slurm-k8s-lab/triage/internal/slurm"
+triage/internal/triage/kube_test.go:24: [slurm_ident] if s.Now, err = (&slurm.FixtureRunner{Dir: dir}).CapturedAt(); err != nil {
+triage/internal/triage/slinky_test.go:7: [slurm_ident] "github.com/Versigable/slurm-k8s-lab/triage/internal/slurm"
+triage/internal/triage/slinky_test.go:10: [slurm_ident] // slinkyFixture loads a Slinky scenario: the Slurm view (captured from
+triage/internal/triage/slinky_test.go:11: [slurm_ident] // slurmctld inside the cluster) linked to the Kubernetes view captured with it.
+triage/internal/triage/slinky_test.go:31: [slurm_ident] if !contains(r.Evidence, "runs as pod slurm/slurm-worker-slinky-0 on Kubernetes node k8s-w1") {
+triage/internal/triage/slinky_test.go:38: [slurm_ident] // slinky-0 with "slurm-operator: (FilesystemIsReadOnly: ...)".
+triage/internal/triage/slinky_test.go:41: [slurm_ident] // The Kubernetes node's hardware fault drives the Slurm node's recommendation.
+triage/internal/triage/slinky_test.go:46: [slurm_ident] if !contains(r.NextSteps, "Don't resume this node in Slurm") || !contains(r.Commands, "kubectl uncordon k8s-w1") {
+triage/internal/triage/slinky_test.go:61: [slurm_ident] k.SlurmNodes = []SlurmNodeRef{{Name: "slinky-0", Cluster: "slinky", State: []string{"IDLE", "DRAIN"}, Reason: "slurm-operator: (x)", KubeNode: "k8s-w1"}}
+triage/internal/triage/slinky_test.go:63: [slurm_ident] if !contains(r.Evidence, "hosts Slinky Slurm node slinky-0") {
+triage/internal/triage/slinky_test.go:81: [slurm_ident] n := slurm.Node{Comment: `{"namespace":"slurm","podName":"p","node":"k"}`}
+triage/internal/triage/slinky_test.go:85: [slurm_ident] for _, c := range []string{"", "not json", `{"namespace":"slurm"}`} {
+triage/internal/triage/slinky_test.go:86: [slurm_ident] if _, ok := (slurm.Node{Comment: c}).SlinkyPod(); ok {
+triage/internal/triage/slinky_test.go:94: [slurm_ident] // recommendation is "drain" (finish evicting). The Slurm node, already
+triage/internal/triage/slinky_test.go:107: [slurm_ident] t.Errorf("slinky-0: got %s, want wait (nothing to do in Slurm)", r.Action)
+triage/internal/triage/slinky_test.go:112: [slurm_ident] // Slurm node DOWN ("slurm-operator: Pod is terminating") and requeue its job.
+triage/internal/triage/slinky_test.go:113: [slurm_ident] // The replacement pod registers within seconds, but Slurm keeps the node DOWN
+triage/internal/triage/slinky_test.go:119: [SLURM] if !contains(r.Evidence, "slurmd restarted") || !contains(r.Commands, "scontrol update nodename=slinky-0 state=resume") {
+triage/internal/triage/slinky_test.go:128: [slurm_ident] if s.Nodes[i].Name == "slinky-0" { // the moment before the new slurmd registers
+triage/internal/triage/slinky_test.go:129: [slurm_ident] s.Nodes[i].SlurmdStartTime.Number = s.Nodes[i].ReasonChangedAt.Number - 60
+triage/internal/triage/slinky_test.go:138: [slurm_ident] // the busy Slurm node should just wait for its job.
+triage/internal/triage/triage.go:1: [slurm_ident] // Package triage turns a snapshot of Slurm state into a recommendation for
+triage/internal/triage/triage.go:18: [slurm_ident] "github.com/Versigable/slurm-k8s-lab/triage/internal/slurm"
+triage/internal/triage/triage.go:71: [slurm_ident] // Accounting (slurmdbd) couldn't be read; history-based checks are off.
+triage/internal/triage/triage.go:73: [slurm_ident] // A Slinky node whose pod was deleted and replaced; Slurm holds it DOWN until resumed.
+triage/internal/triage/triage.go:75: [slurm_ident] // The node rebooted without being asked; Slurm holds it DOWN until a human returns it.
+triage/internal/triage/triage.go:77: [slurm_ident] // A Slinky node whose Kubernetes node is in trouble, while Slurm still sees it as fine.
+triage/internal/triage/triage.go:86: [slurm_ident] Scheduler string   `json:"scheduler" jsonschema:"slurm or kubernetes"`
+triage/internal/triage/triage.go:87: [slurm_ident] Cluster   string   `json:"cluster,omitempty" jsonschema:"which cluster: e.g. lab (classic Slurm), slinky (Slurm on Kubernetes), kubernetes"`
+triage/internal/triage/triage.go:92: [slurm_ident] Evidence  []string `json:"evidence" jsonschema:"facts from Slurm that support the recommendation"`
+triage/internal/triage/triage.go:94: [hint_c] Preconditions []string `json:"preconditions,omitempty" jsonschema:"things a human must confirm before acting"`
+triage/internal/triage/triage.go:106: [slurm_ident] Nodes   []slurm.Node
+triage/internal/triage/triage.go:107: [slurm_ident] Jobs    []slurm.Job
+triage/internal/triage/triage.go:108: [SLURM] History []slurm.HistoricalJob // recent sacct records
+triage/internal/triage/triage.go:109: [slurm_ident] Events  []slurm.Event         // recent node drain/down events
+triage/internal/triage/triage.go:115: [hint_b] // Policy holds the thresholds. Zero values fall back to DefaultPolicy.
+triage/internal/triage/triage.go:157: [slurm_ident] {CategoryKubernetesManaged, regexp.MustCompile(`^slurm-operator:`)},
+triage/internal/triage/triage.go:169: [slurm_ident] // Classify maps a free-text Slurm reason to a Category.
+triage/internal/triage/triage.go:196: [slurm_ident] i := slices.IndexFunc(s.Nodes, func(n slurm.Node) bool { return n.Name == name })
+triage/internal/triage/triage.go:219: [slurm_ident] n slurm.Node
+triage/internal/triage/triage.go:224: [slurm_ident] r := Recommendation{Node: n.Name, Scheduler: SchedulerSlurm, Cluster: a.s.Cluster, Category: Classify(n.Reason)}
+triage/internal/triage/triage.go:288: [slurm_ident] r.NextSteps = []string{"Drain so running jobs finish and nothing new lands.", "Check slurmd and kernel logs around the failure times."}
+triage/internal/triage/triage.go:289: [SLURM] r.Commands = []string{fmt.Sprintf("scontrol update nodename=%s state=drain reason=%q", n.Name, reason)}
+triage/internal/triage/triage.go:301: [SLURM] r.Commands = append(r.Commands, fmt.Sprintf("scontrol update jobid=%d ReqNodeList=   # clear the -w pin; ask %s first", j.ID, j.User))
+triage/internal/triage/triage.go:309: [slurm_ident] // Kubernetes node is cordoned. Resuming it in Slurm is pointless: while the
+triage/internal/triage/triage.go:312: [slurm_ident] func (a assessor) kubernetesManaged(r *Recommendation, pod slurm.SlinkyPod) {
+triage/internal/triage/triage.go:319: [slurm_ident] r.Summary = fmt.Sprintf("Drained by the Slinky operator because Kubernetes node %s is cordoned. Handle it on the Kubernetes side; resuming this node in Slurm gets reverted.", pod.Node)
+triage/internal/triage/triage.go:325: [slurm_ident] // read as instructions for this already-drained Slurm node.
+triage/internal/triage/triage.go:336: [slurm_ident] // drain's "investigate" onto a Slurm node that was simply busy).
+triage/internal/triage/triage.go:338: [slurm_ident] r.Summary = fmt.Sprintf("Drained by the Slinky operator because Kubernetes node %s is cordoned for planned work. Nothing to do on the Slurm side.", pod.Node)
+triage/internal/triage/triage.go:348: [slurm_ident] "Don't resume this node in Slurm: while the Kubernetes node is cordoned, the operator re-drains it within seconds.",
+triage/internal/triage/triage.go:353: [slurm_ident] // podReplaced: the operator set the node DOWN ("slurm-operator: Pod is
+triage/internal/triage/triage.go:355: [slurm_ident] // replacement pod comes up within seconds, but Slurm keeps holding the node
+triage/internal/triage/triage.go:356: [slurm_ident] // DOWN: Slinky's slurm.conf has ReturnToService=0, so the new slurmd
+triage/internal/triage/triage.go:357: [slurm_ident] // registering doesn't clear it, and the operator doesn't either. Slurm's own
+triage/internal/triage/triage.go:360: [slurm_ident] func (a assessor) podReplaced(r *Recommendation, pod slurm.SlinkyPod) {
+triage/internal/triage/triage.go:363: [slurm_ident] down, started := n.ReasonChangedAt.Time(), n.SlurmdStartTime.Time()
+triage/internal/triage/triage.go:367: [slurm_ident] r.NextSteps = []string{"Wait for the new pod's slurmd to register, then resume the node: Slurm won't do it by itself."}
+triage/internal/triage/triage.go:371: [slurm_ident] r.Summary = "Its pod was replaced and the new slurmd has registered, but Slurm still holds the node DOWN from the old pod's termination (Slinky runs ReturnToService=0). Resume it."
+triage/internal/triage/triage.go:372: [slurm_ident] r.Evidence = append(r.Evidence, fmt.Sprintf("slurmd restarted %s after the node was marked DOWN", started.Sub(down).Round(time.Second)))
+triage/internal/triage/triage.go:373: [SLURM] r.Commands = []string{fmt.Sprintf("kubectl -n %s exec slurm-controller-0 -c slurmctld -- scontrol update nodename=%s state=resume", pod.Namespace, n.Name)}
+triage/internal/triage/triage.go:383: [slurm_ident] configured := slurm.GresCount(n.Gres)
+triage/internal/triage/triage.go:385: [slurm_ident] r.Evidence = append(r.Evidence, fmt.Sprintf("slurmd registered %s %s of %s configured", m[2], m[1], m[3]))
+triage/internal/triage/triage.go:396: [hint_a] "Open a hardware ticket with the reason text and node serial; on real GPUs, pull `nvidia-smi -q` and dmesg Xid lines first.",
+triage/internal/triage/triage.go:400: [SLURM] fmt.Sprintf("scontrol show node %s", n.Name),
+triage/internal/triage/triage.go:401: [slurm_ident] fmt.Sprintf("ssh %s 'journalctl -u slurmd -n 50; dmesg | tail -50'", n.Name),
+triage/internal/triage/triage.go:406: [SLURM] r.Commands = append([]string{fmt.Sprintf("scontrol update nodename=%s state=drain reason=\"triage: hardware: <ticket>\"   # NHC never resumes a drain it didn't set", n.Name)}, r.Commands...)
+triage/internal/triage/triage.go:417: [slurm_ident] // The node is back and slurmd is answering, but it rebooted without being

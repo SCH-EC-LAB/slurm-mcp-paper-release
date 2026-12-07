@@ -1,0 +1,170 @@
+src/slurmwise/__init__.py:1: [slurm_ident] """SlurmPilot: an MCP server plus a LangGraph agent for figuring out why SLURM jobs die."""
+src/slurmwise/agent/graph.py:16: [slurm_ident] LOG_TAIL = int(os.environ.get("SLURMPILOT_LOG_TAIL", "300"))
+src/slurmwise/agent/graph.py:22: [SLURM] # Pull the sacct/scontrol record for this job
+src/slurmwise/agent/graph.py:51: [SLURM] # Read the tail of stderr/stdout and the sbatch script
+src/slurmwise/agent/graph.py:60: [SLURM] # Rules decide the cause from the logs + sacct state
+src/slurmwise/agent/graph.py:72: [slurm_ident] hits = kb.query(query or "slurm job failed", kinds=kinds, k=4)
+src/slurmwise/agent/graph.py:75: [SLURM] # Bild an sbatch diff for fixes
+src/slurmwise/agent/graph.py:93: [hint_b] except Exception as e:  # endpoint down, model missing, whatever: fall back
+src/slurmwise/agent/graph.py:94: [hint_b] fallback = _template_diagnosis(state) + f"\n\n(LLM unavailable: {type(e).__name__}: {str(e)[:120]})"
+src/slurmwise/agent/graph.py:95: [hint_b] return {"diagnosis": fallback, "used_llm": False}
+src/slurmwise/agent/graph.py:148: [slurm_ident] return "(knowledge base empty; run `slurmpilot kb build`)"
+src/slurmwise/agent/llm.py:11: [slurm_ident] "base_url": os.environ.get("SLURMPILOT_LLM_BASE_URL", DEFAULT_BASE_URL),
+src/slurmwise/agent/llm.py:12: [slurm_ident] "model": os.environ.get("SLURMPILOT_LLM_MODEL", DEFAULT_MODEL),
+src/slurmwise/agent/llm.py:13: [slurm_ident] "api_key": os.environ.get("SLURMPILOT_LLM_API_KEY", os.environ.get("OPENAI_API_KEY", "ollama")),
+src/slurmwise/agent/llm.py:14: [slurm_ident] "temperature": float(os.environ.get("SLURMPILOT_LLM_TEMPERATURE", "0.1")),
+src/slurmwise/agent/llm.py:19: [slurm_ident] if not enabled or os.environ.get("SLURMPILOT_NO_LLM") == "1":
+src/slurmwise/agent/prompts.py:1: [slurm_ident] SYSTEM = """You are SlurmPilot, an assistant that explains why SLURM jobs failed on an HPC cluster and what to change.
+src/slurmwise/agent/prompts.py:2: [SLURM] You are given: the job's sacct record, the tail of its logs, a rule-based classification with evidence lines, relevant notes from a knowledge base, and (maybe) the sbatch script.
+src/slurmwise/agent/prompts.py:5: [SLURM] - Be concrete: exact flags (#SBATCH --mem=64G), exact env vars, exact config keys. No generic advice.
+src/slurmwise/agent/prompts.py:12: [hint_b] **If that doesn't work** - one fallback."""
+src/slurmwise/agent/prompts.py:24: [SLURM] "## Job (sacct)\n" + job_lines,
+src/slurmwise/agent/prompts.py:31: [SLURM] parts.append("## sbatch script\n```bash\n" + script[-3000:] + "\n```")
+src/slurmwise/agent/prompts.py:38: [slurm_ident] CHAT_SYSTEM = """You are SlurmPilot, a chat assistant for a SLURM cluster user. You have read-only tools for job status, logs, batch scripts, partition info and a failure classifier.
+src/slurmwise/agent/prompts.py:39: [SLURM] Use the tools rather than guessing. When asked why something failed, call classify_failure and read_log before answering. Quote log lines as evidence. Give exact sbatch flags in fixes. Be brief."""
+src/slurmwise/agent/tools.py:10: [MCP] from mcp import ClientSession
+src/slurmwise/agent/tools.py:11: [MCP] from mcp.client.stdio import StdioServerParameters, stdio_client
+src/slurmwise/agent/tools.py:35: [MCP] from .. import mcp_server
+src/slurmwise/agent/tools.py:37: [MCP] self._mod = mcp_server
+src/slurmwise/agent/tools.py:39: [MCP] mcp_server._backend = backend
+src/slurmwise/agent/tools.py:54: [MCP] class MCPToolClient:
+src/slurmwise/agent/tools.py:57: [MCP,slurm_ident] command, args = sys.executable, ["-m", "slurmwise.mcp_server"]
+src/slurmwise/agent/tools.py:60: [slurm_ident] self._thread = threading.Thread(target=self._loop.run_forever, daemon=True, name="slurmpilot-mcp")
+src/slurmwise/agent/tools.py:114: [slurm_ident] if direct or os.environ.get("SLURMPILOT_DIRECT") == "1":
+src/slurmwise/agent/tools.py:116: [MCP] return MCPToolClient()
+src/slurmwise/backends/__init__.py:4: [slurm_ident] from .base import JobInfo, SlurmBackend
+src/slurmwise/backends/__init__.py:9: [slurm_ident] def get_backend(kind: str | None = None) -> SlurmBackend:
+src/slurmwise/backends/__init__.py:12: [SLURM] Order: explicit arg, SLURMPILOT_BACKEND env var, then auto-detect (real if `sacct`
+src/slurmwise/backends/__init__.py:13: [slurm_ident] is on PATH, mock otherwise). The mock reads fixtures from SLURMPILOT_FIXTURES or the
+src/slurmwise/backends/__init__.py:16: [SLURM] kind = kind or os.environ.get("SLURMPILOT_BACKEND") or ("real" if shutil.which("sacct") else "mock")
+src/slurmwise/backends/__init__.py:20: [slurm_ident] return MockBackend(os.environ.get("SLURMPILOT_FIXTURES"))
+src/slurmwise/backends/__init__.py:24: [slurm_ident] __all__ = ["JobInfo", "SlurmBackend", "MockBackend", "RealBackend", "get_backend"]
+src/slurmwise/backends/base.py:20: [SLURM] # everything we know about one job, filled from sacct + scontrol
+src/slurmwise/backends/base.py:47: [SLURM] # sacct sometimes reports "CANCELLED by 12345"
+src/slurmwise/backends/base.py:55: [slurm_ident] class SlurmBackend(Protocol):
+src/slurmwise/backends/mock.py:50: [SLURM] path = Path(job.stdout_path)  # sbatch merges streams unless -e given
+src/slurmwise/backends/mock.py:60: [SLURM] p = self.root / "sinfo.txt"
+src/slurmwise/backends/real.py:30: [slurm_ident] # run a read-only SLURM command and return its stdout
+src/slurmwise/backends/real.py:35: [slurm_ident] raise RuntimeError(f"{cmd[0]} not found on PATH; is this a SLURM login node?") from e
+src/slurmwise/backends/real.py:60: [SLURM] # Talk to a live cluster via sacct/scontrol/sinfo, all read-only
+src/slurmwise/backends/real.py:63: [SLURM] text = _run(["sacct", "-P", "-n", "--format=" + ",".join(SACCT_FIELDS), *args])
+src/slurmwise/backends/real.py:72: [SLURM] # sacct returns the job plus .batch/.extern steps; fold MaxRSS back into the parent
+src/slurmwise/backends/real.py:89: [SLURM] raise KeyError(f"job {job_id} not found in sacct")
+src/slurmwise/backends/real.py:111: [SLURM] kv = _parse_scontrol(_run(["scontrol", "show", "job", job_id]))
+src/slurmwise/backends/real.py:127: [slurm_ident] cand = os.path.join(job.work_dir or ".", f"slurm-{job.job_id}.out")
+src/slurmwise/backends/real.py:171: [SLURM] text = _run(["scontrol", "write", "batch_script", job_id, "-"])
+src/slurmwise/backends/real.py:183: [SLURM] return _run(["sinfo", "-o", "%P %a %l %D %T %G"])
+src/slurmwise/classify.py:63: [SLURM] "OUT_OF_MEMORY": ("oom", 0.9, "sacct reports OUT_OF_MEMORY"),
+src/slurmwise/classify.py:64: [SLURM] "TIMEOUT": ("time_limit", 0.95, "sacct reports TIMEOUT"),
+src/slurmwise/classify.py:65: [SLURM] "NODE_FAIL": ("node_fail", 0.95, "sacct reports NODE_FAIL"),
+src/slurmwise/classify.py:66: [SLURM] "CANCELLED": ("cancelled", 0.7, "sacct reports CANCELLED"),
+src/slurmwise/classify.py:67: [SLURM] "PREEMPTED": ("preempted", 0.95, "sacct reports PREEMPTED"),
+src/slurmwise/classify.py:130: [slurm_ident] # parse a SLURM memory string into gigabytes
+src/slurmwise/cli.py:19: [slurm_ident] app = typer.Typer(help="Diagnose failed SLURM jobs.", no_args_is_help=True, add_completion=False)
+src/slurmwise/cli.py:31: [slurm_ident] kb = KnowledgeBase(embedding=embedding or os.environ.get("SLURMPILOT_EMBEDDINGS", "auto"))
+src/slurmwise/cli.py:45: [SLURM] console.print(Panel(patch["diff"], title="suggested sbatch change", subtitle=patch.get("note", "")))
+src/slurmwise/cli.py:50: [slurm_ident] job_id: str = typer.Argument(..., help="SLURM job id"),
+src/slurmwise/cli.py:54: [slurm_ident] embedding: str = typer.Option(None, help="Chroma embedding: auto | st | hash (default: $SLURMPILOT_EMBEDDINGS or auto)"),
+src/slurmwise/cli.py:132: [slurm_ident] console.print("[dim]slurmpilot chat. ctrl-c to quit.[/dim]")
+src/slurmwise/cli.py:148: [MCP] from .mcp_server import main
+src/slurmwise/cli.py:156: [SLURM] since: str = typer.Option("now-30days", help="sacct time window, e.g. now-30days, now-7days, 2026-01-01"),
+src/slurmwise/cli.py:185: [slurm_ident] console.print(Panel(head, title=f"SLURM usage, {since} to now", subtitle="failed jobs = wasted compute = wasted energy"))
+src/slurmwise/cli.py:205: [hint_d] semantic_ablation: bool = typer.Option(False, "--semantic-ablation", help="also run the semantic embedder and compare (slower, needs sentence-transformers)"),
+src/slurmwise/cli.py:208: [hint_d] from .eval import ablation, eval_classifier, eval_retrieval, load_benchmark
+src/slurmwise/cli.py:210: [hint_d] examples = load_benchmark()
+src/slurmwise/cli.py:215: [hint_d] out = {"classifier_accuracy": round(clf.accuracy, 4), "n": clf.n, "retrieval": ret.summary()}
+src/slurmwise/cli.py:216: [hint_d] if semantic_ablation:
+src/slurmwise/cli.py:217: [hint_d] out["ablation"] = [r.summary() for r in ablation(examples)]
+src/slurmwise/cli.py:222: [hint_d] g.add_row("Benchmark size", str(clf.n))
+src/slurmwise/cli.py:223: [hint_d] g.add_row("Classifier accuracy", f"{clf.accuracy:.0%}  ({clf.correct}/{clf.n})")
+src/slurmwise/cli.py:227: [hint_d] console.print(Panel(g, title="Diagnosis pipeline evaluation", subtitle=f"retriever: {ret.embedding}"))
+src/slurmwise/cli.py:235: [hint_d] if semantic_ablation:
+src/slurmwise/cli.py:236: [hint_d] t = Table("embedding", "recall@1", "recall@3", "mrr", title="Retrieval ablation: lexical vs semantic")
+src/slurmwise/cli.py:237: [hint_d] for r in ablation(examples):
+src/slurmwise/cli.py:255: [slurm_ident] kb = KnowledgeBase(embedding=embedding or os.environ.get("SLURMPILOT_EMBEDDINGS", "auto"))
+src/slurmwise/eval.py:11: [hint_d] BENCHMARK = Path(__file__).resolve().parent / "benchmark" / "labeled_failures.json"
+src/slurmwise/eval.py:23: [hint_d] def load_benchmark(path: Path = BENCHMARK) -> list[Example]:
+src/slurmwise/eval.py:36: [hint_d] def accuracy(self) -> float:
+src/slurmwise/eval.py:105: [hint_d] def ablation(examples: list[Example], embeddings: list[str] = ("hash", "st"), k: int = 5) -> list[RetrievalReport]:
+src/slurmwise/kb.py:11: [slurm_ident] KNOWLEDGE_DIR = Path(os.environ.get("SLURMPILOT_KNOWLEDGE", Path(__file__).resolve().parent / "knowledge"))
+src/slurmwise/kb.py:12: [slurm_ident] DEFAULT_PERSIST = Path(os.environ.get("SLURMPILOT_HOME", Path.home() / ".slurmpilot")) / "chroma"
+src/slurmwise/kb.py:80: [slurm_ident] return "slurmpilot_hash"
+src/slurmwise/kb.py:108: [slurm_ident] kind = kind or os.environ.get("SLURMPILOT_EMBEDDINGS", "auto")
+src/slurmwise/kb.py:114: [slurm_ident] model_name=os.environ.get("SLURMPILOT_EMBED_MODEL", "all-MiniLM-L6-v2")
+src/slurmwise/kb.py:136: [slurm_ident] kwargs = dict(name="slurm_failures", embedding_function=self.ef, metadata={"hnsw:space": "cosine"})
+src/slurmwise/kb.py:141: [slurm_ident] self.client.delete_collection("slurm_failures")
+src/slurmwise/mcp_server.py:5: [MCP] from mcp.server.mcpserver import MCPServer
+src/slurmwise/mcp_server.py:10: [MCP] server = MCPServer(
+src/slurmwise/mcp_server.py:11: [slurm_ident] name="slurmpilot",
+src/slurmwise/mcp_server.py:13: [SLURM] "Read-only access to a SLURM cluster: job status (sacct/scontrol), job logs, "
+src/slurmwise/mcp_server.py:29: [MCP,SLURM] @server.tool(name="get_job", description="Get sacct/scontrol details for one job id: state, exit code, elapsed vs time limit, memory requested vs used, nodes, log paths.")
+src/slurmwise/mcp_server.py:37: [MCP] @server.tool(name="list_jobs", description="List recent jobs for a user (default: current user). Optional state filter like FAILED,TIMEOUT,OUT_OF_MEMORY.")
+src/slurmwise/mcp_server.py:44: [MCP] @server.tool(name="read_log", description="Read the tail of a job's stdout or stderr. `which` is 'stderr' (default) or 'stdout'. `tail` is number of lines.")
+src/slurmwise/mcp_server.py:49: [MCP,SLURM] @server.tool(name="get_script", description="Return the sbatch script that launched the job, if SLURM still has it.")
+src/slurmwise/mcp_server.py:54: [MCP,SLURM] @server.tool(name="cluster_info", description="Partition summary from sinfo: names, time limits, node states, GPUs.")
+src/slurmwise/mcp_server.py:59: [MCP] @server.tool(name="classify_failure", description="Run the rule-based failure classifier on a job (reads its logs). Returns ranked findings with evidence lines. Kinds: oom, cuda_oom, time_limit, cuda_error, nccl, import_
+src/slurmwise/patch.py:9: [SLURM] MEM_RE = re.compile(r"^(#SBATCH\s+--mem(?:-per-cpu)?=)(\d+(?:\.\d+)?)([KMGT]?)\s*$", re.I)
+src/slurmwise/patch.py:10: [SLURM] TIME_RE = re.compile(r"^(#SBATCH\s+--time=)(\S+)\s*$", re.I)
+src/slurmwise/patch.py:57: [SLURM] if line.startswith("#SBATCH"):
+src/slurmwise/patch.py:76: [SLURM] new = _insert_after_sbatch(new, ["#SBATCH --mem=64G"])
+src/slurmwise/patch.py:85: [SLURM] new = _insert_after_sbatch(new, ["#SBATCH --time=08:00:00"])
+src/slurmwise/patch.py:93: [SLURM] new = _insert_after_sbatch(new, ["#SBATCH --requeue"])
+src/slurmwise/patch.py:94: [slurm_ident] note = "Added --requeue so SLURM resubmits on the next node failure."
+src/slurmwise/patch.py:125: [SLURM] difflib.unified_diff(lines, new, fromfile=f"job{job.job_id}.sbatch", tofile=f"job{job.job_id}.sbatch (suggested)", lineterm="")
+tests/conftest.py:5: [slurm_ident] os.environ["SLURMPILOT_BACKEND"] = "mock"
+tests/conftest.py:6: [slurm_ident] os.environ["SLURMPILOT_EMBEDDINGS"] = "hash"
+tests/conftest.py:7: [slurm_ident] os.environ["SLURMPILOT_NO_LLM"] = "1"
+tests/conftest.py:12: [slurm_ident] from slurmwise.backends import get_backend
+tests/conftest.py:19: [slurm_ident] from slurmwise.kb import KnowledgeBase
+tests/fixtures/scripts/1001.sh:2: [SLURM] #SBATCH --job-name=train_llama_sft
+tests/fixtures/scripts/1001.sh:3: [SLURM] #SBATCH --partition=gpu
+tests/fixtures/scripts/1001.sh:4: [SLURM] #SBATCH --gres=gpu:1
+tests/fixtures/scripts/1001.sh:5: [SLURM] #SBATCH --cpus-per-task=8
+tests/fixtures/scripts/1001.sh:6: [SLURM] #SBATCH --mem=32G
+tests/fixtures/scripts/1001.sh:7: [SLURM] #SBATCH --time=08:00:00
+tests/fixtures/scripts/1001.sh:8: [SLURM] #SBATCH --output=/home/arman/sft/logs/%j.out
+tests/fixtures/scripts/1001.sh:9: [SLURM] #SBATCH --error=/home/arman/sft/logs/%j.err
+tests/fixtures/scripts/1002.sh:2: [SLURM] #SBATCH --job-name=energy_bench_full
+tests/fixtures/scripts/1002.sh:3: [SLURM] #SBATCH --partition=cpu
+tests/fixtures/scripts/1002.sh:4: [SLURM] #SBATCH --cpus-per-task=4
+tests/fixtures/scripts/1002.sh:5: [SLURM] #SBATCH --mem=16G
+tests/fixtures/scripts/1002.sh:6: [SLURM] #SBATCH --time=04:00:00
+tests/fixtures/scripts/1003.sh:2: [SLURM] #SBATCH --job-name=grpo_granite_2b
+tests/fixtures/scripts/1003.sh:3: [SLURM] #SBATCH --partition=gpu
+tests/fixtures/scripts/1003.sh:4: [SLURM] #SBATCH --gres=gpu:1
+tests/fixtures/scripts/1003.sh:5: [SLURM] #SBATCH --cpus-per-task=8
+tests/fixtures/scripts/1003.sh:6: [SLURM] #SBATCH --mem=64G
+tests/fixtures/scripts/1003.sh:7: [SLURM] #SBATCH --time=12:00:00
+tests/fixtures/scripts/1005.sh:2: [SLURM] #SBATCH --job-name=grpo_granite_2b
+tests/fixtures/scripts/1005.sh:3: [SLURM] #SBATCH --partition=gpu
+tests/fixtures/scripts/1005.sh:4: [SLURM] #SBATCH --gres=gpu:1
+tests/fixtures/scripts/1005.sh:5: [SLURM] #SBATCH --mem=64G
+tests/fixtures/scripts/1005.sh:6: [SLURM] #SBATCH --time=12:00:00
+tests/fixtures/scripts/1009.sh:2: [SLURM] #SBATCH --job-name=sweep_lr_3
+tests/fixtures/scripts/1009.sh:3: [SLURM] #SBATCH --partition=gpu
+tests/fixtures/scripts/1009.sh:4: [SLURM] #SBATCH --gres=gpu:1
+tests/fixtures/scripts/1009.sh:5: [SLURM] #SBATCH --mem=32G
+tests/fixtures/scripts/1009.sh:6: [SLURM] #SBATCH --time=06:00:00
+tests/test_analytics.py:1: [slurm_ident] from slurmwise.analytics import (EnergyModel, _cpu_count, _elapsed_hours, _gpu_count,
+tests/test_analytics.py:3: [slurm_ident] from slurmwise.backends.base import JobInfo
+tests/test_backend_and_patch.py:1: [slurm_ident] from slurmwise.backends.base import JobInfo
+tests/test_backend_and_patch.py:2: [slurm_ident] from slurmwise.backends.real import _parse_scontrol
+tests/test_backend_and_patch.py:3: [slurm_ident] from slurmwise.patch import _fmt_time, _parse_time, suggest_patch
+tests/test_backend_and_patch.py:29: [SLURM] assert "+#SBATCH --mem=64G" in p["diff"]
+tests/test_backend_and_patch.py:30: [SLURM] assert "-#SBATCH --mem=32G" in p["diff"]
+tests/test_backend_and_patch.py:35: [SLURM] assert "+#SBATCH --time=06:00:00" in p["diff"]
+tests/test_classify.py:3: [slurm_ident] from slurmwise.classify import classify
+tests/test_eval.py:1: [slurm_ident,hint_d] from slurmwise.eval import (eval_classifier, eval_retrieval, load_benchmark)
+tests/test_eval.py:4: [hint_d] def test_benchmark_loads():
+tests/test_eval.py:5: [hint_d] ex = load_benchmark()
+tests/test_eval.py:10: [hint_d] def test_classifier_accuracy_is_high():
+tests/test_eval.py:11: [hint_d] ex = load_benchmark()
+tests/test_eval.py:13: [hint_d] assert r.accuracy >= 0.85
+tests/test_eval.py:18: [hint_d] ex = load_benchmark()
+tests/test_eval.py:26: [hint_d] r = eval_retrieval(load_benchmark(), embedding="hash")
+tests/test_kb.py:1: [slurm_ident] from slurmwise.kb import load_documents
+tests/test_mcp_and_graph.py:6: [slurm_ident] from slurmwise.agent.graph import build_graph, diagnose_job
+tests/test_mcp_and_graph.py:7: [MCP,slurm_ident] from slurmwise.agent.tools import DirectToolClient, MCPToolClient, as_langchain_tools
+tests/test_mcp_and_graph.py:45: [slurm_ident] monkeypatch.delenv("SLURMPILOT_NO_LLM", raising=False)
+tests/test_mcp_and_graph.py:46: [slurm_ident] monkeypatch.setenv("SLURMPILOT_LLM_BASE_URL", "http://127.0.0.1:9")
+tests/test_mcp_and_graph.py:54: [MCP,slurm_ident] with MCPToolClient(sys.executable, ["-m", "slurmwise.mcp_server"]) as c:

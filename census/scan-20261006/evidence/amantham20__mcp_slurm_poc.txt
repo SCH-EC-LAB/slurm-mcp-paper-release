@@ -1,0 +1,69 @@
+mcp_slurm_server.py:3: [slurm_ident] MCP Server for Slurm Cluster Monitoring
+mcp_slurm_server.py:4: [slurm_ident] Provides tools to check Slurm system status, nodes, jobs, and queue information.
+mcp_slurm_server.py:13: [MCP] from mcp.server.models import InitializationOptions
+mcp_slurm_server.py:14: [MCP] import mcp.types as types
+mcp_slurm_server.py:15: [MCP] from mcp.server import NotificationOptions, Server
+mcp_slurm_server.py:16: [MCP] import mcp.server.stdio
+mcp_slurm_server.py:18: [slurm_ident] # Configuration for connecting to Slurm controller
+mcp_slurm_server.py:19: [slurm_ident] SLURM_HOST = "localhost"
+mcp_slurm_server.py:20: [slurm_ident] SLURM_PORT = 2222
+mcp_slurm_server.py:21: [slurm_ident] SLURM_USER = "root"
+mcp_slurm_server.py:22: [slurm_ident] SLURM_PASSWORD = "slurm123"
+mcp_slurm_server.py:24: [MCP,slurm_ident] class SlurmMCPServer:
+mcp_slurm_server.py:28: [slurm_ident] async def connect_to_slurm(self):
+mcp_slurm_server.py:29: [slurm_ident] """Establish SSH connection to Slurm controller"""
+mcp_slurm_server.py:34: [slurm_ident] hostname=SLURM_HOST,
+mcp_slurm_server.py:35: [slurm_ident] port=SLURM_PORT,
+mcp_slurm_server.py:36: [slurm_ident] username=SLURM_USER,
+mcp_slurm_server.py:37: [slurm_ident] password=SLURM_PASSWORD,
+mcp_slurm_server.py:42: [slurm_ident] print(f"Failed to connect to Slurm controller: {e}")
+mcp_slurm_server.py:45: [slurm_ident] async def execute_slurm_command(self, command: str) -> Dict[str, Any]:
+mcp_slurm_server.py:46: [slurm_ident] """Execute a command on the Slurm controller"""
+mcp_slurm_server.py:48: [slurm_ident] if not await self.connect_to_slurm():
+mcp_slurm_server.py:49: [slurm_ident] return {"error": "Cannot connect to Slurm controller"}
+mcp_slurm_server.py:68: [slurm_ident] server = Server("slurm-mcp-server")
+mcp_slurm_server.py:69: [MCP,slurm_ident] slurm_server = SlurmMCPServer()
+mcp_slurm_server.py:73: [slurm_ident] """List available Slurm monitoring tools"""
+mcp_slurm_server.py:76: [slurm_ident] name="check_slurm_status",
+mcp_slurm_server.py:77: [slurm_ident] description="Check overall Slurm system status and controller health",
+mcp_slurm_server.py:86: [slurm_ident] description="List all Slurm compute nodes and their status",
+mcp_slurm_server.py:101: [slurm_ident] description="List active jobs in the Slurm queue",
+mcp_slurm_server.py:173: [slurm_ident] """Handle tool calls for Slurm operations"""
+mcp_slurm_server.py:175: [slurm_ident] if name == "check_slurm_status":
+mcp_slurm_server.py:176: [SLURM] result = await slurm_server.execute_slurm_command("sinfo && scontrol ping")
+mcp_slurm_server.py:180: [slurm_ident] text=f"Slurm System Status:\n\n{result['stdout']}\n\nController is responsive and healthy."
+mcp_slurm_server.py:185: [slurm_ident] text=f"Slurm System Error:\n{result.get('error', result.get('stderr', 'Unknown error'))}"
+mcp_slurm_server.py:190: [SLURM] command = "sinfo -N -l" if detailed else "sinfo -N"
+mcp_slurm_server.py:191: [slurm_ident] result = await slurm_server.execute_slurm_command(command)
+mcp_slurm_server.py:196: [slurm_ident] text=f"Slurm Nodes:\n\n{result['stdout']}"
+mcp_slurm_server.py:208: [SLURM] command = "squeue -l"
+mcp_slurm_server.py:214: [slurm_ident] result = await slurm_server.execute_slurm_command(command)
+mcp_slurm_server.py:219: [slurm_ident] text=f"Slurm Jobs:\n\n{result['stdout']}"
+mcp_slurm_server.py:228: [SLURM] result = await slurm_server.execute_slurm_command("squeue && echo '\n--- Queue Summary ---' && squeue -t PD,R --format='%.8i %.2t %.10u %.20j %.8Q' | tail -n +2 | awk '{pending+=($2==\"PD\"); running+=($2==\"R\")} END {p
+mcp_slurm_server.py:249: [SLURM] command = f"scontrol show node {node_name} && srun -w {node_name} --immediate=60 hostname"
+mcp_slurm_server.py:250: [slurm_ident] result = await slurm_server.execute_slurm_command(command)
+mcp_slurm_server.py:264: [SLURM] command = "sinfo -o '%P %.5D %.11T %.4c %.8z %.6m %.8d %.6w %.8f %20E' && echo '\n--- Resource Summary ---' && sinfo -h -o '%D %T' | awk '{total+=$1; if($2==\"idle\") idle+=$1; if($2==\"alloc\") alloc+=$1; if($2==\"down\
+mcp_slurm_server.py:265: [slurm_ident] result = await slurm_server.execute_slurm_command(command)
+mcp_slurm_server.py:282: [SLURM] slurm_command = f"sbatch --partition={partition} --job-name=mcp-test --output=/tmp/test-job-%j.out --wrap='{command}'"
+mcp_slurm_server.py:283: [slurm_ident] result = await slurm_server.execute_slurm_command(slurm_command)
+mcp_slurm_server.py:299: [slurm_ident] command = f"tail -n {last_n * 5} /var/log/slurm/job_completions.log 2>/dev/null || echo 'No job completion log found yet'"
+mcp_slurm_server.py:300: [slurm_ident] result = await slurm_server.execute_slurm_command(command)
+mcp_slurm_server.py:321: [MCP] async with mcp.server.stdio.stdio_server() as (read_stream, write_stream):
+mcp_slurm_server.py:326: [slurm_ident] server_name="slurm-mcp-server",
+sample/register_cluster.sh:3: [slurm_ident] echo "Registering cluster and default account/user in Slurm accounting..."
+sample/register_cluster.sh:4: [slurm_ident] docker compose exec -T slurmctld bash -lc "sacctmgr -i add cluster slurm-cluster || true;     sacctmgr -i add account compute-account || true;     sacctmgr -i add user root account=compute-account || true"
+start-controller.sh:12: [slurm_ident] while ! mysqladmin ping -h mysql -u slurm -ppassword --silent; do
+start-controller.sh:17: [slurm_ident] echo "MySQL is ready, initializing Slurm accounting database..."
+start-controller.sh:20: [slurm_ident] sacctmgr -i add cluster slurm-cluster || true
+start-controller.sh:25: [slurm_ident] mkdir -p /var/run/slurm
+start-controller.sh:26: [slurm_ident] chown slurm:slurm /var/run/slurm
+start-controller.sh:28: [slurm_ident] # Start slurmctld
+start-controller.sh:29: [slurm_ident] echo "Starting slurmctld..."
+start-controller.sh:30: [slurm_ident] /usr/local/sbin/slurmctld -D
+start-node.sh:11: [slurm_ident] echo "Waiting for slurmctld to be ready..."
+start-node.sh:12: [slurm_ident] while ! nc -z slurmctld 6817; do
+start-node.sh:18: [slurm_ident] mkdir -p /var/run/slurm
+start-node.sh:19: [slurm_ident] chown slurm:slurm /var/run/slurm
+start-node.sh:26: [slurm_ident] # Start slurmd
+start-node.sh:27: [slurm_ident] echo "Starting slurmd on $HOSTNAME..."
+start-node.sh:28: [slurm_ident] /usr/local/sbin/slurmd -D

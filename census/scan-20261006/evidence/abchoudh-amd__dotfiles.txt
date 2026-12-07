@@ -1,0 +1,89 @@
+claude/hooks/herdr-agent-state.sh:6: [hint_d] # HERDR_INTEGRATION_VERSION=7
+install.sh:12: [hint_d] PYTHON_MIN_VERSION=3.11
+install.sh:13: [hint_d] FZF_MIN_VERSION=0.48.0
+install.sh:14: [hint_d] ZOXIDE_MIN_VERSION=0.9.0
+install.sh:557: [MCP] keys == ["mcpServers"] and
+install.sh:558: [MCP] (.mcpServers | type == "object") and
+install.sh:559: [MCP] (.mcpServers | keys) == ["confluence", "jira"] and
+install.sh:560: [MCP] .mcpServers.jira == {
+install.sh:564: [MCP] .mcpServers.confluence == {
+install.sh:579: [MCP] ((has("mcpServers") | not) or (.mcpServers | type == "object")))
+install.sh:586: [MCP] jq -S -c --arg name "$name" '.mcpServers[$name]' "$declaration" 2>/dev/null
+install.sh:595: [MCP] (.mcpServers // {}) as $servers |
+install.sh:616: [MCP] jq -S -c 'del(.mcpServers)' "$1" 2>/dev/null
+install.sh:622: [MCP] (.mcpServers // {}) |
+install.sh:670: [MCP] current_non_mcp="$(jq -S -c 'del(.mcpServers)' <<< "$canonical_state" 2>/dev/null)" || return 1
+install.sh:671: [MCP] current_unmanaged="$(jq -S -c '(.mcpServers // {}) | with_entries(select(.key != "jira" and .key != "confluence"))' <<< "$canonical_state" 2>/dev/null)" || return 1
+install.sh:672: [MCP] current_managed="$(jq -S -c '(.mcpServers // {}) | with_entries(select(.key == "jira" or .key == "confluence"))' <<< "$canonical_state" 2>/dev/null)" || return 1
+install.sh:768: [hint_c] recover_displaced_claude_state "the last fully confirmed Claude transaction state could not be proven during MCP reconciliation" "$state" "$snapshot" "$displaced_state" "$restore_file" "$recovery_directory"
+install.sh:809: [hint_c] local -a confirmed_additions=("$@")
+install.sh:811: [hint_c] local -A confirmed_records=()
+install.sh:814: [hint_c] (( ${#confirmed_additions[@]} % 2 == 0 )) || return 1
+install.sh:815: [hint_c] for (( index=0; index < ${#confirmed_additions[@]}; index+=2 )); do
+install.sh:816: [hint_c] name="${confirmed_additions[index]}"
+install.sh:817: [hint_c] desired_record="${confirmed_additions[index + 1]}"
+install.sh:819: [hint_c] [[ -z "${confirmed_records[$name]+present}" ]] || return 1
+install.sh:820: [hint_c] confirmed_records["$name"]="$desired_record"
+install.sh:826: [hint_c] if [[ -n "${confirmed_records[$name]+present}" ]]; then
+install.sh:828: [hint_c] [[ "$current_record" == "${confirmed_records[$name]}" ]] || return 1
+install.sh:843: [MCP] del(.mcpServers.jira, .mcpServers.confluence) |
+install.sh:844: [MCP] if has("mcpServers") and (.mcpServers | length) == 0 then
+install.sh:845: [MCP] del(.mcpServers)
+install.sh:868: [hint_c] local -a confirmed_additions=("$@")
+install.sh:875: [hint_c] report_claude_manual_recovery "generated Claude state was preserved because its non-MCP baseline was not confirmed" "$state"
+install.sh:896: [hint_c] if ! displaced_generated_claude_state_is_exact "$displaced_state" "$expected_non_mcp" "$expected_unmanaged" "${confirmed_additions[@]}"; then
+install.sh:897: [hint_c] recover_displaced_claude_state "the displaced generated Claude state contained unexpected or unconfirmed content" "$state" "" "$displaced_state" "" "$recovery_directory"
+install.sh:930: [hint_c] info "rolled back confirmed Claude MCP additions while preserving generated Claude metadata"
+install.sh:933: [MCP] configure_claude_mcp_servers() {
+install.sh:941: [hint_c] local -a confirmed_additions=()
+install.sh:964: [MCP] expected_non_mcp="$(jq -S -c 'del(.mcpServers)' <<< "$snapshot_state" 2>/dev/null)" || return 1
+install.sh:965: [MCP] expected_unmanaged="$(jq -S -c '(.mcpServers // {}) | with_entries(select(.key != "jira" and .key != "confluence"))' <<< "$snapshot_state" 2>/dev/null)" || return 1
+install.sh:966: [MCP] expected_managed="$(jq -S -c '(.mcpServers // {}) | with_entries(select(.key == "jira" or .key == "confluence"))' <<< "$snapshot_state" 2>/dev/null)" || return 1
+install.sh:986: [hint_c] transaction_failure="Claude state changed outside the last fully confirmed transaction state"
+install.sh:990: [hint_c] if ! displaced_generated_claude_state_is_exact "$state" "$expected_non_mcp" "$expected_unmanaged" "${confirmed_additions[@]}"; then
+install.sh:992: [hint_c] transaction_failure="generated Claude state changed outside confirmed MCP additions"
+install.sh:1007: [hint_c] if (( ! original_state && ! fresh_baseline_captured && ${#confirmed_additions[@]} == 0 )); then
+install.sh:1044: [hint_c] transaction_failure="the previous $name MCP record was not confirmed removed"
+install.sh:1055: [hint_c] transaction_failure="the complete Claude state after removing $name was not fully confirmed"
+install.sh:1066: [hint_c] if (( ! original_state && ! fresh_baseline_captured && ${#confirmed_additions[@]} == 0 )) &&
+install.sh:1085: [hint_c] transaction_failure="the added $name MCP record could not be confirmed"
+install.sh:1096: [hint_c] transaction_failure="the complete Claude state after adding $name was not fully confirmed"
+install.sh:1101: [hint_c] confirmed_additions+=("$name" "$desired_record")
+install.sh:1109: [MCP] expected_non_mcp="$(jq -S -c 'del(.mcpServers)' <<< "$generated_state" 2>/dev/null)" || {
+install.sh:1114: [MCP] expected_unmanaged="$(jq -S -c '(.mcpServers // {}) | with_entries(select(.key != "jira" and .key != "confluence"))' <<< "$generated_state" 2>/dev/null)" || {
+install.sh:1125: [hint_c] transaction_failure="Claude state changed after the confirmed $name addition"
+install.sh:1128: [hint_c] elif ! displaced_generated_claude_state_is_exact "$state" "$expected_non_mcp" "$expected_unmanaged" "${confirmed_additions[@]}"; then
+install.sh:1143: [hint_c] ! displaced_generated_claude_state_is_exact "$state" "$expected_non_mcp" "$expected_unmanaged" "${confirmed_additions[@]}" ||
+install.sh:1155: [hint_c] rollback_new_claude_state "$state" "$fresh_baseline_captured" "$expected_non_mcp" "$expected_unmanaged" "${confirmed_additions[@]}" || true
+install.sh:1540: [slurm_ident] # Slurm fragment is merged into the same file later. A leftover symlink into
+install.sh:1570: [slurm_ident] # Slurm is an opt-in add-on upstream: no base installer places a Slurm hook,
+install.sh:1571: [slurm_ident] # skill, or rule, so a host without Slurm carries none of it. This repository
+install.sh:1572: [slurm_ident] # keeps that property and installs the add-on only when DOTFILES_SLURM=1.
+install.sh:1573: [slurm_ident] compute_slurm_requested() {
+install.sh:1574: [slurm_ident] [[ "${DOTFILES_SLURM:-0}" == 1 ]]
+install.sh:1577: [slurm_ident] install_compute_slurm() {
+install.sh:1579: [slurm_ident] if ! compute_slurm_requested; then
+install.sh:1580: [slurm_ident] present "Slurm add-on not requested (set DOTFILES_SLURM=1 to install it)"
+install.sh:1584: [slurm_ident] [[ -f "$COMPUTE_SKILLS/scripts/install-slurm.py" ]] || {
+install.sh:1585: [slurm_ident] info "required compute-ai-skills Slurm installer missing: $COMPUTE_SKILLS/scripts/install-slurm.py" >&2
+install.sh:1589: [slurm_ident] # Codex merges its Slurm hook entries into the physical ~/.codex/hooks.json.
+install.sh:1592: [slurm_ident] compute_installer_run install-slurm.py --runtime "$runtime" --install
+install.sh:1595: [slurm_ident] *) info "$runtime Slurm install refused an unsafe collision" >&2; return 1 ;;
+install.sh:1601: [slurm_ident] if [[ -f "$CURSOR_SKILLS/scripts/install-slurm.py" ]]; then
+install.sh:1602: [slurm_ident] cursor_installer_run install-slurm.py --install
+install.sh:1605: [slurm_ident] *) info "Cursor Slurm install refused an unsafe collision" >&2; return 1 ;;
+install.sh:1608: [slurm_ident] warn "cursor-ai-skills Slurm installer missing; skipping the Cursor Slurm add-on"
+install.sh:1615: [slurm_ident] claude_check="$(compute_installer_run install-slurm.py --runtime claude --check 2>&1)"
+install.sh:1618: [slurm_ident] *) info "Claude Slurm check refused an unsafe collision" >&2; return 1 ;;
+install.sh:1620: [slurm_ident] if grep -q '^repairable: Claude Slurm settings' <<< "$claude_check"; then
+install.sh:1621: [slurm_ident] warn "Claude Slurm hooks are absent from $DOTFILES/claude/settings.json; merge $COMPUTE_SKILLS/.claude/settings.slurm.json by hand, replacing \$CLAUDE_PROJECT_DIR/.claude/ with \$HOME/.claude/, then re-run (skipping Clau
+install.sh:1624: [slurm_ident] compute_installer_run install-slurm.py --runtime claude --install
+install.sh:1627: [slurm_ident] *) info "Claude Slurm install refused an unsafe collision" >&2; return 1 ;;
+install.sh:1794: [slurm_ident] if compute_slurm_requested; then
+install.sh:1795: [slurm_ident] if ! compute_installer_run install-slurm.py --runtime codex --check >/dev/null 2>&1; then
+install.sh:1796: [slurm_ident] fail "Codex Slurm add-on not aligned; run install-slurm.py --runtime codex --check"
+install.sh:1798: [slurm_ident] if ! cursor_installer_run install-slurm.py --check >/dev/null 2>&1; then
+install.sh:1799: [slurm_ident] fail "Cursor Slurm add-on not aligned; run cursor-ai-skills install-slurm.py --check"
+install.sh:1813: [slurm_ident] # maintains, so the optional Slurm fragment can be merged into it. A symlink
+install.sh:1920: [MCP] attempt "configure Claude user MCP definitions" configure_claude_mcp_servers
+install.sh:1947: [slurm_ident] attempt "install compute-ai-skills Slurm add-on" install_compute_slurm

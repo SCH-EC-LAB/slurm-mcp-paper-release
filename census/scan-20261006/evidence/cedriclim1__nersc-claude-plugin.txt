@@ -1,0 +1,247 @@
+bin/plugin-bootstrap.sh:64: [hint_b] # CLAUDE_PLUGIN_OPTION_<KEY>, so this remains a live fallback when
+hooks/session-context.sh:9: [slurm_ident] For running, submitting, monitoring, or debugging SLURM jobs, load the /nersc skill and follow its workflow.
+hooks/session-context.sh:10: [hint_c] Use queue_advise, queue_wait_stats, submit_job dry-run first, and job_postmortem for failures.
+src/nersc_mcp/knowledge.py:35: [slurm_ident] # User-facing (constraint, qos) pairs map to SLURM/Iris-internal QOS names.
+src/nersc_mcp/knowledge.py:97: [slurm_ident] # --- Node specs (wiki: slurm-jobs; docs.nersc.gov/systems/perlmutter/architecture/)
+src/nersc_mcp/knowledge.py:111: [slurm_ident] # --- SLURM reason codes, decoded (wiki: slurm-jobs) --------------------------
+src/nersc_mcp/knowledge.py:155: [SLURM] QUOTA_ENFORCEMENT = ("quota is enforced at job submission AND at srun execution — "
+src/nersc_mcp/server.py:1: [MCP] """FastMCP app — tool registrations ONLY, no logic (DESIGN.md §3).
+src/nersc_mcp/server.py:12: [MCP] from mcp.server.fastmcp import FastMCP
+src/nersc_mcp/server.py:25: [hint_b] NERSC_SERVER_INSTRUCTIONS = """Before any NERSC action, the client should arm the deferred nersc tool schemas with one batched ToolSearch call. Use fully-qualified tool names exactly as they appear in the harness deferre
+src/nersc_mcp/server.py:31: [MCP] app = FastMCP("nersc", instructions=NERSC_SERVER_INSTRUCTIONS)
+src/nersc_mcp/server.py:40: [slurm_ident] """Your SLURM queue on Perlmutter: queued/running jobs with decoded reason codes, plus the last 24 h of completions. Read-only."""
+src/nersc_mcp/server.py:46: [MCP] # Keep this as dict: FastMCP pre-validates typed SubmitSpec params
+src/nersc_mcp/server.py:50: [hint_c] dry_run: bool = False) -> str:
+src/nersc_mcp/server.py:51: [SLURM,hint_c] """Build and submit a validated sbatch job. Pass spec={nodes,time,constraint:'cpu'|'gpu',qos,account,command,gpus?,ntasks_per_node?,cpus_per_task?,gpu_bind?,env_lines?,script_path?,job_name?} to have the script generated
+src/nersc_mcp/server.py:52: [hint_c] return _j(_submit(spec=spec, script_body=script_body, dry_run=dry_run))
+src/nersc_mcp/server.py:68: [hint_c] def cancel_job(jobid: str, confirm: bool = False, force: bool = False) -> str:
+src/nersc_mcp/server.py:69: [hint_c] """Cancel a job. Requires confirm=true. Refuses PENDING jobs older than 60 min unless force=true — queue age accrues scheduler priority and cancelling discards it."""
+src/nersc_mcp/server.py:70: [hint_c] return _j(_cancel(jobid, confirm=confirm, force=force))
+src/nersc_mcp/server.py:90: [SLURM] """Create a persistent interactive allocation (salloc --no-shell) and return the exact `SLURM_JOB_ID=<JID> srun --jobid=<JID>` pattern to use it from stateless agent shells."""
+src/nersc_mcp/server.py:102: [SLURM,hint_c] """Report accounts, remembered profile/defaults, recent history joined to live sacct state, current hash safety flags, and available cudatoolkit module versions for a script. This tool never auto-applies an account; the 
+src/nersc_mcp/server.py:109: [hint_c] """Save the user-confirmed submit profile for a script path, optionally remembering profile.account as the session/user default account."""
+src/nersc_mcp/slurm.py:2: [slurm_ident] never a traceback across the MCP boundary. All SLURM interaction goes through run().
+src/nersc_mcp/slurm.py:25: [SLURM] # effects already in flight (e.g. salloc's job allocation line).
+src/nersc_mcp/slurm.py:36: [SLURM] """Parse `squeue ... -o '%i|%j|%T|%r|%M|%l|%S|%V' --noheader` pipe-tables.
+src/nersc_mcp/slurm.py:56: [SLURM] """Parse `sacct -P -o JobID,JobName,State,ExitCode,Elapsed,ReqMem,MaxRSS,Reason` output."""
+src/nersc_mcp/store.py:16: [hint_d] SCHEMA_VERSION = 1
+src/nersc_mcp/tools/allocate.py:1: [SLURM] """allocate_interactive — salloc --no-shell + the srun --jobid pattern (DESIGN.md §4.7).
+src/nersc_mcp/tools/allocate.py:3: [SLURM] Agent shells do not persist env between tool calls, so `salloc` into a shell or
+src/nersc_mcp/tools/allocate.py:4: [slurm_ident] `export SLURM_JOB_ID` is useless. The working pattern (wiki: friction-points §2,
+src/nersc_mcp/tools/allocate.py:13: [slurm_ident] from .. import slurm
+src/nersc_mcp/tools/allocate.py:31: [slurm_ident] rc, out, errtxt = slurm.run(
+src/nersc_mcp/tools/allocate.py:32: [SLURM] ["salloc", "-A", account, "-C", constraint, "-q", "interactive",
+src/nersc_mcp/tools/allocate.py:39: [SLURM] # Timeout: salloc was killed, but a PENDING allocation request may still be
+src/nersc_mcp/tools/allocate.py:44: [SLURM] slurm.run(["scancel", jid])
+src/nersc_mcp/tools/allocate.py:46: [SLURM] f"salloc timed out; pending allocation {jid} was cancelled to "
+src/nersc_mcp/tools/allocate.py:50: [SLURM] "salloc timed out before printing a job allocation line. Check "
+src/nersc_mcp/tools/allocate.py:51: [SLURM] "`squeue --me` for an orphaned interactive allocation and scancel "
+src/nersc_mcp/tools/allocate.py:55: [SLURM] return err("salloc_failed", text.strip() or "salloc failed", text)
+src/nersc_mcp/tools/allocate.py:57: [SLURM] return err("parse", "salloc returned but no 'Granted job allocation' line", text)
+src/nersc_mcp/tools/allocate.py:59: [SLURM] pattern = f"SLURM_JOB_ID={jid} srun --jobid={jid} <your command>"
+src/nersc_mcp/tools/allocate.py:63: [SLURM] "release_with": f"scancel {jid}",
+src/nersc_mcp/tools/allocate.py:66: [slurm_ident] "your shell does NOT inherit SLURM_JOB_ID — always pass --jobid explicitly",
+src/nersc_mcp/tools/allocate.py:67: [hint_c] "release the allocation when done (cancel_job with confirm) — it charges while idle",
+src/nersc_mcp/tools/cancel.py:1: [SLURM] """cancel_job — guarded scancel (DESIGN.md §4.5, invariants I4+I5).
+src/nersc_mcp/tools/cancel.py:3: [slurm_ident] Queue age accrues SLURM priority: cancelling a long-pending job and resubmitting
+src/nersc_mcp/tools/cancel.py:12: [slurm_ident] from .. import slurm
+src/nersc_mcp/tools/cancel.py:32: [hint_c] def cancel_job(jobid: str, confirm: bool = False, force: bool = False) -> dict:
+src/nersc_mcp/tools/cancel.py:34: [hint_c] if not confirm:
+src/nersc_mcp/tools/cancel.py:35: [hint_c] return err("needs_confirm",
+src/nersc_mcp/tools/cancel.py:36: [hint_c] f"cancelling job {jobid} is destructive — call again with confirm=true")
+src/nersc_mcp/tools/cancel.py:38: [SLURM] rc, out, errtxt = slurm.run(["squeue", "-j", jobid, "--noheader", "-o", _SQUEUE_FMT])
+src/nersc_mcp/tools/cancel.py:40: [SLURM] return err("squeue_failed", errtxt.strip() or "squeue failed", errtxt)
+src/nersc_mcp/tools/cancel.py:41: [slurm_ident] jobs = slurm.parse_squeue_table(out)
+src/nersc_mcp/tools/cancel.py:62: [SLURM] rc, out, errtxt = slurm.run(["scancel", jobid])
+src/nersc_mcp/tools/cancel.py:64: [SLURM] return err("scancel_failed", errtxt.strip() or "scancel failed", errtxt)
+src/nersc_mcp/tools/context.py:9: [slurm_ident] from .. import slurm, store
+src/nersc_mcp/tools/context.py:15: [slurm_ident] rc, out, errtxt = slurm.run(["sacctmgr", "show", "assoc", f"user={user}",
+src/nersc_mcp/tools/context.py:34: [slurm_ident] rc, out, errtxt = slurm.run([lmod, "bash", "avail", "cudatoolkit"])
+src/nersc_mcp/tools/context.py:60: [SLURM] rc, out, errtxt = slurm.run(["sacct", "-j", ",".join(jobids), "-o",
+src/nersc_mcp/tools/context.py:63: [SLURM] return history, [f"could not refresh history with sacct: {errtxt.strip() or out.strip()}"]
+src/nersc_mcp/tools/context.py:120: [hint_c] }, warnings, ["Accounts and stored profiles are reported only; confirm with the user before applying them."])
+src/nersc_mcp/tools/jobinfo.py:1: [SLURM] """job_status — squeue+sacct merge with decoded states (DESIGN.md §4.3)."""
+src/nersc_mcp/tools/jobinfo.py:5: [slurm_ident] from .. import knowledge, slurm
+src/nersc_mcp/tools/jobinfo.py:16: [SLURM] rc, out, _ = slurm.run(["squeue", "-j", jobid, "--noheader", "-o", _SQUEUE_FMT])
+src/nersc_mcp/tools/jobinfo.py:17: [slurm_ident] live = slurm.parse_squeue_table(out) if rc == 0 else []
+src/nersc_mcp/tools/jobinfo.py:32: [slurm_ident] rc, out, errtxt = slurm.run([
+src/nersc_mcp/tools/jobinfo.py:33: [SLURM] "sacct", "-j", jobid, "-X", "-P",
+src/nersc_mcp/tools/jobinfo.py:36: [SLURM] return err("sacct_failed", errtxt.strip() or "sacct failed", errtxt)
+src/nersc_mcp/tools/jobinfo.py:37: [slurm_ident] rows = slurm.parse_sacct_table(out)
+src/nersc_mcp/tools/jobinfo.py:39: [SLURM] return err("not_found", f"no job {jobid} in squeue or recent sacct history")
+src/nersc_mcp/tools/postmortem.py:9: [slurm_ident] from .. import knowledge, slurm
+src/nersc_mcp/tools/postmortem.py:22: [SLURM] "quota": "a filesystem is over quota — SLURM enforces quotas at submit AND srun; run check_storage",
+src/nersc_mcp/tools/postmortem.py:23: [hint_c] "script_error": "the script itself exited nonzero — check the .out/.err files; validate with submit_job(dry_run=True)",
+src/nersc_mcp/tools/postmortem.py:29: [SLURM] """Pure classifier over parsed sacct rows (fixture-tested)."""
+src/nersc_mcp/tools/postmortem.py:50: [slurm_ident] rc, out, errtxt = slurm.run([
+src/nersc_mcp/tools/postmortem.py:51: [SLURM] "sacct", "-j", jobid, "-P",
+src/nersc_mcp/tools/postmortem.py:54: [SLURM] return err("sacct_failed", errtxt.strip() or "sacct failed", errtxt)
+src/nersc_mcp/tools/postmortem.py:55: [slurm_ident] rows = slurm.parse_sacct_table(out)
+src/nersc_mcp/tools/status.py:5: [slurm_ident] from .. import knowledge, slurm
+src/nersc_mcp/tools/status.py:13: [SLURM] rc, out, errtxt = slurm.run(["squeue", "--me", "--noheader", "-o", _SQUEUE_FMT],
+src/nersc_mcp/tools/status.py:16: [SLURM] return err("squeue_failed", errtxt.strip() or "squeue failed", errtxt)
+src/nersc_mcp/tools/status.py:17: [slurm_ident] jobs = slurm.parse_squeue_table(out)
+src/nersc_mcp/tools/status.py:27: [slurm_ident] rc2, out2, err2 = slurm.run([
+src/nersc_mcp/tools/status.py:28: [SLURM] "sacct", "--starttime", "now-1days", "-X", "-P",
+src/nersc_mcp/tools/status.py:30: [slurm_ident] recent = slurm.parse_sacct_table(out2) if rc2 == 0 else []
+src/nersc_mcp/tools/status.py:32: [SLURM] warnings.append(f"sacct failed ({err2.strip() or rc2}) — recent_24h is empty "
+src/nersc_mcp/tools/storage.py:8: [hint_b] legacy table parse as fallbacks. Projects are positional args (multiple OK),
+src/nersc_mcp/tools/storage.py:22: [slurm_ident] from .. import knowledge, slurm
+src/nersc_mcp/tools/storage.py:107: [slurm_ident] rc, out, errtxt = slurm.run(argv)
+src/nersc_mcp/tools/storage.py:112: [slurm_ident] rc, out, errtxt = slurm.run([a for a in argv if a != "-J"])
+src/nersc_mcp/tools/submit.py:1: [SLURM] """submit_job — build/validate/submit sbatch scripts (DESIGN.md §4.2, invariant I3).
+src/nersc_mcp/tools/submit.py:4: [slurm_ident,hint_b] SLURM default and debug-QOS is the silent fallback — wiki: slurm-jobs, qos-policy);
+src/nersc_mcp/tools/submit.py:18: [slurm_ident] from .. import knowledge, slurm, store
+src/nersc_mcp/tools/submit.py:42: [slurm_ident] # SLURM time: minutes | HH:MM:SS | D-HH | D-HH:MM | D-HH:MM:SS.
+src/nersc_mcp/tools/submit.py:43: [slurm_ident] # Bare M:S / two-field times are DELIBERATELY rejected: SLURM reads "04:00" as
+src/nersc_mcp/tools/submit.py:47: [slurm_ident] "D-HH:MM:SS — bare HH:MM is rejected because SLURM reads it as "
+src/nersc_mcp/tools/submit.py:51: [slurm_ident] # satisfy --time and SLURM's -Q (--quiet) does not satisfy -q (qos).
+src/nersc_mcp/tools/submit.py:53: [slurm_ident] (re.compile(r"(--constraint[=\s]|-C\s)"), "--constraint (no SLURM default; omission rejects the job)"),
+src/nersc_mcp/tools/submit.py:92: [SLURM] "srun on GPU nodes without an explicit GPU request fails with "
+src/nersc_mcp/tools/submit.py:100: [SLURM] lines.append(f"#SBATCH --job-name={spec['job_name']}")
+src/nersc_mcp/tools/submit.py:102: [SLURM] f"#SBATCH --nodes={int(spec['nodes'])}",
+src/nersc_mcp/tools/submit.py:103: [SLURM] f"#SBATCH --time={spec['time']}",
+src/nersc_mcp/tools/submit.py:104: [SLURM] f"#SBATCH --constraint={constraint}",
+src/nersc_mcp/tools/submit.py:105: [SLURM] f"#SBATCH --qos={qos}",
+src/nersc_mcp/tools/submit.py:106: [SLURM] f"#SBATCH --account={spec['account']}",
+src/nersc_mcp/tools/submit.py:109: [SLURM] lines.append(f"#SBATCH --gpus={gpus}")
+src/nersc_mcp/tools/submit.py:111: [SLURM] lines.append(f"#SBATCH --ntasks-per-node={int(spec['ntasks_per_node'])}")
+src/nersc_mcp/tools/submit.py:113: [SLURM] lines.append(f"#SBATCH --cpus-per-task={int(spec['cpus_per_task'])}")
+src/nersc_mcp/tools/submit.py:122: [SLURM] srun = ["srun", "--cpu-bind=cores"]
+src/nersc_mcp/tools/submit.py:124: [SLURM] srun.append(f"-G {gpus}")
+src/nersc_mcp/tools/submit.py:126: [SLURM] srun.append(f"--ntasks-per-node={int(spec['ntasks_per_node'])}")
+src/nersc_mcp/tools/submit.py:128: [SLURM] srun.append(f"--cpus-per-task={int(spec['cpus_per_task'])}")
+src/nersc_mcp/tools/submit.py:130: [SLURM] srun.append(f"--gpu-bind={spec['gpu_bind']}")
+src/nersc_mcp/tools/submit.py:131: [SLURM] lines.append(f"{' '.join(srun)} {command}")
+src/nersc_mcp/tools/submit.py:142: [SLURM] return ("script requests GPU nodes but no GPUs — add --gpus/-G or srun fails "
+src/nersc_mcp/tools/submit.py:148: [MCP] # FastMCP pre-validation of Optional[SubmitSpec] rejects malformed nested
+src/nersc_mcp/tools/submit.py:183: [SLURM] rc, out, _errtxt = slurm.run(["sacct", "-j", ",".join(jobids), "-o",
+src/nersc_mcp/tools/submit.py:198: [SLURM] rc, out, errtxt = slurm.run(["sacct", "-j", ",".join(jobids), "-o",
+src/nersc_mcp/tools/submit.py:223: [SLURM] if not stripped.startswith("#SBATCH"):
+src/nersc_mcp/tools/submit.py:254: [SLURM] rc, out, errtxt = slurm.run(["squeue", "--start", "-j", jobid, "-o", "%i|%S", "-h"])
+src/nersc_mcp/tools/submit.py:256: [SLURM] hints.append(f"squeue --start failed; start estimate unavailable: {errtxt.strip() or out.strip()}")
+src/nersc_mcp/tools/submit.py:265: [SLURM] hints.append("squeue --start returned no estimate for this job")
+src/nersc_mcp/tools/submit.py:270: [hint_c] dry_run: bool = False) -> dict:
+src/nersc_mcp/tools/submit.py:316: [hint_c] if dry_run:
+src/nersc_mcp/tools/submit.py:318: [hint_c] warnings, hints + ["dry_run: nothing was submitted"])
+src/nersc_mcp/tools/submit.py:320: [SLURM] rc, out, errtxt = slurm.run(["sbatch"], stdin_text=script)
+src/nersc_mcp/tools/submit.py:326: [SLURM] warnings.append("sbatch exited 0 but no 'Submitted batch job' line was found — "
+src/nersc_mcp/tools/submit.py:327: [SLURM] "check data.raw and squeue")
+src/nersc_mcp/tools/submit.py:347: [SLURM] long_re = re.compile(rf"#SBATCH\s+--{re.escape(long_name)}(?:=|\s+)(\S+)")
+src/nersc_mcp/tools/submit.py:348: [SLURM] short_re = re.compile(rf"#SBATCH\s+-{re.escape(short_name)}\s+(\S+)")
+src/nersc_mcp/tools/submit.py:361: [slurm_ident] return "quota failure — SLURM validates quotas at submission (check_storage can show usage)"
+src/nersc_mcp/tools/submit.py:364: [SLURM] return text.strip() or "sbatch failed"
+tests/integration/mcp_smoke.py:2: [hint_c] """MCP stdio smoke test (DESIGN.md §6.2) — read-only + dry-run only; safe anytime.
+tests/integration/mcp_smoke.py:5: [hint_c] initialize, tools/list (11 tools), queue_advise, submit_job(dry_run).
+tests/integration/mcp_smoke.py:70: [MCP] adv = send("tools/call", {"name": "queue_advise",
+tests/integration/mcp_smoke.py:77: [MCP] dry = send("tools/call", {"name": "submit_job", "arguments": {
+tests/integration/mcp_smoke.py:81: [hint_c] "dry_run": True}})
+tests/integration/mcp_smoke.py:85: [hint_c] failures.append(f"submit_job dry_run wrong: {body}")
+tests/integration/mcp_smoke.py:86: [hint_c] print("submit_job dry_run ok")
+tests/integration/mcp_smoke.py:88: [MCP] st = send("tools/call", {"name": "nersc_status", "arguments": {}})
+tests/integration/mcp_smoke.py:92: [MCP] cs = send("tools/call", {"name": "check_storage", "arguments": {}})
+tests/test_allocate.py:1: [SLURM] """ACs for allocate_interactive (DESIGN.md §4.7): JID parse + verbatim srun pattern,
+tests/test_allocate.py:8: [slurm_ident] monkeypatch.setattr(allocate.slurm, "run",
+tests/test_allocate.py:10: [SLURM] (0, "", "salloc: Granted job allocation 55999\n"))
+tests/test_allocate.py:13: [SLURM] assert "SLURM_JOB_ID=55999 srun --jobid=55999" in res["data"]["usage_pattern"]
+tests/test_allocate.py:21: [SLURM] if argv[0] == "salloc":
+tests/test_allocate.py:22: [SLURM] return 124, "salloc: Pending job allocation 55888\n", "timeout after 180s"
+tests/test_allocate.py:24: [slurm_ident] monkeypatch.setattr(allocate.slurm, "run", fake)
+tests/test_allocate.py:27: [SLURM] assert ["scancel", "55888"] in calls
+tests/test_allocate.py:32: [slurm_ident] monkeypatch.setattr(allocate.slurm, "run",
+tests/test_allocate.py:36: [SLURM] assert not res["ok"] and "squeue --me" in res["error"]["message"]
+tests/test_cancel.py:1: [hint_c] """ACs for cancel_job (DESIGN.md §4.5) — confirm + age guards."""
+tests/test_cancel.py:14: [SLURM] if argv[0] == "squeue":
+tests/test_cancel.py:16: [SLURM] if argv[0] == "scancel":
+tests/test_cancel.py:22: [hint_c] def test_refuses_without_confirm():
+tests/test_cancel.py:24: [hint_c] assert not res["ok"] and res["error"]["kind"] == "needs_confirm"
+tests/test_cancel.py:29: [slurm_ident] monkeypatch.setattr(cancel.slurm, "run", _mock_run(_squeue_line("PENDING", old)))
+tests/test_cancel.py:30: [hint_c] res = cancel.cancel_job("55123", confirm=True)
+tests/test_cancel.py:37: [slurm_ident] monkeypatch.setattr(cancel.slurm, "run", _mock_run(_squeue_line("PENDING", old)))
+tests/test_cancel.py:38: [hint_c] res = cancel.cancel_job("55123", confirm=True, force=True)
+tests/test_cancel.py:44: [slurm_ident] monkeypatch.setattr(cancel.slurm, "run", _mock_run(_squeue_line("PENDING", young)))
+tests/test_cancel.py:45: [hint_c] res = cancel.cancel_job("55123", confirm=True)
+tests/test_cancel.py:51: [slurm_ident] monkeypatch.setattr(cancel.slurm, "run", _mock_run(_squeue_line("RUNNING", old)))
+tests/test_cancel.py:52: [hint_c] res = cancel.cancel_job("55123", confirm=True)
+tests/test_cancel.py:57: [slurm_ident] monkeypatch.setattr(cancel.slurm, "run", _mock_run(_squeue_line("PENDING", "N/A")))
+tests/test_cancel.py:58: [hint_c] res = cancel.cancel_job("55123", confirm=True)
+tests/test_codex_bootstrap.py:57: [hint_b] def test_shared_mcp_checkout_fallback_resolves_git_root_from_subdir(tmp_path):
+tests/test_codex_bootstrap.py:60: [MCP] server = config["mcpServers"]["nersc"]
+tests/test_codex_plugin.py:25: [MCP] assert codex["mcpServers"] == "./.mcp.json"
+tests/test_codex_plugin.py:31: [MCP] assert set(config) == {"mcpServers"}
+tests/test_codex_plugin.py:32: [MCP] config = config["mcpServers"]
+tests/test_codex_plugin.py:48: [MCP] assert "mcpServers" not in claude
+tests/test_codex_plugin.py:52: [hint_b] def test_shared_hook_uses_both_client_roots_and_checkout_fallback():
+tests/test_context_store.py:69: [SLURM] if argv[0] == "sacct":
+tests/test_context_store.py:73: [slurm_ident] monkeypatch.setattr(context.slurm, "run", fake_run)
+tests/test_jobinfo.py:7: [SLURM] def _mock(monkeypatch, squeue=(0, "", ""), sacct=(0, "", "")):
+tests/test_jobinfo.py:9: [SLURM] return {"squeue": squeue, "sacct": sacct}[argv[0]]
+tests/test_jobinfo.py:10: [slurm_ident] monkeypatch.setattr(jobinfo.slurm, "run", fake)
+tests/test_jobinfo.py:15: [SLURM] _mock(monkeypatch, squeue=(0, line, ""))
+tests/test_jobinfo.py:24: [SLURM] _mock(monkeypatch, squeue=(0, line, ""))
+tests/test_jobinfo.py:32: [SLURM] _mock(monkeypatch, squeue=(0, "", ""), sacct=(0, sacct_out, ""))
+tests/test_jobinfo.py:39: [SLURM] _mock(monkeypatch, squeue=(0, "", ""), sacct=(0, "", ""))
+tests/test_server_boundary.py:1: [MCP] """FastMCP boundary tests for envelope preservation."""
+tests/test_server_boundary.py:46: [MCP] def test_submit_job_fastmcp_boundary_accepts_extra_spec_key(monkeypatch):
+tests/test_server_boundary.py:50: [slurm_ident] monkeypatch.setattr(submit_tool.slurm, "run", fake_run)
+tests/test_server_boundary.py:53: [hint_c] "dry_run": True,
+tests/test_server_boundary.py:61: [MCP] def test_submit_job_fastmcp_boundary_returns_validation_envelope(monkeypatch):
+tests/test_server_boundary.py:65: [slurm_ident] monkeypatch.setattr(submit_tool.slurm, "run", fake_run)
+tests/test_server_boundary.py:66: [hint_c] payload = _call_submit({"spec": {**VALID_SPEC, "nodes": "x"}, "dry_run": True})
+tests/test_skill_lint.py:132: [MCP] def test_fastmcp_server_exposes_instructions():
+tests/test_storage_and_status.py:11: [slurm_ident] monkeypatch.setattr(module.slurm, "run", fake)
+tests/test_storage_and_status.py:66: [slurm_ident] monkeypatch.setattr(storage.slurm, "run", fake)
+tests/test_storage_and_status.py:105: [slurm_ident] monkeypatch.setattr(storage.slurm, "run", fake)
+tests/test_storage_and_status.py:121: [slurm_ident] monkeypatch.setattr(storage.slurm, "run", fake)
+tests/test_storage_and_status.py:141: [slurm_ident] monkeypatch.setattr(storage.slurm, "run", fake)
+tests/test_storage_and_status.py:158: [SLURM] _mock(monkeypatch, status, {"squeue": (0, "", ""), "sacct": (0, "", "")})
+tests/test_storage_and_status.py:165: [SLURM] _mock(monkeypatch, status, {"squeue": (0, line, ""), "sacct": (0, "", "")})
+tests/test_submit.py:12: [hint_c] def test_dry_run_gpu_spec_contains_mandatory_flags():
+tests/test_submit.py:13: [hint_c] res = submit.submit_job(spec=GPU_SPEC, dry_run=True)
+tests/test_submit.py:27: [hint_c] res = submit.submit_job(spec=spec, dry_run=True)
+tests/test_submit.py:34: [hint_c] res = submit.submit_job(spec=spec, dry_run=True)
+tests/test_submit.py:41: [hint_c] res = submit.submit_job(spec={**GPU_SPEC, "qos": "turbo"}, dry_run=True)
+tests/test_submit.py:46: [SLURM,hint_c] res = submit.submit_job(script_body="#!/bin/bash\n#SBATCH --qos=debug\n#SBATCH --time=5\n#SBATCH --nodes=1\n#SBATCH --account=m1\nsrun hostname\n", dry_run=True)
+tests/test_submit.py:51: [SLURM] script = ("#!/bin/bash\n#SBATCH -C cpu\n#SBATCH -q regular\n#SBATCH -t 04:00:00\n"
+tests/test_submit.py:52: [SLURM] "#SBATCH -A m5020\n#SBATCH -N 2\nsrun hostname\n")
+tests/test_submit.py:53: [hint_c] res = submit.submit_job(script_body=script, dry_run=True)
+tests/test_submit.py:58: [SLURM] script = ("#!/bin/bash\n#SBATCH -C cpu\n#SBATCH -Q\n#SBATCH -t 04:00:00\n"
+tests/test_submit.py:59: [SLURM] "#SBATCH -A m5020\n#SBATCH -N 2\nsrun hostname\n")
+tests/test_submit.py:60: [hint_c] res = submit.submit_job(script_body=script, dry_run=True)
+tests/test_submit.py:65: [SLURM,hint_d] script = ("#!/bin/bash\n#SBATCH -C cpu\n#SBATCH -q regular\n#SBATCH --time-min=5\n"
+tests/test_submit.py:66: [SLURM] "#SBATCH -A m5020\n#SBATCH -N 2\nsrun hostname\n")
+tests/test_submit.py:67: [hint_c] res = submit.submit_job(script_body=script, dry_run=True)
+tests/test_submit.py:72: [SLURM] script = ("#!/bin/bash\n#SBATCH -C gpu\n#SBATCH -q regular\n#SBATCH -t 04:00:00\n"
+tests/test_submit.py:73: [SLURM] "#SBATCH -A m5020\n#SBATCH -N 1\nsrun hostname\n")
+tests/test_submit.py:74: [hint_c] res = submit.submit_job(script_body=script, dry_run=True)
+tests/test_submit.py:79: [SLURM] script = ("#!/bin/bash\n#SBATCH -C cpu\n#SBATCH -q regular\n#SBATCH -t 04:00:00\n"
+tests/test_submit.py:80: [SLURM] "#SBATCH -A m5020\nsrun hostname\n")
+tests/test_submit.py:81: [hint_c] res = submit.submit_job(script_body=script, dry_run=True)
+tests/test_submit.py:86: [hint_c] res = submit.submit_job(spec={**GPU_SPEC, "time": "04:00"}, dry_run=True)
+tests/test_submit.py:91: [hint_c] res = submit.submit_job(spec={**GPU_SPEC, "time": "1-12:00:00"}, dry_run=True)
+tests/test_submit.py:96: [hint_c] res = submit.submit_job(spec={**GPU_SPEC, "constraint": "cpu"}, dry_run=True)
+tests/test_submit.py:106: [slurm_ident] monkeypatch.setattr(submit.slurm, "run",
+tests/test_submit.py:108: [SLURM] (0, "Submitted batch job 55123\n", "") if argv[0] == "sbatch"
+tests/test_submit.py:118: [hint_c] "gpu_bind": "closest"}, dry_run=True)
+tests/test_submit.py:121: [SLURM] assert "#SBATCH --cpus-per-task=8" in script
+tests/test_submit.py:133: [hint_c] res = submit.submit_job(spec={**GPU_SPEC, "script_path": str(script)}, dry_run=True)
+tests/test_submit.py:142: [hint_c] res = submit.submit_job(spec={**GPU_SPEC, "qos": "debug", "script_path": str(script)}, dry_run=True)
+tests/test_submit.py:149: [SLURM] script = ("#!/bin/bash\n#SBATCH -C cpu\n#SBATCH -q debug_preempt\n#SBATCH -t 00:05:00\n"
+tests/test_submit.py:150: [SLURM] "#SBATCH -A m5020\n#SBATCH -N 1\nsrun hostname\n")
+tests/test_submit.py:151: [hint_c] res = submit.submit_job(script_body=script, dry_run=True)
+tests/test_submit.py:158: [SLURM] script = ("#!/bin/bash\n#SBATCH -C cpu\n#SBATCH -q regular\n#SBATCH -t 04:00:00\n"
+tests/test_submit.py:159: [SLURM] "#SBATCH -A m5020\n#SBATCH -N 1\nsrun hostname\n")
+tests/test_submit.py:160: [hint_c] res = submit.submit_job(script_body=script, dry_run=True)
+tests/test_submit.py:167: [SLURM] script = ("#!/bin/bash\n#SBATCH -C cpu\n#SBATCH -q debug\n#SBATCH -t 00:05:00\n"
+tests/test_submit.py:168: [SLURM] "#SBATCH -A m5020\n#SBATCH -N 1\n#SBATCH -o ~/out.txt\nsrun hostname\n")
+tests/test_submit.py:169: [hint_c] res = submit.submit_job(script_body=script, dry_run=True)
+tests/test_submit.py:176: [SLURM] script = ("#!/bin/bash\n#SBATCH -C cpu\n#SBATCH -q debug\n#SBATCH -t 00:05:00\n"
+tests/test_submit.py:177: [SLURM] "#SBATCH -A m5020\n#SBATCH -N 1\n#SBATCH -o /pscratch/sd/u/user/out.txt\nsrun hostname\n")
+tests/test_submit.py:178: [hint_c] res = submit.submit_job(script_body=script, dry_run=True)
+tests/test_submit.py:188: [SLURM] if argv[0] == "sbatch":
+tests/test_submit.py:190: [SLURM] if argv[0] == "sacct":
+tests/test_submit.py:192: [SLURM] if argv[0] == "squeue":
+tests/test_submit.py:196: [slurm_ident] monkeypatch.setattr(submit.slurm, "run", fake_run)
+tests/test_tool_protocol_contract.py:23: [hint_b] assert "raw shell is not a fallback" in instructions
+tests/test_tool_protocol_contract.py:26: [hint_c] assert "dry_run=true" in by_name["submit_job"].description
+tests/test_tool_protocol_contract.py:27: [hint_c] assert "Requires confirm=true" in by_name["cancel_job"].description

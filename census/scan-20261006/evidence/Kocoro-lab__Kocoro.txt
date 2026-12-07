@@ -1,0 +1,600 @@
+cmd/daemon.go:131: [MCP] isolatedMCPAllowed = daemon.RestrictMCPServersToAllowlist(cfg, isolatedMCP)
+cmd/daemon.go:167: [hint_b] // fallback). Mirrored to ~/.shannon/logs/audit.log on startup so
+cmd/daemon.go:387: [hint_c] if !cfg.Daemon.AutoApprove {
+cmd/daemon.go:388: [hint_c] log.Println("daemon: interactive approval mode — tools requiring approval will be sent to the client for user confirmation. Set daemon.auto_approve: true in config to auto-approve all tools.")
+cmd/daemon.go:393: [hint_c] var broker *daemon.ApprovalBroker
+cmd/daemon.go:408: [hint_b] // Use msg.Source if Cloud populates it; fall back to msg.Channel during rolling deploy
+cmd/daemon.go:444: [hint_b] // Fall back to @mention parsing if cloud didn't set agent name.
+cmd/daemon.go:518: [hint_c] // Resolve auto_approve: per-agent overrides global
+cmd/daemon.go:519: [hint_c] autoApprove := cfg.Daemon.AutoApprove
+cmd/daemon.go:521: [hint_c] if a, err := agents.LoadAgent(agentsDir, req.Agent); err == nil && a.Config != nil && a.Config.AutoApprove != nil {
+cmd/daemon.go:522: [hint_c] autoApprove = *a.Config.AutoApprove
+cmd/daemon.go:533: [hint_c] autoApprove: autoApprove,
+cmd/daemon.go:583: [hint_c] broker = daemon.NewApprovalBroker(wsClient.SendApprovalRequest)
+cmd/daemon.go:585: [hint_c] wsClient.SetApprovalBroker(broker)
+cmd/daemon.go:591: [hint_c] localServer.SetApprovalResolvedNotifier(wsClient.SendApprovalResolved)
+cmd/daemon.go:662: [hint_c] // s.approvalBroker — both paths publish identical event payloads.
+cmd/daemon.go:663: [hint_c] // SendApprovalResolved lets daemon-cleanup paths (timeout / ctx cancel /
+cmd/daemon.go:664: [hint_c] // disconnect) tell Cloud to clear the channel approval card.
+cmd/daemon.go:665: [hint_c] daemon.WireApprovalBusHooks(broker, localServer.EventBus(), wsClient.SendApprovalResolved)
+cmd/daemon.go:889: [hint_b] // HTTP failed — fall back to SIGTERM via PID file.
+cmd/daemon.go:1046: [hint_c] broker      *daemon.ApprovalBroker
+cmd/daemon.go:1051: [hint_c] source      string // RunAgentRequest.Source — threaded into ApprovalRequestMeta for the bus payload
+cmd/daemon.go:1052: [hint_c] autoApprove bool
+cmd/daemon.go:1145: [hint_c] preview := queuedFollowUpPreview(text)
+cmd/daemon.go:1146: [hint_c] if preview == "" {
+cmd/daemon.go:1147: [hint_c] preview = "[Attached files]"
+cmd/daemon.go:1149: [hint_c] return "Queued next:\n> " + preview
+cmd/daemon.go:1152: [hint_c] func queuedFollowUpPreview(text string) string {
+cmd/daemon.go:1154: [hint_c] preview := strings.Join(strings.Fields(strings.TrimSpace(text)), " ")
+cmd/daemon.go:1155: [hint_c] if preview == "" {
+cmd/daemon.go:1158: [hint_c] runes := []rune(preview)
+cmd/daemon.go:1160: [hint_c] return preview
+cmd/daemon.go:1278: [hint_c] func (h *daemonEventHandler) OnApprovalNeeded(tool string, args string) bool {
+cmd/daemon.go:1279: [hint_c] if h.autoApprove {
+cmd/daemon.go:1280: [hint_c] // Treat auto-approve like the scheduled-run gate: ordinary tools skip the
+cmd/daemon.go:1283: [hint_c] if !agent.DisallowsUnattendedAutoApproval(tool) {
+cmd/daemon.go:1284: [hint_c] log.Printf("daemon: auto-approving %s (auto_approve=true)", tool)
+cmd/daemon.go:1287: [hint_c] log.Printf("daemon: %s requires per-call approval (auto_approve=true); prompting via broker", tool)
+cmd/daemon.go:1290: [hint_c] log.Printf("daemon: approval broker unavailable for %s; denying", tool)
+cmd/daemon.go:1297: [hint_c] var tracker *daemon.ApprovalTracker
+cmd/daemon.go:1299: [hint_c] tracker = h.deps.ApprovalTracker
+cmd/daemon.go:1303: [hint_c] decision := h.broker.Request(h.ctx, daemon.ApprovalRequestMeta{
+cmd/daemon.go:1321: [hint_c] // autoApproveHandler is a minimal EventHandler for internal triggers (watcher, heartbeat).
+cmd/daemon.go:1322: [hint_c] type autoApproveHandler struct {
+cmd/daemon.go:1327: [hint_c] func (h *autoApproveHandler) Usage() agent.AccumulatedUsage { return h.usage.Snapshot() }
+cmd/daemon.go:1329: [hint_c] func (h *autoApproveHandler) OnToolCall(name string, args string, toolUseID string) {}
+cmd/daemon.go:1330: [hint_c] func (h *autoApproveHandler) OnToolResult(name string, args string, toolUseID string, result agent.ToolResult, elapsed time.Duration) {
+cmd/daemon.go:1333: [hint_c] func (h *autoApproveHandler) OnText(text string)                                     {}
+cmd/daemon.go:1334: [hint_c] func (h *autoApproveHandler) OnPreamble(text string)                                 {}
+cmd/daemon.go:1335: [hint_c] func (h *autoApproveHandler) OnStreamDelta(delta string)                             {}
+cmd/daemon.go:1336: [hint_c] func (h *autoApproveHandler) OnUsage(usage agent.TurnUsage)                          { h.usage.Add(usage) }
+cmd/daemon.go:1337: [hint_c] func (h *autoApproveHandler) OnCloudAgent(agentID, status, message string)           {}
+cmd/daemon.go:1338: [hint_c] func (h *autoApproveHandler) OnCloudProgress(completed, total int)                   {}
+cmd/daemon.go:1339: [hint_c] func (h *autoApproveHandler) OnCloudPlan(planType, content string, needsReview bool) {}
+cmd/daemon.go:1341: [hint_c] // OnApprovalNeeded auto-approves tools for internal triggers (file-system
+cmd/daemon.go:1344: [hint_c] func (h *autoApproveHandler) OnApprovalNeeded(tool string, args string) bool {
+cmd/daemon.go:1345: [hint_c] return !agent.DisallowsUnattendedAutoApproval(tool)
+cmd/daemon.go:1478: [MCP] InputSummary:  "mcp_servers." + name,
+cmd/daemon.go:1481: [hint_c] Approved:      false,
+cmd/daemon.go:1514: [hint_c] result, err := daemon.RunAgent(watchCtx, deps, req, &autoApproveHandler{})
+cmd/daemon_isolated_mcp_test.go:13: [MCP] MCPServers: map[string]mcp.MCPServerConfig{
+cmd/daemon_isolated_mcp_test.go:21: [MCP] func TestRestrictMCPServersToAllowlist(t *testing.T) {
+cmd/daemon_isolated_mcp_test.go:67: [MCP] kept := daemonpkg.RestrictMCPServersToAllowlist(cfg, tt.allowlist)
+cmd/daemon_isolated_mcp_test.go:78: [MCP] if enabled := !cfg.MCPServers[name].Disabled; enabled != wantEnabled {
+cmd/daemon_isolated_mcp_test.go:86: [MCP] func TestRestrictMCPServersToAllowlistHandlesNilConfig(t *testing.T) {
+cmd/daemon_isolated_mcp_test.go:87: [MCP] if kept := daemonpkg.RestrictMCPServersToAllowlist(nil, "playwright"); kept != nil {
+cmd/daemon_lifecycle_test.go:65: [hint_b] // Fall back to []byte in case a future refactor changes how SendEvent
+cmd/daemon_preamble_test.go:198: [hint_c] t.Fatalf("queued status text missing preview: %q", payload.Message)
+cmd/daemon_preamble_test.go:235: [hint_b] t.Fatal("expected queued footer fallback when IM lifecycle context is absent")
+cmd/daemon_preamble_test.go:242: [hint_c] // TestDaemonEventHandler_AutoApproveAllowsAllTools pins the 2026-05-18
+cmd/daemon_preamble_test.go:243: [hint_c] // policy: with daemon.auto_approve=true, every tool is auto-approved with
+cmd/daemon_preamble_test.go:248: [hint_c] func TestDaemonEventHandler_AutoApproveAllowsAllTools(t *testing.T) {
+cmd/daemon_preamble_test.go:249: [hint_c] // x_create_post stands in for a requires_approval:true integration tool:
+cmd/daemon_preamble_test.go:250: [hint_c] // the flag is only the permission engine's default input, so auto_approve
+cmd/daemon_preamble_test.go:258: [hint_c] broker := daemon.NewApprovalBroker(func(req daemon.ApprovalRequest) error {
+cmd/daemon_preamble_test.go:269: [hint_c] autoApprove: true,
+cmd/daemon_preamble_test.go:272: [hint_c] if !handler.OnApprovalNeeded(tool, `{"path":"report.html"}`) {
+cmd/daemon_preamble_test.go:273: [hint_c] t.Fatalf("auto_approve=true should auto-approve %s without prompting", tool)
+cmd/daemon_preamble_test.go:276: [hint_c] t.Fatalf("%s was auto-approved but broker was still invoked", tool)
+cmd/daemon_preamble_test.go:282: [hint_c] func TestDaemonEventHandler_AutoApproveSkipsBrokerWhenNotPerCallOnly(t *testing.T) {
+cmd/daemon_preamble_test.go:284: [hint_c] broker := daemon.NewApprovalBroker(func(req daemon.ApprovalRequest) error {
+cmd/daemon_preamble_test.go:291: [hint_c] autoApprove: true,
+cmd/daemon_preamble_test.go:294: [hint_c] if !handler.OnApprovalNeeded("file_read", `{"path":"notes.txt"}`) {
+cmd/daemon_preamble_test.go:295: [hint_c] t.Fatal("non-per-call tool should still be auto-approved")
+cmd/daemon_preamble_test.go:298: [hint_c] t.Fatal("non-per-call auto-approved tool should not prompt via broker")
+cmd/koe.go:42: [hint_b] aec             string // echo control: "" / "gate" = oto half-duplex fallback, "vpio" = Apple VoiceProcessingIO full-duplex AEC
+cmd/koe.go:69: [hint_b] // --openai-key flag always wins. The OPENAI_API_KEY env fallback applies ONLY in
+cmd/koe.go:71: [hint_b] // env, so on a machine with a personal key exported, the fallback would silently
+cmd/koe.go:85: [hint_b] // of Cloud while still metering a Cloud-backed fallback session. The provider
+cmd/koe.go:143: [hint_b] // gate/oto fallback never reads either, so --barge-in there is a silent no-op.
+cmd/koe.go:370: [hint_b] koeCmd.Flags().String("qwen-model", "", "Qwen fallback model (default qwen3.5-omni-flash-realtime)")
+cmd/koe.go:371: [hint_b] koeCmd.Flags().String("qwen-voice", "", "Qwen fallback voice (empty = Tina)")
+cmd/koe.go:454: [hint_c] - Confirm an irreversible or outbound action only if the exact action is not already
+cmd/koe.go:455: [hint_c] authorized. After the user clearly confirms a completed result's exact decision,
+cmd/koe.go:514: [hint_b] const fallback = 5 * time.Minute
+cmd/koe.go:517: [hint_b] return fallback
+cmd/koe.go:521: [hint_b] return fallback
+cmd/koe.go:686: [hint_b] // client's 30s HTTP timeout, doubling worst-case time-to-fallback.
+cmd/koe.go:692: [hint_b] if c.mode == koe.ProviderAuto && koe.AutoFallbackEligible(err) {
+cmd/koe.go:719: [hint_b] if err != nil && cached && (c.mode == koe.ProviderOpenAI || !koe.AutoFallbackEligible(err)) {
+cmd/koe.go:747: [hint_b] if c.mode != koe.ProviderAuto || !koe.AutoFallbackEligible(err) {
+cmd/koe.go:1042: [hint_b] // doesn't trip it; --timeout is a hard fallback.
+cmd/koe.go:1452: [SLURM] conn, scancel, audio := closeSessionLocked(true)
+cmd/koe.go:1455: [SLURM] stopSessionResources(conn, scancel, audio)
+cmd/koe_test.go:58: [hint_b] t.Errorf("default aec = %q, want empty gate fallback", cfg.aec)
+cmd/koe_test.go:75: [hint_b] {name: "direct qwen fallback", key: "personal-key", body: `{"provider":"qwen"}`, want: true},
+cmd/koe_test.go:547: [hint_c] func TestKoePersonaConfirmationAndClarificationHaveSinglePassSemantics(t *testing.T) {
+cmd/koe_test.go:555: [hint_c] t.Errorf("koePersona missing bounded confirmation/clarification rule %q", want)
+cmd/koe_test.go:618: [hint_c] // confirm briefly first (live 2026-07-02: noise cancelled a 53s report task).
+cmd/koe_test.go:878: [hint_b] {"standalone env fallback", "", "sk-env", "", "sk-env"},
+cmd/proc_signal_windows.go:14: [hint_b] // path in stopExistingDaemon; this is the PID-file fallback.
+cmd/root.go:40: [hint_c] var autoApprove = false
+cmd/root.go:115: [hint_c] &autoApprove,
+cmd/root.go:119: [hint_c] "Automatically approve all one-shot tool calls without prompting",
+cmd/root.go:300: [hint_c] cliHandler := &cliEventHandler{autoApprove: autoApprove}
+cmd/root.go:381: [hint_b] tools.RegisterMemoryTool(reg, memQuerier, &cliMemoryFallback{sessionMgr: sessMgr})
+cmd/root.go:483: [hint_b] // cliMemoryFallback adapts session.Manager to the tools.FallbackQuery
+cmd/root.go:485: [hint_b] // returns empty for v1 — daemon path provides the richer fallback; CLI/TUI
+cmd/root.go:487: [hint_b] type cliMemoryFallback struct {
+cmd/root.go:491: [hint_b] // Compile-time check that *cliMemoryFallback satisfies tools.FallbackQuery.
+cmd/root.go:492: [hint_b] var _ tools.FallbackQuery = (*cliMemoryFallback)(nil)
+cmd/root.go:494: [hint_b] func (c *cliMemoryFallback) SessionKeyword(_ context.Context, query string, limit int) ([]any, error) {
+cmd/root.go:509: [hint_b] func (c *cliMemoryFallback) MemoryFileSnippet(_ context.Context, _ string) (string, error) {
+cmd/root.go:513: [hint_c] // cliEventHandler prompts for approval on stdout/stdin in one-shot mode
+cmd/root.go:515: [hint_c] autoApprove bool
+cmd/root.go:580: [hint_c] case "approved":
+cmd/root.go:581: [hint_c] fmt.Println("\n[Research plan approved, executing...]")
+cmd/root.go:585: [hint_c] func (h *cliEventHandler) OnApprovalNeeded(tool string, args string) bool {
+cmd/root.go:586: [hint_c] if h.autoApprove {
+cmd/root.go:587: [hint_c] if agent.DisallowsAutoApproval(tool) {
+cmd/root.go:588: [hint_c] fmt.Printf("  Tool %s requires per-call approval and cannot use --yes auto-approval.\n", tool)
+cmd/root.go:595: [hint_c] if agent.DisallowsAutoApproval(tool) {
+cmd/root.go:596: [hint_c] fmt.Printf("  Tool %s requires interactive per-call approval; stdin is not interactive.\n", tool)
+cmd/root.go:599: [hint_c] fmt.Printf("  Tool %s requires approval but stdin is not interactive. Use --yes to auto-approve.\n", tool)
+cmd/root.go:604: [hint_c] purpose := approvalField(args, "purpose")
+cmd/root.go:605: [hint_c] path := approvalField(args, "path")
+cmd/root.go:621: [hint_c] func approvalField(argsJSON, key string) string {
+cmd/sessions.go:42: [hint_c] if !cfg.Enabled && !cfg.DryRun {
+cmd/sessions.go:49: [hint_c] if cfg.DryRun {
+cmd/sessions.go:50: [hint_c] uploader = &sync.DryRunUploader{OutboxDir: outboxDir, Now: time.Now}
+cmd/sessions.go:55: [hint_c] return fmt.Errorf("upload endpoint (sync.endpoint or cloud.endpoint) and cloud.api_key must be configured (or set sync.dry_run=true)")
+cmd/sessions_test.go:18: [hint_c] // `sync.dry_run: true` selects the dry-run codepath and emits a
+cmd/sessions_test.go:26: [hint_c] cfgYAML := "sync:\n  enabled: true\n  dry_run: true\n"
+internal/agent/alwaysallow_test.go:10: [hint_c] // newApprovalProbeLoop builds a minimal AgentLoop suitable for unit-testing
+internal/agent/alwaysallow_test.go:11: [hint_c] // checkPermissionAndApproval. The handler is a *mockHandler so callers can
+internal/agent/alwaysallow_test.go:12: [hint_c] // inspect approvalRequested after the call.
+internal/agent/alwaysallow_test.go:13: [hint_c] func newApprovalProbeLoop(t *testing.T, perms *permissions.PermissionsConfig) (*AgentLoop, *mockHandler) {
+internal/agent/alwaysallow_test.go:16: [hint_c] handler := &mockHandler{approveResult: false}
+internal/agent/alwaysallow_test.go:21: [hint_c] func TestCheckPermissionAndApproval_AlwaysAllowToolsBypass(t *testing.T) {
+internal/agent/alwaysallow_test.go:22: [hint_c] loop, handler := newApprovalProbeLoop(t, nil)
+internal/agent/alwaysallow_test.go:25: [hint_c] tool := &mockApprovalTool{name: "file_write"}
+internal/agent/alwaysallow_test.go:26: [hint_c] cache := NewApprovalCache()
+internal/agent/alwaysallow_test.go:27: [hint_c] decision, approved := loop.checkPermissionAndApproval(context.Background(), "file_write", `{}`, tool, cache)
+internal/agent/alwaysallow_test.go:29: [hint_c] if decision != "allow" || !approved {
+internal/agent/alwaysallow_test.go:30: [hint_c] t.Errorf("expected (allow, true); got (%s, %v)", decision, approved)
+internal/agent/alwaysallow_test.go:32: [hint_c] if handler.approvalRequested {
+internal/agent/alwaysallow_test.go:33: [hint_c] t.Error("OnApprovalNeeded was called despite always-allow bypass")
+internal/agent/alwaysallow_test.go:37: [hint_c] func TestCheckPermissionAndApproval_AlwaysAllowNotInListStillPrompts(t *testing.T) {
+internal/agent/alwaysallow_test.go:38: [hint_c] loop, handler := newApprovalProbeLoop(t, nil)
+internal/agent/alwaysallow_test.go:41: [hint_c] tool := &mockApprovalTool{name: "http"} // not in the bypass set
+internal/agent/alwaysallow_test.go:42: [hint_c] cache := NewApprovalCache()
+internal/agent/alwaysallow_test.go:43: [hint_c] _, approved := loop.checkPermissionAndApproval(context.Background(), "http", `{}`, tool, cache)
+internal/agent/alwaysallow_test.go:45: [hint_c] if approved {
+internal/agent/alwaysallow_test.go:46: [hint_c] t.Error("expected approval to be requested and denied (mock returns false)")
+internal/agent/alwaysallow_test.go:48: [hint_c] if !handler.approvalRequested {
+internal/agent/alwaysallow_test.go:49: [hint_c] t.Error("OnApprovalNeeded was not called for tool outside the bypass set")
+internal/agent/alwaysallow_test.go:53: [hint_c] // TestCheckPermissionAndApproval_FormerlyHighRiskHonorsAlwaysAllow pins the
+internal/agent/alwaysallow_test.go:55: [hint_c] // autoApprovalDenyList — the runtime would force a prompt every time even if
+internal/agent/alwaysallow_test.go:58: [hint_c] // genuinely needs the old behavior, re-add it to autoApprovalDenyList AND
+internal/agent/alwaysallow_test.go:60: [hint_c] func TestCheckPermissionAndApproval_FormerlyHighRiskHonorsAlwaysAllow(t *testing.T) {
+internal/agent/alwaysallow_test.go:61: [hint_c] loop, handler := newApprovalProbeLoop(t, nil)
+internal/agent/alwaysallow_test.go:64: [hint_c] tool := &mockApprovalTool{name: "publish_to_web"}
+internal/agent/alwaysallow_test.go:65: [hint_c] cache := NewApprovalCache()
+internal/agent/alwaysallow_test.go:66: [hint_c] _, approved := loop.checkPermissionAndApproval(context.Background(), "publish_to_web", `{}`, tool, cache)
+internal/agent/alwaysallow_test.go:68: [hint_c] if !approved {
+internal/agent/alwaysallow_test.go:69: [hint_c] t.Error("expected always-allow to bypass approval for publish_to_web (deny-list is now empty)")
+internal/agent/alwaysallow_test.go:71: [hint_c] if handler.approvalRequested {
+internal/agent/alwaysallow_test.go:72: [hint_c] t.Error("OnApprovalNeeded should NOT be called when always-allow is set and tool is not deny-listed")
+internal/agent/alwaysallow_test.go:76: [hint_c] // TestCheckPermissionAndApproval_UnattendedSkipsAlwaysAllowForDenyListed
+internal/agent/alwaysallow_test.go:78: [hint_c] // unattended deny-list must NOT short-circuit approval on an
+internal/agent/alwaysallow_test.go:79: [hint_c] // unattended run. The request has to reach OnApprovalNeeded, where every
+internal/agent/alwaysallow_test.go:80: [hint_c] // unattended handler (scheduler/heartbeat/watcher/auto_approve) enforces
+internal/agent/alwaysallow_test.go:81: [hint_c] // DisallowsUnattendedAutoApproval. Before the fix, the loop.go bypass
+internal/agent/alwaysallow_test.go:85: [hint_c] // TestCheckPermissionAndApproval_UnattendedHonorsGlobalComputerUseGrant.
+internal/agent/alwaysallow_test.go:88: [hint_c] func TestCheckPermissionAndApproval_UnattendedSkipsAlwaysAllowForDenyListed(t *testing.T) {
+internal/agent/alwaysallow_test.go:91: [hint_c] loop, handler := newApprovalProbeLoop(t, nil)
+internal/agent/alwaysallow_test.go:95: [hint_c] tool := &mockApprovalTool{name: name}
+internal/agent/alwaysallow_test.go:96: [hint_c] // mockHandler.approveResult=false stands in for the unattended
+internal/agent/alwaysallow_test.go:98: [hint_c] _, approved := loop.checkPermissionAndApproval(
+internal/agent/alwaysallow_test.go:99: [hint_c] context.Background(), name, `{"description":"Inspect the screen"}`, tool, NewApprovalCache())
+internal/agent/alwaysallow_test.go:101: [hint_c] if approved {
+internal/agent/alwaysallow_test.go:102: [hint_c] t.Errorf("unattended run auto-approved %s via persisted always-allow; deny-list bypassed", name)
+internal/agent/alwaysallow_test.go:104: [hint_c] if !handler.approvalRequested {
+internal/agent/alwaysallow_test.go:105: [hint_c] t.Error("approval request never reached the handler's unattended deny-list gate")
+internal/agent/alwaysallow_test.go:116: [hint_c] func TestCheckPermissionAndApproval_UnattendedHonorsGlobalComputerUseGrant(t *testing.T) {
+internal/agent/alwaysallow_test.go:117: [hint_c] loop, handler := newApprovalProbeLoop(t, nil)
+internal/agent/alwaysallow_test.go:121: [hint_c] tool := &mockApprovalTool{name: "computer_use"}
+internal/agent/alwaysallow_test.go:122: [hint_c] _, approved := loop.checkPermissionAndApproval(
+internal/agent/alwaysallow_test.go:123: [hint_c] context.Background(), "computer_use", `{"description":"Inspect the screen"}`, tool, NewApprovalCache())
+internal/agent/alwaysallow_test.go:125: [hint_c] if !approved {
+internal/agent/alwaysallow_test.go:128: [hint_c] if handler.approvalRequested {
+internal/agent/alwaysallow_test.go:133: [hint_c] // TestCheckPermissionAndApproval_UnattendedDeniesSafeArgsForDenyListed pins
+internal/agent/alwaysallow_test.go:135: [hint_c] // observation exemption must not clear approval for a deny-listed tool on an
+internal/agent/alwaysallow_test.go:138: [hint_c] // could silently screenshot the user's screen with no approval and no
+internal/agent/alwaysallow_test.go:141: [hint_c] func TestCheckPermissionAndApproval_UnattendedDeniesSafeArgsForDenyListed(t *testing.T) {
+internal/agent/alwaysallow_test.go:142: [hint_c] loop, handler := newApprovalProbeLoop(t, nil)
+internal/agent/alwaysallow_test.go:145: [hint_c] tool := &mockApprovalTool{
+internal/agent/alwaysallow_test.go:149: [hint_c] _, approved := loop.checkPermissionAndApproval(context.Background(), "computer_use", `{"action":"screenshot","description":"Capture the screen"}`, tool, NewApprovalCache())
+internal/agent/alwaysallow_test.go:151: [hint_c] if approved {
+internal/agent/alwaysallow_test.go:152: [hint_c] t.Error("unattended run executed a computer_use observation approval-free; SafeChecker bypassed the unattended deny-list")
+internal/agent/alwaysallow_test.go:154: [hint_c] if !handler.approvalRequested {
+internal/agent/alwaysallow_test.go:159: [hint_c] // TestCheckPermissionAndApproval_UnattendedDeniesLegacyGUISafeArgs prevents
+internal/agent/alwaysallow_test.go:163: [hint_c] func TestCheckPermissionAndApproval_UnattendedDeniesLegacyGUISafeArgs(t *testing.T) {
+internal/agent/alwaysallow_test.go:164: [hint_c] loop, handler := newApprovalProbeLoop(t, nil)
+internal/agent/alwaysallow_test.go:167: [hint_c] tool := &mockApprovalTool{
+internal/agent/alwaysallow_test.go:171: [hint_c] _, approved := loop.checkPermissionAndApproval(context.Background(), "accessibility", `{"action":"read_tree","description":"Read window tree"}`, tool, NewApprovalCache())
+internal/agent/alwaysallow_test.go:173: [hint_c] if approved {
+internal/agent/alwaysallow_test.go:176: [hint_c] if !handler.approvalRequested {
+internal/agent/alwaysallow_test.go:184: [hint_c] func TestCheckPermissionAndApproval_ComputerUseAlwaysAllowCoversAttendedAndUnattended(t *testing.T) {
+internal/agent/alwaysallow_test.go:186: [hint_c] loop, handler := newApprovalProbeLoop(t, nil)
+internal/agent/alwaysallow_test.go:190: [hint_c] tool := &mockApprovalTool{name: "computer_use"}
+internal/agent/alwaysallow_test.go:191: [hint_c] decision, approved := loop.checkPermissionAndApproval(context.Background(), "computer_use", `{"action":"click","x":1,"y":1,"description":"Click"}`, tool, NewApprovalCache())
+internal/agent/alwaysallow_test.go:193: [hint_c] if decision != "allow" || !approved {
+internal/agent/alwaysallow_test.go:194: [hint_c] t.Errorf("unattended=%v: global computer_use grant should allow; got (%s, %v)", unattended, decision, approved)
+internal/agent/alwaysallow_test.go:196: [hint_c] if handler.approvalRequested {
+internal/agent/alwaysallow_test.go:202: [hint_c] func TestCheckPermissionAndApproval_LegacyGUIApprovalIsNeverTurnCached(t *testing.T) {
+internal/agent/alwaysallow_test.go:203: [hint_c] loop, handler := newApprovalProbeLoop(t, nil)
+internal/agent/alwaysallow_test.go:204: [hint_c] handler.approveResult = true
+internal/agent/alwaysallow_test.go:205: [hint_c] tool := &mockApprovalTool{name: "computer"}
+internal/agent/alwaysallow_test.go:206: [hint_c] cache := NewApprovalCache()
+internal/agent/alwaysallow_test.go:210: [hint_c] handler.approvalRequested = false
+internal/agent/alwaysallow_test.go:211: [hint_c] decision, approved := loop.checkPermissionAndApproval(
+internal/agent/alwaysallow_test.go:214: [hint_c] if decision != "ask" || !approved || !handler.approvalRequested {
+internal/agent/alwaysallow_test.go:215: [hint_c] t.Fatalf("call %d reused or denied fresh GUI approval: (%s, %v), requested=%v",
+internal/agent/alwaysallow_test.go:216: [hint_c] call+1, decision, approved, handler.approvalRequested)
+internal/agent/alwaysallow_test.go:221: [hint_c] // TestCheckPermissionAndApproval_UnattendedKeepsAlwaysAllowForOrdinaryTools
+internal/agent/alwaysallow_test.go:223: [hint_c] // always-allow still bypass approval on scheduled runs (the whole point of
+internal/agent/alwaysallow_test.go:225: [hint_c] func TestCheckPermissionAndApproval_UnattendedKeepsAlwaysAllowForOrdinaryTools(t *testing.T) {
+internal/agent/alwaysallow_test.go:226: [hint_c] loop, handler := newApprovalProbeLoop(t, nil)
+internal/agent/alwaysallow_test.go:230: [hint_c] tool := &mockApprovalTool{name: "file_write"}
+internal/agent/alwaysallow_test.go:231: [hint_c] decision, approved := loop.checkPermissionAndApproval(context.Background(), "file_write", `{}`, tool, NewApprovalCache())
+internal/agent/alwaysallow_test.go:233: [hint_c] if decision != "allow" || !approved {
+internal/agent/alwaysallow_test.go:234: [hint_c] t.Errorf("unattended always-allow for ordinary tool should still bypass; got (%s, %v)", decision, approved)
+internal/agent/alwaysallow_test.go:236: [hint_c] if handler.approvalRequested {
+internal/agent/alwaysallow_test.go:237: [hint_c] t.Error("OnApprovalNeeded called for ordinary always-allowed tool on unattended run")
+internal/agent/alwaysallow_test.go:241: [hint_c] func TestCheckPermissionAndApproval_DenyBeatsAlwaysAllow(t *testing.T) {
+internal/agent/alwaysallow_test.go:247: [hint_c] loop, handler := newApprovalProbeLoop(t, perms)
+internal/agent/alwaysallow_test.go:250: [hint_c] tool := &mockApprovalTool{name: "bash"}
+internal/agent/alwaysallow_test.go:251: [hint_c] cache := NewApprovalCache()
+internal/agent/alwaysallow_test.go:252: [hint_c] decision, approved := loop.checkPermissionAndApproval(context.Background(), "bash", `{"command": "rm -rf /"}`, tool, cache)
+internal/agent/alwaysallow_test.go:254: [hint_c] if decision != "deny" || approved {
+internal/agent/alwaysallow_test.go:255: [hint_c] t.Errorf("expected (deny, false); got (%s, %v)", decision, approved)
+internal/agent/alwaysallow_test.go:257: [hint_c] if handler.approvalRequested {
+internal/agent/alwaysallow_test.go:258: [hint_c] t.Error("OnApprovalNeeded was called despite hard deny")
+internal/agent/alwaysallow_test.go:262: [hint_c] func TestCheckPermissionAndApproval_BypassPermissionsBeatsEverything(t *testing.T) {
+internal/agent/alwaysallow_test.go:266: [hint_c] loop, handler := newApprovalProbeLoop(t, &permissions.PermissionsConfig{
+internal/agent/alwaysallow_test.go:271: [hint_c] tool := &mockApprovalTool{name: "bash"}
+internal/agent/alwaysallow_test.go:272: [hint_c] cache := NewApprovalCache()
+internal/agent/alwaysallow_test.go:273: [hint_c] decision, approved := loop.checkPermissionAndApproval(context.Background(), "bash", `{"command": "rm -rf /"}`, tool, cache)
+internal/agent/alwaysallow_test.go:275: [hint_c] if decision != "allow" || !approved {
+internal/agent/alwaysallow_test.go:276: [hint_c] t.Errorf("expected (allow, true) under bypass; got (%s, %v)", decision, approved)
+internal/agent/alwaysallow_test.go:278: [hint_c] if handler.approvalRequested {
+internal/agent/alwaysallow_test.go:279: [hint_c] t.Error("OnApprovalNeeded was called under bypass mode")
+internal/agent/alwaysallow_test.go:284: [hint_c] loop, _ := newApprovalProbeLoop(t, nil)
+internal/agent/alwaysallow_test.go:302: [hint_c] loop, _ := newApprovalProbeLoop(t, nil)
+internal/agent/alwaysallow_test.go:319: [hint_c] loop, _ := newApprovalProbeLoop(t, nil)
+internal/agent/alwaysallow_test.go:326: [hint_c] // TestCheckPermissionAndApproval_BashAlwaysAllowTool covers the PR 5
+internal/agent/alwaysallow_test.go:328: [hint_c] // approval entirely — matching the per-agent tool-level model used by other
+internal/agent/alwaysallow_test.go:330: [hint_c] func TestCheckPermissionAndApproval_BashAlwaysAllowTool(t *testing.T) {
+internal/agent/alwaysallow_test.go:331: [hint_c] loop, handler := newApprovalProbeLoop(t, &permissions.PermissionsConfig{})
+internal/agent/alwaysallow_test.go:334: [hint_c] tool := &mockApprovalTool{name: "bash"}
+internal/agent/alwaysallow_test.go:335: [hint_c] cache := NewApprovalCache()
+internal/agent/alwaysallow_test.go:336: [hint_c] decision, approved := loop.checkPermissionAndApproval(context.Background(),
+internal/agent/alwaysallow_test.go:339: [hint_c] if decision != "allow" || !approved {
+internal/agent/alwaysallow_test.go:340: [hint_c] t.Errorf("expected (allow, true) for safe bash with tool-level bypass; got (%s, %v)", decision, approved)
+internal/agent/alwaysallow_test.go:342: [hint_c] if handler.approvalRequested {
+internal/agent/alwaysallow_test.go:343: [hint_c] t.Error("OnApprovalNeeded was called despite bash tool-level always-allow")
+internal/agent/alwaysallow_test.go:347: [hint_c] // TestCheckPermissionAndApproval_BashAlwaysAllowSkipsAlwaysAskGate covers the
+internal/agent/alwaysallow_test.go:352: [hint_c] func TestCheckPermissionAndApproval_BashAlwaysAllowSkipsAlwaysAskGate(t *testing.T) {
+internal/agent/alwaysallow_test.go:353: [hint_c] loop, handler := newApprovalProbeLoop(t, &permissions.PermissionsConfig{})
+internal/agent/alwaysallow_test.go:356: [hint_c] tool := &mockApprovalTool{name: "bash"}
+internal/agent/alwaysallow_test.go:372: [hint_c] handler.approvalRequested = false
+internal/agent/alwaysallow_test.go:373: [hint_c] _, approved := loop.checkPermissionAndApproval(context.Background(),
+internal/agent/alwaysallow_test.go:374: [hint_c] "bash", args, tool, NewApprovalCache())
+internal/agent/alwaysallow_test.go:375: [hint_c] if approved {
+internal/agent/alwaysallow_test.go:376: [hint_c] t.Errorf("high-risk bash %q was auto-approved by always-allow bypass; gate broken", args)
+internal/agent/alwaysallow_test.go:378: [hint_c] if !handler.approvalRequested {
+internal/agent/alwaysallow_test.go:384: [hint_c] // TestCheckPermissionAndApproval_BashAlwaysAllowCompoundCommandsStillGated
+internal/agent/alwaysallow_test.go:391: [hint_c] func TestCheckPermissionAndApproval_BashAlwaysAllowCompoundCommandsStillGated(t *testing.T) {
+internal/agent/alwaysallow_test.go:392: [hint_c] loop, handler := newApprovalProbeLoop(t, &permissions.PermissionsConfig{})
+internal/agent/alwaysallow_test.go:395: [hint_c] tool := &mockApprovalTool{name: "bash"}
+internal/agent/alwaysallow_test.go:407: [hint_c] handler.approvalRequested = false
+internal/agent/alwaysallow_test.go:408: [hint_c] _, approved := loop.checkPermissionAndApproval(context.Background(),
+internal/agent/alwaysallow_test.go:409: [hint_c] "bash", args, tool, NewApprovalCache())
+internal/agent/alwaysallow_test.go:410: [hint_c] if approved {
+internal/agent/alwaysallow_test.go:411: [hint_c] t.Errorf("compound bash %q was auto-approved despite hidden high-risk subcommand", args)
+internal/agent/alwaysallow_test.go:413: [hint_c] if !handler.approvalRequested {
+internal/agent/alwaysallow_test.go:419: [hint_c] // TestCheckPermissionAndApproval_BashAlwaysAllowRespectsDeny verifies that
+internal/agent/alwaysallow_test.go:422: [hint_c] func TestCheckPermissionAndApproval_BashAlwaysAllowRespectsDeny(t *testing.T) {
+internal/agent/alwaysallow_test.go:426: [hint_c] loop, handler := newApprovalProbeLoop(t, perms)
+internal/agent/alwaysallow_test.go:429: [hint_c] tool := &mockApprovalTool{name: "bash"}
+internal/agent/alwaysallow_test.go:430: [hint_c] decision, approved := loop.checkPermissionAndApproval(context.Background(),
+internal/agent/alwaysallow_test.go:431: [hint_c] "bash", `{"command":"cat /etc/shadow"}`, tool, NewApprovalCache())
+internal/agent/alwaysallow_test.go:433: [hint_c] if decision != "deny" || approved {
+internal/agent/alwaysallow_test.go:434: [hint_c] t.Errorf("expected (deny, false) — denied_commands must beat always-allow; got (%s, %v)", decision, approved)
+internal/agent/alwaysallow_test.go:436: [hint_c] if handler.approvalRequested {
+internal/agent/alwaysallow_test.go:437: [hint_c] t.Error("OnApprovalNeeded was called despite hard deny")
+internal/agent/alwaysallow_test.go:446: [hint_c] loop, _ := newApprovalProbeLoop(t, nil)
+internal/agent/alwaysallow_test.go:462: [hint_c] // TestCheckPermissionAndApproval_GlobalBashAlwaysAllow verifies the PR 6
+internal/agent/alwaysallow_test.go:465: [hint_c] // agent), bash invocations from any agent skip approval — exactly like the
+internal/agent/alwaysallow_test.go:466: [hint_c] // named-agent path. Safety gates (always-ask + DisallowsAutoApproval) still
+internal/agent/alwaysallow_test.go:468: [hint_c] func TestCheckPermissionAndApproval_GlobalBashAlwaysAllow(t *testing.T) {
+internal/agent/alwaysallow_test.go:469: [hint_c] loop, handler := newApprovalProbeLoop(t, &permissions.PermissionsConfig{
+internal/agent/alwaysallow_test.go:477: [hint_c] tool := &mockApprovalTool{name: "bash"}
+internal/agent/alwaysallow_test.go:478: [hint_c] decision, approved := loop.checkPermissionAndApproval(context.Background(),
+internal/agent/alwaysallow_test.go:479: [hint_c] "bash", `{"command":"echo hello"}`, tool, NewApprovalCache())
+internal/agent/alwaysallow_test.go:480: [hint_c] if decision != "allow" || !approved {
+internal/agent/alwaysallow_test.go:481: [hint_c] t.Errorf("expected (allow, true) for safe bash with global always-allow; got (%s, %v)", decision, approved)
+internal/agent/alwaysallow_test.go:483: [hint_c] if handler.approvalRequested {
+internal/agent/alwaysallow_test.go:484: [hint_c] t.Error("OnApprovalNeeded was called despite global always-allow bypass")
+internal/agent/alwaysallow_test.go:493: [hint_c] loop, handler := newApprovalProbeLoop(t, nil)
+internal/agent/alwaysallow_test.go:497: [hint_c] tool := &mockApprovalTool{name: "file_write"}
+internal/agent/alwaysallow_test.go:498: [hint_c] cache := NewApprovalCache()
+internal/agent/alwaysallow_test.go:499: [hint_c] if _, approved := loop.checkPermissionAndApproval(context.Background(), "file_write", `{}`, tool, cache); !approved {
+internal/agent/alwaysallow_test.go:507: [hint_c] handler.approvalRequested = false
+internal/agent/alwaysallow_test.go:508: [hint_c] if _, approved := loop.checkPermissionAndApproval(context.Background(), "file_write", `{}`, tool, NewApprovalCache()); approved {
+internal/agent/alwaysallow_test.go:509: [hint_c] t.Error("after SwitchAgent, file_write should require approval; got auto-approve")
+internal/agent/alwaysallow_test.go:511: [hint_c] if !handler.approvalRequested {
+internal/agent/alwaysallow_test.go:512: [hint_c] t.Error("after SwitchAgent, handler.OnApprovalNeeded should have been invoked")
+internal/agent/alwaysallow_test.go:521: [hint_c] loop, _ := newApprovalProbeLoop(t, nil)
+internal/agent/alwaysallow_test.go:534: [hint_c] loop, _ := newApprovalProbeLoop(t, nil)
+internal/agent/approval_admission_test.go:10: [hint_c] type approvalAdmissionTool struct {
+internal/agent/approval_admission_test.go:11: [hint_c] *mockApprovalTool
+internal/agent/approval_admission_test.go:12: [hint_c] decision ApprovalAdmissionDecision
+internal/agent/approval_admission_test.go:16: [hint_c] func (t *approvalAdmissionTool) ApprovalAdmission(context.Context, string) ApprovalAdmissionDecision {
+internal/agent/approval_admission_test.go:21: [hint_c] func TestApprovalAdmissionDenyPrecedesApprovalUI(t *testing.T) {
+internal/agent/approval_admission_test.go:22: [hint_c] loop, handler := newApprovalProbeLoop(t, nil)
+internal/agent/approval_admission_test.go:23: [hint_c] tool := &approvalAdmissionTool{
+internal/agent/approval_admission_test.go:24: [hint_c] mockApprovalTool: &mockApprovalTool{name: "computer_use"},
+internal/agent/approval_admission_test.go:25: [hint_c] decision:         ApprovalAdmissionDeny,
+internal/agent/approval_admission_test.go:28: [hint_c] decision, approved := loop.checkPermissionAndApproval(context.Background(), tool.Info().Name, `{}`, tool, NewApprovalCache())
+internal/agent/approval_admission_test.go:29: [hint_c] if decision != "deny" || approved {
+internal/agent/approval_admission_test.go:30: [hint_c] t.Fatalf("decision = (%q, %v), want (deny, false)", decision, approved)
+internal/agent/approval_admission_test.go:32: [hint_c] if handler.approvalRequested {
+internal/agent/approval_admission_test.go:33: [hint_c] t.Fatal("blocked app reached approval UI")
+internal/agent/approval_admission_test.go:37: [hint_c] func TestApprovalAdmissionFreshCannotBeBypassed(t *testing.T) {
+internal/agent/approval_admission_test.go:39: [hint_c] loop, handler := newApprovalProbeLoop(t, perms)
+internal/agent/approval_admission_test.go:41: [hint_c] tool := &approvalAdmissionTool{
+internal/agent/approval_admission_test.go:42: [hint_c] mockApprovalTool: &mockApprovalTool{name: "computer_use", safeArgs: func(string) bool { return true }},
+internal/agent/approval_admission_test.go:43: [hint_c] decision:         ApprovalAdmissionRequireFresh,
+internal/agent/approval_admission_test.go:45: [hint_c] cache := NewApprovalCache()
+internal/agent/approval_admission_test.go:46: [hint_c] cache.RecordApproval("computer_use", `{}`)
+internal/agent/approval_admission_test.go:48: [hint_c] decision, approved := loop.checkPermissionAndApproval(context.Background(), tool.Info().Name, `{}`, tool, cache)
+internal/agent/approval_admission_test.go:49: [hint_c] if decision != "ask" || approved {
+internal/agent/approval_admission_test.go:50: [hint_c] t.Fatalf("decision = (%q, %v), want fresh denied approval", decision, approved)
+internal/agent/approval_admission_test.go:52: [hint_c] if !handler.approvalRequested {
+internal/agent/approval_admission_test.go:57: [hint_c] func TestApprovalAdmissionInheritPreservesSafeObservation(t *testing.T) {
+internal/agent/approval_admission_test.go:58: [hint_c] loop, handler := newApprovalProbeLoop(t, nil)
+internal/agent/approval_admission_test.go:59: [hint_c] tool := &approvalAdmissionTool{
+internal/agent/approval_admission_test.go:60: [hint_c] mockApprovalTool: &mockApprovalTool{name: "computer_use", safeArgs: func(string) bool { return true }},
+internal/agent/approval_admission_test.go:61: [hint_c] decision:         ApprovalAdmissionInherit,
+internal/agent/approval_admission_test.go:64: [hint_c] decision, approved := loop.checkPermissionAndApproval(context.Background(), tool.Info().Name, `{}`, tool, NewApprovalCache())
+internal/agent/approval_admission_test.go:65: [hint_c] if decision != "allow" || !approved {
+internal/agent/approval_admission_test.go:66: [hint_c] t.Fatalf("decision = (%q, %v), want safe allow", decision, approved)
+internal/agent/approval_admission_test.go:68: [hint_c] if handler.approvalRequested {
+internal/agent/approval_admission_test.go:73: [hint_c] func TestApprovalAdmissionDoesNotReadGUIBeforeUnattendedComputerUseGrant(t *testing.T) {
+internal/agent/approval_admission_test.go:74: [hint_c] loop, handler := newApprovalProbeLoop(t, nil)
+internal/agent/approval_admission_test.go:76: [hint_c] tool := &approvalAdmissionTool{
+internal/agent/approval_admission_test.go:77: [hint_c] mockApprovalTool: &mockApprovalTool{
+internal/agent/approval_admission_test.go:81: [hint_c] decision: ApprovalAdmissionDeny,
+internal/agent/approval_admission_test.go:84: [hint_c] decision, approved := loop.checkPermissionAndApproval(
+internal/agent/approval_admission_test.go:89: [hint_c] NewApprovalCache(),
+internal/agent/approval_admission_test.go:91: [hint_c] if decision != "ask" || approved {
+internal/agent/approval_admission_test.go:92: [hint_c] t.Fatalf("decision = (%q, %v), want unattended handler denial", decision, approved)
+internal/agent/approval_admission_test.go:95: [hint_c] t.Fatalf("ApprovalAdmission calls = %d, want 0 before global Computer Use grant", tool.calls)
+internal/agent/approval_admission_test.go:97: [hint_c] if !handler.approvalRequested {
+internal/agent/approval_admission_test.go:98: [hint_c] t.Fatal("unattended denial did not reach the approval handler")
+internal/agent/approval_admission_test.go:102: [hint_c] func TestApprovalAdmissionRunsAfterUnattendedComputerUseGrant(t *testing.T) {
+internal/agent/approval_admission_test.go:103: [hint_c] loop, handler := newApprovalProbeLoop(t, nil)
+internal/agent/approval_admission_test.go:106: [hint_c] tool := &approvalAdmissionTool{
+internal/agent/approval_admission_test.go:107: [hint_c] mockApprovalTool: &mockApprovalTool{name: "computer_use"},
+internal/agent/approval_admission_test.go:108: [hint_c] decision:         ApprovalAdmissionDeny,
+internal/agent/approval_admission_test.go:111: [hint_c] decision, approved := loop.checkPermissionAndApproval(
+internal/agent/approval_admission_test.go:116: [hint_c] NewApprovalCache(),
+internal/agent/approval_admission_test.go:118: [hint_c] if decision != "deny" || approved {
+internal/agent/approval_admission_test.go:119: [hint_c] t.Fatalf("decision = (%q, %v), want app-policy denial", decision, approved)
+internal/agent/approval_admission_test.go:122: [hint_c] t.Fatalf("ApprovalAdmission calls = %d, want 1 after global Computer Use grant", tool.calls)
+internal/agent/approval_admission_test.go:124: [hint_c] if handler.approvalRequested {
+internal/agent/approval_admission_test.go:125: [hint_c] t.Fatal("app-policy denial unexpectedly reached approval UI")
+internal/agent/approval_cache.go:8: [hint_c] // ApprovalCache tracks tool calls that the user has already approved during the
+internal/agent/approval_cache.go:12: [hint_c] //   - Same tool + same args = auto-approve (don't re-ask)
+internal/agent/approval_cache.go:15: [hint_c] type ApprovalCache struct {
+internal/agent/approval_cache.go:16: [hint_c] approved map[string]bool
+internal/agent/approval_cache.go:19: [hint_c] // NewApprovalCache creates an empty cache.
+internal/agent/approval_cache.go:20: [hint_c] func NewApprovalCache() *ApprovalCache {
+internal/agent/approval_cache.go:21: [hint_c] return &ApprovalCache{approved: make(map[string]bool)}
+internal/agent/approval_cache.go:24: [hint_c] // WasApproved returns true if this exact tool+args combination was previously approved.
+internal/agent/approval_cache.go:25: [hint_c] func (c *ApprovalCache) WasApproved(toolName, argsJSON string) bool {
+internal/agent/approval_cache.go:26: [hint_c] return c.approved[approvalKey(toolName, argsJSON)]
+internal/agent/approval_cache.go:29: [hint_c] // RecordApproval marks a tool+args combination as approved for the remainder of this turn.
+internal/agent/approval_cache.go:30: [hint_c] func (c *ApprovalCache) RecordApproval(toolName, argsJSON string) {
+internal/agent/approval_cache.go:31: [hint_c] c.approved[approvalKey(toolName, argsJSON)] = true
+internal/agent/approval_cache.go:34: [hint_c] // approvalKey builds the cache key: "toolName:" + first 16 hex chars of SHA-256(argsJSON).
+internal/agent/approval_cache.go:35: [hint_c] func approvalKey(toolName, argsJSON string) string {
+internal/agent/approval_cache_test.go:5: [hint_c] func TestApprovalCache_EmptyCache(t *testing.T) {
+internal/agent/approval_cache_test.go:6: [hint_c] c := NewApprovalCache()
+internal/agent/approval_cache_test.go:7: [hint_c] if c.WasApproved("bash", `{"command":"rm foo.txt"}`) {
+internal/agent/approval_cache_test.go:8: [hint_c] t.Fatal("empty cache should not report any approvals")
+internal/agent/approval_cache_test.go:12: [hint_c] func TestApprovalCache_SameToolSameArgs(t *testing.T) {
+internal/agent/approval_cache_test.go:13: [hint_c] c := NewApprovalCache()
+internal/agent/approval_cache_test.go:15: [hint_c] c.RecordApproval("bash", args)
+internal/agent/approval_cache_test.go:16: [hint_c] if !c.WasApproved("bash", args) {
+internal/agent/approval_cache_test.go:17: [hint_c] t.Fatal("same tool+args should be approved after recording")
+internal/agent/approval_cache_test.go:21: [hint_c] func TestApprovalCache_SameToolDifferentArgs(t *testing.T) {
+internal/agent/approval_cache_test.go:22: [hint_c] c := NewApprovalCache()
+internal/agent/approval_cache_test.go:23: [hint_c] c.RecordApproval("bash", `{"command":"rm foo.txt"}`)
+internal/agent/approval_cache_test.go:24: [hint_c] if c.WasApproved("bash", `{"command":"rm bar.txt"}`) {
+internal/agent/approval_cache_test.go:25: [hint_c] t.Fatal("same tool with different args should NOT be auto-approved")
+internal/agent/approval_cache_test.go:29: [hint_c] func TestApprovalCache_DifferentToolSameArgs(t *testing.T) {
+internal/agent/approval_cache_test.go:30: [hint_c] c := NewApprovalCache()
+internal/agent/approval_cache_test.go:32: [hint_c] c.RecordApproval("bash", args)
+internal/agent/approval_cache_test.go:33: [hint_c] if c.WasApproved("file_write", args) {
+internal/agent/approval_cache_test.go:34: [hint_c] t.Fatal("different tool with same args should NOT be auto-approved")
+internal/agent/approval_cache_test.go:38: [hint_c] func TestApprovalCache_MultipleApprovals(t *testing.T) {
+internal/agent/approval_cache_test.go:39: [hint_c] c := NewApprovalCache()
+internal/agent/approval_cache_test.go:40: [hint_c] c.RecordApproval("bash", `{"command":"rm foo.txt"}`)
+internal/agent/approval_cache_test.go:41: [hint_c] c.RecordApproval("bash", `{"command":"rm bar.txt"}`)
+internal/agent/approval_cache_test.go:42: [hint_c] c.RecordApproval("file_write", `{"path":"/tmp/x"}`)
+internal/agent/approval_cache_test.go:44: [hint_c] if !c.WasApproved("bash", `{"command":"rm foo.txt"}`) {
+internal/agent/approval_cache_test.go:45: [hint_c] t.Fatal("first approval should still be cached")
+internal/agent/approval_cache_test.go:47: [hint_c] if !c.WasApproved("bash", `{"command":"rm bar.txt"}`) {
+internal/agent/approval_cache_test.go:48: [hint_c] t.Fatal("second approval should be cached")
+internal/agent/approval_cache_test.go:50: [hint_c] if !c.WasApproved("file_write", `{"path":"/tmp/x"}`) {
+internal/agent/approval_cache_test.go:51: [hint_c] t.Fatal("third approval should be cached")
+internal/agent/approval_cache_test.go:53: [hint_c] if c.WasApproved("bash", `{"command":"rm baz.txt"}`) {
+internal/agent/approval_cache_test.go:54: [hint_c] t.Fatal("unapproved combination should not be cached")
+internal/agent/approval_description.go:4: [hint_c] // field every approval-required tool must include alongside its native args.
+internal/agent/approval_description.go:5: [hint_c] // It surfaces on approval cards in the user's UI language so non-technical
+internal/agent/approval_description.go:32: [hint_c] "The end user — often non-technical — sees this, not the args, on the approval prompt. " +
+internal/agent/approval_description.go:38: [hint_c] // approval-required tool's top-level Description (the text shown to the
+internal/agent/approval_description.go:43: [hint_c] IMPORTANT: ALWAYS include a "description" field — a 5-15 word natural-language summary of the user-facing intent, in the user's UI language. The end user (often non-technical) sees the description on the approval prompt,
+internal/agent/audit_summary_test.go:21: [hint_c] func (*contentFreeAuditTool) RequiresApproval() bool { return false }
+internal/agent/calibration_state_test.go:204: [hint_c] loop.SetHandler(&mockHandler{approveResult: true})
+internal/agent/checkpoint_test.go:39: [hint_c] loop.SetHandler(&mockHandler{approveResult: true})
+internal/agent/checkpoint_test.go:77: [hint_c] loop.SetHandler(&mockHandler{approveResult: true})
+internal/agent/checkpoint_test.go:119: [hint_c] loop.SetHandler(&mockHandler{approveResult: true})
+internal/agent/checkpoint_test.go:244: [hint_c] loop.SetHandler(&mockHandler{approveResult: true})
+internal/agent/computer_profile_test.go:42: [hint_c] func (t *computerProfileTool) RequiresApproval() bool { return false }
+internal/agent/computer_profile_test.go:392: [hint_b] resolveRequest.AllowModelFallback {
+internal/agent/computer_profile_test.go:528: [hint_b] t.Fatalf("fallback contract order = %+v", resolveRequests)
+internal/agent/computer_profile_test.go:534: [hint_b] t.Fatalf("WorkingSet cached fallback computer schema: %+v", ws.Schemas())
+internal/agent/computer_use_turn_boundary.go:55: [hint_b] "message: one goal-level computer_use task already owns this turn; a second desktop-control task or fallback would duplicate its private recovery and verification\n" +
+internal/agent/concurrency_safe.go:9: [hint_b] // Tools that do NOT implement this interface fall back to their
+internal/agent/concurrency_safe.go:29: [hint_b] // offer-before-side-effects invariant) consult this FIRST, fall back to
+internal/agent/deferred.go:49: [hint_c] func (t *toolSearchTool) RequiresApproval() bool     { return false }
+internal/agent/deferred.go:57: [hint_c] // still subject to the skill filter and per-tool approval.
+internal/agent/deferred.go:329: [hint_c] // retain their normal approval and execution policies after loading. Common
+internal/agent/deferred.go:407: [hint_b] // Non-Anthropic providers always fall back to the legacy rebuildSchemas path.
+internal/agent/deferred_test.go:40: [MCP] // mockMCPTool implements ToolSourcer to classify as MCP.
+internal/agent/deferred_test.go:41: [MCP] type mockMCPTool struct{ name string }
+internal/agent/deferred_test.go:43: [MCP] func (m *mockMCPTool) Info() ToolInfo {
+internal/agent/deferred_test.go:46: [MCP] func (m *mockMCPTool) Run(context.Context, string) (ToolResult, error) { return ToolResult{}, nil }
+internal/agent/deferred_test.go:47: [MCP,hint_c] func (m *mockMCPTool) RequiresApproval() bool                          { return false }
+internal/agent/deferred_test.go:48: [MCP] func (m *mockMCPTool) ToolSource() ToolSource                          { return SourceMCP }
+internal/agent/deferred_test.go:49: [MCP] func (m *mockMCPTool) IsReadOnlyCall(string) bool                      { return false }
+internal/agent/deferred_test.go:55: [MCP] reg.Register(&mockMCPTool{name: "mcp_z"})
+internal/agent/deferred_test.go:56: [MCP] reg.Register(&mockMCPTool{name: "mcp_a"})
+internal/agent/deferred_test.go:113: [MCP] reg.Register(&mockMCPTool{name: "mock_mcp_a"})
+internal/agent/deferred_test.go:114: [MCP] reg.Register(&mockMCPTool{name: "mock_mcp_b"})
+internal/agent/deferred_test.go:153: [MCP] // mockMCPTool has description "mock mcp tool"
+internal/agent/deferred_test.go:166: [MCP] reg.Register(&mockMCPTool{name: "search_gmail_messages"})
+internal/agent/deferred_test.go:167: [MCP] reg.Register(&mockMCPTool{name: "get_gmail_messages_content_batch"})
+internal/agent/deferred_test.go:168: [MCP] reg.Register(&mockMCPTool{name: "calendar_list_events"})
+internal/agent/deferred_test.go:199: [hint_c] func (m *mockDescTool) RequiresApproval() bool                          { return false }
+internal/agent/deferred_test.go:203: [hint_b] func TestToolSearchTool_KeywordSearchCJKFallback(t *testing.T) {
+internal/agent/deferred_test.go:256: [hint_b] t.Fatalf("prefix fallback header = %q, want LOADED:schedule_create", header)
+internal/agent/deferred_test.go:346: [hint_c] func TestToolSearchTool_RequiresApproval(t *testing.T) {
+internal/agent/deferred_test.go:348: [hint_c] if ts.RequiresApproval() {
+internal/agent/deferred_test.go:349: [hint_c] t.Error("tool_search should not require approval")
+internal/agent/deferred_test.go:364: [MCP] reg.Register(&mockMCPTool{name: name})
+internal/agent/deferred_test.go:367: [MCP] reg.Register(&mockMCPTool{name: "mock_extra"})
+internal/agent/deferred_test.go:427: [MCP] reg.Register(&mockMCPTool{name: "mcp_b"})
+internal/agent/deferred_test.go:428: [MCP] reg.Register(&mockMCPTool{name: "mcp_a"})
+internal/agent/deferred_test.go:446: [MCP] reg.Register(&mockMCPTool{name: "mcp_a"})
+internal/agent/deferred_test.go:447: [MCP] reg.Register(&mockMCPTool{name: "mcp_b"})
+internal/agent/deferred_test.go:450: [MCP] "mcp_a": buildToolSchema(&mockMCPTool{name: "mcp_a"}),
+internal/agent/deferred_test.go:485: [MCP] reg.Register(&mockMCPTool{name: "x_search"})
+internal/agent/deferred_test.go:486: [MCP] reg.Register(&mockMCPTool{name: "web_fetch"})
+internal/agent/deferred_test.go:494: [hint_b] // Legacy Content must still have the LOADED: header (non-breaking fallback)
+internal/agent/deferred_test.go:516: [MCP] reg.Register(&mockMCPTool{name: "a"})
+internal/agent/deferred_test.go:638: [MCP] reg.Register(&mockMCPTool{name: "browser_click"})
+internal/agent/deferred_test.go:639: [MCP] reg.Register(&mockMCPTool{name: "browser_take_screenshot"})
+internal/agent/deferred_test.go:640: [MCP] reg.Register(&mockMCPTool{name: "browser_run_code"})
+internal/agent/deferred_test.go:667: [MCP] reg.Register(&mockMCPTool{name: "mcp_a"})
+internal/agent/deferred_test.go:848: [MCP] reg.Register(&mockMCPTool{name: "mcp_a"})
+internal/agent/execution_config.go:69: [hint_b] // model-specific fallback is resolved later by effectiveMaxTokens.
+internal/agent/execution_profile_test.go:148: [hint_c] func (t *executionEvidenceTool) RequiresApproval() bool { return false }
+internal/agent/exposure.go:4: [hint_c] // discovered through tool_search. It is independent from approval and
+internal/agent/exposure.go:5: [hint_c] // execution safety: a Direct tool may still require approval, and a Deferred
+internal/agent/exposure.go:6: [hint_c] // tool keeps all of its normal approval checks after discovery.
+internal/agent/exposure.go:55: [hint_c] // policy. It is intentionally separate from ToolExposure and approval: a
+internal/agent/exposure.go:56: [hint_c] // profile-bound tool is still Deferred and still keeps its normal approval.
+internal/agent/exposure_test.go:29: [hint_c] func (t *exposureTestTool) RequiresApproval() bool { return false }
+internal/agent/extract_tool_path_test.go:5: [hint_b] // TestExtractToolPath_GenericFilePathFallback pins the default branch: any
+internal/agent/extract_tool_path_test.go:8: [hint_c] // ride the attachment auto-approve), while the looser `path` key is
+internal/agent/extract_tool_path_test.go:10: [hint_b] func TestExtractToolPath_GenericFilePathFallback(t *testing.T) {
+internal/agent/filerestore_test.go:327: [hint_c] loop.SetHandler(&mockHandler{approveResult: true})
+internal/agent/filerestore_test.go:394: [hint_c] loop.SetHandler(&mockHandler{approveResult: true})
+internal/agent/forkedrequest_test.go:117: [hint_c] // TestForkedRequest_DebugTagging confirms the suggestion wrapper stamps
+internal/agent/forkedrequest_test.go:244: [hint_c] // TestBuildForkedRequest_ByteStableWithInterleavedThinking confirms the
+internal/agent/gui_action.go:32: [hint_b] ForegroundFallback bool
+internal/agent/gui_action.go:138: [hint_c] // executor path, while approval presentation, routine status streams, TUI
+internal/agent/integration_approval_test.go:8: [hint_c] // Integration tool schemas may carry requires_approval:true (Cloud-marked
+internal/agent/integration_approval_test.go:10: [hint_c] // integration_requires_approval capability). The registered ServerTool exposes
+internal/agent/integration_approval_test.go:11: [hint_c] // the generic Tool contract — RequiresApproval()==true and no SafeChecker
+internal/agent/integration_approval_test.go:13: [hint_c] // material outbound writes needing per-call human approval, so a persisted
+internal/agent/integration_approval_test.go:16: [hint_c] // mock: every call prompts (the in-turn approval cache is refused too, since
+internal/agent/integration_approval_test.go:20: [hint_c] // daemon.auto_approve in cmd's TestDaemonEventHandler_AutoApproveAllowsAllTools,
+internal/agent/integration_approval_test.go:23: [hint_c] // integrationApprovalTool mirrors the integration-variant ServerTool contract:
+internal/agent/integration_approval_test.go:24: [hint_c] // RequiresApproval()==true plus the schema-derived always-allow denial.
+internal/agent/integration_approval_test.go:25: [hint_c] type integrationApprovalTool struct {
+internal/agent/integration_approval_test.go:26: [hint_c] mockApprovalTool
+internal/agent/integration_approval_test.go:29: [hint_c] func (m *integrationApprovalTool) DisallowsAlwaysAllowPersistence() bool { return true }
+internal/agent/integration_approval_test.go:31: [hint_c] func TestCheckPermissionAndApproval_IntegrationRequiresApprovalPromptsFirstUse(t *testing.T) {
+internal/agent/integration_approval_test.go:32: [hint_c] loop, handler := newApprovalProbeLoop(t, nil)
+internal/agent/integration_approval_test.go:33: [hint_c] handler.approveResult = true
+internal/agent/integration_approval_test.go:35: [hint_c] tool := &integrationApprovalTool{mockApprovalTool{name: "x_create_post"}}
+internal/agent/integration_approval_test.go:36: [hint_c] cache := NewApprovalCache()
+internal/agent/integration_approval_test.go:38: [hint_c] decision, approved := loop.checkPermissionAndApproval(
+internal/agent/integration_approval_test.go:40: [hint_c] if decision != "ask" || !approved || !handler.approvalRequested {
+internal/agent/integration_approval_test.go:42: [hint_c] decision, approved, handler.approvalRequested)
+internal/agent/integration_approval_test.go:46: [hint_c] // approval cache: a repeated tool_use carries a fresh request id, so the
+internal/agent/integration_approval_test.go:50: [hint_c] handler.approvalRequested = false
+internal/agent/integration_approval_test.go:51: [hint_c] decision, approved = loop.checkPermissionAndApproval(
+internal/agent/integration_approval_test.go:53: [hint_c] if decision != "ask" || !approved || !handler.approvalRequested {
+internal/agent/integration_approval_test.go:55: [hint_c] decision, approved, handler.approvalRequested)
+internal/agent/integration_approval_test.go:60: [hint_c] // before this policy) must NOT bypass approval for an approval-required
+internal/agent/integration_approval_test.go:64: [hint_c] func TestCheckPermissionAndApproval_IntegrationRequiresApprovalIgnoresAlwaysAllow(t *testing.T) {
+internal/agent/integration_approval_test.go:65: [hint_c] loop, handler := newApprovalProbeLoop(t, nil)
+internal/agent/integration_approval_test.go:66: [hint_c] handler.approveResult = true
+internal/agent/integration_approval_test.go:71: [hint_c] tool := &integrationApprovalTool{mockApprovalTool{name: "x_create_post"}}
+internal/agent/integration_approval_test.go:72: [hint_c] decision, approved := loop.checkPermissionAndApproval(
+internal/agent/integration_approval_test.go:73: [hint_c] context.Background(), "x_create_post", `{"text":"hello"}`, tool, NewApprovalCache())
+internal/agent/integration_approval_test.go:74: [hint_c] if decision != "ask" || !approved || !handler.approvalRequested {
+internal/agent/integration_approval_test.go:76: [hint_c] decision, approved, handler.approvalRequested)
+internal/agent/integration_approval_test.go:81: [hint_c] // requires_approval integration tool: it is absent from the unattended
+internal/agent/integration_approval_test.go:83: [hint_c] // honored — the schedule and auto_approve handlers approve everything off
+internal/agent/integration_approval_test.go:87: [hint_c] func TestCheckPermissionAndApproval_IntegrationRequiresApprovalUnattendedReachesHandler(t *testing.T) {
+internal/agent/integration_approval_test.go:88: [hint_c] loop, handler := newApprovalProbeLoop(t, nil)
+internal/agent/integration_approval_test.go:89: [hint_c] handler.approveResult = true
+internal/agent/integration_approval_test.go:92: [hint_c] tool := &integrationApprovalTool{mockApprovalTool{name: "x_create_post"}}
+internal/agent/integration_approval_test.go:93: [hint_c] _, approved := loop.checkPermissionAndApproval(
+internal/agent/integration_approval_test.go:94: [hint_c] context.Background(), "x_create_post", `{"text":"hello"}`, tool, NewApprovalCache())
+internal/agent/integration_approval_test.go:95: [hint_c] if !approved || !handler.approvalRequested {
+internal/agent/integration_approval_test.go:96: [hint_c] t.Fatalf("unattended: approved=%v requested=%v; want the handler consulted and honored",
+internal/agent/integration_approval_test.go:97: [hint_c] approved, handler.approvalRequested)
+internal/agent/interrupt_filter.go:12: [hint_c] // all parent.Value()s (CWD, audit logger, approval broker, request-id) via
+internal/agent/loop.go:42: [hint_d] // inaccuracy. Below this, ShouldCompact's 0.90 trigger handles it.
+internal/agent/loop.go:75: [hint_b] // the reserve keeps at least the fallback output ceiling un-clamped.
+internal/agent/loop.go:129: [hint_b] // shortSessionTruncate is the original short-session fallback wrapper:
+internal/agent/loop.go:203: [hint_b] // ShapeHistory (or a single-message truncate fallback) successfully drops
+internal/agent/loop.go:229: [hint_c] Approved:      false,
+internal/agent/loop.go:254: [hint_c] Approved:      false,
+internal/agent/loop.go:344: [hint_b] // blocks and returns their concatenation. Used as a last-resort fallback in
+internal/agent/loop.go:403: [hint_b] // response so triage can attribute "user only got the canned fallback" to a
+internal/agent/loop.go:520: [hint_c] - Before an unauthorized destructive, hard-to-reverse, costly, public, shared-state, security-sensitive, or outbound action, restate the exact action and wait for confirmation. Authorization is scoped to the requested ta
+internal/agent/loop.go:598: [hint_b] - Delegation is not a fallback for sparse local search because it uses the same retrieval backends. Present its user-facing result in full and never repeat an equivalent delegation.`
+internal/agent/loop.go:733: [hint_c] OnApprovalNeeded(tool string, args string) bool
+internal/agent/loop.go:841: [hint_d] // observation_trigger.go). Per-iteration evaluation is cache-hostile;
+internal/agent/loop.go:910: [hint_c] userFilePaths          []UserAttachedPath // paths from user-attached file_ref blocks — auto-approved for tool access
+internal/agent/loop.go:915: [hint_c] // checkPermissionAndApproval honors it as an approval bypass — except for
+internal/agent/loop.go:916: [hint_c] // tools listed in DisallowsAutoApproval, which must always prompt.
+internal/agent/loop.go:918: [hint_c] // unattendedRun marks runs with no human approval round-trip (schedule/
+internal/agent/loop.go:920: [hint_c] // checkPermissionAndApproval refuses both the persisted always-allow
+internal/agent/loop.go:922: [hint_c] // DisallowsUnattendedAutoApproval when set, so the request always falls
+internal/agent/loop.go:923: [hint_c] // through to OnApprovalNeeded where every unattended handler consults the
+internal/agent/loop.go:925: [hint_c] // approval-free observation action like computer_use screenshot — would
+internal/agent/loop.go:1064: [hint_c] // approval waits, and compaction wrappers are structurally excluded by
+internal/agent/loop.go:1574: [hint_b] // contract. Generic computer_use is the same-model fallback only.
+internal/agent/loop.go:1588: [hint_b] // loop falls through to the next contract / generic fallback.
+internal/agent/loop.go:1789: [hint_b] // fall back to the model's physical upper limit via MaxTokensForModel.
+internal/agent/loop.go:1862: [hint_b] // fallback recovered by the caller. Thinking content, signatures, and relative
+internal/agent/loop.go:1866: [hint_b] // that never populates it), fall back to assembling text+tool_use blocks
+internal/agent/loop.go:2326: [hint_b] // Empty (non-IM runs) is fine: callers fall back to their own message id. It also
+internal/agent/loop.go:2765: [hint_c] // auto-approve matcher can do prefix-match for directories (entries inside an
+internal/agent/loop.go:2766: [hint_c] // attached folder are auto-approved) while keeping file attachments
+internal/agent/loop.go:2774: [hint_c] // Tool calls whose arguments contain any of these paths are auto-approved
+internal/agent/loop.go:2781: [hint_c] // Tool calls naming one of these tools skip the approval prompt entirely
+internal/agent/loop.go:2782: [hint_c] // (except for tools in DisallowsAutoApproval, which always prompt regardless).
+internal/agent/loop.go:2802: [hint_c] // SetUnattendedRun marks this run as having no human available to approve
+internal/agent/loop.go:2804: [hint_c] // DisallowsUnattendedAutoApproval do not honor the persisted always-allow
+internal/agent/loop.go:2805: [hint_c] // bypass — the approval request reaches the run's handler, whose unattended
+internal/agent/loop.go:2806: [hint_c] // auto-approver enforces the same deny-list. Attended runs (Desktop, TUI,
+internal/agent/loop.go:2807: [hint_c] // IM channels with an approval round-trip) leave this false.
+internal/agent/loop.go:2850: [hint_c] // approvedToolCall tracks a tool call that passed permission checks and pre-hooks.
+internal/agent/loop.go:2851: [hint_c] type approvedToolCall struct {
+internal/agent/loop.go:3135: [hint_b] // a CWD (pure web / reasoning tasks). Do NOT fall back to os.Getwd() here:
+internal/agent/loop.go:3296: [MCP] MCPToolNames:           mcpNames,
+internal/agent/loop.go:3539: [hint_b] // dirty; callers retain control of their path-specific fallback behavior.
+internal/agent/loop.go:3646: [hint_c] // Approval cache: tracks tool+args combos the user already approved this turn

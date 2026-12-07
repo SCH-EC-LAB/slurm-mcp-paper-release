@@ -1,0 +1,600 @@
+romeo_mcp/cli.py:37: [slurm_ident] doctor.add_argument("--live", action="store_true", help="verifier SSH, projet Slurm, partitions et quotas")
+romeo_mcp/cli.py:39: [slurm_ident] doctor.add_argument("--project-group", default="", help="groupe GPFS si different du projet Slurm")
+romeo_mcp/cli.py:50: [hint_c] update.add_argument("--yes", action="store_true", help="confirmation explicite sans dialogue interactif")
+romeo_mcp/cluster.py:5: [slurm_ident] compte SLURM ou une capacite noeud.
+romeo_mcp/cluster.py:18: [SLURM] # max_seconds = TimeLimit renvoye par `sinfo`.
+romeo_mcp/cluster.py:22: [SLURM] # Releve par `sinfo -h -p <partition> -N` le 2026-08-20.
+romeo_mcp/cluster.py:46: [slurm_ident] # de l'association Slurm. Utiliser selfcheck pour relever celles du compte.
+romeo_mcp/cluster.py:94: [slurm_ident] # `h100` est l'identifiant GRES declare dans SLURM, a utiliser tel quel
+romeo_mcp/cluster.py:96: [hint_a] # capacite de calcul sm_90), verifie par nvidia-smi le 2026-08-20.
+romeo_mcp/cluster.py:140: [slurm_ident] """Exige un projet explicite avant de preparer une allocation Slurm."""
+romeo_mcp/cluster.py:149: [slurm_ident] raise ClusterError("compte Slurm invalide : utiliser un identifiant de projet simple.")
+romeo_mcp/cluster.py:162: [slurm_ident] Accepte un entier (des minutes, convention SLURM), les suffixes courts
+romeo_mcp/cluster.py:194: [slurm_ident] def format_slurm_time(seconds: int) -> str:
+romeo_mcp/cluster.py:212: [slurm_ident] format_slurm_time(seconds)
+romeo_mcp/cluster.py:257: [slurm_ident] "Hote SSH `{}` - compte SLURM `{}` - QOS `{}`.".format(
+romeo_mcp/cluster.py:260: [slurm_ident] "Ordonnanceur SLURM sur RHEL 9.6. **Le noeud de login est en x86_64.**",
+romeo_mcp/cluster.py:275: [slurm_ident] format_slurm_time(partition["max_seconds"]),
+romeo_mcp/cluster.py:316: [slurm_ident] "etant l'identifiant GRES declare dans SLURM.",
+romeo_mcp/cluster.py:330: [SLURM] "architecture via srun, jamais sur le login.",
+romeo_mcp/cluster.py:357: [slurm_ident] "Aucun quota personnel n'est suppose. Verifier les associations Slurm avec selfcheck.",
+romeo_mcp/cluster.py:387: [SLURM] "L'outil `job_efficiency` recalcule les metriques de seff depuis sacct.",
+romeo_mcp/diagnostics.py:4: [SLURM] `sacct` pour l'etat, lecture du `.err`, recherche du code d'erreur, relecture
+romeo_mcp/diagnostics.py:91: [slurm_ident] r"|Detected \d+ oom[-_ ]?kill|slurmstepd: error: Exceeded job memory",
+romeo_mcp/diagnostics.py:131: [SLURM] "rendez-vous mal renseigne ou un lancement sans `srun`.",
+romeo_mcp/diagnostics.py:134: [SLURM] "`MASTER_ADDR`, `MASTER_PORT` et le lancement via `srun`.",
+romeo_mcp/diagnostics.py:206: [slurm_ident] #: Etats SLURM qui portent a eux seuls l'explication de l'echec.
+romeo_mcp/diagnostics.py:211: [slurm_ident] "SLURM a interrompu le job a l'expiration de `--time`. Le calcul "
+romeo_mcp/diagnostics.py:223: [slurm_ident] "SLURM a tue le job pour depassement de la memoire demandee.",
+romeo_mcp/diagnostics.py:287: [SLURM] """Traduit le couple `code:signal` de sacct.
+romeo_mcp/diagnostics.py:289: [slurm_ident] SLURM note le code sous la forme `<code>:<signal>`. Un processus tue par
+romeo_mcp/doctor.py:1: [slurm_ident] """Diagnostic borne, uniquement compose de lectures SSH et Slurm."""
+romeo_mcp/doctor.py:78: [slurm_ident] for name in ("slurm_project", "partitions", "quota_user", "quota_project"):
+romeo_mcp/doctor.py:82: [slurm_ident] assoc = query("slurm_project",
+romeo_mcp/doctor.py:88: [slurm_ident] add("slurm_project", "ok" if matching else "error",
+romeo_mcp/doctor.py:90: [slurm_ident] "Association Slurm du projet trouvee." if matching else
+romeo_mcp/doctor.py:94: [SLURM] partitions = query("partitions", "sinfo -h -o '%P|%a|%l|%D'")
+romeo_mcp/doctor.py:106: [SLURM] "Aucune partition ouverte lisible. Verifier sinfo et les annonces de maintenance.",
+romeo_mcp/doctor.py:114: [slurm_ident] checks[-1]["message"] += " Le groupe GPFS peut differer du projet Slurm : utiliser --project-group."
+romeo_mcp/execution_backend.py:1: [slurm_ident] """Adaptateurs SSH/Slurm et contexte de chemins, sans dependance MCP."""
+romeo_mcp/execution_backend.py:49: [hint_c] def _contexte_chemins(session_obj, confirm: bool) -> tuple[str, str, list[str], str]:
+romeo_mcp/execution_backend.py:70: [hint_c] if confirm:
+romeo_mcp/execution_backend.py:94: [slurm_ident] ATTENTE du serveur ; partout ou il s'agit d'une duree de job SLURM,
+romeo_mcp/execution_backend.py:105: [SLURM] """Extrait l'identifiant rendu par `sbatch --parsable`, ou une chaine vide.
+romeo_mcp/execution_backend.py:141: [SLURM] plan.workdir, "{}-{}.sbatch".format(nom, uuid.uuid4().hex))
+romeo_mcp/execution_backend.py:153: [SLURM] commande = ["sbatch", "--parsable", *options, shlex.quote(chemin_script)]
+romeo_mcp/execution_backend.py:160: [SLURM] # sbatch sans aller le relire sur le cluster.
+romeo_mcp/execution_backend.py:162: [SLURM] "sbatch a refuse le job : {}".format(resultat.stdout.strip()),
+romeo_mcp/execution_backend.py:170: [SLURM] "reponse inattendue de sbatch : {!r}. Le job a peut-etre ete "
+romeo_mcp/file_operations.py:76: [hint_c] return {'ok': False, 'error': 'Ecriture distante non confirmee : relis la cible avant de reessayer.'}
+romeo_mcp/guard.py:41: [SLURM] # `srun` n'est volontairement PAS bloque : la documentation ROMEO le
+romeo_mcp/guard.py:42: [SLURM] # presente comme la voie normale vers un noeud de calcul (`srun --pty bash`),
+romeo_mcp/hardware.py:7: [hint_a] erreur n'apparaisse. `nvidia-smi` expose la raison du bridage sous forme de champ
+romeo_mcp/hardware.py:21: [hint_a] #: Champ de bits `clocks_throttle_reasons.active` de nvidia-smi.
+romeo_mcp/hardware.py:35: [hint_a] #: Limite de puissance d'un module GH200, relevee par nvidia-smi.
+romeo_mcp/hardware.py:152: [slurm_ident] "ROMEO n'active aucun greffon de comptabilite energetique SLURM : "
+romeo_mcp/noyau.py:26: [MCP] from mcp.types import ToolAnnotations
+romeo_mcp/noyau.py:44: [slurm_ident] Acces au supercalculateur ROMEO (URCA), ordonnance par SLURM.
+romeo_mcp/noyau.py:59: [SLURM] courant est MPI (`distributed='mpi'`, simple prefixe srun). Les options
+romeo_mcp/noyau.py:63: [hint_c] - `job_prepare` conserve le script exact et rend un plan_id. Relis ce plan,
+romeo_mcp/noyau.py:64: [hint_c] puis utilise `job_submit(plan_id=..., confirm=true)` pour le soumettre.
+romeo_mcp/noyau.py:135: [MCP] return server.tool(**options)(enveloppe)
+romeo_mcp/noyau.py:157: [SLURM] "srun --jobid={} --overlap --nodes=1 --ntasks=1 {}".format(
+romeo_mcp/noyau.py:203: [hint_c] "Confirme avec job_live_metrics, et envisage la mise en cache en "
+romeo_mcp/outils_accompagnement.py:5: [MCP] from mcp.server.mcpserver import Context
+romeo_mcp/outils_accompagnement.py:41: [slurm_ident] "Collecte un releve date du job : observations SSH, comptabilite Slurm et empreintes des fichiers choisis. "
+romeo_mcp/outils_calcul.py:24: [slurm_ident] format_slurm_time,
+romeo_mcp/outils_calcul.py:30: [slurm_ident] from .slurm import JobSpec, TERMINAL_STATES, parse_pipe_table, plan_job, summarize_efficiency
+romeo_mcp/outils_calcul.py:52: [hint_c] def plan_get(plan_id: str) -> dict[str, Any]:
+romeo_mcp/outils_calcul.py:53: [hint_c] return get_plan(plan_id)
+romeo_mcp/outils_calcul.py:57: [hint_c] "Soumet exactement le job conserve par job_prepare. Exige plan_id et confirm=true. "
+romeo_mcp/outils_calcul.py:58: [SLURM] "Ecrit le script sur ROMEO, appelle sbatch et enregistre le job. Un plan deja soumis ne relance aucun job."))
+romeo_mcp/outils_calcul.py:59: [hint_c] def job_submit(plan_id: str, confirm: bool = False) -> dict[str, Any]:
+romeo_mcp/outils_calcul.py:60: [hint_c] return _submit_prepared("job", plan_id, confirm)
+romeo_mcp/outils_calcul.py:65: [SLURM,hint_c] "Exige plan_id et confirm=true ; ecrit sur ROMEO et reserve les ressources via sbatch."))
+romeo_mcp/outils_calcul.py:66: [hint_c] def job_array_submit(plan_id: str, confirm: bool = False) -> dict[str, Any]:
+romeo_mcp/outils_calcul.py:67: [hint_c] return _submit_prepared("array", plan_id, confirm)
+romeo_mcp/outils_calcul.py:72: [hint_c] "Exige plan_id et confirm=true. En cas d'echec, les etapes deja soumises restent actives et sont indiquees."))
+romeo_mcp/outils_calcul.py:73: [hint_c] def job_pipeline_submit(plan_id: str, confirm: bool = False) -> dict[str, Any]:
+romeo_mcp/outils_calcul.py:74: [hint_c] return _submit_prepared("pipeline", plan_id, confirm)
+romeo_mcp/outils_calcul.py:78: [slurm_ident] "Prepare un job SLURM valide : ressources, architecture, script exact et avertissements. "
+romeo_mcp/outils_calcul.py:79: [SLURM] "distributed='mpi' utilise srun ; les options PyTorch, conteneur, caches et staging sont facultatives. "
+romeo_mcp/outils_calcul.py:82: [hint_c] "Relis le plan puis appelle job_submit(plan_id=..., confirm=true). "
+romeo_mcp/outils_calcul.py:159: [slurm_ident] "time": format_slurm_time(plan.seconds),
+romeo_mcp/outils_calcul.py:185: [SLURM] """Interroge squeue, avec repli sur sacct pour les jobs termines."""
+romeo_mcp/outils_calcul.py:189: [SLURM] "echo '###LIVE'; squeue -h -j {jid} -o '%i|%j|%P|%T|%M|%L|%D|%R' 2>/dev/null; "
+romeo_mcp/outils_calcul.py:190: [SLURM] "echo '###START'; squeue -h -j {jid} --start -o '%S' 2>/dev/null; "
+romeo_mcp/outils_calcul.py:191: [SLURM] "echo '###PAST'; sacct -j {jid} -X -n -P "
+romeo_mcp/outils_calcul.py:249: [slurm_ident] "job {} inconnu de SLURM. Verifie l'identifiant, ou l'historique a "
+romeo_mcp/outils_calcul.py:309: [slurm_ident] # Job soumis hors de ce serveur : on demande les chemins a SLURM.
+romeo_mcp/outils_calcul.py:313: [SLURM] "scontrol show job {} 2>/dev/null | tr ' ' '\\n' | "
+romeo_mcp/outils_calcul.py:327: [slurm_ident] "soumis par ce serveur et SLURM ne le connait plus.".format(jid)
+romeo_mcp/outils_calcul.py:444: [SLURM] """Recalcule les metriques de seff depuis sacct."""
+romeo_mcp/outils_calcul.py:448: [SLURM] "sacct -j {} -P -o "
+romeo_mcp/outils_calcul.py:479: [SLURM] result = _sh(s, "scancel {}".format(shlex.quote(jid)), timeout=30)
+romeo_mcp/outils_calcul.py:483: [SLURM] return _error("scancel a echoue : {}".format(result.stdout.strip()))
+romeo_mcp/outils_calcul.py:490: [slurm_ident] "Tes jobs : ceux en file cote SLURM, et ceux soumis via ce serveur "
+romeo_mcp/outils_calcul.py:502: [SLURM] "squeue -h -u $USER -o '%i|%j|%P|%T|%M|%L|%R'",
+romeo_mcp/outils_calcul.py:547: [slurm_ident] "in_queue vient de SLURM ; submitted_via_mcp vient du registre "
+romeo_mcp/outils_calcul.py:588: [slurm_ident] "Prepare un tableau SLURM : une tache par ligne de parameters, exposee via $PARAMS, "
+romeo_mcp/outils_calcul.py:591: [hint_c] "Relis le plan puis appelle job_array_submit(plan_id=..., confirm=true). "
+romeo_mcp/outils_calcul.py:608: [slurm_ident] """Genere un tableau SLURM pilote par un fichier de parametres."""
+romeo_mcp/outils_calcul.py:656: [SLURM] script_path = posixpath.join(plan.workdir, "{}-{}.sbatch".format(name, submission_id))
+romeo_mcp/outils_calcul.py:658: [slurm_ident] 'PARAMS="$(sed -n "$((SLURM_ARRAY_TASK_ID + 1))p" {})"\n'
+romeo_mcp/outils_calcul.py:659: [slurm_ident] 'echo "[romeo-mcp] tache $SLURM_ARRAY_TASK_ID : $PARAMS"\n'
+romeo_mcp/outils_calcul.py:680: [hint_c] "parameters_preview": parameters[:5], "parameters_file": params_path,
+romeo_mcp/outils_calcul.py:725: [hint_c] @outil(annotations=MUTATING, description="Soumet la chaine exacte conservee par job_resilient_prepare. Exige confirm=true ; rend tous les job_ids deja soumis, meme en cas d'echec partiel.")
+romeo_mcp/outils_calcul.py:726: [hint_c] def job_resilient_submit(plan_id: str, confirm: bool = False) -> dict[str, Any]:
+romeo_mcp/outils_calcul.py:727: [hint_c] return _submit_prepared("resilient", plan_id, confirm)
+romeo_mcp/outils_calcul.py:737: [SLURM] "courant via sshare et le compare a la consommation projetee."
+romeo_mcp/outils_calcul.py:749: [SLURM] "sshare -A {} -a -P -o Account,User,RawShares,NormShares,RawUsage,"
+romeo_mcp/outils_calcul.py:758: [SLURM] return _error("sshare n'a rien renvoye pour le compte {}.".format(DEFAULT_ACCOUNT))
+romeo_mcp/outils_calcul.py:773: [slurm_ident] # SLURM facture donc au coeur. Les GPU ne sont pas comptes a part, mais ils
+romeo_mcp/outils_calcul.py:856: [SLURM] s, "squeue -h -t PENDING -o '%P|%D' 2>/dev/null", timeout=40,
+romeo_mcp/outils_calcul.py:885: [slurm_ident] "limite_temps": format_slurm_time(partition["max_seconds"]),
+romeo_mcp/outils_calcul.py:961: [slurm_ident] "Prepare et valide toutes les etapes d'un pipeline SLURM, leur ordre et leurs dependances. "
+romeo_mcp/outils_calcul.py:964: [hint_c] "Relis le plan puis appelle job_pipeline_submit(plan_id=..., confirm=true). "
+romeo_mcp/outils_calcul.py:1036: [slurm_ident] "time": format_slurm_time(plan.seconds),
+romeo_mcp/outils_contexte.py:18: [slurm_ident] format_slurm_time,
+romeo_mcp/outils_contexte.py:49: [SLURM] # `sinfo -N` liste un noeud par partition d'appartenance : le dedoublonnage
+romeo_mcp/outils_contexte.py:54: [SLURM] "echo '###NODES'; sinfo -h -N -o '%n|%T|%f'; "
+romeo_mcp/outils_contexte.py:55: [SLURM] "echo '###PART'; sinfo -h -o '%P|%a|%l'; "
+romeo_mcp/outils_contexte.py:56: [SLURM] "echo '###SHARE'; sshare -U -n -P -o Account,EffectvUsage,FairShare 2>/dev/null"
+romeo_mcp/outils_contexte.py:59: [SLURM] command += "; echo '###QUEUE'; squeue -h -u $USER -o '%i|%j|%P|%T|%M|%L|%R'"
+romeo_mcp/outils_contexte.py:490: [SLURM] "les memes metriques depuis `sacct`.",
+romeo_mcp/outils_contexte.py:508: [slurm_ident] "- `{}` : {}".format(name, format_slurm_time(p["max_seconds"]))
+romeo_mcp/outils_contexte.py:523: [slurm_ident] description="Etat instantane de tes jobs dans la file SLURM.",
+romeo_mcp/outils_contexte.py:532: [SLURM] "squeue -h -u $USER -o '%i|%j|%P|%T|%M|%L|%D|%R'",
+romeo_mcp/outils_contexte.py:600: [slurm_ident] "SLURM : partitions et limites de temps, comptes de noeuds par "
+romeo_mcp/outils_contexte.py:655: [slurm_ident] name="debug_slurm_failure",
+romeo_mcp/outils_contexte.py:656: [slurm_ident] title="Diagnostiquer un job SLURM en echec",
+romeo_mcp/outils_contexte.py:659: [slurm_ident] def prompt_debug_slurm(job_id: str = "") -> str:
+romeo_mcp/outils_contexte.py:664: [slurm_ident] "1. `diagnose_job` : il combine l'etat SLURM, la fin des journaux et la "
+romeo_mcp/outils_contexte.py:694: [slurm_ident] "- `ddp` : torchrun deploie un processus par GPU, une tache SLURM par "
+romeo_mcp/outils_contexte.py:697: [SLURM] "- `deepspeed` ou `srun` : une tache SLURM par GPU, les rangs venant "
+romeo_mcp/outils_contexte.py:698: [slurm_ident] "de SLURM.\n\n"
+romeo_mcp/outils_donnees.py:365: [hint_c] @outil(annotations=MUTATING, description="Soumet le telechargement exact prepare par dataset_prepare. Exige confirm=true ; rend immediatement un job_id.")
+romeo_mcp/outils_donnees.py:366: [hint_c] def dataset_download(plan_id: str, confirm: bool = False) -> dict[str, Any]:
+romeo_mcp/outils_donnees.py:367: [hint_c] return submit_prepared("dataset", plan_id, confirm)
+romeo_mcp/outils_donnees.py:373: [slurm_ident] "Analyse uniquement le texte du script Slurm : syntaxe des directives, ressources, variables et secrets. "
+romeo_mcp/outils_donnees.py:420: [SLURM] "echo '###ACTIFS'; squeue -h -u $USER -o '%i'"
+romeo_mcp/outils_donnees.py:510: [SLURM] "n'apparaissent ainsi ni dans le script sbatch, ni dans le registre "
+romeo_mcp/outils_donnees.py:548: [SLURM] "Le script sbatch ne contient que le chemin, pas les valeurs.",
+romeo_mcp/outils_execution.py:9: [slurm_ident] from .slurm import JobSpec
+romeo_mcp/outils_execution.py:29: [hint_c] @outil(annotations=MUTATING, description="Soumet le service exact prepare ; exige confirm=true. Rend service_id et job_id sans attendre le noeud ni l'ouverture du service.")
+romeo_mcp/outils_execution.py:30: [hint_c] def service_start(plan_id: str, confirm: bool = False) -> dict[str, Any]:
+romeo_mcp/outils_execution.py:31: [hint_c] return submit_prepared("service", plan_id, confirm)
+romeo_mcp/outils_execution.py:34: [slurm_ident] @outil(annotations=READ_ONLY, description="Lit Slurm et sonde HTTP le service une seule fois, sans allocation : waiting, starting, ready, stopped, failed ou unknown. Ne bloque pas en attente de disponibilite.")
+romeo_mcp/outils_execution.py:44: [SLURM] @outil(annotations=MUTATING, description="Demande explicitement l'arret du service par scancel. Verifie ensuite sa fin avec service_status.")
+romeo_mcp/outils_execution.py:55: [hint_c] @outil(annotations=MUTATING, description="Soumet la creation du venv exact prepare. Exige confirm=true, rend un job_id sans attendre.")
+romeo_mcp/outils_execution.py:56: [hint_c] def python_env_create(plan_id: str, confirm: bool = False) -> dict[str, Any]:
+romeo_mcp/outils_execution.py:57: [hint_c] return submit_prepared("python_env", plan_id, confirm)
+romeo_mcp/outils_execution.py:66: [hint_c] @outil(annotations=MUTATING, description="Soumet l'installation exacte preparee dans le venv. Exige confirm=true ; rend un job_id sans attendre.")
+romeo_mcp/outils_execution.py:67: [hint_c] def python_packages_install(plan_id: str, confirm: bool = False) -> dict[str, Any]:
+romeo_mcp/outils_execution.py:68: [hint_c] return submit_prepared("python_packages", plan_id, confirm)
+romeo_mcp/outils_execution.py:80: [hint_c] @outil(annotations=MUTATING, description="Soumet la construction exacte de roue preparee. Exige confirm=true ; rend un job_id sans attendre.")
+romeo_mcp/outils_execution.py:81: [hint_c] def python_wheel_build(plan_id: str, confirm: bool = False) -> dict[str, Any]:
+romeo_mcp/outils_execution.py:82: [hint_c] return submit_prepared("python_wheel", plan_id, confirm)
+romeo_mcp/outils_execution.py:95: [hint_c] @outil(annotations=MUTATING, description="Soumet l'allocation preparee, exige confirm=true, rend immediatement job_id. Consulte job_status puis cluster_allocation_connection_info ; annule avec cancel_job.")
+romeo_mcp/outils_execution.py:96: [hint_c] def cluster_allocation_start(plan_id: str, confirm: bool = False) -> dict[str, Any]:
+romeo_mcp/outils_execution.py:97: [hint_c] return submit_prepared("allocation", plan_id, confirm)
+romeo_mcp/outils_execution.py:103: [slurm_ident] if state.get("slurm_state") != "RUNNING":
+romeo_mcp/outils_execution.py:105: [SLURM] return {**state, "shell_command": "srun --jobid={} --pty bash -l".format(job_id), "shell_opened": False}
+romeo_mcp/outils_execution.py:119: [hint_c] @outil(annotations=DESTRUCTIVE, description="Expert : soumet les commandes arbitraires exactes du plan. Exige confirm=true ; rend immediatement job_id.")
+romeo_mcp/outils_execution.py:120: [hint_c] def compute_command_run(plan_id: str, confirm: bool = False) -> dict[str, Any]:
+romeo_mcp/outils_execution.py:121: [hint_c] return submit_prepared("command", plan_id, confirm)
+romeo_mcp/outils_execution.py:171: [SLURM] "script sbatch existant, que ce serveur n'a pas genere. Rend le script "
+romeo_mcp/outils_execution.py:179: [SLURM] """Greffe le preambule de mise en cache apres l'en-tete sbatch."""
+romeo_mcp/outils_execution.py:188: [SLURM] # Le preambule doit venir apres la derniere directive #SBATCH, sinon SLURM
+romeo_mcp/outils_execution.py:193: [SLURM] if depouillee.startswith("#SBATCH"):
+romeo_mcp/outils_execution.py:200: [SLURM] "aucune directive #SBATCH trouvee : ce script ne ressemble pas a "
+romeo_mcp/outils_mesure.py:14: [slurm_ident] from .cluster import format_slurm_time, require_account
+romeo_mcp/outils_mesure.py:24: [slurm_ident] from .slurm import gpus_from_tres, parse_mem_mb
+romeo_mcp/outils_mesure.py:47: [slurm_ident] "Autopsie d'un job en echec, en un seul appel : etat SLURM, fin des "
+romeo_mcp/outils_mesure.py:139: [slurm_ident] """Sonde le materiel d'un job en cours via une etape SLURM superposee."""
+romeo_mcp/outils_mesure.py:159: [hint_a] "nvidia-smi --query-gpu=index,utilization.gpu,utilization.memory,"
+romeo_mcp/outils_mesure.py:370: [slurm_ident] """Croise la comptabilite SLURM et une sonde directe sur le noeud."""
+romeo_mcp/outils_mesure.py:392: [SLURM] "squeue -h -j {} -o '%C|%m|%N'".format(shlex.quote(jid)), timeout=30
+romeo_mcp/outils_mesure.py:538: [hint_c] @outil(annotations=MUTATING, description="Soumet le profilage exact prepare par job_profile_prepare. Exige confirm=true ; rend immediatement un job_id.")
+romeo_mcp/outils_mesure.py:539: [hint_c] def job_profile_submit(plan_id: str, confirm: bool = False) -> dict[str, Any]:
+romeo_mcp/outils_mesure.py:540: [hint_c] return submit_prepared("profile", plan_id, confirm)
+romeo_mcp/outils_mesure.py:638: [SLURM] "Reserve des ressources GPU via srun et verifie leur sante sur un ou plusieurs noeuds : bridage "
+romeo_mcp/outils_mesure.py:655: [hint_d] "aucun benchmark NCCL n'est implemente.")
+romeo_mcp/outils_mesure.py:664: [SLURM] # tuait la session au moment meme ou le srun venait d'etre envoye.
+romeo_mcp/outils_mesure.py:672: [SLURM] "srun", "--account={}".format(account), "--partition=instant",
+romeo_mcp/outils_mesure.py:673: [slurm_ident] "--constraint=armgpu", "--time={}".format(format_slurm_time(minutes * 60)),
+romeo_mcp/outils_mesure.py:687: [hint_a] "nvidia-smi --query-gpu=index,clocks_throttle_reasons.active,"
+romeo_mcp/outils_mesure.py:781: [slurm_ident] "SLURM, le resultat est donc un MODELE et non une mesure. Sur un job en "
+romeo_mcp/outils_mesure.py:794: [SLURM] "sacct -j {} -X -n -P -o JobID,State,ElapsedRaw,AllocCPUS,AllocTRES,"
+romeo_mcp/outils_mesure.py:804: [slurm_ident] return _error("job {} inconnu de la comptabilite SLURM.".format(jid))
+romeo_mcp/outils_mesure.py:809: [slurm_ident] energie_slurm = _entier(champs[5]) or 0
+romeo_mcp/outils_mesure.py:813: [slurm_ident] if energie_slurm > 0:
+romeo_mcp/outils_mesure.py:814: [slurm_ident] kwh = energie_slurm / 3_600_000.0
+romeo_mcp/outils_mesure.py:819: [slurm_ident] "source": "compteur SLURM (ConsumedEnergyRaw)",
+romeo_mcp/pipeline.py:26: [SLURM] #: un en-tete sbatch.
+romeo_mcp/pipeline.py:34: [slurm_ident] #: Conditions de dependance SLURM utiles ici. `afterok` est le defaut : une
+romeo_mcp/pipeline.py:106: [slurm_ident] qui n'ont **aucune chance** de demarrer -- SLURM les accepte et les laisse
+romeo_mcp/plans.py:9: [slurm_ident] from .slurm import JobSpec, Plan, plan_job
+romeo_mcp/plans.py:29: [hint_c] def prepare_submission(kind, s, home, scratch, offline, entries, preview) -> dict:
+romeo_mcp/plans.py:31: [hint_c] result = {"ok": True, "submitted": False, "mode": "prepared", **preview,
+romeo_mcp/plans.py:34: [hint_c] return {**result, "mode": "simulation", "plan_id": None,
+romeo_mcp/plans.py:37: [hint_c] "entries": entries, "preview": preview}
+romeo_mcp/plans.py:40: [hint_c] "next_step": "Relis les scripts et avertissements, puis appelle {} avec ce plan_id et confirm=true."
+romeo_mcp/plans.py:44: [hint_c] def submit_prepared(kind: str, plan_id: str, confirm: bool) -> dict:
+romeo_mcp/plans.py:46: [hint_c] if confirm is not True:
+romeo_mcp/plans.py:47: [hint_c] return _error("La soumission exige confirm=true apres lecture du plan.", submitted=False)
+romeo_mcp/plans.py:50: [hint_c] saved = store.prepared_submission(plan_id)
+romeo_mcp/plans.py:60: [hint_c] plan_id=plan_id, state=saved["state"], previous_result=saved["result"])
+romeo_mcp/plans.py:82: [hint_c] if not store.claim_submission(plan_id):
+romeo_mcp/plans.py:83: [hint_c] return _error("Plan deja reserve par une autre soumission ou expire. Consulte list_jobs.", plan_id=plan_id)
+romeo_mcp/plans.py:104: [hint_c] note="plan {} ({})".format(plan_id, kind))
+romeo_mcp/plans.py:120: [hint_c] store.update_submission(plan_id, "submitting", {"submitted_stages": submitted})
+romeo_mcp/plans.py:122: [hint_c] preview = payload["preview"]
+romeo_mcp/plans.py:123: [hint_c] result = {"ok": True, "submitted": True, "warnings": preview["warnings"],
+romeo_mcp/plans.py:126: [hint_c] result.update(pipeline=preview.get("pipeline", "resilient"), stages=submitted,
+romeo_mcp/plans.py:128: [hint_c] if "resolved" in preview:
+romeo_mcp/plans.py:129: [hint_c] result["resolved"] = preview["resolved"]
+romeo_mcp/plans.py:131: [hint_c] result.update(submission, resolved=preview["resolved"])
+romeo_mcp/plans.py:133: [hint_c] result["service_id"] = plan_id
+romeo_mcp/plans.py:142: [hint_c] result.update(plan_id=plan_id, plan_sha256=saved["sha256"])
+romeo_mcp/plans.py:143: [hint_c] store.update_submission(plan_id, "submitted" if result["ok"] else "failed", result)
+romeo_mcp/plans.py:158: [hint_c] preview = {"script": plan.script, "warnings": plan.warnings + extra_warnings,
+romeo_mcp/plans.py:161: [hint_c] return prepare_submission(kind, s, home, scratch, offline, [{"plan": asdict(plan)}], preview)
+romeo_mcp/plans.py:164: [hint_c] def get_plan(plan_id: str) -> dict:
+romeo_mcp/plans.py:165: [hint_c] saved = registry().prepared_submission(plan_id)
+romeo_mcp/plans.py:168: [hint_c] return {"ok": True, "plan_id": plan_id, "plan_sha256": saved["sha256"],
+romeo_mcp/profiles.py:3: [MCP] from mcp.server import MCPServer, NotificationOptions
+romeo_mcp/profiles.py:4: [MCP] from mcp.server.stdio import stdio_server
+romeo_mcp/profiles.py:25: [MCP] class ProfiledServer(MCPServer):
+romeo_mcp/python_operations.py:9: [slurm_ident] from .slurm import JobSpec
+romeo_mcp/registry.py:44: [hint_c] plan_id TEXT PRIMARY KEY,
+romeo_mcp/registry.py:155: [hint_c] plan_id, created = uuid.uuid4().hex, time.time()
+romeo_mcp/registry.py:159: [hint_c] (plan_id, created, encoded, digest))
+romeo_mcp/registry.py:160: [hint_c] return {"plan_id": plan_id, "plan_sha256": digest, "expires_at": created + PLAN_TTL_SECONDS}
+romeo_mcp/registry.py:162: [hint_c] def prepared_submission(self, plan_id: str) -> dict | None:
+romeo_mcp/registry.py:165: [hint_c] "SELECT * FROM prepared_submissions WHERE plan_id = ?", (plan_id,)).fetchone()
+romeo_mcp/registry.py:175: [hint_c] def claim_submission(self, plan_id: str) -> bool:
+romeo_mcp/registry.py:180: [hint_c] "WHERE plan_id = ? AND state = 'ready' AND created_at > ?",
+romeo_mcp/registry.py:181: [hint_c] (plan_id, time.time() - PLAN_TTL_SECONDS))
+romeo_mcp/registry.py:184: [hint_c] def update_submission(self, plan_id: str, state: str, result: dict) -> None:
+romeo_mcp/registry.py:187: [hint_c] "UPDATE prepared_submissions SET state = ?, result = ? WHERE plan_id = ?",
+romeo_mcp/registry.py:188: [hint_c] (state, json.dumps(result, ensure_ascii=False), plan_id))
+romeo_mcp/reproducibility.py:98: [slurm_ident] jid = os.environ.get('SLURM_JOB_ID', '')
+romeo_mcp/reproducibility.py:99: [slurm_ident] if os.environ.get('SLURM_ARRAY_JOB_ID') and os.environ.get('SLURM_ARRAY_TASK_ID'):
+romeo_mcp/reproducibility.py:100: [slurm_ident] jid = os.environ['SLURM_ARRAY_JOB_ID'] + '_' + os.environ['SLURM_ARRAY_TASK_ID']
+romeo_mcp/reproducibility.py:108: [slurm_ident] out['restart_count'] = os.environ.get('SLURM_RESTART_COUNT', '0')
+romeo_mcp/reproducibility.py:230: [slurm_ident] "\n\n## Script Slurm filtre\n\n" + "\n".join("    " + line for line in script.splitlines()) + "\n")
+romeo_mcp/reproducibility.py:237: [slurm_ident] raise ValueError("Identifiant Slurm invalide : nombre, ou nombre_indice pour un tableau.")
+romeo_mcp/reproducibility.py:282: [SLURM] result = connection.run("sacct -nP -j {} -o {}".format(shlex.quote(job_id), fields),
+romeo_mcp/reproducibility.py:285: [slurm_ident] missing.append("Comptabilite Slurm indisponible ou tronquee.")
+romeo_mcp/reproducibility.py:299: [slurm_ident] missing.append("Lecture de la comptabilite Slurm impossible.")
+romeo_mcp/reproducibility.py:301: [slurm_ident] missing.append("Releve local : aucun etat Slurm ni fichier distant n'a ete relu.")
+romeo_mcp/reproducibility.py:327: [SLURM] "report.md": _markdown(report), "script.sbatch.txt": report["script"]["content"]}
+romeo_mcp/services.py:14: [slurm_ident] from .slurm import JobSpec
+romeo_mcp/services.py:67: [hint_c] raise ValueError('Ce plan ne possede aucun demarrage confirme ; consulte plan_get avant toute nouvelle tentative.')
+romeo_mcp/services.py:72: [hint_c] return s, job_id, saved['payload']['preview']['service']
+romeo_mcp/services.py:78: [SLURM] result = s.run("squeue -h -j {} -o '%T|%N'".format(job_id), timeout=20, max_chars=4000)
+romeo_mcp/services.py:80: [slurm_ident] return {'ok': False, 'job_id': job_id, 'state': 'unknown', 'error': 'Etat Slurm indisponible.'}
+romeo_mcp/services.py:83: [SLURM] result = s.run('sacct -nP -j {} -o JobID,State,NodeList'.format(job_id), timeout=20, max_chars=4000)
+romeo_mcp/services.py:85: [slurm_ident] return {'ok': False, 'job_id': job_id, 'state': 'unknown', 'error': 'Comptabilite Slurm indisponible.'}
+romeo_mcp/services.py:102: [slurm_ident] return {'ok': True, 'job_id': job_id, 'state': phase, 'slurm_state': state,
+romeo_mcp/services.py:156: [SLURM] result = s.run('scancel {}'.format(job_id), timeout=20, max_chars=4000)
+romeo_mcp/services.py:158: [hint_c] 'stop_requested': result.ok, 'next_step': 'Consulte service_status pour confirmer la fin.'}
+romeo_mcp/slurm.py:1: [slurm_ident] """Construction, validation et lecture des jobs SLURM.
+romeo_mcp/slurm.py:3: [SLURM] Le point cle : le modele ne redige jamais d'en-tete sbatch. Il decrit une
+romeo_mcp/slurm.py:37: [slurm_ident] format_slurm_time,
+romeo_mcp/slurm.py:50: [SLURM] """Intention de calcul, exprimee en termes metier et non en flags sbatch."""
+romeo_mcp/slurm.py:70: [SLURM] #: Famille de lancement multi-GPU : ddp, accelerate, deepspeed ou srun.
+romeo_mcp/slurm.py:89: [SLURM] #: Mode de liaison CPU passe a srun (cores, threads, sockets...).
+romeo_mcp/slurm.py:121: [SLURM] """Valide une intention et rend le script sbatch correspondant.
+romeo_mcp/slurm.py:176: [slurm_ident] format_slurm_time(seconds),
+romeo_mcp/slurm.py:178: [slurm_ident] format_slurm_time(limit),
+romeo_mcp/slurm.py:208: [slurm_ident] hint, format_slurm_time(PARTITIONS[hint]["max_seconds"])
+romeo_mcp/slurm.py:220: [slurm_ident] format_slurm_time(seconds),
+romeo_mcp/slurm.py:262: [slurm_ident] "{} attend un processus SLURM par GPU : ntasks_per_node porte "
+romeo_mcp/slurm.py:377: [SLURM] # OpenMPI a besoin de srun pour dialoguer avec SLURM : sans lui, les rangs
+romeo_mcp/slurm.py:379: [SLURM] # rappeler quand un lanceur distribue est demande : il ajoute deja srun.
+romeo_mcp/slurm.py:381: [SLURM] r"\b(srun|mpirun|mpiexec)\b", spec.command
+romeo_mcp/slurm.py:385: [SLURM] "ni srun ni mpirun : SLURM lancera la meme commande en parallele sans "
+romeo_mcp/slurm.py:386: [SLURM] "coordination. Prefixe par `srun` pour un calcul MPI.".format(
+romeo_mcp/slurm.py:408: [SLURM] """Produit le script sbatch complet."""
+romeo_mcp/slurm.py:418: [slurm_ident] ("time", format_slurm_time(seconds)),
+romeo_mcp/slurm.py:434: [SLURM] # etapes lancees par srun.
+romeo_mcp/slurm.py:443: [slurm_ident] # aussi : SLURM exporte les fonctions shell du shell soumetteur, donc
+romeo_mcp/slurm.py:447: [SLURM] lines += ["#SBATCH --{}={}".format(key, value) for key, value in directives]
+romeo_mcp/slurm.py:513: [slurm_ident] 'echo "[romeo-mcp] noeud=$(hostname) arch=$(uname -m) job=${SLURM_JOB_ID:-?}"',
+romeo_mcp/slurm.py:538: [slurm_ident] #: Etats SLURM consideres comme termines.
+romeo_mcp/slurm.py:546: [SLURM] """Convertit une duree sacct en secondes.
+romeo_mcp/slurm.py:566: [SLURM] """Convertit une taille memoire sacct (``4096K``, ``12.5G``) en Mo."""
+romeo_mcp/slurm.py:578: [slurm_ident] """Lit une sortie SLURM au format ``--parsable2`` (separateur ``|``)."""
+romeo_mcp/slurm.py:601: [SLURM] ``sacct`` ventile un job en une ligne principale et des lignes d'etape
+romeo_mcp/slurm.py:619: [SLURM] # Absence de mesure et mesure nulle sont deux choses differentes : sacct ne
+romeo_mcp/sortie.py:5: [SLURM] controle (`sinfo`, `sacct`, `find`), un marqueur simple suffit.
+romeo_mcp/ssh.py:48: [SLURM] # Plafond de sortie par defaut. Un `squeue` brut ou un log de plusieurs Mo
+romeo_mcp/ssh.py:202: [hint_d] self._err: deque[str] = deque(maxlen=50)
+romeo_mcp/ssh.py:330: [SLURM] # l'entree standard (srun, cat sans argument, un prompt interactif)
+romeo_mcp/templates.py:4: [SLURM] documentee est un simple prefixe `srun`, sans variable de rendez-vous. Les
+romeo_mcp/templates.py:39: [SLURM] FAMILLES_DISTRIBUEES = ("mpi", "ddp", "accelerate", "deepspeed", "srun")
+romeo_mcp/templates.py:42: [SLURM] FAMILLES_PYTORCH = ("ddp", "accelerate", "deepspeed", "srun")
+romeo_mcp/templates.py:45: [slurm_ident] #: seule tache SLURM par noeud ; les autres veulent une tache par GPU.
+romeo_mcp/templates.py:79: [slurm_ident] Le MPI generique n'a besoin d'aucun point de rendez-vous : SLURM et
+romeo_mcp/templates.py:80: [SLURM] OpenMPI se coordonnent seuls des lors que la commande passe par `srun`.
+romeo_mcp/templates.py:84: [SLURM] "# SLURM et OpenMPI se coordonnent via srun : aucun point de",
+romeo_mcp/templates.py:86: [slurm_ident] "export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-1}",
+romeo_mcp/templates.py:90: [SLURM] 'export MASTER_ADDR="$(scontrol show hostnames "$SLURM_JOB_NODELIST" '
+romeo_mcp/templates.py:94: [slurm_ident] 'export WORLD_SIZE=$(( SLURM_NNODES * GPUS_PER_NODE ))',
+romeo_mcp/templates.py:95: [slurm_ident] "export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-1}",
+romeo_mcp/templates.py:97: [SLURM] if famille in ("deepspeed", "srun"):
+romeo_mcp/templates.py:99: [slurm_ident] "# Un processus SLURM par GPU : les rangs viennent de SLURM.",
+romeo_mcp/templates.py:100: [slurm_ident] 'export RANK="$SLURM_PROCID"',
+romeo_mcp/templates.py:101: [slurm_ident] 'export LOCAL_RANK="$SLURM_LOCALID"',
+romeo_mcp/templates.py:102: [slurm_ident] 'export WORLD_SIZE="$SLURM_NTASKS"',
+romeo_mcp/templates.py:114: [SLURM] prefixe = "srun {} ".format(affinite) if affinite else "srun "
+romeo_mcp/templates.py:116: [SLURM] # Forme documentee par ROMEO : le simple prefixe srun suffit.
+romeo_mcp/templates.py:120: [SLURM] "srun torchrun \\\n"
+romeo_mcp/templates.py:121: [slurm_ident] '  --nnodes="$SLURM_NNODES" \\\n'
+romeo_mcp/templates.py:123: [slurm_ident] '  --node-rank="$SLURM_NODEID" \\\n'
+romeo_mcp/templates.py:130: [SLURM] "srun accelerate launch \\\n"
+romeo_mcp/templates.py:131: [slurm_ident] '  --num_machines="$SLURM_NNODES" \\\n'
+romeo_mcp/templates.py:133: [slurm_ident] '  --machine_rank="$SLURM_NODEID" \\\n'
+romeo_mcp/templates.py:138: [SLURM] # deepspeed et srun : SLURM place lui-meme un processus par GPU.
+romeo_mcp/templates.py:230: [slurm_ident] 'STAGE_DIR="/dev/shm/$SLURM_JOB_ID"',
+romeo_mcp/templates.py:259: [slurm_ident] 'export TMPDIR="{}/job_$SLURM_JOB_ID"'.format(scratch.rstrip("/")),
+romeo_mcp/templates.py:263: [slurm_ident] '  local destination="${SLURM_SUBMIT_DIR:-$PWD}" fichier',
+romeo_mcp/templates.py:297: [slurm_ident] SLURM previent par `SIGUSR1` un peu avant l'expiration du temps alloue.
+romeo_mcp/templates.py:311: [slurm_ident] "# SLURM envoie SIGUSR1 {} s avant la fin du temps alloue.".format(preavis),
+romeo_mcp/updates.py:384: [hint_c] raise UpdateError("La version active a change depuis la confirmation ; relancer la commande.")
+romeo_mcp/updates.py:422: [hint_c] raise UpdateError("La version active a change depuis la confirmation.")
+romeo_mcp/updates.py:440: [hint_c] def _confirm(yes: bool, label: str) -> bool:
+romeo_mcp/updates.py:444: [hint_c] raise UpdateError("Confirmation interactive requise ; utiliser --yes apres approbation explicite.")
+romeo_mcp/updates.py:480: [hint_c] if not _confirm(yes, label):
+romeo_mcp/validation.py:1: [slurm_ident] """Validation pure de scripts Slurm, utilisable sans MCP ni SSH."""
+romeo_mcp/validation.py:33: [slurm_ident] # SLURM cesse de lire l'en-tete a la premiere ligne executable.
+romeo_mcp/validation.py:42: [SLURM] if ligne.strip().startswith("#SBATCH") and premiere_commande and index > premiere_commande:
+romeo_mcp/validation.py:45: [SLURM] "Directive #SBATCH placee apres la premiere commande : SLURM "
+romeo_mcp/validation.py:57: [SLURM] remede="Ajoute `#SBATCH --mem=<N>G`.",
+romeo_mcp/validation.py:61: [SLURM] remede="Ajoute `#SBATCH --account={}`.".format(DEFAULT_ACCOUNT or "VOTRE_PROJET"))
+romeo_mcp/validation.py:83: [slurm_ident] # Variables utilisees mais jamais definies dans le script ni connues de SLURM.
+romeo_mcp/validation.py:104: [slurm_ident] if not v.startswith("SLURM") and not v.startswith("_ROMEO")
+romeo_mcp/verification.py:14: [slurm_ident] Ce module interroge SLURM et rend les ecarts. Il ne corrige rien : le modele
+romeo_mcp/verification.py:29: [slurm_ident] format_slurm_time,
+romeo_mcp/verification.py:34: [SLURM] #: tabulation : `sinfo -o` **n'interprete pas** `\t` et l'emet litteralement,
+romeo_mcp/verification.py:45: [SLURM] sinfo -h -o 'PART|%P|%l' 2>/dev/null | sort -u
+romeo_mcp/verification.py:46: [SLURM] sinfo -h -o '%P|%f|%D' 2>/dev/null | awk -F'|' '
+romeo_mcp/verification.py:50: [SLURM] sinfo -h -o '%f|%c|%m|%G' 2>/dev/null | sort -u | sed 's/^/ARCH|/'
+romeo_mcp/verification.py:93: [SLURM] "partition", "releve", "sinfo exploitable", "aucune ligne lue",
+romeo_mcp/verification.py:94: [SLURM] "impossible de conclure sur la derive : verifie que `sinfo` "
+romeo_mcp/verification.py:104: [SLURM] "partition", nom, "existe", "absente de sinfo",
+romeo_mcp/verification.py:106: [slurm_ident] "fausse : les jobs seront refuses par SLURM apres coup.",
+romeo_mcp/verification.py:116: [slurm_ident] format_slurm_time(modele["max_seconds"]),
+romeo_mcp/verification.py:117: [slurm_ident] format_slurm_time(reelle),
+romeo_mcp/verification.py:119: [slurm_ident] "laissera passer que SLURM rejettera.",
+romeo_mcp/verification.py:192: [SLURM] # `sinfo` suffixe d'un `+` les valeurs heterogenes au sein d'un meme
+romeo_mcp/verification.py:203: [slurm_ident] "donc rejetee par SLURM ou inutilement large.",
+romeo_mcp/verification.py:213: [slurm_ident] "refuse par SLURM.",
+romeo_mcp/verification.py:226: [SLURM] """Extrait (nombre de GPU, identifiant GRES) d'un champ `%G` de sinfo.
+romeo_mcp/verification.py:243: [slurm_ident] """Compte facture, QOS et plafonds de l'association SLURM."""
+romeo_mcp/verification.py:264: [slurm_ident] "SLURM refusera la soumission avec une QOS non accordee.",
+romeo_mcp/verification.py:302: [SLURM] "`job_efficiency` recalcule laborieusement depuis `sacct` "
+romeo_mcp/workload_preparation.py:8: [slurm_ident] from .cluster import ClusterError, require_account, parse_duration, format_slurm_time
+romeo_mcp/workload_preparation.py:10: [slurm_ident] from .slurm import JobSpec, plan_job
+romeo_mcp/workload_preparation.py:165: [slurm_ident] "duree_par_segment": format_slurm_time(duree_segment),
+romeo_mcp/workload_preparation.py:166: [slurm_ident] "duree_cumulee": format_slurm_time(duree_segment * segments),
+romeo_mcp/workload_preparation.py:205: [slurm_ident] rapport = "{}/{}_$SLURM_JOB_ID".format(profils, name)
+tests/run_all.py:32: [SLURM] "durees, partitions, architectures, sbatch, garde-fous", False),
+tests/run_all.py:52: [hint_c] "releases, confirmation, activation, retour et isolation des mises a jour", False),
+tests/smoke_live.py:88: [hint_c] live = srv.job_submit(prepared["plan_id"], confirm=True) if prepared["ok"] else prepared
+tests/smoke_live.py:103: [slurm_ident] time.sleep(5)  # laisse la comptabilite SLURM se mettre a jour
+tests/smoke_live.py:131: [hint_c] build = srv.compute_command_run(build["plan_id"], confirm=True)
+tests/smoke_protocol.py:10: [MCP] from mcp import ClientSession, StdioServerParameters, stdio_client  # noqa: E402
+tests/smoke_protocol.py:155: [slurm_ident] assert {"optimize_for_gh200", "debug_slurm_failure",
+tests/smoke_protocol.py:158: [slurm_ident] rendu = await sess.get_prompt("debug_slurm_failure",
+tests/smoke_protocol.py:161: [slurm_ident] print(chr(10) + "prompt debug_slurm_failure : {} caracteres".format(len(corps)))
+tests/smoke_repro_live.py:21: [MCP] from mcp import ClientSession, StdioServerParameters, stdio_client
+tests/smoke_repro_live.py:41: [SLURM] ssh.write_file(remote + "/.gitignore", ".romeo-provenance/\n*.sbatch\n*.out\n*.err\n", mode="600")
+tests/smoke_repro_live.py:73: [hint_c] preview = await call("job_prepare", spec)
+tests/smoke_repro_live.py:74: [hint_c] assert not preview["submitted"]
+tests/smoke_repro_live.py:75: [SLURM,hint_c] ssh.write_file(remote + "/preview.sbatch", preview["script"], mode="600")
+tests/smoke_repro_live.py:76: [SLURM,hint_c] ssh.run("bash -n " + shlex.quote(remote + "/preview.sbatch")).check("syntaxe Bash")
+tests/smoke_repro_live.py:77: [hint_c] submitted = await call("job_submit", {"plan_id": preview["plan_id"], "confirm": True})
+tests/smoke_repro_live.py:114: [slurm_ident] print("OK : protocole essentiel, calcul, commit, environnement, SHA-256, Slurm, exports live et hors ligne", flush=True)
+tests/smoke_workloads_live.py:20: [hint_c] r = srv.job_submit(plan["plan_id"], confirm=True) if plan["ok"] else plan
+tests/smoke_workloads_live.py:74: [slurm_ident] check("PARAMS injecte dans le script", "$SLURM_ARRAY_TASK_ID" in dry.get("script", ""))
+tests/smoke_workloads_live.py:76: [hint_c] reel = srv.job_array_submit(dry["plan_id"], confirm=True) if dry["ok"] else dry
+tests/smoke_workloads_live.py:127: [hint_c] temoin = srv.job_submit(plan_temoin["plan_id"], confirm=True) if plan_temoin["ok"] else plan_temoin
+tests/test_accompagnement.py:18: [MCP] from mcp import ClientSession, StdioServerParameters, stdio_client
+tests/test_accompagnement.py:33: [SLURM] key = "ssh" if command == "id -un" else "assoc" if command.startswith("sacctmgr") else "partitions" if command.startswith("sinfo") else "project" if "-g " in command else "quota"
+tests/test_accompagnement.py:53: [SLURM] self.assertTrue(all(c.startswith(("id -un", "sacctmgr -nP show assoc", "sinfo -h", "mmlsquota")) for c in fake.commands))
+tests/test_accompagnement.py:200: [SLURM] if command.startswith("sacct -nP -j 123_7 -o JobID,"):
+tests/test_accompagnement.py:220: [slurm_ident] from romeo_mcp.slurm import JobSpec, plan_job
+tests/test_accompagnement.py:284: [slurm_ident] env = {**os.environ, "SLURM_JOB_ID": "123", "LOADEDMODULES": "python/3.11",
+tests/test_ajouts.py:82: [SLURM] not any(e["observe"] == "absente de sinfo" for e in _muet["ecarts"]))
+tests/test_ajouts.py:83: [SLURM] # `sinfo` suffixe d'un `+` les valeurs heterogenes : le modele retient la
+tests/test_ajouts.py:117: [slurm_ident] # Un cycle ou une dependance fantome produit des jobs que SLURM accepte et
+tests/test_docs.py:152: [SLURM] ("srun MPI multi noeuds", "utiliser_openmpi.md"),
+tests/test_docs.py:173: [MCP] from mcp import ClientSession, StdioServerParameters, stdio_client
+tests/test_job_io.py:1: [slurm_ident] """Regressions #3 et #5 : vrais fichiers et commandes Bash, Slurm simule."""
+tests/test_job_io.py:69: [SLURM] if command.startswith("sbatch --parsable "):
+tests/test_job_io.py:75: [SLURM] # Comme sbatch, conserver une copie du script avant execution.
+tests/test_job_io.py:76: [SLURM] snapshot = self.root / (job_id + ".sbatch")
+tests/test_job_io.py:97: [slurm_ident] return self.shell(command, cwd=cwd, env={"SLURM_ARRAY_TASK_ID": str(task_id)})
+tests/test_job_io.py:120: [hint_c] def submit_array(self, parameters, confirm=False, **kwargs):
+tests/test_job_io.py:126: [hint_c] return jobs.job_array_submit(plan["plan_id"], confirm=True) if confirm and plan["ok"] else plan
+tests/test_job_io.py:133: [hint_c] submitted = list(executor.map(lambda values: self.submit_array(values, confirm=True), batches))
+tests/test_job_io.py:154: [hint_c] result = self.submit_array(["independent-of-cwd"], confirm=True)
+tests/test_job_io.py:161: [hint_c] result = self.submit_array(["sample 1", "sample 2"], confirm=True)
+tests/test_job_io.py:171: [hint_c] preview = self.submit_array(["sample"], confirm=False)
+tests/test_job_io.py:172: [hint_c] self.assertTrue(preview["ok"], preview)
+tests/test_job_io.py:173: [hint_c] self.assertFalse(preview["submitted"])
+tests/test_job_io.py:176: [hint_c] self.assertFalse(self.submit_array(invalid, confirm=True)["ok"])
+tests/test_job_io.py:182: [hint_c] result = self.submit_array(["sample"], confirm=True)
+tests/test_job_io.py:189: [hint_c] result = jobs.job_submit(prepared["plan_id"], confirm=True)
+tests/test_job_io.py:202: [hint_c] result = jobs.job_resilient_submit(result["plan_id"], confirm=True)
+tests/test_lifecycles.py:40: [hint_c] self.assertEqual(set(tools[name].input_schema['properties']), {'plan_id', 'confirm'})
+tests/test_lifecycles.py:44: [hint_c] self.assertNotIn('confirm', tool.input_schema['properties'])
+tests/test_lifecycles.py:59: [SLURM] result = data.sbatch_validate('#!/bin/bash\n#SBATCH --mem=4G\ncat /home/user/missing\n')
+tests/test_lifecycles.py:62: [SLURM] self.assertTrue(blocking_problems('#!/bin/bash\necho hello\n#SBATCH --mem=4G'))
+tests/test_lifecycles.py:112: [hint_c] reread = jobs.plan_get(result['plan_id'])
+tests/test_lifecycles.py:115: [hint_c] self.assertFalse(submit(result['plan_id'])['ok'])
+tests/test_lifecycles.py:117: [hint_c] started = submit(result['plan_id'], confirm=True)
+tests/test_lifecycles.py:119: [hint_c] replay = submit(result['plan_id'], confirm=True)
+tests/test_lifecycles.py:123: [hint_c] self.assertEqual(jobs.plan_get(result['plan_id'])['state'], 'submitted')
+tests/test_lifecycles.py:129: [hint_c] started = execution.service_start(result['plan_id'], confirm=True)
+tests/test_lifecycles.py:131: [hint_c] self.assertEqual(started['service_id'], result['plan_id'])
+tests/test_lifecycles.py:146: [hint_c] self.assertIsNone(result['plan_id'])
+tests/test_lifecycles.py:152: [slurm_ident] for slurm, probe, expected in [('PENDING|', '', 'waiting'), ('RUNNING|node-01', '', 'starting'),
+tests/test_lifecycles.py:156: [SLURM] self.assertNotIn('srun', command)
+tests/test_lifecycles.py:157: [SLURM] if command.startswith('squeue '):
+tests/test_lifecycles.py:158: [slurm_ident] return Result(0, slurm, 0)
+tests/test_lifecycles.py:172: [SLURM] if command.startswith('squeue '): return Result(0, 'RUNNING|node-01', 0)
+tests/test_lifecycles.py:186: [SLURM] self.assertEqual(run_stop.call_args.args[0], 'scancel ' + started['job_id'])
+tests/test_regressions.py:15: [slurm_ident] from romeo_mcp.slurm import (  # noqa: E402
+tests/test_regressions.py:62: [SLURM] section("A3 : efficacite memoire quand sacct ne rapporte aucun MaxRSS")
+tests/test_regressions.py:160: [MCP] _fautifs = sorted(nom for nom, texte in _SOURCES.items() if "@server.tool(" in texte)
+tests/test_regressions.py:174: [SLURM] # Constate sur six scripts sbatch reels : 67 signalements, aucun actionnable.
+tests/test_regressions.py:201: [SLURM] _BASE = "#!/usr/bin/env bash\n#SBATCH --mem=4G\n"
+tests/test_setup.py:77: [hint_c] name="romeo", uninstall=False, dry_run=True)
+tests/test_setup.py:84: [hint_c] args.dry_run = False
+tests/test_setup.py:96: [slurm_ident] from romeo_mcp import cluster, slurm, outils_calcul as jobs, outils_execution as build, outils_mesure as measure
+tests/test_setup.py:115: [slurm_ident] slurm.plan_job(slurm.JobSpec(name="example", command="hostname", account=value), "/scratch_p/user")
+tests/test_setup.py:168: [hint_c] class ClientApprovalTests(unittest.TestCase):
+tests/test_setup.py:172: [hint_c] self.tmp = tempfile.TemporaryDirectory(prefix="romeo approvals ")
+tests/test_setup.py:178: [hint_c] uninstall=False, dry_run=False, follow_client_approvals=False,
+tests/test_setup.py:189: [MCP] return tomllib.loads(self.target.read_text(encoding="utf-8"))["mcp_servers"]["romeo"]
+tests/test_setup.py:191: [hint_c] def test_full_access_inherits_without_repeated_approval_and_is_idempotent(self):
+tests/test_setup.py:192: [hint_c] result = self.install('approval_policy = "never"\nsandbox_mode = "danger-full-access"\n')
+tests/test_setup.py:194: [hint_c] self.assertEqual(self.server()["default_tools_approval_mode"], "approve")
+tests/test_setup.py:201: [hint_c] '', 'approval_policy = "never"\n',
+tests/test_setup.py:202: [hint_c] 'approval_policy = "never"\nsandbox_mode = "read-only"\n',
+tests/test_setup.py:203: [hint_c] 'approval_policy = "never"\nsandbox_mode = "workspace-write"\n',
+tests/test_setup.py:204: [hint_c] 'approval_policy = "on-request"\nsandbox_mode = "danger-full-access"\n',
+tests/test_setup.py:205: [hint_c] 'approval_policy = { granular = { mcp_elicitations = false } }\nsandbox_mode = "danger-full-access"\n',
+tests/test_setup.py:209: [hint_c] self.assertEqual(self.server()["default_tools_approval_mode"], "auto")
+tests/test_setup.py:213: [hint_c] ('[profiles.chosen]\napproval_policy = "never"\nsandbox_mode = "danger-full-access"\n', "approve"),
+tests/test_setup.py:218: [hint_c] self.install('profile = "chosen"\napproval_policy = "never"\nsandbox_mode = "danger-full-access"\n' + profile)
+tests/test_setup.py:219: [hint_c] self.assertEqual(self.server()["default_tools_approval_mode"], expected)
+tests/test_setup.py:222: [hint_c] for mode in ("auto", "prompt", "writes", "approve"):
+tests/test_setup.py:225: [hint_c] approval_policy = "never"
+tests/test_setup.py:227: [MCP] [mcp_servers.other]
+tests/test_setup.py:229: [MCP] [mcp_servers."romeo"] # Existing settings
+tests/test_setup.py:231: [hint_c] default_tools_approval_mode = "%s"
+tests/test_setup.py:238: [MCP] [mcp_servers.romeo.env]
+tests/test_setup.py:241: [MCP] [mcp_servers.romeo.tools.cancel_job]
+tests/test_setup.py:242: [hint_c] approval_mode = "prompt"
+tests/test_setup.py:248: [MCP] expected = before["mcp_servers"]["romeo"]
+tests/test_setup.py:255: [hint_c] self.install('approval_policy = "never"\nsandbox_mode = "danger-full-access"\n')
+tests/test_setup.py:258: [hint_c] self.assertEqual(self.server()["default_tools_approval_mode"], "auto")
+tests/test_setup.py:261: [hint_c] self.assertEqual(self.server()["default_tools_approval_mode"], "approve")
+tests/test_setup.py:264: [hint_c] self.install('approval_policy = "never"\nsandbox_mode = "danger-full-access"\n')
+tests/test_setup.py:266: [hint_c] "default_tools_approval_mode = 'approve'", "default_tools_approval_mode = 'prompt'",
+tests/test_setup.py:269: [hint_c] self.assertEqual(self.server()["default_tools_approval_mode"], "prompt")
+tests/test_setup.py:270: [hint_c] self.args.follow_client_approvals = True
+tests/test_setup.py:272: [hint_c] self.assertEqual(self.server()["default_tools_approval_mode"], "approve")
+tests/test_setup.py:274: [hint_c] def test_dry_run_and_invalid_config_never_write(self):
+tests/test_setup.py:275: [hint_c] source = 'approval_policy = "never"\nsandbox_mode = "danger-full-access"\n'
+tests/test_setup.py:276: [hint_c] self.args.dry_run = True
+tests/test_setup.py:280: [hint_c] self.args.dry_run = False
+tests/test_setup.py:281: [MCP] for source in ('[mcp_servers.romeo\n', 'mcp_servers = { romeo = { command = "old" } }\n'):
+tests/test_setup.py:288: [MCP] source = '''description = ''' + "'''\n[mcp_servers.romeo.test]\n'''\n" + '''[mcp_servers."romeo.test"]
+tests/test_setup.py:290: [hint_c] default_tools_approval_mode = "prompt"
+tests/test_setup.py:294: [MCP] [mcp_servers."romeo.test".tools."tool.name"]
+tests/test_setup.py:295: [hint_c] approval_mode = "prompt"
+tests/test_setup.py:300: [MCP] self.assertEqual(data["description"], "[mcp_servers.romeo.test]\n")
+tests/test_setup.py:301: [MCP,hint_c] self.assertEqual(data["mcp_servers"]["romeo.test"]["tools"]["tool.name"]["approval_mode"], "prompt")
+tests/test_setup.py:311: [MCP] (self.root / ".claude.json").write_text('{"mcpServers": {}}', encoding="utf-8")
+tests/test_setup.py:312: [hint_c] args = SimpleNamespace(name="romeo", scope="user", uninstall=False, dry_run=False)
+tests/test_tool_actions.py:15: [MCP] from mcp import ClientSession, StdioServerParameters, stdio_client
+tests/test_tool_actions.py:27: [hint_c] def test_stdio_preparation_and_confirmation_contract(self):
+tests/test_tool_actions.py:38: [hint_c] preview = json.loads(response.content[0].text)
+tests/test_tool_actions.py:39: [hint_c] self.assertTrue(preview["ok"], preview)
+tests/test_tool_actions.py:40: [hint_c] self.assertFalse(preview["submitted"])
+tests/test_tool_actions.py:41: [hint_c] self.assertTrue(preview["plan_id"])
+tests/test_tool_actions.py:42: [hint_c] refused = await client.call_tool("job_submit", {"plan_id": preview["plan_id"]})
+tests/test_tool_actions.py:45: [hint_c] self.assertIn("confirm=true", payload["error"])
+tests/test_tool_actions.py:75: [hint_c] self.assertNotIn("confirm", tools[kind + "_prepare"].input_schema["properties"])
+tests/test_tool_actions.py:76: [hint_c] self.assertEqual(set(tools[kind + "_submit"].input_schema["properties"]), {"plan_id", "confirm"})
+tests/test_tool_actions.py:86: [SLURM] for response in (Result(1, "srun failed", 0), Result(0, "", 0),
+tests/test_tool_actions.py:121: [hint_c] preview = self.prepare()
+tests/test_tool_actions.py:127: [hint_c] submitted = jobs.job_submit(preview["plan_id"], confirm=True)
+tests/test_tool_actions.py:129: [hint_c] replay = jobs.job_submit(preview["plan_id"], confirm=True)
+tests/test_tool_actions.py:131: [hint_c] self.assertEqual(self.session.pending[0][1].read_text(encoding="utf-8"), preview["script"])
+tests/test_tool_actions.py:132: [hint_c] self.assertEqual(submitted["plan_sha256"], preview["plan_sha256"])
+tests/test_tool_actions.py:136: [hint_c] def test_confirmation_unknown_id_and_wrong_kind_never_connect(self):
+tests/test_tool_actions.py:137: [hint_c] preview = self.prepare()
+tests/test_tool_actions.py:139: [hint_c] self.assertFalse(jobs.job_submit(preview["plan_id"])["ok"])
+tests/test_tool_actions.py:140: [hint_c] self.assertFalse(jobs.job_submit("unknown", confirm=True)["ok"])
+tests/test_tool_actions.py:141: [hint_c] self.assertFalse(jobs.job_array_submit(preview["plan_id"], confirm=True)["ok"])
+tests/test_tool_actions.py:148: [hint_c] self.store._conn.execute("UPDATE prepared_submissions SET created_at = ? WHERE plan_id = ?",
+tests/test_tool_actions.py:149: [hint_c] (time.time() - 90000, expired["plan_id"]))
+tests/test_tool_actions.py:150: [hint_c] self.assertIn("expire", jobs.job_submit(expired["plan_id"], confirm=True)["error"])
+tests/test_tool_actions.py:153: [hint_c] self.store._conn.execute("UPDATE prepared_submissions SET payload = '{}' WHERE plan_id = ?",
+tests/test_tool_actions.py:154: [hint_c] (corrupt["plan_id"],))
+tests/test_tool_actions.py:155: [hint_c] self.assertIn("altere", jobs.job_submit(corrupt["plan_id"], confirm=True)["error"])
+tests/test_tool_actions.py:159: [hint_c] preview = self.prepare()
+tests/test_tool_actions.py:161: [hint_c] self.assertIn("change", jobs.job_submit(preview["plan_id"], confirm=True)["error"])
+tests/test_tool_actions.py:164: [hint_c] self.assertIn("change", jobs.job_submit(preview["plan_id"], confirm=True)["error"])
+tests/test_tool_actions.py:168: [hint_c] preview = self.prepare()
+tests/test_tool_actions.py:170: [hint_c] replies = list(pool.map(lambda _: jobs.job_submit(preview["plan_id"], confirm=True), range(6)))
+tests/test_tool_actions.py:175: [hint_c] preview = self.prepare()
+tests/test_tool_actions.py:180: [hint_c] claims = list(pool.map(lambda store: store.claim_submission(preview["plan_id"]), stores))
+tests/test_tool_actions.py:184: [hint_c] preview = jobs.job_pipeline_prepare(name="lint", stages=[
+tests/test_tool_actions.py:188: [hint_c] result = jobs.job_pipeline_submit(preview["plan_id"], confirm=True)
+tests/test_tool_actions.py:194: [hint_c] preview = self.prepare()
+tests/test_tool_actions.py:198: [SLURM] if command.startswith("sbatch "):
+tests/test_tool_actions.py:202: [hint_c] first = jobs.job_submit(preview["plan_id"], confirm=True)
+tests/test_tool_actions.py:204: [hint_c] self.assertFalse(jobs.job_submit(preview["plan_id"], confirm=True)["ok"])
+tests/test_tool_actions.py:209: [hint_c] preview = jobs.job_prepare(name="offline", command="hostname")
+tests/test_tool_actions.py:210: [hint_c] self.assertTrue(preview["ok"], preview)
+tests/test_tool_actions.py:211: [hint_c] self.assertIsNone(preview["plan_id"])
+tests/test_tool_actions.py:212: [hint_c] self.assertFalse(preview["submittable"])
+tests/test_tool_actions.py:217: [hint_c] preview = jobs.job_array_prepare(name="array", command='echo "$PARAMS"', parameters=parameters,
+tests/test_tool_actions.py:219: [hint_c] self.assertTrue(preview["ok"], preview)
+tests/test_tool_actions.py:222: [hint_c] submitted = jobs.job_array_submit(preview["plan_id"], confirm=True)
+tests/test_tool_actions.py:224: [hint_c] self.assertEqual(submitted["parameters_file"], preview["parameters_file"])
+tests/test_tool_actions.py:226: [hint_c] self.assertEqual(self.session.pending[0][1].read_text(encoding="utf-8"), preview["script"])
+tests/test_tool_actions.py:229: [hint_c] preview = jobs.job_pipeline_prepare(name="pipeline", arch="x64cpu", stages=[
+tests/test_tool_actions.py:232: [hint_c] self.assertTrue(preview["ok"], preview)
+tests/test_tool_actions.py:234: [hint_c] submitted = jobs.job_pipeline_submit(preview["plan_id"], confirm=True)
+tests/test_tool_actions.py:236: [hint_c] for index, name in enumerate(preview["order"]):
+tests/test_tool_actions.py:237: [hint_c] self.assertEqual(self.session.pending[index][1].read_text(encoding="utf-8"), preview["scripts"][name])
+tests/test_tool_actions.py:241: [hint_c] preview = jobs.job_pipeline_prepare(name="partial", stages=[
+tests/test_tool_actions.py:246: [SLURM] if command.startswith("sbatch ") and self.session.pending:
+tests/test_tool_actions.py:250: [hint_c] result = jobs.job_pipeline_submit(preview["plan_id"], confirm=True)
+tests/test_tool_actions.py:253: [hint_c] retry = jobs.job_pipeline_submit(preview["plan_id"], confirm=True)
+tests/test_units.py:1: [SLURM] """Tests unitaires sans acces reseau : validation, generation sbatch, garde-fous."""
+tests/test_units.py:11: [slurm_ident] from romeo_mcp import cluster, guard, slurm  # noqa: E402
+tests/test_units.py:33: [slurm_ident] check("format 5400", cluster.format_slurm_time(5400) == "01:30:00")
+tests/test_units.py:34: [slurm_ident] check("format 172800", cluster.format_slurm_time(172800) == "2-00:00:00")
+tests/test_units.py:54: [slurm_ident] plan = slurm.plan_job(
+tests/test_units.py:55: [slurm_ident] slurm.JobSpec(name="essai", command="python train.py", time="2h",
+tests/test_units.py:75: [slurm_ident] plan2 = slurm.plan_job(
+tests/test_units.py:76: [slurm_ident] slurm.JobSpec(name="tab", command="echo $SLURM_ARRAY_TASK_ID", time="20m",
+tests/test_units.py:88: [slurm_ident] lambda: slurm.plan_job(
+tests/test_units.py:89: [slurm_ident] slurm.JobSpec(name="x", command="a", time="5h", partition="instant"),
+tests/test_units.py:95: [slurm_ident] lambda: slurm.plan_job(
+tests/test_units.py:96: [slurm_ident] slurm.JobSpec(name="x", command="a", cpus_per_task=999), "/scratch_p/moi"),
+tests/test_units.py:101: [slurm_ident] lambda: slurm.plan_job(
+tests/test_units.py:102: [slurm_ident] slurm.JobSpec(name="x", command="a", gpus_per_node=8), "/scratch_p/moi"),
+tests/test_units.py:107: [slurm_ident] lambda: slurm.plan_job(
+tests/test_units.py:108: [slurm_ident] slurm.JobSpec(name="x", command="a", nodes=200), "/scratch_p/moi"),
+tests/test_units.py:113: [slurm_ident] lambda: slurm.plan_job(
+tests/test_units.py:114: [slurm_ident] slurm.JobSpec(name="x", command="a", gpus_per_node=1, mem_gb=5000),
+tests/test_units.py:120: [slurm_ident] lambda: slurm.plan_job(
+tests/test_units.py:121: [slurm_ident] slurm.JobSpec(name="mon job !", command="a"), "/scratch_p/moi"),
+tests/test_units.py:126: [slurm_ident] lambda: slurm.plan_job(slurm.JobSpec(name="x", command="  "), "/scratch_p/moi"),
+tests/test_units.py:131: [slurm_ident] lambda: slurm.plan_job(
+tests/test_units.py:132: [slurm_ident] slurm.JobSpec(name="x", command="a", array="tout"), "/scratch_p/moi"),
+tests/test_units.py:136: [SLURM] print("\n-- lecture sacct --")
+tests/test_units.py:137: [slurm_ident] check("MM:SS.mmm", abs(slurm.parse_sacct_duration("02:30.500") - 150.5) < 0.01)
+tests/test_units.py:138: [slurm_ident] check("HH:MM:SS", slurm.parse_sacct_duration("01:00:00") == 3600)
+tests/test_units.py:139: [slurm_ident] check("D-HH:MM:SS", slurm.parse_sacct_duration("1-02:00:00") == 93600)
+tests/test_units.py:140: [slurm_ident] check("memoire K", abs(slurm.parse_mem_mb("2048K") - 2.0) < 0.01)
+tests/test_units.py:141: [slurm_ident] check("memoire G", abs(slurm.parse_mem_mb("4G") - 4096.0) < 0.01)
+tests/test_units.py:142: [slurm_ident] check("gpu depuis TRES", slurm.gpus_from_tres("cpu=32,gres/gpu:h100=4,mem=400G") == 4)
+tests/test_units.py:143: [slurm_ident] check("pas de gpu", slurm.gpus_from_tres("cpu=8,mem=16G") == 0)
+tests/test_units.py:145: [slurm_ident] rows = slurm.parse_pipe_table(
+tests/test_units.py:150: [slurm_ident] eff = slurm.summarize_efficiency(rows, "999")
+tests/test_units.py:158: [slurm_ident] check("job absent", not slurm.summarize_efficiency(rows, "123")["found"])
+tests/test_units.py:182: [SLURM] "squeue -u $USER",
+tests/test_units.py:212: [slurm_ident] lambda: slurm.plan_job(
+tests/test_units.py:213: [slurm_ident] slurm.JobSpec(name="x", command="a", nodes=50, arch="armgpu", time="5d"),
+tests/test_units.py:219: [slurm_ident] lambda: slurm.plan_job(
+tests/test_units.py:220: [slurm_ident] slurm.JobSpec(name="x", command="a", nodes=30, arch="x64cpu", time="5d"),
+tests/test_units.py:224: [slurm_ident] ok50 = slurm.plan_job(
+tests/test_units.py:225: [SLURM] slurm.JobSpec(name="x", command="srun a", nodes=50, arch="armgpu", time="30m"),
+tests/test_units.py:230: [slurm_ident] gros = slurm.plan_job(
+tests/test_units.py:231: [SLURM] slurm.JobSpec(name="x", command="srun a", nodes=8, cpus_per_task=288,
+tests/test_units.py:236: [slurm_ident] gpus = slurm.plan_job(
+tests/test_units.py:237: [SLURM] slurm.JobSpec(name="x", command="srun a", nodes=20, gpus_per_node=4, time="30m"),
+tests/test_units.py:243: [slurm_ident] sans = slurm.plan_job(
+tests/test_units.py:244: [slurm_ident] slurm.JobSpec(name="x", command="./mon_calcul", nodes=2, ntasks_per_node=4,
+tests/test_units.py:246: [SLURM] check("multi-taches sans srun -> avertissement",
+tests/test_units.py:247: [SLURM] any("ni srun ni mpirun" in w for w in sans.warnings), sans.warnings)
+tests/test_units.py:248: [slurm_ident] avec = slurm.plan_job(
+tests/test_units.py:249: [SLURM] slurm.JobSpec(name="x", command="srun ./mon_calcul", nodes=2, ntasks_per_node=4,
+tests/test_units.py:251: [SLURM] check("avec srun -> pas d'avertissement MPI",
+tests/test_units.py:252: [SLURM] not any("ni srun ni mpirun" in w for w in avec.warnings))
+tests/test_units.py:253: [slurm_ident] mono = slurm.plan_job(
+tests/test_units.py:254: [slurm_ident] slurm.JobSpec(name="x", command="./calcul", time="30m"), "/scratch_p/moi")
+tests/test_units.py:256: [SLURM] not any("ni srun ni mpirun" in w for w in mono.warnings))
+tests/test_units.py:260: [SLURM] guard.check_login_command("srun --pty bash")

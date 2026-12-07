@@ -1,0 +1,600 @@
+cmd/clusterctl/main.go:6: [slurm_ident] // provisions them and administers Slurm.
+cmd/clusterctl/prompt_linux_test.go:75: [slurm_ident] // exec asks before it contacts anything; slurm node drain asks
+cmd/clusterctl/prompt_linux_test.go:76: [slurm_ident] // Slurm first, which the hanging ssh here would never answer.
+cmd/clusterctl/prompt_linux_test.go:77: [hint_c] {"confirmation", []string{"exec", "--confirm", "-n", "exe0001", "--", "uptime"}, "Continue? [y/N]"},
+cmd/clusterctl/signal_test.go:165: [slurm_ident] // "command exited -1", so slurm node drain exited 1 and the commands that
+cmd/clusterctl/signal_test.go:172: [slurm_ident] {"slurm", "node", "drain", "ticket 1", "-n", "exe[0001-0003]", "-y"},
+e2e/doc.go:6: [slurm_ident] // Package e2e runs the clusterctl binary against a Slurm cluster in Docker,
+e2e/doc.go:7: [slurm_ident] // created by sind: real OpenSSH, real sshd on every node, a real slurmctld
+e2e/doc.go:8: [slurm_ident] // and slurmd. Where the other tests assert what would be sent to a node,
+e2e/doctor_test.go:11: [slurm_ident] // of the site and finds the Slurm clients on the login role, which is what
+e2e/doctor_test.go:12: [slurm_ident] // the slurm commands need of it.
+e2e/exec_test.go:219: [hint_c] // TestExecDryRunChangesNothing checks that a dry run leaves the node as it
+e2e/exec_test.go:221: [hint_c] func TestExecDryRunChangesNothing(t *testing.T) {
+e2e/exec_test.go:223: [hint_c] const path = "/tmp/clusterctl-e2e-dry-run"
+e2e/exec_test.go:225: [hint_c] r := clusterctl(t, "exec", "--dry-run", "-n", "worker-0", "--", "touch", path)
+e2e/exec_test.go:228: [hint_c] t.Errorf("the dry run does not show the command: %s", r)
+e2e/exec_test.go:231: [hint_c] t.Errorf("the dry run created %s on the node", path)
+e2e/main_test.go:34: [slurm_ident] // workers are the nodes slurmd runs on, in the one partition sind makes.
+e2e/main_test.go:41: [slurm_ident] // slurmTimeout bounds the wait for the workers to register with
+e2e/main_test.go:42: [slurm_ident] // slurmctld after the cluster was created.
+e2e/main_test.go:43: [slurm_ident] slurmTimeout = 3 * time.Minute
+e2e/main_test.go:103: [slurm_ident] if err := waitForSlurm(slurmTimeout); err != nil {
+e2e/main_test.go:185: [slurm_ident] // waitForSlurm waits until slurmctld reports every worker idle.
+e2e/main_test.go:186: [slurm_ident] func waitForSlurm(timeout time.Duration) error {
+e2e/main_test.go:189: [SLURM] out, err := dockerExec("controller", "sinfo", "--noheader", "--Node", "--format", "%N %T")
+e2e/main_test.go:201: [slurm_ident] return fmt.Errorf("asking Slurm for the state of the workers: %w", err)
+e2e/main_test.go:203: [slurm_ident] return fmt.Errorf("the workers were not idle in Slurm after %s:\n%s", timeout, out)
+e2e/slurm_test.go:15: [SLURM] // The Slurm commands run sinfo, squeue and scontrol on the login role, the
+e2e/slurm_test.go:17: [slurm_ident] // a real slurmctld, of each Slurm release line CI runs, and check each
+e2e/slurm_test.go:18: [SLURM] // change they make with scontrol on the controller, past clusterctl.
+e2e/slurm_test.go:24: [slurm_ident] if err := waitForSlurm(time.Minute); err != nil {
+e2e/slurm_test.go:29: [slurm_ident] // slurmNode is a node as slurm node list -o json prints it.
+e2e/slurm_test.go:30: [slurm_ident] type slurmNode struct {
+e2e/slurm_test.go:37: [slurm_ident] // scontrolNode returns what slurmctld says of a node.
+e2e/slurm_test.go:40: [SLURM] return onNode(t, "controller", "scontrol", "show", "node", node)
+e2e/slurm_test.go:43: [slurm_ident] func TestSlurmNodeList(t *testing.T) {
+e2e/slurm_test.go:45: [slurm_ident] r := clusterctl(t, "slurm", "node", "list", "-o", "json")
+e2e/slurm_test.go:47: [slurm_ident] nodes := decode[[]slurmNode](t, r)
+e2e/slurm_test.go:56: [slurm_ident] t.Errorf("Slurm lists %v, want %v", names, workers)
+e2e/slurm_test.go:59: [slurm_ident] r = clusterctl(t, "slurm", "node", "nodeset", "idle")
+e2e/slurm_test.go:66: [slurm_ident] func TestSlurmPartition(t *testing.T) {
+e2e/slurm_test.go:67: [slurm_ident] r := clusterctl(t, "slurm", "partition", "-o", "json")
+e2e/slurm_test.go:79: [SLURM] // sinfo prints the default partition as "all*"; the name is "all".
+e2e/slurm_test.go:86: [slurm_ident] // TestSlurmGroupResolvesThroughSinfo resolves a group of the exec source,
+e2e/slurm_test.go:87: [SLURM] // which runs sinfo on the login role, the way ClusterShell's group sources
+e2e/slurm_test.go:89: [slurm_ident] func TestSlurmGroupResolvesThroughSinfo(t *testing.T) {
+e2e/slurm_test.go:90: [slurm_ident] r := clusterctl(t, "node", "select", "@slurm:all")
+e2e/slurm_test.go:93: [slurm_ident] t.Errorf("@slurm:all is %q, want worker-[0-2]", r.stdout)
+e2e/slurm_test.go:97: [slurm_ident] func TestSlurmDrainAndResume(t *testing.T) {
+e2e/slurm_test.go:103: [SLURM] _, _ = dockerExec("controller", "scontrol", "update", "nodename=worker-2", "state=resume")
+e2e/slurm_test.go:106: [slurm_ident] r := clusterctl(t, "slurm", "node", "drain", "-y", reason, "-n", "worker-2")
+e2e/slurm_test.go:112: [slurm_ident] t.Errorf("slurmctld does not have worker-2 drained with the reason given:\n%s", got)
+e2e/slurm_test.go:115: [slurm_ident] r = clusterctl(t, "slurm", "node", "list", "--state", "drain", "-o", "json")
+e2e/slurm_test.go:117: [slurm_ident] drained := decode[[]slurmNode](t, r)
+e2e/slurm_test.go:122: [slurm_ident] r = clusterctl(t, "slurm", "node", "resume", "-y", "-n", "worker-2")
+e2e/slurm_test.go:128: [slurm_ident] t.Errorf("slurmctld still has worker-2 drained:\n%s", got)
+e2e/slurm_test.go:132: [slurm_ident] // TestSlurmDrainChangesNothingItWasNotAllowedTo checks two refusals made
+e2e/slurm_test.go:133: [SLURM,hint_c] // before scontrol runs: a change nobody confirmed, and a node set holding a
+e2e/slurm_test.go:134: [SLURM] // node slurmctld does not know, which scontrol would stop at after changing
+e2e/slurm_test.go:136: [slurm_ident] func TestSlurmDrainChangesNothingItWasNotAllowedTo(t *testing.T) {
+e2e/slurm_test.go:143: [hint_c] name: "no confirmation and no terminal to ask on",
+e2e/slurm_test.go:148: [slurm_ident] name: "a node Slurm does not know",
+e2e/slurm_test.go:150: [slurm_ident] want: "Slurm does not know worker-9",
+e2e/slurm_test.go:157: [SLURM] _, _ = dockerExec("controller", "scontrol", "update", "nodename=worker-1", "state=resume")
+e2e/slurm_test.go:159: [slurm_ident] r := clusterctl(t, append([]string{"slurm", "node", "drain", "clusterctl e2e: must not happen"}, tt.args...)...)
+e2e/slurm_test.go:171: [slurm_ident] // TestSlurmJobList submits a job past clusterctl, on the submitter, and
+e2e/slurm_test.go:174: [slurm_ident] func TestSlurmJobList(t *testing.T) {
+e2e/slurm_test.go:176: [SLURM] out := onNode(t, "submitter", "sbatch", "--parsable", "--job-name=clusterctl-e2e", "--nodelist=worker-1",
+e2e/slurm_test.go:180: [SLURM] _, _ = dockerExec("submitter", "scancel", id)
+e2e/slurm_test.go:185: [SLURM] if out, err := dockerExec("submitter", "squeue", "--noheader", "--jobs", id); err != nil || strings.TrimSpace(out) == "" {
+e2e/slurm_test.go:202: [slurm_ident] r := clusterctl(t, append([]string{"slurm", "job", "list", "-o", "json"}, args...)...)
+e2e/slurm_test.go:230: [slurm_ident] // waitRunning waits until slurmctld has started a job.
+e2e/slurm_test.go:235: [SLURM] out, err := dockerExec("submitter", "squeue", "--noheader", "--jobs", id, "--format", "%T")
+internal/apis/v1alpha1/doc.go:11: [slurm_ident] //	Cluster        one cluster: its site, Slurm, groups and boot paths
+internal/apis/v1alpha1/duration.go:20: [hint_b] // Or returns the duration, or fallback when it is zero.
+internal/apis/v1alpha1/duration.go:21: [hint_b] func (d Duration) Or(fallback time.Duration) time.Duration {
+internal/apis/v1alpha1/duration.go:23: [hint_b] return fallback
+internal/apis/v1alpha1/effective.go:14: [slurm_ident] // Slurm, Groups and BootPaths come from the Cluster layer.
+internal/apis/v1alpha1/effective.go:15: [slurm_ident] Slurm     SlurmSpec      `json:"slurm,omitempty" yaml:"slurm,omitempty"`
+internal/apis/v1alpha1/types.go:307: [hint_c] // ConfirmAbove asks for the host count to be typed back when a
+internal/apis/v1alpha1/types.go:310: [hint_c] ConfirmAbove int `json:"confirmAbove,omitempty" yaml:"confirmAbove,omitempty" jsonschema:"minimum=0,description=Ask for the count to be typed above this many hosts; 0 asks every time"`
+internal/apis/v1alpha1/types.go:311: [slurm_ident] // SlurmAware refuses to power off a node that is running a job.
+internal/apis/v1alpha1/types.go:312: [slurm_ident] SlurmAware *bool `json:"slurmAware,omitempty" yaml:"slurmAware,omitempty" jsonschema:"description=Check Slurm before power actions"`
+internal/apis/v1alpha1/types.go:464: [slurm_ident] // Slurm configures access to the workload manager.
+internal/apis/v1alpha1/types.go:465: [slurm_ident] Slurm SlurmSpec `json:"slurm,omitempty" yaml:"slurm,omitempty"`
+internal/apis/v1alpha1/types.go:480: [slurm_ident] // SlurmSpec configures access to Slurm.
+internal/apis/v1alpha1/types.go:481: [slurm_ident] type SlurmSpec struct {
+internal/apis/v1alpha1/types.go:482: [slurm_ident] // Role names the host role the Slurm clients run on.
+internal/app/app.go:9: [hint_c] // command line itself, so behaviour such as the dry run, the safety gate and
+internal/app/app.go:70: [hint_c] // IsTTY says standard input is a terminal, so that a confirmation or a
+internal/app/app.go:115: [hint_c] // for a confirmation or has to refuse, so it is asked of the terminal itself
+internal/app/app.go:155: [hint_c] // DryRun reports what would be done and changes nothing.
+internal/app/app.go:156: [hint_c] DryRun bool
+internal/app/app.go:157: [hint_c] // AssumeYes answers the confirmations in advance.
+internal/app/app.go:170: [hint_c] // dry run sets it to a recorder, and the tests use it to drive the
+internal/app/app.go:193: [hint_c] // which is a recorder during a dry run. It reports each request as a
+internal/app/app.go:198: [slurm_ident] // changes anything, such as asking Slurm whether a node runs a job. It
+internal/app/app.go:199: [hint_c] // is the real transport even in a dry run, so that the dry run reaches
+internal/app/app.go:202: [hint_c] // DryRunRecorder holds what a dry run would have sent.
+internal/app/app.go:203: [hint_c] DryRunRecorder *transport.Recorder
+internal/app/app.go:380: [hint_c] if opts.DryRun {
+internal/app/app.go:381: [hint_c] a.DryRunRecorder = &transport.Recorder{}
+internal/app/app.go:382: [hint_c] runner = a.DryRunRecorder
+internal/app/app.go:385: [hint_c] // A dry run's are recorded, not sent, and say so; its lookups reach
+internal/app/app.go:387: [hint_c] a.Runner = transport.Traced(runner, opts.DryRun)
+internal/app/app.go:393: [hint_c] Runner:    a.ReadRunner, // group lookups only read, so a dry run still resolves them
+internal/app/app.go:423: [hint_c] a.Gate.DryRun = opts.DryRun
+internal/app/app.go:777: [hint_c] // DryRun reports whether nothing may actually be changed.
+internal/app/app.go:778: [hint_c] func (a *App) DryRun() bool { return a.opts.DryRun }
+internal/app/app_test.go:444: [hint_c] // Every request a command makes is reported as a call. A dry run's Runner
+internal/app/app_test.go:446: [hint_c] // reaches the host even in a dry run, and its calls end as they came back.
+internal/app/app_test.go:448: [hint_c] for _, dryRun := range []bool{false, true} {
+internal/app/app_test.go:449: [hint_c] t.Run(fmt.Sprintf("dry run %v", dryRun), func(t *testing.T) {
+internal/app/app_test.go:456: [hint_c] DryRun:      dryRun,
+internal/app/app_test.go:475: [hint_c] if dryRun {
+internal/app/app_test.go:476: [hint_c] want = "call ssh node=install host=installer.hpc.example.org role=install [dry-run]: skipped: dry run: not sent\n" + sent
+internal/app/bmc.go:285: [hint_c] // that a dry run sees the power state the real run would, and a change goes
+internal/app/bmc.go:286: [hint_c] // through Runner, which a dry run records.
+internal/app/bmc_test.go:285: [hint_c] // A dry run reads the power state over IPMI as the real run does, since a
+internal/app/bmc_test.go:287: [hint_c] // every request through the dry run's recorder, so --dry-run bmc status
+internal/app/bmc_test.go:290: [hint_c] func TestADryRunReadsThePowerStateOverIPMIAndRecordsAChange(t *testing.T) {
+internal/app/bmc_test.go:308: [hint_c] DryRun: true,
+internal/app/bmc_test.go:335: [hint_c] t.Error("the dry run sent a power change to the host")
+internal/app/bmc_test.go:337: [hint_c] if got := len(a.DryRunRecorder.Calls()); got != 1 {
+internal/app/bmc_test.go:338: [hint_c] t.Errorf("the dry run recorded %d requests, want the power change", got)
+internal/app/remote.go:30: [hint_c] // The file is read through ReadRunner, so a dry run sees the same file the real
+internal/app/remote.go:95: [hint_c] // ReadRunner, so a dry run reaches the host and sees what the real run
+internal/app/slurm.go:8: [slurm_ident] "github.com/GSI-HPC/clusterctl/internal/slurm"
+internal/app/slurm.go:11: [slurm_ident] // Slurm returns a client for the workload manager, which runs its clients on
+internal/app/slurm.go:13: [slurm_ident] func (a *App) Slurm() (*slurm.Client, error) {
+internal/app/slurm.go:14: [slurm_ident] role := a.Spec.Slurm.Role
+internal/app/slurm.go:17: [slurm_ident] "no host role runs the Slurm clients; set slurm.role in the cluster document")
+internal/app/slurm.go:23: [slurm_ident] return &slurm.Client{
+internal/app/slurm.go:25: [hint_c] // The clients that only read run for real in a dry run too: the
+internal/app/slurm.go:29: [slurm_ident] Spec:    a.Spec.Slurm,
+internal/cli/bmc.go:27: [slurm_ident] "github.com/GSI-HPC/clusterctl/internal/slurm"
+internal/cli/bmc.go:41: [hint_c] Power actions are destructive: they preview what they are about to do and ask
+internal/cli/bmc.go:118: [slurm_ident] Slurm is asked first, because powering off a running job loses it. A node
+internal/cli/bmc.go:119: [slurm_ident] that Slurm reports running a job, or cannot say about, is refused unless
+internal/cli/bmc.go:123: [slurm_ident] // The action is checked before anything is asked of Slurm or
+internal/cli/bmc.go:150: [slurm_ident] // A protected host is named before Slurm is asked, so that a
+internal/cli/bmc.go:155: [slurm_ident] if err := checkSlurmIdle(a.Context(), a, nodes, action, loseJobs); err != nil {
+internal/cli/bmc.go:158: [hint_c] if err := confirmResolved(a, gated, func() error { return plan.resolve(a.Context(), a) }); err != nil {
+internal/cli/bmc.go:172: [hint_c] // confirmResolved runs the gate and resolves what the command needs to send,
+internal/cli/bmc.go:174: [hint_c] // the gate, so that a protected host or a missing confirmation is reported
+internal/cli/bmc.go:175: [hint_c] // before a password is asked for; a dry run resolves before its preview,
+internal/cli/bmc.go:177: [hint_c] func confirmResolved(a *app.App, action safety.Action, resolve func() error) error {
+internal/cli/bmc.go:178: [hint_c] if a.DryRun() {
+internal/cli/bmc.go:182: [hint_c] return a.Gate.Confirm(action)
+internal/cli/bmc.go:184: [hint_c] if err := a.Gate.Confirm(action); err != nil {
+internal/cli/bmc.go:242: [slurm_ident] // addLoseJobsFlag declares the override of the Slurm job check. It is a flag
+internal/cli/bmc.go:247: [slurm_ident] "go ahead although Slurm reports jobs on the nodes, or cannot say")
+internal/cli/bmc.go:250: [slurm_ident] // checkSlurmIdle refuses a power action on nodes that may be running a job.
+internal/cli/bmc.go:252: [slurm_ident] // It fails closed: a node counts as idle only when Slurm reports it in a
+internal/cli/bmc.go:254: [slurm_ident] // a node Slurm did not report and a Slurm that cannot be asked all refuse
+internal/cli/bmc.go:255: [slurm_ident,hint_c] // the action, unless loseJobs is set. It asks Slurm even in a dry run, so
+internal/cli/bmc.go:256: [hint_c] // that the dry run refuses what the real run would.
+internal/cli/bmc.go:257: [slurm_ident] func checkSlurmIdle(ctx context.Context, a *app.App, nodes *nodeset.NodeSet, action string, loseJobs bool) (err error) {
+internal/cli/bmc.go:261: [slurm_ident] if a.Spec.Safety.SlurmAware != nil && !*a.Spec.Safety.SlurmAware {
+internal/cli/bmc.go:262: [slurm_ident] a.Printf("the Slurm job check is off (safety.slurmAware is false); nothing checks whether %s run jobs\n", nodes)
+internal/cli/bmc.go:265: [slurm_ident] if a.Spec.Slurm.Role == "" {
+internal/cli/bmc.go:266: [slurm_ident] a.Printf("slurm.role names no host, so the Slurm job check is skipped; nothing checks whether %s run jobs\n", nodes)
+internal/cli/bmc.go:272: [slurm_ident] ctx, step := progress.Start(ctx, progress.KindStep, "check Slurm jobs", progress.WithFlags(progress.Hidden))
+internal/cli/bmc.go:274: [slurm_ident] c, err := a.Slurm()
+internal/cli/bmc.go:275: [slurm_ident] var jobs slurm.JobState
+internal/cli/bmc.go:281: [slurm_ident] a.Printf("could not ask Slurm whether %s run jobs (%s); going ahead because --lose-jobs was given\n", nodes, output.EscapeCell(err.Error()))
+internal/cli/bmc.go:284: [slurm_ident] // Slurm that could not be asked, or that refused, is out of reach
+internal/cli/bmc.go:289: [slurm_ident] return fmt.Errorf("could not ask Slurm whether %s run jobs, so nothing was done; "+
+internal/cli/bmc.go:329: [hint_c] if err := confirmResolved(a, safety.Action{
+internal/cli/bmc.go:355: [hint_c] if err := confirmResolved(a, safety.Action{Verb: "clear the boot source override of", Targets: nodes},
+internal/cli/bmc.go:437: [hint_c] This can power off a machine, so it goes through the confirmation gate like
+internal/cli/bmc.go:439: [slurm_ident] reset asks Slurm first, as bmc power does, and --lose-jobs overrides that.
+internal/cli/bmc.go:440: [hint_c] --dry-run resolves the BMC account too, so it is refused where the real run
+internal/cli/bmc.go:467: [slurm_ident] if err := checkSlurmIdle(a.Context(), a, nodes, ipmi.ActionReset, loseJobs); err != nil {
+internal/cli/bmc.go:472: [hint_c] if err := confirmResolved(a, gated, func() (err error) {
+internal/cli/bmc.go:530: [slurm_ident] // errs on the side of asking Slurm: any path that mentions a reset counts,
+internal/cli/bmc.go:592: [hint_c] if browser == "" || a.DryRun() {
+internal/cli/bmc.go:606: [hint_c] so --dry-run sweeps too.`,
+internal/cli/bmc.go:631: [hint_c] // ReadRunner: a dry run sweeps too, rather than reading
+internal/cli/bmc.go:701: [hint_c] shown and confirmed like any other change, and a protected host is refused
+internal/cli/bmc.go:731: [hint_c] if err := a.Gate.Confirm(safety.Action{
+internal/cli/bmc_test.go:94: [SLURM] // sinfoAllIdle answers sinfo with every node it was asked about idle.
+internal/cli/bmc_test.go:284: [slurm_ident] h, err := run(t, harnessOptions{config: []string{site}, recorder: slurmAllIdle(t)},
+internal/cli/bmc_test.go:285: [hint_c] "bmc", "power", "off", "--dry-run", "-n", spelling)
+internal/cli/bmc_test.go:287: [hint_c] t.Fatalf("-n %s: dry run failed: %v", spelling, err)
+internal/cli/bmc_test.go:289: [hint_c] if preview := h.errOut.String() + h.out.String(); !strings.Contains(preview, "through IPMI") {
+internal/cli/bmc_test.go:290: [hint_c] t.Errorf("-n %s: the preview does not use the vendor's order:\n%s", spelling, preview)
+internal/cli/bmc_test.go:297: [slurm_ident] // The Slurm check runs first; the IPMI run is the last call.
+internal/cli/bmc_test.go:352: [hint_c] h, err := run(t, harnessOptions{}, append([]string{"--dry-run"}, args...)...)
+internal/cli/bmc_test.go:364: [hint_c] h, err := run(t, harnessOptions{}, "--dry-run", "pdu", "shell", "1", "R02", "--", "olOff", "5")
+internal/cli/bmcforget_test.go:39: [hint_c] // bmc forget removed the pin in a dry run, never asked, never checked for a
+internal/cli/bmcforget_test.go:47: [hint_c] h, err := run(t, harnessOptions{}, append(set, "--dry-run", "bmc", "forget", "exe0007")...)
+internal/cli/bmcforget_test.go:49: [hint_c] t.Fatalf("dry run failed: %v", err)
+internal/cli/bmcforget_test.go:52: [hint_c] t.Errorf("the dry run changed the pin store:\n%s", got)
+internal/cli/bmcforget_test.go:55: [hint_c] t.Errorf("the dry run does not show the fingerprint it would drop:\n%s", out)
+internal/cli/bmcforget_test.go:61: [hint_c] t.Errorf("forget without a confirmation: exit code %d, want %d (%v)", got, exitcode.Usage, err)
+internal/cli/bmcping_test.go:53: [hint_c] // A dry run sent no sweep, read every processor as silent and exited 1,
+internal/cli/bmcping_test.go:54: [hint_c] // although a lookup that only reads runs for real in a dry run.
+internal/cli/bmcping_test.go:55: [hint_c] func TestBMCPingSweepsInADryRun(t *testing.T) {
+internal/cli/bmcping_test.go:60: [hint_c] h, err := run(t, harnessOptions{recorder: rec}, "--dry-run", "bmc", "ping", "-n", "exe[0001-0002]")
+internal/cli/bmcping_test.go:62: [hint_c] t.Fatalf("the dry run of a sweep that every processor answered failed: %v\n%s", err, h.out)
+internal/cli/bmcping_test.go:65: [hint_c] t.Errorf("the dry run sent %q, want the one sweep", commands)
+internal/cli/bmcping_test.go:68: [hint_c] t.Errorf("the dry run does not report the sweep:\n%s", h.out)
+internal/cli/bmcpower.go:386: [hint_c] // describe says how the set is reached, for the preview: one line per group
+internal/cli/bmcpower.go:593: [hint_b] again := row.err != nil && r.step+1 < len(order) && mayFallBack(r.action, transport, row.err) && ctx.Err() == nil
+internal/cli/bmcpower.go:608: [hint_b] // mayFallBack says whether a failure over one transport may be tried again
+internal/cli/bmcpower.go:610: [hint_b] func mayFallBack(action, transport string, err error) bool {
+internal/cli/bmcpower_test.go:34: [slurm_ident] // noSlurm turns the Slurm job check off, which these tests are not about.
+internal/cli/bmcpower_test.go:35: [slurm_ident] var noSlurm = []string{"--set", "safety.slurmAware=false"}
+internal/cli/bmcpower_test.go:58: [slurm_ident] // A misspelt action went to Slurm, and over IPMI to the credential, and then
+internal/cli/bmcpower_test.go:59: [hint_c] // exited 3 as though a host could not be reached; the dry run approved it.
+internal/cli/bmcpower_test.go:65: [hint_c] {"--dry-run", "bmc", "power", "offf", "-n", "exe0001"},
+internal/cli/bmcpower_test.go:87: [slurm_ident] append(noSlurm, "-o", "json", "bmc", "power", "off", "--ipmi", "-y", "-n", "exe[0001-0004]")...)
+internal/cli/bmcpower_test.go:105: [slurm_ident] append(noSlurm, "bmc", "power", "cycle", "--ipmi", "--stagger", "1ms", "-y", "-n", "exe[0001-0010]")...)
+internal/cli/bmcpower_test.go:132: [slurm_ident] append(noSlurm, "-o", "json", "bmc", "power", "on", "--ipmi", "--batch", "3", "--stagger", "1ms", "-y", "-n", "exe[1-10]")...)
+internal/cli/bmcpower_test.go:149: [slurm_ident] append(noSlurm, "-o", "json", "bmc", "power", "on", "--ipmi", "--batch", "3", "--stagger", "0", "-y", "-n", "exe[1-10]")...)
+internal/cli/bmcpower_test.go:167: [slurm_ident] append(noSlurm, "bmc", "power", "on", "--ipmi", "--batch", "0", "-y", "-n", "exe[1-10]")...)
+internal/cli/bmcpower_test.go:204: [slurm_ident] append(noSlurm, "-o", "json", "bmc", "power", "on", "--ipmi", "--batch", "3", "--stagger", "1ms", "-y", "-n", tc.nodes)...)
+internal/cli/bmcpower_test.go:237: [slurm_ident] args := append(noSlurm, "--set", "bmc.order=[ipmi]", "bmc", "power", "off", "--force", "-y", "-n", "dbm01,exe0005")
+internal/cli/bmcpower_test.go:261: [hint_c] // The preview names each group.
+internal/cli/bmcpower_test.go:262: [hint_c] h, err = run(t, harnessOptions{config: []string{site}}, append([]string{"--dry-run"}, args...)...)
+internal/cli/bmcpower_test.go:264: [hint_c] t.Fatalf("dry run failed: %v", err)
+internal/cli/bmcpower_test.go:267: [hint_c] t.Errorf("the preview does not show the groups:\n%s", out)
+internal/cli/bmcpower_test.go:296: [slurm_ident] args := slices.Concat(noSlurm, ipmitool, tc.args,
+internal/cli/bmcpower_test.go:355: [slurm_ident] args := slices.Concat(noSlurm, tc.flags, []string{"--set", "bmc.order=[ipmi]",
+internal/cli/bmcpower_test.go:432: [slurm_ident] append(noSlurm, "-o", "json", "bmc", "power", "status", "-n", "dbm01,exe0005")...)
+internal/cli/bmcpower_test.go:451: [hint_c] _, err := run(t, harnessOptions{}, "--dry-run", "--set", "bmc.order=[impi]", "bmc", "power", "off", "-n", "exe0001")
+internal/cli/bmcpower_test.go:466: [slurm_ident] h, err := run(t, harnessOptions{config: []string{inventory}, recorder: ipmiOK()}, append(noSlurm, args...)...)
+internal/cli/bmcpower_test.go:500: [slurm_ident] h, err := run(t, harnessOptions{}, append(noSlurm, args...)...)
+internal/cli/bmcpower_test.go:518: [slurm_ident] _, err := run(t, harnessOptions{config: []string{inventory}}, append(append(noSlurm, redfishOnly...), args...)...)
+internal/cli/bmcpower_test.go:546: [hint_c] // The interrupt arrives while the confirmation is being given.
+internal/cli/bmcpower_test.go:637: [hint_c] wait confirm message=power off 3 hosts: ok
+internal/cli/bmcpower_test.go:647: [hint_c] wait confirm message=power off 3 hosts: ok
+internal/cli/bmcpower_test.go:652: [slurm_ident] _, err := run(t, harnessOptions{ctx: ctx, recorder: tc.recorder}, append(noSlurm, tc.args...)...)
+internal/cli/bmcpower_test.go:674: [slurm_ident] append(noSlurm, "--set", "bmc.redfish.maxConcurrent=2", "bmc", "power", "off", "-y", "-n", "exe[0001-0006]")...)
+internal/cli/bmcpower_test.go:751: [hint_c] wait confirm message=power on 10 hosts: ok
+internal/cli/bmcpower_test.go:764: [hint_c] wait confirm message=power on 6 hosts: ok
+internal/cli/bmcpower_test.go:784: [slurm_ident] append(noSlurm, "-o", "json", "bmc", "power", "on", "--ipmi", "--batch", "3", "-y", "-n", tc.nodes)...)
+internal/cli/bmcpower_test.go:839: [slurm_ident] h, err := run(t, harnessOptions{ctx: ctx2, recorder: rec}, append(noSlurm, "-o", "json", "bmc", "power", "off", "--ipmi", "-y", "-n", "exe[1-3]")...)
+internal/cli/bmcpower_test.go:856: [hint_b] // is written, so a power action may fall back to IPMI as for a processor
+internal/cli/bmcpower_test.go:882: [hint_b] if got := mayFallBack(ipmi.ActionOff, app.TransportRedfish, tc.err); got != tc.fallsBack {
+internal/cli/bmcpower_test.go:883: [hint_b] t.Errorf("%s: mayFallBack = %v, want %v", tc.name, got, tc.fallsBack)
+internal/cli/bmcredfish_test.go:68: [slurm_ident] append(noSlurm, "--set", "bmc.redfish.maxConcurrent=1", "-o", "json",
+internal/cli/bmcredfish_test.go:95: [slurm_ident] h, err := run(t, harnessOptions{recorder: ipmiOK()}, append(noSlurm, "bmc", "power", "off", "-y", "-n", "exe0001")...)
+internal/cli/bmcredfish_test.go:103: [hint_b] t.Fatalf("bmc status did not fall back to IPMI: %v\n%s", err, h.out)
+internal/cli/bmcredfish_test.go:109: [hint_b] t.Errorf("the fallback is not said:\n%s", h.errOut)
+internal/cli/bmcredfish_test.go:162: [slurm_ident] args := append(append(noSlurm, "--set", "bmc.order=[redfish]"), tc.args...)
+internal/cli/bmcredfish_test.go:175: [hint_c] // Without BMC_PASSWORD a dry run of bmc redfish post previewed the POST and
+internal/cli/bmcredfish_test.go:177: [hint_c] func TestBMCRedfishPostDryRunStopsWhereTheRealRunWould(t *testing.T) {
+internal/cli/bmcredfish_test.go:186: [hint_c] append([]string{"--dry-run"}, post...),
+internal/cli/bmcredfish_test.go:191: [hint_c] t.Errorf("%v: previewed a POST the real run refuses:\n%s", args, h.errOut)
+internal/cli/bmcredfish_test.go:196: [hint_c] // With the account the dry run previews, and sends nothing.
+internal/cli/bmcredfish_test.go:199: [hint_c] t.Errorf("the dry run sent %s %s", req.Method, req.URL.Path)
+internal/cli/bmcredfish_test.go:202: [hint_c] h, err := run(t, harnessOptions{}, append([]string{"--dry-run"}, post...)...)
+internal/cli/bmcredfish_test.go:204: [hint_c] t.Fatalf("the dry run with an account failed: %v", err)
+internal/cli/bmcredfish_test.go:207: [hint_c] t.Errorf("the dry run says nothing:\n%s", h.errOut)
+internal/cli/bmcsignal_test.go:116: [slurm_ident] args := []string{"--config", exampleDir, "--set", "safety.slurmAware=false",
+internal/cli/boot.go:245: [hint_c] // written for, for the preview: the set may span several installations,
+internal/cli/boot.go:246: [hint_c] // and each one is confirmed, not only the first.
+internal/cli/boot.go:279: [hint_c] // dry run makes the same check and is refused where the real run would be.
+internal/cli/boot.go:373: [hint_c] // confirmation, and a rollback outgrew it before the change it was to undo.
+internal/cli/boot.go:813: [hint_c] if err := a.Gate.Confirm(safety.Action{
+internal/cli/boot.go:863: [hint_c] // what is confirmed is what runs.
+internal/cli/boot.go:874: [hint_c] if err := a.Gate.Confirm(safety.Action{
+internal/cli/boot.go:922: [hint_c] previewed and confirmed like any other change.`,
+internal/cli/boot.go:945: [hint_c] if err := a.Gate.Confirm(safety.Action{
+internal/cli/boot.go:1034: [hint_c] // the link's directory, so a dry run refuses what the real run
+internal/cli/boot.go:1044: [hint_c] if err := a.Gate.Confirm(safety.Action{
+internal/cli/boot.go:1070: [hint_c] if err := a.Gate.Confirm(safety.Action{
+internal/cli/boot_test.go:299: [hint_c] // unset with a static suffix above some 1,940, after the confirmation;
+internal/cli/boot_test.go:304: [hint_d] const n = 2000
+internal/cli/boot_test.go:610: [hint_c] // 2.12: boot unset resolves the addresses before it asks, so the preview
+internal/cli/boot_test.go:611: [hint_c] // never approves a run that then stops.
+internal/cli/boot_test.go:616: [hint_c] h, err := p.run(t, harnessOptions{}, "boot", "unset", "-n", "exe0002", "--dry-run")
+internal/cli/boot_test.go:618: [hint_c] t.Fatalf("the dry run should fail as the real run would:\n%s", h.errOut)
+internal/cli/boot_test.go:734: [hint_c] h, err := run(t, harnessOptions{}, "boot", "grub", "set", "exe0001", "/srv/tftp/grub/1.0/grub.cfg.install-exec", "--dry-run")
+internal/cli/boot_test.go:736: [hint_c] t.Fatalf("boot grub set --dry-run failed: %v", err)
+internal/cli/boot_test.go:739: [hint_c] t.Errorf("the preview does not say the link stays until it is removed:\n%s", h.errOut)
+internal/cli/boot_test.go:830: [hint_c] for _, dryRun := range []bool{false, true} {
+internal/cli/boot_test.go:832: [hint_c] if dryRun {
+internal/cli/boot_test.go:833: [hint_c] extra = []string{"--dry-run"}
+internal/cli/boot_test.go:904: [hint_c] func TestBootSetPreviewListsEveryPath(t *testing.T) {
+internal/cli/boot_test.go:906: [hint_c] h, err := run(t, harnessOptions{}, "--force", "--dry-run", "boot", "set", "-n", "dbm01,exe0001")
+internal/cli/boot_test.go:908: [hint_c] t.Fatalf("the dry run failed: %v", err)
+internal/cli/boot_test.go:910: [hint_c] preview := h.errOut.String()
+internal/cli/boot_test.go:916: [hint_c] if !strings.Contains(preview, want) {
+internal/cli/boot_test.go:917: [hint_c] t.Errorf("the preview does not mention %q:\n%s", want, preview)
+internal/cli/boot_test.go:938: [hint_c] // A dry run reads the PXE host as the real run does, so it is refused where
+internal/cli/boot_test.go:940: [hint_c] func TestBootSetDryRunChecksThePXEHost(t *testing.T) {
+internal/cli/boot_test.go:945: [hint_c] _, err := p.run(t, harnessOptions{}, "--dry-run", "boot", "set", "-n", "exe0001", missing)
+internal/cli/boot_test.go:953: [hint_c] t.Errorf("a dry run changed the PXE host: %q", p.changes())
+internal/cli/boot_test.go:960: [hint_c] _, err := p.run(t, harnessOptions{}, "--set", staticSuffix, "--dry-run", "boot", "set", "-n", "exe0001")
+internal/cli/boot_test.go:968: [hint_c] t.Errorf("a dry run changed the PXE host: %q", p.changes())
+internal/cli/boot_test.go:974: [hint_c] h, err := p.run(t, harnessOptions{}, "--dry-run", "boot", "set", "-n", "exe0001")
+internal/cli/boot_test.go:976: [hint_c] t.Fatalf("the dry run failed: %v\n%s", err, h.errOut)
+internal/cli/boot_test.go:979: [hint_c] t.Errorf("the preview says something was not checked:\n%s", h.errOut)
+internal/cli/boot_test.go:982: [hint_c] t.Error("the dry run did not read the PXE host")
+internal/cli/boot_test.go:985: [hint_c] t.Errorf("a dry run changed the PXE host: %q", p.changes())
+internal/cli/cinc_test.go:474: [hint_c] // A dry run stops at the preview, before each node's file is read, so the
+internal/cli/cinc_test.go:475: [hint_c] // preview says what it could not look at.
+internal/cli/cinc_test.go:476: [hint_c] func TestCincRunDryRunNamesTheReadItSkips(t *testing.T) {
+internal/cli/cinc_test.go:478: [hint_c] h, err := run(t, harnessOptions{}, "cinc", "run", "-n", "exe0001", "--dry-run")
+internal/cli/cinc_test.go:480: [hint_c] t.Fatalf("cinc run --dry-run failed: %v", err)
+internal/cli/cinc_test.go:482: [hint_c] if !strings.Contains(h.errOut.String(), "from each node's /etc/cinc/solo, which a dry run does not read") {
+internal/cli/cinc_test.go:483: [hint_c] t.Errorf("the preview does not name the skipped read:\n%s", h.errOut)
+internal/cli/cinc_test.go:486: [hint_c] t.Errorf("a dry run sent %q", calls)
+internal/cli/cli_test.go:19: [slurm_ident] "github.com/GSI-HPC/clusterctl/internal/slurm"
+internal/cli/cli_test.go:44: [hint_c] // A dry run stops the command with a signal, which report turns into
+internal/cli/cli_test.go:46: [hint_c] if safety.IsDryRun(err) {
+internal/cli/cli_test.go:200: [hint_c] t.Errorf("output does not confirm the documents:\n%s", h.out)
+internal/cli/cli_test.go:353: [slurm_ident] // Slurm reports idle.
+internal/cli/cli_test.go:376: [hint_c] func TestDryRunChangesNothing(t *testing.T) {
+internal/cli/cli_test.go:379: [slurm_ident,hint_c] h, err := run(t, harnessOptions{recorder: slurmAllIdle(t)}, "provision", "reinstall", "-n", "exe0001", "--dry-run")
+internal/cli/cli_test.go:381: [hint_c] t.Fatalf("a dry run should succeed: %v", err)
+internal/cli/cli_test.go:383: [slurm_ident] // Slurm and the PXE host are asked, as the real run would ask them;
+internal/cli/cli_test.go:385: [SLURM] sinfo, checks := 0, 0
+internal/cli/cli_test.go:389: [SLURM] sinfo++
+internal/cli/cli_test.go:393: [hint_c] t.Errorf("a dry run sent %q", c.Command)
+internal/cli/cli_test.go:396: [SLURM] if sinfo != 1 || checks != 1 {
+internal/cli/cli_test.go:397: [SLURM,hint_c] t.Errorf("a dry run sent sinfo %d times and checked the boot paths %d times, want each once", sinfo, checks)
+internal/cli/cli_test.go:400: [hint_c] t.Errorf("the dry run says nothing:\n%s", h.errOut)
+internal/cli/cli_test.go:404: [slurm_ident] func TestSlurmNodeListParsesTheClientOutput(t *testing.T) {
+internal/cli/cli_test.go:407: [slurm_ident] return &transport.Result{Target: tg, Stdout: slurm.Render(req,
+internal/cli/cli_test.go:408: [slurm_ident] slurm.Row{"N": "exe0001", "T": "idle", "R": "main", "c": "128", "E": "none", "u": "Unknown"},
+internal/cli/cli_test.go:409: [slurm_ident] slurm.Row{"N": "exe0002", "T": "drained", "R": "main", "c": "128", "E": "ticket 4711", "u": "alice"},
+internal/cli/cli_test.go:412: [slurm_ident] h, err := run(t, harnessOptions{recorder: rec}, "slurm", "node", "list")
+internal/cli/cli_test.go:414: [slurm_ident] t.Fatalf("slurm node list failed: %v", err)
+internal/cli/cli_test.go:420: [SLURM] if !strings.Contains(rec.Commands()[0], "sinfo") {
+internal/cli/cli_test.go:421: [SLURM] t.Errorf("command = %q, want sinfo", rec.Commands()[0])
+internal/cli/cli_test.go:425: [slurm_ident,hint_c] func TestSlurmDrainNeedsAReasonAndConfirmation(t *testing.T) {
+internal/cli/cli_test.go:427: [slurm_ident] h, err := run(t, harnessOptions{tty: true, stdin: "y\n", recorder: newSlurmCluster().recorder()},
+internal/cli/cli_test.go:428: [slurm_ident] "slurm", "node", "drain", "ticket 4711: failing DIMM", "-n", "exe0007")
+internal/cli/cli_test.go:430: [slurm_ident] t.Fatalf("slurm node drain failed: %v", err)
+internal/cli/cli_test.go:434: [SLURM] if strings.Contains(c, "scontrol update") {
+internal/cli/cli_test.go:442: [hint_c] // A declined confirmation must leave the cluster alone.
+internal/cli/cli_test.go:443: [slurm_ident] cluster := newSlurmCluster()
+internal/cli/cli_test.go:445: [slurm_ident] "slurm", "node", "drain", "reason", "-n", "exe0007")
+internal/cli/cli_test.go:515: [hint_c] func TestTunnelStartDryRunShowsTheCommand(t *testing.T) {
+internal/cli/cli_test.go:517: [hint_c] h, err := run(t, harnessOptions{}, "tunnel", "start", "ipmi", "--dry-run")
+internal/cli/cli_test.go:519: [hint_c] t.Fatalf("tunnel start --dry-run failed: %v", err)
+internal/cli/commands_test.go:20: [slurm_ident] "github.com/GSI-HPC/clusterctl/internal/slurm"
+internal/cli/commands_test.go:311: [hint_c] for _, extra := range [][]string{nil, {"--dry-run"}} {
+internal/cli/commands_test.go:347: [hint_c] func TestConfigInitDryRunWritesNothing(t *testing.T) {
+internal/cli/commands_test.go:350: [hint_c] h, err := run(t, harnessOptions{}, "config", "init", dir, "--dry-run")
+internal/cli/commands_test.go:352: [hint_c] t.Fatalf("config init --dry-run failed: %v", err)
+internal/cli/commands_test.go:355: [hint_c] t.Errorf("the dry run does not list what it would write:\n%s", h.out)
+internal/cli/commands_test.go:358: [hint_c] t.Errorf("the dry run created %s", dir)
+internal/cli/commands_test.go:621: [slurm_ident] func TestSlurmPartitionAndAccounts(t *testing.T) {
+internal/cli/commands_test.go:627: [slurm_ident] h, err := run(t, harnessOptions{recorder: rec}, "slurm", "partition")
+internal/cli/commands_test.go:629: [slurm_ident] t.Fatalf("slurm partition failed: %v", err)
+internal/cli/commands_test.go:638: [slurm_ident] h, err = run(t, harnessOptions{recorder: rec}, "slurm", "account", "list")
+internal/cli/commands_test.go:640: [slurm_ident] t.Fatalf("slurm account list failed: %v", err)
+internal/cli/commands_test.go:647: [slurm_ident] // TestSlurmPartitionNamesTheDefaultApart checks that the name printed is the
+internal/cli/commands_test.go:648: [SLURM] // one Slurm takes, without the "*" sinfo marks the default partition with,
+internal/cli/commands_test.go:651: [slurm_ident] func TestSlurmPartitionNamesTheDefaultApart(t *testing.T) {
+internal/cli/commands_test.go:658: [slurm_ident] h, err := run(t, harnessOptions{recorder: rec}, "slurm", "partition", "-o", "json")
+internal/cli/commands_test.go:660: [slurm_ident] t.Fatalf("slurm partition failed: %v", err)
+internal/cli/commands_test.go:668: [slurm_ident] t.Errorf("got %v, want main as the default and debug, both named as Slurm names them", got)
+internal/cli/commands_test.go:671: [slurm_ident] h, err = run(t, harnessOptions{recorder: rec}, "slurm", "partition")
+internal/cli/commands_test.go:673: [slurm_ident] t.Fatalf("slurm partition failed: %v", err)
+internal/cli/commands_test.go:682: [slurm_ident] func TestSlurmJobSummaryCountsPerUser(t *testing.T) {
+internal/cli/commands_test.go:685: [slurm_ident] return &transport.Result{Target: tg, Stdout: slurm.Render(req,
+internal/cli/commands_test.go:686: [slurm_ident] slurm.Row{"i": "1", "u": "alice", "a": "proj", "P": "main", "T": "PENDING"},
+internal/cli/commands_test.go:687: [slurm_ident] slurm.Row{"i": "2", "u": "alice", "a": "proj", "P": "main", "T": "PENDING"},
+internal/cli/commands_test.go:688: [slurm_ident] slurm.Row{"i": "3", "u": "bob", "a": "proj", "P": "main", "T": "PENDING"},
+internal/cli/commands_test.go:691: [slurm_ident] h, err := run(t, harnessOptions{recorder: rec}, "slurm", "job", "summary")
+internal/cli/commands_test.go:693: [slurm_ident] t.Fatalf("slurm job summary failed: %v", err)
+internal/cli/commands_test.go:702: [slurm_ident] func TestSlurmUserAddChecksTheDirectoryFirst(t *testing.T) {
+internal/cli/commands_test.go:709: [slurm_ident] "slurm", "user", "add", "ghost", "proj")
+internal/cli/commands_test.go:894: [slurm_ident] {(&slurmCluster{}).recorder(), []string{"slurm", "job", "list"}},
+internal/cli/completion_test.go:14: [SLURM] // list command of every exec group source over ssh, sinfo on the Slurm host
+internal/cli/completion_test.go:43: [slurm_ident] if strings.Contains(out, "@slurm:") {
+internal/cli/completion_test.go:59: [slurm_ident] {[]string{"__complete", ""}, []string{"completion", "help", "slurm"}},
+internal/cli/completion_test.go:61: [slurm_ident] {[]string{"__complete", "help", ""}, []string{"slurm", "node"}},
+internal/cli/completion_test.go:62: [slurm_ident] {[]string{"__complete", "help", "slurm", ""}, []string{"node", "job"}},
+internal/cli/config.go:66: [hint_c] clusterctl config init ./site-config --dry-run`,
+internal/cli/config.go:94: [hint_c] if r.dryRun {
+internal/cli/config.go:213: [hint_d] const shown = 3
+internal/cli/copy.go:60: [slurm_ident] clusterctl copy -n exe[1-4] --download /var/log/slurmd.log /var/log/messages ./logs/`,
+internal/cli/copy.go:121: [hint_c] if err := a.Gate.Confirm(safety.Action{
+internal/cli/copy_test.go:67: [slurm_ident] "copy", "-n", "exe[1-2]", "--download", "/var/log/messages", "/var/log/slurmd.log", logs)
+internal/cli/copy_test.go:82: [slurm_ident] !strings.Contains(strings.Join(args, " "), ":/var/log/slurmd.log") {
+internal/cli/copy_test.go:257: [hint_c] wait confirm message=copy files to 3 hosts: ok
+internal/cli/dhcp.go:222: [hint_c] if !a.DryRun() {
+internal/cli/dhcp_test.go:353: [hint_c] _, err := run(t, harnessOptions{recorder: rec}, append([]string{"--dry-run"}, args...)...)
+internal/cli/dhcp_test.go:368: [hint_c] h, err := run(t, harnessOptions{}, "--dry-run", "dhcp", "capture", "--seconds", "3600")
+internal/cli/dhcp_test.go:377: [hint_c] h, err := run(t, harnessOptions{}, "--dry-run", "dhcp", "capture", "--seconds", seconds)
+internal/cli/dhcp_test.go:399: [hint_c] h, err := run(t, harnessOptions{tty: true}, append([]string{"--dry-run"}, args...)...)
+internal/cli/dhcp_test.go:427: [hint_c] h, err := run(t, harnessOptions{tty: true}, append([]string{"--dry-run"}, tc.args...)...)
+internal/cli/dhcp_test.go:443: [hint_c] _, err := run(t, harnessOptions{tty: true}, "--set", `services.dhcp.role=""`, "--dry-run", "dhcp", "shell")
+internal/cli/dhcp_test.go:486: [hint_c] {"boot", "set", "-n", "exe0005", "--dry-run"},
+internal/cli/dhcp_test.go:532: [SLURM] sinfo := fakeSinfo(map[string]string{"main": "exe0001"})
+internal/cli/dhcp_test.go:537: [SLURM] return sinfo(tg, req)
+internal/cli/dhcp_test.go:541: [slurm_ident] h, err := run(t, harnessOptions{recorder: rec}, "dhcp", "hosts", "-n", "@slurm:main")
+internal/cli/dhcp_test.go:552: [slurm_ident] _, err = run(t, harnessOptions{recorder: rec}, "dhcp", "hosts", "-n", "@slurm:nope")
+internal/cli/display_test.go:416: [slurm_ident] append(noSlurm, "--progress", "counter", "-o", "name", "bmc", "power", "on", "--ipmi", "--batch", "2", "-y", "-n", "exe[1-4]")...)
+internal/cli/display_test.go:440: [hint_c] // The confirmation is never drawn over: the counter leaves the terminal
+internal/cli/display_test.go:441: [hint_c] // before the preview and the question, and comes back once the question
+internal/cli/display_test.go:445: [slurm_ident] cluster := newSlurmCluster()
+internal/cli/display_test.go:451: [slurm_ident] "--progress", "counter", "slurm", "node", "drain", "ticket 4711: failing DIMM", "-n", "exe0007")
+internal/cli/display_test.go:453: [slurm_ident] t.Fatalf("slurm node drain failed: %v", err)
+internal/cli/display_test.go:457: [slurm_ident] <erase>slurm node drain · 0:01
+internal/cli/display_test.go:461: [slurm_ident] <erase>slurm node drain · 0:02
+internal/cli/display_test.go:463: [slurm_ident] clusterctl: slurm node drain: done in 2.0s
+internal/cli/display_test.go:583: [hint_c] // The confirmation is never drawn over: the tree leaves the terminal before
+internal/cli/display_test.go:584: [hint_c] // the preview and the question, and comes back below them once the question
+internal/cli/display_test.go:586: [slurm_ident] // Slurm controller, has a row of its own.
+internal/cli/display_test.go:589: [slurm_ident] cluster := newSlurmCluster()
+internal/cli/display_test.go:598: [slurm_ident] "slurm", "node", "drain", "ticket 4711: failing DIMM", "-n", "exe0007")
+internal/cli/display_test.go:600: [slurm_ident] t.Fatalf("slurm node drain failed: %v", err)
+internal/cli/display_test.go:603: [slurm_ident] slurm node drain · 0:01
+internal/cli/display_test.go:609: [slurm_ident] slurm node drain · 0:02
+internal/cli/display_test.go:622: [slurm_ident] clusterctl: slurm node drain: done in 2.0s
+internal/cli/display_test.go:730: [slurm_ident] append(noSlurm, "-o", "name", "bmc", "power", "on", "--ipmi", "--batch", "2", "-y", "-n", "exe[1-4]")...)
+internal/cli/doctor.go:56: [hint_c] counted as one too. The checks only read, so they are made under --dry-run
+internal/cli/doctor.go:211: [SLURM] add(a.Spec.Slurm.Role, "sinfo", "squeue", "sacct", "sacctmgr", "scontrol", "getent")
+internal/cli/doctor.go:381: [hint_c] // The checks only read, so they go through ReadRunner: a dry run
+internal/cli/doctor_test.go:148: [hint_c] // TestDoctorDryRunChecksTheRoles: under --dry-run every role was reported
+internal/cli/doctor_test.go:150: [hint_c] // dry run makes it for real: a role that answers is ok, and one that does
+internal/cli/doctor_test.go:151: [hint_c] // not fails as it would without --dry-run.
+internal/cli/doctor_test.go:152: [hint_c] func TestDoctorDryRunChecksTheRoles(t *testing.T) {
+internal/cli/doctor_test.go:167: [hint_c] checks, _ := doctorChecks(t, harnessOptions{recorder: rec}, "--remote", "--dry-run")
+internal/cli/doctor_test.go:179: [hint_c] t.Errorf("%s = %+v under --dry-run, want %s", name, c, want)
+internal/cli/effects.go:100: [slurm_ident] "slurm account add":         safety.EffectChange,
+internal/cli/effects.go:101: [slurm_ident] "slurm account coordinator": safety.EffectChange,
+internal/cli/effects.go:102: [slurm_ident] "slurm account limits":      safety.EffectRead,
+internal/cli/effects.go:103: [slurm_ident] "slurm account list":        safety.EffectRead,
+internal/cli/effects.go:104: [slurm_ident] "slurm account shares":      safety.EffectChange,
+internal/cli/effects.go:105: [slurm_ident] "slurm job history":         safety.EffectRead,
+internal/cli/effects.go:106: [slurm_ident] "slurm job list":            safety.EffectRead,
+internal/cli/effects.go:107: [slurm_ident] "slurm job summary":         safety.EffectRead,
+internal/cli/effects.go:108: [slurm_ident] "slurm node drain":          safety.EffectChange,
+internal/cli/effects.go:109: [slurm_ident] "slurm node list":           safety.EffectRead,
+internal/cli/effects.go:110: [slurm_ident] "slurm node nodeset":        safety.EffectRead,
+internal/cli/effects.go:111: [slurm_ident] "slurm node resume":         safety.EffectChange,
+internal/cli/effects.go:112: [slurm_ident] "slurm partition":           safety.EffectRead,
+internal/cli/effects.go:113: [slurm_ident] "slurm user add":            safety.EffectChange,
+internal/cli/effects.go:114: [slurm_ident] "slurm user default":        safety.EffectChange,
+internal/cli/effects.go:115: [slurm_ident] "slurm user list":           safety.EffectRead,
+internal/cli/effects_test.go:56: [slurm_ident] "bmc power", "hca config set", "slurm account shares", "hostkey refresh",
+internal/cli/escape_test.go:67: [SLURM] Stderr: "sinfo: \u202edenied\u2028\u2066 \xff\x1b[2J\n",
+internal/cli/escape_test.go:71: [slurm_ident] h, code := exitCodeOf(t, harnessOptions{recorder: rec}, "node", "select", "@slurm:main")
+internal/cli/escape_test.go:76: [SLURM] if want := `sinfo: \u202edenied\u2028\u2066 \xff\x1b[2J`; !strings.Contains(h.errOut.String(), want) {
+internal/cli/escape_test.go:89: [slurm_ident] h, code := exitCodeOf(t, harnessOptions{recorder: rec}, "node", "select", "@slurm:main")
+internal/cli/escape_test.go:166: [slurm_ident,hint_c] // preview of slurm user add as it was.
+internal/cli/escape_test.go:167: [slurm_ident,hint_c] func TestSlurmUserAddPreviewEscapesWhatSlurmSaid(t *testing.T) {
+internal/cli/escape_test.go:169: [slurm_ident] cluster := newSlurmCluster()
+internal/cli/escape_test.go:172: [slurm_ident,hint_c] "slurm", "user", "add", "alice", "proj", "proj", "--dry-run")
+internal/cli/escape_test.go:175: [hint_c] t.Errorf("the preview says:\n%q\nwant %q", h.errOut, want)
+internal/cli/exec.go:34: [hint_c] confirm bool
+internal/cli/exec.go:52: [slurm_ident] clusterctl exec -n @slurm:main -- uptime
+internal/cli/exec.go:54: [slurm_ident] clusterctl exec -n exe[1-4] --script 'systemctl is-active slurmd || journalctl -u slurmd -n 5'
+internal/cli/exec.go:57: [hint_c] not ask before it runs, unless --confirm is given. With --stdin the payload
+internal/cli/exec.go:58: [hint_c] takes up standard input, so the confirmation cannot be read from it and
+internal/cli/exec.go:59: [hint_c] --confirm needs -y.
+internal/cli/exec.go:97: [hint_c] if stdin && confirm && !a.Gate.AssumeYes && !a.DryRun() {
+internal/cli/exec.go:99: [hint_c] "--stdin carries the payload, so the confirmation --confirm asks for cannot be read from it; "+
+internal/cli/exec.go:100: [hint_c] "pass -y to confirm in advance")
+internal/cli/exec.go:127: [hint_c] // question depends on --confirm, so that a dry run and a real
+internal/cli/exec.go:143: [hint_c] if confirm || a.DryRun() {
+internal/cli/exec.go:144: [hint_c] if err := a.Gate.Confirm(action); err != nil {
+internal/cli/exec.go:169: [hint_c] flags.BoolVar(&confirm, "confirm", false, "ask before running, as the destructive commands do; with --stdin, give -y as well")
+internal/cli/exec_test.go:39: [hint_c] func TestExecChecksProtectedHostsWithoutConfirm(t *testing.T) {
+internal/cli/exec_test.go:42: [hint_c] // optional: a plain run and a dry run have to make the same decision.
+internal/cli/exec_test.go:65: [hint_c] append([]string{"exec", "--confirm", "--stdin", "-n", "exe0001,wlm01"}, script...)...)
+internal/cli/exec_test.go:72: [hint_c] append([]string{"exec", "--confirm", "--stdin", "-n", "exe0001"}, script...)...)
+internal/cli/exec_test.go:81: [hint_c] append([]string{"exec", "--confirm", "--stdin", "-n", "exe0001"}, script...)...)
+internal/cli/exec_test.go:89: [hint_c] t.Run("-y confirms in advance", func(t *testing.T) {
+internal/cli/exec_test.go:91: [hint_c] append([]string{"exec", "--confirm", "--stdin", "-y", "-n", "exe0001"}, script...)...)
+internal/cli/exec_test.go:100: [hint_c] t.Run("a dry run previews it", func(t *testing.T) {
+internal/cli/exec_test.go:102: [hint_c] append([]string{"--dry-run", "exec", "--stdin", "-n", "exe0001"}, script...)...)
+internal/cli/exec_test.go:103: [hint_c] if err != nil && !safety.IsDryRun(err) {
+internal/cli/exec_test.go:104: [hint_c] t.Fatalf("dry run failed: %v", err)
+internal/cli/exec_test.go:107: [hint_c] t.Errorf("the dry run printed no preview:\n%s", h.errOut)
+internal/cli/exec_test.go:110: [hint_c] t.Errorf("the preview does not say what goes to standard input:\n%s", h.errOut)
+internal/cli/exec_test.go:317: [slurm_ident] return exited(tg, 3, "Unit slurmd.service could not be found.\n"), nil
+internal/cli/exec_test.go:322: [slurm_ident] h, err := run(t, harnessOptions{recorder: rec}, "exec", "-o", format, "-n", "exe[1-4]", "--", "systemctl", "is-active", "slurmd")
+internal/cli/exec_test.go:324: [slurm_ident] if want := "exe0003: exit 3: Unit slurmd.service could not be found."; !strings.Contains(h.errOut.String(), want) {
+internal/cli/exec_test.go:334: [slurm_ident] exited(tg, 3, "Unit slurmd.service could not be found.\n"),
+internal/cli/exec_test.go:338: [slurm_ident] if got, want := rows[0]["error"], "Unit slurmd.service could not be found."; got != want {
+internal/cli/exitcode_test.go:46: [slurm_ident] {"slurm", "node", "drian", "ticket 42", "-n", "exe0007", "-y"},
+internal/cli/exitcode_test.go:47: [slurm_ident] {"slurm", "node", "drian", "x", "-n", "exe0001", "-y"},
+internal/cli/exitcode_test.go:48: [slurm_ident] {"-o", "json", "slurm", "node", "drian", "x", "-n", "exe0001", "-y"},
+internal/cli/exitcode_test.go:83: [slurm_ident] {[]string{"help", "slurm", "node", "drian"}, []string{`unknown help topic "slurm node drian"`, `"drian"`, "drain"}},
+internal/cli/exitcode_test.go:118: [slurm_ident] {[]string{"help", "slurm", "node", "drain"}, "clusterctl slurm node drain"},
+internal/cli/exitcode_test.go:120: [slurm_ident] {[]string{"slurm", "node", "drain", "--help"}, "clusterctl slurm node drain"},
+internal/cli/exitcode_test.go:142: [slurm_ident] h, code := exitCodeOf(t, harnessOptions{}, "slurm", "node", "drian", "x", "-n", "exe0001", "-y")
+internal/cli/exitcode_test.go:146: [slurm_ident] for _, want := range []string{`unknown command "drian" for "clusterctl slurm node"`, "drain"} {
+internal/cli/exitcode_test.go:157: [slurm_ident] for _, args := range [][]string{{"slurm", "node"}, {}} {
+internal/cli/exitcode_test.go:252: [slurm_ident] "slurm", "node", "drain", "ticket 1", "-n", "exe[0001-0003]", "-y")
+internal/cli/exitcode_test.go:298: [hint_c] h, err := run(t, harnessOptions{tty: tty}, "login", "--dry-run", "install", "--", "uptime")
+internal/cli/exitcode_test.go:300: [hint_c] t.Fatalf("login --dry-run failed: %v", err)
+internal/cli/fabric.go:396: [hint_c] reason it stopped. It only reads, so --dry-run asks the fabric too.
+internal/cli/fabric.go:424: [hint_c] // This only reads, so a dry run asks the fabric as the real run
+internal/cli/fabric.go:947: [hint_c] goes through the confirmation gate.
+internal/cli/fabric.go:964: [hint_c] if err := a.Gate.Confirm(safetyAction("change the adapter firmware setting of", ns,
+internal/cli/fabric_test.go:284: [hint_c] // fabric state ran its script through the runner a dry run records into, so
+internal/cli/fabric_test.go:285: [hint_c] // a dry run reported every port without an answer and failed. It only reads,
+internal/cli/fabric_test.go:286: [hint_c] // and a dry run asks the fabric as the real run does.
+internal/cli/fabric_test.go:287: [hint_c] func TestFabricStateAsksTheFabricInADryRun(t *testing.T) {
+internal/cli/fabric_test.go:290: [hint_c] h, err := run(t, harnessOptions{recorder: rec}, "fabric", "state", "-n", "exe0001", "--dry-run")
+internal/cli/fabric_test.go:292: [hint_c] t.Fatalf("fabric state --dry-run failed: %v\n%s", err, h.out)
+internal/cli/fabric_test.go:295: [hint_c] t.Errorf("the dry run did not show what the fabric said:\n%s", h.out)
+internal/cli/gate_test.go:69: [hint_c] h, err := run(t, harnessOptions{}, "exec", "--dry-run", "-n", name, "--", "systemctl", "poweroff")
+internal/cli/gate_test.go:81: [hint_c] h, err = run(t, harnessOptions{}, "bmc", "power", "off", "-n", name, "--dry-run")
+internal/cli/gate_test.go:98: [hint_c] {"exec", "--confirm", "-y", "-n", "wlm01.hpc.example.org", "--", "systemctl", "poweroff"},
+internal/cli/gate_test.go:99: [slurm_ident] {"slurm", "node", "drain", "maintenance", "-y", "-n", "WLM01."},
+internal/cli/gate_test.go:104: [slurm_ident] // drain asks Slurm about the nodes first, and Slurm here knows
+internal/cli/gate_test.go:109: [slurm_ident] if args[0] != "slurm" && !strings.Contains(err.Error(), "protected host wlm01") {
+internal/cli/gate_test.go:113: [slurm_ident] // Slurm may be asked about the node; nothing may be sent to it.
+internal/cli/gate_test.go:114: [SLURM] if strings.Contains(cmd, "wlm01") && !strings.Contains(cmd, "sinfo") {
+internal/cli/gate_test.go:134: [hint_c] "bmc", "power", "off", "-n", "wlm01", "--dry-run")
+internal/cli/gate_test.go:158: [hint_c] "bmc", "power", "off", "-n", "exe0002", "--dry-run"); err == nil {
+internal/cli/gate_test.go:178: [hint_c] "bmc", "power", "off", "-n", "wlm01.hpc.example.org", "--dry-run")
+internal/cli/gate_test.go:190: [slurm_ident] dir := exampleCopy(t, "      - wlm01\n", "      - \"@slurm:infra\"\n      - \"@slurm:service\"\n")
+internal/cli/gate_test.go:192: [SLURM] sinfo := fakeSinfo(map[string]string{"infra": "wlm01", "service": "dbm01", "main": "exe[0001-0010]"})
+internal/cli/gate_test.go:197: [SLURM] return sinfo(tg, req)
+internal/cli/gate_test.go:200: [hint_c] "exec", "--confirm", "-y", "-n", "dbm01", "--", "true")
+internal/cli/gate_test.go:216: [hint_c] "exec", "--confirm", "-y", "-n", "exe0002", "--", "true")
+internal/cli/gate_test.go:230: [hint_c] h, err := run(t, harnessOptions{}, "exec", "--confirm", "-y", "-n", "ghost1", "--", "true")
+internal/cli/gate_test.go:240: [hint_c] h, err = run(t, harnessOptions{}, "exec", "--confirm", "-y", "--force", "-n", "ghost1", "--", "true")
+internal/cli/gate_test.go:252: [hint_c] // A dry run of bmc power resolves the BMC account, as the real run does.
+internal/cli/gate_test.go:272: [slurm_ident] // The Slurm job check is not what this is about.
+internal/cli/gate_test.go:273: [hint_c] h, err = run(t, harnessOptions{}, "bmc", "power", "cycle", "-n", names, "--dry-run", "--lose-jobs")
+internal/cli/gate_test.go:275: [hint_c] t.Fatalf("power cycle --dry-run failed: %v", err)
+internal/cli/gate_test.go:278: [hint_c] t.Errorf("the preview does not count one host:\n%s", h.errOut)
+internal/cli/gate_test.go:282: [hint_c] // safety.confirmAbove: 0 read as "always type the count" everywhere but in a
+internal/cli/gate_test.go:284: [hint_c] func TestConfirmAboveZeroAlwaysAsksForTheCount(t *testing.T) {
+internal/cli/gate_test.go:287: [hint_c] "--set", "safety.confirmAbove=0", "exec", "-n", "exe[0001-0002]", "--confirm", "--", "systemctl", "poweroff")
+internal/cli/gate_test.go:299: [hint_c] "--set", "safety.confirmAbove=0", "exec", "-n", "exe0001", "--confirm", "--", "true")
+internal/cli/gate_test.go:301: [hint_c] t.Fatalf("typing the count of one host should confirm: %v\n%s", err, h.errOut)
+internal/cli/gate_test.go:308: [hint_c] {"confirmAbove: 8", "confirmAbove: -5"},
+internal/cli/gate_test.go:322: [hint_c] for _, set := range []string{"safety.confirmAbove=-5", "safety.powerOnBatch=0"} {
+internal/cli/gate_test.go:335: [slurm_ident] rec := (&slurmCluster{}).recorder()
+internal/cli/gate_test.go:336: [slurm_ident] h, err := run(t, harnessOptions{recorder: rec}, "slurm", "account", "add", "physics", "-y")
+internal/cli/gate_test.go:338: [slurm_ident] t.Fatalf("slurm account add failed: %v", err)
+internal/cli/gate_test.go:389: [slurm_ident] power := append(noSlurm, "bmc", "power", "off", "--ipmi", "--force", "-n", "exe0001,wlm01")
+internal/cli/gate_test.go:414: [hint_c] t.Run("dry run", func(t *testing.T) {
+internal/cli/gate_test.go:415: [hint_c] h, err := run(t, harnessOptions{}, append(power, "--dry-run")...)
+internal/cli/gate_test.go:417: [hint_c] t.Fatalf("bmc power off --dry-run failed: %v\n%s", err, h.errOut)
+internal/cli/gate_test.go:420: [hint_c] t.Errorf("the dry run does not name wlm01:\n%s", h.errOut)
+internal/cli/gate_test.go:425: [hint_c] // exec asks nothing without --confirm, so it has no preview to name the
+internal/cli/gate_test.go:510: [slurm_ident] "@slurm:":          "group @slurm:: the group name is empty",
+internal/cli/gate_test.go:516: [hint_c] {"exec", "--confirm", "-y", "-n", expr, "--", "true"},
+internal/cli/gate_test.go:547: [hint_c] "exec", "--confirm", "-y", "-n", "exe0002", "--", "true")
+internal/cli/groups_test.go:26: [SLURM] // fakeSinfo answers the example's slurm group source the way sinfo does: the
+internal/cli/groups_test.go:32: [SLURM] if len(argv) == 0 || argv[0] != "sinfo" {
+internal/cli/groups_test.go:107: [slurm_ident] // cluster2WithSlurm gives the example's second cluster the same cached slurm
+internal/cli/groups_test.go:109: [slurm_ident] const cluster2WithSlurm = `apiVersion: clusterctl/v1alpha1
+internal/cli/groups_test.go:115: [slurm_ident] slurm:
+internal/cli/groups_test.go:123: [slurm_ident] slurm:
+internal/cli/groups_test.go:127: [SLURM] map: [sinfo, -h, -o, "%N", -p, $GROUP]
+internal/cli/groups_test.go:128: [SLURM] all: [sinfo, -h, -o, "%N"]
+internal/cli/groups_test.go:129: [SLURM] list: [sinfo, -h, -o, "%R"]
+internal/cli/groups_test.go:130: [SLURM] reverse: [sinfo, -h, -N, -o, "%R", -n, $NODE]
+internal/cli/groups_test.go:138: [slurm_ident] site := siteWithCluster2(t, cluster2WithSlurm)
+internal/cli/groups_test.go:142: [slurm_ident] "--context", "cluster1", "node", "select", "@slurm:main")
+internal/cli/groups_test.go:147: [slurm_ident] t.Fatalf("cluster1 @slurm:main = %q, want %q", got, want)
+internal/cli/groups_test.go:152: [slurm_ident] "--context", "cluster2", "node", "select", "@slurm:main")
+internal/cli/groups_test.go:160: [slurm_ident] t.Errorf("cluster2 @slurm:main = %q, want %q", got, want)
+internal/cli/groups_test.go:166: [slurm_ident] "--context", "cluster1", "node", "select", "@slurm:main")
+internal/cli/groups_test.go:174: [slurm_ident] t.Errorf("cluster1 @slurm:main from the cache = %q, want %q", got, want)
+internal/cli/groups_test.go:196: [slurm_ident] t.Fatalf("@compute resolved to %q while the slurm source could not be asked",
+internal/cli/groups_test.go:200: [slurm_ident] for _, want := range []string{`"slurm"`, "Connection timed out"} {
+internal/cli/groups_test.go:235: [slurm_ident] {"exec", "-n", "@slurm:main", "--", "uptime"},
+internal/cli/groups_test.go:236: [slurm_ident,hint_c] {"bmc", "power", "off", "-n", "@slurm:main", "--dry-run"},
+internal/cli/groups_test.go:237: [slurm_ident] {"node", "select", "@slurm:main"},
+internal/cli/groups_test.go:256: [slurm_ident] Stderr: "slurm_load_partitions: Unable to contact slurm controller\n",
+internal/cli/groups_test.go:260: [slurm_ident] _, err := run(t, harnessOptions{recorder: rec}, "node", "select", "@slurm:main")
+internal/cli/groups_test.go:265: [slurm_ident] if !strings.Contains(err.Error(), "Unable to contact slurm controller") {
+internal/cli/groups_test.go:287: [slurm_ident] t.Fatal("the command succeeded while the slurm source could not be asked")
+internal/cli/groups_test.go:290: [slurm_ident] if !strings.Contains(err.Error(), `"slurm"`) {
+internal/cli/groups_test.go:334: [slurm_ident] // else, so a Slurm state is not mistaken for a partition.
+internal/cli/groups_test.go:335: [SLURM] sinfo := fakeSinfo(map[string]string{"main": "exe[0001-0008]", "debug": "exe[0009-0010]"})
+internal/cli/groups_test.go:338: [SLURM] _, err := run(t, harnessOptions{recorder: &transport.Recorder{Reply: sinfo}}, "node", "select", ref)
+internal/cli/groups_test.go:350: [slurm_ident] site := siteWithCluster2(t, strings.Replace(cluster2WithSlurm, "          role: login\n", "", 1))
+internal/cli/groups_test.go:435: [slurm_ident] if fields := strings.Fields(line); len(fields) == 3 && fields[0] == "slurm" {
+internal/cli/groups_test.go:440: [slurm_ident] t.Errorf("the slurm rows read %q, want %q\n%s", got, want, h.out)
+internal/cli/helpers.go:63: [hint_c] // shell there when req has none. A dry run prints the ssh command line
+internal/cli/helpers.go:66: [hint_c] if a.DryRun() {
+internal/cli/helpers.go:294: [SLURM] // source that runs a command, such as sinfo on the Slurm host, would open an
+internal/cli/helpers.go:325: [hint_c] // safetyAction builds the description the confirmation gate previews.
+internal/cli/hostkey.go:351: [hint_c] if err := a.Gate.Confirm(safety.Action{
+internal/cli/hostkey.go:432: [hint_c] if err := a.Gate.Confirm(safety.Action{
+internal/cli/layering_test.go:26: [hint_c] // wantProtected runs a dry run power off of the protected host wlm01 and
+internal/cli/layering_test.go:30: [hint_c] args = append(args, "bmc", "power", "off", "-n", "wlm01", "--dry-run")
+internal/cli/layering_test.go:43: [hint_c] "override.yaml": contextOverride("      safety: {confirmAbove: 4}\n"),
+internal/cli/layering_test.go:50: [hint_c] h, err := run(t, opts, "--context", "cluster2", "config", "explain", "safety.confirmAbove")
+internal/cli/layering_test.go:68: [hint_c] wantProtected(t, harnessOptions{}, "--set", "safety={confirmAbove: 4}")
+internal/cli/layering_test.go:69: [hint_c] h, err = run(t, harnessOptions{}, "--set", "safety={confirmAbove: 4}", "config", "view", "-o", "json")
+internal/cli/layering_test.go:84: [hint_c] "wrong type":    "      safety.confirmAbove: many\n",
+internal/cli/layering_test.go:133: [hint_c] "override.yaml": contextOverride("      safety.confirmAbov: 2\n"),
+internal/cli/layering_test.go:136: [hint_c] if err == nil || !strings.Contains(err.Error(), "override.yaml:") || !strings.Contains(err.Error(), `did you mean "confirmAbove"`) {
+internal/cli/layering_test.go:343: [slurm_ident] for _, set := range []string{"safety.requireReason=false", "slurm.json=true", "slurm.partitions=[main]"} {
+internal/cli/layering_test.go:388: [hint_c] {"--context", "alpha", "bmc", "power", "off", "-n", "@compute", "--dry-run"},
+internal/cli/login_test.go:25: [hint_c] h, err := run(t, harnessOptions{}, append([]string{"--dry-run"}, args...)...)
+internal/cli/login_test.go:36: [hint_c] h, err := run(t, harnessOptions{}, "--dry-run", "login", "mgmt", "--", "uptime")
+internal/cli/login_test.go:81: [hint_c] h, err := run(t, harnessOptions{}, "--dry-run", "login", name)
+internal/cli/mcp.go:11: [MCP] "github.com/modelcontextprotocol/go-sdk/mcp"
+internal/cli/mcp.go:16: [MCP] "github.com/GSI-HPC/clusterctl/internal/mcpserver"

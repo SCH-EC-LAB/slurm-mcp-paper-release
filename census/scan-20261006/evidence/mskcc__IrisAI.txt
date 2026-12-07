@@ -1,0 +1,600 @@
+app.py:62: [MCP] from core.config import load_mcp_server_config, load_user_extension_configs
+app.py:129: [slurm_ident] detect_slurm_checkpoints,
+app.py:157: [slurm_ident] # ── SIGTERM handler: flush session facts to disk on SLURM kill ─────────────────
+app.py:161: [slurm_ident] """Graceful shutdown on SLURM SIGTERM — session log is already on disk per-turn."""
+app.py:306: [MCP] CONFIG_PATH = os.getenv("MCP_CONFIG_PATH", os.path.join(_APP_DIR, "config", "mcp_servers.yaml"))
+app.py:308: [MCP] # P1: MCP server loading now uses core.config.load_mcp_server_config
+app.py:309: [MCP] def load_mcp_servers():
+app.py:310: [MCP] servers = load_mcp_server_config(CONFIG_PATH)
+app.py:317: [MCP] MCP_SERVERS = load_mcp_servers()
+app.py:426: [slurm_ident] "iris.submit_slurm",
+app.py:435: [MCP] """Build a Pydantic model from MCP tool inputSchema.
+app.py:473: [MCP] class MCPTool(BaseTool):
+app.py:514: [hint_c] f"{type(e).__name__}: {e} | preview={val[:200]!r}"
+app.py:519: [hint_c] f"{type(e).__name__}: {e} | preview={val[:200]!r}"
+app.py:548: [hint_c] f"{type(e).__name__}: {e} | preview={val[:200]!r}"
+app.py:553: [hint_c] f"{type(e).__name__}: {e} | preview={val[:200]!r}"
+app.py:570: [hint_c] # Check if this is an approval-required violation (not hard block)
+app.py:572: [hint_c] if violation.rule_type == "approval_required":
+app.py:573: [hint_c] # Show Yes/No approval button to user
+app.py:577: [hint_c] f"🔒 **Policy Approval Required**\n\n"
+app.py:584: [hint_c] f"Do you approve this action?"
+app.py:587: [hint_c] cl.Action(name="approve", payload={"value": "approve"}, label="✅ Approve"),
+app.py:604: [hint_c] if action == "approve":
+app.py:605: [hint_c] # Find the pattern that triggered this and approve it
+app.py:611: [hint_c] if p and rule.get("requires_approval") and p in combined_input:
+app.py:612: [hint_c] _pel.approve_pattern(p)
+app.py:613: [hint_c] logger.info(f"[PEL] User approved {self.name} — retrying")
+app.py:614: [hint_c] # Re-check policy (should now pass since pattern is approved)
+app.py:619: [hint_c] f"[PEL] Still blocked after approval: {policy_result.violations[0].reason}"
+app.py:625: [hint_c] # Approved and re-check passed — fall through to execute
+app.py:639: [hint_c] logger.error(f"[PEL] Approval dialog error: {e}")
+app.py:641: [hint_c] "content": [{"type": "text", "text": f"❌ Approval dialog failed: {e}"}],
+app.py:645: [hint_c] # Hard block — no approval possible
+app.py:670: [slurm_ident] "submit_slurm_job": 7200,
+app.py:808: [MCP] Delegates to the shared _reconnect_mcp_server() helper which handles
+app.py:822: [MCP] result = await _reconnect_mcp_server(server_name)
+app.py:864: [hint_c] # Mirrors the UX of normal web_search approval:
+app.py:879: [hint_c] from core.websearch_tools import _approval_gate, _get_approval_lock, auto_web_search
+app.py:943: [hint_c] # ── Case A: globe OFF — ask user to approve enabling web search ──────
+app.py:944: [hint_c] # Use the same AskActionMessage pattern as _approval_gate() so the UX
+app.py:945: [hint_c] # is consistent with normal web search approval.
+app.py:946: [hint_c] lock = _get_approval_lock()
+app.py:957: [hint_c] cl.Action(name="approve", payload={"value": "approve"}, label="✅ Search Now"),
+app.py:972: [hint_c] if action != "approve":
+app.py:984: [hint_c] # User approved — enable websearch and run the search
+app.py:990: [hint_c] # ── Case B: globe ON — auto-search without approval gate ─────────────
+app.py:1158: [slurm_ident] "execute_dynamic_task": "⚡", "submit_slurm_job": "🖥️",
+app.py:1162: [slurm_ident] "run_pipeline_script": "🔧", "query_slurm_cluster": "📊",
+app.py:1163: [slurm_ident] "slurm_monitor_job": "📊", "read_memory": "🧠", "update_memory": "🧠",
+app.py:1168: [slurm_ident] "slurm_cancel_job": "🛑",
+app.py:1520: [hint_b] # LangChain fallback path
+app.py:1533: [hint_b] "reasoning": f"Fallback due to selection error: {sel_err}",
+app.py:1534: [hint_b] "fallback_used": True,
+app.py:1544: [hint_c] # ── Unified project confirmation: always ask user before switching ──
+app.py:1549: [hint_c] _need_confirmation = False
+app.py:1554: [hint_c] _need_confirmation = True
+app.py:1563: [hint_c] _need_confirmation = True
+app.py:1565: [hint_c] if _need_confirmation and cl.user_session.get("_project_confirmed"):
+app.py:1567: [hint_c] _selected = await _ask_project_confirmation(
+app.py:1579: [hint_c] # Web search tools are always available (tool-level approval gate handles
+app.py:1600: [slurm_ident] f"needs_slurm={parsed.get('needs_slurm', False)}, "
+app.py:1629: [hint_c] # Always inject web search tools — they have their own enable + approval gate
+app.py:1633: [hint_c] print(f"[WEBSEARCH] web_search + fetch_url_content available (gate: tool-level approval)")
+app.py:1647: [hint_d] # full pool. This improves Haiku's tool selection accuracy and reduces prompt
+app.py:1654: [hint_d] # Use skill-filtered tools instead of full pool (cost + accuracy fix)
+app.py:1748: [slurm_ident] "bioinformatics": ["submit_slurm_job"],
+app.py:1749: [slurm_ident] "hpc_cluster": ["submit_slurm_job", "execute_dynamic_task"],
+app.py:1900: [slurm_ident] # Slurm gate: when Haiku classifies the task as needing HPC resources
+app.py:1901: [slurm_ident] _needs_slurm = parsed.get("needs_slurm", False)
+app.py:1902: [slurm_ident] if _needs_slurm:
+app.py:1905: [slurm_ident] print(f"[SLURM_GATE] needs_slurm=True: auto-added hpc_cluster skill, will inject SLURM REQUIRED notice")
+app.py:1907: [slurm_ident] print(f"[SLURM_GATE] needs_slurm=False")
+app.py:2009: [hint_d] _phase_loop_iteration = 0
+app.py:2302: [slurm_ident] # Inject SLURM REQUIRED notice when Haiku classified task as needing HPC
+app.py:2303: [slurm_ident] if _needs_slurm:
+app.py:2304: [slurm_ident] _slurm_notice = (
+app.py:2305: [slurm_ident] "SLURM REQUIRED: This task involves heavy/long-running compute. "
+app.py:2306: [slurm_ident] "You MUST use submit_slurm_job (or iris.submit_slurm in pipelines) "
+app.py:2311: [slurm_ident] agent_input = f"{_slurm_notice}\n\n{agent_input}"
+app.py:2588: [hint_b] # LangChain fallback path: feed callback data into native tracker
+app.py:2597: [hint_b] model="langchain-fallback",
+app.py:2605: [hint_c] # always available with tool-level approval gate. The agent can directly
+app.py:2620: [hint_c] # calls _handle_stuck_mid_loop() — which shows the same approval dialog as
+app.py:2633: [hint_b] # Fallback path: detect_escalation_in_result scans intermediate_steps
+app.py:2671: [hint_d] escalation_iteration = 0
+app.py:2699: [hint_b] # Store escalated skills in session for next-turn fallback
+app.py:2869: [hint_c] # ── Phase pause: executor stopped for user approval after phase transition ──
+app.py:2874: [hint_c] print(f"[PHASE_PAUSE] Executor paused — now in '{_paused_at}' phase, awaiting user approval")
+app.py:2884: [hint_c] Path(_log_path_str), _paused_at, "awaiting_approval",
+app.py:3009: [hint_c] if validation.get("is_confirmation") and guard_required:
+app.py:3011: [hint_c] f"is a confirmation prompt — allowing through. Output length: {len(out)}")
+app.py:3094: [slurm_ident] # re-invoking the executor (which caused duplicate SLURM submissions),
+app.py:3129: [hint_c] # 2. Haiku check: When disk says all steps are [x], confirm with strict
+app.py:3274: [hint_c] # ── Phase approval gate: blocking AskActionMessage ─────────────────
+app.py:3299: [hint_c] # Extract action (same pattern as PEL approval gate at line ~693)
+app.py:3500: [hint_b] # Fallback: just log it, don't clutter the chat
+app.py:3568: [slurm_ident] # within the same Slurm job. Auto-load history from the session log.
+app.py:3569: [hint_b] # Fallback chain: session log → conversation file → lazy loading.
+app.py:3665: [MCP] for i, server in enumerate(MCP_SERVERS):
+app.py:3847: [hint_c] {"id": "Guidance", "icon": "compass", "description": "Force research→plan→approve before execution", "button": True, "persistent": True},
+app.py:3894: [slurm_ident] # Check for play-mode SLURM checkpoints
+app.py:3895: [slurm_ident] _play_checkpoints = detect_slurm_checkpoints(get_user_data_dir(username))
+app.py:3898: [slurm_ident] f"Found {len(_play_checkpoints)} paused play session(s) awaiting SLURM. "
+app.py:3994: [hint_c] if _last_event == "awaiting_approval":
+app.py:3997: [hint_c] print(f"[CHAT_RESUME] Restored phase: awaiting approval for '{_last_phase}'")
+app.py:4099: [MCP] tool = MCPTool(
+app.py:4151: [slurm_ident] """Monitor SLURM job remaining walltime and warn at thresholds."""
+app.py:4159: [MCP] async def _reconnect_mcp_server(server_name: str) -> bool:
+app.py:4162: [MCP] for server in MCP_SERVERS:
+app.py:4197: [MCP] if isinstance(tool, MCPTool) and tool._server_name == server_name:
+app.py:4228: [MCP] await _reconnect_mcp_server(server_name)
+app.py:4233: [MCP] await _reconnect_mcp_server(server_name)
+app.py:4359: [hint_c] 3. Present plan to user for approval
+app.py:4402: [hint_c] # Ask user to approve
+app.py:4403: [hint_c] _approve = await cl.AskActionMessage(
+app.py:4406: [hint_c] cl.Action(name="refine_approve", payload={"approve": "yes"}, label="Execute golden path"),
+app.py:4407: [hint_c] cl.Action(name="refine_approve", payload={"approve": "no"}, label="Cancel"),
+app.py:4412: [hint_c] if not _approve or _approve.get("approve") != "yes":
+app.py:4449: [hint_c] _var_approve = await cl.AskActionMessage(
+app.py:4452: [hint_c] cl.Action(name="var_approve", payload={"approve": "yes"}, label="Accept variables"),
+app.py:4453: [hint_c] cl.Action(name="var_approve", payload={"approve": "no"}, label="Skip variables (none)"),
+app.py:4458: [hint_c] if not _var_approve or _var_approve.get("approve") != "yes":
+app.py:4481: [hint_c] """Call an MCP tool directly for play mode (bypasses PEL and approval dialogs)."""
+app.py:4512: [slurm_ident] if player.is_waiting_slurm:
+app.py:4517: [slurm_ident] content=f"**Play mode paused** — waiting for SLURM job "
+app.py:4518: [slurm_ident] f"`{player.session.slurm_job_id}` to complete.\n\n"
+app.py:4524: [slurm_ident] _play_mode_slurm_poll(player, username)
+app.py:4563: [slurm_ident] async def _play_mode_slurm_poll(player: ProtocolPlayer, username: str):
+app.py:4564: [slurm_ident] """Background task: poll SLURM job until completion, then resume."""
+app.py:4569: [slurm_ident] if player.session.state != PlayState.WAITING_SLURM:
+app.py:4574: [slurm_ident] "slurm_monitor_job", {"job_id": int(player.session.slurm_job_id)}
+app.py:4594: [slurm_ident] step_result = player.resume_from_slurm({
+app.py:4598: [slurm_ident] f"SLURM job {player.session.slurm_job_id} completed: {status_str}",
+app.py:4606: [slurm_ident] content=f"**Play mode finished after SLURM job.**\n"
+app.py:4642: [hint_c] cl.user_session.set("_project_confirmed", False)
+app.py:4730: [hint_c] # No query — just confirm protocol is ready
+app.py:4742: [hint_b] _global_proto_dir = get_protocols_dir(username)  # Always available as fallback
+app.py:5085: [slurm_ident] if _player and (_player.is_paused or _player.is_waiting_slurm):
+app.py:5090: [slurm_ident] elif _player.is_waiting_slurm:
+app.py:5091: [slurm_ident] # Check SLURM job now
+app.py:5094: [slurm_ident] "slurm_monitor_job", {"job_id": int(_player.session.slurm_job_id)}
+app.py:5096: [slurm_ident] await send_toast("Checking SLURM job status...", "info")
+app.py:5101: [slurm_ident] _checkpoints = detect_slurm_checkpoints(get_user_data_dir(cl.context.session.user.identifier))
+app.py:5105: [slurm_ident] await send_toast("Resumed from checkpoint. Checking SLURM job...", "info")
+app.py:5193: [hint_c] # ── Guidance mode: compass button forces research→plan→approve ──
+app.py:5241: [hint_c] async def _ask_project_confirmation(
+app.py:5247: [hint_c] """Show project confirmation dialog. Returns selected project name.
+app.py:5249: [hint_c] Always asks user to confirm via clickable AskActionMessage.
+app.py:5313: [hint_c] msg = f"Switching project context to **{guess}**. Confirm?"
+app.py:5377: [hint_c] # ── First-turn project confirmation (always asks user) ──────
+app.py:5378: [hint_c] if _turn_count == 1 and not cl.user_session.get("_project_confirmed"):
+app.py:5383: [hint_c] _selected = await _ask_project_confirmation(
+app.py:5395: [hint_c] cl.user_session.set("_project_confirmed", True)
+app.py:5443: [hint_c] # (e.g. WEBSEARCH_NEEDED approval gate, StuckInterrupt mid-loop handler).
+core/__init__.py:8: [hint_c] - websearch_tools: Web search and URL fetching tools (SearXNG + approval gate)
+core/agent_utils.py:174: [SLURM] # did NOT call scontrol or check_user_slurm_access, the access claim is
+core/agent_utils.py:187: [slurm_ident] # The remaining phrases are specific enough to catch real Slurm access claims.
+core/agent_utils.py:191: [slurm_ident] "check_user_slurm_access",
+core/agent_utils.py:192: [SLURM] "execute_dynamic_task",  # may run scontrol/sacctmgr directly
+core/agent_utils.py:198: [slurm_ident] "but the agent did not call `check_user_slurm_access` or run "
+core/agent_utils.py:199: [SLURM] "`scontrol show partition` to verify DenyAccounts. "
+core/agent_utils.py:202: [slurm_ident] "Please ask the agent to re-verify using `check_user_slurm_access`.\n\n"
+core/agent_utils.py:206: [hint_c] # Phrases that indicate the agent is asking for user confirmation before
+core/agent_utils.py:210: [hint_c] # explicit user confirmation FIRST."
+core/agent_utils.py:213: [hint_c] # Generic words like "confirm" or "verify" match normal technical prose
+core/agent_utils.py:214: [hint_c] # (e.g. "verify the deployment", "confirm the checksum") and cause the guard
+core/agent_utils.py:218: [hint_c] CONFIRMATION_PROMPT_PHRASES = [
+core/agent_utils.py:232: [hint_c] "please confirm",
+core/agent_utils.py:233: [hint_c] "just to confirm",
+core/agent_utils.py:234: [hint_c] "can you confirm",
+core/agent_utils.py:235: [hint_c] "confirm with",
+core/agent_utils.py:241: [hint_c] # confirmation prompt. Confirmations listing multiple items (e.g. 5 files
+core/agent_utils.py:244: [hint_c] CONFIRMATION_MAX_LENGTH = 1000
+core/agent_utils.py:247: [hint_c] def is_confirmation_prompt(output: str) -> bool:
+core/agent_utils.py:248: [hint_c] """Detect if the agent output is a confirmation prompt.
+core/agent_utils.py:250: [hint_c] When the agent asks the user to confirm a destructive action (e.g.
+core/agent_utils.py:251: [slurm_ident] cancelling a Slurm job, deleting a file, overwriting data), it
+core/agent_utils.py:259: [hint_c] 1. Length check: If the output is longer than CONFIRMATION_MAX_LENGTH,
+core/agent_utils.py:260: [hint_c] it's almost certainly NOT a confirmation prompt — real confirmations
+core/agent_utils.py:270: [hint_c] True if the output appears to be a confirmation prompt.
+core/agent_utils.py:275: [hint_c] # Structural guard: long responses are NOT confirmation prompts.
+core/agent_utils.py:276: [hint_c] # A real confirmation is a short question (< 500 chars). Hallucinated
+core/agent_utils.py:277: [hint_c] # outputs that incidentally contain "verify" or "confirm" are typically
+core/agent_utils.py:279: [hint_c] if len(output.strip()) > CONFIRMATION_MAX_LENGTH:
+core/agent_utils.py:283: [hint_c] return any(phrase in output_lower for phrase in CONFIRMATION_PROMPT_PHRASES)
+core/agent_utils.py:295: [hint_c] Exception: Confirmation prompts (where the agent asks the user to
+core/agent_utils.py:296: [hint_c] confirm a destructive action) are legitimate zero-tool-call responses.
+core/agent_utils.py:297: [hint_c] These are detected by is_confirmation_prompt() and exempted from the
+core/agent_utils.py:310: [hint_c] the output is NOT a confirmation prompt
+core/agent_utils.py:311: [hint_c] - is_confirmation (bool): True if the output is a confirmation prompt
+core/agent_utils.py:343: [hint_c] confirmation = is_confirmation_prompt(output)
+core/agent_utils.py:345: [hint_c] # Zero tool calls is suspicious UNLESS the agent is asking for confirmation.
+core/agent_utils.py:346: [hint_c] # Confirmation prompts are legitimate — the agent is waiting for user input
+core/agent_utils.py:348: [hint_c] is_suspicious = tool_count == 0 and not confirmation
+core/agent_utils.py:364: [hint_c] if has_access_claim and not used_access_tool and not confirmation:
+core/agent_utils.py:372: [hint_c] "is_confirmation": confirmation,
+core/agent_utils.py:706: [slurm_ident] "- Submitting SLURM jobs → include 'Verify job queued' step.\n"
+core/batch_tools.py:268: [hint_b] 3. sys.executable (fallback — may not have pytest)
+core/batch_tools.py:309: [hint_b] # 3. Fallback to sys.executable
+core/batch_tools.py:443: [hint_d] max_failures_shown = 10
+core/batch_tools.py:480: [hint_b] # Fallback: last 30 lines of output (usually contains the failures)
+core/chainlit_tools.py:356: [MCP] Uses the same file/directory layout as mcp_servers/file_ops.py.
+core/chainlit_tools.py:509: [hint_c] "weights_confirmed": False,
+core/chainlit_tools.py:530: [hint_c] "weights_confirmed": True,
+core/chainlit_tools.py:533: [hint_c] "message": f"✅ Weights CONFIRMED at {base_dir}. Use this path as weights_path for submit_alphafold3_job. Do NOT re-check."
+core/chainlit_tools.py:562: [hint_c] "weights_confirmed": False,
+core/chainlit_tools.py:585: [hint_c] "weights_confirmed": True,
+core/chainlit_tools.py:588: [hint_c] "message": f"✅ Weights CONFIRMED at {_user_path}. Use this path as weights_path for submit_alphafold3_job. Do NOT re-check."
+core/chainlit_tools.py:594: [hint_c] "weights_confirmed": False,
+core/chainlit_tools.py:602: [hint_c] "weights_confirmed": False,
+core/chainlit_tools.py:622: [hint_c] "weights_confirmed": False,
+core/chainlit_tools.py:687: [hint_c] "weights_confirmed": True,
+core/chainlit_tools.py:691: [hint_c] "message": f"✅ Weights CONFIRMED at {final_weights_path}. Use this path as weights_path for submit_alphafold3_job. Do NOT re-check."
+core/chainlit_tools.py:698: [hint_c] "weights_confirmed": False,
+core/chainlit_tools.py:751: [hint_c] "Returns dict with 'weights_confirmed' (bool) and 'final_weights_path' (str). "
+core/config.py:8: [MCP] skills/*.md files directly. Only load_mcp_server_config() remains.
+core/config.py:19: [MCP] def load_mcp_server_config(
+core/config.py:26: [MCP] config_path: Path to mcp_servers.yaml
+core/config.py:71: [MCP] load_mcp_server_config() so they can be merged directly.
+core/context_compactor.py:6: [hint_b] when text exceeds budget, with deterministic head+tail fallback on failure.
+core/context_compactor.py:40: [hint_b] _fallback_calls = 0
+core/context_compactor.py:51: [hint_b] elif method == "fallback":
+core/context_compactor.py:52: [hint_b] cls._fallback_calls += 1
+core/context_compactor.py:64: [hint_b] "fallback_calls": cls._fallback_calls,
+core/context_compactor.py:75: [hint_b] cls._fallback_calls = 0
+core/context_compactor.py:81: [hint_b] # ── Deterministic Fallback ───────────────────────────────────────────────────
+core/context_compactor.py:83: [hint_b] def _fallback_truncate(
+core/context_compactor.py:224: [hint_b] 4. Haiku failure → deterministic head+tail fallback
+core/context_compactor.py:269: [hint_b] logger.warning(f"[COMPACT] Haiku call failed ({e}), using fallback")
+core/context_compactor.py:270: [hint_b] fallback = _fallback_truncate(text, max_chars, tool_name=tool_name)
+core/context_compactor.py:272: [hint_b] CompactionMetrics.record(original_len, len(fallback), "fallback", latency_ms)
+core/context_compactor.py:273: [hint_b] return fallback
+core/context_compactor.py:278: [hint_b] fallback = _fallback_truncate(text, max_chars, tool_name=tool_name)
+core/context_compactor.py:280: [hint_b] CompactionMetrics.record(original_len, len(fallback), "fallback", latency_ms)
+core/context_compactor.py:281: [hint_b] return fallback
+core/context_compactor.py:321: [hint_b] # Fall back to deterministic truncation
+core/context_compactor.py:322: [hint_b] logger.debug("[COMPACT] Sync wrapper in async context, using fallback")
+core/context_compactor.py:323: [hint_b] return _fallback_truncate(text, max_chars, tool_name=tool_name)
+core/history.py:19: [hint_d] CHARS_PER_TOKEN = 3
+core/history.py:104: [hint_c] - Research findings confirmed by user: [yes / no / not yet asked]
+core/history.py:105: [hint_c] - Plan approved by user: [yes / no / not yet asked]
+core/history.py:125: [slurm_ident] - Configuration snippets (YAML, JSON, TOML, Slurm scripts) with specific values
+core/history.py:135: [slurm_ident] - System boundaries: what talks to Bedrock, what talks to MCP, what talks to SLURM
+core/history.py:159: [hint_d] Key facts discovered during research — data, benchmarks, documentation findings,
+core/history.py:181: [hint_c] - Approvals or rejections
+core/history.py:388: [hint_b] # Fallback: convert to string
+core/history.py:513: [hint_b] from core.context_compactor import _fallback_truncate
+core/history.py:514: [hint_b] message.content = _fallback_truncate(content, max_chars, tool_name="history_safety_net")
+core/history.py:554: [hint_b] """Sync fallback: truncate oversized messages using head+tail.
+core/history.py:893: [slurm_ident] "alphafold", "protein", "fasta", "slurm", "gpu", "conda",
+core/history.py:1096: [hint_b] as the fallback.
+core/history.py:1164: [hint_b] Falls back to None on any error — caller should use regex fallback.
+core/history.py:1243: [hint_b] - If llm is None or LLM fails: fall back to regex-based extraction
+core/history.py:1290: [hint_b] # Fallback: if all messages fit in token budget but there are enough
+core/history.py:1313: [hint_b] # Fall back to regex-based extraction if LLM not available or failed
+core/history.py:1512: [hint_b] # Fallback: if all messages fit in token budget but enough to split by count
+core/history.py:1549: [hint_b] # ── FULL SUMMARY: fallback or first time ─────────────────────────
+core/history.py:1558: [hint_b] # Fall back to regex-based extraction
+core/history.py:1644: [hint_b] max_facts: Maximum fact entries for regex fallback.
+core/history.py:1678: [hint_b] # Fallback: if token budget didn't split but we exceed threshold,
+core/history.py:1707: [hint_b] # Fall back to regex-based extraction
+core/history.py:1767: [hint_b] recent_window: Minimum recent messages to keep (fallback floor).
+core/history.py:1769: [hint_b] max_facts: Maximum fact entries for regex fallback.
+core/history.py:1805: [hint_b] # Fallback: if token budget didn't split but we exceed threshold,
+core/history.py:1846: [hint_b] # Fall back to regex-based extraction
+core/history.py:1860: [hint_b] # We verify it's present; if not (LLM failed to follow instructions), fall back
+core/history.py:1891: [hint_b] # Fallback: build anchor via keyword extraction (legacy path)
+core/history.py:1896: [hint_b] f"[COMPACT] Fallback: built keyword-extracted anchor "
+core/intent_summarizer.py:24: [hint_b] Priority: thinking > tool_input > tool_name (fallback).
+core/intent_summarizer.py:77: [hint_b] Raises on failure (caller handles fallback).
+core/mcp_tool.py:1: [MCP] """MCPTool — BaseTool wrapper for MCP tool calls.
+core/mcp_tool.py:57: [MCP] class MCPTool(BaseTool):
+core/mcp_tool.py:84: [slurm_ident] _LONG_RUNNING = {"execute_dynamic_task": 300, "submit_slurm_job": 7200, "batch": 600}
+core/memory.py:94: [slurm_ident] lines.append("  slurm_jobs/    → Slurm jobs by date (YYYY-MM-DD/jobname_ts/submit.sh, stdout.log)")
+core/memory_state.py:91: [hint_c] "unless explicit tool output confirms file creation."
+core/memory_state.py:110: [hint_c] if last_event == "awaiting_approval":
+core/memory_state.py:112: [hint_c] f"\n⚠️ SESSION ENDED WHILE AWAITING APPROVAL for '{last_phase}' phase."
+core/memory_state.py:165: [hint_c] - Next step (what's pending or approved)
+core/memory_state.py:170: [hint_c] - Only include paths VERIFIED during this session or confirmed still valid
+core/memory_state.py:173: [slurm_ident] - SLURM partition, GPU count, module loads
+core/memory_state.py:209: [hint_c] "created" unless phase state confirms execute phase ran. Use "planned", "proposed", "drafted".
+core/memory_state.py:232: [hint_d] - Performance measurements or benchmarks
+core/memory_state.py:255: [hint_d] - They contain specific benchmarks, measurements, or performance data
+core/memory_state.py:841: [slurm_ident] - SLURM partition, GPU, container, Python/CUDA versions
+core/memory_state.py:892: [hint_c] If the session ended at "awaiting_approval" or in research/plan phase, then ANY file
+core/memory_state.py:963: [hint_c] "Treat all work as TENTATIVE unless file paths are confirmed to exist on disk."
+core/memory_state.py:1661: [hint_d] Format: "general (default for non-project queries), vjepa2 (V-JEPA benchmarking), ..."
+core/native_executor.py:26: [hint_b] Feature flag: IRIS_USE_NATIVE_EXECUTOR (default "1"). Set to "0" to fall back.
+core/native_executor.py:57: [slurm_ident] "submit_slurm_job": 7200,
+core/native_executor.py:186: [hint_d] Uses chars/3 heuristic (same as history.py CHARS_PER_TOKEN=3).
+core/native_executor.py:551: [hint_c] # Phase transition: return to user for approval before advancing
+core/native_executor.py:555: [hint_c] f"'{self._current_phase}' — returning to user for approval"
+core/native_executor.py:878: [hint_b] 3. On Haiku failure: deterministic head(65%) + tail(30%) fallback
+core/native_executor.py:928: [hint_b] f"[TOOL_OUTPUT] Summarization failed for {tool_name}, using fallback: {e}"
+core/opus_planner.py:131: [hint_c] "After calling this, show the FULL plan content to the user (not just a summary) and ask for approval."
+core/persistence.py:79: [hint_b] Settings file is the cross-session/cross-container fallback when env var unset.
+core/phase_config.py:25: [slurm_ident] "query_slurm_cluster",
+core/phase_config.py:26: [slurm_ident] "check_user_slurm_access",
+core/phase_config.py:82: [slurm_ident] "- Query SLURM state (query_slurm_cluster, check_user_slurm_access)\n"
+core/phase_config.py:92: [SLURM] "- For small/focused lookups (grep, find_files, list_directory, squeue for your jobs):\n"
+core/pipeline_tool.py:51: [MCP] MCP_SERVER_REGISTRY = {
+core/pipeline_tool.py:53: [slurm_ident] "slurm_management": {"env_var": "MCP_SLURM_PORT", "default_port": 8003},
+core/pipeline_tool.py:68: [MCP] self._mcp_servers = {{
+core/pipeline_tool.py:70: [slurm_ident] "slurm_management": {{"env_var": "MCP_SLURM_PORT", "default_port": 8003}},
+core/pipeline_tool.py:257: [slurm_ident] HARD LIMIT: 300s max. For tasks needing more time, use iris.submit_slurm().
+core/pipeline_tool.py:259: [SLURM] Allowed: python, git, pip, conda, sbatch, squeue, scancel, sacct, sinfo, sacctmgr, scontrol, grep, find, diff, cat, head, tail, wc, sort, uniq, awk, sed, ls, mkdir, cp, mv, echo, pwd, which, tar, gzip, gunzip.
+core/pipeline_tool.py:278: [slurm_ident] return {{"stdout": "", "stderr": f"TIMEOUT ({{timeout}}s): Command exceeded direct execution limit. If this is a legitimate heavy task, use iris.submit_slurm() instead. If not, check for unbounded operations. Command: {{
+core/pipeline_tool.py:286: [slurm_ident] HARD LIMIT: 300s max. For long-running Python tasks, use iris.submit_slurm()."""
+core/pipeline_tool.py:299: [slurm_ident] return {{"stdout": "", "stderr": f"TIMEOUT ({{timeout}}s): Python script exceeded direct execution limit. If this is a legitimate heavy task, use iris.submit_slurm() instead. If not, check for infinite loops or large inp
+core/pipeline_tool.py:310: [slurm_ident] def submit_slurm(self, sbatch_script: str, cwd: str = None, timeout: int = 120) -> dict:
+core/pipeline_tool.py:311: [SLURM] """Write and submit a Slurm batch script via sbatch. Returns dict with job_id, stdout, stderr.
+core/pipeline_tool.py:314: [SLURM] with tempfile.NamedTemporaryFile(mode="w", suffix=".sbatch", delete=False, dir=cwd or "/tmp") as f:
+core/pipeline_tool.py:319: [SLURM] ["sbatch", script_path], capture_output=True, text=True,
+core/pipeline_tool.py:328: [SLURM] return {{"job_id": None, "stdout": "", "stderr": f"sbatch timed out after {{timeout}}s", "returncode": -1}}
+core/pipeline_tool.py:339: [slurm_ident] def slurm_status(self, job_id: str = None, user: str = None) -> str:
+core/pipeline_tool.py:340: [slurm_ident] """Check Slurm job status. Pass job_id for a specific job, or user for all jobs by user."""
+core/pipeline_tool.py:344: [SLURM] result = subprocess.run(["squeue", "--job", str(job_id), "--format=%i %j %T %M %R"], capture_output=True, text=True, timeout=15)
+core/pipeline_tool.py:346: [SLURM] result = subprocess.run(["squeue", "-u", user, "--format=%i %j %T %M %R"], capture_output=True, text=True, timeout=15)
+core/pipeline_tool.py:348: [SLURM] result = subprocess.run(["squeue", "--format=%i %j %T %M %R"], capture_output=True, text=True, timeout=15)
+core/pipeline_tool.py:351: [SLURM] return "ERROR: squeue timed out after 15s"
+core/pipeline_tool.py:358: [MCP] """Call an MCP tool on a running FastMCP server. Returns the tool result as a dict.
+core/pipeline_tool.py:370: [slurm_ident] - slurm_management: query_slurm_cluster, check_user_slurm_access, query_cluster_jobs,
+core/pipeline_tool.py:371: [slurm_ident] query_node_efficiency, submit_slurm_job, slurm_monitor_job,
+core/pipeline_tool.py:372: [slurm_ident] slurm_cancel_job, query_pending_queue, find_runnable_pending_jobs,
+core/pipeline_tool.py:379: [slurm_ident] submit_slurm_job
+core/pipeline_tool.py:382: [slurm_ident] result = iris.mcp_call("slurm_management", "query_cluster_jobs", user="jsmith")
+core/pipeline_tool.py:391: [MCP] from mcp.client.streamable_http import streamablehttp_client
+core/pipeline_tool.py:392: [MCP] from mcp import ClientSession
+core/pipeline_tool.py:394: [MCP] if server not in self._mcp_servers:
+core/pipeline_tool.py:395: [MCP] return {{"error": f"Unknown server '{{server}}'. Available: {{list(self._mcp_servers.keys())}}"}}
+core/pipeline_tool.py:397: [slurm_ident] _LONG_RUNNING = {{"execute_dynamic_task": 3600, "submit_slurm_job": 7200}}
+core/pipeline_tool.py:400: [MCP] server_info = self._mcp_servers[server]
+core/pipeline_tool.py:478: [slurm_ident] "• SLURM: iris.submit_slurm(sbatch_script,cwd=None), iris.slurm_status(job_id=None,user=None)\n"
+core/pipeline_tool.py:480: [slurm_ident] "Call ANY MCP tool directly. Servers: file_ops, slurm_management, bio_processing, code_execution.\n"
+core/pipeline_tool.py:513: [SLURM] "sbatch, squeue, sacct, sinfo, grep, find, diff, awk, sed, sort, cp, mv, mkdir, ls\n"
+core/pipeline_tool.py:516: [slurm_ident] "• SLURM: iris.submit_slurm(sbatch_script), iris.slurm_status(job_id)\n"
+core/pipeline_tool.py:520: [slurm_ident] "  - slurm_management: submit_slurm_job, slurm_monitor_job, slurm_cancel_job, "
+core/pipeline_tool.py:524: [slurm_ident] "  - code_execution: execute_dynamic_task, submit_slurm_job\n\n"
+core/pipeline_tool.py:596: [slurm_ident] # write_file, json_save, submit_slurm — no simpler alternative exists
+core/pipeline_tool.py:613: [hint_b] - Pipeline-only mode: STRICT 1 call (no retries — fall back to normal mode)
+core/pipeline_tool.py:670: [hint_b] """Sync fallback: save + head+tail compact. Prefer _async_auto_split_output."""
+core/pipeline_tool.py:671: [hint_b] from core.context_compactor import _fallback_truncate
+core/pipeline_tool.py:674: [hint_b] compacted = _fallback_truncate(
+core/plan_agent.py:18: [hint_b] # Plan sub-agent uses Opus for high-quality planning (or Sonnet as fallback)
+core/plan_agent.py:94: [hint_c] "verification steps. The plan will be shown to the user for approval "
+core/plan_agent.py:295: [hint_b] """Fallback stub for environments without langchain_core."""
+core/plan_verification.py:66: [hint_c] obs_preview = observation[:200] + "..." if len(observation) > 200 else observation
+core/plan_verification.py:67: [hint_c] input_preview = str(tool_input)[:150] if tool_input else ""
+core/plan_verification.py:68: [hint_c] lines.append(f"- {tool_name}({input_preview}) → {obs_preview}")
+core/plan_verification.py:109: [hint_c] agent_output_preview = agent_output[:1000] if agent_output else "(no output)"
+core/plan_verification.py:122: [hint_c] {agent_output_preview}
+core/plan_verification.py:126: [slurm_ident] - A tool call must MATCH the step's action (e.g. submit_slurm_job for "submit job", edit_file for "modify file")
+core/plan_verification.py:127: [hint_c] - The tool call's output must confirm success (no errors, expected result)
+core/playbook.py:20: [slurm_ident] "submit_slurm_job",
+core/playbook.py:21: [slurm_ident] "slurm_monitor_job",
+core/playbook.py:27: [slurm_ident] "submit_slurm_job": ["container_image", "partition", "gres"],
+core/policy_enforcement.py:35: [MCP] 1. Universal — applies to ALL tools via single hook point in MCPTool._arun()
+core/policy_enforcement.py:45: [MCP] # In MCPTool._arun(), before mcp_session.call_tool():
+core/policy_enforcement.py:130: [slurm_ident] "submit_slurm_job",
+core/policy_enforcement.py:244: [hint_c] """Extract the actual command snippet around a matched pattern for display in approval dialogs.
+core/policy_enforcement.py:301: [hint_c] # Approval tracking: patterns the user has approved this session
+core/policy_enforcement.py:302: [hint_c] self._approved_patterns: set[str] = set()
+core/policy_enforcement.py:305: [hint_c] # Awaiting-approval lock: blocks execution tools after write_plan/write_findings
+core/policy_enforcement.py:308: [hint_c] self._awaiting_approval: bool = False
+core/policy_enforcement.py:309: [hint_c] self._awaiting_approval_tool: str = ""
+core/policy_enforcement.py:315: [hint_c] def approve_pattern(self, pattern: str) -> None:
+core/policy_enforcement.py:316: [hint_c] """Mark a blocked pattern as user-approved for this session.
+core/policy_enforcement.py:318: [hint_c] Once approved, the pattern will no longer trigger a violation.
+core/policy_enforcement.py:319: [hint_c] Approval persists for the entire session (until process restart).
+core/policy_enforcement.py:321: [hint_c] self._approved_patterns.add(pattern)
+core/policy_enforcement.py:322: [hint_c] logger.info(f"[PEL] Pattern approved by user: '{pattern}'")
+core/policy_enforcement.py:324: [hint_c] def is_pattern_approved(self, pattern: str) -> bool:
+core/policy_enforcement.py:325: [hint_c] """Check if a pattern has been approved by the user."""
+core/policy_enforcement.py:326: [hint_c] return pattern in self._approved_patterns
+core/policy_enforcement.py:409: [hint_c] f"preview={raw[:200]!r}"
+core/policy_enforcement.py:470: [hint_c] self._awaiting_approval = True
+core/policy_enforcement.py:471: [hint_c] self._awaiting_approval_tool = tool_name
+core/policy_enforcement.py:473: [hint_c] f"awaiting user approval before execution")
+core/policy_enforcement.py:475: [hint_c] # -0.4. Awaiting-approval lock: after write_plan/write_findings satisfies
+core/policy_enforcement.py:478: [hint_c] if self._awaiting_approval and tool_name in PHASE_GATED_TOOLS:
+core/policy_enforcement.py:479: [hint_c] _phase_label = "plan" if "plan" in self._awaiting_approval_tool else "findings"
+core/policy_enforcement.py:482: [hint_c] rule_type="awaiting_approval",
+core/policy_enforcement.py:485: [hint_c] f"ask for their approval before proceeding with execution."
+core/policy_enforcement.py:581: [hint_c] self._awaiting_approval = False
+core/policy_enforcement.py:582: [hint_c] self._awaiting_approval_tool = ""
+core/policy_enforcement.py:594: [hint_c] if violation.rule_type in ("pattern", "approval_required"):
+core/policy_enforcement.py:716: [hint_b] Shows actual paths for software (prevents which/find fallback) and
+core/policy_enforcement.py:970: [hint_c] Patterns with requires_approval=true in policy.yaml return a soft
+core/policy_enforcement.py:971: [hint_c] violation (rule_type='approval_required', is_hard_block=False) that
+core/policy_enforcement.py:972: [hint_c] the UI layer can intercept to show a Yes/No approval button.
+core/policy_enforcement.py:973: [hint_c] Once approved via approve_pattern(), the pattern is allowed for
+core/policy_enforcement.py:1059: [hint_c] # Skip approval prompt if a hard-block already covers this input
+core/policy_enforcement.py:1060: [hint_c] requires_approval = rule.get("requires_approval", False)
+core/policy_enforcement.py:1062: [hint_c] if requires_approval:
+core/policy_enforcement.py:1065: [hint_c] # If already approved this session, skip violation
+core/policy_enforcement.py:1066: [hint_c] if self.is_pattern_approved(pattern):
+core/policy_enforcement.py:1068: [hint_c] # Return soft violation — UI will show approval button
+core/policy_enforcement.py:1072: [hint_c] rule_type="approval_required",
+core/protocol.py:53: [hint_c] status: str = "pending"  # pending | approved | executing | completed | failed
+core/protocol.py:226: [hint_c] "output_preview": tool_output[:500] if tool_output else "",
+core/protocol.py:429: [hint_c] "auto_approve": False,
+core/protocol_player.py:35: [slurm_ident] WAITING_SLURM = "waiting_slurm"
+core/protocol_player.py:47: [hint_c] original_result_preview: str
+core/protocol_player.py:48: [hint_c] actual_result_preview: str
+core/protocol_player.py:74: [slurm_ident] slurm_job_id: Optional[str] = None
+core/protocol_player.py:75: [slurm_ident] slurm_job_dir: Optional[str] = None
+core/protocol_player.py:81: [slurm_ident] SLURM_TOOLS = frozenset({"submit_slurm_job"})
+core/protocol_player.py:153: [slurm_ident] def detect_slurm_checkpoints(user_data_dir: Path) -> List[Path]:
+core/protocol_player.py:154: [slurm_ident] """Find saved play-mode SLURM checkpoint files."""
+core/protocol_player.py:177: [hint_c] """Truncate value to a preview string."""
+core/protocol_player.py:231: [hint_c] "result_preview": entry.get("result_preview", ""),
+core/protocol_player.py:279: [hint_c] "result_preview": "",
+core/protocol_player.py:526: [hint_c] result_preview = _truncate(result)
+core/protocol_player.py:532: [hint_c] original_result_preview=step.get("result_preview", ""),
+core/protocol_player.py:533: [hint_c] actual_result_preview=result_preview,
+core/protocol_player.py:545: [hint_c] original_result_preview=step.get("result_preview", ""),
+core/protocol_player.py:546: [hint_c] actual_result_preview="",
+core/protocol_player.py:567: [slurm_ident] # Check if this was a SLURM submission
+core/protocol_player.py:568: [slurm_ident] if step_result.status == "success" and tool_name in SLURM_TOOLS:
+core/protocol_player.py:571: [slurm_ident] self.session.slurm_job_id = job_id
+core/protocol_player.py:572: [slurm_ident] self.session.slurm_job_dir = self._extract_job_dir(result)
+core/protocol_player.py:573: [slurm_ident] self.session.state = PlayState.WAITING_SLURM
+core/protocol_player.py:592: [slurm_ident] """Extract SLURM job ID from tool result."""
+core/protocol_player.py:651: [slurm_ident] def resume_from_slurm(self, job_result: Dict[str, Any]) -> StepResult:
+core/protocol_player.py:652: [slurm_ident] """Process SLURM job completion and advance past the wait."""
+core/protocol_player.py:653: [slurm_ident] if self.session.state != PlayState.WAITING_SLURM:
+core/protocol_player.py:654: [slurm_ident] raise RuntimeError("Not in WAITING_SLURM state")
+core/protocol_player.py:662: [slurm_ident] self.session.slurm_job_id = None
+core/protocol_player.py:663: [slurm_ident] self.session.slurm_job_dir = None
+core/protocol_player.py:666: [slurm_ident] tool_name="slurm_monitor_job",
+core/protocol_player.py:667: [slurm_ident] parameters={"job_id": self.session.slurm_job_id or ""},
+core/protocol_player.py:668: [hint_c] original_result_preview="",
+core/protocol_player.py:669: [hint_c] actual_result_preview=f"Job completed: {status}, exit_code={exit_code}",
+core/protocol_player.py:675: [slurm_ident] detail = f"SLURM job {status}, exit_code={exit_code}"
+core/protocol_player.py:684: [slurm_ident] tool_name="slurm_monitor_job",
+core/protocol_player.py:685: [slurm_ident] parameters={"job_id": self.session.slurm_job_id or ""},
+core/protocol_player.py:686: [hint_c] original_result_preview="",
+core/protocol_player.py:687: [hint_c] actual_result_preview=detail,
+core/protocol_player.py:694: [slurm_ident] # ── SLURM Checkpoint ─────────────────────────────────────────────────
+core/protocol_player.py:697: [slurm_ident] """Save play state to JSON for SLURM wait recovery."""
+core/protocol_player.py:707: [slurm_ident] "slurm_job_id": self.session.slurm_job_id,
+core/protocol_player.py:708: [slurm_ident] "slurm_job_dir": self.session.slurm_job_dir,
+core/protocol_player.py:739: [slurm_ident] player.session.state = PlayState.WAITING_SLURM
+core/protocol_player.py:741: [slurm_ident] player.session.slurm_job_id = data.get("slurm_job_id")
+core/protocol_player.py:742: [slurm_ident] player.session.slurm_job_dir = data.get("slurm_job_dir")
+core/protocol_player.py:753: [hint_c] original_result_preview="",
+core/protocol_player.py:754: [hint_c] actual_result_preview="(restored from checkpoint)",
+core/protocol_player.py:1011: [slurm_ident] def is_waiting_slurm(self) -> bool:
+core/protocol_player.py:1012: [slurm_ident] return self.session.state == PlayState.WAITING_SLURM
+core/protocol_player.py:1028: [slurm_ident] if self.is_waiting_slurm:
+core/protocol_player.py:1029: [slurm_ident] return f"Step {done}/{total}: waiting for SLURM job {self.session.slurm_job_id}"
+core/protocol_recorder.py:24: [hint_c] RESULT_PREVIEW_MAX = 500
+core/protocol_recorder.py:26: [slurm_ident] "submit_slurm_job",
+core/protocol_recorder.py:27: [slurm_ident] "submit_slurm_job",
+core/protocol_recorder.py:183: [hint_c] result_preview = _truncate_result(result)
+core/protocol_recorder.py:191: [hint_c] "result_preview": result_preview,
+core/protocol_recorder.py:221: [slurm_ident] OUTPUT_TOOLS = {"write_text_file", "submit_slurm_job"}
+core/protocol_recorder.py:585: [hint_c] "result": entry.get("result_preview", ""),
+core/protocol_recorder.py:636: [hint_c] """Extract and truncate tool result to a preview string."""
+core/protocol_recorder.py:653: [hint_c] if len(text) > RESULT_PREVIEW_MAX:
+core/protocol_recorder.py:654: [hint_c] return text[:RESULT_PREVIEW_MAX] + f"... [{len(text)} chars total]"
+core/protocol_refiner.py:26: [slurm_ident] (r"--partition[= ](\S+)", "SLURM partition"),
+core/protocol_refiner.py:68: [hint_c] 4. Present plan to user for approval
+core/protocol_refiner.py:126: [hint_c] result_preview = s.get("result_preview", "")[:300]
+core/protocol_refiner.py:131: [hint_c] f"    Result: {result_preview}{error_text}"
+core/protocol_refiner.py:206: [hint_c] args_preview = json.dumps(gs.args, default=str)[:200]
+core/protocol_refiner.py:208: [hint_c] lines.append(f"  Args: `{args_preview}`")
+core/protocol_refiner.py:295: [slurm_ident] 2. SLURM partition names (gpu, cpu, gpushort) → VARIABLE
+core/protocol_refiner.py:306: [slurm_ident] - "type": one of "path", "slurm_partition", "container_path", "integer", "string"
+core/readonly_shell.py:102: [SLURM] "squeue, sacct, sinfo, scontrol show, git log, git status, git diff, "
+core/readonly_shell.py:132: [SLURM] "Use ls, cat, grep, find, git log, squeue, etc. instead."
+core/readonly_shell.py:148: [hint_b] """Fallback for environments without langchain_core."""
+core/readonly_shell.py:154: [SLURM] "Supports: ls, cat, grep, find, squeue, git log/status/diff. "
+core/readonly_shell.py:230: [SLURM] "    squeue, sacct, sinfo, git log/status/diff/show, python -c (read-only), tree\n\n"
+core/readonly_shell.py:324: [hint_b] """Fallback for environments without langchain_core."""
+core/research_agent.py:38: [SLURM] "- Run shell commands to check system state (squeue, module list, etc.)\n"
+core/research_agent.py:88: [slurm_ident] "read-only tools (file reads, shell commands, grep, find, slurm queries). "
+core/research_agent.py:286: [hint_b] """Fallback stub for environments without langchain_core."""
+core/researcher.py:99: [hint_c] """Write findings to the findings directory. Returns confirmation or error."""
+core/session_facts.py:168: [hint_b] # Fallback: keep head (foundational facts) + tail (recent facts)
+core/session_log.py:110: [hint_c] event: One of "started", "completed", "awaiting_approval", "abandoned".
+core/single_agent.py:141: [slurm_ident] # Strip Slurm job IDs (pure numbers > 5 digits)
+core/single_agent.py:228: [hint_b] # Fallback: use first meaningful line of error
+core/single_agent.py:249: [hint_c] 2. For destructive actions (remove_file, overwrite), ask user confirmation FIRST.
+core/single_agent.py:255: [slurm_ident] - submit_slurm_job: for tasks >5 minutes or needing GPUs/high memory.
+core/single_agent.py:256: [slurm_ident] - execute_dynamic_task has a HARD 5-MINUTE (300s) timeout. Heavy compute → Slurm.
+core/single_agent.py:422: [slurm_ident] find_files, list_directory, query_slurm_cluster, check_user_slurm_access, analyze_files, \
+core/single_agent.py:443: [slurm_ident] SLURM DECISION (needs_slurm field):
+core/single_agent.py:456: [slurm_ident] - When true: the agent will be given hpc-submit-job + Slurm submission tools and \
+core/single_agent.py:457: [slurm_ident] instructed to use Slurm for the heavy work. Direct execution will be blocked.
+core/single_agent.py:488: [slurm_ident] third-party software (SLURM, conda, Docker, etc.), "how do I..." questions \
+core/single_agent.py:493: [slurm_ident] - Examples TRUE: "research AlphaFold3 recent updates", "how to configure SLURM \
+core/single_agent.py:572: [slurm_ident] needs_slurm: bool = Field(
+core/single_agent.py:763: [hint_b] from Haiku LLM summarization (or regex fallback). When provided,
+core/single_agent.py:897: [hint_b] - fallback_used: True if we had to fall back to conversational
+core/single_agent.py:905: [hint_b] fallback_used = False
+core/single_agent.py:907: [hint_b] # If no valid skills, fall back to conversational
+core/single_agent.py:909: [hint_b] fallback_skill = "conversational" if "conversational" in available else None
+core/single_agent.py:910: [hint_b] if fallback_skill:
+core/single_agent.py:911: [hint_b] valid_skills = [fallback_skill]
+core/single_agent.py:912: [hint_b] fallback_used = True
+core/single_agent.py:917: [hint_b] fallback_used = True
+core/single_agent.py:922: [hint_b] fallback_used = True
+core/single_agent.py:935: [slurm_ident] "needs_slurm": getattr(selection, 'needs_slurm', False),
+core/single_agent.py:941: [hint_b] "fallback_used": fallback_used,
+core/single_agent.py:1009: [hint_d] # Core infrastructure tools: always available because the system's accuracy
+core/single_agent.py:1147: [hint_b] This is the FALLBACK extraction method — it parses the text output
+core/single_agent.py:1180: [hint_b] 2. FALLBACK — ESCALATION_MARKER in observation text: Parses the
+core/single_agent.py:1210: [hint_b] # FALLBACK: Extract from observation text (marker-based)
+core/single_agent.py:1220: [hint_b] # FALLBACK: If intermediate_steps had no escalation, check result["output"].
+core/single_agent.py:1250: [hint_b] """Sync fallback: compact observation using head+tail."""
+core/single_agent.py:1253: [hint_b] from core.context_compactor import _fallback_truncate
+core/single_agent.py:1254: [hint_b] return _fallback_truncate(observation, max_chars)
+core/single_agent.py:1373: [hint_b] from core.context_compactor import _fallback_truncate
+core/single_agent.py:1374: [hint_b] agent_output_display = _fallback_truncate(agent_output, 8000)
+core/single_agent.py:1662: [hint_c] their own per-search approval gate.
+core/single_agent.py:1693: [hint_c] # The tools have their own approval gate — user is asked per-search.
+core/single_agent.py:1698: [hint_c] "the user for approval before executing. Do NOT make up version numbers, "
+core/single_agent.py:1836: [hint_b] # ── LangChain fallback path ─────────────────────────────────────────
+core/skill_loader.py:197: [slurm_ident] - hpc_cluster: Slurm job management, cluster status...
+core/skill_loader.py:485: [slurm_ident] Example: {"query_slurm_cluster": ["hpc_cluster"],
+core/stuck_detection_callback.py:5: [hint_c] (not after it finishes) to ask the user for web search approval.
+core/stuck_detection_callback.py:13: [hint_c] using the same _approval_gate() path that normal web_search uses —
+core/stuck_detection_callback.py:14: [hint_c] so the user sees the same familiar approval dialog, mid-loop.
+core/stuck_detection_callback.py:156: [hint_c] StuckInterrupt — which app.py catches to show the user an approval dialog
+core/stuck_detection_callback.py:157: [hint_c] (same UX as normal web_search approval) without waiting for the full loop
+core/stuck_detection_callback.py:169: [hint_c] # handle mid-loop stuck — show approval dialog
+core/sub_agent.py:20: [MCP] {'param': 'value'}. This matches the unwrapping logic in MCPTool (app.py).
+core/sub_agent.py:140: [hint_c] f"{type(e).__name__}: {e} | preview={val[:200]!r}"
+core/sub_agent.py:145: [hint_c] f"{type(e).__name__}: {e} | preview={val[:200]!r}"
+core/sub_agent.py:174: [hint_c] f"{type(e).__name__}: {e} | preview={val[:200]!r}"
+core/sub_agent.py:179: [hint_c] f"{type(e).__name__}: {e} | preview={val[:200]!r}"
+core/sub_agent.py:528: [hint_b] # LangChain fallback path
+core/sub_agent.py:565: [slurm_ident] # ── Slurm data extraction sub-agent ─────────────────────────────────────
+core/sub_agent.py:568: [slurm_ident] def build_slurm_extraction_prompt(
+core/sub_agent.py:572: [slurm_ident] """Build the prompt for the Slurm data extraction sub-agent.
+core/sub_agent.py:577: [slurm_ident] Slurm tool output. It enforces zero-rounding, zero-paraphrasing rules
+core/sub_agent.py:582: [slurm_ident] tool_outputs: Concatenated raw output from one or more Slurm tools.
+core/sub_agent.py:588: [slurm_ident] You are a Slurm cluster data extraction specialist. Your ONLY job is to \
+core/sub_agent.py:589: [slurm_ident] extract exact values from raw Slurm tool output and present them clearly.
+core/sub_agent.py:613: [slurm_ident] RAW SLURM TOOL OUTPUT:
+core/sub_agent.py:617: [slurm_ident] async def run_slurm_extraction_subagent(
+core/sub_agent.py:621: [slurm_ident] """Extract precise Slurm data from tool outputs using a focused Haiku call.
+core/sub_agent.py:623: [slurm_ident] Designed for complex multi-tool Slurm queries where the main LLM needs
+core/sub_agent.py:634: [slurm_ident] tool_outputs: Concatenated raw output from one or more Slurm tools.
+core/sub_agent.py:642: [slurm_ident] prompt = build_slurm_extraction_prompt(question, tool_outputs)
+core/sub_agent.py:645: [slurm_ident] f"[SUB-AGENT] Slurm extraction: {len(tool_outputs)} chars input, "
+core/sub_agent.py:652: [hint_b] # Safety check: if the LLM returned an error, fall back to raw
+core/sub_agent.py:655: [slurm_ident] f"[SUB-AGENT] Slurm extraction failed, using raw output. "
+core/sub_agent.py:661: [slurm_ident] f"[SUB-AGENT] Slurm extraction complete: {len(tool_outputs)} chars -> "
+core/sub_agent.py:668: [slurm_ident] f"[SUB-AGENT] Slurm extraction exception, using raw output: {e}"
+core/sub_agent.py:707: [hint_b] # Safety check: if the LLM returned an error, fall back to raw
+core/sub_agent.py:752: [hint_b] from core.context_compactor import _fallback_truncate
+core/sub_agent.py:754: [hint_b] result = _fallback_truncate(observation, max_chars, tool_name=tool_name)
+core/sub_agent.py:807: [hint_c] task: str = Field(description="The full task description or approved plan to execute. Include all context the worker needs.")
+core/sub_agent.py:881: [slurm_ident] "Slurm job logs, or build output that would bloat the conversation context. "
+core/sub_agent.py:1083: [hint_d] WORKER_TASK_SIZE_WARN = 10_000
+core/sub_agent.py:1103: [slurm_ident] # This ensures global limits (60/turn, 4 submit_slurm_job/turn)
+core/sub_agent.py:1140: [hint_b] # (e.g. in test environments), fall back to simple async function stubs
+core/sub_agent.py:1154: [hint_b] # Fallback for test environments without langchain_core.
+core/sub_agent.py:1203: [hint_b] # Fallback WorkerAgentTool for test environments without langchain_core
+core/sub_agent.py:1205: [hint_b] """Fallback WorkerAgentTool stub for environments without langchain."""
+core/sub_agent.py:1261: [hint_b] """Truncate a tool output for the worker agent (sync fallback)."""
+core/sub_agent.py:1264: [hint_b] from core.context_compactor import _fallback_truncate
+core/sub_agent.py:1265: [hint_b] return _fallback_truncate(output, WORKER_MAX_TOOL_OUTPUT_CHARS, tool_name="worker_tool")
+core/sub_agent.py:1273: [hint_b] fallback — _trim_observation (file-reference) handles most large outputs first.
+core/sub_agent.py:1516: [hint_c] "You are a worker agent executing a pre-approved plan. "
+core/sub_agent.py:1580: [slurm_ident] "read_text_file", "submit_slurm_job",
+core/sub_agent.py:1581: [slurm_ident] "slurm_monitor_job",
+core/sub_agent.py:1775: [hint_b] # LangChain fallback path
+core/thinking_callback.py:114: [hint_d] self._iteration = 0
+core/tool_converter.py:35: [hint_b] # Pydantic v1 fallback
+core/walltime_monitor.py:1: [slurm_ident] """Walltime monitor — tracks SLURM job remaining time and fires warnings."""
+core/walltime_monitor.py:15: [slurm_ident] def parse_slurm_time_to_minutes(time_str: str) -> Optional[float]:
+core/walltime_monitor.py:16: [slurm_ident] """Parse SLURM time format to minutes. Handles D-H:MM:SS, H:MM:SS, M:SS."""
+core/walltime_monitor.py:40: [SLURM] """Query squeue for remaining walltime of a SLURM job."""
+core/walltime_monitor.py:43: [SLURM] "squeue", "-j", job_id, "-h", "-o", "%L",
+core/walltime_monitor.py:53: [slurm_ident] return parse_slurm_time_to_minutes(time_str)
+core/walltime_monitor.py:62: [slurm_ident] """Background loop that monitors SLURM walltime and fires toast warnings.
+core/walltime_monitor.py:68: [slurm_ident] job_id = os.environ.get("SLURM_JOB_ID")
+core/walltime_monitor.py:70: [slurm_ident] print("[WALLTIME] No SLURM_JOB_ID — walltime monitor disabled")
+core/websearch_tools.py:1: [hint_c] """Web search tools — SearXNG-powered search with human-in-the-loop approval.
+core/websearch_tools.py:5: [hint_c] - web_search: SearXNG HTTP search with mandatory approval gate
+core/websearch_tools.py:6: [hint_c] - fetch_url_content: URL content fetching with mandatory approval gate
+core/websearch_tools.py:8: [hint_c] Both tools use Chainlit's cl.AskActionMessage for approval dialogs.
+core/websearch_tools.py:9: [hint_c] An asyncio.Lock ensures only one approval dialog is active at a time.
+core/websearch_tools.py:11: [hint_c] Safety guarantee: No web request can happen without the user clicking Approve.
+core/websearch_tools.py:15: [hint_c] yet enabled (globe button OFF), the approval gate asks the user to enable
+core/websearch_tools.py:77: [hint_c] # ── Helper: Get or create a per-session approval lock ───────────────────
+core/websearch_tools.py:78: [hint_c] def _get_approval_lock() -> asyncio.Lock:
+core/websearch_tools.py:79: [hint_c] """Get or create a per-session asyncio.Lock for approval dialogs.
+core/websearch_tools.py:83: [hint_c] (e.g. fetch_url_content for 2 URLs), the approval dialogs are shown
+core/websearch_tools.py:86: [hint_c] lock = cl.user_session.get("websearch_approval_lock")
+core/websearch_tools.py:89: [hint_c] cl.user_session.set("websearch_approval_lock", lock)
+core/websearch_tools.py:115: [hint_c] # ── Helper: Run the approval gate (must be called under lock) ───────────
+core/websearch_tools.py:116: [hint_c] async def _approval_gate(query: str) -> str:
+core/websearch_tools.py:117: [hint_c] """Show approval dialog and return the approved query.
+core/websearch_tools.py:119: [hint_c] Returns the query string if approved, or raises ValueError if cancelled.
+core/websearch_tools.py:120: [hint_c] This is the ONLY path through which a search can be approved.
+core/websearch_tools.py:126: [hint_c] IMPORTANT: This function MUST be called while holding the approval lock

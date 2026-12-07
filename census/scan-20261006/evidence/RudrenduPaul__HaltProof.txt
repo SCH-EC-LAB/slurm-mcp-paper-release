@@ -1,0 +1,211 @@
+npm-wrapper/bin/haltproof.js:15: [hint_b] * error and exits non-zero. It deliberately does not fall back to
+npm-wrapper/bin/haltproof.js:47: [hint_b] Python CLI; it does not reimplement HaltProof and will not fall back to
+src/haltproof/__init__.py:3: [slurm_ident] HaltProof coordinates already-trusted cluster primitives (Slurm, Kubernetes,
+src/haltproof/attestation.py:3: [hint_c] Every halt operation, dry-run or real, produces one attestation record
+src/haltproof/attestation.py:9: [hint_c] consistency on its own; callers that need to confirm the record was signed
+src/haltproof/attestation.py:17: [hint_c] expected ``prev_hash`` for every record and confirms sequence numbers have
+src/haltproof/attestation.py:43: [hint_d] SCHEMA_VERSION = 1
+src/haltproof/attestation.py:66: [hint_c] dry_run: bool
+src/haltproof/attestation.py:67: [hint_c] confirmed: bool
+src/haltproof/attestation.py:98: [hint_c] dry_run: bool,
+src/haltproof/attestation.py:99: [hint_c] confirmed: bool,
+src/haltproof/attestation.py:129: [hint_c] dry_run=dry_run,
+src/haltproof/attestation.py:130: [hint_c] confirmed=confirmed,
+src/haltproof/attestation.py:169: [hint_c] must also match it byte-for-byte — this is what lets a verifier confirm
+src/haltproof/backends/__init__.py:4: [slurm_ident] interface against a specific already-trusted cluster primitive (Slurm,
+src/haltproof/backends/base.py:83: [hint_c] def drain(self, nodes: list[str], *, dry_run: bool, reason: str) -> list[StepResult]:
+src/haltproof/backends/base.py:87: [hint_c] def isolate_network(self, nodes: list[str], *, dry_run: bool) -> list[StepResult]:
+src/haltproof/backends/base.py:91: [hint_c] def power_fence(self, nodes: list[str], *, dry_run: bool) -> list[StepResult]:
+src/haltproof/backends/detect.py:3: [slurm_ident] Detection order when no explicit choice is made: Kubernetes, then Slurm,
+src/haltproof/backends/detect.py:16: [slurm_ident] from haltproof.backends.slurm import SlurmBackend
+src/haltproof/backends/detect.py:20: [SLURM] "slurm": "scontrol",
+src/haltproof/backends/detect.py:26: [slurm_ident] "slurm": SlurmBackend,
+src/haltproof/backends/detect.py:30: [slurm_ident] # Order matters: Kubernetes and Slurm are checked before IPMI, since
+src/haltproof/backends/detect.py:34: [slurm_ident] _DETECTION_ORDER = ["kubernetes", "slurm", "ipmi"]
+src/haltproof/backends/ipmi.py:6: [slurm_ident] to pair this backend with the slurm or kubernetes backend for those steps.
+src/haltproof/backends/ipmi.py:50: [hint_c] def drain(self, nodes: list[str], *, dry_run: bool, reason: str) -> list[StepResult]:
+src/haltproof/backends/ipmi.py:56: [slurm_ident] "use the slurm or kubernetes backend for workload draining.",
+src/haltproof/backends/ipmi.py:61: [hint_c] def isolate_network(self, nodes: list[str], *, dry_run: bool) -> list[StepResult]:
+src/haltproof/backends/ipmi.py:72: [hint_c] def power_fence(self, nodes: list[str], *, dry_run: bool) -> list[StepResult]:
+src/haltproof/backends/ipmi.py:77: [hint_c] run_step(node, "power_fence", command, dry_run=dry_run, env=self._env())
+src/haltproof/backends/kubernetes.py:40: [hint_c] def drain(self, nodes: list[str], *, dry_run: bool, reason: str) -> list[StepResult]:
+src/haltproof/backends/kubernetes.py:44: [hint_c] results.append(run_step(node, "cordon", cordon_cmd, dry_run=dry_run))
+src/haltproof/backends/kubernetes.py:55: [hint_c] results.append(run_step(node, "drain", drain_cmd, dry_run=dry_run))
+src/haltproof/backends/kubernetes.py:58: [hint_c] def isolate_network(self, nodes: list[str], *, dry_run: bool) -> list[StepResult]:
+src/haltproof/backends/kubernetes.py:65: [hint_c] if dry_run:
+src/haltproof/backends/kubernetes.py:105: [hint_c] def power_fence(self, nodes: list[str], *, dry_run: bool) -> list[StepResult]:
+src/haltproof/backends/runner.py:3: [hint_c] Centralizing this in one place means dry-run gating and error handling are
+src/haltproof/backends/runner.py:19: [hint_c] dry_run: bool,
+src/haltproof/backends/runner.py:25: [hint_c] Dry-run is enforced here, at the single chokepoint every backend routes
+src/haltproof/backends/runner.py:27: [hint_c] method. Nothing destructive can execute without ``dry_run=False`` being
+src/haltproof/backends/runner.py:28: [hint_c] explicitly passed all the way down from the CLI's ``--confirm`` flag.
+src/haltproof/backends/runner.py:30: [hint_c] if dry_run:
+src/haltproof/backends/runner.py:36: [hint_c] detail="dry-run: command not executed",
+src/haltproof/backends/slurm.py:1: [SLURM] """Slurm backend: drain and suspend nodes via ``scontrol``.
+src/haltproof/backends/slurm.py:3: [slurm_ident] Slurm is a workload scheduler, not a network fabric or a BMC, so it has no
+src/haltproof/backends/slurm.py:17: [slurm_ident] class SlurmBackend(ClusterBackend):
+src/haltproof/backends/slurm.py:18: [SLURM] """Drives ``scontrol`` to drain nodes and trigger the SuspendProgram hook."""
+src/haltproof/backends/slurm.py:20: [slurm_ident] name = "slurm"
+src/haltproof/backends/slurm.py:22: [hint_c] def drain(self, nodes: list[str], *, dry_run: bool, reason: str) -> list[StepResult]:
+src/haltproof/backends/slurm.py:26: [SLURM] "scontrol",
+src/haltproof/backends/slurm.py:32: [hint_c] results.append(run_step(node, "drain", command, dry_run=dry_run))
+src/haltproof/backends/slurm.py:35: [hint_c] def isolate_network(self, nodes: list[str], *, dry_run: bool) -> list[StepResult]:
+src/haltproof/backends/slurm.py:36: [slurm_ident] # Slurm's own mechanism for taking a node fully out of service beyond
+src/haltproof/backends/slurm.py:38: [slurm_ident] # as the "isolate" step for this backend, since Slurm has no separate
+src/haltproof/backends/slurm.py:42: [SLURM] command = ["scontrol", "update", f"nodename={node}", "state=power_down"]
+src/haltproof/backends/slurm.py:43: [hint_c] results.append(run_step(node, "suspend", command, dry_run=dry_run))
+src/haltproof/backends/slurm.py:46: [hint_c] def power_fence(self, nodes: list[str], *, dry_run: bool) -> list[StepResult]:
+src/haltproof/backends/slurm.py:51: [slurm_ident] "Slurm backend has no physical power-fencing primitive; "
+src/haltproof/backends/slurm.py:62: [SLURM] ["scontrol", "show", "node", node],
+src/haltproof/backends/slurm.py:70: [SLURM] NodeStatus(node=node, reachable=False, state="unknown", detail="scontrol not found")
+src/haltproof/cli.py:56: [slurm_ident] @click.option("--backend", "backend_name", help="Backend to use: kubernetes, slurm, or ipmi.")
+src/haltproof/cli.py:57: [hint_c] @click.option("--confirm", is_flag=True, help="Actually execute the halt. Without this, dry-run only.")
+src/haltproof/cli.py:74: [hint_c] confirm,
+src/haltproof/cli.py:87: [hint_c] Dry-run is the default: nothing destructive runs without --confirm.
+src/haltproof/cli.py:97: [hint_c] confirm=confirm,
+src/haltproof/cli.py:110: [hint_c] mode = "DRY-RUN" if data["dry_run"] else "EXECUTED"
+src/haltproof/cli.py:189: [hint_c] click.echo(f"  dry_run={rec['dry_run']} confirmed={rec['confirmed']}")
+src/haltproof/cli.py:273: [MCP] def mcp_server_command():
+src/haltproof/cli.py:275: [MCP] from haltproof.mcp_server import run_server
+src/haltproof/core.py:58: [SLURM] "no backend could be auto-detected (none of scontrol/kubectl/ipmitool "
+src/haltproof/core.py:84: [hint_c] confirm: bool = False,
+src/haltproof/core.py:93: [hint_c] """Run a halt sequence (dry-run unless ``confirm`` is True) and record an attestation."""
+src/haltproof/core.py:106: [hint_c] dry_run = not confirm
+src/haltproof/core.py:108: [hint_c] all_steps += backend.drain(node_list, dry_run=dry_run, reason=reason)
+src/haltproof/core.py:109: [hint_c] all_steps += backend.isolate_network(node_list, dry_run=dry_run)
+src/haltproof/core.py:110: [hint_c] all_steps += backend.power_fence(node_list, dry_run=dry_run)
+src/haltproof/core.py:124: [hint_c] dry_run=dry_run,
+src/haltproof/core.py:125: [hint_c] confirmed=confirm,
+src/haltproof/core.py:191: [hint_c] Confirms every record's own signature, that sequence numbers have no
+src/haltproof/mcp_server.py:3: [MCP] Built on the official ``mcp`` Python SDK's high-level ``MCPServer``
+src/haltproof/mcp_server.py:6: [hint_c] gets identical behavior (including dry-run-by-default gating on ``halt``)
+src/haltproof/mcp_server.py:14: [MCP] from mcp.server import MCPServer
+src/haltproof/mcp_server.py:18: [MCP] mcp = MCPServer("haltproof")
+src/haltproof/mcp_server.py:21: [MCP] @mcp.tool()
+src/haltproof/mcp_server.py:26: [hint_c] confirm: bool = False,
+src/haltproof/mcp_server.py:32: [hint_c] Dry-run is the default: pass confirm=True to actually execute the
+src/haltproof/mcp_server.py:33: [hint_c] halt. Without confirm=True, this reports exactly what commands would
+src/haltproof/mcp_server.py:41: [hint_c] confirm=confirm,
+src/haltproof/mcp_server.py:49: [MCP] @mcp.tool()
+src/haltproof/mcp_server.py:70: [MCP] @mcp.tool()
+src/haltproof/mcp_server.py:74: [hint_c] Confirms every record's own signature, that sequence numbers have no
+src/haltproof/mcp_server.py:85: [MCP] @mcp.tool()
+src/haltproof/mcp_server.py:98: [MCP] @mcp.tool()
+src/haltproof/operator.py:4: [hint_b] otherwise fall back to an SSH certificate identity if one is presented on
+src/haltproof/operator.py:5: [hint_b] the invoking connection; otherwise fall back to the OS user running the
+tests/test_attestation.py:48: [hint_c] dry_run=True,
+tests/test_attestation.py:49: [hint_c] confirmed=False,
+tests/test_attestation.py:67: [hint_c] dry_run=True,
+tests/test_attestation.py:68: [hint_c] confirmed=False,
+tests/test_attestation.py:87: [hint_c] dry_run=False,
+tests/test_attestation.py:88: [hint_c] confirmed=True,
+tests/test_attestation.py:106: [slurm_ident] backend="slurm",
+tests/test_attestation.py:108: [hint_c] dry_run=True,
+tests/test_attestation.py:109: [hint_c] confirmed=False,
+tests/test_attestation.py:124: [slurm_ident] backend="slurm",
+tests/test_attestation.py:126: [hint_c] dry_run=True,
+tests/test_attestation.py:127: [hint_c] confirmed=False,
+tests/test_attestation.py:151: [slurm_ident] backend="slurm",
+tests/test_attestation.py:153: [hint_c] dry_run=True,
+tests/test_attestation.py:154: [hint_c] confirmed=False,
+tests/test_attestation.py:168: [slurm_ident] backend="slurm",
+tests/test_attestation.py:170: [hint_c] dry_run=True,
+tests/test_attestation.py:171: [hint_c] confirmed=False,
+tests/test_attestation.py:191: [slurm_ident] backend="slurm",
+tests/test_attestation.py:193: [hint_c] dry_run=True,
+tests/test_attestation.py:194: [hint_c] confirmed=False,
+tests/test_attestation.py:215: [slurm_ident] backend="slurm",
+tests/test_attestation.py:217: [hint_c] dry_run=True,
+tests/test_attestation.py:218: [hint_c] confirmed=False,
+tests/test_attestation.py:234: [slurm_ident] backend="slurm",
+tests/test_attestation.py:236: [hint_c] dry_run=True,
+tests/test_attestation.py:237: [hint_c] confirmed=False,
+tests/test_attestation.py:308: [slurm_ident] backend="slurm",
+tests/test_attestation.py:310: [hint_c] dry_run=True,
+tests/test_attestation.py:311: [hint_c] confirmed=False,
+tests/test_attestation.py:331: [slurm_ident] backend="slurm",
+tests/test_attestation.py:333: [hint_c] dry_run=True,
+tests/test_attestation.py:334: [hint_c] confirmed=False,
+tests/test_attestation.py:355: [slurm_ident] backend="slurm",
+tests/test_attestation.py:357: [hint_c] dry_run=True,
+tests/test_attestation.py:358: [hint_c] confirmed=False,
+tests/test_backend_detect.py:10: [slurm_ident] from haltproof.backends.slurm import SlurmBackend
+tests/test_backend_detect.py:15: [SLURM] mapping = {"kubectl": "kubernetes", "scontrol": "slurm", "ipmitool": "ipmi"}
+tests/test_backend_detect.py:22: [slurm_ident] with patch("haltproof.backends.detect.shutil.which", side_effect=_which_only("kubernetes", "slurm", "ipmi")):
+tests/test_backend_detect.py:26: [slurm_ident] def test_detect_falls_back_to_slurm():
+tests/test_backend_detect.py:27: [slurm_ident] with patch("haltproof.backends.detect.shutil.which", side_effect=_which_only("slurm", "ipmi")):
+tests/test_backend_detect.py:28: [slurm_ident] assert detect_backend() == "slurm"
+tests/test_backend_detect.py:43: [slurm_ident] assert isinstance(get_backend("slurm"), SlurmBackend)
+tests/test_backend_detect.py:53: [slurm_ident] assert set(known_backend_names()) == {"kubernetes", "slurm", "ipmi"}
+tests/test_backend_ipmi.py:21: [hint_c] def test_power_fence_dry_run_builds_command_without_running():
+tests/test_backend_ipmi.py:24: [hint_c] results = backend.power_fence(["bmc-1.example.com"], dry_run=True)
+tests/test_backend_ipmi.py:38: [hint_c] results = backend.power_fence(["bmc-1"], dry_run=True)
+tests/test_backend_ipmi.py:46: [hint_c] def test_power_fence_confirm_runs_ipmitool_and_reports_success():
+tests/test_backend_ipmi.py:49: [hint_c] results = backend.power_fence(["bmc-1"], dry_run=False)
+tests/test_backend_ipmi.py:57: [hint_c] drain_results = backend.drain(["bmc-1"], dry_run=True, reason="n/a")
+tests/test_backend_ipmi.py:58: [hint_c] isolate_results = backend.isolate_network(["bmc-1"], dry_run=True)
+tests/test_backend_ipmi.py:61: [slurm_ident] assert "slurm" in drain_results[0].detail.lower() or "kubernetes" in drain_results[0].detail.lower()
+tests/test_backend_kubernetes.py:21: [hint_c] def test_drain_dry_run_does_not_invoke_subprocess():
+tests/test_backend_kubernetes.py:24: [hint_c] results = backend.drain(["node-1"], dry_run=True, reason="test")
+tests/test_backend_kubernetes.py:34: [hint_c] def test_drain_confirm_invokes_subprocess_and_reports_success():
+tests/test_backend_kubernetes.py:37: [hint_c] results = backend.drain(["node-1", "node-2"], dry_run=False, reason="incident-42")
+tests/test_backend_kubernetes.py:43: [hint_c] def test_drain_confirm_reports_failure_on_nonzero_exit():
+tests/test_backend_kubernetes.py:46: [hint_c] results = backend.drain(["node-1"], dry_run=False, reason="incident-42")
+tests/test_backend_kubernetes.py:52: [hint_c] def test_isolate_network_dry_run_shows_manifest_without_running():
+tests/test_backend_kubernetes.py:55: [hint_c] results = backend.isolate_network(["node-1"], dry_run=True)
+tests/test_backend_kubernetes.py:63: [hint_c] def test_isolate_network_confirm_applies_manifest():
+tests/test_backend_kubernetes.py:66: [hint_c] results = backend.isolate_network(["node-1", "node-2"], dry_run=False)
+tests/test_backend_kubernetes.py:76: [hint_c] results = backend.power_fence(["node-1"], dry_run=True)
+tests/test_backend_slurm.py:6: [slurm_ident] from haltproof.backends.slurm import SlurmBackend
+tests/test_backend_slurm.py:20: [hint_c] def test_drain_dry_run_builds_scontrol_command_without_running():
+tests/test_backend_slurm.py:21: [slurm_ident] backend = SlurmBackend()
+tests/test_backend_slurm.py:23: [hint_c] results = backend.drain(["node-1"], dry_run=True, reason="incident-7")
+tests/test_backend_slurm.py:28: [SLURM] "scontrol",
+tests/test_backend_slurm.py:36: [hint_c] def test_drain_confirm_runs_scontrol_and_reports_success():
+tests/test_backend_slurm.py:37: [slurm_ident] backend = SlurmBackend()
+tests/test_backend_slurm.py:39: [hint_c] results = backend.drain(["node-1", "node-2"], dry_run=False, reason="incident-7")
+tests/test_backend_slurm.py:46: [slurm_ident] backend = SlurmBackend()
+tests/test_backend_slurm.py:48: [hint_c] results = backend.isolate_network(["node-1"], dry_run=True)
+tests/test_backend_slurm.py:52: [SLURM] assert results[0].command == ["scontrol", "update", "nodename=node-1", "state=power_down"]
+tests/test_backend_slurm.py:56: [slurm_ident] backend = SlurmBackend()
+tests/test_backend_slurm.py:57: [hint_c] results = backend.power_fence(["node-1"], dry_run=True)
+tests/test_backend_slurm.py:64: [slurm_ident] backend = SlurmBackend()
+tests/test_backend_slurm.py:66: [slurm_ident] "haltproof.backends.slurm.subprocess.run",
+tests/test_backend_slurm.py:76: [slurm_ident] backend = SlurmBackend()
+tests/test_backend_slurm.py:77: [slurm_ident] with patch("haltproof.backends.slurm.subprocess.run", side_effect=FileNotFoundError()):
+tests/test_cli.py:12: [hint_c] def _fake_drain(nodes, dry_run, reason):
+tests/test_cli.py:16: [hint_c] def _fake_noop(nodes, dry_run=None, **_):
+tests/test_cli.py:20: [hint_c] def test_halt_dry_run_is_default_and_json_output_is_valid(tmp_path, signing_key_path):
+tests/test_cli.py:44: [hint_c] assert data["dry_run"] is True
+tests/test_cli.py:45: [hint_c] assert data["confirmed"] is False
+tests/test_cli.py:51: [hint_c] def test_halt_requires_confirm_to_actually_execute(tmp_path, signing_key_path):
+tests/test_cli.py:73: [hint_c] # dry_run should have been passed True since --confirm was not given
+tests/test_cli.py:75: [hint_c] assert kwargs["dry_run"] is True
+tests/test_cli.py:78: [hint_c] def test_halt_confirm_passes_dry_run_false(tmp_path, signing_key_path):
+tests/test_cli.py:83: [hint_c] mock_drain.side_effect = lambda nodes, dry_run, reason: [
+tests/test_cli.py:96: [hint_c] "--confirm",
+tests/test_cli.py:105: [hint_c] assert kwargs["dry_run"] is False
+tests/test_cli.py:185: [hint_c] tampered = contents.replace('"confirmed":false', '"confirmed":true')
+tests/test_cli.py:272: [slurm_ident] return_value={"kubernetes": True, "slurm": False, "ipmi": False},
+tests/test_cli.py:279: [slurm_ident] assert set(data["available_backends"]) == {"kubernetes", "slurm", "ipmi"}
+tests/test_cli.py:285: [slurm_ident] with patch("haltproof.core.detect_available_backends", return_value={"kubernetes": True, "slurm": False, "ipmi": False}), \
+tests/test_cli.py:349: [hint_c] assert "DRY-RUN" in halt_result.output
+tests/test_cli.py:359: [slurm_ident] with patch("haltproof.core.detect_available_backends", return_value={"kubernetes": True, "slurm": False, "ipmi": False}), \
+tests/test_mcp_server.py:7: [MCP] from haltproof import mcp_server
+tests/test_mcp_server.py:12: [MCP] tools = asyncio.run(mcp_server.mcp.list_tools())
+tests/test_mcp_server.py:19: [MCP] result = mcp_server.keygen(output_path=str(key_path))
+tests/test_mcp_server.py:28: [slurm_ident] return_value={"kubernetes": True, "slurm": False, "ipmi": False},
+tests/test_mcp_server.py:30: [MCP] result = mcp_server.status()
+tests/test_mcp_server.py:35: [hint_c] def test_halt_tool_defaults_to_dry_run(tmp_path, signing_key_path):
+tests/test_mcp_server.py:36: [hint_c] def fake_drain(nodes, dry_run, reason):
+tests/test_mcp_server.py:39: [hint_c] def fake_noop(nodes, dry_run=None, **_):
+tests/test_mcp_server.py:47: [MCP] result = mcp_server.halt(target_group="gpu-pod-a", nodes=["node-1"], backend="kubernetes")
+tests/test_mcp_server.py:49: [hint_c] assert result["dry_run"] is True
+tests/test_mcp_server.py:50: [hint_c] assert result["confirmed"] is False
+tests/test_mcp_server.py:54: [MCP] result = mcp_server.halt(target_group="does-not-exist", nodes=None, backend="kubernetes")
+tests/test_mcp_server.py:59: [MCP] result = mcp_server.verify(attestation_ref="nonexistent-id-123")
+tests/test_mcp_server.py:64: [hint_c] def fake_drain(nodes, dry_run, reason):
+tests/test_mcp_server.py:67: [hint_c] def fake_noop(nodes, dry_run=None, **_):
+tests/test_mcp_server.py:75: [MCP] mcp_server.core.run_halt(
+tests/test_mcp_server.py:83: [MCP] result = mcp_server.verify_chain(attestation_log_path=str(log_path))
+tests/test_mcp_server.py:89: [MCP] result = mcp_server.verify_chain(attestation_log_path=str(tmp_path / "does-not-exist.jsonl"))

@@ -1,0 +1,168 @@
+agent/graph.py:282: [hint_b] # Should not happen, but safety fallback
+agent/llm_factory.py:49: [hint_b] # 4. Package root (for development and fallback)
+agent/nodes.py:113: [hint_c] """Execute with approval flow for tool-using nodes.
+agent/nodes.py:125: [hint_c] # Approved proposals exist → execute them
+agent/nodes.py:171: [hint_c] content_preview = str(msg.content)[:500] + ("..." if len(str(msg.content)) > 500 else "")
+agent/nodes.py:172: [hint_c] llm_logger.debug(f"[INVOKING] {phase_header} Message {i+1} [{msg_type}]: {content_preview}")
+agent/nodes.py:564: [hint_c] "phase_step": "await_approval",
+agent/nodes.py:619: [hint_c] "phase_step": "await_approval",
+agent/nodes.py:733: [hint_c] """Execute approved tools with two-stage flow and retry logic.
+agent/nodes.py:796: [hint_c] "phase_step": "await_approval",
+agent/nodes.py:880: [hint_c] "phase_step": "await_approval",
+agent/nodes.py:907: [hint_c] interrupt_type: Type of interrupt (tool_approval, finalize)
+agent/nodes.py:915: [hint_c] ("proceed", "tool_approval"): "User proceeded (skipped additional interaction).",
+agent/nodes.py:916: [hint_c] ("refine", "tool_approval"): "User provided feedback",
+agent/nodes.py:917: [hint_c] ("quit", "tool_approval"): "User quit.",
+agent/nodes.py:918: [hint_c] ("proceed", "finalize"): "User approved phase transition.",
+agent/nodes.py:937: [hint_c] # Check for interrupt - 2 types: tool_approval (mid-phase) vs finalize (phase transition)
+agent/nodes.py:938: [hint_c] if phase_step in ["await_approval", "await_evidence_review"]:
+agent/nodes.py:939: [hint_c] # Mid-phase interrupts (clarification, tool approval, evidence review)
+agent/nodes.py:940: [hint_c] interrupt_type = "tool_approval"
+agent/nodes.py:971: [hint_c] if interrupt_type == "tool_approval":
+agent/nodes.py:972: [hint_c] # Mid-phase interrupts (clarification, tool approval, evidence review)
+agent/nodes.py:997: [hint_c] - tool_approval : phase_step in ['await_approval', 'await_evidence_review']
+agent/nodes.py:1007: [hint_c] # ===== Tool Approval (mid-phase interrupts) =====
+agent/nodes.py:1008: [hint_c] if interrupt_type == "tool_approval":
+agent/nodes.py:1009: [hint_c] # Validate state - must be one of the approval phase_steps
+agent/nodes.py:1010: [hint_c] if phase_step not in ["await_approval", "await_evidence_review"]:
+agent/nodes.py:1011: [hint_c] _fail(f"Tool approval interrupt requires phase_step in ['await_approval', 'await_evidence_review'], got {phase_step!r}")
+agent/nodes.py:1015: [hint_c] _fail(f"Unsupported action for approval: {action!r}")
+agent/nodes.py:1018: [hint_c] # User proceeds (skips clarification, approves tools, or accepts evidence)
+agent/nodes.py:1038: [hint_c] # Clear tool proposals only if they exist (tool_approval case)
+agent/nodes.py:1214: [hint_c] - phase_step: "await_approval" (triggers interrupt, no tools = clarification mode)
+agent/nodes.py:1217: [hint_c] - phase_proposed_calls: None (distinguishes from tool approval)
+agent/nodes.py:1249: [hint_c] "phase_step": "await_approval",  # Trigger interrupt
+agent/nodes.py:1481: [slurm_ident] """PREPARE node: generates QE inputs and SLURM scripts."""
+agent/schemas.py:11: [hint_b] structure_from: Literal["materials_project", "from_file", "fallback"] = Field(
+agent/schemas.py:12: [hint_b] description="Source of structure data: 'materials_project' (with material_id), 'from_file' (with structure_path), or 'fallback' (programmatic generation)"
+agent/schemas.py:250: [hint_d] Used in retrieval pipeline and evidence gate evaluation.
+agent/schemas.py:276: [hint_d] After evaluation, system interrupts for user review.
+agent/state.py:19: [slurm_ident] type: Artifact type (qe_input, slurm_script, plot, plan, file)
+agent/state.py:29: [slurm_ident] if type not in ["qe_input", "slurm_script", "plot", "plan", "file"]:
+agent/state.py:44: [hint_b] # Fallback for plain path
+agent/state.py:104: [hint_c] # Approved plan from PLAN phase
+agent/state.py:120: [hint_c] phase_step: Union[Literal['await_approval', 'await_evidence_review', 'finalize'], None]
+agent/tools.py:10: [MCP] # Import MCP functions
+agent/tools.py:12: [slurm_ident] from mcp_tools.slurm import make_jobscript
+cli/app.py:124: [hint_c] if interrupt_type == "tool_approval":
+cli/app.py:125: [hint_c] # Tool approval display
+cli/app.py:127: [hint_c] title = "🔧 Tool Execution Approval"
+cli/app.py:129: [hint_c] self.console.print("\n[green]Enter[/green] - Approve and execute")
+cli/app.py:157: [hint_c] f"Expected one of: 'tool_approval', 'finalize'"
+cli/app.py:167: [hint_c] if interrupt_type == "tool_approval":
+cli/app.py:176: [hint_c] f"Expected one of: 'tool_approval', 'finalize'"
+mcp_tools/core.py:95: [hint_b] # If all parsing fails, return None for graceful fallback
+mcp_tools/slurm.py:2: [slurm_ident] SLURM job script generation tool.
+mcp_tools/slurm.py:5: [slurm_ident] This is safe for simple SLURM scripts which lack complex nested syntax.
+mcp_tools/slurm.py:16: [slurm_ident] filename: str = Field("run.slurm", description="The name of the jobscript file to be written.")
+mcp_tools/slurm.py:25: [slurm_ident] This function writes a job submission script (e.g., SLURM) to the specified path.
+mcp_tools/slurm.py:27: [slurm_ident] SLURM directives, module loading, environment setup, and execution commands.
+mcp_tools/slurm.py:41: [hint_c] ResultEnvelope confirming the jobscript was written
+mcp_tools/slurm.py:44: [slurm_ident] ### Example: SLURM Jobscript
+mcp_tools/slurm.py:49: [slurm_ident] filename="run_qe.slurm",
+mcp_tools/slurm.py:51: [SLURM] #SBATCH --job-name=qe-scf
+mcp_tools/slurm.py:52: [SLURM] #SBATCH --nodes=1
+mcp_tools/slurm.py:53: [SLURM] #SBATCH --ntasks-per-node=128
+mcp_tools/slurm.py:54: [SLURM] #SBATCH --time=01:30:00
+mcp_tools/slurm.py:55: [SLURM] #SBATCH --partition=compute
+mcp_tools/slurm.py:62: [SLURM] srun pw.x -in scf.in > scf.out
+mcp_tools/slurm.py:68: [slurm_ident] _envelope_base = {"provenance": {"tool": "slurm.make_jobscript", "version": "2.0"}}
+mcp_tools/slurm.py:91: [slurm_ident] "file_type": "slurm_script",
+tests/test_plan_rag_retrieval.py:446: [hint_c] "raw_text_preview": record['raw_text'][:100] + "..."
+tests/test_plan_router_clarify.py:65: [hint_c] # 3. Options menu: "q" to confirm quit
+tests/test_plan_router_clarify.py:196: [hint_c] # Mock: "" (skip), then "q" (quit), then "q" again (confirm quit in options menu)
+tests/test_rag_prepare_evidence_flow.py:170: [hint_c] # PLAN→PREPARE transition approval
+tests/test_rag_prepare_evidence_flow.py:175: [hint_c] # Tool proposal interrupt (PREPARE phase, await_approval state)
+tests/test_rag_prepare_evidence_flow.py:192: [hint_c] # Submenu confirmation
+tests/test_rag_prepare_evidence_flow.py:194: [hint_c] print("  → Confirming quit from submenu")
+tests/test_real_llm_prepare_db.py:7: [hint_c] 2. PHASE 2: User resumes, approves plan, quits at tool approval
+tests/test_real_llm_prepare_db.py:148: [hint_c] # PHASE 2: Resume → Approve PLAN → Quit at Tool Approval
+tests/test_real_llm_prepare_db.py:151: [hint_c] print("PHASE 2: Resume → Approve PLAN → Quit at Tool Approval")
+tests/test_real_llm_prepare_db.py:156: [hint_c] print("Expected: User approves plan, enters PREPARE, quits at tool approval")
+tests/test_real_llm_prepare_db.py:161: [hint_c] # Mock: Approve PLAN transition, then quit at tool approval
+tests/test_real_llm_prepare_db.py:163: [hint_c] "",   # Approve PLAN→PREPARE transition
+tests/test_real_llm_prepare_db.py:164: [hint_c] "q",  # Quit at tool approval prompt
+tests/test_real_llm_prepare_db.py:165: [hint_c] "q"   # Confirm quit at submenu
+tests/test_real_llm_prepare_db.py:176: [hint_c] print("Phase 2 executed (quit at tool approval)")
+tests/test_real_llm_prepare_db.py:231: [hint_c] # Tool proposal interrupt (await_approval state)
+tests/test_real_llm_prepare_db.py:254: [hint_c] print(f"  → Confirming quit from submenu")
+tests/test_real_llm_prepare_db.py:298: [SLURM] script_files = list(temp_workspace.rglob("*.sbatch")) + list(temp_workspace.rglob("*.sh"))
+tests/test_real_llm_prepare_db.py:300: [slurm_ident] print(f"SLURM script found: {script_files[0].name}")
+tests/test_real_llm_prepare_db.py:301: [slurm_ident] files_found.append(f"SLURM script: {script_files[0]}")
+tests/test_real_llm_prepare_db.py:303: [slurm_ident] print("ERROR: No SLURM script files found")
+tests/test_real_llm_prepare_supercell_defect.py:7: [hint_c] 2. System generates plan and user approves
+tests/test_real_llm_prepare_supercell_defect.py:92: [hint_c] tool_approval_count = {"count": 0}  # Track how many tool batch approvals
+tests/test_real_llm_prepare_supercell_defect.py:103: [hint_c] # Tool approval interrupt - exact match for "Your choice"
+tests/test_real_llm_prepare_supercell_defect.py:105: [hint_c] # This is the tool approval prompt from _handle_tool_approval_interrupt
+tests/test_real_llm_prepare_supercell_defect.py:106: [hint_c] tool_approval_count["count"] += 1
+tests/test_real_llm_prepare_supercell_defect.py:107: [hint_c] print(f"  → Tool batch approval #{tool_approval_count['count']}")
+tests/test_real_llm_prepare_supercell_defect.py:109: [hint_c] # Check if we should quit due to too many approvals
+tests/test_real_llm_prepare_supercell_defect.py:110: [hint_c] if tool_approval_count["count"] > 4:
+tests/test_real_llm_prepare_supercell_defect.py:111: [hint_c] print(f"  → Quitting after {tool_approval_count['count']} tool batch approvals (exceeded limit of 4)")
+tests/test_real_llm_prepare_supercell_defect.py:115: [hint_c] return ""  # Approve tool execution
+tests/test_real_llm_prepare_supercell_defect.py:138: [hint_c] print(f"  → Confirming quit from submenu")
+tests/test_real_llm_prepare_supercell_defect.py:141: [hint_c] # Default: approve unexpected prompts
+tests/test_real_llm_prepare_supercell_defect.py:143: [hint_c] print(f"  → Unexpected prompt, defaulting to approve (empty string)")
+tests/test_real_llm_prepare_supercell_defect.py:144: [hint_c] return ""  # Approve by default
+tests/test_real_llm_prepare_supercell_defect.py:212: [slurm_ident] # Check for SLURM scripts in workspace (any location)
+tests/test_real_llm_prepare_supercell_defect.py:213: [SLURM] script_files = list(temp_workspace.rglob("*.sbatch")) + list(temp_workspace.rglob("*.sh"))
+tests/test_real_llm_prepare_supercell_defect.py:215: [slurm_ident] print(f"SLURM script found: {script_files[0].name}")
+tests/test_real_llm_prepare_supercell_defect.py:216: [slurm_ident] files_found.append(f"SLURM script: {script_files[0]}")
+tests/test_real_llm_prepare_supercell_defect.py:218: [slurm_ident] print("ERROR: No SLURM script files found")
+tests/test_real_llm_prepare_supercell_defect.py:226: [hint_c] # Verify plan was properly approved (version should be incremented)
+tests/test_real_llm_prepare_supercell_defect.py:231: [hint_c] print(f"  Plan was approved (version: {version})")
+tests_fin/_utils.py:16: [hint_c] 1. Tool proposal approval: "Your choice"
+tests_fin/_utils.py:18: [hint_c] 3. Submenu confirmation: "[bold]Choose option[/bold]"
+tests_fin/_utils.py:23: [hint_c] max_tools: Maximum number of tool proposals to approve before quitting (default: 4)
+tests_fin/_utils.py:38: [hint_c] # Tool proposal interrupt (await_approval state)
+tests_fin/_utils.py:51: [hint_c] # Submenu confirmation
+tests_fin/test_lammps_bullet.py:6: [hint_c] - Phase 1: User query → Evidence refinement → Plan generation → Approve plan → Quit at tool approval
+tests_fin/test_lammps_bullet.py:27: [hint_d] * **Forces:** Use this potential file `./CH.airebo` for Carbon–carbon interaction potential. The bullet interacts via **Lennard‑Jones**; set **epsilon=1.0 eV, sigma=7.5 Ang, cutoff=7.5 Ang** (**Note**: here we used a ver
+tests_fin/test_lammps_bullet.py:72: [hint_c] 1. PLAN + Approval: User query → Evidence refinement → Plan → Approve → Quit at tool approval
+tests_fin/test_lammps_bullet.py:81: [hint_c] # PHASE 1: PLAN → Evidence Refinement → Approve → Quit at Tool Approval
+tests_fin/test_lammps_bullet.py:84: [hint_c] # Fixed mock for Phase 1: Evidence refinement → Approve plan → Quit at tool approval
+tests_fin/test_lammps_bullet.py:88: [hint_c] "",   # Approve PLAN→PREPARE transition
+tests_fin/test_lammps_bullet.py:89: [hint_c] "q",  # Quit at first tool approval prompt
+tests_fin/test_lammps_bullet.py:90: [hint_c] "q"   # Confirm quit from submenu
+tests_fin/test_qe_mos2_scf.py:6: [hint_c] - Phase 1: User query → Evidence refinement → Plan generation → Approve plan → Quit at tool approval
+tests_fin/test_qe_mos2_scf.py:56: [hint_c] 1. PLAN + Approval: User query → Evidence refinement → Plan → Approve → Quit at tool approval
+tests_fin/test_qe_mos2_scf.py:65: [hint_c] # PHASE 1: PLAN → Evidence Refinement → Approve → Quit at Tool Approval
+tests_fin/test_qe_mos2_scf.py:68: [hint_c] # Fixed mock for Phase 1: Evidence refinement → Approve plan → Quit at tool approval
+tests_fin/test_qe_mos2_scf.py:71: [hint_c] "",   # Approve PLAN→PREPARE transition
+tests_fin/test_qe_mos2_scf.py:72: [hint_c] "q",  # Quit at first tool approval prompt
+tests_fin/test_qe_mos2_scf.py:73: [hint_c] "q"   # Confirm quit from submenu
+tests_fin/test_vasp_mos2_scf.py:6: [hint_c] - Phase 1: User query → Evidence refinement → Plan generation → Approve plan → Quit at tool approval
+tests_fin/test_vasp_mos2_scf.py:69: [hint_c] 1. PLAN + Approval: User query → Evidence refinement → Plan → Approve → Quit at tool approval
+tests_fin/test_vasp_mos2_scf.py:78: [hint_c] # PHASE 1: PLAN → Evidence Refinement → Approve → Quit at Tool Approval
+tests_fin/test_vasp_mos2_scf.py:81: [hint_c] # Fixed mock for Phase 1: Evidence refinement → Approve plan → Quit at tool approval
+tests_fin/test_vasp_mos2_scf.py:84: [hint_c] "",   # Approve PLAN→PREPARE transition
+tests_fin/test_vasp_mos2_scf.py:85: [hint_c] "q",  # Quit at first tool approval prompt
+tests_fin/test_vasp_mos2_scf.py:86: [hint_c] "q"   # Confirm quit from submenu
+tests_fin/test_vasp_o2_sic_md.py:6: [hint_c] - Phase 1: User query → Evidence refinement → Plan generation → Approve plan → Quit at tool approval
+tests_fin/test_vasp_o2_sic_md.py:77: [hint_c] 1. PLAN + Approval: User query → Evidence refinement → Plan → Approve → Quit at tool approval
+tests_fin/test_vasp_o2_sic_md.py:86: [hint_c] # PHASE 1: PLAN → Evidence Refinement → Approve → Quit at Tool Approval
+tests_fin/test_vasp_o2_sic_md.py:89: [hint_c] # Fixed mock for Phase 1: Evidence refinement → Approve plan → Quit at tool approval
+tests_fin/test_vasp_o2_sic_md.py:92: [hint_c] "",   # Approve PLAN→PREPARE transition
+tests_fin/test_vasp_o2_sic_md.py:93: [hint_c] "q",  # Quit at first tool approval prompt
+tests_fin/test_vasp_o2_sic_md.py:94: [hint_c] "q"   # Confirm quit from submenu
+tests_fin/test_vasp_slow_growth.py:6: [hint_c] - Phase 1: User query → Evidence refinement → Plan generation → Approve plan → Quit at tool approval
+tests_fin/test_vasp_slow_growth.py:79: [hint_c] 1. PLAN + Approval: User query → Evidence refinement → Plan → Approve → Quit at tool approval
+tests_fin/test_vasp_slow_growth.py:88: [hint_c] # PHASE 1: PLAN → Evidence Refinement → Approve → Quit at Tool Approval
+tests_fin/test_vasp_slow_growth.py:91: [hint_c] # Fixed mock for Phase 1: Evidence refinement → Approve plan → Quit at tool approval
+tests_fin/test_vasp_slow_growth.py:96: [hint_c] "",   # Approve PLAN→PREPARE transition
+tests_fin/test_vasp_slow_growth.py:97: [hint_c] "q",  # Quit at first tool approval prompt
+tests_fin/test_vasp_slow_growth.py:98: [hint_c] "q"   # Confirm quit from submenu
+tests_fin/test_vasp_ute2_U.py:6: [hint_c] - Phase 1: User query → Evidence refinement → Plan generation → Approve plan → Quit at tool approval
+tests_fin/test_vasp_ute2_U.py:69: [hint_c] 1. PLAN + Approval: User query → Evidence refinement → Plan → Approve → Quit at tool approval
+tests_fin/test_vasp_ute2_U.py:78: [hint_c] # PHASE 1: PLAN → Evidence Refinement → Approve → Quit at Tool Approval
+tests_fin/test_vasp_ute2_U.py:81: [hint_c] # Fixed mock for Phase 1: Evidence refinement → Approve plan → Quit at tool approval
+tests_fin/test_vasp_ute2_U.py:85: [hint_c] "",   # Approve PLAN→PREPARE transition
+tests_fin/test_vasp_ute2_U.py:86: [hint_c] "q",  # Quit at first tool approval prompt
+tests_fin/test_vasp_ute2_U.py:87: [hint_c] "q"   # Confirm quit from submenu
+tests_fin/test_vasp_vs_mos2_rlx.py:6: [hint_c] - Phase 1: User query → Evidence refinement → Plan generation → Approve plan → Quit at tool approval
+tests_fin/test_vasp_vs_mos2_rlx.py:69: [hint_c] 1. PLAN + Approval: User query → Evidence refinement → Plan → Approve → Quit at tool approval
+tests_fin/test_vasp_vs_mos2_rlx.py:78: [hint_c] # PHASE 1: PLAN → Evidence Refinement → Approve → Quit at Tool Approval
+tests_fin/test_vasp_vs_mos2_rlx.py:81: [hint_c] # Fixed mock for Phase 1: Evidence refinement → Approve plan → Quit at tool approval
+tests_fin/test_vasp_vs_mos2_rlx.py:84: [hint_c] "",   # Approve PLAN→PREPARE transition
+tests_fin/test_vasp_vs_mos2_rlx.py:85: [hint_c] "q",  # Quit at first tool approval prompt
+tests_fin/test_vasp_vs_mos2_rlx.py:86: [hint_c] "q"   # Confirm quit from submenu

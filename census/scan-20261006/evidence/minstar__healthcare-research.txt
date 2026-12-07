@@ -1,0 +1,348 @@
+evaluation/mcp_format.py:1: [hint_d] """Export refined questions to MCP benchmark format.
+evaluation/mcp_format.py:4: [hint_d] 1. MCP-Atlas style evaluation (tool-augmented QA)
+evaluation/mcp_format.py:5: [hint_d] 2. Standard QA benchmark (HuggingFace datasets)
+evaluation/mcp_format.py:29: [hint_d] def to_mcp_benchmark(questions: list[dict], output_dir: Path) -> Path:
+evaluation/mcp_format.py:30: [hint_d] """Convert to MCP-Atlas compatible benchmark format.
+evaluation/mcp_format.py:81: [hint_d] logger.info(f"Exported {len(tasks)} MCP benchmark tasks to {out_path}")
+harness/completion_runner.py:1: [hint_d] """Run a model against benchmark tasks with MCP tool access."""
+harness/completion_runner.py:14: [MCP] from .mcp_tools import MCPToolRegistry
+harness/completion_runner.py:49: [MCP] def __init__(self, model: str, registry: MCPToolRegistry, tool_schemas: list[dict]) -> None:
+harness/completion_runner.py:69: [MCP] registry: MCPToolRegistry,
+harness/completion_runner.py:95: [hint_d] total_completion = 0
+harness/completion_runner.py:162: [hint_c] "result_preview": json.dumps(result.get("results", ""), default=str)[:500],
+harness/completion_runner.py:199: [hint_c] # openai/gpt-5.5 -> OpenAI OR Azure; google/gemini-3.1-pro-preview -> Google OR
+harness/completion_runner.py:203: [hint_b] # forbid fallback. No-op for every other model, so other experiments are unaffected.
+harness/completion_runner.py:206: [hint_c] "openrouter/google/gemini-3.1-pro-preview": ["Google AI Studio"],
+harness/completion_runner.py:212: [hint_b] return {"provider": {"order": order, "allow_fallbacks": False}} if order else {}
+harness/completion_runner.py:232: [hint_d] total_completion = 0
+harness/completion_runner.py:313: [hint_c] "result_preview": json.dumps(result.get("results", ""), default=str)[:500],
+harness/completion_runner.py:443: [hint_c] "result_preview": "(not executed — claude CLI single-shot mode)",
+harness/completion_runner.py:499: [MCP] registry: MCPToolRegistry,
+harness/completion_runner.py:540: [MCP] registry: MCPToolRegistry | None = None,
+harness/completion_runner.py:547: [MCP] registry: MCPToolRegistry instance (created if not provided).
+harness/completion_runner.py:553: [MCP] registry = MCPToolRegistry()
+harness/completion_runner.py:593: [MCP] registry: MCPToolRegistry | None = None,
+harness/completion_runner.py:606: [MCP] registry = MCPToolRegistry()
+harness/judge.py:1: [hint_d] """LLM-as-judge evaluation comparing model answer against gold answer."""
+harness/judge.py:24: [hint_d] You are a medical research evaluation expert. You will be given:
+harness/judge.py:321: [hint_c] preview = tc.get("result_preview", "")
+harness/judge.py:322: [hint_c] if preview:
+harness/judge.py:323: [hint_c] lines.append(f"   Result preview: {preview[:200]}")
+harness/mcp_tools.py:53: [MCP] class MCPTool(ABC):
+harness/mcp_tools.py:89: [hint_b] # can land mid-string/array → "Unterminated string"). Try, but fall back to
+harness/mcp_tools.py:121: [MCP] class PubMedTool(MCPTool):
+harness/mcp_tools.py:166: [MCP] class ClinicalTrialsGovTool(MCPTool):
+harness/mcp_tools.py:223: [MCP] class OpenFDATool(MCPTool):
+harness/mcp_tools.py:260: [MCP] class OpenTargetsTool(MCPTool):
+harness/mcp_tools.py:286: [hint_c] approvedSymbol
+harness/mcp_tools.py:287: [hint_c] approvedName
+harness/mcp_tools.py:332: [MCP] class ChEMBLTool(MCPTool):
+harness/mcp_tools.py:372: [MCP] class UniProtTool(MCPTool):
+harness/mcp_tools.py:427: [MCP] class PubChemTool(MCPTool):
+harness/mcp_tools.py:476: [MCP] class KEGGTool(MCPTool):
+harness/mcp_tools.py:529: [MCP] class NCBIDatasetsTool(MCPTool):
+harness/mcp_tools.py:602: [MCP] class BioMCPTool(MCPTool):
+harness/mcp_tools.py:636: [MCP] _ALL_TOOLS: dict[str, MCPTool] = {}
+harness/mcp_tools.py:639: [MCP] def _ensure_registry() -> dict[str, MCPTool]:
+harness/mcp_tools.py:652: [MCP] BioMCPTool,
+harness/mcp_tools.py:659: [MCP] class MCPToolRegistry:
+harness/metrics.py:1: [hint_d] """Aggregate evaluation results into benchmark metrics."""
+harness/metrics.py:39: [hint_d] """Compute aggregate metrics from evaluation results.
+harness/run.py:2: [hint_d] """CLI entry point for the healthcare open-questions benchmark harness.
+harness/run.py:6: [hint_d] --data data/export/mcp_benchmark_with_gold.jsonl \
+harness/run.py:31: [MCP] from harness.mcp_tools import MCPToolRegistry
+harness/run.py:41: [hint_d] description="Healthcare Open-Questions Benchmark Harness",
+harness/run.py:50: [hint_d] help="Path to benchmark JSONL file (e.g. data/export/mcp_benchmark_with_gold.jsonl)",
+harness/run.py:146: [MCP] registry = MCPToolRegistry()
+harness/run.py:302: [hint_d] print("HEALTHCARE OPEN-QUESTIONS BENCHMARK RESULTS")
+harness/task_loader.py:1: [hint_d] """Load and filter benchmark tasks from JSONL files."""
+harness/task_loader.py:28: [hint_d] Handles both the original mcp_benchmark.jsonl schema and the
+harness/task_loader.py:29: [hint_d] gold-augmented mcp_benchmark_with_gold.jsonl schema.
+harness/task_loader.py:106: [hint_d] """Load benchmark tasks from a JSONL file with optional filtering.
+harness/task_loader.py:123: [hint_d] raise FileNotFoundError(f"Benchmark data not found: {data_path}")
+orchestration/orchestrator.py:3: [hint_d] A lightweight DAG runner for the benchmark pipeline. It:
+orchestration/orchestrator.py:13: [hint_c] run [--only ID] [--include-costly] [--force] [--dry-run]
+orchestration/orchestrator.py:267: [hint_d] ran = 0
+orchestration/orchestrator.py:276: [hint_c] if args.dry_run:
+orchestration/orchestrator.py:277: [hint_c] print(f"  [dry-run] would run {st['id']} (cost={st.get('cost')})")
+orchestration/orchestrator.py:282: [hint_c] if targets is not None or args.dry_run:
+orchestration/orchestrator.py:284: [hint_c] print(f"\n{'[dry-run] ' if args.dry_run else ''}{ran} stage(s) processed.")
+orchestration/orchestrator.py:285: [hint_c] if not args.dry_run:
+orchestration/orchestrator.py:309: [hint_c] pr.add_argument("--force", action="store_true"); pr.add_argument("--dry-run", action="store_true")
+pipeline/refiner.py:44: [hint_d] open medical questions for a benchmark dataset.
+pipeline/status_verifier.py:215: [hint_b] # Source date: prefer Europe PMC (one call, returns date), fall back to NCBI efetch.
+pipeline/status_verifier.py:222: [hint_b] if not citing:  # fallback to NCBI elink, then enrich via efetch
+pipeline/taxonomy.py:10: [hint_d] "differential diagnosis", "screening guidelines", "diagnostic accuracy",
+pipeline/taxonomy.py:40: [hint_d] "staging accuracy", "minimal residual disease",
+pipeline/taxonomy.py:110: [hint_d] "ablation optimization", "genetic arrhythmias",
+pipeline/taxonomy.py:233: [hint_d] "diagnostic accuracy remote", "patient engagement",
+run.py:250: [hint_d] from evaluation.mcp_format import to_mcp_benchmark, to_hf_dataset, to_analysis_csv
+run.py:268: [hint_d] to_mcp_benchmark(questions, export_dir)
+run.py:282: [hint_d] from evaluation.mcp_format import generate_stats
+scripts/analysis_afg.py:8: [hint_d] G: no-tool ablation criterion-type decomposition for GLM-5.1 (with-tools vs no-tools),
+scripts/analysis_afg.py:32: [hint_d] for l in open(f"{D}/export/mcp_benchmark_v3.4.jsonl"):
+scripts/analysis_afg.py:114: [hint_d] # ===== G: no-tool ablation criterion-type decomposition (GLM-5.1) =====
+scripts/analysis_afg.py:194: [hint_d] print("\n"+"="*70); print("G. NO-TOOL ABLATION CRITERION-TYPE DECOMP (GLM-5.1)"); print("="*70)
+scripts/apply_still_open_flags.py:20: [hint_d] V32 = "data/export/mcp_benchmark_v3.2.jsonl"
+scripts/apply_still_open_flags.py:22: [hint_d] OUT = "data/export/mcp_benchmark_v3.2.jsonl"   # in-place rewrite (reversible via recalibrate)
+scripts/audit_citation_relevance_llm.py:11: [hint_d] --gold data/export/mcp_benchmark_with_gold.jsonl \
+scripts/audit_contamination.py:3: [hint_d] LLM-free. Runs the fast `screen()` over every benchmark item to measure how many
+scripts/audit_contamination.py:9: [hint_d] --data data/export/mcp_benchmark_with_gold.jsonl \
+scripts/audit_contamination.py:27: [hint_d] ap.add_argument("--data", default="data/export/mcp_benchmark_with_gold.jsonl")
+scripts/audit_self_containment.py:9: [hint_d] python scripts/audit_self_containment.py --data data/export/mcp_benchmark_v3.jsonl \
+scripts/build_human_kappa_sample.py:13: [hint_d] N = 50
+scripts/build_leaderboard.py:41: [hint_d] ("notool_glm51", "GLM-5.1 (no tools)", "ablation: no-tool")]:
+scripts/build_leaderboard_t0.py:51: [hint_d] ("notool_glm51", "GLM-5.1 (no tools)", "ablation @ T=0"),
+scripts/build_release_artifacts.py:3: [hint_d] tool-response replay cache, so the benchmark is a REPRODUCIBLE FROZEN ARTIFACT rather than a
+scripts/build_release_artifacts.py:8: [hint_c] results/release/tool_response_cache.jsonl  -- per (model, task_id) ordered tool-call->result_preview
+scripts/build_release_artifacts.py:9: [hint_c] results/release/tool_cache_manifest.json   -- counts + caveats (previews are truncated)
+scripts/build_release_artifacts.py:52: [hint_c] "arguments": c.get("arguments"), "result_preview": c.get("result_preview")}
+scripts/build_release_artifacts.py:62: [hint_c] "schema": "{model, task_id, tool_calls:[{round, tool, arguments, result_preview}]}",
+scripts/build_release_artifacts.py:64: [hint_c] "result_preview is the TRUNCATED preview the harness logged (fixed char budget per §4.2), "
+scripts/build_sft_trajectories.py:46: [hint_c] out |= {m for m in PMID_RE.findall(str(tc.get("result_preview", "")))}
+scripts/build_sft_trajectories.py:65: [hint_c] "content": str(c.get("result_preview", ""))[:1500]})
+scripts/build_v3_3.py:16: [hint_d] V32 = "data/export/mcp_benchmark_v3.2.jsonl"
+scripts/build_v3_3.py:19: [hint_d] OUT = "data/export/mcp_benchmark_v3.3.jsonl"
+scripts/build_v3_4.py:19: [hint_d] V3 = "data/export/mcp_benchmark_v3.jsonl"
+scripts/build_v3_4.py:20: [hint_d] GOLD = "data/export/mcp_benchmark_with_gold.jsonl"
+scripts/build_v3_4.py:26: [hint_d] OUT = "data/export/mcp_benchmark_v3.4.jsonl"
+scripts/checklist_judge.py:69: [hint_d] num = den = 0.0
+scripts/checklist_judge.py:83: [hint_c] f"-> {str(tc.get('result_preview',''))[:120]}")
+scripts/checklist_judge_or.py:10: [hint_c] 3. --ids (restrict to a subset, e.g. the 423 robust ids) and --limit (dry-run cap).
+scripts/checklist_judge_or.py:16: [hint_c] Usage (dry run, <=5 calls):
+scripts/checklist_judge_or.py:51: [hint_c] ap.add_argument("--limit", type=int, default=0, help="cap number of NEW judge calls (0 = all). For dry runs.")
+scripts/checklist_judge_or.py:66: [hint_c] lat_tok = []  # (latency_s, in_tok, out_tok) for the dry-run report
+scripts/cleanup_v2.py:1: [hint_d] """B-1 deterministic cleanup → clean benchmark v2 (no LLM).
+scripts/cleanup_v2.py:105: [hint_d] v2_path = out_dir / "mcp_benchmark_v2.jsonl"
+scripts/combine_fullcore.py:76: [hint_d] pn = 100 * k234 / n234 if n234 else 0.0
+scripts/compute_api_cost.py:17: [hint_c] "api_gemini3pro_robust": "gemini/gemini-3.1-pro-preview",
+scripts/compute_api_cost.py:28: [hint_c] "gemini/gemini-3.1-pro-preview": (2e-6, 12e-6),
+scripts/compute_api_cost.py:47: [hint_d] pin = pout = n = 0
+scripts/compute_api_cost.py:61: [hint_d] pin = pout = n = 0; jm = "?"
+scripts/contamination_positive_control.py:4: [hint_d] The audit reports hard_contamination = 0/657. That is only meaningful if the detector
+scripts/contamination_positive_control.py:11: [hint_c] We also inject genuine-open negatives (recruiting/active trials) to confirm specificity
+scripts/contamination_positive_control.py:52: [hint_c] "self_contained_question": f"(injected) Will trial {nct} confirm its hypothesis?",
+scripts/cost_oneline.py:5: [hint_c] "gemini/gemini-3.1-pro-preview": (2e-6, 12e-6)}
+scripts/cost_oneline.py:8: [hint_c] "gem3pro": ("api_gemini3pro_robust", "gemini/gemini-3.1-pro-preview"),
+scripts/cost_oneline.py:10: [hint_d] N = 423
+scripts/cost_oneline.py:30: [hint_d] pin = pout = n = 0
+scripts/dryrun_api_cost.sh:2: [hint_c] # 10-question dry-run per frontier model -> exact token usage -> $/question projection.
+scripts/dryrun_api_cost.sh:10: [hint_c] DATA=data/eval_samples/dryrun10.jsonl
+scripts/dryrun_api_cost.sh:11: [hint_c] LOG=results/dryrun_api.log
+scripts/dryrun_api_cost.sh:17: [hint_c] --workers 5 --output "results/dryrun_${tag}" >> "$LOG" 2>&1
+scripts/dryrun_api_cost.sh:23: [hint_c] run dry_gemini31pro "gemini/gemini-3.1-pro-preview" &
+scripts/dryrun_api_cost.sh:25: [hint_c] echo "DRYRUN_DONE" | tee -a "$LOG"
+scripts/exp_behavioral.py:3: [hint_d] Quantifies, per model and per benchmark set, the directly-measurable behaviors the paper
+scripts/exp_cite_audit.py:57: [hint_b] citation, so we fall back to a window ending at the citation (its last few sentences)."""
+scripts/export_expand.py:15: [hint_d] V3 = "data/export/mcp_benchmark_v3.jsonl"
+scripts/export_priority.py:15: [hint_d] V3 = "data/export/mcp_benchmark_v3.jsonl"
+scripts/fabrication_rate.py:49: [hint_c] ret |= pmids(str(tc.get("result_preview", "")))
+scripts/filter_quality.py:5: [hint_d] all export files (JSONL, CSV, MCP benchmark, statistics).
+scripts/filter_quality.py:8: [hint_c] python filter_quality.py [--input FILE] [--dry-run]
+scripts/filter_quality.py:151: [hint_d] "how can we improve diagnostic accuracy and speed for this condition",
+scripts/filter_quality.py:155: [hint_d] "what is the diagnostic accuracy and clinical utility of the diagnostic approach",
+scripts/filter_quality.py:267: [hint_d] """Regenerate statistics.json, mcp_benchmark.jsonl, and CSV."""
+scripts/filter_quality.py:286: [hint_d] with open(EXPORT_DIR / "mcp_benchmark.jsonl", "w") as f:
+scripts/filter_quality.py:324: [hint_c] parser.add_argument("--dry-run", action="store_true",
+scripts/filter_quality.py:369: [hint_c] if args.dry_run:
+scripts/filter_quality.py:370: [hint_c] print("[DRY RUN] No files modified.")
+scripts/finish_frontier_judge.sh:12: [SLURM] jid=$(squeue -u minstar -h -n serve-glm51 -o '%i' 2>/dev/null|head -1); [ -z "$jid" ]&&return 1
+scripts/finish_frontier_judge.sh:13: [SLURM] node=$(squeue -j "$jid" -h -t R -o '%N' 2>/dev/null); [ -z "$node" ]&&return 1
+scripts/gen_rubrics.py:1: [hint_d] """Generate per-question evaluation rubrics (instance-specific checklists).
+scripts/gen_rubrics.py:23: [hint_d] SYS = """You write a QUESTION-SPECIFIC evaluation rubric (checklist) for grading an AI's \
+scripts/gold_cite_xfamily_judge.py:6: [hint_d] # SINGLE GLM judge, n=360, abstract-only, no cross-family check).
+scripts/gold_cite_xfamily_judge.py:118: [hint_c] ap.add_argument("--dry-run", type=int, default=0, help="if >0, make at most this many calls then stop")
+scripts/gold_cite_xfamily_judge.py:143: [hint_c] if args.dry_run:
+scripts/gold_cite_xfamily_judge.py:144: [hint_c] picked = picked[:args.dry_run]
+scripts/gold_cite_xfamily_judge.py:158: [hint_c] f"budget=${args.budget} judge={args.judge_model} dry_run={args.dry_run}",
+scripts/gold_cite_xfamily_judge.py:162: [hint_d] n = 0
+scripts/judge_1969_sequential.sh:10: [SLURM] GN=$(squeue -j $GJOB -h -o '%N' 2>/dev/null)
+scripts/judge_1969_sequential.sh:12: [SLURM] [ -z "$(squeue -j $GJOB -h -o '%T' 2>/dev/null)" ] && { echo "GLM job gone"; exit 1; }
+scripts/judge_frontier_robust.sh:29: [SLURM] jid=$(squeue -u minstar -h -n serve-glm51 -o '%i' 2>/dev/null | head -1)
+scripts/judge_frontier_robust.sh:30: [SLURM] [ -n "$jid" ] && n=$(squeue -j "$jid" -h -o '%N' 2>/dev/null) && [ -n "$n" ] && \
+scripts/judge_fullcore.sh:30: [SLURM] jid=$(squeue -u "$USER" -h -n serve-glm51 -o '%i' 2>/dev/null | head -1)
+scripts/judge_fullcore.sh:31: [SLURM] [ -n "$jid" ] && n=$(squeue -j "$jid" -h -o '%N' 2>/dev/null) && [ -n "$n" ] && \
+scripts/l2_claude_judge.py:7: [hint_d] #                    validating the headline 19.9% wrong-paper beyond n=118 (R2 P0-3).
+scripts/l2_claude_judge.py:152: [hint_d] n = 0
+scripts/launch_verification_on_glm.sh:12: [SLURM] GN=$(squeue -j $GJOB -h -o '%N' 2>/dev/null)
+scripts/launch_verification_on_glm.sh:16: [SLURM] [ -z "$(squeue -j $GJOB -h -o '%T' 2>/dev/null)" ] && { echo "GLM job gone"; exit 1; }
+scripts/launch_verification_on_glm.sh:19: [SLURM] GN=$(cat serving/.serving_node); QN=$(squeue -j $QJOB -h -o '%N' 2>/dev/null); VN=$(squeue -j $VJOB -h -o '%N' 2>/dev/null)
+scripts/launch_verification_on_glm.sh:25: [hint_d] run "source /data/project/private/minstar/miniconda3/etc/profile.d/conda.sh; conda activate kimi; export OPENAI_API_KEY=dummy; python scripts/audit_self_containment.py --data data/export/mcp_benchmark_v3.jsonl --model gl
+scripts/launch_verification_on_glm.sh:27: [hint_d] run "source /data/project/private/minstar/miniconda3/etc/profile.d/conda.sh; conda activate kimi; export OPENAI_API_KEY=dummy; python scripts/audit_citation_relevance_llm.py --gold data/export/mcp_benchmark_with_gold.jso
+scripts/launch_verification_on_glm.sh:30: [hint_d] run "source /data/project/private/minstar/miniconda3/etc/profile.d/conda.sh; conda activate kimi; export OPENAI_API_KEY=dummy; python scripts/gen_rubrics.py --data data/export/mcp_benchmark_with_gold.jsonl --model glm-5.
+scripts/launch_verification_on_glm.sh:33: [hint_d] run "source /data/project/private/minstar/miniconda3/etc/profile.d/conda.sh; conda activate kimi; export OPENAI_API_BASE=http://$GN:8000/v1 OPENAI_API_KEY=dummy; python scripts/stage2_judge.py --data data/export/mcp_benc
+scripts/launch_verification_on_glm.sh:36: [hint_d] run "source /data/project/private/minstar/miniconda3/etc/profile.d/conda.sh; conda activate kimi; export OPENAI_API_BASE=http://$QN:8000/v1 OPENAI_API_KEY=dummy; python harness/run.py --data data/export/mcp_benchmark_wit
+scripts/launch_verification_on_glm.sh:37: [hint_d] run "source /data/project/private/minstar/miniconda3/etc/profile.d/conda.sh; conda activate kimi; export OPENAI_API_BASE=http://$VN:8000/v1 OPENAI_API_KEY=dummy; python harness/run.py --data data/export/mcp_benchmark_wit
+scripts/launch_verification_on_glm.sh:38: [hint_d] run "source /data/project/private/minstar/miniconda3/etc/profile.d/conda.sh; conda activate kimi; export OPENAI_API_BASE=http://$GN:8000/v1 OPENAI_API_KEY=dummy; python harness/run.py --data data/export/mcp_benchmark_wit
+scripts/make_difficulty_svg.py:8: [hint_d] FACTS-only (priority track n=525: 256/236/33; avg checklist GLM 0.324 / Qwen 0.447 / DSV4 0.309).
+scripts/make_difficulty_svg.py:27: [hint_d] N = 525
+scripts/make_difficulty_svg.py:80: [hint_d] p.append(txt(W - 20, 25, "priority_setting track · n=525 · question-granular", 9.5,
+scripts/make_difficulty_svg.py:121: [hint_d] p.append(txt(BXp + 16, BYp + 39, "averaged over the priority track (n=525)", 8.6, GRAY))
+scripts/make_evalflow_svg.py:2: [hint_d] """New figure: the OpenBioRQ agentic evaluation harness, as a hand-authored SVG -> vector PDF.
+scripts/make_evalflow_svg.py:104: [hint_d] p.append(txt(W / 2, 18, "Agentic evaluation harness", 13, INK, "bold", "middle"))
+scripts/make_hero_figs.py:6: [hint_d] fig_eval_flow.pdf         - the evaluation/scoring flow (complements fig_pipeline's CONSTRUCTION
+scripts/make_hero_figs.py:146: [hint_d] # HERO 2 — fig_eval_flow.pdf  (the EVALUATION flow; companion to fig_pipeline's
+scripts/make_hero_figs.py:250: [hint_d] ax.set_title("Agentic evaluation: one open question, graded by two independent measures",
+scripts/make_hero_svg.py:156: [hint_d] # n=97 inside GLM supports bar (white; fragile-sample marker)
+scripts/make_pipeline_svg.py:185: [hint_d] + txt(20, 26, "Construction & Evaluation Pipeline", 14, "#FFFFFF", "bold")
+scripts/medqa_ortho/correlate.py:2: [hint_d] """Combine closed-form MC accuracy with OpenBioRQ pass@0.5 and test orthogonality.
+scripts/medqa_ortho/correlate.py:5: [hint_d] prints a per-model table and the Spearman rank correlation between MedQA-style accuracy and
+scripts/medqa_ortho/mc_eval.py:6: [hint_d] Matches OpenBioRQ decoding (T=0) so the accuracy is comparable to the same model's
+scripts/medqa_ortho/mc_eval.py:67: [hint_b] # max_tokens before emitting a final answer, content is empty -> fall back to it
+scripts/medqa_ortho/plot_scatter.py:2: [hint_d] """Scatter: MedQA accuracy vs OpenBioRQ frozen-core solve rate (v2, clean style).
+scripts/medqa_ortho/plot_scatter.py:75: [hint_d] ax.set_xlabel("MedQA-USMLE accuracy (%)")
+scripts/medqa_ortho/run_frontier_mc.sh:8: [hint_c] # --limit to bound spend. DRY-RUN first with --limit 3.
+scripts/medqa_ortho/run_frontier_mc.sh:22: [hint_c] [gemini3pro]="google/gemini-3.1-pro-preview"
+scripts/medqa_ortho/run_orthogonality.sh:4: [SLURM] # eval all 3 sets -> scancel -> next). Resumable: skips a model whose summary already exists.
+scripts/medqa_ortho/run_orthogonality.sh:16: [slurm_ident] "glm51|serve-glm51|glm-5.1|serving/serve_glm51.slurm"
+scripts/medqa_ortho/run_orthogonality.sh:17: [slurm_ident] "qwen36|serve-qwen36|qwen-3.6|serving/serve_qwen36.slurm"
+scripts/medqa_ortho/run_orthogonality.sh:19: [slurm_ident] "glm5|serve-glm5|glm-5|serving/serve_glm5.slurm"
+scripts/medqa_ortho/run_orthogonality.sh:20: [slurm_ident] "qwen35_397b|serve-qwen35-397b|qwen3.5-397b|serving/serve_qwen35_397b.slurm"
+scripts/medqa_ortho/run_orthogonality.sh:21: [slurm_ident] "qwen3_235b|serve-qwen3-235b|qwen3-235b|serving/serve_qwen3_235b.slurm"
+scripts/medqa_ortho/run_orthogonality.sh:23: [SLURM] jid_of(){ squeue -u minstar -h -n "$1" -o '%i' 2>/dev/null | head -1; }
+scripts/medqa_ortho/run_orthogonality.sh:33: [SLURM] [ -z "$jid" ] && { jid=$(sbatch --parsable "$script"); log "[$tag] submitted $jn -> $jid"; }
+scripts/medqa_ortho/run_orthogonality.sh:38: [SLURM] [ -z "$jid" ] && { jid=$(sbatch --parsable "$script"); log "[$tag] re-submitted -> $jid"; sleep 20; continue; }
+scripts/medqa_ortho/run_orthogonality.sh:39: [SLURM] st=$(squeue -j "$jid" -h -o '%T' 2>/dev/null)
+scripts/medqa_ortho/run_orthogonality.sh:41: [SLURM] node=$(squeue -j "$jid" -h -o '%N' 2>/dev/null)
+scripts/medqa_ortho/run_orthogonality.sh:55: [SLURM] jid=$(jid_of "$jn"); [ -n "$jid" ] && scancel "$jid" && log "[$tag] scancel $jn ($jid) -> node freed"
+scripts/membership_perplexity.py:6: [hint_d] long-public benchmark very likely present in pretraining corpora. If the robust-core questions
+scripts/membership_perplexity.py:8: [hint_d] no memorization signature beyond a benchmark we already expect to be seen.
+scripts/membership_perplexity.py:56: [hint_d] # MedQA reference (likely-seen public benchmark) — use the question stem only
+scripts/membership_perplexity.py:71: [hint_d] "If robust-core <= MedQA (a long-public, likely-pretrained benchmark), the "
+scripts/membership_verbatim.py:6: [hint_d] verbatim in any pre-cutoff pretraining corpus, so exact-string memorization of the benchmark
+scripts/membership_verbatim.py:38: [hint_d] for f in ["data/export/mcp_benchmark_v3.4.jsonl"] + glob.glob("data/gold_answers/chunk_*.input.jsonl"):
+scripts/merge_corpus.py:12: [hint_d] --v2 data/export/mcp_benchmark_v2.jsonl \
+scripts/merge_corpus.py:14: [hint_d] --out data/export/mcp_benchmark_v3.jsonl
+scripts/merge_corpus.py:54: [hint_d] ap.add_argument("--v2", default="data/export/mcp_benchmark_v2.jsonl")
+scripts/merge_corpus.py:56: [hint_d] ap.add_argument("--out", default="data/export/mcp_benchmark_v3.jsonl")
+scripts/must_ground_cooccurrence.py:29: [hint_d] SET: the 1969 evaluation set, the only one with per-model #N-keyed checklist_uid
+scripts/must_ground_strict.py:15: [hint_d] set=1969) AND a must_ground verdict  -> n = 879
+scripts/must_ground_strict.py:110: [hint_d] joint = [k for k in has_cite if k in grounding]   # n = 879 (matches prior)
+scripts/orchestrate_frontier_judge.sh:27: [SLURM] jid=$(squeue -u minstar -h -n serve-glm51 -o '%i' 2>/dev/null | head -1)
+scripts/orchestrate_frontier_judge.sh:29: [SLURM] node=$(squeue -j "$jid" -h -o '%N' 2>/dev/null)
+scripts/p2_partial_misbinning.py:10: [hint_c] Money-code: hard --budget cap, resumable, --dry-run, env-guarded. Reuses the Europe-PMC fetch and
+scripts/p2_partial_misbinning.py:18: [hint_c] "openrouter/google/gemini-3.1-pro-preview": (1.25e-6, 5e-6)}
+scripts/p2_partial_misbinning.py:66: [hint_c] ap.add_argument("--dry-run", type=int, default=0)
+scripts/p2_partial_misbinning.py:92: [hint_c] f"spent=${spent:.4f} budget=${a.budget} dry_run={a.dry_run}", flush=True)
+scripts/p2_partial_misbinning.py:94: [hint_d] n = 0
+scripts/p2_partial_misbinning.py:99: [hint_c] if a.dry_run and n >= a.dry_run:
+scripts/p2_partial_misbinning.py:100: [hint_c] print(f"DRY-RUN stop after {n}"); break
+scripts/package_openness_records.py:13: [hint_d] "results/status_ablation/stage2_sample.jsonl"]
+scripts/package_predictions.py:31: [hint_d] ("glm-5.1-no-tools", "baseline_notool_glm51",        "ablation", False),
+scripts/plot_motivation.py:2: [hint_d] """Motivation figure (v2, clean style): positioning OpenBioRQ vs prior biomedical benchmarks.
+scripts/plot_motivation.py:104: [hint_d] ax.set_title("Even agentic biomedical benchmarks keep a known answer;\n"
+scripts/recalibrate_v3.py:19: [hint_d] V3 = "data/export/mcp_benchmark_v3.jsonl"
+scripts/recalibrate_v3.py:22: [hint_d] OUT = "data/export/mcp_benchmark_v3.1.jsonl"
+scripts/recalibrate_v3_2.py:12: [hint_d] Join: bucket task_id == eval source_id -> question text (mcp_benchmark_with_gold) ->
+scripts/recalibrate_v3_2.py:20: [hint_d] V3 = "data/export/mcp_benchmark_v3.jsonl"
+scripts/recalibrate_v3_2.py:22: [hint_d] GOLD = "data/export/mcp_benchmark_with_gold.jsonl"
+scripts/recalibrate_v3_2.py:24: [hint_d] OUT = "data/export/mcp_benchmark_v3.2.jsonl"
+scripts/redecode_deep.sh:17: [SLURM] jid_of(){ squeue -u minstar -h -n "$1" -o '%i' 2>/dev/null | head -1; }
+scripts/redecode_deep.sh:22: [slurm_ident] "redecode_deep_glm51|serve-glm51|glm-5.1|serving/serve_glm51.slurm"
+scripts/redecode_deep.sh:23: [slurm_ident] "redecode_deep_qwen36|serve-qwen36|qwen-3.6|serving/serve_qwen36.slurm"
+scripts/redecode_deep.sh:35: [SLURM] [ -z "$jid" ] && { jid=$(sbatch --parsable "$script"); log "[$tag] submitted $jn -> $jid"; sleep 20; continue; }
+scripts/redecode_deep.sh:36: [SLURM] st=$(squeue -j "$jid" -h -o '%T' 2>/dev/null)
+scripts/redecode_deep.sh:38: [SLURM] node=$(squeue -j "$jid" -h -o '%N' 2>/dev/null)
+scripts/redecode_deep.sh:49: [SLURM] jid=$(jid_of "$jn"); [ -n "$jid" ] && scancel "$jid" && log "[$tag] scancel $jn -> node freed ($(traces $tag) traces)"
+scripts/redecode_deep.sh:57: [SLURM] [ -z "$jid" ] && { jid=$(sbatch --parsable serving/serve_glm51.slurm); log "submitted GLM judge $jid"; sleep 20; continue; }
+scripts/redecode_deep.sh:58: [SLURM] node=$(squeue -j "$jid" -h -o '%N' 2>/dev/null)
+scripts/redecode_deep.sh:59: [SLURM] [ "$(squeue -j "$jid" -h -o '%T')" = RUNNING ] && [ -n "$node" ] && \
+scripts/redecode_deep.sh:76: [SLURM] jid=$(jid_of serve-glm51); [ -n "$jid" ] && scancel "$jid" && log "scancel GLM-5.1 judge (deep judging done)"
+scripts/redecode_deep_par.sh:16: [SLURM] jid_of(){ squeue -u minstar -h -n "$1" -o '%i' 2>/dev/null | head -1; }
+scripts/redecode_deep_par.sh:20: [SLURM] # parallel generate one model: ensure serve up -> generate (resumable) -> scancel
+scripts/redecode_deep_par.sh:25: [SLURM] if [ -z "$jid" ]; then jid=$(sbatch --parsable "$script"); log "[$tag] submitted $jn -> $jid"; sleep 20; continue; fi
+scripts/redecode_deep_par.sh:26: [SLURM] st=$(squeue -j "$jid" -h -o '%T' 2>/dev/null)
+scripts/redecode_deep_par.sh:28: [SLURM] node=$(squeue -j "$jid" -h -o '%N' 2>/dev/null)
+scripts/redecode_deep_par.sh:39: [SLURM] jid=$(jid_of "$jn"); [ -n "$jid" ] && scancel "$jid" && log "[$tag] scancel $jn -> node freed ($(traces $tag) traces)"
+scripts/redecode_deep_par.sh:43: [slurm_ident] gen redecode_deep_qwen36 serve-qwen36 qwen-3.6 serving/serve_qwen36.slurm &
+scripts/redecode_deep_par.sh:53: [SLURM] [ -z "$jid" ] && { jid=$(sbatch --parsable serving/serve_glm51.slurm); log "submitted GLM judge $jid"; sleep 20; continue; }
+scripts/redecode_deep_par.sh:54: [SLURM] node=$(squeue -j "$jid" -h -o '%N' 2>/dev/null)
+scripts/redecode_deep_par.sh:55: [SLURM] [ "$(squeue -j "$jid" -h -o '%T')" = RUNNING ] && [ -n "$node" ] && \
+scripts/redecode_deep_par.sh:72: [SLURM] jid=$(jid_of serve-glm51); [ -n "$jid" ] && scancel "$jid" && log "scancel GLM-5.1 judge (deep judging done)"
+scripts/redecode_robust.sh:5: [SLURM] # NORMAL node at a time: serve -> generate traces (T=0) -> scancel -> next; then serve GLM-5.1,
+scripts/redecode_robust.sh:18: [SLURM] jid_of(){ squeue -u minstar -h -n "$1" -o '%i' 2>/dev/null | head -1; }
+scripts/redecode_robust.sh:24: [slurm_ident] "redecode_glm51|serve-glm51|glm-5.1|serving/serve_glm51.slurm"
+scripts/redecode_robust.sh:25: [slurm_ident] "redecode_qwen36|serve-qwen36|qwen-3.6|serving/serve_qwen36.slurm"
+scripts/redecode_robust.sh:37: [SLURM] [ -z "$jid" ] && { jid=$(sbatch --parsable "$script"); log "[$tag] submitted $jn -> $jid"; sleep 20; continue; }
+scripts/redecode_robust.sh:38: [SLURM] st=$(squeue -j "$jid" -h -o '%T' 2>/dev/null)
+scripts/redecode_robust.sh:40: [SLURM] node=$(squeue -j "$jid" -h -o '%N' 2>/dev/null)
+scripts/redecode_robust.sh:51: [SLURM] jid=$(jid_of "$jn"); [ -n "$jid" ] && scancel "$jid" && log "[$tag] scancel $jn -> node freed ($(traces $tag) traces)"
+scripts/redecode_robust.sh:59: [SLURM] [ -z "$jid" ] && { jid=$(sbatch --parsable serving/serve_glm51.slurm); log "submitted GLM judge $jid"; sleep 20; continue; }
+scripts/redecode_robust.sh:60: [SLURM] node=$(squeue -j "$jid" -h -o '%N' 2>/dev/null)
+scripts/redecode_robust.sh:61: [SLURM] [ "$(squeue -j "$jid" -h -o '%T')" = RUNNING ] && [ -n "$node" ] && \
+scripts/redecode_robust.sh:78: [SLURM] jid=$(jid_of serve-glm51); [ -n "$jid" ] && scancel "$jid" && log "scancel GLM-5.1 judge (re-decode judging done)"
+scripts/replay_fallback_harness.py:2: [hint_b,hint_d] """Replay-with-live-fallback tool-call harness for the OpenBioRQ benchmark.
+scripts/replay_fallback_harness.py:27: [hint_c] "arguments": dict, "result_preview": str}, ...]}
+scripts/replay_fallback_harness.py:36: [hint_c] ``result_preview`` is the TRUNCATED preview the original harness logged (fixed
+scripts/replay_fallback_harness.py:40: [hint_c] preview is faithful; anything needing the untruncated payload is not.
+scripts/replay_fallback_harness.py:57: [hint_b] class ReplayFallbackToolClient:
+scripts/replay_fallback_harness.py:58: [hint_b] """Replay cached tool responses; fall back to a live call on a cache miss.
+scripts/replay_fallback_harness.py:88: [hint_c] # _store[key] = result_preview ; key depends on scope
+scripts/replay_fallback_harness.py:120: [hint_c] self._store[k] = c.get("result_preview")
+scripts/replay_fallback_harness.py:135: [hint_b] f"(scope={self.scope!r}). Provide live_call= to fall back to a real tool.")
+scripts/replay_fallback_harness.py:168: [hint_b] # SELF-TEST (no model, no API, no MCP) -- run: python scripts/replay_fallback_harness.py
+scripts/replay_fallback_harness.py:185: [hint_b] wr_client = ReplayFallbackToolClient(cache_path, live_call=None, scope="within-run")
+scripts/replay_fallback_harness.py:257: [hint_b] "reproduces the measured <1% cross-model query overlap -> ~99% live fallback"),
+scripts/replay_fallback_harness.py:260: [hint_c] "result_preview is TRUNCATED (fixed char budget); replay reproduces what the agent "
+scripts/replay_fallback_harness.py:265: [hint_b] "fallback via the pluggable live_call)."),
+scripts/replay_fallback_harness.py:279: [hint_b] out = os.path.join(ROOT, "results/replay_fallback_selftest.json")
+scripts/resume_priority_judge.sh:7: [SLURM] #   1) re-serve GLM:  sbatch serving/serve_glm51.slurm   (wait ~15min for load)
+scripts/resume_priority_judge.sh:18: [SLURM] GN=$(squeue -j $GJOB -h -o '%N' 2>/dev/null)
+scripts/resume_priority_judge.sh:19: [SLURM] [ -z "$(squeue -j $GJOB -h -o '%T' 2>/dev/null)" ] && { echo "GLM job $GJOB gone"; exit 1; }
+scripts/retry_empties.sh:19: [hint_c] [api_gemini3pro_robust]="gemini/gemini-3.1-pro-preview"
+scripts/retry_empties.sh:52: [hint_d] n=0
+scripts/run_api_baselines.sh:23: [SLURM] jid=$(squeue -u minstar -h -n serve-glm51 -o '%i' 2>/dev/null | head -1)
+scripts/run_api_baselines.sh:24: [SLURM] [ -n "$jid" ] && n=$(squeue -j "$jid" -h -o '%N' 2>/dev/null) && [ -n "$n" ] && \
+scripts/run_api_baselines.sh:56: [hint_c] run_api api_gemini31pro "gemini/gemini-3.1-pro-preview"
+scripts/run_baselines.sh:3: [hint_d] # no-tool ablation + self-containment before/after. GLM-5.1 is the checklist judge.
+scripts/run_baselines.sh:20: [SLURM] jid=$(squeue -u minstar -h -n "$jn" -o '%i' 2>/dev/null | head -1)
+scripts/run_baselines.sh:22: [SLURM] st=$(squeue -j "$jid" -h -o '%T' 2>/dev/null)
+scripts/run_baselines.sh:24: [SLURM] n=$(squeue -j "$jid" -h -o '%N' 2>/dev/null)
+scripts/run_baselines.sh:73: [SLURM] scancel $(squeue -u minstar -h -n "$JN" -o '%i' 2>/dev/null | head -1) 2>/dev/null && log "scancel $JN (eval done)"
+scripts/run_baselines.sh:79: [SLURM] scancel $(squeue -u minstar -h -n serve-glm51 -o '%i' 2>/dev/null | head -1) 2>/dev/null && log "scancel GLM judge"
+scripts/run_frontier_fullcore.sh:14: [hint_c] #   Gemini   = openrouter/google/gemini-3.1-pro-preview
+scripts/run_frontier_fullcore.sh:56: [hint_c] gen api_gemini3pro_fullcore   "openrouter/google/gemini-3.1-pro-preview" "" &
+scripts/run_frontier_robust.sh:6: [hint_d] # Track-C #4: GPT-5.5 --no-tools (zero-tool ablation) on the same 423.
+scripts/run_frontier_robust.sh:40: [hint_c] gen api_gemini3pro_robust   "gemini/gemini-3.1-pro-preview"          "" &
+scripts/run_heldout_parallel.sh:3: [SLURM] # and scancel each model's serve job the moment its generation is done (free idle GPU).
+scripts/run_heldout_parallel.sh:16: [SLURM] node_of(){ local jid=$(squeue -u minstar -h -n "$1" -o '%i' 2>/dev/null|head -1); [ -n "$jid" ] && squeue -j "$jid" -h -o '%N' 2>/dev/null; }
+scripts/run_heldout_parallel.sh:17: [SLURM] jid_of(){ squeue -u minstar -h -n "$1" -o '%i' 2>/dev/null|head -1; }
+scripts/run_heldout_parallel.sh:25: [SLURM] # eval one held-out (parallel), then scancel its serve job to free the GPU
+scripts/run_heldout_parallel.sh:37: [SLURM] [ -n "$jid" ] && scancel "$jid" && log "[gpu freed] scancel $jn ($jid) — $tag generation done ($(wc -l < results/baseline_${tag}/traces.jsonl) traces)"
+scripts/run_nextbatch.sh:15: [hint_d] GOLD=data/export/mcp_benchmark_with_gold.jsonl
+scripts/run_nextbatch.sh:26: [SLURM] st=$(squeue -j "$jid" -h -o '%T' 2>/dev/null)
+scripts/run_nextbatch.sh:28: [SLURM] jid=$(sbatch --partition=preemptible --parsable "$script")
+scripts/run_nextbatch.sh:33: [SLURM] n=$(squeue -j "$jid" -h -o '%N' 2>/dev/null)
+scripts/run_nextbatch.sh:61: [slurm_ident] GN=$(wait_ep GLM glm-5.1 serving/serve_glm51.slurm)
+scripts/run_nextbatch.sh:62: [slurm_ident] QN=$(wait_ep QWEN qwen-3.6 serving/serve_qwen36.slurm)
+scripts/run_nextbatch.sh:110: [SLURM] for j in $GLM $QWEN $DSV4; do scancel "$j" 2>/dev/null; done
+scripts/run_roster_temp0.sh:4: [SLURM] # if a serve job is preempted, resubmit and resume (harness checkpoint). Per-model scancel on
+scripts/run_roster_temp0.sh:17: [SLURM] jid_of(){ squeue -u minstar -h -n "$1" -o '%i' 2>/dev/null|head -1; }
+scripts/run_roster_temp0.sh:32: [SLURM] jid=$(sbatch --partition=preemptible --parsable "$script")
+scripts/run_roster_temp0.sh:35: [SLURM] st=$(squeue -j "$jid" -h -o '%T' 2>/dev/null)
+scripts/run_roster_temp0.sh:37: [SLURM] node=$(squeue -j "$jid" -h -o '%N' 2>/dev/null)
+scripts/run_roster_temp0.sh:48: [SLURM] jid=$(jid_of "$jn"); [ -n "$jid" ] && scancel "$jid" && log "[gpu freed] scancel $jn ($tag done: $(traces $tag) traces)"
+scripts/run_roster_temp0.sh:52: [slurm_ident] eval_roster serve-qwen36     qwen-3.6          roster_qwen36_t0 serving/serve_qwen36.slurm &
+scripts/run_roster_temp0.sh:59: [SLURM] jid=$(jid_of serve-glm51); [ -z "$jid" ] && { jid=$(sbatch --partition=preemptible --parsable serving/serve_glm51.slurm); log "resubmitted GLM judge $jid"; sleep 20; continue; }
+scripts/run_roster_temp0.sh:60: [SLURM] node=$(squeue -j "$jid" -h -o '%N' 2>/dev/null); [ "$(squeue -j $jid -h -o '%T')" = RUNNING ] && [ -n "$node" ] && curl -s --max-time 4 "http://$node:8000/v1/models" 2>/dev/null | grep -q glm-5.1 && GN=$node || sleep 60
+scripts/run_roster_temp0.sh:71: [SLURM] jid=$(jid_of serve-glm51); [ -n "$jid" ] && scancel "$jid" && log "scancel GLM-5.1 judge (all T=0 done)"
+scripts/serve_and_judge_priority.sh:4: [SLURM] # When all 3 models are fully judged -> buckets -> v3.3, then scancel GLM (turn off).
+scripts/serve_and_judge_priority.sh:38: [SLURM] JID=$(sbatch --partition=preemptible --parsable serving/serve_glm51.slurm)
+scripts/serve_and_judge_priority.sh:42: [SLURM] st=$(squeue -j $JID -h -o '%T' 2>/dev/null)
+scripts/serve_and_judge_priority.sh:44: [SLURM] n=$(squeue -j $JID -h -o '%N' 2>/dev/null)
+scripts/serve_and_judge_priority.sh:48: [SLURM] [ -z "$GN" ] && { echo "$(date '+%F %T') no endpoint (preempted/slow); retry" | tee -a $LOG; scancel $JID 2>/dev/null; continue; }
+scripts/serve_and_judge_priority.sh:58: [SLURM] scancel $JID 2>/dev/null; echo "$(date '+%F %T') scancel GLM $JID (pass $ATTEMPT done)" | tee -a $LOG
+scripts/stage2_judge.py:12: [hint_d] python scripts/stage2_judge.py --data data/export/mcp_benchmark_v2.jsonl \
+scripts/stage2_judge.py:78: [hint_d] ap.add_argument("--data", default="data/export/mcp_benchmark_v2.jsonl")
+scripts/track_a/incremental_pipeline.py:98: [hint_b] # Inline fallback: minimal version of the quality filter
+scripts/track_b/merge_gold_answers.py:2: [hint_d] """Merge all gold answer batch results into a single benchmark export file.
+scripts/track_b/merge_gold_answers.py:8: [hint_d] Writes: data/export/mcp_benchmark_with_gold.jsonl
+scripts/track_b/merge_gold_answers.py:22: [hint_d] OUTPUT_FILE = os.path.join(EXPORT_DIR, "mcp_benchmark_with_gold.jsonl")
+scripts/track_b/verify_expanded_questions.py:23: [hint_d] EXISTING_GOLD = BASE_DIR / "data" / "export" / "mcp_benchmark_with_gold.jsonl"
+scripts/wait_and_judge_priority.sh:5: [SLURM] # + buckets + v3.3, then scancel. Only resubmit a new job if the running one is PREEMPTED
+scripts/wait_and_judge_priority.sh:31: [SLURM] [ -n "$JID" ] && squeue -j "$JID" -h -o '%T' >/dev/null 2>&1 || JID=""
+scripts/wait_and_judge_priority.sh:35: [SLURM] if [ -z "$JID" ] || ! squeue -j "$JID" -h -o '%T' >/dev/null 2>&1 || [ -z "$(squeue -j $JID -h -o '%T' 2>/dev/null)" ]; then
+scripts/wait_and_judge_priority.sh:36: [SLURM] JID=$(sbatch --partition=preemptible --parsable serving/serve_glm51.slurm)
+scripts/wait_and_judge_priority.sh:42: [SLURM] st=$(squeue -j $JID -h -o '%T' 2>/dev/null)
+scripts/wait_and_judge_priority.sh:45: [SLURM] n=$(squeue -j $JID -h -o '%N' 2>/dev/null)
+scripts/wait_and_judge_priority.sh:61: [SLURM] if all_done; then scancel $JID 2>/dev/null; echo "$(date '+%F %T') scancel GLM $JID (all done)" | tee -a $LOG; fi

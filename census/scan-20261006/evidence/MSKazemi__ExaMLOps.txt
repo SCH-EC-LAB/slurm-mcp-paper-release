@@ -1,0 +1,600 @@
+docs/assets/explore/js/scenes/decisions.js:2: [hint_c] * releases, and the audit trail every one of them writes to. Sources: control plane approval
+docs/assets/explore/js/scenes/decisions.js:3: [hint_c] * routes, exa pipeline promote / serve traffic / autopilot / hpc approve, Skipper's confirmed
+docs/assets/explore/js/scenes/decisions.js:18: [hint_c] human: ["Pushes a model change; CI files a pending approval for each changed model"],
+docs/assets/explore/js/scenes/decisions.js:22: [hint_c] human: ["Approves or rejects model changes", "Promotes a version when its metric passes", "Moves traffic between Production, Canary and Staging", "Switches the autopilot on or off and sets autonomy levels"],
+docs/assets/explore/js/scenes/decisions.js:26: [hint_c] human: ["Registers a cluster, then approves or rejects it", "Only ACTIVE clusters can receive jobs"],
+docs/assets/explore/js/scenes/decisions.js:27: [hint_c] cli: ["exa hpc approve cluster-a", "exa hpc reject cluster-b --reason \"no GPUs\""],
+docs/assets/explore/js/scenes/decisions.js:31: [hint_c] human: ["Approves or denies each write Skipper proposes", "Reviews procedures Skipper wants to remember"],
+docs/assets/explore/js/scenes/decisions.js:34: [hint_c] { id: "g-approve", x: 560, y: 120, label: "Approval queue", icon: "✓", kind: "gate", line: "human", labelSide: "above",
+docs/assets/explore/js/scenes/decisions.js:35: [hint_c] info: { title: "Approval queue", sub: "Pending approvals in the control plane",
+docs/assets/explore/js/scenes/decisions.js:36: [hint_c] tasks: ["One pending approval per model at a time", "Unanswered approvals expire after 72 hours", "Approving starts the training flow; rejecting records the reason"],
+docs/assets/explore/js/scenes/decisions.js:37: [hint_c] cli: ["exa approvals list", "exa approvals approve JPCP --reason \"reviewed\""],
+docs/assets/explore/js/scenes/decisions.js:41: [hint_d] tasks: ["Checks a condition such as RMSE below 5.0 before moving the alias", "Evaluation-suite and judge-calibration gates can block it too", "--force overrides a failing gate and is recorded"],
+docs/assets/explore/js/scenes/decisions.js:42: [hint_c] cli: ["exa pipeline promote jpcp --if-rmse-lt 5.0 --dry-run"],
+docs/assets/explore/js/scenes/decisions.js:43: [hint_d] links: [{ text: "Evaluation gates", href: "guides/evaluation.md" }] } },
+docs/assets/explore/js/scenes/decisions.js:46: [hint_c] tasks: ["Weights are stored in traffic_rules and read by the model router", "Changes ask for confirmation unless --yes"],
+docs/assets/explore/js/scenes/decisions.js:51: [hint_c] tasks: ["exa autopilot enable arms the loop; each exa autopilot run (for example from cron) runs one cycle", "Each behaviour has an autonomy level: AUTONOMOUS, REVIEW or DISABLED", "Under REVIEW, or when a policy says re
+docs/assets/explore/js/scenes/decisions.js:52: [hint_c] cli: ["exa autopilot enable", "exa autopilot run --dry-run", "exa autopilot disable"],
+docs/assets/explore/js/scenes/decisions.js:56: [hint_c] tasks: ["A newly connected cluster starts PENDING", "Placement refuses any cluster that is not ACTIVE", "Re-probing a cluster never revokes its approval"],
+docs/assets/explore/js/scenes/decisions.js:57: [hint_c] cli: ["exa hpc connect login.example.org --name cluster-a --user me --key ~/.ssh/id_ed25519", "exa hpc approve cluster-a"],
+docs/assets/explore/js/scenes/decisions.js:59: [hint_c] { id: "g-confirm", x: 560, y: 715, label: "Write confirmation", icon: "?", kind: "gate", line: "human", labelSide: "above",
+docs/assets/explore/js/scenes/decisions.js:60: [hint_c] info: { title: "Confirmation before an agent writes", sub: "Skipper and MCP",
+docs/assets/explore/js/scenes/decisions.js:61: [hint_c] tasks: ["Skipper pauses every mutating tool and asks; in its web UI and exa ask the approval token is single-use and expires (10 min by default)", "The MCP server exposes write tools only with --allow-writes", "The dashb
+docs/assets/explore/js/scenes/decisions.js:66: [hint_c] info: { title: "Control plane", tasks: ["Dispatches the training flow for an approved change"], links: [{ text: "Control plane", href: "components/control-plane.md" }] } },
+docs/assets/explore/js/scenes/decisions.js:76: [hint_c] info: { title: "Skipper agent and MCP tools", tasks: ["Carry out the confirmed write through the same platform APIs as the CLI"], links: [{ text: "Management agent", href: "guides/agent.md" }] } },
+docs/assets/explore/js/scenes/decisions.js:80: [hint_c] tasks: ["Written by the command or agent that made the change: actor, action, model and details", "Each event carries the hash of the previous one, so edits break the chain", "The control plane records its own gate decis
+docs/assets/explore/js/scenes/decisions.js:85: [hint_c] { id: "dev-approve", from: "dev", to: "g-approve", line: "human", label: "change → CI", labelAt: 0.5 },
+docs/assets/explore/js/scenes/decisions.js:86: [hint_c] { id: "op-approve", from: "op", to: "g-approve", line: "human", via: [[330, 350], [330, 150], [500, 150]] },
+docs/assets/explore/js/scenes/decisions.js:91: [hint_c] { id: "chat-confirm", from: "chat", to: "g-confirm", line: "human", start: [152, 715], label: "ask", labelAt: 0.6 },
+docs/assets/explore/js/scenes/decisions.js:93: [hint_c] { id: "approve-cp", from: "g-approve", to: "cp", line: "control", label: "dispatch" },
+docs/assets/explore/js/scenes/decisions.js:98: [hint_c] { id: "confirm-skipper", from: "g-confirm", to: "skipper", line: "control", label: "confirmed" },
+docs/assets/explore/js/scenes/decisions.js:107: [hint_c] { id: "auto-approve-planned", from: "auto", to: "g-approve", line: "planned", start: [870, 458], via: [[780, 458], [780, 170], [600, 170]], end: [586, 138], label: "planned: queue autopilot holds", labelAt: 0.4, labelDx:
+docs/assets/explore/js/scenes/hpc.js:1: [hint_c] /* Follow a cluster job: the HPC fleet layer. Sources: exa hpc detect/nodes/connect/approve/
+docs/assets/explore/js/scenes/hpc.js:4: [slurm_ident] * slurm_submit/slurm_wait tasks. */
+docs/assets/explore/js/scenes/hpc.js:7: [hint_c] description: "An operator discovers and registers a cluster, a sysadmin approves it, placement picks the best approved cluster, a preflight checks it, the pipeline submits the training job through the scheduler adapter, 
+docs/assets/explore/js/scenes/hpc.js:17: [slurm_ident] info: { title: "Discover a scheduler", sub: "Read-only", tasks: ["Probes Slurm, Flux or NVIDIA GPUs over SSH or locally", "Prints capabilities and a suggested configuration; saves nothing", "exa hpc nodes --save stores a
+docs/assets/explore/js/scenes/hpc.js:24: [hint_c] tasks: ["Only ACTIVE clusters can be placed on", "Re-probing a cluster never revokes an approval"], cli: ["exa hpc clusters"] } },
+docs/assets/explore/js/scenes/hpc.js:26: [hint_c] { id: "approve", x: 300, y: 540, label: "Approve", icon: "✓", kind: "gate", line: "human", labelSide: "right",
+docs/assets/explore/js/scenes/hpc.js:27: [hint_c] info: { title: "Approve or reject", tasks: ["Moves the cluster to ACTIVE (or REJECTED) and records who approved it", "Audited as cluster_approved"], human: ["Decide whether the platform may use this cluster"],
+docs/assets/explore/js/scenes/hpc.js:28: [hint_c] cli: ["exa hpc approve cluster-a", "exa hpc reject cluster-a --reason \"…\""] } },
+docs/assets/explore/js/scenes/hpc.js:37: [SLURM] { id: "adapter", x: 760, y: 250, label: "Scheduler adapter", sub: "sbatch · flux batch", line: "hpc",
+docs/assets/explore/js/scenes/hpc.js:38: [SLURM] info: { title: "Submit and wait", tasks: ["Slurm: sbatch, then squeue and sacct", "Flux: flux batch, then flux jobs", "Polls every 10 s; gives up after 24 h or 5 unknown states in a row", "Every scheduler command is capp
+docs/assets/explore/js/scenes/hpc.js:55: [hint_c] { id: "sysadmin-approve", from: "sysadmin", to: "approve", line: "human" },
+docs/assets/explore/js/scenes/hpc.js:56: [hint_c] { id: "approve-registry", from: "approve", to: "registry", line: "human", label: "ACTIVE", labelDx: 32, labelDy: 4 },
+docs/assets/explore/js/scenes/llm.js:32: [hint_b] tasks: ["Prepends that version's template as a system message; the caller's own messages are kept", "The template is not scanned by the guardrail; the caller's messages are", "Records which version served the request on 
+docs/assets/explore/js/scenes/llm.js:43: [hint_b] info: { title: "Routing and failover", tasks: ["Each route name maps to backends in priority order; an error moves to the next", "The default table: an echo route named default, plus one route per registered endpoint", "
+docs/assets/explore/js/scenes/llmserve.js:3: [slurm_ident] * (to_vllm_args), slurm-adapter/templates/vllm_serve.sh.tmpl, the compose `vllm` profile,
+docs/assets/explore/js/scenes/llmserve.js:16: [hint_c] { id: "start", x: 280, y: 270, label: "exa serve llm start", sub: "dry-run · confirm · audit", line: "human",
+docs/assets/explore/js/scenes/llmserve.js:17: [hint_c] info: { title: "Start an endpoint", tasks: ["--dry-run previews the launcher and the vllm flags", "Asks for confirmation, then writes an audit event", "A vision model must set --max-images: an unbounded image count is re
+docs/assets/explore/js/scenes/llmserve.js:18: [slurm_ident,hint_c] cli: ["exa serve llm start qwen --base-url http://gpu01:8000 --hf-model Qwen/Qwen3-8B", "exa serve llm start qwen --launcher slurm --nodes 2 --gpus 4 --tp 4 --pp 2 --hf-model Qwen/Qwen3-8B --dry-run"] } },
+docs/assets/explore/js/scenes/llmserve.js:26: [hint_c] { id: "kserve", x: 560, y: 300, label: "KServe", sub: "manifest + server dry run", line: "hpc",
+docs/assets/explore/js/scenes/llmserve.js:27: [hint_c] info: { title: "KServe", tasks: ["Builds an LLMInferenceService manifest with the same vllm flags", "Validates it with a server-side dry run; never applies it", "Apply and delete it with kubectl"], links: [{ text: "Kuber
+docs/assets/explore/js/scenes/llmserve.js:28: [slurm_ident] { id: "hpcjob", x: 560, y: 390, label: "Slurm or Flux job", sub: "Apptainer · Ray · TP/PP", line: "hpc",
+docs/assets/explore/js/scenes/llmserve.js:29: [SLURM] info: { title: "HPC allocation", tasks: ["--launcher slurm submits with sbatch (asking for --gpus per node), --launcher flux with flux batch", "One job script for both: it detects Slurm or Flux and places each step with 
+docs/assets/explore/js/scenes/llmserve.js:40: [hint_c] info: { title: "Endpoint registry", tasks: ["One row per endpoint: address, state, launcher, job id, project, modality, engine block", "The dashboard's LLMOps console reads it"], cli: ["exa serve llm list", "exa serve ll
+docs/assets/explore/js/scenes/retrain.js:4: [hint_c] * /api/changes, approvals, ModelZoo auto-retrain), pipelines/pipeline_generator.py. */
+docs/assets/explore/js/scenes/retrain.js:7: [hint_c] description: "Eight triggers can start a retrain. Six reach the control plane's retrain API; CI changes wait in the approval queue; ModelZoo webhooks start the flow directly. The training flow extracts and checks data, t
+docs/assets/explore/js/scenes/retrain.js:19: [hint_c] cli: ["exa drift auto-retrain enable JPCP --dataset PM100Dataset", "exa drift trigger --dry-run"] } },
+docs/assets/explore/js/scenes/retrain.js:22: [hint_c] cli: ["exa autopilot run --dry-run", "exa autopilot status"] } },
+docs/assets/explore/js/scenes/retrain.js:26: [hint_c] info: { title: "Operator retrain", tasks: ["Preview with --dry-run; asks for confirmation", "Records a retrain_triggered audit event"],
+docs/assets/explore/js/scenes/retrain.js:27: [hint_c] cli: ["exa retrain JPCP --dataset PM100Dataset --dry-run"] } },
+docs/assets/explore/js/scenes/retrain.js:30: [hint_c] { id: "t-agent", x: 130, y: 525, label: "Skipper · MCP", sub: "after confirmation", line: "human",
+docs/assets/explore/js/scenes/retrain.js:31: [hint_c] info: { title: "Agent-initiated retrain", tasks: ["Skipper asks the user to confirm before it calls the retrain tool", "MCP clients can only do this when the server allows writes"] } },
+docs/assets/explore/js/scenes/retrain.js:33: [hint_c] info: { title: "CI change notification", tasks: ["Files one pending approval per changed model", "Waits for an operator to approve"] } },
+docs/assets/explore/js/scenes/retrain.js:41: [hint_c] { id: "gate", x: 400, y: 610, label: "Approval queue", icon: "✓", kind: "gate", line: "human",
+docs/assets/explore/js/scenes/retrain.js:42: [hint_c] info: { title: "Approval queue", tasks: ["One pending approval per model; expires after 72 h", "Approve dispatches the flow; reject records the reason"],
+docs/assets/explore/js/scenes/retrain.js:43: [hint_c] human: ["Approve or reject the change"], cli: ["exa approvals list", "exa approvals approve JPCP"] } },
+docs/assets/explore/js/scenes/retrain.js:51: [slurm_ident] { id: "s-train", x: 1000, y: 150, label: "Train", sub: "mock · Slurm · Flux", line: "hpc",
+docs/assets/explore/js/scenes/retrain.js:52: [slurm_ident] info: { title: "Training on a scheduler", tasks: ["mock: trains inline on the runner", "Slurm or Flux: submits a batch job, polls every 10 s, records the job in hpc_jobs", "Gives up after 24 h or 5 unknown states in a ro
+docs/assets/explore/js/scenes/retrain.js:55: [hint_d] { id: "s-eval", x: 1200, y: 150, label: "Evaluate", sub: "RMSE · accuracy", line: "control",
+docs/assets/explore/js/scenes/retrain.js:56: [hint_d] info: { title: "Evaluate", tasks: ["Reloads the trained model through its framework adapter", "Regression: RMSE, MAPE, MSE. Classification: accuracy, F1"] } },
+docs/assets/explore/js/scenes/retrain.js:66: [hint_c,hint_d] tasks: ["Reads the Staging run's metric and refuses NaN or infinite values", "Checks the metric condition first; --dry-run stops there", "Then runs the evaluation (with judge calibration), portability, SLO, compliance, f
+docs/assets/explore/js/scenes/retrain.js:67: [hint_c,hint_d] cli: ["exa pipeline validate-model JPCP --max-latency 0.5", "exa pipeline promote jpcp --if-rmse-lt 5.0 --dry-run"], links: [{ text: "Evaluation gates", href: "guides/evaluation.md" }] } },
+docs/assets/explore/js/scenes/retrain.js:77: [hint_c] { id: "ci-gate", from: "t-ci", to: "gate", line: "human", label: "pending approval" },
+docs/assets/explore/js/scenes/retrain.js:78: [hint_c] { id: "gate-prefect", from: "gate", to: "prefect", line: "human", via: [[600, 610]], label: "approve", labelAt: 0.25 },
+docs/assets/explore/js/scenes/roadmap.js:19: [hint_c] S("P11", X1, 110, "CI approval gate", "model changes wait", "human", "Sysadmin approval gate", ["Model changes from CI wait for an operator to approve or reject them, from the CLI or the dashboard"]),
+docs/assets/explore/js/scenes/roadmap.js:21: [hint_c] S("OPEN-1", P1, 110, "Approval on drift", "retrains", "human", "Approval on drift-triggered retrains", ["Route drift-triggered retrains through the human approval queue; today the queue gates CI-driven changes"], "planne
+docs/assets/explore/js/scenes/roadmap.js:25: [slurm_ident] S("P23", X1, 230, "Scheduler abstraction", "mock · Slurm · Flux", "hpc", "HPC scheduler abstraction", ["Submit training to Slurm or Flux (or a mock) through one scheduler-neutral interface over SSH"]),
+docs/assets/explore/js/scenes/roadmap.js:26: [hint_c] S("P36", X2, 230, "HPC fleet", "discover · approve · place", "hpc", "HPC fleet management", ["Discover clusters, approve them before use, place jobs on the best one, preflight and account GPU-hours"]),
+docs/assets/explore/js/scenes/roadmap.js:40: [hint_d] S("NG-B7", P2, 470, "Real fine-tuning", "PEFT / LoRA jobs", "control", "Real fine-tuning jobs", ["Run actual PEFT/LoRA fine-tuning on the scheduler with measured evaluation scores"], "planned"),
+docs/assets/explore/js/scenes/signals.js:16: [hint_c] { id: "cp", x: 118, y: 220, label: "Control plane", sub: "retrains · approvals", line: "control" },
+docs/assets/explore/js/scenes/signals.js:28: [hint_c] info: { title: "Grafana", sub: "Port 13000", tasks: ["Reads Prometheus, Loki and Tempo", "Provisioned dashboards: overview, online metrics, control plane, drift, approvals, logs, bus"], links: [{ text: "Grafana", href: "
+docs/assets/explore/js/scenes/signals.js:44: [hint_c] info: { title: "Transactional outbox", tasks: ["Events such as retrain.scheduled and approval.approved are written in the same transaction as the change"], cli: ["exa events stats"] } },
+docs/assets/explore/js/scenes/system.js:8: [hint_c] "decision line marks where a person approves, the compute line reaches the HPC cluster and the " +
+docs/assets/explore/js/scenes/system.js:13: [hint_c] text: "Predictions, retrains, approvals, cluster jobs and telemetry each travel their own line " +
+docs/assets/explore/js/scenes/system.js:19: [hint_c] human: { title: "a decision", text: "Model changes from CI wait in the approval gate until an operator approves or rejects them from the CLI or the dashboard. Approving starts the training flow." },
+docs/assets/explore/js/scenes/system.js:20: [slurm_ident] hpc: { title: "a cluster job", text: "The training step is submitted through a scheduler adapter — inline (mock), Slurm or Flux — and the run is accounted in GPU-hours." },
+docs/assets/explore/js/scenes/system.js:22: [hint_c] planned: { title: "not built yet", text: "The approval gate does not yet guard drift-triggered retrains: today they go straight to the control plane. Wiring the gate into that path is on the roadmap." }
+docs/assets/explore/js/scenes/system.js:66: [hint_c] info: { title: "Drift trigger and autopilot", sub: "No approval queue on this path; the autopilot can be held in REVIEW",
+docs/assets/explore/js/scenes/system.js:68: [hint_c] cli: ["exa drift trigger --dry-run", "exa autopilot run --dry-run"],
+docs/assets/explore/js/scenes/system.js:71: [hint_c] { id: "cp", x: 910, y: 470, label: "Control plane", sub: "/retrain · approvals", line: "control",
+docs/assets/explore/js/scenes/system.js:73: [hint_c] tasks: ["Accepts POST /retrain (token, 20/min rate limit, idempotency key)", "Rejects a duplicate in-flight retrain for the same model and dataset", "Creates a Prefect flow run behind a circuit breaker", "Holds the appro
+docs/assets/explore/js/scenes/system.js:74: [hint_c] cli: ["exa retrain JPCP --dataset PM100Dataset --dry-run", "exa approvals list"],
+docs/assets/explore/js/scenes/system.js:81: [slurm_ident] { id: "sched", x: 1320, y: 470, label: "Scheduler adapter", sub: "mock · Slurm · Flux", line: "hpc",
+docs/assets/explore/js/scenes/system.js:82: [slurm_ident] info: { title: "HPC scheduler adapters", sub: "EXAMLOPS_HPC_SCHEDULER=mock | slurm | flux",
+docs/assets/explore/js/scenes/system.js:83: [SLURM] tasks: ["Mock: trains inline on the local machine", "Slurm: sbatch, then squeue and sacct", "Flux: flux batch, then flux jobs", "Runs commands locally or over SSH with host-key checking"],
+docs/assets/explore/js/scenes/system.js:87: [hint_c] info: { title: "HPC cluster", sub: "Registered, approved and placed by the fleet layer",
+docs/assets/explore/js/scenes/system.js:102: [hint_c] info: { title: "CI change notification", sub: "The only producer of approval requests today",
+docs/assets/explore/js/scenes/system.js:103: [hint_c] tasks: ["Detects which models a commit changed", "Calls POST /api/changes on the control plane", "Creates one pending approval per model"],
+docs/assets/explore/js/scenes/system.js:105: [hint_c] { id: "gate", x: 910, y: 660, label: "Approval gate", icon: "✓", kind: "gate", line: "human", labelSide: "belowRight",
+docs/assets/explore/js/scenes/system.js:106: [hint_c] info: { title: "Sysadmin approval gate", sub: "Pending approvals in the control plane",
+docs/assets/explore/js/scenes/system.js:107: [hint_c] tasks: ["At most one pending approval per model", "Unresolved approvals expire after 72 h", "Approving dispatches the training flow"],
+docs/assets/explore/js/scenes/system.js:108: [hint_c] human: ["Approve or reject a pending model change, with a reason"],
+docs/assets/explore/js/scenes/system.js:109: [hint_c] cli: ["exa approvals approve JPCP", "exa approvals reject JPCP --reason \"needs data review\""],
+docs/assets/explore/js/scenes/system.js:113: [hint_c] tasks: ["exa CLI: every capability, scriptable", "Dashboard (port 18099): consoles for MLOps, LLMOps, FinOps, governance", "Skipper agent: plain-English questions, confirmation before any write", "MCP server: platform to
+docs/assets/explore/js/scenes/system.js:117: [hint_c] human: ["Approves model changes", "Promotes, splits traffic and rolls back", "Turns the autopilot on or off", "Approves new HPC clusters"],
+docs/assets/explore/js/scenes/system.js:126: [slurm_ident] info: { title: "LLM and VLM endpoints", sub: "External · Compose · Slurm/Flux job · KServe manifest",
+docs/assets/explore/js/scenes/system.js:127: [slurm_ident] tasks: ["exa serve llm start registers a server someone else runs, or launches one", "A health probe marks it ready; the gateway then routes to it by name", "A Slurm or Flux job runs on the HPC cluster and publishes its 
+docs/assets/explore/js/scenes/system.js:162: [hint_c] { id: "surfaces-gate", from: "surfaces", to: "gate", line: "human", label: "approve" },
+docs/assets/explore/js/xm-atlas.js:80: [hint_d] var shown = 0;
+docs/assets/explore/js/xm-roadmap.js:86: [hint_d] var shown = 0, today = null;
+docs/overrides/docs_assets_hook.py:22: [hint_b] 404ing and the maths rendering in a fallback face — formulae still on the page, which is exactly why
+docs/overrides/docs_assets_hook.py:31: [hint_c] preview deploy or the github.io domain.
+docs/overrides/docs_assets_hook.py:81: [hint_b] # silent fallback, and 1.2 MB is a cheaper answer than deciding which browsers count.
+docs/overrides/docs_assets_hook.py:108: [hint_b] third party's CDN — for mermaid silently, because Material's fallback is exactly that; for
+docs/overrides/docs_assets_hook.py:117: [hint_b] f"{asset.name} is not installed, so the documentation would fall back to loading "
+docs/overrides/seo_hooks.py:18: [hint_d] MAX_LEN = 160
+docs/overrides/seo_hooks.py:19: [hint_d] MIN_LEN = 40  # shorter paragraphs are badges, labels or stubs, not a summary
+examples/exa-carbon-plugin/src/exa_carbon_plugin/provider.py:21: [hint_b] Demonstrates reading call inputs with documented fallbacks and pinning a coefficient (here the
+pipelines/contracts/__init__.py:124: [hint_b] # verdict, so fall back rather than fail a gate — or, worse, skip it.
+pipelines/datasets/versioning.py:9: [hint_b] * **content-hash fallback** — otherwise the revision is a deterministic SHA-256 over
+pipelines/deploy.py:47: [hint_c] # The deployment the control plane dispatches every retrain to (`POST /retrain`, the approval gate,
+pipelines/pipeline_generator.py:14: [slurm_ident] data_extraction → slurm_submit → slurm_wait → result_fetch
+pipelines/pipeline_generator.py:17: [slurm_ident] HPC mode is controlled by EXAMLOPS_SLURM_MODE (default: mock).
+pipelines/pipeline_generator.py:19: [SLURM] slurm — training is submitted as an sbatch job on a real HPC cluster
+pipelines/pipeline_generator.py:28: [hint_c] # Dry run with dummy data (no Zenodo download):
+pipelines/pipeline_generator.py:69: [slurm_ident] _SLURM_ADAPTER_DIR = _PLATFORM / "infra" / "slurm-adapter"
+pipelines/pipeline_generator.py:70: [slurm_ident] for _p in (str(_REPO_ROOT), str(_PLATFORM), str(_MODELZOO), str(_SLURM_ADAPTER_DIR)):
+pipelines/pipeline_generator.py:742: [slurm_ident] """Resolve the scheduler backend, honoring the legacy EXAMLOPS_SLURM_MODE."""
+pipelines/pipeline_generator.py:747: [slurm_ident] "slurm" if os.getenv("EXAMLOPS_SLURM_MODE", "mock").lower().strip() == "slurm" else "mock"
+pipelines/pipeline_generator.py:756: [slurm_ident] be submitted asking for none. Explicit ``EXAMLOPS_HPC_*``/``EXAMLOPS_SLURM_*`` env still wins
+pipelines/pipeline_generator.py:780: [slurm_ident] """Scheduler-neutral resource dict. EXAMLOPS_HPC_* wins, then EXAMLOPS_SLURM_*, then the
+pipelines/pipeline_generator.py:792: [slurm_ident] "partition": pick("EXAMLOPS_HPC_PARTITION", "EXAMLOPS_SLURM_PARTITION"),
+pipelines/pipeline_generator.py:796: [slurm_ident] "time": pick("EXAMLOPS_HPC_TIME", "EXAMLOPS_SLURM_TIME", default="2:00:00"),
+pipelines/pipeline_generator.py:798: [slurm_ident] "EXAMLOPS_HPC_NODES", "EXAMLOPS_SLURM_NODES", default=placed.get("nodes", "1")
+pipelines/pipeline_generator.py:802: [slurm_ident] "EXAMLOPS_HPC_CPUS", "EXAMLOPS_SLURM_CPUS", default=placed.get("cpus_per_task", "4")
+pipelines/pipeline_generator.py:804: [slurm_ident] "mem": pick("EXAMLOPS_HPC_MEM", "EXAMLOPS_SLURM_MEM", default="16G"),
+pipelines/pipeline_generator.py:924: [slurm_ident] """The ``slurm_train_script.py`` invocation a real-HPC job runs (ADR 0130 §8).
+pipelines/pipeline_generator.py:954: [slurm_ident] f"{shlex.quote(remote_python)} {shlex.quote(remote_repo)}/pipelines/slurm_train_script.py \\\n"
+pipelines/pipeline_generator.py:963: [slurm_ident] name="slurm_submit",
+pipelines/pipeline_generator.py:969: [slurm_ident] def slurm_submit_task(
+pipelines/pipeline_generator.py:980: [slurm_ident] EXAMLOPS_SLURM_MODE=mock  (default):
+pipelines/pipeline_generator.py:984: [slurm_ident] EXAMLOPS_HPC_SCHEDULER=slurm|flux:
+pipelines/pipeline_generator.py:991: [slurm_ident] print(f"[slurm_submit] mock — training {model_name} on {dataset_cls_name} inline")
+pipelines/pipeline_generator.py:999: [slurm_ident] print(f"[slurm_submit] job_id={job_id}  artifact={artifact_path}")
+pipelines/pipeline_generator.py:1002: [slurm_ident] # Real HPC (slurm | flux) — generate a portable bash wrapper and submit via the
+pipelines/pipeline_generator.py:1003: [SLURM] # scheduler adapter. All resource directives flow through CLI flags (not #SBATCH
+pipelines/pipeline_generator.py:1004: [SLURM] # comments), so the same script works for sbatch and flux batch.
+pipelines/pipeline_generator.py:1048: [slurm_ident] print(f"[slurm_submit] {scheduler} job_id={job_id}  remote_dir={remote_dir}")
+pipelines/pipeline_generator.py:1052: [slurm_ident] @task(name="slurm_wait", cache_policy=NO_CACHE)
+pipelines/pipeline_generator.py:1053: [slurm_ident] def slurm_wait_task(
+pipelines/pipeline_generator.py:1066: [slurm_ident] # Mock: training already finished in slurm_submit_task
+pipelines/pipeline_generator.py:1067: [slurm_ident] print(f"[slurm_wait] {job_id} → COMPLETED (mock)")
+pipelines/pipeline_generator.py:1070: [slurm_ident] # Real HPC (slurm | flux)
+pipelines/pipeline_generator.py:1078: [slurm_ident] print(f"[slurm_wait] {job_id} → {state}")
+pipelines/pipeline_generator.py:1162: [hint_d] from sklearn.metrics import accuracy_score, f1_score
+pipelines/pipeline_generator.py:1164: [hint_d] accuracy = float(accuracy_score(y_val, y_pred))
+pipelines/pipeline_generator.py:1165: [hint_d] f1 = float(f1_score(y_val, y_pred, average="weighted", zero_division=0))
+pipelines/pipeline_generator.py:1166: [hint_d] metrics = {"accuracy": accuracy, "f1": f1}
+pipelines/pipeline_generator.py:1167: [hint_d] print(f"[evaluate] Accuracy: {accuracy:.4f}  F1: {f1:.4f}")
+pipelines/pipeline_generator.py:1314: [slurm_ident] mlflow.set_tag("slurm_job_id", job_id)  # back-compat
+pipelines/pipeline_generator.py:1703: [hint_b] # poller. Fall back to RAY_SERVE_URL (set in every containerized context) so the webhook
+pipelines/pipeline_generator.py:1731: [hint_d] the one most versions take. The decision is ``examlops.evaluation.gate.promotion_refusal``
+pipelines/pipeline_generator.py:1737: [hint_d] from examlops.evaluation.gate import promotion_refusal
+pipelines/pipeline_generator.py:2220: [slurm_ident] 2. slurm_submit     — submit to HPC (or run inline in mock mode)
+pipelines/pipeline_generator.py:2221: [slurm_ident] 3. slurm_wait       — poll until job reaches terminal state
+pipelines/pipeline_generator.py:2258: [slurm_ident] job_id, artifact_hint = slurm_submit_task(
+pipelines/pipeline_generator.py:2261: [slurm_ident] state, artifact_path = slurm_wait_task(job_id, artifact_hint)
+pipelines/registry_loader.py:183: [hint_b] value too.  Also indexes by the registry key itself as a final fallback so
+pipelines/registry_loader.py:197: [hint_b] # Registry key itself (e.g. "JPCP") as a final fallback
+pipelines/slurm_train_script.py:5: [slurm_ident] Submitted to Slurm by slurm_submit_task when EXAMLOPS_SLURM_MODE=slurm.
+pipelines/slurm_train_script.py:10: [slurm_ident] python pipelines/slurm_train_script.py \\
+pipelines/slurm_train_script.py:13: [slurm_ident] --output /shared/slurm_jobs/<job_id>/model.pkl \\
+pipelines/slurm_train_script.py:21: [slurm_ident] Slurm stdout/stderr are captured to the job log files.
+pipelines/slurm_train_script.py:76: [slurm_ident] f"[slurm_train] model={args.model}  dataset={args.dataset}  dummy={args.dummy}  "
+pipelines/slurm_train_script.py:88: [slurm_ident] print(f"[slurm_train] ERROR: staged model YAML not found: {staged}", file=sys.stderr)
+pipelines/slurm_train_script.py:93: [slurm_ident] f"[slurm_train] ERROR: staged YAML defines {registered!r}, job asked for "
+pipelines/slurm_train_script.py:101: [slurm_ident] f"[slurm_train] ERROR: '{args.model}' not in MODEL_REGISTRY. "
+pipelines/slurm_train_script.py:113: [slurm_ident] print("[slurm_train] Starting training...")
+pipelines/slurm_train_script.py:115: [slurm_ident] print("[slurm_train] Training complete.")
+pipelines/slurm_train_script.py:122: [slurm_ident] print(f"[slurm_train] Estimator saved → {output}")
+pipelines/usecase.py:24: [hint_b] except ModuleNotFoundError:  # pragma: no cover - py<3.11 fallback
+pipelines/usecase.py:30: [hint_b] # Legacy fallbacks (pre-ADR-0094 in-tree layout) so a partial migration never breaks discovery.
+pipelines/usecase.py:71: [hint_b] return _REPO_ROOT / "pipelines"  # pre-migration fallback
+platform/ci/adr_reconcile.py:156: [hint_b] # weakest — prose can outlive the flag it describes — so it is the fallback,
+platform/ci/check_usecase_boundary.py:9: [hint_b] String *specs* (e.g. the loader's legacy-fallback ``"seanergys_modelzoo.…:X"``) are allowed — only
+platform/ci/gen_capability_atlas.py:50: [hint_c] "Governance & Security": "Approve changes, audit actions, manage secrets and policy.",
+platform/ci/gen_capability_atlas.py:86: [hint_d] "eval": "guides/evaluation.md",
+platform/ci/gen_capability_atlas.py:104: [hint_c] "approvals": "guides/control-plane.md",
+platform/ci/gen_capability_atlas.py:173: [hint_b] # fall back to an installed `exa` entry point.
+platform/ci/gen_cp_client.py:4: [hint_c] tools, the SDK and the autopilot each carried their own ``f"{base}/approve/{model}"``. A renamed
+platform/ci/gen_cp_client.py:37: [hint_c] ("get", "/v1/approvals"): "list_approvals",
+platform/ci/gen_cp_client.py:38: [hint_c] ("post", "/v1/approvals/{model_id}/approve"): "approve",
+platform/ci/gen_cp_client.py:39: [hint_c] ("post", "/v1/approvals/{model_id}/reject"): "reject",
+platform/ci/gen_cp_client.py:40: [hint_c] ("delete", "/v1/approvals/{approval_id}"): "retract_approval",
+platform/ci/lxp_release.sh:111: [hint_d] local seen=0 dir
+platform/ci/record_deploy.py:5: [hint_c] retrains, promotions, approvals, autopilot cycles. Deployment was the one production change
+platform/ci/setup_selfheal_systemd.sh:53: [hint_d] AccuracySec=30s
+platform/cli/src/examlops/admission_seam/capability.py:11: [slurm_ident] Slurm and Flux are deliberately left ``None``: the underlying schedulers can do more than the
+platform/cli/src/examlops/admission_seam/capability.py:47: [slurm_ident] "MockSlurmAdapter": AdapterCapabilities(False, False, False, "registry:mock"),
+platform/cli/src/examlops/admission_seam/completion.py:13: [slurm_ident] mock/slurm/flux branch, so all three schedulers converge on it. The alternative — calling release
+platform/cli/src/examlops/admission_seam/completion.py:48: [slurm_ident] #: ``CANCELLED``/``TIMEOUT`` (``scheduler._TERMINAL_STATES``); the raw Slurm spellings are mapped
+platform/cli/src/examlops/admission_seam/completion.py:76: [SLURM] # sacct writes "CANCELLED by 1234" and truncates to "CANCELLED+"; the first word is the state.
+platform/cli/src/examlops/admission_seam/completion.py:145: [hint_c] dry_run: bool = False,
+platform/cli/src/examlops/admission_seam/completion.py:151: [slurm_ident] or crashes (only ``stop()`` releases it), a Slurm/Flux reindex that succeeds (only failures
+platform/cli/src/examlops/admission_seam/completion.py:180: [hint_c] if dry_run:
+platform/cli/src/examlops/admission_seam/completion.py:181: [hint_c] released.append(entry | {"outcome": outcome, "dry_run": True})
+platform/cli/src/examlops/admission_seam/dispatch.py:183: [slurm_ident] ``upper`` reads a Slurm range (``--nodes=2-4``) as its upper bound: admission holds quota for
+platform/cli/src/examlops/admission_seam/dispatch.py:199: [slurm_ident] """GPUs named by a Slurm/Flux GPU value: ``4``, ``a100:4`` or ``a100:2,v100:1``.
+platform/cli/src/examlops/admission_seam/dispatch.py:233: [slurm_ident] * ``gpus`` — Slurm (and the mock) read ``--gpus`` as the job total; Flux reads ``-g`` as GPUs
+platform/cli/src/examlops/admission_seam/gates.py:3: [hint_d] ADR 0116 decision 5: *policy, budget, carbon-decision signal, evaluation status and burn-in state
+platform/cli/src/examlops/admission_seam/gates.py:28: [hint_d] Not built here, and said so rather than implied: an *evaluation-status* gate (a ``JobRequest``
+platform/cli/src/examlops/admission_seam/gates.py:29: [hint_d] names no model, so there is nothing to look an evaluation up by) and a *burn-in* gate (the
+platform/cli/src/examlops/admission_seam/gates.py:122: [hint_c] if decision.effect == policy.REQUIRE_APPROVAL:
+platform/cli/src/examlops/admission_seam/gates.py:123: [hint_c] return GateResult(self.name, DEFER, f"requires approval ({decision.reason})", detail)
+platform/cli/src/examlops/admission_seam/gates.py:245: [hint_d] """Add a gate (trusted-tier code, e.g. a site's evaluation or burn-in check)."""
+platform/cli/src/examlops/admission_seam/kueue.py:14: [slurm_ident] as an approximation: non-Kubernetes clusters (Slurm/Flux are not Kueue-fronted), a non-default
+platform/cli/src/examlops/admission_seam/kueue.py:51: [slurm_ident] "fronts Kubernetes clusters (Slurm and Flux keep their own admission)"
+platform/cli/src/examlops/admission_seam/request.py:14: [hint_d] SCHEMA_VERSION = 1
+platform/cli/src/examlops/admission_seam/reservations.py:112: [hint_c] def expire(*, dry_run: bool = False, actor: str | None = None) -> list[dict[str, Any]]:
+platform/cli/src/examlops/admission_seam/reservations.py:113: [hint_c] """Sweep lapsed reservations (or, with ``dry_run``, only list them)."""
+platform/cli/src/examlops/admission_seam/reservations.py:114: [hint_c] rows = store.expire_due(dry_run=dry_run)
+platform/cli/src/examlops/admission_seam/reservations.py:115: [hint_c] if not dry_run:
+platform/cli/src/examlops/admission_seam/topology.py:318: [hint_b] that pointed at a topology and lost it must not silently fall back to "unknown"."""
+platform/cli/src/examlops/admission_seam/translate.py:6: [slurm_ident] *"the same ``JobRequest`` round-trips through the mock, Slurm and Flux adapters unchanged"* is a
+platform/cli/src/examlops/admission_seam/translate.py:12: [slurm_ident] itself enforces: node count, GPUs, CPUs per task, memory (Slurm only — flux-core's basic
+platform/cli/src/examlops/admission_seam/translate.py:39: [slurm_ident] BACKENDS = ("mock", "slurm", "flux")
+platform/cli/src/examlops/admission_seam/translate.py:94: [slurm_ident] if text.isdigit():  # Slurm and Flux both read a bare number as minutes
+platform/cli/src/examlops/admission_seam/translate.py:118: [slurm_ident] Keys are the adapters' own vocabulary (``adapter._RESOURCE_FLAGS`` for Slurm,
+platform/cli/src/examlops/admission_seam/translate.py:121: [slurm_ident] every Slurm site.
+platform/cli/src/examlops/admission_seam/translate.py:138: [slurm_ident] out["gpus"] = r.gpus  # Slurm ``--gpus`` is the job total
+platform/cli/src/examlops/admission_seam/translate.py:144: [slurm_ident] # Slurm's queue is a partition; the Flux adapter maps its ``qos`` key to ``--queue``.
+platform/cli/src/examlops/admission_seam/translate.py:194: [slurm_ident] out[key] = int(float(text))  # Slurm's default unit is MB
+platform/cli/src/examlops/admission_seam/translate.py:228: [slurm_ident] #: Slurm long flags -> native key (the inverse of ``adapter._RESOURCE_FLAGS`` for our keys).
+platform/cli/src/examlops/admission_seam/translate.py:229: [slurm_ident] _SLURM_FLAGS = {
+platform/cli/src/examlops/admission_seam/translate.py:245: [slurm_ident] if name == "slurm":
+platform/cli/src/examlops/admission_seam/translate.py:248: [slurm_ident] if sep and flag in _SLURM_FLAGS:
+platform/cli/src/examlops/admission_seam/translate.py:249: [slurm_ident] out[_SLURM_FLAGS[flag]] = value
+platform/cli/src/examlops/agent_runtime/gateway.py:6: [hint_c] tier ceilings, approval, egress checks, rate limits, credential injection and the evidence
+platform/cli/src/examlops/agent_runtime/gateway.py:33: [hint_c] approved: bool,
+platform/cli/src/examlops/agent_runtime/gateway.py:59: [hint_c] approved: bool,
+platform/cli/src/examlops/agent_runtime/gateway.py:68: [hint_c] approved=approved,
+platform/cli/src/examlops/agent_runtime/runtime.py:18: [hint_c] * **Human approval** (ADR 0145 d5): a tool call that needs approval parks the run; the
+platform/cli/src/examlops/agent_runtime/runtime.py:19: [hint_c] approval is stored, survives restarts, and the write then executes exactly once.
+platform/cli/src/examlops/agent_runtime/runtime.py:205: [hint_c] approved = False
+platform/cli/src/examlops/agent_runtime/runtime.py:208: [hint_c] if not (isinstance(value, dict) and value.get("approve") is True):
+platform/cli/src/examlops/agent_runtime/runtime.py:211: [hint_c] "code": "approval_rejected",
+platform/cli/src/examlops/agent_runtime/runtime.py:224: [hint_c] approved = True
+platform/cli/src/examlops/agent_runtime/runtime.py:234: [hint_c] caller, tool, args, approved=approved, idempotency_key=key, tenant=self.thread["tenant"]
+platform/cli/src/examlops/agent_runtime/runtime.py:236: [hint_c] if result.get("code") == "approval_required" and not approved:
+platform/cli/src/examlops/agent_runtime/runtime.py:240: [hint_c] "approval",
+platform/cli/src/examlops/agent_runtime/runtime.py:615: [hint_d] n = 0
+platform/cli/src/examlops/agent_runtime/runtime.py:927: [hint_c] For an approval, ``value`` is ``{"approve": true|false}``. The answer is stored before
+platform/cli/src/examlops/agent_runtime/runtime.py:939: [hint_c] if intr["kind"] == "approval" and not (
+platform/cli/src/examlops/agent_runtime/runtime.py:940: [hint_c] isinstance(value, dict) and isinstance(value.get("approve"), bool)
+platform/cli/src/examlops/agent_runtime/runtime.py:943: [hint_c] "bad_resume", 'an approval needs {"approve": true|false}', status=400
+platform/cli/src/examlops/agent_runtime/runtime.py:1175: [hint_c] approved: bool,
+platform/cli/src/examlops/agent_runtime/snapshot.py:26: [hint_d] * ``reeval_pins`` - blocking follow-binding re-evaluations not yet passed (ADR 0146 d2).
+platform/cli/src/examlops/agent_runtime/snapshot.py:49: [hint_d] SCHEMA_VERSION = 1
+platform/cli/src/examlops/agent_runtime/types.py:72: [hint_c] self.kind = kind  # "approval" | "input"
+platform/cli/src/examlops/agent_versions/evidence_pack.py:8: [hint_d] * every evaluation result for the version, with Wilson intervals and the ``calibration_id`` of
+platform/cli/src/examlops/agent_versions/evidence_pack.py:61: [hint_d] from examlops.data.evaluation import (
+platform/cli/src/examlops/agent_versions/evidence_pack.py:73: [hint_d] evaluations = [
+platform/cli/src/examlops/agent_versions/evidence_pack.py:95: [hint_d] for cid in sorted({str(e["calibration_id"]) for e in evaluations if e.get("calibration_id")}):
+platform/cli/src/examlops/agent_versions/evidence_pack.py:126: [hint_d] "evaluation": {
+platform/cli/src/examlops/agent_versions/evidence_pack.py:130: [hint_d] "results": evaluations,
+platform/cli/src/examlops/agent_versions/manifest.py:38: [hint_d] SCHEMA_VERSION = 1
+platform/cli/src/examlops/agent_versions/reeval.py:5: [hint_d] moves to a different model version, every agent version that follows it gets a re-evaluation
+platform/cli/src/examlops/agent_versions/reeval.py:8: [hint_d] * **non-blocking** (default): the entry is a to-do for the evaluation pipeline; the agent keeps
+platform/cli/src/examlops/agent_versions/reeval.py:90: [hint_d] """Enqueue re-evaluation of every agent version following ``model@alias``.
+platform/cli/src/examlops/agent_versions/reeval.py:145: [hint_d] """Close a pending re-evaluation as ``passed`` or ``failed`` (audited).
+platform/cli/src/examlops/agent_versions/reeval.py:155: [hint_d] raise LookupError(f"no pending re-evaluation with id {reeval_id}")
+platform/cli/src/examlops/agent_versions/reeval.py:176: [hint_d] with until its re-evaluation passes. A ``failed`` entry keeps holding; only ``passed`` lifts.
+platform/cli/src/examlops/agent_versions/service.py:229: [hint_d] """The name the version's evaluation results are recorded under (ADR 0146 decision 1)."""
+platform/cli/src/examlops/agent_versions/service.py:234: [hint_d] """``(reasons, evidence)``; empty ``reasons`` means the evaluation evidence is sufficient.
+platform/cli/src/examlops/agent_versions/service.py:236: [hint_d] The check itself lives in :func:`examlops.evaluation.evidence.evaluation_evidence`, shared
+platform/cli/src/examlops/agent_versions/service.py:241: [hint_d] from examlops.evaluation.evidence import evaluation_evidence
+platform/cli/src/examlops/agent_versions/service.py:245: [hint_d] return evaluation_evidence(model_key(row["agent"]), row["version_id"], declared)
+platform/cli/src/examlops/agent_versions/service.py:293: [hint_d] from examlops.data.evaluation import get_eval_gate, get_eval_results_for_agent_version
+platform/cli/src/examlops/agent_versions/service.py:301: [hint_d] if gate is None:  # already refused by evaluation_evidence; nothing to test against
+platform/cli/src/examlops/agent_versions/service.py:307: [hint_d] # win, and the agent's whole evaluation history is never loaded to find two versions.
+platform/cli/src/examlops/agentops/__init__.py:3: [hint_d] Turns C1 AGENT/TOOL spans into per-session analytics: tool success rate, step
+platform/cli/src/examlops/agentops/__init__.py:66: [hint_c] "approve_cluster",
+platform/cli/src/examlops/agentops/__init__.py:255: [hint_d] """Success rate (0..1) for a tool (R2, GWT-2). ``window`` reserved for future use."""
+platform/cli/src/examlops/analysis/__init__.py:4: [hint_d] A/B engine (#13), automated canary analysis (#11), and continuous evaluation (#14).
+platform/cli/src/examlops/analysis/ab_stats.py:6: [hint_d] (RMSE, latency, accuracy scores).
+platform/cli/src/examlops/assets/__init__.py:48: [SLURM] # `scheduler` orchestrator; the phase-23 adapter maps the keys to sbatch / flux flags.
+platform/cli/src/examlops/assets/__init__.py:136: [hint_d] return Freshness(name, fresh=False, reasons=["not declared"], version=0)
+platform/cli/src/examlops/assets/__init__.py:264: [slurm_ident] """Run the materialization as a job on the phase-23 scheduler — mock, Slurm or Flux (clause 3).
+platform/cli/src/examlops/assets/__init__.py:270: [slurm_ident] ``platform.db``. That is the pipeline generator's shape (``slurm_submit`` → ``slurm_wait``)
+platform/cli/src/examlops/assets/__init__.py:273: [SLURM] scheduler (``sbatch``/``flux batch`` export it; mock runs a child process) — no value is ever
+platform/cli/src/examlops/assets/__init__.py:290: [hint_b] return {"orchestrator": self.name, "fallback": "none (no production function to run)"}
+platform/cli/src/examlops/assets/__init__.py:294: [hint_b] return {"orchestrator": self.name, "fallback": f"local ({why})"}
+platform/cli/src/examlops/assets/__init__.py:298: [hint_b] # A missing scheduler is an environment fact, not an asset failure. Fall back to
+platform/cli/src/examlops/assets/__init__.py:301: [hint_b] return {"orchestrator": self.name, "fallback": f"local ({exc})"}
+platform/cli/src/examlops/assets/__init__.py:457: [hint_b] return {"orchestrator": self.name, "fallback": f"local ({why})"}
+platform/cli/src/examlops/assets/__init__.py:470: [slurm_ident] """The phase-23 adapter for the configured scheduler (mock / slurm / flux)."""
+platform/cli/src/examlops/assets/__init__.py:541: [hint_b] if prov.get("fallback"):
+platform/cli/src/examlops/assets/__init__.py:542: [hint_b] facets["fallback"] = prov["fallback"]
+platform/cli/src/examlops/audit_maintenance.py:107: [hint_c] def _checkpoint_step(dry_run: bool) -> dict[str, Any]:
+platform/cli/src/examlops/audit_maintenance.py:112: [hint_c] if dry_run:
+platform/cli/src/examlops/audit_maintenance.py:124: [hint_b] # A WORM write that failed or degraded to the local fallback, or a transparency upload that
+platform/cli/src/examlops/audit_maintenance.py:133: [hint_c] def _prune_step(dry_run: bool, actor: str, now: datetime) -> dict[str, Any]:
+platform/cli/src/examlops/audit_maintenance.py:154: [hint_c] if dry_run or not plan["eligible"]:
+platform/cli/src/examlops/audit_maintenance.py:169: [hint_c] *, dry_run: bool = False, holder: str | None = None, now: datetime | None = None
+platform/cli/src/examlops/audit_maintenance.py:173: [hint_c] Returns ``{"status": "ok"|"degraded"|"skipped"|"dry-run", "checkpoint": {...},
+platform/cli/src/examlops/audit_maintenance.py:183: [hint_c] if not dry_run and not coord.try_lock(LEASE_KEY, holder, ttl):
+platform/cli/src/examlops/audit_maintenance.py:194: [hint_c] ("checkpoint", lambda: _checkpoint_step(dry_run)),
+platform/cli/src/examlops/audit_maintenance.py:195: [hint_c] ("prune", lambda: _prune_step(dry_run, actor, now)),
+platform/cli/src/examlops/audit_maintenance.py:207: [hint_c] status = "dry-run" if dry_run else ("degraded" if failed else "ok")
+platform/cli/src/examlops/audit_maintenance.py:211: [hint_c] if not dry_run:
+platform/cli/src/examlops/audit_maintenance.py:217: [hint_c] if not dry_run:
+platform/cli/src/examlops/audit_maintenance.py:223: [hint_c] if not dry_run:
+platform/cli/src/examlops/audit_worm.py:17: [hint_b] (:func:`anchor_failures`), logged at ERROR and the entry degrades to a local fallback file
+platform/cli/src/examlops/audit_worm.py:18: [hint_b] (``EXAMLOPS_AUDIT_WORM_FALLBACK_PATH``); the caller is told it degraded, never that it anchored.
+platform/cli/src/examlops/audit_worm.py:49: [hint_b] """An anchor write could not be completed (and no fallback was possible)."""
+platform/cli/src/examlops/audit_worm.py:133: [hint_b] def _fallback_path() -> Path:
+platform/cli/src/examlops/audit_worm.py:134: [hint_b] explicit = os.getenv("EXAMLOPS_AUDIT_WORM_FALLBACK_PATH", "").strip()
+platform/cli/src/examlops/audit_worm.py:138: [hint_b] return Path(root or ".") / "audit-worm-fallback.jsonl"
+platform/cli/src/examlops/audit_worm.py:239: [hint_b] ``{"worm_hash", "backend": "file"|"s3"|"local-fallback", "degraded": bool[, "error"]}``.
+platform/cli/src/examlops/audit_worm.py:240: [hint_b] A failed S3 write is counted, logged and degraded to the local fallback file - it is never
+platform/cli/src/examlops/audit_worm.py:241: [hint_b] reported as an S3 anchor. If the fallback also fails the error propagates.
+platform/cli/src/examlops/audit_worm.py:261: [hint_b] "audit WORM anchor to %s FAILED (%s: %s) - degrading to the local fallback file; "
+platform/cli/src/examlops/audit_worm.py:267: [hint_b] fb = _fallback_path()
+platform/cli/src/examlops/audit_worm.py:270: [hint_b] "backend": "local-fallback",
+platform/cli/src/examlops/audit_worm.py:316: [hint_b] # A checkpoint that sits only in the local fallback (warning) is not anchored yet,
+platform/cli/src/examlops/audit_worm.py:397: [hint_b] """Every DB checkpoint head_hash must be anchored (in ``entries`` or the local fallback)."""
+platform/cli/src/examlops/audit_worm.py:436: [hint_b] fb = _fallback_path()
+platform/cli/src/examlops/audit_worm.py:451: [hint_b] f"{len(extra)} checkpoint(s) sit only in the local fallback file "
+platform/cli/src/examlops/authz/guard.py:87: [hint_c] # Every surface that mutates a *model* - the control plane's retrain / approval / change routes and
+platform/cli/src/examlops/authz/guard.py:90: [hint_c] # :func:`resource_allowed`, so a subject that may not edit project ``acme`` cannot retrain, approve
+platform/cli/src/examlops/authz/guard.py:127: [hint_b] # fall back to `default`, reachable by every `default` editor. The `default` namespace is
+platform/cli/src/examlops/authz/openfga_client.py:188: [hint_c] def sync_native_grants(cfg: FgaConfig, *, dry_run: bool = True) -> dict[str, Any]:
+platform/cli/src/examlops/authz/openfga_client.py:193: [hint_c] if dry_run:
+platform/cli/src/examlops/authz/openfga_client.py:194: [hint_c] return {"dry_run": True, "grants": len(rows)}
+platform/cli/src/examlops/authz/openfga_client.py:197: [hint_c] return {"dry_run": False, "grants": len(rows)}
+platform/cli/src/examlops/autoscale/__init__.py:219: [hint_d] events = platform_db.list_scale_events(model, last_n=200)
+platform/cli/src/examlops/autoscale/controller.py:8: [hint_c] a dry run is a preview and never needs it;
+platform/cli/src/examlops/autoscale/controller.py:10: [hint_c] coordinator makes it cross-host); a dry run takes none;
+platform/cli/src/examlops/autoscale/controller.py:12: [hint_c] * **every** applied / refused / dry-run / failed decision is audited (steady "at target" is not: it
+platform/cli/src/examlops/autoscale/controller.py:144: [hint_c] ``idle_confirmed`` is True only when traffic was **measured** and was exactly zero over the
+platform/cli/src/examlops/autoscale/controller.py:152: [hint_c] idle_confirmed: bool | None = None
+platform/cli/src/examlops/autoscale/controller.py:220: [hint_c] sig.idle_confirmed = None if inc is None else inc == 0
+platform/cli/src/examlops/autoscale/controller.py:251: [hint_d] rows = list_scale_events(model, last_n=1)
+platform/cli/src/examlops/autoscale/controller.py:338: [hint_c] DRY_RUN = "dry_run"
+platform/cli/src/examlops/autoscale/controller.py:357: [hint_c] dry_run: bool
+platform/cli/src/examlops/autoscale/controller.py:368: [hint_c] "dry_run": self.dry_run,
+platform/cli/src/examlops/autoscale/controller.py:371: [hint_c] "counts": {k: self.count(k) for k in (APPLIED, DRY_RUN, HELD, REFUSED, FAILED, STEADY)},
+platform/cli/src/examlops/autoscale/controller.py:393: [hint_c] dry_run: bool = True,
+platform/cli/src/examlops/autoscale/controller.py:400: [hint_c] self.dry_run = dry_run
+platform/cli/src/examlops/autoscale/controller.py:430: [hint_c] report = CycleReport(enabled=enabled, dry_run=self.dry_run)
+platform/cli/src/examlops/autoscale/controller.py:431: [hint_c] if not enabled and not self.dry_run:
+platform/cli/src/examlops/autoscale/controller.py:441: [hint_c] if not self.dry_run:
+platform/cli/src/examlops/autoscale/controller.py:493: [hint_c] idle = float(policy.scale_to_zero_after_s) if sig.idle_confirmed else 0.0
+platform/cli/src/examlops/autoscale/controller.py:508: [hint_c] policy.scale_to_zero_after_s > 0 and sig.idle_confirmed
+platform/cli/src/examlops/autoscale/controller.py:545: [hint_c] if self.dry_run:
+platform/cli/src/examlops/autoscale/controller.py:546: [hint_c] if self._gpu_committed is not None:  # the preview packs as the real cycle would
+platform/cli/src/examlops/autoscale/controller.py:548: [hint_c] self._audit("autoscale_dry_run", model, {**detail, "dry_run": True}, tenant)
+platform/cli/src/examlops/autoscale/controller.py:549: [hint_c] return ModelResult(model, DRY_RUN, decision.reason, current, target), 1
+platform/cli/src/examlops/autoscale/controller.py:588: [hint_d] n = 0
+platform/cli/src/examlops/autoscale/queries.py:19: [hint_a] * ``gpu_util`` — **no default**: GPU utilisation comes from the site's exporter (DCGM,
+platform/cli/src/examlops/autoscale/queries.py:23: [hint_a] ``avg(DCGM_FI_DEV_GPU_UTIL{pod=~"{k8s_name}-predictor-.*"})``.
+platform/cli/src/examlops/backup/retention.py:30: [hint_b] # Fall back to mtime when the manifest is absent/unreadable.
+platform/cli/src/examlops/backup/sqlite_tier.py:33: [hint_c] {"name": "approvals", "env": "CONTROL_PLANE_DB", "default": "/data/approvals.db"},
+platform/cli/src/examlops/backup/sqlite_tier.py:55: [hint_c] if spec["name"] == "approvals":
+platform/cli/src/examlops/backup/sqlite_tier.py:57: [hint_c] # plane app.py). Mirroring that — rather than defaulting to /data/approvals.db — is what
+platform/cli/src/examlops/backup/sqlite_tier.py:330: [hint_c] have an approvals or agent DB. The platform DB missing entirely is still just ``skipped`` here;
+platform/cli/src/examlops/backup/sqlite_tier.py:354: [hint_c] if spec["name"] == "approvals" and _platform_is_postgres():
+platform/cli/src/examlops/backup/sqlite_tier.py:357: [hint_c] "name": "approvals",
+platform/cli/src/examlops/backup/sqlite_tier.py:366: [hint_c] if spec["name"] == "approvals" and _same_file(
+platform/cli/src/examlops/backup/sqlite_tier.py:374: [hint_c] "name": "approvals",
+platform/cli/src/examlops/blast_radius.py:70: [hint_d] version=1,
+platform/cli/src/examlops/blast_radius.py:87: [hint_d] version=1,
+platform/cli/src/examlops/catalog/__init__.py:25: [hint_d] ``eval_suite_results`` (:mod:`examlops.evaluation`), and project membership is
+platform/cli/src/examlops/catalog/manifest.py:52: [hint_d] SCHEMA_VERSION = 1
+platform/cli/src/examlops/catalog/pull.py:66: [hint_c] """What a pull did (or, under ``dry_run``, what it would have done)."""
+platform/cli/src/examlops/catalog/pull.py:78: [hint_c] dry_run: bool
+platform/cli/src/examlops/catalog/pull.py:94: [hint_c] "dry_run": self.dry_run,
+platform/cli/src/examlops/catalog/pull.py:290: [hint_c] dry_run: bool = False,
+platform/cli/src/examlops/catalog/pull.py:295: [hint_c] Under ``dry_run`` nothing at all is written — no file, no membership row, no pull record, no
+platform/cli/src/examlops/catalog/pull.py:296: [hint_c] lineage event — which is the same contract ``exa pipeline promote --dry-run`` already holds.
+platform/cli/src/examlops/catalog/pull.py:314: [hint_c] dry_run=dry_run,
+platform/cli/src/examlops/catalog/pull.py:323: [hint_c] # ADR 0158 decision 1's verify-before-load-shaped gate. Runs even under dry_run — a preview
+platform/cli/src/examlops/catalog/pull.py:324: [hint_c] # that omits the one check that can refuse the real pull is not an accurate preview — and only
+platform/cli/src/examlops/catalog/pull.py:335: [hint_c] if dry_run:
+platform/cli/src/examlops/champion_challenger/__init__.py:110: [hint_b] **Ground truth wins wherever it exists.** A judge is the fallback for samples no label ever
+platform/cli/src/examlops/champion_challenger/__init__.py:215: [hint_b] """Welch's t-test via ab_stats; pure-Python normal approximation as a fallback."""
+platform/cli/src/examlops/champion_challenger/__init__.py:387: [hint_d] from examlops.evaluation.calibration import is_gate_eligible
+platform/cli/src/examlops/cli/_agent_transport.py:11: [hint_c] type AgentDecision = Literal["approve", "deny"]
+platform/cli/src/examlops/cli/_agent_transport.py:44: [hint_c] raise _client.ClientError("the agent requested approval without an action id")
+platform/cli/src/examlops/cli/_client.py:136: [hint_c] if http_gate.approval_ack_active():  # a human already answered this command's policy prompt
+platform/cli/src/examlops/cli/_client.py:137: [hint_c] req.add_header(http_gate.APPROVAL_HEADER, "true")
+platform/cli/src/examlops/cli/_config.py:143: [hint_d] fuzzy = difflib.get_close_matches(k, sorted(_TOML_KEYS | set(_ALIASES)), n=3, cutoff=0.5)
+platform/cli/src/examlops/cli/_config.py:378: [hint_b] """Serialise a scalar as a valid TOML value (fallback path only)."""
+platform/cli/src/examlops/cli/_config.py:397: [hint_b] """Minimal TOML writer (fallback when tomli_w is unavailable)."""
+platform/cli/src/examlops/cli/_group_help.py:28: [hint_c] # Keep examples read-only / safe where possible; a couple use --dry-run/--dummy to make the
+platform/cli/src/examlops/cli/_group_help.py:42: [hint_c] "Dry-run a training pipeline",
+platform/cli/src/examlops/cli/_group_help.py:99: [hint_c] ("Preview a pull without writing", "exa catalog pull <entry> --project <p> --dry-run"),
+platform/cli/src/examlops/cli/_group_help.py:123: [slurm_ident] "exa serve llm start qwen-vl -l slurm --nodes 2 --gpus 4",
+platform/cli/src/examlops/cli/_group_help.py:175: [hint_d] ("Per-tool success rate / latency", "exa agentops tools"),
+platform/cli/src/examlops/cli/_group_help.py:181: [hint_c] ("Preview auto-retrain triggers", "exa drift trigger --dry-run"),
+platform/cli/src/examlops/cli/_group_help.py:182: [hint_c] ("Preview a concept/quality sweep", "exa drift run-advanced --once --dry-run"),
+platform/cli/src/examlops/cli/_group_help.py:191: [hint_d] ("Run an evaluation suite", "exa eval run --help"),
+platform/cli/src/examlops/cli/_group_help.py:209: [hint_c] ("Preview one cycle (no changes)", "exa autopilot run --dry-run"),
+platform/cli/src/examlops/cli/_group_help.py:215: [hint_c] ("Registered clusters + approval", "exa hpc clusters"),
+platform/cli/src/examlops/cli/_group_help.py:229: [hint_c] "approvals": [
+platform/cli/src/examlops/cli/_group_help.py:230: [hint_c] ("Pending model-change approvals", "exa approvals list"),
+platform/cli/src/examlops/cli/_group_help.py:236: [hint_c] ("Preview a retention prune", "exa audit prune"),
+platform/cli/src/examlops/cli/_group_help.py:242: [hint_c] "exa broker grant set jobdoc set_traffic_split --tier-ceiling A --needs-approval",
+platform/cli/src/examlops/cli/_group_help.py:281: [hint_c] "Simulate a decision (0 allow, 1 deny, 4 approval)",
+platform/cli/src/examlops/cli/_group_help.py:318: [hint_c] ("Back up, then migrate", "exa upgrade apply --dry-run"),
+platform/cli/src/examlops/cli/_group_help.py:331: [hint_c] ("Leaked quota reservations", "exa admission reservations --expire-preview"),
+platform/cli/src/examlops/cli/_group_help.py:367: [hint_c] ("Preview one controller cycle (dry run)", "exa serve autoscale run --once"),
+platform/cli/src/examlops/cli/_group_help.py:416: [hint_d] ("Live accuracy from labels", "exa eval feedback accuracy JPCP"),
+platform/cli/src/examlops/cli/_help.py:39: [hint_b] # Catch both, and type the click objects in the overrides below as `Any`, so the fallback keeps
+platform/cli/src/examlops/cli/_help.py:66: [hint_b] Modern Click (>=8.2) already suggests near-misses; this is a graceful fallback for
+platform/cli/src/examlops/cli/_help.py:77: [hint_d] matches = difflib.get_close_matches(typed, self.list_commands(ctx), n=3, cutoff=0.5)
+platform/cli/src/examlops/cli/_model_authz.py:9: [hint_c] approval routes ask, so the CLI and the API cannot disagree.
+platform/cli/src/examlops/cli/_output.py:18: [hint_c] yes_mode: bool = False  # --yes/-y skips confirmation prompts
+platform/cli/src/examlops/cli/_output.py:22: [hint_b] # The last info() line suppressed in a structured mode — the fallback document carries it.
+platform/cli/src/examlops/cli/_output.py:69: [hint_b] # Fall back to JSON if PyYAML is unavailable or the data isn't representable.
+platform/cli/src/examlops/cli/_output.py:208: [hint_b] line (typically "No X yet."), the end-of-command fallback reports it as one document
+platform/cli/src/examlops/cli/_output.py:266: [hint_b] # that true for every command without each one remembering to: a watch that emits a fallback
+platform/cli/src/examlops/cli/_output.py:401: [hint_c] def confirm(prompt: str, default: bool = False, auto_yes: bool = False) -> bool:
+platform/cli/src/examlops/cli/_output.py:402: [hint_c] """Prompt for confirmation — auto-yes under ``--yes`` or structured output, for humans only.
+platform/cli/src/examlops/cli/_output.py:406: [hint_c] with a structured ``plan_required`` error, because the consent an agent needs is an approved
+platform/cli/src/examlops/cli/_output.py:411: [hint_c] several commands used to guard the call itself (``if not yes and not confirm(...)``), which
+platform/cli/src/examlops/cli/_output.py:419: [hint_c] f"plan_required: refusing to auto-confirm for an agent principal — {prompt}",
+platform/cli/src/examlops/cli/_output.py:420: [hint_c] hint="agent mutations need an approved plan (plan/apply, ADR 0147); a human can run "
+platform/cli/src/examlops/cli/_output.py:425: [hint_c] return typer.confirm(prompt, default=default)
+platform/cli/src/examlops/cli/_plugins.py:35: [hint_b] # Python 3.10+ selection API; fall back for older mapping-style results.
+platform/cli/src/examlops/cli/_policy_gate.py:4: [hint_c] (``manual_promote``) and cluster approval (``cluster_approve``) paths, kept in one place so the
+platform/cli/src/examlops/cli/_policy_gate.py:15: [hint_c] * ``require_approval`` -> returned to the caller, which folds it into its existing confirmation
+platform/cli/src/examlops/cli/_policy_gate.py:17: [hint_c] is the approver; an agent principal is already refused by ``_output.confirm``.
+platform/cli/src/examlops/cli/_policy_gate.py:43: [hint_c] def enforce_and_confirm(action: str, context: dict[str, Any], *, what: str, prompt: str) -> bool:
+platform/cli/src/examlops/cli/_policy_gate.py:44: [hint_c] """:func:`enforce`, then — only if a rule says ``require_approval`` — a default-no confirm.
+platform/cli/src/examlops/cli/_policy_gate.py:46: [hint_c] For mutating commands that have no confirmation of their own. With no policy applying, this
+platform/cli/src/examlops/cli/_policy_gate.py:51: [hint_c] if decision.requires_approval:
+platform/cli/src/examlops/cli/_policy_gate.py:52: [hint_c] if not _output.confirm(f"{prompt} [policy requires approval]", default=False):
+platform/cli/src/examlops/cli/_policy_hook.py:4: [hint_c] CLI met that one command at a time (``exa retrain``, manual promote, cluster approval, …), so a
+platform/cli/src/examlops/cli/_policy_hook.py:34: [hint_c] * ``require_approval`` → a default-*no* confirmation. A human may approve (or pass the global
+platform/cli/src/examlops/cli/_policy_hook.py:36: [hint_c] principal is refused (``plan_required``). A declined approval exits 1 and
+platform/cli/src/examlops/cli/_policy_hook.py:37: [hint_c] changes nothing. An approved one runs the body inside
+platform/cli/src/examlops/cli/_policy_hook.py:38: [hint_c] :func:`examlops.policy.http_gate.approval_acknowledged`, so a control plane that re-evaluates
+platform/cli/src/examlops/cli/_policy_hook.py:39: [hint_c] the same action (``approval_approve``, ``production_reload``, …) sees the human's approval.
+platform/cli/src/examlops/cli/_policy_hook.py:41: [hint_c] * ``--dry-run`` → the gate is skipped: a preview changes nothing, and refusing to show what
+platform/cli/src/examlops/cli/_policy_hook.py:67: [hint_c] "hpc approve": "cluster_approve",
+platform/cli/src/examlops/cli/_policy_hook.py:81: [hint_c] # both (the dashboard's and the control plane's approval routes use these names).
+platform/cli/src/examlops/cli/_policy_hook.py:83: [hint_c] "approvals approve": "approval_approve",
+platform/cli/src/examlops/cli/_policy_hook.py:84: [hint_c] "approvals reject": "approval_reject",
+platform/cli/src/examlops/cli/_policy_hook.py:105: [hint_c] "approvals list": _READ,
+platform/cli/src/examlops/cli/_policy_hook.py:143: [hint_c,hint_d] "policy eval": "A dry-run evaluation of policy itself: it decides nothing and changes nothing.",
+platform/cli/src/examlops/cli/_policy_hook.py:195: [hint_d] _MAX_LEN = 256
+platform/cli/src/examlops/cli/_policy_hook.py:283: [hint_c] if decision.requires_approval:
+platform/cli/src/examlops/cli/_policy_hook.py:284: [hint_c] # `_output.confirm` treats structured output (`-o json`) as "don't prompt, say yes" for
+platform/cli/src/examlops/cli/_policy_hook.py:285: [hint_c] # a human's script. For a policy rule whose whole point is a human's approval that is
+platform/cli/src/examlops/cli/_policy_hook.py:286: [hint_c] # consent nobody gave: an output format is not an approval. Only an explicit global
+platform/cli/src/examlops/cli/_policy_hook.py:287: [hint_c] # `--yes` (or an answered prompt) approves; an agent is refused inside `confirm`.
+platform/cli/src/examlops/cli/_policy_hook.py:290: [hint_c] f"Not approved — `exa {path}` did not run and nothing was changed.",
+platform/cli/src/examlops/cli/_policy_hook.py:291: [hint_c] hint=f"Policy rule {decision.rule!r} requires approval for {action}; structured "
+platform/cli/src/examlops/cli/_policy_hook.py:292: [hint_c] "output is not consent — re-run with the global --yes to approve.",
+platform/cli/src/examlops/cli/_policy_hook.py:294: [hint_c] if not _output.confirm(
+platform/cli/src/examlops/cli/_policy_hook.py:295: [hint_c] f"Run `exa {path}`? [policy rule {decision.rule!r} requires approval]", default=False
+platform/cli/src/examlops/cli/_policy_hook.py:298: [hint_c] f"Not approved — `exa {path}` did not run and nothing was changed.",
+platform/cli/src/examlops/cli/_policy_hook.py:299: [hint_c] hint=f"Policy rule {decision.rule!r} requires a human's approval for {action}.",
+platform/cli/src/examlops/cli/_policy_hook.py:301: [hint_c] # The approval itself is a decision (ADR 0079 d5) — recorded as the HTTP doors record it
+platform/cli/src/examlops/cli/_policy_hook.py:302: [hint_c] # (`policy_approval:<action>`, approved_by), including *how* consent was given.
+platform/cli/src/examlops/cli/_policy_hook.py:308: [hint_c] f"policy_approval:{action}",
+platform/cli/src/examlops/cli/_policy_hook.py:312: [hint_c] "approved_by": context["actor"],
+platform/cli/src/examlops/cli/_policy_hook.py:317: [hint_c] return http_gate.approval_acknowledged()
+platform/cli/src/examlops/cli/_policy_hook.py:333: [hint_c] if kind != "gated" or kwargs.get("dry_run") is True:
+platform/cli/src/examlops/cli/commands/admission_cmd.py:161: [slurm_ident] backend: str = typer.Option("slurm", "--backend", help="mock | slurm | flux"),
+platform/cli/src/examlops/cli/commands/admission_cmd.py:189: [hint_c] dry_run: bool = typer.Option(
+platform/cli/src/examlops/cli/commands/admission_cmd.py:190: [hint_c] False, "--dry-run", help="Report what would be expired/released; change nothing"
+platform/cli/src/examlops/cli/commands/admission_cmd.py:211: [hint_c] expired = res.expire(dry_run=dry_run)
+platform/cli/src/examlops/cli/commands/admission_cmd.py:214: [hint_c] jobs = completion.reconcile_job_reservations(_state, dry_run=dry_run)
+platform/cli/src/examlops/cli/commands/admission_cmd.py:215: [hint_c] out = {"dry_run": dry_run, "expired": expired, **jobs}
+platform/cli/src/examlops/cli/commands/admission_cmd.py:219: [hint_c] verb = "would be" if dry_run else ""
+platform/cli/src/examlops/cli/commands/admission_cmd.py:221: [hint_c] "Admission reconcile" + (" (dry run)" if dry_run else ""),
+platform/cli/src/examlops/cli/commands/admission_cmd.py:240: [hint_c] expire_preview: bool = typer.Option(
+platform/cli/src/examlops/cli/commands/admission_cmd.py:241: [hint_c] False, "--expire-preview", help="List reservations whose TTL lapsed (nothing is changed)"
+platform/cli/src/examlops/cli/commands/admission_cmd.py:245: [hint_c] """List two-phase quota reservations, or preview which leaked ones would expire. Read-only."""
+platform/cli/src/examlops/cli/commands/admission_cmd.py:250: [hint_c] if expire_preview:
+platform/cli/src/examlops/cli/commands/admission_cmd.py:251: [hint_c] rows = store.expire_due(dry_run=True)
+platform/cli/src/examlops/cli/commands/admission_cmd.py:258: [hint_c] _output.print_json({"reservations": rows, "expire_preview": expire_preview})
+platform/cli/src/examlops/cli/commands/admission_cmd.py:261: [hint_c] "Quota reservations" + (" (expire preview)" if expire_preview else ""),
+platform/cli/src/examlops/cli/commands/agent_cmd.py:8: [hint_d] It sat that way until someone ran a 30-question evaluation and got 0/30. A one-line status
+platform/cli/src/examlops/cli/commands/agent_cmd.py:223: [hint_c] /approve       Approve the pending write action
+platform/cli/src/examlops/cli/commands/agent_cmd.py:293: [hint_c] """Send one turn and return the opaque id of any write awaiting approval."""
+platform/cli/src/examlops/cli/commands/agent_cmd.py:453: [hint_c] if command == "/approve":
+platform/cli/src/examlops/cli/commands/agent_cmd.py:455: [hint_c] _output.warning("No write action is awaiting approval.")
+platform/cli/src/examlops/cli/commands/agent_cmd.py:457: [hint_c] action = _agent_transport.AgentAction(pending_action_id, "approve")
+platform/cli/src/examlops/cli/commands/agent_cmd.py:460: [hint_c] _output.warning("No write action is awaiting approval.")
+platform/cli/src/examlops/cli/commands/agent_cmd.py:468: [hint_c] _output.warning("A write is awaiting a decision; use /approve or /deny first.")
+platform/cli/src/examlops/cli/commands/agent_cmd.py:480: [hint_c] _output.hint("Approval required: type /approve to continue or /deny to cancel.")
+platform/cli/src/examlops/cli/commands/agent_cmd.py:723: [hint_c] # `_output.confirm` returns True under --json as well as --yes, which is right for the
+platform/cli/src/examlops/cli/commands/agent_cmd.py:734: [hint_c] if not _output.confirm(f"Erase {target} from {destination}? This cannot be undone."):
+platform/cli/src/examlops/cli/commands/agent_cmd.py:748: [hint_c] {"kind": kind, "scope": scope, "confirmation": "erase-owned-memory"},
+platform/cli/src/examlops/cli/commands/agent_cmd.py:761: [hint_c] review_app = typer.Typer(help="List, approve, or reject queued procedure memories")
+platform/cli/src/examlops/cli/commands/agent_cmd.py:782: [hint_c] @review_app.command("approve")
+platform/cli/src/examlops/cli/commands/agent_cmd.py:783: [hint_c] def memory_review_approve(
+platform/cli/src/examlops/cli/commands/agent_cmd.py:787: [hint_c] """Approve one queued procedure memory."""
+platform/cli/src/examlops/cli/commands/agent_cmd.py:792: [hint_c] message = memory_review.approve(review_id, store)
+platform/cli/src/examlops/cli/commands/agent_cmd.py:795: [hint_c] response = _remote_memory_post(f"/api/memory/reviews/{review_id}/approve", {})
+platform/cli/src/examlops/cli/commands/agent_cmd.py:796: [hint_c] if not isinstance(response, dict) or response.get("status") != "approved":
+platform/cli/src/examlops/cli/commands/agent_cmd.py:798: [hint_c] _output.ok(f"Approved memory review #{review_id}.")
+platform/cli/src/examlops/cli/commands/agent_version_cmd.py:4: [hint_d] digest or revision. ``alias set ... Production`` is gated on recorded evaluation evidence (and,
+platform/cli/src/examlops/cli/commands/agent_version_cmd.py:20: [hint_c] from examlops.cli._policy_gate import enforce_and_confirm
+platform/cli/src/examlops/cli/commands/agent_version_cmd.py:47: [hint_d] "Production needs recorded evaluation evidence: see `exa eval gate set --help`."
+platform/cli/src/examlops/cli/commands/agent_version_cmd.py:171: [hint_d] limit: int = typer.Option(50, "--limit", "-n", min=1, max=500, help="Max versions"),
+platform/cli/src/examlops/cli/commands/agent_version_cmd.py:225: [hint_d] """Point an alias at a version. Production requires recorded evaluation evidence."""
+platform/cli/src/examlops/cli/commands/agent_version_cmd.py:232: [hint_c] if not enforce_and_confirm(
+platform/cli/src/examlops/cli/commands/agent_version_cmd.py:305: [hint_c] if not enforce_and_confirm(
+platform/cli/src/examlops/cli/commands/agent_version_cmd.py:339: [hint_c] if not enforce_and_confirm(
+platform/cli/src/examlops/cli/commands/agent_version_cmd.py:360: [hint_d] # -- ADR 0146 d5 / d6 / d2: compat, evidence pack, re-evaluation ---------------------------------
+platform/cli/src/examlops/cli/commands/agent_version_cmd.py:373: [hint_d] "  exa agent version reeval-resolve 13 --outcome failed --reason 'tool accuracy -4pt'"
+platform/cli/src/examlops/cli/commands/agent_version_cmd.py:426: [hint_d] f"{len(pack['evaluation']['results'])} eval result(s), "
+platform/cli/src/examlops/cli/commands/agent_version_cmd.py:436: [hint_d] limit: int = typer.Option(100, "--limit", "-n", min=1, max=1000, help="Max entries"),
+platform/cli/src/examlops/cli/commands/agent_version_cmd.py:438: [hint_d] """Re-evaluations enqueued because a model an agent follows was promoted (ADR 0146 d2)."""
+platform/cli/src/examlops/cli/commands/agent_version_cmd.py:446: [hint_d] _output.ok("No re-evaluations")
+platform/cli/src/examlops/cli/commands/agent_version_cmd.py:449: [hint_d] "Agent re-evaluations",
+platform/cli/src/examlops/cli/commands/agent_version_cmd.py:467: [hint_d] reeval_id: int = typer.Argument(..., help="Re-evaluation id (from `exa agent version reeval`)"),
+platform/cli/src/examlops/cli/commands/agent_version_cmd.py:471: [hint_d] """Close a pending re-evaluation; `passed` lifts a blocking agent's model pin."""
+platform/cli/src/examlops/cli/commands/agent_version_cmd.py:485: [hint_d] _output.ok(f"re-evaluation {reeval_id}: {outcome}")
+platform/cli/src/examlops/cli/commands/agent_version_cmd.py:579: [hint_d] port: int = typer.Option(18005, "--port", min=1, max=65535, help="Listen port"),
+platform/cli/src/examlops/cli/commands/agent_version_cmd.py:590: [hint_d] min=0.05,
+platform/cli/src/examlops/cli/commands/agentops_cmd.py:3: [hint_d] Session-level view of the Skipper agent: tool success rates, recent sessions,
+platform/cli/src/examlops/cli/commands/agentops_cmd.py:33: [hint_d] """Per-tool success rate, call count, and average latency (R2)."""
+platform/cli/src/examlops/cli/commands/approvals.py:20: [hint_c] _EXAMPLES_LIST = "Examples:\n\n  exa approvals list\n\n  exa approvals list --all"
+platform/cli/src/examlops/cli/commands/approvals.py:21: [hint_c] _EXAMPLES_APPROVE = (
+platform/cli/src/examlops/cli/commands/approvals.py:22: [hint_c] "Examples:\n\n  exa approvals approve JPCP\n\n  exa --json approvals approve JPCP"
+platform/cli/src/examlops/cli/commands/approvals.py:26: [hint_c] "  exa approvals reject JPCP\n\n"
+platform/cli/src/examlops/cli/commands/approvals.py:27: [hint_c] '  exa approvals reject JPCP --reason "needs data review"\n\n'
+platform/cli/src/examlops/cli/commands/approvals.py:28: [hint_c] "  exa --yes approvals reject JPCP --reason automated"
+platform/cli/src/examlops/cli/commands/approvals.py:31: [hint_c] "Examples:\n\n  exa approvals delete <uuid>\n\n  exa --yes approvals delete <uuid>"
+platform/cli/src/examlops/cli/commands/approvals.py:36: [hint_c] def list_approvals(
+platform/cli/src/examlops/cli/commands/approvals.py:39: [hint_c] """List model change approvals."""
+platform/cli/src/examlops/cli/commands/approvals.py:42: [hint_c] rows_raw = control_plane_api.list_approvals(
+platform/cli/src/examlops/cli/commands/approvals.py:49: [hint_c] f"Failed to list approvals: {e}", hint="Is the control plane running? exa status"
+platform/cli/src/examlops/cli/commands/approvals.py:53: [hint_c] _output.ok("No approvals found")
+platform/cli/src/examlops/cli/commands/approvals.py:66: [hint_c] "Pending Approvals" if not all else "All Approvals",
+platform/cli/src/examlops/cli/commands/approvals.py:72: [hint_c] @app.command(epilog=_EXAMPLES_APPROVE)
+platform/cli/src/examlops/cli/commands/approvals.py:73: [hint_c] def approve(
+platform/cli/src/examlops/cli/commands/approvals.py:74: [hint_c] model: str = typer.Argument(..., help="Model ID to approve (e.g. JPCP)"),
+platform/cli/src/examlops/cli/commands/approvals.py:75: [hint_c] dry_run: bool = typer.Option(
+platform/cli/src/examlops/cli/commands/approvals.py:76: [hint_c] False, "--dry-run", help="Show what would be approved without firing training"
+platform/cli/src/examlops/cli/commands/approvals.py:80: [hint_c] """Approve a pending model change — fires Prefect training immediately."""
+platform/cli/src/examlops/cli/commands/approvals.py:81: [hint_c] if dry_run:
+platform/cli/src/examlops/cli/commands/approvals.py:83: [hint_c] _output.print_json({"dry_run": True, "would_approve": model})
+platform/cli/src/examlops/cli/commands/approvals.py:85: [hint_c] _output.info(f"Dry run — would approve {model} and schedule training (nothing fired).")
+platform/cli/src/examlops/cli/commands/approvals.py:91: [hint_c] # Peek at the `model_approve` decision (unaudited — the SDK call below records it once) so
+platform/cli/src/examlops/cli/commands/approvals.py:92: [hint_c] # the prompt can say a rule requires approval and default to NO, as `exa retrain` does.
+platform/cli/src/examlops/cli/commands/approvals.py:93: [hint_c] # Without this a require_approval rule was satisfied by a default-yes Enter on a prompt that
+platform/cli/src/examlops/cli/commands/approvals.py:96: [hint_c] "model_approve",
+platform/cli/src/examlops/cli/commands/approvals.py:101: [hint_c] approval_note = " [policy requires approval]" if peek.requires_approval else ""
+platform/cli/src/examlops/cli/commands/approvals.py:102: [hint_c] if not _output.confirm(
+platform/cli/src/examlops/cli/commands/approvals.py:103: [hint_c] f"Approve [bold]{model}[/bold] and schedule training now?{approval_note}",
+platform/cli/src/examlops/cli/commands/approvals.py:104: [hint_c] default=not peek.requires_approval,
+platform/cli/src/examlops/cli/commands/approvals.py:106: [hint_c] _output.warning("Aborted — nothing approved.")
+platform/cli/src/examlops/cli/commands/approvals.py:108: [hint_c] # One path with the SDK (ADR 0078 clause 2): `examlops.models.approve()` consults the
+platform/cli/src/examlops/cli/commands/approvals.py:109: [hint_c] # `model_approve` policy rule (no rule ⇒ allow, unaudited), calls the control plane and writes
+platform/cli/src/examlops/cli/commands/approvals.py:110: [hint_c] # the `model_approved` audit event. The human answered a prompt that named a
+platform/cli/src/examlops/cli/commands/approvals.py:111: [hint_c] # require_approval rule, so the approval is given here, as it is for `exa retrain`.
+platform/cli/src/examlops/cli/commands/approvals.py:114: [hint_c] outcome = sdk_models.approve(
+platform/cli/src/examlops/cli/commands/approvals.py:115: [hint_c] model, confirm=True, approved=True, reason=reason, source="cli"
+platform/cli/src/examlops/cli/commands/approvals.py:120: [hint_c] _output.error(f"Failed to approve {model}: {e}")
+platform/cli/src/examlops/cli/commands/approvals.py:122: [hint_c] _output.ok(f"Approved {model}")
+platform/cli/src/examlops/cli/commands/approvals.py:136: [hint_c] dry_run: bool = typer.Option(
+platform/cli/src/examlops/cli/commands/approvals.py:137: [hint_c] False, "--dry-run", help="Show what would be rejected without changing anything"
+platform/cli/src/examlops/cli/commands/approvals.py:141: [hint_c] if dry_run:
+platform/cli/src/examlops/cli/commands/approvals.py:143: [hint_c] _output.print_json({"dry_run": True, "would_reject": model, "reason": reason or ""})
+platform/cli/src/examlops/cli/commands/approvals.py:146: [hint_c] f"Dry run — would reject {model}" + (f" (reason: {reason})" if reason else "")
+platform/cli/src/examlops/cli/commands/approvals.py:149: [hint_c] if not _output.confirm(
+platform/cli/src/examlops/cli/commands/approvals.py:150: [hint_c] f"Reject pending approval for [bold]{model}[/bold]? This cannot be undone."
+platform/cli/src/examlops/cli/commands/approvals.py:178: [hint_c] approval_id: str = typer.Argument(..., help="Approval UUID to retract"),
+platform/cli/src/examlops/cli/commands/approvals.py:180: [hint_c] """Retract a pending approval by its UUID (a stale or duplicate entry).
+platform/cli/src/examlops/cli/commands/approvals.py:182: [hint_c] The approval is kept in the history, marked `retracted` with who and when; nothing is erased.
+platform/cli/src/examlops/cli/commands/approvals.py:184: [hint_c] if not _output.confirm(f"Retract approval [bold]{approval_id[:8]}…[/bold]?"):
+platform/cli/src/examlops/cli/commands/approvals.py:189: [hint_c] result = control_plane_api.retract_approval(
+platform/cli/src/examlops/cli/commands/approvals.py:190: [hint_c] approval_id, base=cfg.control_plane_url, token=cfg.control_plane_token
+platform/cli/src/examlops/cli/commands/approvals.py:193: [hint_c] _output.error(f"Failed to retract approval: {e}")
+platform/cli/src/examlops/cli/commands/approvals.py:195: [hint_c] _output.ok(f"Retracted approval {approval_id[:8]}… (kept in the history as `retracted`)")
+platform/cli/src/examlops/cli/commands/ask_cmd.py:32: [hint_c] "  [dim]# Approve exactly the pending action returned for that session[/dim]\n"
+platform/cli/src/examlops/cli/commands/ask_cmd.py:33: [hint_c] "  exa ask --session mysession --approve ACTION_ID\n\n"
+platform/cli/src/examlops/cli/commands/ask_cmd.py:56: [hint_c] approve: str | None = typer.Option(
+platform/cli/src/examlops/cli/commands/ask_cmd.py:57: [hint_c] None, "--approve", metavar="ACTION_ID", help="Approve one pending action in this session"
+platform/cli/src/examlops/cli/commands/ask_cmd.py:64: [hint_c] if approve and deny:
+platform/cli/src/examlops/cli/commands/ask_cmd.py:65: [hint_c] _output.error("Choose only one of --approve or --deny.")
+platform/cli/src/examlops/cli/commands/ask_cmd.py:67: [hint_c] action_id = approve or deny
+platform/cli/src/examlops/cli/commands/ask_cmd.py:69: [hint_c] _output.error("--approve/--deny requires --session so the action cannot cross sessions.")
+platform/cli/src/examlops/cli/commands/ask_cmd.py:85: [hint_c] _agent_transport.AgentAction(action_id, "approve" if approve else "deny")
+platform/cli/src/examlops/cli/commands/ask_cmd.py:92: [hint_c] text or "[approval decision]",
+platform/cli/src/examlops/cli/commands/ask_cmd.py:154: [hint_c] _output.error("The agent requested approval without an action ID; refusing to resume.")
+platform/cli/src/examlops/cli/commands/ask_cmd.py:156: [hint_c] _output.hint("This action needs approval; use the exact one-use action ID below.")
+platform/cli/src/examlops/cli/commands/ask_cmd.py:157: [hint_c] _output.hint(f"Approve: exa ask --session {session} --approve {pending_action_id}")
+platform/cli/src/examlops/cli/commands/assets_cmd.py:122: [slurm_ident] clause 3) — mock, Slurm or Flux — and waits for it, instead of running it in this process;
+platform/cli/src/examlops/cli/commands/audit.py:16: [hint_c] "  exa audit --action model_approved\n\n"
+platform/cli/src/examlops/cli/commands/audit.py:426: [hint_b] "(cron-friendly; an S3 failure that degraded to the local fallback counts as a failure)",
+platform/cli/src/examlops/cli/commands/audit.py:463: [hint_b] + (" - degraded to the local fallback file" if res.get("degraded") else "")
+platform/cli/src/examlops/cli/commands/audit.py:548: [hint_c] False, "--execute", help="Actually delete (default is a dry run that changes nothing)"
+platform/cli/src/examlops/cli/commands/audit.py:558: [hint_c] yes: bool = typer.Option(False, "--yes", "-y", help="Skip the confirmation prompt"),

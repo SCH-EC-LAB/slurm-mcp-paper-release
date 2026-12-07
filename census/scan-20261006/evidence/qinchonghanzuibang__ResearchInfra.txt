@@ -1,0 +1,600 @@
+scripts/dogfood_platform.py:22: [hint_d] parser.add_argument("--benchmark-scale", type=float, default=1.0)
+scripts/dogfood_platform.py:59: [MCP] from mcp import Client
+scripts/dogfood_platform.py:67: [hint_d] SyntheticWorkspaceBenchmark,
+scripts/dogfood_platform.py:71: [MCP] from researchinfra.mcp_server import MCPBoundaryError, ResearchInfraMCP, create_mcp_server
+scripts/dogfood_platform.py:84: [hint_d] run = workbench.create_run(project.id, project.experiments[0], {"accuracy": 0.75})
+scripts/dogfood_platform.py:85: [hint_d] claim = workbench.create_claim(project.id, text="The dogfood run records accuracy 0.75.")
+scripts/dogfood_platform.py:107: [hint_c] assert importer.preview("Dogfood paper", {})[0]["status"] == "preview"
+scripts/dogfood_platform.py:133: [MCP] async with Client(create_mcp_server(workspace)) as client:
+scripts/dogfood_platform.py:136: [hint_d] "search_workspace", {"query": "accuracy", "project_id": project.id}
+scripts/dogfood_platform.py:174: [hint_c] assert proposal["approval_required"] and not proposal["executed"]
+scripts/dogfood_platform.py:175: [hint_c] passed(13, "verify MCP approval boundary")
+scripts/dogfood_platform.py:188: [hint_c] assert migration.preview()["steps"]
+scripts/dogfood_platform.py:189: [hint_c] passed(15, "preview migration")
+scripts/dogfood_platform.py:220: [hint_d] benchmark_workspace = root / "benchmark"
+scripts/dogfood_platform.py:221: [hint_d] generated = SyntheticWorkspaceBenchmark.generate(
+scripts/dogfood_platform.py:222: [hint_d] benchmark_workspace, scale=args.benchmark_scale
+scripts/dogfood_platform.py:224: [hint_d] passed(24, "generate synthetic benchmark workspace", counts=generated["counts"])
+scripts/dogfood_platform.py:225: [hint_d] benchmark = SyntheticWorkspaceBenchmark.run(benchmark_workspace)
+scripts/dogfood_platform.py:226: [hint_d] passed(25, "benchmark core interactions", timings=benchmark["timings_seconds"])
+src/researchinfra/__init__.py:4: [hint_d] Ablation,
+src/researchinfra/__init__.py:39: [hint_d] "Ablation",
+src/researchinfra/agent_runtime.py:37: [hint_c] AgentApprovalGate,
+src/researchinfra/agent_runtime.py:99: [hint_c] "prompt": "Implement the specified feature within the approved repository scope.",
+src/researchinfra/agent_runtime.py:123: [hint_c] "prompt": "Add code for the reviewed experiment plan without launching an unapproved run.",
+src/researchinfra/agent_runtime.py:131: [hint_c] "prompt": "Refactor the approved scope while preserving externally observed behavior.",
+src/researchinfra/agent_runtime.py:147: [hint_c] "prompt": "Inspect the approved repository context and return a bounded factual analysis.",
+src/researchinfra/agent_runtime.py:159: [hint_c] """File-first scheduler, backend runtime, and approval/verification boundary."""
+src/researchinfra/agent_runtime.py:216: [hint_c] approval_policy: dict[str, Any] | None = None,
+src/researchinfra/agent_runtime.py:291: [hint_c] approval_policy=approval_policy or {},
+src/researchinfra/agent_runtime.py:295: [hint_c] requires_human_approval=bool((approval_policy or {}).get("before_execution", True)),
+src/researchinfra/agent_runtime.py:352: [hint_c] "approval_policy",
+src/researchinfra/agent_runtime.py:448: [hint_c] def unblock(self, project_id: str, task_id: str, *, confirmed: bool) -> AgentTask:
+src/researchinfra/agent_runtime.py:449: [hint_c] if not confirmed:
+src/researchinfra/agent_runtime.py:450: [hint_c] raise AgentRuntimeError("Manual dependency override requires explicit confirmation.")
+src/researchinfra/agent_runtime.py:456: [hint_c] "waiting_for_human" if task.approval_policy.before_execution else "ready",
+src/researchinfra/agent_runtime.py:513: [hint_c] "approvals": item.get("approval_policy", {"before_execution": True}),
+src/researchinfra/agent_runtime.py:527: [hint_c] self.start(project_id, task.id, confirmed=True, asynchronous=True)
+src/researchinfra/agent_runtime.py:772: [hint_c] confirmed: bool = False,
+src/researchinfra/agent_runtime.py:779: [hint_c] if task.status == "waiting_for_human" and confirmed:
+src/researchinfra/agent_runtime.py:783: [hint_c] for item in self.list_approvals(project_id, status="pending")
+src/researchinfra/agent_runtime.py:789: [hint_c] self.decide_approval(
+src/researchinfra/agent_runtime.py:790: [hint_c] project_id, gate.id, approve=True, expected_hash=gate.payload_hash
+src/researchinfra/agent_runtime.py:918: [hint_c] task.approval_policy.propagate_cancellation if propagate is None else propagate
+src/researchinfra/agent_runtime.py:932: [hint_c] confirmed: bool,
+src/researchinfra/agent_runtime.py:937: [hint_c] if not confirmed:
+src/researchinfra/agent_runtime.py:938: [hint_c] raise AgentRuntimeError("Retry requires explicit confirmation.")
+src/researchinfra/agent_runtime.py:958: [hint_c] confirmed=True,
+src/researchinfra/agent_runtime.py:999: [hint_c] # Events, logs, verification, approvals
+src/researchinfra/agent_runtime.py:1217: [hint_c] def list_approvals(
+src/researchinfra/agent_runtime.py:1219: [hint_c] ) -> list[AgentApprovalGate]:
+src/researchinfra/agent_runtime.py:1223: [hint_c] for path in sorted((self._base(project.id) / "approvals").glob("*.yaml")):
+src/researchinfra/agent_runtime.py:1224: [hint_c] gate = validate_yaml_model(AgentApprovalGate, read_yaml_mapping(path), path=path)
+src/researchinfra/agent_runtime.py:1229: [hint_c] def decide_approval(
+src/researchinfra/agent_runtime.py:1232: [hint_c] approval_id: str,
+src/researchinfra/agent_runtime.py:1234: [hint_c] approve: bool,
+src/researchinfra/agent_runtime.py:1238: [hint_c] ) -> AgentApprovalGate:
+src/researchinfra/agent_runtime.py:1239: [hint_c] gate = self._get_approval(project_id, approval_id)
+src/researchinfra/agent_runtime.py:1241: [hint_c] raise AgentRuntimeError(f"Approval gate is already {gate.status}.")
+src/researchinfra/agent_runtime.py:1244: [hint_c] self._write_approval(project_id, stale)
+src/researchinfra/agent_runtime.py:1246: [hint_c] "Approval payload changed after review; refresh before deciding."
+src/researchinfra/agent_runtime.py:1252: [hint_c] self._write_approval(project_id, stale)
+src/researchinfra/agent_runtime.py:1254: [hint_c] "Task specification changed after review; refresh the execution approval."
+src/researchinfra/agent_runtime.py:1260: [hint_c] self._write_approval(project_id, stale)
+src/researchinfra/agent_runtime.py:1262: [hint_c] "Declared commands changed after review; refresh the command approval."
+src/researchinfra/agent_runtime.py:1266: [hint_c] "status": "approved" if approve else "rejected",
+src/researchinfra/agent_runtime.py:1268: [hint_c] "decided_by": _text(decided_by, label="Approval actor", maximum=200),
+src/researchinfra/agent_runtime.py:1269: [hint_c] "note": _text(note, label="Approval note", maximum=2000) if note else None,
+src/researchinfra/agent_runtime.py:1272: [hint_c] self._write_approval(project_id, decided)
+src/researchinfra/agent_runtime.py:1273: [hint_c] event_type = "approval_granted" if approve else "approval_rejected"
+src/researchinfra/agent_runtime.py:1278: [hint_c] f"{decided.kind} approval {decided.status}.",
+src/researchinfra/agent_runtime.py:1280: [hint_c] metadata={"approval_id": decided.id},
+src/researchinfra/agent_runtime.py:1286: [hint_c] "ready" if approve else "cancelled",
+src/researchinfra/agent_runtime.py:1287: [hint_c] f"{decided.kind.title()} approved."
+src/researchinfra/agent_runtime.py:1288: [hint_c] if approve
+src/researchinfra/agent_runtime.py:1291: [hint_c] if approve:
+src/researchinfra/agent_runtime.py:1295: [hint_c] def accept_output(self, project_id: str, task_id: str, *, confirmed: bool) -> AgentTask:
+src/researchinfra/agent_runtime.py:1296: [hint_c] if not confirmed:
+src/researchinfra/agent_runtime.py:1297: [hint_c] raise AgentRuntimeError("Output acceptance requires explicit confirmation.")
+src/researchinfra/agent_runtime.py:1303: [hint_c] for item in self.list_approvals(project_id, status="pending")
+src/researchinfra/agent_runtime.py:1310: [hint_c] f"Task has specialized pending approval ({kinds}); use its reviewed action."
+src/researchinfra/agent_runtime.py:1355: [hint_c] confirmed: bool,
+src/researchinfra/agent_runtime.py:1362: [hint_c] if not confirmed:
+src/researchinfra/agent_runtime.py:1363: [hint_c] raise AgentRuntimeError("Patch decisions require explicit confirmation.")
+src/researchinfra/agent_runtime.py:1369: [hint_c] raise AgentRuntimeError("Patch changed after review; stale approval was rejected.")
+src/researchinfra/agent_runtime.py:1386: [hint_c] for item in self.list_approvals(project_id, status="pending")
+src/researchinfra/agent_runtime.py:1392: [hint_c] self.decide_approval(
+src/researchinfra/agent_runtime.py:1395: [hint_c] approve=True,
+src/researchinfra/agent_runtime.py:1422: [hint_c] confirmed: bool,
+src/researchinfra/agent_runtime.py:1424: [hint_c] if not confirmed:
+src/researchinfra/agent_runtime.py:1425: [hint_c] raise AgentRuntimeError("Writing patch acceptance requires explicit confirmation.")
+src/researchinfra/agent_runtime.py:1433: [hint_c] for item in self.list_approvals(project_id, status="pending")
+src/researchinfra/agent_runtime.py:1439: [hint_c] raise AgentRuntimeError("Writing patch approval gate not found.")
+src/researchinfra/agent_runtime.py:1440: [hint_c] self.decide_approval(project_id, gate.id, approve=True, expected_hash=expected_hash)
+src/researchinfra/agent_runtime.py:1453: [hint_c] approval_id: str,
+src/researchinfra/agent_runtime.py:1455: [hint_c] confirmed: bool,
+src/researchinfra/agent_runtime.py:1457: [hint_c] if not confirmed:
+src/researchinfra/agent_runtime.py:1458: [hint_c] raise AgentRuntimeError("Experiment submission requires explicit confirmation.")
+src/researchinfra/agent_runtime.py:1465: [hint_c] self.decide_approval(project_id, approval_id, approve=True, expected_hash=expected_hash)
+src/researchinfra/agent_runtime.py:1471: [hint_c] confirmed=True,
+src/researchinfra/agent_runtime.py:1488: [hint_c] approval_id: str,
+src/researchinfra/agent_runtime.py:1490: [hint_c] confirmed: bool,
+src/researchinfra/agent_runtime.py:1492: [hint_c] if not confirmed:
+src/researchinfra/agent_runtime.py:1493: [hint_c] raise AgentRuntimeError("Claim acceptance requires explicit confirmation.")
+src/researchinfra/agent_runtime.py:1500: [hint_c] self.decide_approval(project_id, approval_id, approve=True, expected_hash=expected_hash)
+src/researchinfra/agent_runtime.py:1754: [hint_c] self._approval(
+src/researchinfra/agent_runtime.py:1779: [hint_c] self._approval(
+src/researchinfra/agent_runtime.py:1788: [hint_c] "after approval."
+src/researchinfra/agent_runtime.py:1794: [hint_c] self._approval(
+src/researchinfra/agent_runtime.py:1850: [hint_c] self._approval(
+src/researchinfra/agent_runtime.py:2074: [hint_c] if task.approval_policy.before_execution:
+src/researchinfra/agent_runtime.py:2078: [hint_c] for item in self.list_approvals(task.project_id or "")
+src/researchinfra/agent_runtime.py:2082: [hint_c] if gate.status in {"pending", "approved"} and gate.payload_hash != current_hash:
+src/researchinfra/agent_runtime.py:2083: [hint_c] self._write_approval(
+src/researchinfra/agent_runtime.py:2087: [hint_c] approved = any(
+src/researchinfra/agent_runtime.py:2088: [hint_c] item.status == "approved" and item.payload_hash == current_hash for item in gates
+src/researchinfra/agent_runtime.py:2090: [hint_c] if not approved:
+src/researchinfra/agent_runtime.py:2092: [hint_c] task, "waiting_for_human", "Execution approval required."
+src/researchinfra/agent_runtime.py:2096: [hint_c] if task.approval_policy.before_commands and task.safe_commands:
+src/researchinfra/agent_runtime.py:2100: [hint_c] for item in self.list_approvals(task.project_id or "")
+src/researchinfra/agent_runtime.py:2104: [hint_c] if gate.status in {"pending", "approved"} and gate.payload_hash != current_hash:
+src/researchinfra/agent_runtime.py:2105: [hint_c] self._write_approval(
+src/researchinfra/agent_runtime.py:2109: [hint_c] approved = any(
+src/researchinfra/agent_runtime.py:2110: [hint_c] item.status == "approved" and item.payload_hash == current_hash for item in gates
+src/researchinfra/agent_runtime.py:2112: [hint_c] if not approved:
+src/researchinfra/agent_runtime.py:2113: [hint_c] waiting = self._transition(task, "waiting_for_human", "Command approval required.")
+src/researchinfra/agent_runtime.py:2118: [hint_c] def _ensure_execution_gate(self, task: AgentTask) -> AgentApprovalGate:
+src/researchinfra/agent_runtime.py:2121: [hint_c] for item in self.list_approvals(task.project_id or "")
+src/researchinfra/agent_runtime.py:2129: [hint_c] self._write_approval(
+src/researchinfra/agent_runtime.py:2133: [hint_c] return self._approval(
+src/researchinfra/agent_runtime.py:2140: [hint_c] "Task execution requires explicit researcher approval.",
+src/researchinfra/agent_runtime.py:2143: [hint_c] def _ensure_command_gate(self, task: AgentTask) -> AgentApprovalGate:
+src/researchinfra/agent_runtime.py:2147: [hint_c] for item in self.list_approvals(task.project_id or "")
+src/researchinfra/agent_runtime.py:2152: [hint_c] return self._approval(
+src/researchinfra/agent_runtime.py:2159: [hint_c] "Task-declared commands require explicit researcher approval before execution.",
+src/researchinfra/agent_runtime.py:2162: [hint_c] def _approval(
+src/researchinfra/agent_runtime.py:2171: [hint_c] ) -> AgentApprovalGate:
+src/researchinfra/agent_runtime.py:2172: [hint_c] gate = AgentApprovalGate(
+src/researchinfra/agent_runtime.py:2173: [hint_c] id=f"approval-{kind}-{uuid.uuid4().hex[:12]}",
+src/researchinfra/agent_runtime.py:2181: [hint_c] self._write_approval(project_id, gate)
+src/researchinfra/agent_runtime.py:2185: [hint_c] "approval_requested",
+src/researchinfra/agent_runtime.py:2186: [hint_c] f"{kind} approval requested.",
+src/researchinfra/agent_runtime.py:2188: [hint_c] metadata={"approval_id": gate.id, "payload_hash": payload_hash},
+src/researchinfra/agent_runtime.py:2192: [hint_c] def _get_approval(self, project_id: str, approval_id: str) -> AgentApprovalGate:
+src/researchinfra/agent_runtime.py:2193: [hint_c] path = self._base(project_id) / "approvals" / f"{_id(approval_id)}.yaml"
+src/researchinfra/agent_runtime.py:2195: [hint_c] raise AgentRuntimeError(f"Approval gate not found: {approval_id}")
+src/researchinfra/agent_runtime.py:2196: [hint_c] return validate_yaml_model(AgentApprovalGate, read_yaml_mapping(path), path=path)
+src/researchinfra/agent_runtime.py:2198: [hint_c] def _write_approval(self, project_id: str, gate: AgentApprovalGate) -> None:
+src/researchinfra/agent_runtime.py:2199: [hint_c] self._write_model(self._base(project_id) / "approvals" / f"{gate.id}.yaml", gate)
+src/researchinfra/agent_runtime.py:2337: [hint_c] "approvals",
+src/researchinfra/agent_runtime.py:2402: [hint_c] "preview": _bounded(rendered, 199_000),
+src/researchinfra/agent_runtime.py:2411: [hint_c] preview_limit = max(0, maximum - 200)
+src/researchinfra/agent_runtime.py:2415: [hint_c] "preview": rendered[:preview_limit],
+src/researchinfra/agent_runtime.py:2422: [hint_c] raise AgentRuntimeError("Path must remain relative to its approved root.")
+src/researchinfra/agent_runtime.py:2427: [hint_c] raise AgentRuntimeError("Path escapes its approved root.") from exc
+src/researchinfra/agent_runtime.py:2499: [hint_c] "approval_policy",
+src/researchinfra/agent_runtime.py:2502: [hint_c] "requires_human_approval",
+src/researchinfra/agents/adapters.py:56: [hint_c] message="Shell execution uses only task-declared argv after an approval gate.",
+src/researchinfra/agents/base.py:58: [hint_c] but they should keep task records file-first and human approval explicit.
+src/researchinfra/application/services.py:200: [hint_c] if batch.status == "preview"
+src/researchinfra/application/services.py:291: [hint_c] "human_approval_required": True,
+src/researchinfra/application/services.py:494: [hint_d] ablation_data = read_yaml_mapping(base / "ablation_matrix.yaml")
+src/researchinfra/application/services.py:522: [hint_d] "ablations": ablation_data.get("ablations", []),
+src/researchinfra/application/services.py:770: [hint_c] result = ClaimService(self.workspace).check(project_id, dry_run=False)
+src/researchinfra/application/services.py:820: [hint_c] approvals_by_task: dict[str, list[Any]] = defaultdict(list)
+src/researchinfra/application/services.py:821: [hint_c] for approval in self.agents.list_approvals(project.id):
+src/researchinfra/application/services.py:822: [hint_c] approvals_by_task[approval.task_id].append(approval)
+src/researchinfra/application/services.py:836: [hint_c] approvals = approvals_by_task[task.id]
+src/researchinfra/application/services.py:850: [hint_c] "approvals": [item.model_dump(mode="json") for item in approvals],
+src/researchinfra/application/services.py:1118: [hint_c] for approval in self.agents.list_approvals(project.id):
+src/researchinfra/application/services.py:1119: [hint_c] if approval.task_id == task.id:
+src/researchinfra/application/services.py:1121: [hint_c] approval.id,
+src/researchinfra/application/services.py:1122: [hint_c] "agent_approval",
+src/researchinfra/application/services.py:1123: [hint_c] f"{approval.kind}: {approval.status}",
+src/researchinfra/application/services.py:1125: [hint_c] edge(task.id, approval.id, "gated by")
+src/researchinfra/application/storage.py:25: [hint_c] """Raised when a requested file is not an approved draft format."""
+src/researchinfra/application/storage.py:123: [hint_c] """Read and safely update approved Markdown, LaTeX, and BibTeX files."""
+src/researchinfra/cards.py:52: [hint_b] fallback=_paper_fallback_markdown(
+src/researchinfra/cards.py:95: [hint_b] fallback=_idea_fallback_markdown(idea_id, paper_id, paper_path),
+src/researchinfra/cards.py:113: [hint_b] prompt: str, *, workspace: Path, task: str, fallback: str
+src/researchinfra/cards.py:120: [hint_b] return fallback
+src/researchinfra/cards.py:127: [hint_b] return fallback
+src/researchinfra/cards.py:130: [hint_b] def _paper_fallback_markdown(paper_id: str, source: Source, *, document_id: str | None) -> str:
+src/researchinfra/cards.py:179: [hint_b] def _idea_fallback_markdown(idea_id: str, paper_id: str, paper_path: Path) -> str:
+src/researchinfra/cards.py:216: [hint_c] - Confirm the idea is grounded in real source content.
+src/researchinfra/claims.py:25: [hint_d] r"\b(achieve|achieves|achieved|accuracy|score|result|results|improve|improves|"
+src/researchinfra/claims.py:34: [hint_d] OOD_WORDS = re.compile(r"\b(ood|out[- ]of[- ]distribution|robust|generaliz|ablation)\b", re.I)
+src/researchinfra/claims.py:87: [hint_c] dry_run: bool = False,
+src/researchinfra/claims.py:99: [hint_d] ablations = self._registry_items(base / "experiments" / "ablation_matrix.yaml", "ablations")
+src/researchinfra/claims.py:104: [hint_d] if not ablations:
+src/researchinfra/claims.py:106: [hint_d] "Missing OOD/ablation evidence: robustness claims need more support."
+src/researchinfra/claims.py:129: [hint_d] if OOD_WORDS.search(text) and not ablations:
+src/researchinfra/claims.py:130: [hint_d] warnings.append("OOD/ablation claim lacks ablation or robustness evidence.")
+src/researchinfra/claims.py:170: [hint_c] if dry_run:
+src/researchinfra/cli.py:53: [hint_d] SyntheticWorkspaceBenchmark,
+src/researchinfra/cli.py:57: [MCP] from researchinfra.mcp_server import run_mcp_server
+src/researchinfra/cli.py:125: [hint_c] help="Confirm --reinitialize after reviewing files that will be replaced.",
+src/researchinfra/cli.py:190: [hint_c] migrate_parser = subparsers.add_parser("migrate", help="Preview or apply schema migrations.")
+src/researchinfra/cli.py:193: [hint_c] migrate_mode.add_argument("--preview", action="store_true")
+src/researchinfra/cli.py:194: [hint_c] migrate_mode.add_argument("--yes", action="store_true", help="Apply after reviewing preview.")
+src/researchinfra/cli.py:205: [hint_c] restore_parser = subparsers.add_parser("restore", help="Preview or restore a workspace backup.")
+src/researchinfra/cli.py:208: [hint_c] restore_parser.add_argument("--preview", action="store_true")
+src/researchinfra/cli.py:209: [hint_c] restore_parser.add_argument("--yes", action="store_true", help="Confirm restore.")
+src/researchinfra/cli.py:214: [hint_d] benchmark_parser = subparsers.add_parser(
+src/researchinfra/cli.py:215: [hint_d] "benchmark", help="Generate or measure synthetic large-workspace fixtures."
+src/researchinfra/cli.py:217: [hint_d] benchmark_subparsers = benchmark_parser.add_subparsers(dest="benchmark_command", required=True)
+src/researchinfra/cli.py:218: [hint_d] benchmark_generate = benchmark_subparsers.add_parser("generate")
+src/researchinfra/cli.py:219: [hint_d] benchmark_generate.add_argument("--destination", required=True)
+src/researchinfra/cli.py:220: [hint_d] benchmark_generate.add_argument("--scale", type=float, default=1.0)
+src/researchinfra/cli.py:221: [hint_d] benchmark_run = benchmark_subparsers.add_parser("run")
+src/researchinfra/cli.py:222: [hint_d] benchmark_run.add_argument("--workspace", required=True)
+src/researchinfra/cli.py:263: [hint_c] "import", help="Preview and commit research material imports."
+src/researchinfra/cli.py:269: [hint_c] import_files.add_argument("--yes", action="store_true", help="Commit after preview.")
+src/researchinfra/cli.py:270: [hint_c] import_files.add_argument("--dry-run", action="store_true", help="Preview only.")
+src/researchinfra/cli.py:279: [hint_c] import_bibliography.add_argument("--dry-run", action="store_true")
+src/researchinfra/cli.py:287: [hint_c] import_arxiv.add_argument("--dry-run", action="store_true")
+src/researchinfra/cli.py:295: [hint_c] import_doi.add_argument("--dry-run", action="store_true")
+src/researchinfra/cli.py:303: [hint_c] import_url.add_argument("--dry-run", action="store_true")
+src/researchinfra/cli.py:436: [hint_c] "--dry-run",
+src/researchinfra/cli.py:466: [hint_c] "--dry-run",
+src/researchinfra/cli.py:485: [hint_c] "--dry-run",
+src/researchinfra/cli.py:518: [hint_c] "--yes", action="store_true", help="Explicitly confirm package creation."
+src/researchinfra/cli.py:531: [hint_c] paper_snapshot.add_argument("--yes", action="store_true", help="Confirm snapshot creation.")
+src/researchinfra/cli.py:535: [hint_c] review_import = review_subparsers.add_parser("import", help="Preview/import reviewer text.")
+src/researchinfra/cli.py:546: [hint_c] help="Explicitly accept every previewed concern after inspection.",
+src/researchinfra/cli.py:562: [hint_c] "package", help="Create a confirmed submission package."
+src/researchinfra/cli.py:579: [hint_c] "--dry-run",
+src/researchinfra/cli.py:630: [hint_c] "--dry-run",
+src/researchinfra/cli.py:652: [hint_c] run_start = run_subparsers.add_parser("start", help="Launch a confirmed local argv command.")
+src/researchinfra/cli.py:687: [hint_c] run_import = run_subparsers.add_parser("import", help="Preview or import a metric file.")
+src/researchinfra/cli.py:714: [slurm_ident] remote_add.add_argument("--scheduler", choices=("ssh", "slurm"), default="ssh")
+src/researchinfra/cli.py:738: [slurm_ident] "submit", help="Submit a reviewed direct SSH or remote Slurm run."
+src/researchinfra/cli.py:749: [slurm_ident] remote_submit.add_argument("--slurm", action="append", default=[], metavar="KEY=VALUE")
+src/researchinfra/cli.py:864: [hint_c] claim_check.add_argument("--dry-run", action="store_true", help="Print report without writing.")
+src/researchinfra/cli.py:873: [hint_c] "--dry-run",
+src/researchinfra/cli.py:883: [hint_c] "--dry-run",
+src/researchinfra/cli.py:918: [hint_c] agent_run.add_argument("--dry-run", action="store_true", help="Print actions without writing.")
+src/researchinfra/cli.py:928: [hint_c] help="Approve task-declared shell commands.",
+src/researchinfra/cli.py:980: [hint_c] for decision in ("approve", "reject"):
+src/researchinfra/cli.py:981: [hint_c] approval = agent_subparsers.add_parser(
+src/researchinfra/cli.py:984: [hint_c] approval.add_argument("approval_id")
+src/researchinfra/cli.py:985: [hint_c] approval.add_argument("--project", required=True)
+src/researchinfra/cli.py:986: [hint_c] approval.add_argument("--workspace", required=True)
+src/researchinfra/cli.py:987: [hint_c] approval.add_argument("--hash", required=True, dest="expected_hash")
+src/researchinfra/cli.py:988: [hint_c] approval.add_argument("--note")
+src/researchinfra/cli.py:989: [hint_c] approval.add_argument("--yes", action="store_true")
+src/researchinfra/cli.py:1049: [hint_d] or (args.command == "benchmark" and args.benchmark_command == "generate")
+src/researchinfra/cli.py:1089: [MCP] run_mcp_server(args.workspace)
+src/researchinfra/cli.py:1107: [hint_d] if args.command == "benchmark":
+src/researchinfra/cli.py:1108: [hint_d] return _run_benchmark(args)
+src/researchinfra/cli.py:1242: [hint_c] service.preview()
+src/researchinfra/cli.py:1243: [hint_c] if args.preview
+src/researchinfra/cli.py:1269: [hint_c] if args.preview or not args.yes:
+src/researchinfra/cli.py:1281: [hint_c] if not args.preview and not args.yes:
+src/researchinfra/cli.py:1282: [hint_c] print("Preview only. Re-run with --yes after reviewing conflicts.")
+src/researchinfra/cli.py:1286: [hint_d] def _run_benchmark(args: argparse.Namespace) -> int:
+src/researchinfra/cli.py:1289: [hint_d] SyntheticWorkspaceBenchmark.generate(args.destination, scale=args.scale)
+src/researchinfra/cli.py:1290: [hint_d] if args.benchmark_command == "generate"
+src/researchinfra/cli.py:1291: [hint_d] else SyntheticWorkspaceBenchmark.run(args.workspace)
+src/researchinfra/cli.py:1528: [hint_c] if args.yes and not args.dry_run:
+src/researchinfra/cli.py:1531: [hint_c] if not args.yes or args.dry_run:
+src/researchinfra/cli.py:1532: [hint_c] print("Preview only; rerun with --yes to commit selected candidates.")
+src/researchinfra/cli.py:1730: [hint_c] if args.dry_run:
+src/researchinfra/cli.py:1741: [hint_c] "`researchinfra model set-default` or rerun with --dry-run.",
+src/researchinfra/cli.py:1851: [hint_c] confirmed = args.yes or any((args.anonymous, args.rebuttal, args.camera_ready, args.arxiv))
+src/researchinfra/cli.py:1852: [hint_c] if not confirmed:
+src/researchinfra/cli.py:1853: [hint_c] return _error("Submission packaging requires explicit confirmation.", code=2)
+src/researchinfra/cli.py:1858: [hint_c] ).create_package(args.project, phase="rebuttal", confirmed=True)
+src/researchinfra/cli.py:1876: [hint_c] args.project, phase=args.phase, confirmed=args.yes
+src/researchinfra/cli.py:1886: [hint_c] if args.dry_run:
+src/researchinfra/cli.py:1902: [hint_c] if args.dry_run:
+src/researchinfra/cli.py:1954: [hint_c] preview = service.preview_review(
+src/researchinfra/cli.py:1960: [hint_c] print(yaml.safe_dump(preview, sort_keys=False).strip())
+src/researchinfra/cli.py:1961: [hint_c] print("Preview only. Re-run with --accept-all after reviewing candidates.")
+src/researchinfra/cli.py:1965: [hint_c] reviewer_label=preview["reviewer_label"],
+src/researchinfra/cli.py:1966: [hint_c] overall_review=preview["overall_review"],
+src/researchinfra/cli.py:1967: [hint_c] source_format=preview["source_format"],
+src/researchinfra/cli.py:1968: [hint_c] accepted_concerns=preview["candidates"],
+src/researchinfra/cli.py:1993: [hint_c] args.project, phase=args.phase, confirmed=args.yes
+src/researchinfra/cli.py:2007: [hint_c] if args.dry_run:
+src/researchinfra/cli.py:2096: [hint_c] if args.dry_run:
+src/researchinfra/cli.py:2182: [hint_c] confirmed=args.yes,
+src/researchinfra/cli.py:2188: [slurm_ident] slurm_options=_parse_mapping(args.slurm),
+src/researchinfra/cli.py:2201: [hint_c] value = service.cancel(args.project, args.run_id, confirmed=args.yes)
+src/researchinfra/cli.py:2209: [hint_c] confirmed=args.yes,
+src/researchinfra/cli.py:2313: [hint_c] confirmed=args.yes,
+src/researchinfra/cli.py:2340: [hint_c] item = tracker.cancel(args.project, args.run_id, confirmed=args.yes)
+src/researchinfra/cli.py:2351: [hint_c] confirmed=True,
+src/researchinfra/cli.py:2357: [hint_c] item = tracker.preview_run_file(
+src/researchinfra/cli.py:2430: [hint_c] result = service.check(args.project, draft=args.draft, dry_run=args.dry_run)
+src/researchinfra/cli.py:2447: [hint_c] if args.dry_run:
+src/researchinfra/cli.py:2458: [hint_c] if args.dry_run:
+src/researchinfra/cli.py:2478: [hint_c] "approve",
+src/researchinfra/cli.py:2550: [hint_c] confirmed=args.yes,
+src/researchinfra/cli.py:2558: [hint_c] if args.agent_command in {"approve", "reject"}:
+src/researchinfra/cli.py:2561: [hint_c] "Approval decisions require explicit confirmation with --yes."
+src/researchinfra/cli.py:2563: [hint_c] gate = runtime.decide_approval(
+src/researchinfra/cli.py:2565: [hint_c] args.approval_id,
+src/researchinfra/cli.py:2566: [hint_c] approve=args.agent_command == "approve",
+src/researchinfra/cli.py:2620: [hint_c] if args.dry_run:
+src/researchinfra/cli.py:2625: [hint_c] "status": "dry_run",
+src/researchinfra/cli.py:2637: [hint_c] confirmed=args.yes,
+src/researchinfra/cli.py:2649: [hint_c] dry_run=args.dry_run,
+src/researchinfra/experiment_tracking.py:189: [hint_c] confirmed: bool,
+src/researchinfra/experiment_tracking.py:201: [hint_d] ablation_id: str | None = None,
+src/researchinfra/experiment_tracking.py:213: [hint_c] if not confirmed:
+src/researchinfra/experiment_tracking.py:214: [hint_c] raise ExperimentTrackingError("Run execution requires explicit confirmation.")
+src/researchinfra/experiment_tracking.py:243: [hint_d] ablation_id=ablation_id,
+src/researchinfra/experiment_tracking.py:348: [hint_c] def cancel(self, project_id: str, run_id: str, *, confirmed: bool) -> Run:
+src/researchinfra/experiment_tracking.py:349: [hint_c] if not confirmed:
+src/researchinfra/experiment_tracking.py:350: [hint_c] raise ExperimentTrackingError("Run cancellation requires explicit confirmation.")
+src/researchinfra/experiment_tracking.py:358: [hint_c] "failure_reason": "Cancelled by an explicitly confirmed user action.",
+src/researchinfra/experiment_tracking.py:588: [hint_c] def preview_run_file(
+src/researchinfra/experiment_tracking.py:617: [hint_c] confirmed: bool,
+src/researchinfra/experiment_tracking.py:621: [hint_c] if not confirmed:
+src/researchinfra/experiment_tracking.py:622: [hint_c] raise ExperimentTrackingError("Run import requires explicit confirmation.")
+src/researchinfra/experiment_tracking.py:623: [hint_c] preview = self.preview_run_file(
+src/researchinfra/experiment_tracking.py:629: [hint_c] if not preview["metrics"]:
+src/researchinfra/experiment_tracking.py:637: [hint_c] metrics=preview["metrics"],
+src/researchinfra/experiment_tracking.py:639: [hint_c] MetricObservation.model_validate(item) for item in preview["metric_series"]
+src/researchinfra/experiment_tracking.py:643: [hint_c] source_path=preview["source_path"],
+src/researchinfra/experiment_tracking.py:644: [hint_c] source_hash=preview["source_hash"],
+src/researchinfra/experiment_tracking.py:718: [hint_c] raise ExperimentTrackingError("Path escapes the approved project directory.") from exc
+src/researchinfra/experiment_tracking.py:765: [hint_d] ablation_id: str | None,
+src/researchinfra/experiment_tracking.py:809: [hint_d] ablation_id=ablation_id,
+src/researchinfra/experiment_tracking.py:832: [slurm_ident] "slurm": {
+src/researchinfra/experiment_tracking.py:833: [SLURM] "available": shutil.which("sbatch") is not None,
+src/researchinfra/experiment_tracking.py:834: [SLURM] "sbatch": shutil.which("sbatch"),
+src/researchinfra/experiment_tracking.py:835: [SLURM] "squeue": shutil.which("squeue"),
+src/researchinfra/experiment_tracking.py:839: [hint_c] def preview_tensorboard(
+src/researchinfra/experiment_tracking.py:849: [hint_c] "preview": {
+src/researchinfra/experiment_tracking.py:863: [hint_c] confirmed: bool,
+src/researchinfra/experiment_tracking.py:865: [hint_c] if not confirmed:
+src/researchinfra/experiment_tracking.py:866: [hint_c] raise ExperimentTrackingError("TensorBoard import requires explicit confirmation.")
+src/researchinfra/experiment_tracking.py:867: [hint_c] preview = self.preview_tensorboard(
+src/researchinfra/experiment_tracking.py:887: [hint_c] source_path=preview["source_path"],
+src/researchinfra/experiment_tracking.py:888: [hint_c] source_hash=preview["source_hash"],
+src/researchinfra/experiment_tracking.py:892: [hint_c] def preview_wandb(
+src/researchinfra/experiment_tracking.py:900: [hint_c] previews: list[dict[str, Any]] = []
+src/researchinfra/experiment_tracking.py:905: [hint_c] previews.append(
+src/researchinfra/experiment_tracking.py:916: [hint_c] return previews
+src/researchinfra/experiment_tracking.py:926: [hint_c] confirmed: bool,
+src/researchinfra/experiment_tracking.py:930: [hint_c] if not confirmed:
+src/researchinfra/experiment_tracking.py:931: [hint_c] raise ExperimentTrackingError("W&B import requires explicit confirmation.")
+src/researchinfra/experiment_tracking.py:934: [hint_c] for item in self.preview_wandb(
+src/researchinfra/experiment_tracking.py:956: [hint_c] def preview_mlflow(
+src/researchinfra/experiment_tracking.py:964: [hint_c] previews: list[dict[str, Any]] = []
+src/researchinfra/experiment_tracking.py:980: [hint_c] previews.append(
+src/researchinfra/experiment_tracking.py:992: [hint_c] return previews
+src/researchinfra/experiment_tracking.py:1002: [hint_c] confirmed: bool,
+src/researchinfra/experiment_tracking.py:1006: [hint_c] if not confirmed:
+src/researchinfra/experiment_tracking.py:1007: [hint_c] raise ExperimentTrackingError("MLflow import requires explicit confirmation.")
+src/researchinfra/experiment_tracking.py:1010: [hint_c] for item in self.preview_mlflow(
+src/researchinfra/experiment_tracking.py:1040: [slurm_ident] # Slurm awareness
+src/researchinfra/experiment_tracking.py:1042: [slurm_ident] def create_slurm_script(
+src/researchinfra/experiment_tracking.py:1055: [slurm_ident] safe_options = _validate_slurm_options(options or {})
+src/researchinfra/experiment_tracking.py:1057: [SLURM] script_path = run_dir / "submit.sbatch"
+src/researchinfra/experiment_tracking.py:1058: [slurm_ident] stdout_path = run_dir / "logs" / "slurm-%j.out"
+src/researchinfra/experiment_tracking.py:1059: [slurm_ident] stderr_path = run_dir / "logs" / "slurm-%j.err"
+src/researchinfra/experiment_tracking.py:1062: [SLURM] lines.append(f"#SBATCH --{name}={value}")
+src/researchinfra/experiment_tracking.py:1065: [SLURM] f"#SBATCH --output={stdout_path}",
+src/researchinfra/experiment_tracking.py:1066: [SLURM] f"#SBATCH --error={stderr_path}",
+src/researchinfra/experiment_tracking.py:1074: [SLURM] "command": shlex.join(["sbatch", str(script_path)]),
+src/researchinfra/experiment_tracking.py:1077: [slurm_ident] def submit_slurm(
+src/researchinfra/experiment_tracking.py:1083: [hint_c] confirmed: bool,
+src/researchinfra/experiment_tracking.py:1086: [hint_c] if not confirmed:
+src/researchinfra/experiment_tracking.py:1087: [slurm_ident,hint_c] raise ExperimentTrackingError("Slurm submission requires explicit confirmation.")
+src/researchinfra/experiment_tracking.py:1088: [SLURM] sbatch = shutil.which("sbatch")
+src/researchinfra/experiment_tracking.py:1089: [SLURM] if not sbatch:
+src/researchinfra/experiment_tracking.py:1090: [SLURM] raise ExecutionUnavailableError("Slurm sbatch is not installed or not on PATH.")
+src/researchinfra/experiment_tracking.py:1096: [slurm_ident] raise ExperimentTrackingError("Slurm script must belong to the selected run.") from exc
+src/researchinfra/experiment_tracking.py:1098: [SLURM] [sbatch, "--parsable", str(path)],
+src/researchinfra/experiment_tracking.py:1106: [slurm_ident] f"Slurm submission failed: {_bounded_text(completed.stderr, 1000)}"
+src/researchinfra/experiment_tracking.py:1110: [slurm_ident] raise ExperimentTrackingError("Slurm returned an unexpected job identifier.")
+src/researchinfra/experiment_tracking.py:1118: [slurm_ident] backend="slurm", scheduler="slurm", job_id=job_id
+src/researchinfra/experiment_tracking.py:1124: [slurm_ident] def slurm_status(
+src/researchinfra/experiment_tracking.py:1131: [slurm_ident] raise ExperimentTrackingError("Invalid Slurm job identifier.")
+src/researchinfra/experiment_tracking.py:1132: [SLURM] squeue = shutil.which("squeue")
+src/researchinfra/experiment_tracking.py:1133: [SLURM] if not squeue:
+src/researchinfra/experiment_tracking.py:1134: [SLURM] raise ExecutionUnavailableError("Slurm squeue is not installed or not on PATH.")
+src/researchinfra/experiment_tracking.py:1136: [SLURM] [squeue, "--noheader", "--jobs", job_id, "--format", "%T|%P|%N"],
+src/researchinfra/experiment_tracking.py:1144: [slurm_ident] f"Slurm status failed: {_bounded_text(completed.stderr, 1000)}"
+src/researchinfra/experiment_tracking.py:1219: [hint_d] margin = 1.96 * std / math.sqrt(len(values))
+src/researchinfra/experiment_tracking.py:1291: [hint_d] ablations = _registry_ids(base / "experiments" / "ablation_matrix.yaml", "ablations")
+src/researchinfra/experiment_tracking.py:1299: [hint_d] completed_ablations = {
+src/researchinfra/experiment_tracking.py:1300: [hint_d] run.configuration.ablation_id
+src/researchinfra/experiment_tracking.py:1302: [hint_d] if run.configuration and run.configuration.ablation_id
+src/researchinfra/experiment_tracking.py:1323: [hint_d] "planned_ablations": sorted(ablations),
+src/researchinfra/experiment_tracking.py:1324: [hint_d] "completed_ablations": sorted(completed_ablations),
+src/researchinfra/experiment_tracking.py:1325: [hint_d] "missing_ablations": sorted(ablations - completed_ablations),
+src/researchinfra/experiment_tracking.py:1763: [hint_a] nvidia_smi = shutil.which("nvidia-smi")
+src/researchinfra/experiment_tracking.py:1816: [slurm_ident] if not os.environ.get("SLURM_JOB_ID"):
+src/researchinfra/experiment_tracking.py:1819: [slurm_ident] backend="slurm",
+src/researchinfra/experiment_tracking.py:1820: [slurm_ident] scheduler="slurm",
+src/researchinfra/experiment_tracking.py:1821: [slurm_ident] job_id=os.environ.get("SLURM_JOB_ID"),
+src/researchinfra/experiment_tracking.py:1822: [slurm_ident] queue=os.environ.get("SLURM_JOB_PARTITION"),
+src/researchinfra/experiment_tracking.py:1823: [slurm_ident] node=os.environ.get("SLURMD_NODENAME") or os.environ.get("SLURM_NODELIST"),
+src/researchinfra/experiment_tracking.py:1824: [slurm_ident] array_job_id=os.environ.get("SLURM_ARRAY_JOB_ID"),
+src/researchinfra/experiment_tracking.py:1877: [hint_d] "Inline shell evaluation is not allowed; provide argv directly."
+src/researchinfra/experiment_tracking.py:2237: [hint_d] supported = {"group_id", "seed", "dataset", "model", "baseline", "ablation", "config_family"}
+src/researchinfra/experiment_tracking.py:2257: [hint_d] elif key == "ablation":
+src/researchinfra/experiment_tracking.py:2258: [hint_d] value = config.ablation_id if config else None
+src/researchinfra/experiment_tracking.py:2377: [slurm_ident] def _validate_slurm_options(options: dict[str, str]) -> dict[str, str]:
+src/researchinfra/experiment_tracking.py:2392: [slurm_ident] raise ExperimentTrackingError(f"Invalid Slurm option: {key}")
+src/researchinfra/extensions/api.py:66: [hint_c] """Preview-only importer contract; canonical commit remains a core service concern."""
+src/researchinfra/extensions/api.py:68: [hint_c] def preview(self, value: str, config: dict[str, Any]) -> list[dict[str, Any]]: ...
+src/researchinfra/extensions/api.py:87: [hint_c] """Agent readiness contract; execution is still controlled by core approval gates."""
+src/researchinfra/extensions/api.py:96: [hint_c] def preview_run(self, request: dict[str, Any], config: dict[str, Any]) -> dict[str, Any]: ...
+src/researchinfra/extensions/reference.py:22: [hint_c] def preview(self, value: str, _config: dict[str, Any]) -> list[dict[str, Any]]:
+src/researchinfra/extensions/reference.py:30: [hint_c] "status": "preview",
+src/researchinfra/extensions/reference.py:80: [hint_c] capabilities=("preview", "deterministic"),
+src/researchinfra/extensions/reference.py:83: [hint_c] "properties": {"mode": {"type": "string", "enum": ["preview"]}},
+src/researchinfra/extensions/reference.py:86: [hint_c] description="Safe preview-only importer SDK reference.",
+src/researchinfra/imports.py:1: [hint_c] """Preview-first, durable research import services shared by CLI and GUI."""
+src/researchinfra/imports.py:330: [hint_c] """Analyze, preview and safely commit imports for one workspace."""
+src/researchinfra/imports.py:585: [hint_c] if batch.status != "preview":
+src/researchinfra/imports.py:586: [hint_c] raise ImportServiceError("Only preview candidates can be edited.")
+src/researchinfra/imports.py:605: [hint_c] if batch.status not in {"preview", "failed", "interrupted"}:
+src/researchinfra/imports.py:675: [hint_c] if item.status in {"preview", "queued", "interrupted", "failed"}:
+src/researchinfra/lifecycle.py:64: [hint_c] """Ordered, previewable, backup-first workspace schema migration."""
+src/researchinfra/lifecycle.py:74: [hint_c] def preview(self) -> dict[str, Any]:
+src/researchinfra/lifecycle.py:112: [hint_c] """Apply the previewed plan using backup, marker, and atomic replacement."""
+src/researchinfra/lifecycle.py:118: [hint_c] preview = self.preview()
+src/researchinfra/lifecycle.py:119: [hint_c] if not preview["steps"]:
+src/researchinfra/lifecycle.py:120: [hint_c] return {**preview, "status": "already_current", "mutated": False}
+src/researchinfra/lifecycle.py:134: [hint_c] "from_schema": preview["current_schema"],
+src/researchinfra/lifecycle.py:146: [hint_c] **preview,
+src/researchinfra/lifecycle.py:219: [hint_c] f"Workspace schema {schema} can be previewed and migrated to "
+src/researchinfra/lifecycle.py:222: [hint_c] "researchinfra migrate --preview, then researchinfra migrate --yes",
+src/researchinfra/lifecycle.py:500: [hint_c] preview = WorkspaceBackup.inspect(archive, target)
+src/researchinfra/lifecycle.py:501: [hint_c] if not preview["schema_supported"]:
+src/researchinfra/lifecycle.py:503: [hint_c] f"Backup schema {preview['schema_version']} is newer than supported "
+src/researchinfra/lifecycle.py:506: [hint_c] if preview["conflicts"] and not overwrite:
+src/researchinfra/lifecycle.py:507: [hint_c] raise LifecycleError("Restore conflicts require explicit overwrite confirmation.")
+src/researchinfra/lifecycle.py:595: [hint_d] class SyntheticWorkspaceBenchmark:
+src/researchinfra/lifecycle.py:613: [hint_d] raise LifecycleError("Benchmark scale must be between 0.001 and 1.0.")
+src/researchinfra/lifecycle.py:615: [hint_d] init_workspace(target, name="Synthetic benchmark workspace")
+src/researchinfra/lifecycle.py:623: [hint_d] "title": f"Synthetic benchmark paper {index}",
+src/researchinfra/lifecycle.py:624: [hint_d] "abstract": f"Synthetic retrieval topic {index % 97} with benchmark marker.",
+src/researchinfra/lifecycle.py:650: [hint_d] f"Synthetic chunk {offset} for topic {(index + offset) % 97} benchmark."
+src/researchinfra/lifecycle.py:685: [hint_d] "quote": f"Synthetic evidence {index} for benchmark only.",
+src/researchinfra/lifecycle.py:714: [hint_d] "title": f"Synthetic benchmark project {index}",
+src/researchinfra/lifecycle.py:730: [hint_d] "metrics": {"accuracy": 0.5 + (offset % 50) / 100},
+src/researchinfra/lifecycle.py:757: [hint_d] "title": f"Synthetic benchmark task {offset}",
+src/researchinfra/lifecycle.py:789: [hint_d] measured("keyword_search", lambda: workbench.index.search("benchmark topic 42", limit=25))
+src/researchinfra/mcp_server.py:11: [MCP] from mcp.server import MCPServer
+src/researchinfra/mcp_server.py:142: [hint_c] "No canonical scientific state changes without normal human approval gates.",
+src/researchinfra/mcp_server.py:144: [hint_c] approval_policy={"before_execution": True},
+src/researchinfra/mcp_server.py:151: [hint_c] "approval_required": True,
+src/researchinfra/mcp_server.py:181: [hint_c] "approval_required": True,
+src/researchinfra/mcp_server.py:364: [MCP] def create_mcp_server(workspace: str | Path) -> MCPServer:
+src/researchinfra/mcp_server.py:368: [MCP] server = MCPServer(
+src/researchinfra/mcp_server.py:374: [hint_c] "access and proposal tools never bypass ResearchInfra approval gates."
+src/researchinfra/mcp_server.py:399: [MCP] @server.tool(name="list_objects", structured_output=True)
+src/researchinfra/mcp_server.py:407: [MCP] @server.tool(name="get_object", structured_output=True)
+src/researchinfra/mcp_server.py:413: [MCP] @server.tool(name="search_workspace", structured_output=True)
+src/researchinfra/mcp_server.py:421: [MCP] @server.tool(name="propose_evidence_link", structured_output=True)
+src/researchinfra/mcp_server.py:437: [MCP] @server.tool(name="propose_claim", structured_output=True)
+src/researchinfra/mcp_server.py:451: [MCP] @server.tool(name="propose_agent_task", structured_output=True)
+src/researchinfra/mcp_server.py:455: [hint_c] """Create a manual task that cannot execute until normal approval gates are satisfied."""
+src/researchinfra/mcp_server.py:461: [MCP] @server.tool(name="propose_experiment", structured_output=True)
+src/researchinfra/mcp_server.py:475: [MCP] @server.tool(name="propose_paper_patch", structured_output=True)
+src/researchinfra/mcp_server.py:495: [MCP] @server.tool(name="propose_review_concern", structured_output=True)
+src/researchinfra/mcp_server.py:509: [MCP] @server.tool(name="request_run", structured_output=True)
+src/researchinfra/mcp_server.py:535: [MCP] def run_mcp_server(workspace: str | Path) -> None:
+src/researchinfra/mcp_server.py:538: [MCP] create_mcp_server(workspace).run(transport="stdio")
+src/researchinfra/paper_workspace.py:1272: [hint_c] confirmed: bool,
+src/researchinfra/paper_workspace.py:1276: [hint_c] if not confirmed:
+src/researchinfra/paper_workspace.py:1277: [hint_c] raise PaperWorkspaceError("Submission snapshot requires explicit confirmation.")
+src/researchinfra/paper_workspace.py:1401: [hint_c] confirmed: bool,
+src/researchinfra/paper_workspace.py:1405: [hint_c] if not confirmed:
+src/researchinfra/paper_workspace.py:1406: [hint_c] raise PaperWorkspaceError("Submission packaging requires explicit confirmation.")
+src/researchinfra/paper_workspace.py:1407: [hint_c] snapshot = self.create_snapshot(project_id, phase=phase, confirmed=True)
+src/researchinfra/paper_workspace.py:1461: [hint_c] def preview_review(
+src/researchinfra/paper_workspace.py:1616: [hint_c] def transition_phase(self, project_id: str, phase: PaperPhase, *, confirmed: bool) -> Paper:
+src/researchinfra/paper_workspace.py:1619: [hint_c] if not confirmed:
+src/researchinfra/paper_workspace.py:1620: [hint_c] raise PaperWorkspaceError("Paper phase transition requires explicit confirmation.")
+src/researchinfra/paper_workspace.py:2290: [hint_d] ("experiment", ("experiment", "baseline", "ablation", "evaluation")),
+src/researchinfra/readings.py:36: [hint_d] "reproduce": "- Artifacts needed\n- Datasets\n- Models\n- Training\n- Evaluation\n- Risks",
+src/researchinfra/readings.py:161: [hint_c] No model call was made. A human or approved agent can use the prompt below to
+src/researchinfra/remote_execution.py:35: [slurm_ident] _validate_slurm_options,
+src/researchinfra/remote_execution.py:191: [slurm_ident] class SlurmBackend(SSHBackend):
+src/researchinfra/remote_execution.py:192: [slurm_ident] """Slurm operations executed through SSH on the configured login node."""
+src/researchinfra/remote_execution.py:194: [slurm_ident] backend_id = "slurm"
+src/researchinfra/remote_execution.py:284: [hint_c] confirmed: bool,
+src/researchinfra/remote_execution.py:295: [hint_d] ablation_id: str | None = None,
+src/researchinfra/remote_execution.py:299: [slurm_ident] slurm_options: dict[str, str] | None = None,
+src/researchinfra/remote_execution.py:301: [hint_c] if not confirmed:
+src/researchinfra/remote_execution.py:302: [hint_c] raise RemoteExecutionError("Remote submission requires explicit confirmation.")
+src/researchinfra/remote_execution.py:329: [hint_d] ablation_id=ablation_id,
+src/researchinfra/remote_execution.py:333: [slurm_ident] backend="slurm" if profile.scheduler == "slurm" else "ssh",
+src/researchinfra/remote_execution.py:366: [slurm_ident] scheduler="slurm" if profile.scheduler == "slurm" else None,
+src/researchinfra/remote_execution.py:391: [slurm_ident] action = "submit_slurm" if profile.scheduler == "slurm" else "submit_direct"
+src/researchinfra/remote_execution.py:392: [slurm_ident] if profile.scheduler == "slurm":
+src/researchinfra/remote_execution.py:393: [slurm_ident] payload["slurm_options"] = _merged_slurm_options(profile, slurm_options or {})
+src/researchinfra/remote_execution.py:401: [hint_c] "Remote submission could not be confirmed. Reconcile before retrying: "
+src/researchinfra/remote_execution.py:487: [hint_c] def cancel(self, project_id: str, run_id: str, *, confirmed: bool) -> Run:
+src/researchinfra/remote_execution.py:488: [hint_c] if not confirmed:
+src/researchinfra/remote_execution.py:489: [hint_c] raise RemoteExecutionError("Remote cancellation requires explicit confirmation.")
+src/researchinfra/remote_execution.py:500: [hint_c] "failure_reason": "Cancelled through an explicitly confirmed remote action.",
+src/researchinfra/remote_execution.py:575: [hint_c] confirmed: bool,
+src/researchinfra/remote_execution.py:578: [hint_c] if not confirmed:
+src/researchinfra/remote_execution.py:579: [hint_c] raise RemoteExecutionError("Artifact materialization requires explicit confirmation.")
+src/researchinfra/remote_execution.py:695: [slurm_ident] def _merged_slurm_options(
+src/researchinfra/remote_execution.py:708: [slurm_ident] clean = _validate_slurm_options(core)
+src/researchinfra/remote_execution.py:713: [slurm_ident] raise RemoteExecutionError(f"Invalid Slurm option: {key}")
+src/researchinfra/remote_execution.py:735: [slurm_ident] if not run.execution or run.execution.backend not in {"ssh", "slurm"}:
+src/researchinfra/remote_execution.py:862: [hint_a] if shutil.which("nvidia-smi"):
+src/researchinfra/remote_execution.py:863: [hint_a] n=subprocess.run(["nvidia-smi","--query-gpu=name,memory.total,driver_version","--format=csv,noheader,nounits"],capture_output=True,text=True,check=False,timeout=15)
+src/researchinfra/remote_execution.py:872: [slurm_ident] elif action in {"submit_direct","submit_slurm"}:
+src/researchinfra/remote_execution.py:874: [slurm_ident] data={"run_id":p["run_id"],"experiment_id":p["experiment_id"],"command":shlex.join(p["argv"]),"status":"submitted","created_at":now(),"git_sha":p.get("git_sha"),"environment":p.get("safe_environment",{}),"metrics_paths":
+src/researchinfra/remote_execution.py:881: [SLURM] lines=["#!/bin/sh","set -eu"]+["#SBATCH --%s=%s"%(k,v) for k,v in sorted(p.get("slurm_options",{}).items())]+["#SBATCH --output="+str(out),"#SBATCH --error="+str(err),"cd "+shlex.quote(str(cwd))]+([shlex.join(p["setup_ar
+src/researchinfra/remote_execution.py:882: [SLURM] if c.returncode!=0: raise RuntimeError(c.stderr.strip() or "sbatch failed")
+src/researchinfra/remote_execution.py:886: [slurm_ident] if p.get("backend")=="slurm" and p.get("job_id"):
+src/researchinfra/remote_execution.py:887: [SLURM] c=subprocess.run(["squeue","--noheader","--jobs",str(p["job_id"]),"--format","%T|%P|%N"],capture_output=True,text=True,check=False,timeout=30)
+src/researchinfra/remote_execution.py:891: [SLURM] a=subprocess.run(["sacct","-n","-X","-j",str(p["job_id"]),"--format","State,ExitCode","-P"],capture_output=True,text=True,check=False,timeout=30)
+src/researchinfra/remote_execution.py:899: [SLURM] if p.get("backend")=="slurm" and p.get("job_id"): c=subprocess.run(["scancel",str(p["job_id"])],capture_output=True,text=True,check=False,timeout=30)
+src/researchinfra/retrieval.py:1875: [hint_d] "ablation",
+src/researchinfra/retrieval.py:1892: [hint_d] if "ablation" in lowered:
+src/researchinfra/retrieval.py:1893: [hint_d] return "ablation"
+src/researchinfra/retrieval.py:1905: [hint_d] "datasets": ("dataset", "benchmark", "data"),
+src/researchinfra/retrieval.py:1906: [hint_d] "metrics": ("metric", "accuracy", "f1", "score"),
+src/researchinfra/schemas.py:48: [hint_c] "agent_approval",
+src/researchinfra/schemas.py:350: [hint_c] "preview",
+src/researchinfra/schemas.py:360: [hint_c] "preview",
+src/researchinfra/schemas.py:387: [hint_c] """A previewable candidate that has not mutated the source registry."""
+src/researchinfra/schemas.py:422: [hint_c] status: ImportItemStatus = "preview"
+src/researchinfra/schemas.py:433: [hint_c] """Canonical, restart-safe record of one preview-and-commit import."""
+src/researchinfra/schemas.py:439: [hint_c] status: ImportBatchStatus = "preview"
+src/researchinfra/schemas.py:546: [hint_d] "ablation",
+src/researchinfra/schemas.py:658: [hint_d] ablation_id: str | None = None
+src/researchinfra/schemas.py:684: [slurm_ident] """Generic scheduler fields compatible with local execution and Slurm."""
+src/researchinfra/schemas.py:722: [hint_d] "evaluation_output",
+src/researchinfra/schemas.py:740: [slurm_ident] provider: Literal["file", "tensorboard", "wandb", "mlflow", "slurm"]
+src/researchinfra/schemas.py:756: [slurm_ident] scheduler: Literal["ssh", "slurm"] = "ssh"
+src/researchinfra/schemas.py:772: [slurm_ident] backend: Literal["local", "ssh", "slurm", "wandb", "mlflow", "imported"] = "local"
+src/researchinfra/schemas.py:795: [hint_d] purpose: Literal["seeds", "trials", "baseline", "ablation", "sweep"] = "trials"
+src/researchinfra/schemas.py:879: [hint_d] class Ablation(ResearchInfraModel):
+src/researchinfra/schemas.py:880: [hint_d] """A planned ablation axis for an experiment matrix."""
+src/researchinfra/schemas.py:898: [hint_d] ablations: list[Ablation] = Field(default_factory=list)
+src/researchinfra/schemas.py:1013: [hint_d] ablations: list[str] = Field(default_factory=list)
+src/researchinfra/schemas.py:1461: [hint_c] class AgentApprovalPolicy(ResearchInfraModel):
+src/researchinfra/schemas.py:1540: [hint_c] approval_policy: AgentApprovalPolicy = Field(default_factory=AgentApprovalPolicy)
+src/researchinfra/schemas.py:1553: [hint_c] requires_human_approval: bool = True
+src/researchinfra/schemas.py:1690: [hint_c] "approval_requested",
+src/researchinfra/schemas.py:1691: [hint_c] "approval_granted",
+src/researchinfra/schemas.py:1692: [hint_c] "approval_rejected",
+src/researchinfra/schemas.py:1703: [hint_c] class AgentApprovalGate(ResearchInfraModel):
+src/researchinfra/schemas.py:1713: [hint_c] status: Literal["pending", "approved", "rejected", "stale"] = "pending"
+src/researchinfra/skills.py:306: [hint_c] description="Create a human-approved agent task spec from project context.",
+src/researchinfra/skills.py:447: [hint_d] description="Datasets, models, training, evaluation, and implementation risks.",
+src/researchinfra/skills.py:450: [hint_d] "- Artifacts needed\n- Datasets\n- Models\n- Training\n- Evaluation\n- Risks"
+src/researchinfra/submission.py:77: [hint_c] claim_result = ClaimService(self.workspace).check(project.id, dry_run=True)
+src/researchinfra/web/api_models.py:84: [hint_c] confirmed: bool = False
+src/researchinfra/web/api_models.py:91: [hint_c] confirmed: bool = False
+src/researchinfra/web/api_models.py:94: [hint_c] class RestorePreviewRequest(BaseModel):
+src/researchinfra/web/api_models.py:99: [hint_c] class RestoreApplyRequest(RestorePreviewRequest):
+src/researchinfra/web/api_models.py:102: [hint_c] confirmed: bool = False
+src/researchinfra/web/api_models.py:228: [hint_c] confirmed: bool = False
+src/researchinfra/web/api_models.py:240: [hint_d] ablation_id: str | None = None
+src/researchinfra/web/api_models.py:249: [hint_c] class ConfirmedRequest(BaseModel):
+src/researchinfra/web/api_models.py:250: [hint_c] confirmed: bool = False
+src/researchinfra/web/api_models.py:253: [hint_c] class RunFilePreviewRequest(BaseModel):
+src/researchinfra/web/api_models.py:259: [hint_c] class RunFileImportRequest(RunFilePreviewRequest):
+src/researchinfra/web/api_models.py:261: [hint_c] confirmed: bool = False
+src/researchinfra/web/api_models.py:274: [hint_c] confirmed: bool = False
+src/researchinfra/web/api_models.py:277: [hint_c] class WandbPreviewRequest(BaseModel):
+src/researchinfra/web/api_models.py:282: [hint_c] class WandbImportRequest(WandbPreviewRequest):
+src/researchinfra/web/api_models.py:286: [hint_c] confirmed: bool = False
+src/researchinfra/web/api_models.py:289: [hint_c] class MlflowPreviewRequest(BaseModel):
+src/researchinfra/web/api_models.py:294: [hint_c] class MlflowImportRequest(MlflowPreviewRequest):
+src/researchinfra/web/api_models.py:298: [hint_c] confirmed: bool = False
+src/researchinfra/web/api_models.py:305: [hint_d] purpose: Literal["seeds", "trials", "baseline", "ablation", "sweep"] = "trials"
+src/researchinfra/web/api_models.py:350: [slurm_ident] class SlurmScriptRequest(BaseModel):
+src/researchinfra/web/api_models.py:357: [slurm_ident] class SlurmSubmitRequest(BaseModel):
+src/researchinfra/web/api_models.py:360: [hint_c] confirmed: bool = False
+src/researchinfra/web/api_models.py:369: [slurm_ident] scheduler: Literal["ssh", "slurm"] = "ssh"
+src/researchinfra/web/api_models.py:390: [hint_c] confirmed: bool = False
+src/researchinfra/web/api_models.py:401: [hint_d] ablation_id: str | None = None
+src/researchinfra/web/api_models.py:405: [slurm_ident] slurm_options: dict[str, str] = Field(default_factory=dict)
+src/researchinfra/web/api_models.py:413: [hint_c] confirmed: bool = False
+src/researchinfra/web/api_models.py:490: [hint_c] approval_policy: dict[str, Any] = Field(default_factory=dict)
+src/researchinfra/web/api_models.py:511: [hint_c] approval_policy: dict[str, Any] | None = None
+src/researchinfra/web/api_models.py:533: [hint_c] confirmed: bool = False
+src/researchinfra/web/api_models.py:544: [hint_c] confirmed: bool = False
+src/researchinfra/web/api_models.py:550: [hint_c] class AgentApprovalDecisionRequest(BaseModel):
+src/researchinfra/web/api_models.py:559: [hint_c] confirmed: bool = False
+src/researchinfra/web/api_models.py:563: [hint_c] confirmed: bool = False
+src/researchinfra/web/api_models.py:569: [hint_c] confirmed: bool = False
+src/researchinfra/web/api_models.py:573: [hint_c] approval_id: str = Field(min_length=1)
+src/researchinfra/web/api_models.py:575: [hint_c] confirmed: bool = False
+src/researchinfra/web/api_models.py:595: [hint_c] dry_run: bool = True
+src/researchinfra/web/api_models.py:596: [hint_c] confirmed: bool = False
+src/researchinfra/web/api_models.py:610: [hint_c] confirmed: bool = False
+src/researchinfra/web/api_models.py:685: [hint_c] confirmed: bool = False
+src/researchinfra/web/api_models.py:699: [hint_c] confirmed: bool = False
+src/researchinfra/web/api_models.py:702: [hint_c] class ReviewPreviewRequest(BaseModel):
+src/researchinfra/web/app.py:53: [hint_c] AgentApprovalDecisionRequest,
+src/researchinfra/web/app.py:84: [hint_c] ConfirmedRequest,
+src/researchinfra/web/app.py:99: [hint_c] MlflowPreviewRequest,
+src/researchinfra/web/app.py:120: [hint_c] RestorePreviewRequest,

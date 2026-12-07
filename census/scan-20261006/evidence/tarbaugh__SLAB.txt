@@ -1,0 +1,600 @@
+src/foundation/_ops.py:414: [slurm_ident] >>> budget_counts((0, 1, 2, 3), ("1",), "slurm_job_gpus")
+src/foundation/_ops.py:415: [slurm_ident] {'cpus': 4, 'gpus': 1, 'gpu_ids': ['1'], 'gpu_source': 'slurm_job_gpus'}
+src/foundation/_ops.py:426: [hint_a] """One line per budget gpu with the memory it has in use, per ``nvidia-smi``.
+src/foundation/_ops.py:429: [hint_a] empty budget; one line saying so when ``nvidia-smi`` is not on the
+src/foundation/_ops.py:442: [hint_a] return ["  gpus: nvidia-smi not found"]
+src/foundation/_ops.py:448: [hint_a] lines.append(f"  gpu {gpu_id}: not listed by nvidia-smi")
+src/foundation/_ops.py:1066: [hint_c] dry_run: bool = False,
+src/foundation/_ops.py:1090: [hint_c] the kept runs and expires nothing new. *dry_run* computes the same
+src/foundation/_ops.py:1093: [hint_d] The report carries the retention numbers a benchmark records:
+src/foundation/_ops.py:1134: [hint_c] if outcome == "promoted" and not dry_run:
+src/foundation/_ops.py:1178: [hint_c] if not dry_run:
+src/foundation/_ops.py:1208: [hint_c] report = ws.purge_expired(dry_run=dry_run, only=[e["id"] for e in expired])
+src/foundation/_ops.py:1211: [hint_c] scratch = sweep_scratch(ws, dry_run=dry_run, only=report.deleted)
+src/foundation/_ops.py:1221: [hint_c] "dry_run": dry_run,
+src/foundation/_ops.py:1277: [hint_c] dry_run: bool = False,
+src/foundation/_ops.py:1301: [hint_b] raw ``traceback`` is the fallback for failures the run itself never saw
+src/foundation/_ops.py:1304: [hint_c] With *dry_run* the script rehearses: see :func:`dry_run_script`, which
+src/foundation/_ops.py:1307: [hint_c] apart from the dry-run record of a failed ``run_lammps``. *from_run*
+src/foundation/_ops.py:1308: [hint_c] (with *dry_run* only) rehearses against that run's cached task
+src/foundation/_ops.py:1314: [hint_c] if from_run is not None and not dry_run:
+src/foundation/_ops.py:1317: [hint_c] "dry_run, or re-verify a run with reverify_run"
+src/foundation/_ops.py:1319: [hint_c] if dry_run:
+src/foundation/_ops.py:1320: [hint_c] return dry_run_script(
+src/foundation/_ops.py:1375: [hint_c] dry_run: bool = False,
+src/foundation/_ops.py:1408: [hint_c] dry_run=dry_run,
+src/foundation/_ops.py:1451: [hint_c] DRY_RUN_MARKER = "dry run:"
+src/foundation/_ops.py:1452: [hint_c] """The line ``slab run --dry-run`` prints before its JSON report."""
+src/foundation/_ops.py:1453: [hint_c] _DRY_RUN_MARKER_LINE = re.compile(rf"^{re.escape(DRY_RUN_MARKER)}$", re.MULTILINE)
+src/foundation/_ops.py:1455: [hint_c] DRY_RUN_CHECK_FAILED = "expected in a dry run: LAMMPS integrated no steps"
+src/foundation/_ops.py:1457: [hint_c] DRY_RUN_CHECK_PASSED = "passed on no data; not evidence"
+src/foundation/_ops.py:1460: [hint_c] NO_DRY_RUN_WARNING = (
+src/foundation/_ops.py:1461: [hint_c] "warning: no dry run of this script text in this session; a dry run costs one "
+src/foundation/_ops.py:1477: [hint_c] throwaway = Path(tempfile.mkdtemp(prefix="slab-dry-run-", dir=scratch))
+src/foundation/_ops.py:1493: [hint_b] scratch.artifacts = ReadThroughStore(scratch.artifacts.root, fallback=source.artifacts)
+src/foundation/_ops.py:1497: [hint_c] def dry_run_script(
+src/foundation/_ops.py:1508: [hint_c] """Rehearse a workflow script without a real run: ``slab run --dry-run``.
+src/foundation/_ops.py:1511: [hint_c] opened with ``dry_run=True`` in a throwaway workspace: a fresh
+src/foundation/_ops.py:1535: [hint_c] * ``dry_run``: True.
+src/foundation/_ops.py:1550: [hint_c] * ``record``: the dry-run record of the failed ``run_lammps`` calls,
+src/foundation/_ops.py:1557: [hint_c] dry-run record in *root*, the real workspace: see
+src/foundation/_ops.py:1558: [hint_c] :func:`keep_dry_run_record`. Without *root* no record is kept.
+src/foundation/_ops.py:1582: [hint_c] dry_run=True,
+src/foundation/_ops.py:1586: [hint_c] report = _dry_run_report(
+src/foundation/_ops.py:1591: [hint_c] report["record"] = keep_dry_run_record(
+src/foundation/_ops.py:1602: [hint_c] A dry run reads earlier runs from it and must not create one where
+src/foundation/_ops.py:1656: [hint_c] def _dry_run_report(
+src/foundation/_ops.py:1659: [hint_c] """The dry-run report, read from the throwaway run's records."""
+src/foundation/_ops.py:1683: [hint_c] "dry_run": True,
+src/foundation/_ops.py:1699: [hint_c] """One check of a dry-run report; a check that raised names its line and the keys it read."""
+src/foundation/_ops.py:1712: [hint_c] def dry_run_clean(report: dict[str, Any]) -> bool:
+src/foundation/_ops.py:1713: [hint_c] """Whether a dry run found nothing to fix before the real launch.
+src/foundation/_ops.py:1720: [hint_c] >>> dry_run_clean({"reached_end": True, "lammps": [{"outcome": "setup ok"}],
+src/foundation/_ops.py:1721: [hint_c] ...                "checks": [{"reading": "expected in a dry run: ..."}]})
+src/foundation/_ops.py:1723: [hint_c] >>> dry_run_clean({"reached_end": True, "lammps": [],
+src/foundation/_ops.py:1756: [hint_c] 'expected in a dry run: LAMMPS integrated no steps'
+src/foundation/_ops.py:1767: [hint_c] return DRY_RUN_CHECK_PASSED if result.passed else DRY_RUN_CHECK_FAILED
+src/foundation/_ops.py:1969: [hint_c] DRY_RUN_RECORDS = "dry-runs"
+src/foundation/_ops.py:1970: [hint_c] """The directory of the real workspace that holds the dry-run records."""
+src/foundation/_ops.py:1971: [hint_c] DRY_RUN_PREFIX = "dry-"
+src/foundation/_ops.py:1972: [hint_c] """The prefix of a dry-run record's id, which ``read_artifact`` takes as a run id."""
+src/foundation/_ops.py:1973: [hint_c] _DRY_RUN_RECORD_FILE = "record.json"
+src/foundation/_ops.py:1976: [hint_c] def keep_dry_run_record(
+src/foundation/_ops.py:1984: [hint_c] """Copy a dry run's failed ``run_lammps`` files into the real workspace.
+src/foundation/_ops.py:1986: [hint_c] The record is ``<root>/dry-runs/<stamp>/``: the files under their
+src/foundation/_ops.py:1987: [hint_c] artifact names, and ``record.json``, one row of kind ``dry_run``
+src/foundation/_ops.py:2008: [hint_c] records = Path(root) / DRY_RUN_RECORDS
+src/foundation/_ops.py:2028: [hint_c] "kind": "dry_run",
+src/foundation/_ops.py:2029: [hint_c] "id": DRY_RUN_PREFIX + stamp,
+src/foundation/_ops.py:2036: [hint_c] (directory / _DRY_RUN_RECORD_FILE).write_text(
+src/foundation/_ops.py:2044: [hint_c] def dry_run_records(root: Path) -> list[tuple[Path, dict[str, Any]]]:
+src/foundation/_ops.py:2045: [hint_c] """Every dry-run record in the workspace at *root*, oldest first, with its row.
+src/foundation/_ops.py:2047: [hint_c] A directory under ``dry-runs`` whose row is missing or unreadable is
+src/foundation/_ops.py:2050: [hint_c] base = Path(root) / DRY_RUN_RECORDS
+src/foundation/_ops.py:2057: [hint_c] loaded = json.loads((directory / _DRY_RUN_RECORD_FILE).read_text(encoding="utf-8"))
+src/foundation/_ops.py:2064: [hint_c] def dry_run_record(root: Path, record_id: str) -> tuple[Path, dict[str, Any]]:
+src/foundation/_ops.py:2065: [hint_c] """The dry-run record *record_id* (``dry-<stamp>``): its directory and its row.
+src/foundation/_ops.py:2072: [hint_c] >>> dry_run_record(Path(tempfile.mkdtemp()), "dry-20260914-101500-ab12")
+src/foundation/_ops.py:2075: [hint_c] foundation.errors.FoundationError: no dry-run record dry-20260914-101500-ab12 in ...
+src/foundation/_ops.py:2077: [hint_c] stamp = record_id.removeprefix(DRY_RUN_PREFIX)
+src/foundation/_ops.py:2078: [hint_c] for directory, row in dry_run_records(root):
+src/foundation/_ops.py:2082: [hint_c] f"no dry-run record {record_id} in {Path(root) / DRY_RUN_RECORDS}; slab purge "
+src/foundation/_ops.py:2083: [hint_c] f"removes the records, and a dry run keeps one only when a run_lammps failed"
+src/foundation/_ops.py:2127: [hint_c] def parse_dry_run_report(text: str) -> dict[str, Any] | None:
+src/foundation/_ops.py:2128: [hint_c] r"""The JSON report after the last line that is only ``dry run:``, or None.
+src/foundation/_ops.py:2131: [hint_c] >>> parse_dry_run_report('noise\ndry run:\n{"dry_run": true, "reached_end": true}\n')
+src/foundation/_ops.py:2132: [hint_c] {'dry_run': True, 'reached_end': True}
+src/foundation/_ops.py:2133: [hint_c] >>> parse_dry_run_report('a dry run: no marker line') is None
+src/foundation/_ops.py:2135: [hint_c] >>> parse_dry_run_report("no report") is None
+src/foundation/_ops.py:2138: [hint_c] markers = list(_DRY_RUN_MARKER_LINE.finditer(text))
+src/foundation/_ops.py:2187: [hint_c] dry_run: bool = False,
+src/foundation/_ops.py:2207: [hint_c] With *dry_run* the child rehearses under the slice (``slab run
+src/foundation/_ops.py:2208: [hint_c] --dry-run``): it takes the envelope, claims nothing, releases the
+src/foundation/_ops.py:2210: [hint_c] :func:`dry_run_script` after a ``dry run:`` line. With ``wait=True``
+src/foundation/_ops.py:2242: [hint_c] if dry_run:
+src/foundation/_ops.py:2243: [hint_c] command.append("--dry-run")
+src/foundation/_ops.py:2280: [hint_c] if dry_run:
+src/foundation/_ops.py:2283: [hint_c] report = parse_dry_run_report(output)
+src/foundation/_ops.py:2287: [hint_c] f"the child dry run (pid {process.pid}) exited {exit_code} without a "
+src/foundation/_ops.py:2789: [slurm_ident] """Submit *command* as a SLURM batch job under the workspace's ``jobs/``.
+src/foundation/_ops.py:2944: [hint_c] ('dry-20260917-121314-ab12', False, 'a dry run, which confirms nothing')]
+src/foundation/_ops.py:2970: [hint_c] else f"{run.status.value}, so it has not confirmed anything"
+src/foundation/_ops.py:2974: [hint_c] for token in memory_store.dry_run_ids(evidence):
+src/foundation/_ops.py:2975: [hint_c] why = "a dry run, which confirms nothing"
+src/foundation/_ops.py:3003: [hint_c] ...                 "not confirmed anything"}])
+src/foundation/_ops.py:3004: [hint_c] 'evidence: 01a counts (completed); 01b does not (running, so it has not confirmed anything)'
+src/foundation/_ops.py:3026: [hint_c] which host was broken even though the failed run confirms nothing.
+src/foundation/artifacts.py:312: [hint_b] >>> scratch = ReadThroughStore(tempfile.mkdtemp(), fallback=real)
+src/foundation/artifacts.py:319: [hint_b] def __init__(self, root: str | os.PathLike[str], *, fallback: ArtifactStore) -> None:
+src/foundation/artifacts.py:321: [hint_b] self.fallback = fallback
+src/foundation/artifacts.py:327: [hint_b] return self.fallback.get(digest)
+src/foundation/artifacts.py:330: [hint_b] return super().has(digest) or self.fallback.has(digest)
+src/foundation/artifacts.py:336: [hint_b] return self.fallback.size(digest)
+src/foundation/cli.py:125: [hint_c] dry_run: Annotated[
+src/foundation/cli.py:128: [hint_c] "--dry-run",
+src/foundation/cli.py:131: [hint_c] "'dry run:' line.",
+src/foundation/cli.py:138: [hint_c] help="With --dry-run: answer every task call from this run's cached results, "
+src/foundation/cli.py:153: [hint_c] if from_run is not None and not dry_run:
+src/foundation/cli.py:154: [hint_c] _fail("--from-run rehearses against a run's cached results; pass it with --dry-run")
+src/foundation/cli.py:155: [hint_c] if dry_run:
+src/foundation/cli.py:156: [hint_c] _dry_run(root, script, name, intent, session, tuple(args or ()), reservation, from_run)
+src/foundation/cli.py:186: [hint_c] def _dry_run(
+src/foundation/cli.py:196: [hint_c] """Rehearse the script, print the report after ``dry run:``, and exit.
+src/foundation/cli.py:201: [hint_c] :func:`foundation._ops.dry_run_clean`), else 1.
+src/foundation/cli.py:212: [hint_c] dry_run=True,
+src/foundation/cli.py:221: [hint_c] typer.echo(_ops.DRY_RUN_MARKER)
+src/foundation/cli.py:223: [hint_c] raise typer.Exit(code=0 if _ops.dry_run_clean(report) else 1)
+src/foundation/cli.py:490: [hint_c] dry_run: Annotated[
+src/foundation/cli.py:491: [hint_c] bool, typer.Option("--dry-run", help="Report what would happen; write nothing.")
+src/foundation/cli.py:497: [hint_c] session whose finish never ran, or to check one with ``--dry-run``.
+src/foundation/cli.py:517: [hint_c] dry_run=dry_run,
+src/foundation/cli.py:531: [hint_c] would = "would be " if result["dry_run"] else ""
+src/foundation/cli.py:556: [hint_c] + (" (dry run)" if result["dry_run"] else "")
+src/foundation/cli.py:796: [slurm_ident] typer.Option("--job", help="With --clear: the job (default: $SLURM_JOB_ID, else none)."),
+src/foundation/cli.py:886: [hint_c] dry_run: Annotated[
+src/foundation/cli.py:887: [hint_c] bool, typer.Option("--dry-run", help="Report what would be dropped; delete nothing.")
+src/foundation/cli.py:901: [hint_c] report = ws.gc(policy, dry_run=dry_run)
+src/foundation/cli.py:904: [hint_c] verb = "would drop" if dry_run else "dropped"
+src/foundation/cli.py:931: [MCP] from foundation.mcp_server import serve
+src/foundation/errors.py:414: [hint_c] A re-verify and a dry run from a run answer every ``@task`` call
+src/foundation/lifecycle.py:101: [hint_d] A campaign is scored on these runs (:mod:`slab_stack.benchmark`), and Mason
+src/foundation/mcp_server.py:14: [hint_d] session's answer in the workspace, where the benchmark scorer reads it.
+src/foundation/mcp_server.py:20: [MCP] {"mcpServers": {"slab": {"command": "slab", "args": ["mcp"]}}}
+src/foundation/mcp_server.py:37: [MCP] from mcp.server.mcpserver import MCPServer
+src/foundation/mcp_server.py:38: [MCP] from mcp.server.mcpserver.exceptions import ToolError
+src/foundation/mcp_server.py:39: [hint_b] except ImportError:  # pragma: no cover - mcp 1.x fallback
+src/foundation/mcp_server.py:40: [MCP] # Resolved dynamically: newer 2.x releases keep a ``mcp.server.fastmcp``
+src/foundation/mcp_server.py:41: [MCP] # module without ``FastMCP``, and a static import there fails type
+src/foundation/mcp_server.py:45: [MCP] MCPServer = import_module("mcp.server.fastmcp").FastMCP  # type: ignore[misc]
+src/foundation/mcp_server.py:46: [MCP] ToolError = import_module("mcp.server.fastmcp.exceptions").ToolError  # type: ignore[misc]
+src/foundation/mcp_server.py:51: [hint_c] from foundation._ops import NO_DRY_RUN_WARNING
+src/foundation/mcp_server.py:149: [hint_d] ids that produced them) where a benchmark scorer reads it. Call retire_session
+src/foundation/mcp_server.py:159: [MCP] ) -> MCPServer:
+src/foundation/mcp_server.py:225: [MCP] server = MCPServer(
+src/foundation/mcp_server.py:230: [MCP] @server.tool()
+src/foundation/mcp_server.py:253: [MCP] @server.tool()
+src/foundation/mcp_server.py:272: [MCP] @server.tool()
+src/foundation/mcp_server.py:313: [MCP] @server.tool()
+src/foundation/mcp_server.py:325: [MCP] @server.tool()
+src/foundation/mcp_server.py:335: [MCP] @server.tool()
+src/foundation/mcp_server.py:350: [MCP] @server.tool()
+src/foundation/mcp_server.py:366: [MCP] @server.tool()
+src/foundation/mcp_server.py:368: [hint_c] def gc(dry_run: bool = False) -> dict[str, Any]:
+src/foundation/mcp_server.py:370: [hint_c] and recipes always survive. dry_run=True only reports."""
+src/foundation/mcp_server.py:373: [hint_c] return ws.gc(policy, dry_run=dry_run).model_dump()
+src/foundation/mcp_server.py:375: [MCP] @server.tool()
+src/foundation/mcp_server.py:384: [hint_c] dry_run: bool = False,
+src/foundation/mcp_server.py:390: [hint_c] dry_run=True: the script runs to its end or its first exception in a
+src/foundation/mcp_server.py:395: [hint_c] evidence), and the outputs. With dry_run=True and from_run (a run
+src/foundation/mcp_server.py:415: [hint_c] every launch with gpus=1, dry runs included. Size a dry run like
+src/foundation/mcp_server.py:440: [hint_c] dry_run=dry_run,
+src/foundation/mcp_server.py:443: [hint_c] driver = ["slab", "run", script_path, "--dry-run", "--from-run", from_run]
+src/foundation/mcp_server.py:453: [hint_c] "dry_run": True,
+src/foundation/mcp_server.py:457: [hint_c] ok = _ops.dry_run_clean(rehearsal)
+src/foundation/mcp_server.py:458: [hint_c] record.record({"type": "dry_run", "script": script_path, "digest": digest, "ok": ok})
+src/foundation/mcp_server.py:478: [hint_c] if dry_run:
+src/foundation/mcp_server.py:479: [hint_c] driver += ["--dry-run"]
+src/foundation/mcp_server.py:491: [hint_c] "dry_run": dry_run,
+src/foundation/mcp_server.py:507: [hint_c] dry_run=dry_run,
+src/foundation/mcp_server.py:518: [hint_c] dry_run=dry_run,
+src/foundation/mcp_server.py:528: [hint_c] if dry_run:
+src/foundation/mcp_server.py:529: [hint_c] # A dry run claims no reservation: give the slice back and
+src/foundation/mcp_server.py:533: [hint_c] ok = _ops.dry_run_clean(result)
+src/foundation/mcp_server.py:534: [hint_c] record.record({"type": "dry_run", "script": script_path, "digest": digest, "ok": ok})
+src/foundation/mcp_server.py:540: [hint_c] if event.get("type") == "dry_run"
+src/foundation/mcp_server.py:542: [hint_c] result["warning"] = NO_DRY_RUN_WARNING
+src/foundation/mcp_server.py:545: [MCP] @server.tool()
+src/foundation/mcp_server.py:559: [MCP] @server.tool()
+src/foundation/mcp_server.py:624: [MCP] @server.tool()
+src/foundation/mcp_server.py:641: [slurm_ident] 'hpc' (this machine's configured SLURM cluster and partitions, or
+src/foundation/mcp_server.py:684: [MCP] @server.tool()
+src/foundation/mcp_server.py:700: [MCP] @server.tool()
+src/foundation/mcp_server.py:708: [MCP] @server.tool()
+src/foundation/mcp_server.py:716: [MCP] @server.tool()
+src/foundation/mcp_server.py:735: [hint_b] absence — there is no online fallback."""
+src/foundation/mcp_server.py:740: [MCP] @server.tool()
+src/foundation/mcp_server.py:748: [hint_b] the only source, and there is no online fallback. Pass the
+src/foundation/mcp_server.py:756: [MCP] @server.tool()
+src/foundation/mcp_server.py:771: [MCP] @server.tool()
+src/foundation/mcp_server.py:784: [slurm_ident] """Submit a command as a SLURM batch job (typically 'slab run
+src/foundation/mcp_server.py:835: [MCP] @server.tool()
+src/foundation/mcp_server.py:838: [slurm_ident] """State of one SLURM job (pending/running/completed/failed/...)."""
+src/foundation/mcp_server.py:841: [MCP] @server.tool()
+src/foundation/mcp_server.py:844: [slurm_ident] """Cancel a SLURM job (a no-op if it already finished). The runs
+src/foundation/mcp_server.py:852: [MCP] @server.tool()
+src/foundation/mcp_server.py:867: [MCP] @server.tool()
+src/foundation/mcp_server.py:881: [MCP] @server.tool()
+src/foundation/mcp_server.py:903: [MCP] @server.tool()
+src/foundation/mcp_server.py:909: [hint_c] software it names has changed since it was written (confirm the fact
+src/foundation/mcp_server.py:930: [hint_c] if memory_store.run_ids(found.evidence) or memory_store.dry_run_ids(found.evidence):
+src/foundation/mcp_server.py:944: [MCP] @server.tool()
+src/foundation/mcp_server.py:954: [hint_c] """Record one confirmed fact about this machine or its software so
+src/foundation/mcp_server.py:958: [hint_c] reads to decide whether the fact applies. evidence is what confirmed
+src/foundation/mcp_server.py:962: [hint_c] workspace does not hold, or dry runs is recorded as a claim every
+src/foundation/mcp_server.py:977: [hint_c] if memory_store.run_ids(evidence) or memory_store.dry_run_ids(evidence):
+src/foundation/mcp_server.py:983: [hint_c] confirmed = not cited or any(row["counts"] for row in rows)
+src/foundation/mcp_server.py:991: [hint_c] unverified=unverified or not confirmed,
+src/foundation/mcp_server.py:1011: [MCP] @server.tool()
+src/foundation/mcp_server.py:1030: [MCP] @server.tool()
+src/foundation/mcp_server.py:1054: [MCP] @server.tool()
+src/foundation/mcp_server.py:1061: [hint_d] unique prefixes; every one must exist). A benchmark scores the session
+src/foundation/mcp_server.py:1072: [MCP] @server.tool()
+src/foundation/mcp_server.py:1075: [hint_c] run_ids: list[str], uncited: str | None = None, dry_run: bool = False
+src/foundation/mcp_server.py:1084: [hint_c] retire. dry_run=True only reports."""
+src/foundation/mcp_server.py:1096: [hint_c] dry_run=dry_run,
+src/foundation/mcp_server.py:1098: [hint_c] if not dry_run:
+src/foundation/memory.py:45: [hint_c] ``evidence`` is what confirmed the fact: the id of a run that completed, and
+src/foundation/memory.py:46: [hint_c] one line saying what it showed. A dry-run id or a failure record may be
+src/foundation/memory.py:56: [hint_c] A person who checks a fact by hand confirms it with ``slab memory confirm``,
+src/foundation/memory.py:57: [hint_c] which stamps ``confirmed`` with the day; review does not re-judge a memory
+src/foundation/memory.py:58: [hint_c] whose last write is that confirmation, because no run may name what the
+src/foundation/memory.py:128: [hint_c] "what it showed. A dry-run id or a failure record may be cited, and neither "
+src/foundation/memory.py:178: [hint_c] #: What confirmed the fact, as the writer gave it. None when nobody said.
+src/foundation/memory.py:180: [hint_c] #: Whether the fact is an unconfirmed claim: the writer said so, or no
+src/foundation/memory.py:191: [hint_c] #: The day a person confirmed the fact by hand, as ``YYYY-MM-DD``. Set
+src/foundation/memory.py:192: [hint_c] #: by ``slab memory confirm`` and dropped by any later write, so it is
+src/foundation/memory.py:193: [hint_c] #: present only while the last write is that confirmation.
+src/foundation/memory.py:194: [hint_c] confirmed: str | None = None
+src/foundation/memory.py:265: [hint_c] if self.confirmed:
+src/foundation/memory.py:266: [hint_c] parts.append(f"confirmed by a person on {self.confirmed}")
+src/foundation/memory.py:369: [hint_c] dated = ("created", "updated", "expires_at", "confirmed")
+src/foundation/memory.py:492: [hint_c] confirmed=_provenance(meta, "confirmed"),
+src/foundation/memory.py:559: [hint_c] confirmed: date | None = None,
+src/foundation/memory.py:564: [hint_c] *evidence* is what confirmed the fact: the id of a run that completed,
+src/foundation/memory.py:565: [hint_c] and one line saying what it showed. A dry-run id or a failure record
+src/foundation/memory.py:570: [hint_c] *confirmed* is the day a person checked the fact by hand, which
+src/foundation/memory.py:571: [hint_c] ``slab memory confirm`` passes. A write that does not pass it drops the
+src/foundation/memory.py:573: [hint_c] confirmation.
+src/foundation/memory.py:662: [hint_c] if confirmed is not None:
+src/foundation/memory.py:663: [hint_c] frontmatter["confirmed"] = confirmed
+src/foundation/memory.py:858: [hint_c] #: A dry-run record id, as :func:`foundation._ops.keep_dry_run_record` mints
+src/foundation/memory.py:860: [hint_c] _DRY_RUN_ID = re.compile(r"(?<![A-Za-z0-9_])dry-\d{8}-\d{6}-[0-9a-f]+(?![A-Za-z0-9_])")
+src/foundation/memory.py:863: [hint_c] def dry_run_ids(evidence: str | None) -> list[str]:
+src/foundation/memory.py:864: [hint_c] """The dry-run record ids an evidence line cites, in order, once each.
+src/foundation/memory.py:866: [hint_c] A dry run rehearses a script and never produces a result, so it names a
+src/foundation/memory.py:867: [hint_c] failure well and confirms nothing. The ids are read out so a reply can
+src/foundation/memory.py:871: [hint_c] >>> dry_run_ids("dry-20260917-121314-ab12 kept the log")
+src/foundation/memory.py:873: [hint_c] >>> dry_run_ids("run 01k2x7abcd")
+src/foundation/memory.py:877: [hint_c] for token in _DRY_RUN_ID.findall(evidence or ""):
+src/foundation/memory.py:886: [hint_c] """The memories a person should confirm or forget, each with its reasons.
+src/foundation/memory.py:1042: [hint_c] "detail, and the evidence that confirmed it (the id of a run "
+src/foundation/memory.py:1056: [hint_c] "found now, is a memory you must confirm before you build on it. A "
+src/foundation/memory.py:1059: [hint_c] "claim no run confirmed; test it before you rely on it. A line "
+src/foundation/memory.py:1065: [hint_c] "with remember once a run has confirmed it, and cite that run as the "
+src/foundation/models.py:99: [slurm_ident] ``$SLURM_JOB_ID`` by :meth:`foundation.runtime.Workspace.start_run`;
+src/foundation/retention.py:190: [hint_c] """What :func:`gc` did (or, with ``dry_run``, would do).
+src/foundation/retention.py:215: [hint_c] dry_run: bool
+src/foundation/retention.py:291: [hint_c] dry_run: bool = False,
+src/foundation/retention.py:371: [hint_c] if not dry_run:
+src/foundation/retention.py:381: [hint_c] dry_run=dry_run,
+src/foundation/retention.py:386: [hint_c] """What :func:`purge_expired` did (or, with ``dry_run``, would do).
+src/foundation/retention.py:401: [hint_c] dry_run: bool
+src/foundation/retention.py:417: [hint_c] dry_run: bool = False,
+src/foundation/retention.py:481: [hint_c] if not dry_run:
+src/foundation/retention.py:491: [hint_c] dry_run=dry_run,
+src/foundation/retention.py:500: [hint_c] """What :func:`sweep_scratch` did (or, with ``dry_run``, would do).
+src/foundation/retention.py:513: [hint_c] dry_run: bool
+src/foundation/retention.py:543: [hint_c] dry_run: bool = False,
+src/foundation/retention.py:607: [hint_c] if not dry_run:
+src/foundation/retention.py:615: [hint_c] return ScratchReport(removed=removed, kept=kept, freed_bytes=freed, dry_run=dry_run)
+src/foundation/runtime.py:167: [hint_c] ``dry_run`` is True inside a throwaway run opened by
+src/foundation/runtime.py:168: [hint_c] ``Workspace.start_run(dry_run=True)``: a task that can run its engine
+src/foundation/runtime.py:182: [hint_c] dry_run: bool = False,
+src/foundation/runtime.py:189: [hint_c] self.dry_run = dry_run
+src/foundation/runtime.py:206: [hint_c] A run's own stores, except in a dry run given a ``source``: the
+src/foundation/runtime.py:534: [hint_c] A re-verify and a dry run from a run execute the script again in a
+src/foundation/runtime.py:691: [slurm_ident] Every batch job, sandbox jobs included, carries ``$SLURM_JOB_ID``. It
+src/foundation/runtime.py:696: [slurm_ident] >>> before = os.environ.pop("SLURM_JOB_ID", None)
+src/foundation/runtime.py:699: [slurm_ident] >>> os.environ["SLURM_JOB_ID"] = "4242"
+src/foundation/runtime.py:702: [slurm_ident] >>> _ = os.environ.pop("SLURM_JOB_ID")
+src/foundation/runtime.py:703: [slurm_ident] >>> if before is not None: os.environ["SLURM_JOB_ID"] = before
+src/foundation/runtime.py:705: [slurm_ident] return os.environ.get("SLURM_JOB_ID") or None
+src/foundation/runtime.py:709: [slurm_ident] #: job ends, in epoch seconds. The scheduler's own ``SLURM_JOB_END_TIME`` is
+src/foundation/runtime.py:728: [slurm_ident] ``$SLURM_JOB_END_TIME`` answers where the scheduler sets it. Only an
+src/foundation/runtime.py:737: [slurm_ident] >>> job_deadline({"SLURM_JOB_END_TIME": "2026-09-17T07:31:00"}) is None
+src/foundation/runtime.py:745: [slurm_ident] for name in (JOB_END_ENV, "SLURM_JOB_END_TIME"):
+src/foundation/runtime.py:1034: [SLURM] sandbox there is no ``squeue``) or the runs carry no job, so a
+src/foundation/runtime.py:1126: [hint_c] dry_run: bool = False,
+src/foundation/runtime.py:1144: [slurm_ident] Inside a SLURM job the run is also stamped with ``$SLURM_JOB_ID``, so
+src/foundation/runtime.py:1159: [hint_c] *dry_run* marks the run as a rehearsal: the handle's ``dry_run``
+src/foundation/runtime.py:1217: [hint_c] self.runs, self.artifacts, created.id, dry_run=dry_run, replay=replay, source=source
+src/foundation/runtime.py:1567: [hint_c] self, *, caller: str, dry_run: bool = False, silence_s: float | None = None
+src/foundation/runtime.py:1575: [hint_c] must not be trusted. With *dry_run* nothing changes, and the runs
+src/foundation/runtime.py:1602: [hint_c] if dry_run:
+src/foundation/runtime.py:1608: [hint_c] if settled and not dry_run:
+src/foundation/runtime.py:1613: [hint_c] self, *, caller: str, ended: Iterable[str] = (), dry_run: bool = False
+src/foundation/runtime.py:1631: [hint_c] when no run of theirs is still running. With *dry_run* nothing
+src/foundation/runtime.py:1641: [hint_c] >>> [r.name for r in ws.settle_ended_jobs(caller="t", ended=["8"], dry_run=True)]
+src/foundation/runtime.py:1671: [hint_c] if dry_run:
+src/foundation/runtime.py:1676: [hint_c] if not dry_run:
+src/foundation/runtime.py:1679: [hint_c] if settled and not dry_run:
+src/foundation/runtime.py:1739: [hint_c] def gc(self, policy: RetentionPolicy = DEFAULT_POLICY, *, dry_run: bool = False) -> GcReport:
+src/foundation/runtime.py:1749: [hint_c] return gc(self.runs, self.artifacts, policy, dry_run=dry_run)
+src/foundation/runtime.py:1752: [hint_c] self, *, dry_run: bool = False, only: Iterable[str] | None = None
+src/foundation/runtime.py:1763: [hint_c] return purge_expired(self.runs, self.artifacts, dry_run=dry_run, only=only)
+src/foundation/session_record.py:8: [hint_d] lines file per session under ``<workspace>/sessions/``. The benchmark
+src/foundation/skills/convergence-study/scripts/convergence_table.py:34: [hint_c] CONFIRMING_RUNGS = 2
+src/foundation/skills/convergence-study/scripts/convergence_table.py:57: [hint_c] ``CONFIRMING_RUNGS`` later rungs confirm; None when no rung qualifies.
+src/foundation/skills/convergence-study/scripts/convergence_table.py:59: [hint_c] The final rung is the reference and confirms trivially, so a ladder
+src/foundation/skills/convergence-study/scripts/convergence_table.py:60: [hint_c] of n rungs can name index n - 1 - CONFIRMING_RUNGS at the latest.
+src/foundation/skills/convergence-study/scripts/convergence_table.py:62: [hint_c] for i in range(len(diffs) - CONFIRMING_RUNGS):
+src/foundation/skills/convergence-study/scripts/convergence_table.py:124: [hint_c] "confirming_rungs": CONFIRMING_RUNGS,
+src/foundation/skills/convergence-study/scripts/convergence_table.py:137: [hint_c] f"final rung, confirmed by {len(ladder) - 1 - index} later rung(s)"
+src/foundation/skills/convergence-study/scripts/convergence_table.py:142: [hint_c] f"rung with {CONFIRMING_RUNGS} later rungs confirming it; extend the ladder"
+src/foundation/skills/elastic-constants/scripts/fit_elastic.py:52: [hint_d] BORN_MARGIN = 0.10
+src/foundation/skills/radial-distribution/scripts/rdf.py:27: [hint_d] TAIL_FRACTION = 0.1
+src/foundation/skills/two-phase-melting/scripts/coexistence_fraction.py:9: [hint_b] fallback) or the ``-thermo.json`` artifact ``run_lammps`` keeps, and
+src/foundation/skills/two-phase-melting/scripts/coexistence_fraction.py:50: [hint_d] _PHASE_MARGIN = 0.05
+src/foundation/store.py:62: [hint_d] SCHEMA_VERSION = 10
+src/foundation/store.py:296: [hint_b] fallback path, a wrong "network" only speed.
+src/foundation/tasks.py:121: [hint_d] evaluation's log (thermo table included) as ``{label or 'relax'}.log``.
+src/foundation/tasks.py:417: [hint_d] ``engine="lammps"``, the evaluation's log as
+src/foundation/tasks.py:2220: [hint_c] ``dry_run`` (True inside a dry run, where every loop was emptied and
+src/foundation/tasks.py:2222: [hint_c] ``minimize`` lines the dry run rewrote in the script LAMMPS read). A
+src/foundation/tasks.py:2286: [hint_c] dry_run=active is not None and active.dry_run,
+src/foundation/tasks.py:2384: [hint_c] "dry_run": outcome.dry_run,
+src/foundation/tasks.py:2899: [hint_c] if active is not None and e.elapsed_s is not None and not active.dry_run:
+src/foundation/tasks.py:2902: [SLURM] # A launcher with no rank flag (``srun lmp``) takes the count the
+src/foundation/tasks.py:2933: [hint_a] f"by another process or is outside this job's allocation; check nvidia-smi "
+src/mason/cli.py:61: [hint_c] _STEP_PREVIEW_CHARS = 2_000
+src/mason/cli.py:71: [hint_c] if len(shown) > _STEP_PREVIEW_CHARS:
+src/mason/cli.py:72: [hint_c] clipped = len(shown) - _STEP_PREVIEW_CHARS
+src/mason/cli.py:74: [hint_c] shown[:_STEP_PREVIEW_CHARS]
+src/mason/cli.py:83: [hint_c] def _ask_approval(tool_name: str, preview: str) -> bool:
+src/mason/cli.py:86: [hint_c] typer.echo(f"\n[approval] {tool_name}: {preview}")
+src/mason/cli.py:88: [hint_c] return typer.confirm("allow?", default=False)
+src/mason/cli.py:90: [SLURM] # stdin is not interactive (sbatch, piped input, closed terminal):
+src/mason/cli.py:92: [hint_c] typer.echo("[approval] no interactive stdin — refused")
+src/mason/cli.py:137: [hint_c] approver=_ask_approval if interactive else None,
+src/mason/cli.py:138: [hint_c] auto_approve=auto,
+src/mason/cli.py:157: [hint_d] # The benchmark arm: its mechanism set becomes the session's
+src/mason/cli.py:180: [hint_d] # The composition behind `slab mason run`, offered by name to the benchmark
+src/mason/cli.py:228: [hint_d] Shared with ``slab benchmark render`` and ``matrix``: the files land in
+src/mason/cli.py:230: [SLURM] explicit ``sbatch``. *agent* names the card the job runs as; ``None``
+src/mason/cli.py:258: [hint_c] bool, typer.Option("--auto", help="Approve every tool call (batch/HPC use).")
+src/mason/cli.py:282: [hint_d] help="Switch one mechanism off (repeatable); 'slab benchmark matrix' lists them.",
+src/mason/cli.py:647: [hint_c] _READ_PREVIEW_CHARS = 1_500
+src/mason/cli.py:652: [hint_c] if full or len(text) <= _READ_PREVIEW_CHARS:
+src/mason/cli.py:654: [hint_c] omitted = len(text) - _READ_PREVIEW_CHARS
+src/mason/cli.py:655: [hint_c] return f"{text[:_READ_PREVIEW_CHARS]}\n[... {omitted} more characters; --full shows them]"
+src/mason/cli.py:946: [hint_c] elif kind == "dry_run":
+src/mason/cli.py:949: [hint_c] f"[{stamp}] dry run of {event.get('script')} {verdict} "
+src/mason/cli.py:1519: [hint_d] min=1,
+src/mason/cli.py:1521: [slurm_ident] "allocation's SLURM_NTASKS — often too many for small cells).",
+src/mason/cli.py:1539: [SLURM] Read them, then submit with sbatch — or use 'slab mason sandbox
+src/mason/cli.py:1558: [SLURM] f"sbatch {script_path} — the job aborts unless the container "
+src/mason/cli.py:1628: [SLURM] script_path = out_dir / "mason-sandbox.sbatch"
+src/mason/cli.py:1678: [hint_d] typer.Option("--engine-tasks", min=1, help="Pin the MPI rank count for in-job engines."),
+src/mason/cli.py:1775: [hint_d] ``slab benchmark launch``. Preflight rows go to *emit*; a failing row
+src/mason/client.py:117: [hint_d] _CHARS_PER_TOKEN = 4
+src/mason/client.py:786: [hint_b] The fallback protocol for servers without a tool-call parser
+src/mason/config.py:133: [hint_c] stays session-wide with one owner, so ``approval``, ``shell_allowlist``,
+src/mason/config.py:226: [hint_c] approval: Literal["ask", "auto"] = "ask"
+src/mason/config.py:245: [hint_c] # behind its own allowlist and the approval gate. See docs/tutorials/
+src/mason/config.py:272: [hint_d] # benchmark's conditions and its ablation grid set this per session.
+src/mason/loop.py:59: [hint_c] from mason.reviews import plan_is_approved
+src/mason/loop.py:183: [hint_c] #: dry runs for it.
+src/mason/loop.py:229: [hint_d] _CHARS_PER_TOKEN = 4  # the usual rough estimate; real usage numbers override it
+src/mason/loop.py:500: [hint_c] #: A review's verdict, ``approve`` or ``revise``, when finish carried one.
+src/mason/loop.py:561: [hint_c] critic approves the plan. With delegation off, or with no critic on
+src/mason/loop.py:562: [hint_c] the roster, that approval can never arrive, and the card would sit
+src/mason/loop.py:566: [hint_d] # With the critic gate switched off (an ablation), the card runs
+src/mason/loop.py:571: [hint_c] f"the {spec.name} card spends no compute before a critic approves the plan, "
+src/mason/loop.py:577: [hint_c] f"the {spec.name} card spends no compute before a critic approves the plan, "
+src/mason/loop.py:799: [hint_d] #: a later signal in the same process (a benchmark runs many sessions)
+src/mason/loop.py:937: [hint_d] #: (a benchmark question, ``--expect``), never parsed back out of
+src/mason/loop.py:944: [hint_d] self.steps_taken = 0
+src/mason/loop.py:974: [hint_c] # An approval on record for the plan as it reads now still holds:
+src/mason/loop.py:976: [hint_c] session.plan_approved = plan_is_approved(session)
+src/mason/loop.py:1031: [hint_d] self._messages_at_last_compaction = 0
+src/mason/loop.py:1063: [hint_d] # (a report, a benchmark score) trusts the record, not the config
+src/mason/loop.py:1085: [hint_d] # The harness arm and its switches, so a benchmark record
+src/mason/loop.py:1470: [hint_c] verdict = raw_verdict if raw_verdict in ("approve", "revise") else None
+src/mason/loop.py:1721: [hint_c] arguments, unknown tools, refused approvals, and crashed handlers all
+src/mason/loop.py:1731: [hint_c] or result.startswith(f"tool {call.name} was not approved")
+src/mason/loop.py:1904: [hint_c] approval preview already shows the call.
+src/mason/loop.py:1952: [hint_b] studies), so it runs first and compaction stays the rare fallback.
+src/mason/loop.py:2198: [hint_c] f"tool {name} was not approved",
+src/mason/mechanisms.py:1: [hint_d] """The harness mechanisms as switches, and the conditions the benchmark runs.
+src/mason/mechanisms.py:8: [hint_d] here is decorative: the benchmark's ablation grid (``slab benchmark
+src/mason/mechanisms.py:29: [hint_d] #: What the ledger says for a mechanism the ablation grid has not run yet.
+src/mason/mechanisms.py:36: [hint_d] and the effect the benchmark measured for it.
+src/mason/mechanisms.py:38: [hint_d] ``measured`` stays :data:`NOT_MEASURED` until the ablation grid has run
+src/mason/mechanisms.py:70: [hint_c] "first spends no compute before the critic approves the plan.",
+src/mason/mechanisms.py:158: [hint_d] "Benchmark-4 session 1 hit the reply ceiling seventeen times, and "
+src/mason/mechanisms.py:169: [hint_d] "with no report. Benchmark-4 session 1 lost 544,000 completion tokens, "
+src/mason/mechanisms.py:190: [hint_c] "failed dry runs for it.",
+src/mason/prompts.py:87: [hint_d] evaluation, no optimization; its info has no 'converged' key), \
+src/mason/prompts.py:106: [hint_c] force to confirm the cheap geometry held up.
+src/mason/prompts.py:190: [hint_c] run that confirmed it as its evidence.
+src/mason/prompts.py:295: [hint_d] These are low-accuracy, smoke-test settings, and saying so is part of the \
+src/mason/prompts.py:296: [hint_d] result. Record the accuracy caveat in the run's `intent`, in the notebook \
+src/mason/prompts.py:460: [hint_c] "that a new or edited workflow script is dry-run (launch_workflow "
+src/mason/prompts.py:461: [hint_c] "with dry_run) before it is launched. Size each brief with steps "
+src/mason/prompts.py:608: [hint_c] "launch with gpus=1, dry runs included"
+src/mason/prompts.py:676: [slurm_ident] lines.append("cluster: none configured (no SLURM tools this session)")
+src/mason/report.py:34: [hint_c] # conventions the toolbox uses: the file fence and approval gate say
+src/mason/reviews.py:6: [hint_c] later session, a report, or a person can read why a plan was approved or
+src/mason/reviews.py:11: [hint_c] The verdict is one of three words. ``approve`` and ``revise`` come from
+src/mason/reviews.py:14: [hint_c] verdict). A review without a verdict never approves anything.
+src/mason/reviews.py:30: [hint_c] Verdict = Literal["approve", "revise", "none"]
+src/mason/reviews.py:31: [hint_c] VERDICTS: frozenset[str] = frozenset({"approve", "revise", "none"})
+src/mason/reviews.py:181: [hint_c] def plan_is_approved(session: MasonSession) -> bool:
+src/mason/reviews.py:184: [hint_c] The digest ties the approval to the text: a plan edited after its
+src/mason/reviews.py:185: [hint_c] approval is a different plan and must be reviewed again, and a session
+src/mason/reviews.py:186: [hint_c] that resumes with an approved plan unchanged need not.
+src/mason/reviews.py:193: [hint_c] r.subject == PLAN_SUBJECT and r.verdict == "approve" and r.digest == wanted
+src/mason/reviews.py:203: [hint_c] no longer apply, and an approval no longer holds.
+src/mason/roster.py:34: [hint_c] critic has approved the plan: ``delegate``, ``launch_workflow``, and
+src/mason/roster.py:37: [hint_d] notes, a minimal environment. Such a card is the entry card of a benchmark
+src/mason/roster.py:55: [hint_c] (:func:`critics`), and the planner may not launch until it has approved
+src/mason/roster.py:108: [hint_c] review_first: bool  # spends no compute before a critic approves the plan
+src/mason/sandbox.py:3: [hint_c] ``--auto`` removes the approval gate, so the boundary for an unattended run
+src/mason/sandbox.py:455: [SLURM] f"no key for the gateway (sbatch exports the submitting environment "
+src/mason/sandbox.py:484: [slurm_ident] Nothing is logged per request. A SLURM ``.out`` file is readable by
+src/mason/sandbox.py:866: [SLURM] f"${key_env} is not set here; sbatch exports the submitting "
+src/mason/sandbox.py:874: [SLURM] "(srun curl); this node's own reachability proves nothing",
+src/mason/sandbox.py:927: [SLURM] _LAUNCHERS = frozenset({"env", "srun", "mpirun", "mpiexec", "nice", "time"})
+src/mason/sandbox.py:1487: [hint_c] #: replaces (--endpoint points at the bridge), and the approval mode
+src/mason/sandbox.py:1489: [hint_c] _AGENT_KEYS_DROPPED = frozenset({"serve", "sandbox", "endpoint", "api_key_env", "approval"})
+src/mason/sandbox.py:1508: [slurm_ident] namespace requires (the SLURM controller is unreachable). Calculations
+src/mason/sandbox.py:1523: [SLURM] if "srun" in qe_command.split():
+src/mason/sandbox.py:1525: [SLURM] "[engines.qe] command uses srun, which cannot work inside the "
+src/mason/sandbox.py:1626: [SLURM] # By name, and never echoed. sbatch exports the submitting
+src/mason/sandbox.py:1701: [slurm_ident] #: none). Else ``SLURM_JOB_GPUS`` decides. It holds the node's global ids
+src/mason/sandbox.py:1702: [hint_a] #: (``2,3``, or a range ``0-1``): when ``nvidia-smi -L`` lists more devices
+src/mason/sandbox.py:1707: [slurm_ident] #: ``SLURM_GPUS_ON_NODE`` is a count. Else none: a job that names no gpu
+src/mason/sandbox.py:1713: [slurm_ident] 'elif [ -n "${SLURM_JOB_GPUS:-}" ]; then',
+src/mason/sandbox.py:1714: [slurm_ident,hint_d] '  SANDBOX_GPU_SOURCE=slurm_job_gpus; _ids=""; _n=0',
+src/mason/sandbox.py:1715: [slurm_ident] "  for _entry in $(printf '%s' \"$SLURM_JOB_GPUS\" | tr ',' ' '); do",
+src/mason/sandbox.py:1723: [hint_a] "  _seen=$(nvidia-smi -L 2>/dev/null | grep -c '^GPU ' || true)",
+src/mason/sandbox.py:1729: [slurm_ident] 'elif [ -n "${SLURM_GPUS_ON_NODE:-}" ]; then',
+src/mason/sandbox.py:1730: [slurm_ident] '  SANDBOX_GPU_SOURCE=slurm_count; SANDBOX_GPUS=""; _i=0',
+src/mason/sandbox.py:1731: [slurm_ident] '  while [ "$_i" -lt "${SLURM_GPUS_ON_NODE##*:}" ]; do'
+src/mason/sandbox.py:1742: [slurm_ident] #: ``SLURM_JOB_END_TIME`` answers first (epoch seconds); where it is unset,
+src/mason/sandbox.py:1743: [SLURM] #: ``squeue`` is asked for the end time of this job, a stamp in the site's
+src/mason/sandbox.py:1746: [SLURM] #: empty answer, a failed ``squeue``, or a ``date`` that cannot read the
+src/mason/sandbox.py:1751: [slurm_ident] 'SLAB_JOB_END="${SLURM_JOB_END_TIME:-}"',
+src/mason/sandbox.py:1752: [slurm_ident] 'if [ -z "$SLAB_JOB_END" ] && [ -n "${SLURM_JOB_ID:-}" ] &&'
+src/mason/sandbox.py:1753: [SLURM] " command -v squeue >/dev/null 2>&1; then",
+src/mason/sandbox.py:1754: [SLURM] '  _end="$(squeue -h -j "$SLURM_JOB_ID" -o %e 2>/dev/null | head -1 || true)"',
+src/mason/sandbox.py:1772: [hint_b] #: job's leases from the host, the fallback for a container that died
+src/mason/sandbox.py:1780: [slurm_ident] '  if [ -n "${SLURM_JOB_ID:-}" ]; then',
+src/mason/sandbox.py:1781: [slurm_ident] f'    {slab} sessions end --job "$SLURM_JOB_ID" --reason "time limit" || true',
+src/mason/sandbox.py:1844: [SLURM] "- There is no scheduler here: no sbatch, srun, or squeue. Engine",
+src/mason/sandbox.py:1848: [SLURM] "  in here; there is no scancel.",
+src/mason/sandbox.py:1919: [slurm_ident] "  else SLURM_JOB_GPUS, else SLURM_GPUS_ON_NODE, else none; never a probe",
+src/mason/sandbox.py:2180: [slurm_ident] f"--env SLURM_NTASKS={engine_tasks}"
+src/mason/sandbox.py:2182: [slurm_ident] else '--env SLURM_NTASKS="${SLURM_NTASKS:-1}"'
+src/mason/sandbox.py:2188: [slurm_ident] '--env SLURM_JOB_ID="${SLURM_JOB_ID:-}"',
+src/mason/sandbox.py:2197: [slurm_ident] # as set, else the ids SLURM_JOB_GPUS names, else a SLURM count,
+src/mason/sandbox.py:2199: [slurm_ident] # the prologue got them, SLURM_CPUS_PER_TASK for the default
+src/mason/sandbox.py:2207: [slurm_ident] '--env SLURM_CPUS_PER_TASK="${SLURM_CPUS_PER_TASK:-1}"',
+src/mason/scriptbugs.py:16: [hint_c] a dry run that stopped before its end) carries the raw ``traceback``.
+src/mason/scriptbugs.py:17: [hint_c] * A real run must have ended at status ``failed``, and a dry run must not
+src/mason/scriptbugs.py:225: [hint_c] mapping read back off a finished background run, or the dry-run
+src/mason/scriptbugs.py:244: [hint_c] >>> rehearsed = {"dry_run": True, "reached_end": False,
+src/mason/scriptbugs.py:248: [hint_c] >>> script_bug({"dry_run": True, "reached_end": True}, "/w/md.py") is None
+src/mason/scriptbugs.py:254: [hint_c] elif result.get("dry_run") and result.get("reached_end"):
+src/mason/serve.py:78: [slurm_ident] # across several SLURM clusters, acting on a bare numeric id from the
+src/mason/serve.py:79: [SLURM] # wrong cluster would query — or scancel — someone else's job.
+src/mason/serve.py:176: [SLURM] ...     {"partitions": {"gpu": {"gres": "gpu:a100:4", "launcher": "srun"}}})
+src/mason/serve.py:277: [SLURM] # foreign scancel this guard exists to prevent.
+src/mason/serve.py:284: [hint_c] f"{record.cluster!r} (on that cluster) to confirm"
+src/mason/serve.py:346: [SLURM] gone. Each pass costs one ``squeue`` call, hence the unhurried default
+src/mason/serve.py:514: [slurm_ident] ' "job_id": "${SLURM_JOB_ID:-}", "node": "$host", "port": $port,'
+src/mason/session.py:40: [hint_c] Approver = Callable[[str, str], bool]
+src/mason/session.py:41: [hint_c] """``(tool_name, preview) -> allow?`` — the permission gate for mutating tools."""
+src/mason/session.py:53: [hint_c] # Shell control operators disqualify a command from allowlist auto-approval.
+src/mason/session.py:66: [hint_c] def _approve_nothing(tool: str, preview: str) -> bool:
+src/mason/session.py:291: [hint_d] ``slab mason report --session`` and the benchmark scorer. An id no
+src/mason/session.py:322: [hint_c] __slots__ = ("approval", "memories", "notebook", "observer", "setups", "usage")
+src/mason/session.py:329: [hint_c] self.approval = threading.RLock()
+src/mason/session.py:367: [hint_c] approver: Callback deciding mutating tool calls when approval mode
+src/mason/session.py:369: [hint_c] runs — pass an interactive prompt or use approval ``"auto"``).
+src/mason/session.py:370: [hint_c] auto_approve: True overrides the config's approval mode to allow
+src/mason/session.py:384: [hint_c] approver: Approver | None = None,
+src/mason/session.py:385: [hint_c] auto_approve: bool = False,
+src/mason/session.py:409: [hint_c] self.approver: Approver = approver if approver is not None else _approve_nothing
+src/mason/session.py:410: [hint_c] self.auto_approve = auto_approve
+src/mason/session.py:427: [hint_c] # name for attribution in approvals and notebook entries.
+src/mason/session.py:432: [hint_d] # The benchmark condition this session runs under (mason.mechanisms)
+src/mason/session.py:446: [hint_d] self.steps_taken = 0
+src/mason/session.py:463: [slurm_ident] # SLURM partitions is a cluster, anything else is treated as a laptop —
+src/mason/session.py:482: [hint_c] # Whether a critic has approved the plan, for a card that spends no
+src/mason/session.py:484: [hint_c] # persisted reviews at start; the review tool sets it on approval.
+src/mason/session.py:485: [hint_c] self.plan_approved = False
+src/mason/session.py:806: [hint_c] view, the approver, the auto-approve policy, and the observer — one
+src/mason/session.py:830: [hint_c] approver=self.approver,
+src/mason/session.py:831: [hint_c] auto_approve=self.auto_approve,
+src/mason/session.py:907: [hint_c] """The ``[agent]`` marker for approval previews — children only."""
+src/mason/session.py:912: [hint_c] def allows(self, tool_name: str, preview: str, *, requires_approval: bool) -> bool:
+src/mason/session.py:913: [hint_c] """Whether this tool call may run under the session's approval policy."""
+src/mason/session.py:914: [hint_c] if not requires_approval or self.auto_approve or self.agent.approval == "auto":
+src/mason/session.py:917: [hint_c] # and the preview names whose call it is.
+src/mason/session.py:918: [hint_c] with self.locks.approval:
+src/mason/session.py:919: [hint_c] return self.approver(tool_name, preview)
+src/mason/session.py:925: [hint_c] must end at a word boundary (``ls`` approves ``ls -la``, never
+src/mason/session.py:928: [hint_c] auto-approves — ``ls; rm -rf ~`` is not an ``ls``.
+src/mason/tools.py:6: [slurm_ident] SLAB runs (list/show/launch), the SLURM plumbing when this machine has
+src/mason/tools.py:20: [hint_c] * mutating tools pass through the session's approval gate; read-only tools
+src/mason/tools.py:51: [hint_c] from foundation._ops import NO_DRY_RUN_WARNING
+src/mason/tools.py:169: [hint_c] #: What a ``review_first`` card may not call before a critic approves the
+src/mason/tools.py:189: [hint_d] _WAIT_RUNS_SHOWN = 5
+src/mason/tools.py:207: [hint_c] requires_approval: bool = False
+src/mason/tools.py:208: [hint_c] # A dynamic gate (e.g. shell allowlists) overrides requires_approval per call.
+src/mason/tools.py:211: [hint_c] def needs_approval(self, arguments: dict[str, Any]) -> bool:
+src/mason/tools.py:214: [hint_c] return self.requires_approval
+src/mason/tools.py:310: [hint_c] preview = self.session.attribution() + _preview(call)
+src/mason/tools.py:311: [hint_c] if tool.needs_approval(call.arguments):
+src/mason/tools.py:313: [hint_c] approved = self.session.allows(call.name, preview, requires_approval=True)
+src/mason/tools.py:315: [hint_c] # dispatch never raises: a crashing approver (closed stdin,
+src/mason/tools.py:317: [hint_c] approved = False
+src/mason/tools.py:318: [hint_c] if not approved:
+src/mason/tools.py:320: [hint_c] f"tool {call.name} was not approved by the user; explain what you "
+src/mason/tools.py:329: [hint_d] # reaches the model whole, however long, so the ablation measures
+src/mason/tools.py:364: [hint_c] def _preview(call: ToolCall) -> str:
+src/mason/tools.py:368: [hint_c] ``path`` it writes to right out of the preview. Name the keys that
+src/mason/tools.py:369: [hint_c] decide whether to approve.
+src/mason/tools.py:388: [hint_c] # content and body are the thing being approved — a human shown
+src/mason/tools.py:431: [slurm_ident] """Every tool this session gets; SLURM tools only where partitions exist.
+src/mason/tools.py:450: [hint_c] the plan is approved. Every mechanism the box embodies (the traced-run
+src/mason/tools.py:549: [hint_c] "enum": ["approve", "revise"],
+src/mason/tools.py:551: [hint_c] "for a review only: approve when no finding is blocking, "
+src/mason/tools.py:941: [hint_c] f"Otherwise use the shell tool (approval-gated), or set "
+src/mason/tools.py:1048: [hint_c] requires_approval=True,
+src/mason/tools.py:1101: [hint_c] requires_approval=True,
+src/mason/tools.py:1190: [SLURM] # A parallel launch spelled out in a command or script: mpirun/mpiexec/srun
+src/mason/tools.py:1193: [SLURM] _RANK_FLAG = re.compile(r"\b(?:mpirun|mpiexec|srun)\b[^\n;|&]*?(?:-np|--ntasks|-n)[=\s]+(\d+)")
+src/mason/tools.py:1383: [hint_c] requires_approval=True,
+src/mason/tools.py:1404: [hint_c] def _dry_run_passed(session: MasonSession, digest: str) -> bool:
+src/mason/tools.py:1405: [hint_c] """Whether this session recorded a passing dry run of the script text *digest*."""
+src/mason/tools.py:1407: [hint_c] event.get("digest") == digest and event.get("ok") for event in session.recorded("dry_run")
+src/mason/tools.py:1411: [hint_c] def _dry_run_text(script: Path, result: dict[str, Any], held: str) -> str:
+src/mason/tools.py:1412: [hint_c] """The reply to a dry run: what reached, each LAMMPS setup, the checks, the outputs."""
+src/mason/tools.py:1416: [hint_c] f"dry run of {script.name}{source}: "
+src/mason/tools.py:1424: [hint_c] f"dry-run record {record['id']} keeps {', '.join(record['files'])}; read them "
+src/mason/tools.py:1429: [hint_c] if trace and _ops.parse_dry_run_report(output) is not None:
+src/mason/tools.py:1604: [hint_c] for key in ("name", "intent", "args", "background", "dry_run", "from_run",
+src/mason/tools.py:1777: [hint_c] def _show_dry_run(record_id: str) -> str:
+src/mason/tools.py:1778: [hint_c] """A dry-run record as it was kept: when, the script, and the files."""
+src/mason/tools.py:1780: [hint_c] directory, row = _ops.dry_run_record(session.workspace_root, record_id)
+src/mason/tools.py:1785: [hint_c] f"dry-run record {record_id}; read a file with read_artifact "
+src/mason/tools.py:1794: [hint_c] if requested.startswith(_ops.DRY_RUN_PREFIX):
+src/mason/tools.py:1795: [hint_c] return _show_dry_run(requested)
+src/mason/tools.py:1820: [hint_c] def _read_dry_run_file(record_id: str, wanted: str) -> tuple[str, str, bytes] | str:
+src/mason/tools.py:1821: [hint_c] """A dry-run record's file as (name, head, bytes), or the reply saying why not."""
+src/mason/tools.py:1823: [hint_c] directory, row = _ops.dry_run_record(session.workspace_root, record_id)
+src/mason/tools.py:1829: [hint_c] return f"no file named {wanted!r} in dry-run record {record_id}; it has: {names}"
+src/mason/tools.py:1831: [hint_c] return wanted, f"{wanted} ({len(raw)} bytes, dry-run record {record_id})", raw
+src/mason/tools.py:1833: [hint_c] def _list_dry_run_files(record_id: str) -> str:
+src/mason/tools.py:1834: [hint_c] """The file names a dry-run record holds, for a read that named none."""
+src/mason/tools.py:1836: [hint_c] _, row = _ops.dry_run_record(session.workspace_root, record_id)
+src/mason/tools.py:1842: [hint_c] f"dry-run record {record_id} holds {len(files)} file(s); read one with "
+src/mason/tools.py:1875: [hint_c] if digest.startswith(_ops.DRY_RUN_PREFIX):
+src/mason/tools.py:1879: [hint_c] f"a dry-run id names one record; give it once, in run_id or hash "
+src/mason/tools.py:1883: [hint_c] if requested.startswith(_ops.DRY_RUN_PREFIX):
+src/mason/tools.py:1885: [hint_c] return _list_dry_run_files(requested)
+src/mason/tools.py:1886: [hint_c] found_file = _read_dry_run_file(requested, wanted)
+src/mason/tools.py:1986: [hint_c] "dry-run record. Read this before "
+src/mason/tools.py:2089: [hint_c] dry_run: bool = False,
+src/mason/tools.py:2108: [hint_c] dry_run=dry_run,
+src/mason/tools.py:2121: [hint_c] script: Path, wanted: str, args: list[str], dry_run: bool, name: str | None
+src/mason/tools.py:2123: [hint_c] """A dry run whose task calls take a run's cached results: no slice, no engine."""
+src/mason/tools.py:2124: [hint_c] if not dry_run:
+src/mason/tools.py:2127: [hint_c] "with dry_run=true, or call reverify_run to re-verify the run"
+src/mason/tools.py:2136: [hint_c] "command": shlex.join(["slab", "run", str(script), *args, "--dry-run",
+src/mason/tools.py:2141: [hint_c] "dry_run": True,
+src/mason/tools.py:2154: [hint_c] dry_run=True,
+src/mason/tools.py:2162: [hint_c] # refuses a changed one: a clean replay counts as a dry run.
+src/mason/tools.py:2163: [hint_c] ok = _ops.dry_run_clean(result)
+src/mason/tools.py:2165: [hint_c] session.record({"type": "dry_run", "script": str(script), "digest": digest, "ok": ok})
+src/mason/tools.py:2167: [hint_c] _dry_run_text(script, result, "nothing (no engine started)"),
+src/mason/tools.py:2171: [hint_c] launch=f"launch_workflow script={script} dry_run=true from_run={wanted}",
+src/mason/tools.py:2221: [hint_c] requires_approval=True,
+src/mason/tools.py:2238: [hint_c] dry_run = bool(arguments.get("dry_run"))
+src/mason/tools.py:2240: [hint_c] return _rehearse_from_run(script, str(arguments["from_run"]), args, dry_run, name)
+src/mason/tools.py:2241: [hint_c] # A dry run returns at once, so it never detaches.
+src/mason/tools.py:2242: [hint_c] background = bool(arguments.get("background")) and not dry_run
+src/mason/tools.py:2263: [hint_c] if dry_run:
+src/mason/tools.py:2264: [hint_c] driver += ["--dry-run"]

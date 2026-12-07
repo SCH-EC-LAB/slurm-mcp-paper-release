@@ -1,0 +1,88 @@
+server.py:9: [MCP] from fastmcp import FastMCP
+server.py:11: [MCP,slurm_ident] mcp = FastMCP("Slurm MCP")
+server.py:21: [slurm_ident] class SlurmCommandError(Exception):
+server.py:22: [slurm_ident] """Raised when a Slurm command fails"""
+server.py:29: [slurm_ident] class SlurmCommandNotFoundError(Exception):
+server.py:30: [slurm_ident] """Raised when a required Slurm command is not found"""
+server.py:33: [slurm_ident] super().__init__(f"Slurm command '{command}' not found. Please ensure Slurm is installed and in PATH.")
+server.py:35: [slurm_ident] class SlurmParsingError(Exception):
+server.py:36: [slurm_ident] """Raised when parsing Slurm command output fails"""
+server.py:49: [slurm_ident] raise SlurmCommandNotFoundError(name)
+server.py:65: [slurm_ident] raise SlurmCommandError(cmd_str, p.returncode, p.stderr.strip())
+server.py:75: [slurm_ident] raise SlurmCommandNotFoundError(cmd[0])
+server.py:82: [slurm_ident] """Parse table output from Slurm commands with enhanced error handling"""
+server.py:104: [SLURM] # ---------- squeue (Job List) ----------
+server.py:107: [MCP,SLURM] @mcp.tool(description="squeue - Parse text format and return job list")
+server.py:108: [SLURM] def squeue(
+server.py:116: [SLURM] fmt: Optional[str] = None,                  # squeue -o format string
+server.py:122: [SLURM] Call Slurm's squeue with -h -o format and parse the output by default.
+server.py:125: [SLURM] _ensure_cmd("squeue")
+server.py:134: [SLURM] cmd = ["squeue", "-h", "-o", fmt]
+server.py:143: [slurm_ident] # Abbreviated (R/PD) and full names can be mixed: pass to Slurm as-is
+server.py:165: [SLURM] # ---------- sinfo (Partition Summary) ----------
+server.py:168: [MCP,SLURM] @mcp.tool(description="sinfo - Parse partition summary in text format and return")
+server.py:172: [SLURM] fmt: Optional[str] = None,                  # sinfo -o format string
+server.py:179: [SLURM] _ensure_cmd("sinfo")
+server.py:186: [SLURM] cmd = ["sinfo", "-h", "-o", fmt]
+server.py:199: [SLURM] # ---------- sinfo (Node Level) ----------
+server.py:202: [MCP,SLURM] @mcp.tool(description="sinfo -N - Parse node-level information and return")
+server.py:205: [SLURM] # states also exist in sinfo, but handle with server-side filter for version/build differences (safer)
+server.py:209: [SLURM] fmt: Optional[str] = None,                  # sinfo -N -o format string
+server.py:216: [SLURM] _ensure_cmd("sinfo")
+server.py:224: [SLURM] cmd = ["sinfo", "-N", "-h", "-o", fmt]
+server.py:247: [MCP,slurm_ident] @mcp.tool(description="create_script - Create or edit Slurm batch scripts")
+server.py:259: [slurm_ident] Create a new Slurm batch script or edit an existing one.
+server.py:276: [SLURM] #SBATCH --job-name=basic_job
+server.py:277: [SLURM] #SBATCH --output=%j.out
+server.py:278: [SLURM] #SBATCH --error=%j.err
+server.py:279: [SLURM] #SBATCH --time=01:00:00
+server.py:280: [SLURM] #SBATCH --mem=1G
+server.py:281: [SLURM] #SBATCH --cpus-per-task=1
+server.py:285: [slurm_ident] echo "Job ID: $SLURM_JOB_ID"
+server.py:288: [slurm_ident] echo "Hello from Slurm!"
+server.py:294: [SLURM] #SBATCH --job-name=gpu_job
+server.py:295: [SLURM] #SBATCH --output=%j.out
+server.py:296: [SLURM] #SBATCH --error=%j.err
+server.py:297: [SLURM] #SBATCH --time=02:00:00
+server.py:298: [SLURM] #SBATCH --mem=4G
+server.py:299: [SLURM] #SBATCH --cpus-per-task=4
+server.py:300: [SLURM] #SBATCH --gres=gpu:1
+server.py:304: [slurm_ident] echo "Job ID: $SLURM_JOB_ID"
+server.py:308: [hint_a] nvidia-smi
+server.py:317: [SLURM] #SBATCH --job-name=mpi_job
+server.py:318: [SLURM] #SBATCH --output=%j.out
+server.py:319: [SLURM] #SBATCH --error=%j.err
+server.py:320: [SLURM] #SBATCH --time=01:00:00
+server.py:321: [SLURM] #SBATCH --mem-per-cpu=2G
+server.py:322: [SLURM] #SBATCH --nodes=2
+server.py:323: [SLURM] #SBATCH --ntasks=8
+server.py:324: [SLURM] #SBATCH --cpus-per-task=1
+server.py:327: [slurm_ident] echo "Running on nodes: $SLURM_NODELIST"
+server.py:328: [slurm_ident] echo "Job ID: $SLURM_JOB_ID"
+server.py:329: [slurm_ident] echo "Number of tasks: $SLURM_NTASKS"
+server.py:335: [slurm_ident] mpirun -n $SLURM_NTASKS your_mpi_program
+server.py:340: [SLURM] #SBATCH --job-name=array_job
+server.py:341: [SLURM] #SBATCH --output=%A_%a.out
+server.py:342: [SLURM] #SBATCH --error=%A_%a.err
+server.py:343: [SLURM] #SBATCH --time=00:30:00
+server.py:344: [SLURM] #SBATCH --mem=1G
+server.py:345: [SLURM] #SBATCH --cpus-per-task=1
+server.py:346: [SLURM] #SBATCH --array=1-10
+server.py:350: [slurm_ident] echo "Job ID: $SLURM_JOB_ID"
+server.py:351: [slurm_ident] echo "Array Job ID: $SLURM_ARRAY_JOB_ID"
+server.py:352: [slurm_ident] echo "Array Task ID: $SLURM_ARRAY_TASK_ID"
+server.py:355: [slurm_ident] echo "Processing task $SLURM_ARRAY_TASK_ID"
+server.py:356: [slurm_ident] # python process.py --task-id $SLURM_ARRAY_TASK_ID
+server.py:405: [SLURM] # ---------- sbatch (Job Submission) ----------
+server.py:408: [MCP,SLURM] @mcp.tool(description="sbatch - Submit batch job script")
+server.py:409: [SLURM] def sbatch(
+server.py:426: [SLURM] extra_args: Optional[List[str]] = None,     # Additional sbatch arguments
+server.py:430: [slurm_ident] Submit a batch job to Slurm. Can use inline script content or existing script file.
+server.py:436: [SLURM] _ensure_cmd("sbatch")
+server.py:468: [SLURM] cmd = ["sbatch"]
+server.py:470: [SLURM] # Add sbatch options
+server.py:509: [SLURM] f"sbatch failed: {' '.join(cmd)}\n{p.stderr.strip()}")
+server.py:532: [MCP,SLURM] @mcp.tool(description="scancel - Cancel specific job within current user scope")
+server.py:533: [SLURM] def scancel(
+server.py:539: [SLURM] _ensure_cmd("scancel")
+server.py:540: [SLURM] cmd = ["scancel", job_id]

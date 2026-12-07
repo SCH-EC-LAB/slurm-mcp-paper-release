@@ -1,0 +1,121 @@
+server/imlab_mcp/compute.py:1: [slurm_ident] """JobSpec → Slurm translation and status parsing (IRI compute backend).
+server/imlab_mcp/compute.py:3: [SLURM] The `im` cluster runs Slurm: jobs are sbatch scripts, live/finished status comes
+server/imlab_mcp/compute.py:4: [SLURM] from sacct (with squeue for queue reasons), and cancellation is scancel. There
+server/imlab_mcp/compute.py:14: [slurm_ident] from imlab_mcp.models import Job, JobSpec, JobState, JobStatus, map_slurm_state
+server/imlab_mcp/compute.py:20: [SLURM] """Convert IRI duration (int seconds or HH:MM:SS string) to sbatch HH:MM:SS."""
+server/imlab_mcp/compute.py:29: [SLURM] """Parse a sacct datetime string (ISO-like) to epoch seconds."""
+server/imlab_mcp/compute.py:39: [SLURM] """Parse sacct ExitCode field '0:0' → 0."""
+server/imlab_mcp/compute.py:47: [SLURM] """Render a JobSpec as an im sbatch script (CPU/MPI only)."""
+server/imlab_mcp/compute.py:53: [SLURM] f"#SBATCH --job-name={spec.name}",
+server/imlab_mcp/compute.py:54: [SLURM] f"#SBATCH --partition={attr.queue_name}",
+server/imlab_mcp/compute.py:55: [SLURM] f"#SBATCH --nodes={res.node_count}",
+server/imlab_mcp/compute.py:56: [SLURM] f"#SBATCH --time={_duration_to_hms(attr.duration)}",
+server/imlab_mcp/compute.py:57: [SLURM] f"#SBATCH --ntasks-per-node={res.processes_per_node}",
+server/imlab_mcp/compute.py:61: [SLURM] lines.append(f"#SBATCH --ntasks={res.process_count}")
+server/imlab_mcp/compute.py:63: [SLURM] lines.append(f"#SBATCH --cpus-per-task={res.cpu_cores_per_process}")
+server/imlab_mcp/compute.py:65: [SLURM] lines.append("#SBATCH --exclusive")
+server/imlab_mcp/compute.py:68: [SLURM] lines.append(f"#SBATCH --mem={mb}M")
+server/imlab_mcp/compute.py:73: [SLURM] lines.append(f"#SBATCH --account={account}")
+server/imlab_mcp/compute.py:75: [SLURM] lines.append(f"#SBATCH --reservation={attr.reservation_id}")
+server/imlab_mcp/compute.py:77: [SLURM] lines.append(f"#SBATCH --chdir={spec.directory}")
+server/imlab_mcp/compute.py:79: [SLURM] lines.append(f"#SBATCH --input={spec.stdin_path}")
+server/imlab_mcp/compute.py:81: [SLURM] lines.append(f"#SBATCH --output={spec.stdout_path}")
+server/imlab_mcp/compute.py:83: [SLURM] lines.append(f"#SBATCH --error={spec.stderr_path}")
+server/imlab_mcp/compute.py:86: [SLURM] lines.append(f"#SBATCH --{key}={val}")
+server/imlab_mcp/compute.py:112: [SLURM] """Write the rendered script on the cluster and sbatch it.
+server/imlab_mcp/compute.py:116: [SLURM] task to poll — sbatch returns the job ID directly.
+server/imlab_mcp/compute.py:122: [SLURM] output = run_command(f"sbatch --parsable {shlex.quote(script_path)}")
+server/imlab_mcp/compute.py:126: [SLURM] raise RuntimeError(f"sbatch failed: {output}")
+server/imlab_mcp/compute.py:140: [slurm_ident] state = map_slurm_state(native_state)
+server/imlab_mcp/compute.py:168: [SLURM] """For queued/held jobs, attach the squeue wait reason as status.message."""
+server/imlab_mcp/compute.py:173: [SLURM] output = run_command(f"squeue --jobs={ids} --format='%i|%R' --noheader")
+server/imlab_mcp/compute.py:191: [SLURM] f"sacct --jobs={ids} -X --format={_SACCT_FIELDS} --parsable2 --noheader"
+server/imlab_mcp/compute.py:203: [SLURM] f"sacct -u \"$USER\" -X --starttime={shlex.quote(since)} "
+server/imlab_mcp/compute.py:210: [SLURM] """scancel, then report the job's state."""
+server/imlab_mcp/compute.py:211: [SLURM] run_command(f"scancel {shlex.quote(job_id)}")
+server/imlab_mcp/compute.py:213: [SLURM] return jobs[0] if jobs else f"scancel sent; job {job_id} not found in sacct"
+server/imlab_mcp/config.py:16: [slurm_ident] enforce Slurm accounting, so no project/account is required to submit — an
+server/imlab_mcp/config.py:58: [SLURM] """Optional Slurm account (the sbatch --account) for jobs that don't set one.
+server/imlab_mcp/config.py:99: [hint_b] """Filesystem path to package data, including zip-safe extraction fallback."""
+server/imlab_mcp/docs_server.py:7: [hint_b] instead, with fallback to keyword search.
+server/imlab_mcp/docs_server.py:11: [MCP] from mcp.server.fastmcp import FastMCP
+server/imlab_mcp/docs_server.py:17: [MCP] mcp = FastMCP("imlab-docs")
+server/imlab_mcp/docs_server.py:31: [MCP] @mcp.tool()
+server/imlab_mcp/docs_server.py:38: [hint_b] facts embedded in skills — those are fallback aids, not authoritative. The
+server/imlab_mcp/docs_server.py:41: [hint_b] If this tool errors or returns no results, fall back to the inline facts in
+server/imlab_mcp/docs_server.py:60: [MCP] @mcp.tool()
+server/imlab_mcp/docs_server.py:67: [MCP] @mcp.tool()
+server/imlab_mcp/doctor.py:5: [slurm_ident] Checks the config file, SSH access to the cluster, Slurm availability, the
+server/imlab_mcp/doctor.py:45: [SLURM] slurm = run_command("sinfo --version")
+server/imlab_mcp/doctor.py:46: [slurm_ident] if slurm.startswith("slurm"):
+server/imlab_mcp/doctor.py:47: [slurm_ident] print(f"{OK} slurm: {slurm.strip()}")
+server/imlab_mcp/doctor.py:49: [slurm_ident] print(f"{FAIL} slurm: {slurm.strip()[:200]}")
+server/imlab_mcp/hpc_server.py:10: [MCP] from mcp.server.fastmcp import FastMCP
+server/imlab_mcp/hpc_server.py:17: [MCP] mcp = FastMCP("imlab-hpc")
+server/imlab_mcp/hpc_server.py:29: [MCP] @mcp.tool()
+server/imlab_mcp/hpc_server.py:34: [slurm_ident] (3 AMD EPYC nodes, no GPUs) running Slurm for MPI/OpenMP work. (IRI: GET /facility)
+server/imlab_mcp/hpc_server.py:41: [MCP] @mcp.tool()
+server/imlab_mcp/hpc_server.py:46: [SLURM] (allocated/idle/other/total) from sinfo.
+server/imlab_mcp/hpc_server.py:51: [MCP] @mcp.tool()
+server/imlab_mcp/hpc_server.py:56: [SLURM] their reasons (from sinfo -R).
+server/imlab_mcp/hpc_server.py:63: [SLURM] summary = run_command("sinfo --summarize --format='%P|%a|%l|%F'")
+server/imlab_mcp/hpc_server.py:84: [SLURM] drain = run_command("sinfo -R --format='%N|%T|%E' --noheader")
+server/imlab_mcp/hpc_server.py:95: [slurm_ident] # im does not enforce Slurm accounting (AccountingStorageEnforce=none) and has no
+server/imlab_mcp/hpc_server.py:97: [slurm_ident] # kept as informational (which Slurm account a user is associated with).
+server/imlab_mcp/hpc_server.py:99: [MCP] @mcp.tool()
+server/imlab_mcp/hpc_server.py:101: [slurm_ident] """List the Slurm accounts the current user is associated with (informational).
+server/imlab_mcp/hpc_server.py:125: [MCP] @mcp.tool()
+server/imlab_mcp/hpc_server.py:127: [slurm_ident] """Get details for a single Slurm account. (IRI: GET /account/projects/{id})
+server/imlab_mcp/hpc_server.py:139: [MCP] @mcp.tool()
+server/imlab_mcp/hpc_server.py:143: [SLURM] The spec is rendered as an sbatch script (kept under ~/.imlab/jobs/ on the
+server/imlab_mcp/hpc_server.py:156: [MCP] @mcp.tool()
+server/imlab_mcp/hpc_server.py:161: [slurm_ident] native_state is Slurm's. For queued jobs, message explains the wait. Job
+server/imlab_mcp/hpc_server.py:162: [slurm_ident] stdout defaults to <workdir>/slurm-<job_id>.out — read it with fs_tail or
+server/imlab_mcp/hpc_server.py:172: [MCP] @mcp.tool()
+server/imlab_mcp/hpc_server.py:184: [MCP] @mcp.tool()
+server/imlab_mcp/hpc_server.py:209: [SLURM] run_command(f"scontrol update job {shlex.quote(job_id)} {updates}")
+server/imlab_mcp/hpc_server.py:216: [MCP] @mcp.tool()
+server/imlab_mcp/hpc_server.py:228: [MCP] @mcp.tool()
+server/imlab_mcp/hpc_server.py:235: [MCP] @mcp.tool()
+server/imlab_mcp/hpc_server.py:241: [MCP] @mcp.tool()
+server/imlab_mcp/hpc_server.py:249: [MCP] @mcp.tool()
+server/imlab_mcp/hpc_server.py:255: [MCP] @mcp.tool()
+server/imlab_mcp/hpc_server.py:258: [slurm_ident] slurm-<job_id>.out. (IRI: GET /filesystem/tail)
+server/imlab_mcp/hpc_server.py:263: [MCP] @mcp.tool()
+server/imlab_mcp/hpc_server.py:270: [MCP] @mcp.tool()
+server/imlab_mcp/hpc_server.py:292: [MCP] @mcp.tool()
+server/imlab_mcp/hpc_server.py:298: [MCP] @mcp.tool()
+server/imlab_mcp/hpc_server.py:316: [MCP] @mcp.tool()
+server/imlab_mcp/hpc_server.py:325: [MCP] @mcp.tool()
+server/imlab_mcp/hpc_server.py:334: [MCP] @mcp.tool()
+server/imlab_mcp/hpc_server.py:343: [MCP] @mcp.tool()
+server/imlab_mcp/hpc_server.py:356: [MCP] @mcp.tool()
+server/imlab_mcp/hpc_server.py:375: [MCP] @mcp.tool()
+server/imlab_mcp/hpc_server.py:409: [MCP] @mcp.tool()
+server/imlab_mcp/hpc_server.py:431: [MCP] @mcp.tool()
+server/imlab_mcp/hpc_server.py:437: [SLURM] 'sinfo' for node state, 'squeue' for the queue, or 'sacct' for job history.
+server/imlab_mcp/middleware.py:6: [slurm_ident] - Commands run under a login shell (Slurm on the im cluster resolves its
+server/imlab_mcp/middleware.py:13: [MCP] - Non-zero exit codes raise RuntimeError so FastMCP surfaces a clean tool
+server/imlab_mcp/middleware.py:80: [SLURM] raise it so large scheduler outputs (e.g. sacct on an account with a long job
+server/imlab_mcp/models.py:10: [slurm_ident] Slurm for MPI/OpenMP computational-chemistry workloads. Jobs are described in CPU
+server/imlab_mcp/models.py:12: [slurm_ident] threads), and per-node memory. There are no GPUs, no container runtime, and Slurm
+server/imlab_mcp/models.py:21: [slurm_ident] """Normalized job states (IRI/PSI-J), mapped from Slurm native states."""
+server/imlab_mcp/models.py:32: [slurm_ident] _SLURM_STATE_MAP = {
+server/imlab_mcp/models.py:53: [slurm_ident] def map_slurm_state(native: str) -> JobState:
+server/imlab_mcp/models.py:54: [SLURM] # sacct reports e.g. "CANCELLED by 12345"
+server/imlab_mcp/models.py:55: [slurm_ident] return _SLURM_STATE_MAP.get(native.split()[0].rstrip("+"), JobState.UNKNOWN)
+server/imlab_mcp/models.py:80: [slurm_ident] queue_name: str = Field("main", description="Slurm partition (main, long, huge, debug)")
+server/imlab_mcp/models.py:81: [slurm_ident] account: str | None = Field(None, description="Slurm account (--account) — optional on im; accounting is not enforced, so jobs run without one")
+server/imlab_mcp/models.py:82: [slurm_ident] reservation_id: str | None = Field(None, description="Slurm reservation name (--reservation)")
+server/imlab_mcp/models.py:98: [SLURM] executable may be a shell line (e.g. 'module load openmpi/5.0.7 && srun ./a.out').
+server/imlab_mcp/models.py:99: [SLURM] launcher, if set, is prepended to executable (e.g. 'srun' or 'mpirun -np 8').
+server/imlab_mcp/models.py:116: [SLURM] launcher: str | None = Field(None, description="Launcher prefix, e.g. 'srun' or 'mpirun -np 8'")
+server/imlab_mcp/models.py:122: [slurm_ident] Slurm-specific detail (native_state, partition, nodes, workdir, elapsed,
+server/imlab_mcp/models.py:129: [slurm_ident] meta_data: dict | None = Field(None, description="Slurm-specific fields: native_state, partition, nodes, workdir, elapsed, etc.")
+server/imlab_mcp/rag/store.py:8: [hint_b] endpoint are available; otherwise queries fall back to BM25 keyword search,
+server/imlab_mcp/serving.py:4: [MCP] from mcp.server.fastmcp import FastMCP
+server/imlab_mcp/serving.py:7: [MCP] def serve(mcp: FastMCP) -> None:
+server/tests/smoke.py:16: [MCP] from mcp import ClientSession, StdioServerParameters
+server/tests/smoke.py:17: [MCP] from mcp.client.stdio import stdio_client
+server/tests/smoke.py:93: [SLURM] "launcher": "srun",
+server/tests/smoke.py:114: [slurm_ident] {"path": f"{workdir}/slurm-{job_id}.out", "lines": 20})

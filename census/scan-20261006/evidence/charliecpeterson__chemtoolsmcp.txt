@@ -1,0 +1,600 @@
+chemtools/__init__.py:121: [hint_d] from chemtools.application.evaluation import evaluate_case, evaluate_cases
+chemtools/application/execution.py:37: [slurm_ident] RecordedSlurmStatus,
+chemtools/application/execution.py:40: [slurm_ident] RenderedSlurmScript,
+chemtools/application/execution.py:41: [slurm_ident] SlurmCancellationResult,
+chemtools/application/execution.py:42: [slurm_ident] SlurmStatusResult,
+chemtools/application/execution.py:43: [slurm_ident] SlurmSubmissionResult,
+chemtools/application/execution.py:45: [slurm_ident] from chemtools.execution import LocalExecutor, SlurmExecutor
+chemtools/application/execution.py:72: [slurm_ident] _slurm_executor: SlurmExecutor = field(
+chemtools/application/execution.py:73: [slurm_ident] default_factory=SlurmExecutor,
+chemtools/application/execution.py:177: [slurm_ident] ) -> RenderedCommand | RenderedSlurmScript:
+chemtools/application/execution.py:180: [slurm_ident] if target.executor == "slurm":
+chemtools/application/execution.py:181: [slurm_ident] return self._slurm_executor.render(plan, target)
+chemtools/application/execution.py:188: [slurm_ident] rendered: RenderedCommand | RenderedSlurmScript,
+chemtools/application/execution.py:190: [slurm_ident] if isinstance(rendered, RenderedSlurmScript):
+chemtools/application/execution.py:238: [slurm_ident] elif target.executor == "slurm":
+chemtools/application/execution.py:239: [slurm_ident] result = self._slurm_executor.submit(plan, target)
+chemtools/application/execution.py:262: [slurm_ident] elif isinstance(result, SlurmSubmissionResult):
+chemtools/application/execution.py:293: [slurm_ident] if isinstance(rendered, RenderedSlurmScript):
+chemtools/application/execution.py:294: [slurm_ident] raise TypeError("local target rendered a Slurm script")
+chemtools/application/execution.py:452: [slurm_ident] def refresh_slurm_status(
+chemtools/application/execution.py:455: [slurm_ident] ) -> RecordedSlurmStatus:
+chemtools/application/execution.py:472: [slurm_ident] if record.executor != "slurm" or record.job_id is None:
+chemtools/application/execution.py:474: [slurm_ident] "error": "launch_not_slurm",
+chemtools/application/execution.py:485: [slurm_ident] error_prefix = "Slurm job state "
+chemtools/application/execution.py:490: [slurm_ident] result = SlurmStatusResult(
+chemtools/application/execution.py:504: [slurm_ident] return RecordedSlurmStatus(record=record, result=result)
+chemtools/application/execution.py:512: [slurm_ident] result = self._slurm_executor.status(record.job_id, target)
+chemtools/application/execution.py:521: [slurm_ident] return RecordedSlurmStatus(record=record, result=result)
+chemtools/application/execution.py:524: [slurm_ident] error = f"Slurm job state {result.raw_state}"
+chemtools/application/execution.py:534: [slurm_ident] return RecordedSlurmStatus(record=updated, result=result)
+chemtools/application/execution.py:536: [slurm_ident] def refresh_slurm_status_external(
+chemtools/application/execution.py:541: [slurm_ident] ) -> RecordedSlurmStatus:
+chemtools/application/execution.py:542: [slurm_ident] launch_id = self.resolve_slurm_launch_external(
+chemtools/application/execution.py:546: [slurm_ident] return self.refresh_slurm_status(launch_id)
+chemtools/application/execution.py:548: [slurm_ident] def resolve_slurm_launch_external(
+chemtools/application/execution.py:621: [slurm_ident] elif record.executor == "slurm" and record.job_id is not None:
+chemtools/application/execution.py:622: [slurm_ident] result = self._slurm_executor.cancel(
+chemtools/application/execution.py:635: [slurm_ident] elif isinstance(result, SlurmCancellationResult):
+chemtools/application/execution_monitoring.py:4: [slurm_ident] owns the shared local and Slurm status fields plus the polling boundary.
+chemtools/application/execution_monitoring.py:14: [slurm_ident] RecordedSlurmStatus,
+chemtools/application/execution_monitoring.py:35: [slurm_ident] def refresh_owned_slurm_status(
+chemtools/application/execution_monitoring.py:42: [slurm_ident] ) -> RecordedSlurmStatus | None:
+chemtools/application/execution_monitoring.py:44: [slurm_ident] recorded = service.refresh_slurm_status_external(
+chemtools/application/execution_monitoring.py:54: [slurm_ident] f"Slurm job {job_id} belongs to "
+chemtools/application/execution_monitoring.py:64: [slurm_ident] recorded_slurm: RecordedSlurmStatus | None,
+chemtools/application/execution_monitoring.py:83: [slurm_ident] if recorded_slurm is None:
+chemtools/application/execution_monitoring.py:86: [slurm_ident] slurm_result = recorded_slurm.result
+chemtools/application/execution_monitoring.py:89: [slurm_ident] "status": slurm_result.status,
+chemtools/application/execution_monitoring.py:90: [slurm_ident] "scheduler_type": "slurm",
+chemtools/application/execution_monitoring.py:91: [slurm_ident] "command": list(slurm_result.query_argv),
+chemtools/application/execution_monitoring.py:92: [slurm_ident] "return_code": slurm_result.query_return_code,
+chemtools/application/execution_monitoring.py:93: [slurm_ident] "raw_state": slurm_result.raw_state,
+chemtools/application/execution_monitoring.py:94: [slurm_ident] "stdout": slurm_result.stdout,
+chemtools/application/execution_monitoring.py:95: [slurm_ident] "stderr": slurm_result.stderr,
+chemtools/application/execution_monitoring.py:96: [slurm_ident] "source": slurm_result.source,
+chemtools/application/execution_monitoring.py:97: [slurm_ident] "job_exit_code": slurm_result.job_exit_code,
+chemtools/application/execution_monitoring.py:98: [slurm_ident] "termination_signal": slurm_result.termination_signal,
+chemtools/application/execution_monitoring.py:99: [slurm_ident] "elapsed_seconds": slurm_result.elapsed_seconds,
+chemtools/application/execution_monitoring.py:102: [slurm_ident] "launch_id": recorded_slurm.record.launch_id,
+chemtools/application/execution_monitoring.py:103: [slurm_ident] "status": recorded_slurm.record.status,
+chemtools/application/execution_monitoring.py:104: [slurm_ident] "elapsed_seconds": recorded_slurm.record.elapsed_seconds,
+chemtools/application/execution_monitoring.py:106: [slurm_ident] status["overall_status"] = _slurm_overall_status(
+chemtools/application/execution_monitoring.py:107: [slurm_ident] slurm_result.status,
+chemtools/application/execution_monitoring.py:135: [slurm_ident] service.resolve_slurm_launch_external(
+chemtools/application/execution_monitoring.py:162: [slurm_ident] def _slurm_overall_status(
+chemtools/application/execution_monitoring.py:163: [slurm_ident] slurm_status: str,
+chemtools/application/execution_monitoring.py:166: [slurm_ident] if slurm_status == "queued":
+chemtools/application/execution_monitoring.py:168: [slurm_ident] if slurm_status in ("running", "suspended", "completing"):
+chemtools/application/execution_monitoring.py:170: [slurm_ident] if slurm_status == "cancelled":
+chemtools/application/execution_monitoring.py:172: [slurm_ident] if slurm_status in ("failed", "timed_out", "out_of_memory"):
+chemtools/application/execution_monitoring.py:180: [slurm_ident] "refresh_owned_slurm_status",
+chemtools/application/input_review.py:471: [hint_c] "impact": "Confirm the intended input role before execution.",
+chemtools/application/legacy_execution.py:11: [slurm_ident] SlurmCancellationResult,
+chemtools/application/legacy_execution.py:12: [slurm_ident] SlurmSubmissionResult,
+chemtools/application/legacy_execution.py:17: [hint_c] preview: dict[str, Any],
+chemtools/application/legacy_execution.py:22: [hint_c] preview["executed"] = True
+chemtools/application/legacy_execution.py:23: [hint_c] preview["launch_id"] = launched.record.launch_id
+chemtools/application/legacy_execution.py:24: [hint_c] preview["execution_instance_id"] = launched.record.instance_id
+chemtools/application/legacy_execution.py:25: [hint_c] preview["effective_argv"] = list(launched.record.argv)
+chemtools/application/legacy_execution.py:28: [hint_c] preview["process_id"] = launched.result.process_id
+chemtools/application/legacy_execution.py:29: [hint_c] preview["status"] = "started"
+chemtools/application/legacy_execution.py:30: [hint_c] return preview
+chemtools/application/legacy_execution.py:31: [slurm_ident] if not isinstance(launched.result, SlurmSubmissionResult):
+chemtools/application/legacy_execution.py:35: [hint_c] preview.update({
+chemtools/application/legacy_execution.py:57: [hint_c] preview["jobid_file"] = str(jobid_path)
+chemtools/application/legacy_execution.py:59: [hint_c] preview["jobid_file_error"] = str(exc)
+chemtools/application/legacy_execution.py:60: [hint_c] return preview
+chemtools/application/legacy_execution.py:63: [slurm_ident] def legacy_slurm_cancellation_result(
+chemtools/application/legacy_execution.py:67: [slurm_ident] if not isinstance(result, SlurmCancellationResult):
+chemtools/application/legacy_execution.py:82: [slurm_ident] "legacy_slurm_cancellation_result",
+chemtools/application/nwchem_execution.py:3: [hint_c] The adapter retains the established MCP response fields while previews and
+chemtools/application/nwchem_execution.py:22: [slurm_ident] legacy_slurm_cancellation_result,
+chemtools/application/nwchem_execution.py:41: [slurm_ident] RecordedSlurmStatus,
+chemtools/application/nwchem_execution.py:43: [slurm_ident] RenderedSlurmScript,
+chemtools/application/nwchem_execution.py:61: [hint_c] def _launch_preview(
+chemtools/application/nwchem_execution.py:65: [slurm_ident] rendered: RenderedCommand | RenderedSlurmScript,
+chemtools/application/nwchem_execution.py:69: [slurm_ident] if isinstance(rendered, RenderedSlurmScript)
+chemtools/application/nwchem_execution.py:75: [hint_c] preview = {
+chemtools/application/nwchem_execution.py:89: [hint_c] warnings = nwchem_resource_warnings(input_file, preview["resources"])
+chemtools/application/nwchem_execution.py:91: [hint_c] preview["resource_warnings"] = warnings
+chemtools/application/nwchem_execution.py:93: [slurm_ident] if isinstance(rendered, RenderedSlurmScript):
+chemtools/application/nwchem_execution.py:96: [slurm_ident] raise ValueError("NWChem Slurm target requires scheduler settings")
+chemtools/application/nwchem_execution.py:97: [hint_c] preview.update({
+chemtools/application/nwchem_execution.py:103: [slurm_ident] "scheduler_type": "slurm",
+chemtools/application/nwchem_execution.py:105: [hint_c] return preview
+chemtools/application/nwchem_execution.py:108: [hint_c] preview["launcher_command"] = shlex.join(launcher_argv)
+chemtools/application/nwchem_execution.py:109: [hint_c] preview["command"] = (
+chemtools/application/nwchem_execution.py:113: [hint_c] return preview
+chemtools/application/nwchem_execution.py:126: [hint_c] dry_run: bool = False,
+chemtools/application/nwchem_execution.py:138: [hint_c] preview = _launch_preview(
+chemtools/application/nwchem_execution.py:144: [hint_c] if dry_run:
+chemtools/application/nwchem_execution.py:145: [hint_c] return preview
+chemtools/application/nwchem_execution.py:147: [slurm_ident] if prepared.target.executor == "slurm" and not write_script:
+chemtools/application/nwchem_execution.py:149: [slurm_ident] "write_script=False is not supported for typed Slurm execution"
+chemtools/application/nwchem_execution.py:158: [hint_c] preview["archived_previous_outputs"] = archived
+chemtools/application/nwchem_execution.py:160: [hint_c] preview,
+chemtools/application/nwchem_execution.py:162: [SLURM] timeout_error="sbatch/qsub timed out after 60 seconds",
+chemtools/application/nwchem_execution.py:174: [hint_c] preview = launch_nwchem_with_service(
+chemtools/application/nwchem_execution.py:181: [hint_c] dry_run=True,
+chemtools/application/nwchem_execution.py:183: [hint_c] if preview["launcher_kind"] != "scheduler":
+chemtools/application/nwchem_execution.py:189: [hint_c] "profile": preview["profile"],
+chemtools/application/nwchem_execution.py:190: [hint_c] "launcher_kind": preview["launcher_kind"],
+chemtools/application/nwchem_execution.py:191: [hint_c] "scheduler_type": preview["scheduler_type"],
+chemtools/application/nwchem_execution.py:192: [hint_c] "job_name": preview["job_name"],
+chemtools/application/nwchem_execution.py:193: [hint_c] "output_file": preview["output_file"],
+chemtools/application/nwchem_execution.py:194: [hint_c] "error_file": preview["error_file"],
+chemtools/application/nwchem_execution.py:195: [hint_c] "script_text": preview["submit_script_text"],
+chemtools/application/nwchem_execution.py:196: [hint_c] "script_path": preview["submit_script_path"],
+chemtools/application/nwchem_execution.py:197: [hint_c] "script_name": preview["submit_script_name"],
+chemtools/application/nwchem_execution.py:198: [hint_c] "resources": preview["resources"],
+chemtools/application/nwchem_execution.py:199: [hint_c] "working_directory": preview["working_directory"],
+chemtools/application/nwchem_execution.py:200: [hint_c] "submit_command": preview["submit_command"],
+chemtools/application/nwchem_execution.py:451: [slurm_ident] def refresh_nwchem_slurm_status_with_service(
+chemtools/application/nwchem_execution.py:456: [slurm_ident] ) -> RecordedSlurmStatus | None:
+chemtools/application/nwchem_execution.py:457: [slurm_ident] """Refresh an owned Slurm launch and synchronize its linked NWChem run."""
+chemtools/application/nwchem_execution.py:459: [slurm_ident] recorded = service.refresh_slurm_status_external(
+chemtools/application/nwchem_execution.py:470: [slurm_ident] f"Slurm job {job_id} belongs to {record.program!r}, not NWChem"
+chemtools/application/nwchem_execution.py:534: [slurm_ident] return legacy_slurm_cancellation_result(cancelled)
+chemtools/application/nwchem_execution.py:569: [slurm_ident] "refresh_nwchem_slurm_status_with_service",
+chemtools/application/nwchem_monitoring.py:14: [slurm_ident] refresh_nwchem_slurm_status_with_service,
+chemtools/application/nwchem_monitoring.py:39: [slurm_ident] recorded_slurm = None
+chemtools/application/nwchem_monitoring.py:41: [slurm_ident] recorded_slurm = refresh_nwchem_slurm_status_with_service(
+chemtools/application/nwchem_monitoring.py:49: [slurm_ident] if recorded_slurm is not None:
+chemtools/application/nwchem_monitoring.py:64: [slurm_ident] recorded_slurm=recorded_slurm,
+chemtools/application/nwchem_pyscf.py:41: [hint_c] dry_run: bool = False,
+chemtools/application/nwchem_pyscf.py:98: [hint_c] if dry_run:
+chemtools/application/nwchem_pyscf.py:99: [hint_c] _, _, preview = render_pyscf_single_point(**pyscf_arguments)
+chemtools/application/nwchem_pyscf.py:102: [hint_c] "status": "previewed",
+chemtools/application/nwchem_pyscf.py:103: [hint_c] "pyscf_launch": preview,
+chemtools/application/pyscf_execution.py:128: [hint_c] preview = {
+chemtools/application/pyscf_execution.py:140: [hint_c] return plan, target, preview
+chemtools/application/pyscf_execution.py:147: [hint_c] plan, target, preview = render_pyscf_single_point(**arguments)
+chemtools/application/pyscf_execution.py:150: [hint_c] **preview,
+chemtools/application/recovery_planning.py:312: [hint_c] "The supplied input and output have a confirmed mismatch; "
+chemtools/application/recovery_planning.py:320: [hint_c] "action": "confirm_source_artifacts",
+chemtools/application/recovery_planning.py:322: [hint_c] "Confirm the input, output, and referenced restart artifacts "
+chemtools/application/reference_case_search.py:117: [hint_c] "One or more returned cases have not been approved as "
+chemtools/application/reference_case_search.py:140: [hint_c] "Confirm the selected required artifacts still match their "
+chemtools/application/run_comparison.py:624: [hint_c] "Confirm orbital occupations and state character before "
+chemtools/application/run_inspection.py:462: [hint_c] "impact": "Its role requires confirmation before reuse.",
+chemtools/application/run_inspection.py:562: [hint_b] fallback = _inferred_diagnosis(parsed)
+chemtools/application/run_inspection.py:563: [hint_b] return fallback, "task_outcomes", [{
+chemtools/application/run_inspection.py:574: [hint_b] fallback = _inferred_diagnosis(parsed)
+chemtools/application/run_inspection.py:575: [hint_b] return fallback, "task_outcomes", [{
+chemtools/application/run_inspection.py:754: [hint_c] "impact": "Use the parsed evidence to confirm the artifact role.",
+chemtools/application/run_launching.py:1: [hint_c] """Prepare an exact launch for approval, then start only that plan."""
+chemtools/application/run_launching.py:20: [slurm_ident] RenderedSlurmScript,
+chemtools/application/run_launching.py:21: [slurm_ident] SlurmSubmissionResult,
+chemtools/application/run_launching.py:36: [hint_c] _APPROVAL_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
+chemtools/application/run_launching.py:76: [hint_c] approval_token: str | None = None,
+chemtools/application/run_launching.py:132: [hint_c] if approval_token is not None and (
+chemtools/application/run_launching.py:133: [hint_c] not isinstance(approval_token, str)
+chemtools/application/run_launching.py:134: [hint_c] or _APPROVAL_RE.fullmatch(approval_token) is None
+chemtools/application/run_launching.py:138: [hint_c] "approval_token must use the returned sha256:<digest> form",
+chemtools/application/run_launching.py:212: [hint_c] current_token = _approval_token(
+chemtools/application/run_launching.py:243: [hint_c] approval={"required": True, "token": None},
+chemtools/application/run_launching.py:247: [hint_c] approval = {
+chemtools/application/run_launching.py:251: [hint_c] "This token approves only the displayed input identity, target, "
+chemtools/application/run_launching.py:256: [hint_c] if approval_token is None:
+chemtools/application/run_launching.py:259: [hint_c] status="awaiting_approval",
+chemtools/application/run_launching.py:261: [hint_c] "label": "launch_ready_for_approval",
+chemtools/application/run_launching.py:273: [hint_c] approval=approval,
+chemtools/application/run_launching.py:275: [hint_c] "action": "request_launch_approval",
+chemtools/application/run_launching.py:278: [hint_c] "with the token only after explicit approval."
+chemtools/application/run_launching.py:284: [hint_c] if not hmac.compare_digest(approval_token, current_token):
+chemtools/application/run_launching.py:287: [hint_c] status="approval_invalidated",
+chemtools/application/run_launching.py:289: [hint_c] "label": "launch_requires_new_approval",
+chemtools/application/run_launching.py:300: [hint_c] approval=approval,
+chemtools/application/run_launching.py:302: [hint_c] "action": "request_launch_approval",
+chemtools/application/run_launching.py:303: [hint_c] "reason": "Review and approve the newly displayed plan.",
+chemtools/application/run_launching.py:317: [hint_c] "The exact plan was approved, but this server process has "
+chemtools/application/run_launching.py:326: [hint_c] approval={**approval, "accepted": True},
+chemtools/application/run_launching.py:332: [hint_c] "again, and obtain a fresh approval token."
+chemtools/application/run_launching.py:354: [hint_c] approval=approval,
+chemtools/application/run_launching.py:404: [slurm_ident] rendered: RenderedCommand | RenderedSlurmScript,
+chemtools/application/run_launching.py:406: [slurm_ident] command = rendered.command if isinstance(rendered, RenderedSlurmScript) else rendered
+chemtools/application/run_launching.py:445: [slurm_ident] if isinstance(rendered, RenderedSlurmScript):
+chemtools/application/run_launching.py:463: [hint_c] def _approval_token(
+chemtools/application/run_launching.py:465: [slurm_ident] rendered: RenderedCommand | RenderedSlurmScript,
+chemtools/application/run_launching.py:468: [slurm_ident] command = rendered.command if isinstance(rendered, RenderedSlurmScript) else rendered
+chemtools/application/run_launching.py:501: [slurm_ident] if isinstance(rendered, RenderedSlurmScript)
+chemtools/application/run_launching.py:514: [slurm_ident] rendered: RenderedCommand | RenderedSlurmScript,
+chemtools/application/run_launching.py:516: [slurm_ident] command = rendered.command if isinstance(rendered, RenderedSlurmScript) else rendered
+chemtools/application/run_launching.py:521: [slurm_ident] if isinstance(rendered, RenderedSlurmScript):
+chemtools/application/run_launching.py:567: [hint_c] approval: dict[str, Any],
+chemtools/application/run_launching.py:585: [hint_c] "approval": approval,
+chemtools/application/run_launching.py:599: [hint_c] approval: dict[str, Any],
+chemtools/application/run_launching.py:605: [hint_c] f"The approved plan was handed to the {record.executor} executor."
+chemtools/application/run_launching.py:621: [hint_c] "Confirm whether the scheduler accepted the job before "
+chemtools/application/run_launching.py:629: [hint_c] "The executor did not start or submit the approved calculation."
+chemtools/application/run_launching.py:649: [hint_c] approval={**approval, "accepted": True},
+chemtools/application/run_launching.py:671: [slurm_ident] if isinstance(launched.result, SlurmSubmissionResult):
+chemtools/application/run_monitoring.py:16: [slurm_ident] RecordedSlurmStatus,
+chemtools/application/run_monitoring.py:158: [slurm_ident] RecordedLocalStatus | RecordedSlurmStatus | None,
+chemtools/application/run_monitoring.py:164: [slurm_ident] if record.executor == "slurm" and record.status in {
+chemtools/application/run_monitoring.py:168: [slurm_ident] refreshed = service.refresh_slurm_status(record.launch_id)
+chemtools/application/run_monitoring.py:183: [slurm_ident] refreshed: RecordedLocalStatus | RecordedSlurmStatus | None,
+chemtools/application/run_monitoring.py:208: [slurm_ident] if isinstance(refreshed, RecordedSlurmStatus):
+chemtools/application/run_monitoring.py:222: [slurm_ident] elif record.executor == "slurm":
+chemtools/application/run_monitoring.py:240: [slurm_ident] refreshed: RecordedLocalStatus | RecordedSlurmStatus | None,
+chemtools/application/run_monitoring.py:244: [slurm_ident] if isinstance(refreshed, RecordedSlurmStatus):
+chemtools/application/run_registry.py:365: [hint_b] # resolves only the NWChem drafter and retains a local fallback.
+chemtools/application/run_registry.py:375: [hint_b] # Fallback for environments where the plugin failed to load.
+chemtools/application/run_registry.py:424: [hint_b] # Fallback path: kept here as a safety net for callers that import this
+chemtools/core/__init__.py:19: [slurm_ident] slurm,
+chemtools/core/__init__.py:35: [slurm_ident] "slurm",
+chemtools/core/basis_advisor.py:66: [hint_d] "def2-SVP for geometry optimization — balanced speed and accuracy. "
+chemtools/core/cube.py:355: [hint_d] phase_sign = 1 if signed_overlap >= 0.0 else -1
+chemtools/core/eval.py:1: [hint_d] """Compatibility imports for case evaluation now owned by application."""
+chemtools/core/eval.py:3: [hint_d] from chemtools.application.evaluation import (
+chemtools/core/execution.py:14: [slurm_ident] from chemtools.core.slurm import (
+chemtools/core/execution.py:15: [slurm_ident] RecordedSlurmStatus,
+chemtools/core/execution.py:16: [slurm_ident] SlurmStatusResult,
+chemtools/core/execution.py:17: [slurm_ident] SlurmStatusState,
+chemtools/core/execution.py:21: [slurm_ident] ExecutorKind = Literal["local", "slurm"]
+chemtools/core/execution.py:270: [slurm_ident] if self.executor not in ("local", "slurm"):
+chemtools/core/execution.py:271: [slurm_ident] raise ValueError("executor must be 'local' or 'slurm'")
+chemtools/core/execution.py:293: [slurm_ident] if self.executor == "slurm" and self.scheduler is None:
+chemtools/core/execution.py:294: [slurm_ident] raise ValueError("slurm targets require scheduler defaults")
+chemtools/core/execution.py:427: [slurm_ident] class RenderedSlurmScript:
+chemtools/core/execution.py:480: [slurm_ident] class SlurmSubmissionResult:
+chemtools/core/execution.py:481: [slurm_ident] script: RenderedSlurmScript
+chemtools/core/execution.py:504: [slurm_ident] class SlurmCancellationResult:
+chemtools/core/execution.py:544: [slurm_ident] if self.executor not in ("local", "slurm"):
+chemtools/core/execution.py:545: [slurm_ident] raise ValueError("executor must be 'local' or 'slurm'")
+chemtools/core/execution.py:657: [slurm_ident] if self.executor == "slurm" and self.process_id is not None:
+chemtools/core/execution.py:659: [slurm_ident] "slurm launch records cannot contain process_id"
+chemtools/core/execution.py:682: [slurm_ident] result: LocalLaunchResult | SlurmSubmissionResult
+chemtools/core/execution.py:700: [slurm_ident] result: LocalCancellationResult | SlurmCancellationResult
+chemtools/core/execution.py:720: [slurm_ident] "RecordedSlurmStatus",
+chemtools/core/execution.py:723: [slurm_ident] "RenderedSlurmScript",
+chemtools/core/execution.py:726: [slurm_ident] "SlurmCancellationResult",
+chemtools/core/execution.py:727: [slurm_ident] "SlurmStatusResult",
+chemtools/core/execution.py:728: [slurm_ident] "SlurmStatusState",
+chemtools/core/execution.py:729: [slurm_ident] "SlurmSubmissionResult",
+chemtools/core/session.py:89: [hint_d] n = 2
+chemtools/core/slurm.py:1: [slurm_ident] """Typed results returned by the Slurm status adapter."""
+chemtools/core/slurm.py:13: [slurm_ident] SlurmStatusState = Literal[
+chemtools/core/slurm.py:30: [slurm_ident] class SlurmStatusResult:
+chemtools/core/slurm.py:34: [slurm_ident] status: SlurmStatusState
+chemtools/core/slurm.py:50: [slurm_ident] raise ValueError("invalid Slurm status source")
+chemtools/core/slurm.py:84: [slurm_ident] class RecordedSlurmStatus:
+chemtools/core/slurm.py:86: [slurm_ident] result: SlurmStatusResult
+chemtools/core/slurm.py:90: [slurm_ident] "RecordedSlurmStatus",
+chemtools/core/slurm.py:91: [slurm_ident] "SlurmStatusResult",
+chemtools/core/slurm.py:92: [slurm_ident] "SlurmStatusState",
+chemtools/execution/__init__.py:1: [slurm_ident] """Program-neutral local and Slurm execution adapters."""
+chemtools/execution/__init__.py:5: [slurm_ident] from chemtools.execution.slurm import SlurmExecutor
+chemtools/execution/__init__.py:9: [slurm_ident] "SlurmExecutor",
+chemtools/execution/_common.py:3: [slurm_ident] Local and Slurm adapters use these helpers without sharing process-control
+chemtools/execution/executors.py:1: [slurm_ident] """Compatibility imports for the split local and Slurm execution adapters."""
+chemtools/execution/executors.py:5: [slurm_ident] from chemtools.execution.slurm import SlurmExecutor
+chemtools/execution/executors.py:10: [slurm_ident] "SlurmExecutor",
+chemtools/execution/external_status.py:1: [slurm_ident] """Inspect files or attach read-only status to an external Slurm job.
+chemtools/execution/external_status.py:43: [slurm_ident] "external Slurm inspection requires both profile and job_id"
+chemtools/execution/external_status.py:64: [hint_c] task_preview = None
+chemtools/execution/external_status.py:78: [hint_c] task_preview = output_status.get("task_preview")
+chemtools/execution/external_status.py:125: [hint_c] "task_preview": task_preview,
+chemtools/execution/external_status.py:234: [slurm_ident] _SLURM_STATE_MAP = {
+chemtools/execution/external_status.py:266: [slurm_ident] or launcher.get("scheduler_type", "slurm")
+chemtools/execution/external_status.py:268: [slurm_ident] if scheduler_type != "slurm":
+chemtools/execution/external_status.py:270: [slurm_ident] "external scheduler inspection supports only Slurm profiles"
+chemtools/execution/external_status.py:311: [slurm_ident] normalized, raw_state = _slurm_status(stdout)
+chemtools/execution/external_status.py:325: [slurm_ident] def _slurm_status(stdout: str) -> tuple[str, str | None]:
+chemtools/execution/external_status.py:337: [slurm_ident] return _SLURM_STATE_MAP.get(raw_state, "unknown"), raw_state
+chemtools/execution/profiles.py:5: [slurm_ident] installations, direct commands, and Slurm fields.
+chemtools/execution/profiles.py:300: [slurm_ident] or "slurm"
+chemtools/execution/profiles.py:304: [slurm_ident] def slurm_scheduler_defaults(
+chemtools/execution/profiles.py:308: [slurm_ident] if resolved_scheduler != "slurm":
+chemtools/execution/profiles.py:315: [SLURM] shlex.split(launcher.get("submit_command") or "sbatch")
+chemtools/execution/profiles.py:320: [SLURM] or "squeue -j {job_id} -h -o %T"
+chemtools/execution/profiles.py:327: [SLURM] "sacct -n -X -j {job_id} "
+chemtools/execution/profiles.py:334: [SLURM] launcher.get("cancel_command") or "scancel {job_id}"
+chemtools/execution/profiles.py:374: [slurm_ident] "slurm_scheduler_defaults",
+chemtools/execution/resource_inspection.py:33: [slurm_ident] if scheduler_type == "slurm":
+chemtools/execution/resource_inspection.py:34: [SLURM] if not shutil.which("sinfo"):
+chemtools/execution/resource_inspection.py:39: [SLURM] "sinfo",
+chemtools/execution/slurm.py:1: [slurm_ident] """Slurm script rendering, submission, and cancellation."""
+chemtools/execution/slurm.py:13: [slurm_ident] RenderedSlurmScript,
+chemtools/execution/slurm.py:14: [slurm_ident] SlurmCancellationResult,
+chemtools/execution/slurm.py:15: [slurm_ident] SlurmStatusResult,
+chemtools/execution/slurm.py:16: [slurm_ident] SlurmSubmissionResult,
+chemtools/execution/slurm.py:30: [slurm_ident] _SLURM_STATE_MAP = {
+chemtools/execution/slurm.py:47: [slurm_ident] _ACTIVE_SLURM_STATUSES = frozenset({
+chemtools/execution/slurm.py:86: [slurm_ident] ) -> SlurmStatusResult:
+chemtools/execution/slurm.py:87: [slurm_ident] return SlurmStatusResult(
+chemtools/execution/slurm.py:101: [slurm_ident] class SlurmExecutor:
+chemtools/execution/slurm.py:106: [slurm_ident] ) -> RenderedSlurmScript:
+chemtools/execution/slurm.py:107: [slurm_ident] if target.executor != "slurm" or target.scheduler is None:
+chemtools/execution/slurm.py:108: [slurm_ident] raise ValueError("SlurmExecutor requires a slurm target")
+chemtools/execution/slurm.py:114: [SLURM] f"#SBATCH --job-name={plan.job_name}",
+chemtools/execution/slurm.py:115: [SLURM] f"#SBATCH --nodes={resources.nodes}",
+chemtools/execution/slurm.py:116: [SLURM] f"#SBATCH --ntasks={resources.mpi_ranks}",
+chemtools/execution/slurm.py:117: [SLURM] f"#SBATCH --cpus-per-task={resources.omp_threads}",
+chemtools/execution/slurm.py:120: [SLURM] lines.append(f"#SBATCH --output={command.stdout_path}")
+chemtools/execution/slurm.py:122: [SLURM] lines.append(f"#SBATCH --error={command.stderr_path}")
+chemtools/execution/slurm.py:124: [SLURM] lines.append(f"#SBATCH --time={resources.walltime}")
+chemtools/execution/slurm.py:126: [SLURM] lines.append(f"#SBATCH --partition={resources.partition}")
+chemtools/execution/slurm.py:128: [SLURM] lines.append(f"#SBATCH --account={resources.account}")
+chemtools/execution/slurm.py:130: [SLURM] lines.append(f"#SBATCH --mem={resources.memory_mb_per_node}M")
+chemtools/execution/slurm.py:162: [slurm_ident] return RenderedSlurmScript(
+chemtools/execution/slurm.py:173: [slurm_ident] ) -> SlurmSubmissionResult:
+chemtools/execution/slurm.py:216: [slurm_ident] return SlurmSubmissionResult(
+chemtools/execution/slurm.py:239: [slurm_ident] return SlurmSubmissionResult(
+chemtools/execution/slurm.py:253: [slurm_ident] ) -> SlurmStatusResult:
+chemtools/execution/slurm.py:254: [slurm_ident] if target.executor != "slurm" or target.scheduler is None:
+chemtools/execution/slurm.py:255: [slurm_ident] raise ValueError("SlurmExecutor requires a slurm target")
+chemtools/execution/slurm.py:276: [slurm_ident] status = _SLURM_STATE_MAP.get(raw_state, "unknown")
+chemtools/execution/slurm.py:278: [slurm_ident] status in _ACTIVE_SLURM_STATUSES
+chemtools/execution/slurm.py:281: [slurm_ident] return SlurmStatusResult(
+chemtools/execution/slurm.py:315: [slurm_ident] return SlurmStatusResult(
+chemtools/execution/slurm.py:360: [slurm_ident] return SlurmStatusResult(
+chemtools/execution/slurm.py:376: [slurm_ident] return SlurmStatusResult(
+chemtools/execution/slurm.py:389: [slurm_ident] status = _SLURM_STATE_MAP.get(raw_state, "unknown")
+chemtools/execution/slurm.py:400: [slurm_ident] return SlurmStatusResult(
+chemtools/execution/slurm.py:419: [slurm_ident] ) -> SlurmCancellationResult:
+chemtools/execution/slurm.py:420: [slurm_ident] if target.executor != "slurm" or target.scheduler is None:
+chemtools/execution/slurm.py:421: [slurm_ident] raise ValueError("SlurmExecutor requires a slurm target")
+chemtools/execution/slurm.py:435: [slurm_ident] return SlurmCancellationResult(
+chemtools/execution/slurm.py:450: [slurm_ident] __all__ = ["SlurmExecutor"]
+chemtools/mcp/cli.py:33: [MCP] from chemtools.mcp.server import build_arg_parser
+chemtools/mcp/cli.py:52: [slurm_ident] "slurm": "runner_profiles.slurm.example.yaml",
+chemtools/mcp/decorator.py:30: [MCP] from chemtools.mcp.server import (
+chemtools/mcp/dispatch.py:19: [hint_b] callers fall back to the compatibility state in ``chemtools.mcp.decorator``.
+chemtools/mcp/dispatch.py:36: [MCP] from chemtools.mcp.server import (
+chemtools/mcp/dispatch.py:173: [MCP] f"tools/call blocked name={name} mode={state.mode} "
+chemtools/mcp/dispatch.py:222: [MCP] if method == "tools/call":
+chemtools/mcp/dispatch.py:226: [MCP] log_event(f"tools/call name={tool_name} mode={active_mode}")
+chemtools/mcp/dispatch.py:236: [MCP] log_event(f"tools/call error name={params.get('name')} error={exc}")
+chemtools/mcp/inventory.py:21: [MCP] from chemtools.mcp.server import (
+chemtools/mcp/modes.py:12: [MCP] ``tools/call`` time with an explanatory error.
+chemtools/mcp/nwchem_docs.py:26: [MCP] from chemtools.mcp.server import (
+chemtools/mcp/nwchem_docs.py:195: [MCP] if method == "tools/call":
+chemtools/mcp/nwchem_docs.py:199: [MCP] log_event(f"tools/call name={name}")
+chemtools/mcp/sdk_server.py:10: [MCP] from mcp import types
+chemtools/mcp/sdk_server.py:11: [MCP] from mcp.server import Server, ServerRequestContext
+chemtools/mcp/sdk_server.py:12: [MCP] from mcp.server.stdio import stdio_server
+chemtools/mcp/sdk_server.py:20: [MCP] from chemtools.mcp.server import ImageToolResult
+chemtools/mcp/sdk_server.py:83: [MCP] log_event(f"tools/call name={params.name} mode={state.mode}")
+chemtools/mcp/sdk_server.py:92: [MCP] log_event(f"tools/call error name={params.name} error={exc}")
+chemtools/mcp/server.py:176: [slurm_ident] choices=("local", "slurm"),
+chemtools/mcp/server.py:195: [hint_c] help="Allow approved launches and owned cancellation.",
+chemtools/mcp/tools/_guided_definitions.py:137: [hint_b] "A task-outcome verdict is labeled as a fallback when the "
+chemtools/mcp/tools/_guided_definitions.py:325: [hint_d] "supplies atomic MCDHF and RCI accuracy-ladder plans, with "
+chemtools/mcp/tools/_guided_definitions.py:448: [hint_c] "require a second, explicitly approved call before starting "
+chemtools/mcp/tools/_guided_definitions.py:449: [hint_c] "anything. The first call returns a SHA-256 approval token "
+chemtools/mcp/tools/_guided_definitions.py:454: [hint_c] "user. Pass the token back only after explicit approval. Any "
+chemtools/mcp/tools/_guided_definitions.py:461: [hint_c] "prepare an initialization-only --dryrun plan."
+chemtools/mcp/tools/_guided_definitions.py:464: [hint_c] "title": "Prepare or launch an approved calculation",
+chemtools/mcp/tools/_guided_definitions.py:478: [hint_c] "approval": OBJECT,
+chemtools/mcp/tools/_guided_definitions.py:509: [hint_c] "approval-bound input identity."
+chemtools/mcp/tools/_guided_definitions.py:565: [hint_c] "QMCPACK only: append --dryrun so QMCPACK initializes "
+chemtools/mcp/tools/_guided_definitions.py:569: [hint_c] "approval_token": {
+chemtools/mcp/tools/_guided_definitions.py:574: [hint_c] "Provide it only after the user explicitly approves "
+chemtools/mcp/tools/_guided_definitions.py:601: [slurm_ident] "target, process or Slurm job, and artifact paths; arbitrary "
+chemtools/mcp/tools/_nwchem_schemas.py:646: [hint_c] "completion. Set auto_watch=false for parallel submissions. dry_run=true to preview."
+chemtools/mcp/tools/_nwchem_schemas.py:658: [hint_c] "dry_run": {"type": "boolean", "default": False},
+chemtools/mcp/tools/_nwchem_schemas.py:664: [SLURM] "For scheduler jobs this blocks until squeue reports a terminal state. "
+chemtools/mcp/tools/_nwchem_schemas.py:689: [slurm_ident] "external Slurm job. An external Slurm attachment requires an "
+chemtools/mcp/tools/_nwchem_schemas.py:711: [slurm_ident] "A process_id must belong to this MCP; an external Slurm job "
+chemtools/mcp/tools/_nwchem_schemas.py:760: [slurm_ident] "For Slurm runs, provide job_id and profile. "
+chemtools/mcp/tools/_nwchem_schemas.py:1148: [hint_c] "dry_run": {
+chemtools/mcp/tools/_nwchem_schemas.py:1345: [hint_c] "Does NOT submit — use launch_nwchem_run after confirming ready_to_restart=true."
+chemtools/mcp/tools/_nwchem_schemas.py:1844: [hint_d] # Evaluation and input creation
+chemtools/mcp/tools/_nwchem_schemas.py:1962: [hint_c] "open-shell metal system. A converged SCF does NOT confirm the spin state — "
+chemtools/mcp/tools/_nwchem_schemas.py:2373: [hint_d] "NWChem numerical frequencies require 6*N_atoms gradient evaluations. "
+chemtools/mcp/tools/_nwchem_schemas.py:2442: [SLURM] "check_queue": {"type": "boolean", "default": True, "description": "If true, run sinfo to check partition availability and idle nodes."},
+chemtools/mcp/tools/dirac.py:466: [hint_d] "'anion', 'benchmark'.",
+chemtools/mcp/tools/dirac.py:494: [hint_d] "'nmr', 'efg', 'anion', 'benchmark'.",
+chemtools/mcp/tools/dirac.py:927: [hint_c] "frequency. Returns top match's preview text + filename."
+chemtools/mcp/tools/generic.py:557: [slurm_ident] or launcher.get("scheduler_type", "slurm")
+chemtools/mcp/tools/generic.py:1076: [slurm_ident] "err_file": {"type": "string", "description": "NWChem only — slurm/scheduler error file."},
+chemtools/mcp/tools/generic.py:1137: [hint_d] "Handles diatomics, MXn complexes (n=1..6), and linear chains automatically."
+chemtools/mcp/tools/generic.py:1491: [slurm_ident,hint_c] "Preview the HPC job submission script (SLURM .job, PBS .job, etc.) that would be created "
+chemtools/mcp/tools/generic.py:1518: [slurm_ident] "Each job entry requires output_file. External Slurm jobs must "
+chemtools/mcp/tools/generic.py:1530: [slurm_ident] "job_id": {"type": "string", "description": "Explicit external Slurm job ID; requires profile."},
+chemtools/mcp/tools/grasp.py:1168: [hint_d] "orbitals. Useful for n-shell expansion: optimize n=3 first, then "
+chemtools/mcp/tools/grasp.py:1169: [hint_d] "restart n=4 by reusing the n=3 orbitals."
+chemtools/mcp/tools/guided.py:413: [hint_c] approval_token=arguments.get("approval_token"),
+chemtools/mcp/tools/molcas.py:404: [hint_b] "description": "0-indexed task; null = auto (prefer last RASSCF, fall back to last SCF).",
+chemtools/mcp/tools/molcas.py:506: [hint_b] "input_file": {"type": ["string", "null"], "default": None, "description": "Pull atoms from a .input file's basis blocks (legacy fallback)."},
+chemtools/mcp/tools/molcas.py:776: [hint_c] "description": "If False, only return suggestions (dry-run).",
+chemtools/mcp/tools/molcas.py:962: [hint_b] "only single points, numerical-gradient fallback, and iroot picking "
+chemtools/mcp/tools/nwchem_analysis.py:98: [hint_c] dry_run=arguments.get("dry_run", False),
+chemtools/mcp/tools/nwchem_docs.py:1: [hint_d] """NWChem MCP handlers for evaluations, bundled docs, and forum search."""
+chemtools/mcp/tools/nwchem_docs.py:7: [hint_d] from chemtools.application.evaluation import evaluate_case, evaluate_cases
+chemtools/mcp/tools/nwchem_input.py:505: [hint_d] # Evaluation and input creation handlers
+chemtools/mcp/tools/nwchem_jobs.py:88: [hint_c] dry_run = arguments.get("dry_run", False)
+chemtools/mcp/tools/nwchem_jobs.py:101: [hint_c] dry_run=dry_run,
+chemtools/mcp/tools/nwchem_jobs.py:104: [hint_c] if not dry_run and auto_register:
+chemtools/mcp/tools/nwchem_jobs.py:123: [hint_c] not dry_run
+chemtools/mcp/tools/orbitron.py:20: [MCP] from chemtools.mcp.server import ImageToolResult
+chemtools/mcp/tools/qe_qmcpack_definitions.py:140: [hint_c] "Inspect declared QE conversion artifacts and confirm that a QMCPACK "
+chemtools/mcp/tools/qe_qmcpack_definitions.py:229: [hint_d] "QE nspin=2 fixed total magnetization with the QMCPACK u-d "
+chemtools/mcp/tools/science_runtime.py:221: [hint_c] dry_run = run_arguments.pop("dry_run", False)
+chemtools/mcp/tools/science_runtime.py:222: [hint_c] if dry_run:
+chemtools/mcp/tools/science_runtime.py:223: [hint_c] _, _, preview = render_pyscf_single_point(**run_arguments)
+chemtools/mcp/tools/science_runtime.py:224: [hint_c] return preview
+chemtools/mcp/tools/science_runtime.py:607: [hint_c] "dry_run": {
+chemtools/programs/_adapter_helpers.py:66: [hint_b] 3. (0, 0) fallback
+chemtools/programs/dirac/_plugin_parser.py:72: [hint_b] #   4) any .mol next to it      (fallback for unconventional naming)
+chemtools/programs/dirac/_plugin_parser.py:81: [hint_b] # Fallback: any sibling .mol in the same directory
+chemtools/programs/dirac/basis.py:114: [hint_d] "and benchmark calculations."
+chemtools/programs/dirac/basis.py:116: [hint_d] "use_for": ["benchmark", "cc", "correlated"],
+chemtools/programs/dirac/basis.py:197: [hint_d] "description": "Dyall core-valence QZ. Benchmark core properties.",
+chemtools/programs/dirac/basis.py:198: [hint_d] "use_for": ["benchmark", "cc", "correlated"],
+chemtools/programs/dirac/basis.py:225: [hint_d] "use_for": ["benchmark", "cc", "correlated", "full_core"],
+chemtools/programs/dirac/basis.py:235: [hint_d] "description": "Dyall all-electron QZ. Only for extreme benchmarks.",
+chemtools/programs/dirac/basis.py:236: [hint_d] "use_for": ["benchmark"],
+chemtools/programs/dirac/basis.py:278: [hint_d] "use_for": ["benchmark", "anion", "excited"],
+chemtools/programs/dirac/basis.py:319: [hint_d] "use_for": ["benchmark", "electron_affinity"],
+chemtools/programs/dirac/basis.py:332: [hint_d] "use_for": ["benchmark", "full_core"],
+chemtools/programs/dirac/basis.py:344: [hint_d] "use_for": ["benchmark"],
+chemtools/programs/dirac/basis.py:356: [hint_d] "use_for": ["benchmark"],
+chemtools/programs/dirac/basis.py:368: [hint_d] "description": "Dyall quintuple-zeta valence. Extreme benchmark only.",
+chemtools/programs/dirac/basis.py:369: [hint_d] "use_for": ["benchmark"],
+chemtools/programs/dirac/basis.py:379: [hint_d] "description": "Dyall quintuple-zeta core-valence. Extreme benchmark only.",
+chemtools/programs/dirac/basis.py:380: [hint_d] "use_for": ["benchmark"],
+chemtools/programs/dirac/basis.py:390: [hint_d] "description": "Dyall quintuple-zeta all-electron. Extreme benchmark only.",
+chemtools/programs/dirac/basis.py:391: [hint_d] "use_for": ["benchmark"],
+chemtools/programs/dirac/basis.py:402: [hint_d] "use_for": ["benchmark"],
+chemtools/programs/dirac/basis.py:414: [hint_d] "use_for": ["benchmark"],
+chemtools/programs/dirac/basis.py:460: [hint_d] 'core_ip', 'nmr', 'efg', 'anion', 'benchmark'.
+chemtools/programs/dirac/basis.py:540: [hint_d] 'core_ip', 'nmr', 'efg', 'anion', 'benchmark'.
+chemtools/programs/dirac/basis.py:609: [hint_d] if calc_type == "benchmark":
+chemtools/programs/dirac/binary/h5.py:186: [hint_b] # Physics-based fallback: anything with eigenvalue < -2c² (≈ -37500 Ha
+chemtools/programs/dirac/binary/h5.py:205: [hint_b] # Fallback: energy threshold for atomic-style runs where n_po=0.
+chemtools/programs/dirac/docs.py:126: [hint_c] "preview": text[:600],
+chemtools/programs/dirac/docs.py:415: [hint_b] "          a fallback. Empirically: direct Cm 5f^7 AOC "
+chemtools/programs/dirac/input/atomic_start.py:219: [hint_b] Fallback basis if an element isn't in ``basis``.
+chemtools/programs/dirac/input/atomic_start.py:295: [hint_b] # Fall back to a generic guess: single closed shell with all
+chemtools/programs/dirac/input/cm_class.py:68: [hint_b] # distortion. Pu is a good fallback for the rest of the late actinides.
+chemtools/programs/dirac/input/core_ionization.py:97: [hint_b] return 1  # fallback
+chemtools/programs/dirac/input/core_ionization.py:111: [hint_d] orbital_index=1, n=7 → "2..7,1"
+chemtools/programs/dirac/input/core_ionization.py:112: [hint_d] orbital_index=2, n=7 → "1,3..7,2"
+chemtools/programs/dirac/input/core_ionization.py:113: [hint_d] orbital_index=3, n=7 → "1,2,4..7,3"
+chemtools/programs/dirac/launch.py:36: [slurm_ident] slurm_scheduler_defaults,
+chemtools/programs/dirac/launch.py:153: [slurm_ident] executor = "slurm"
+chemtools/programs/dirac/launch.py:155: [slurm_ident] scheduler = slurm_scheduler_defaults(profile)
+chemtools/programs/dirac/parse/output.py:536: [hint_b] # DFT. Fall back to the heuristic when the marker is absent.
+chemtools/programs/dirac/parse/vecpop.py:173: [hint_b] 3. Fallback "unknown"
+chemtools/programs/dirac/runtime.py:144: [hint_b] # Container resolution: explicit arg > env var fallback.
+chemtools/programs/dirac/runtime.py:211: [hint_b] default_mpi         int — fallback when ``mpi`` not specified
+chemtools/programs/dirac/runtime.py:212: [hint_b] default_mw          int — fallback for ``--mw=``
+chemtools/programs/dirac/runtime.py:213: [hint_b] default_nw          int — fallback for ``--nw=``
+chemtools/programs/dirac/strategy/open_shell.py:458: [hint_c] "rationale": "Confirm basis library has functions for the target shell.",
+chemtools/programs/dirac/strategy/reorder.py:191: [hint_b] # Insert: prefer right after *SCF; fall back to right after **WAVE FUNCTION
+chemtools/programs/grasp/_plugin_planner.py:80: [hint_d] "Numerical-accuracy comparisons need explicit controls and stop diagnostics.",
+chemtools/programs/grasp/_plugin_planner.py:113: [hint_d] "name": "atomic_mcdhf_rci_accuracy_ladder",
+chemtools/programs/grasp/binary/mixing.py:109: [hint_d] max_norm_deviation = 0.0
+chemtools/programs/grasp/binary/mixing.py:533: [hint_d] max_deviation = 0.0
+chemtools/programs/grasp/docs.py:120: [hint_c] "preview": text[:300],
+chemtools/programs/grasp/docs.py:223: [hint_d] "  - Compare DHF results to non-rel HF benchmarks\n"
+chemtools/programs/grasp/input/heredoc.py:335: [hint_d] 5. Orbitals to optimize (e.g. "*" for all, "5*" for n=5)
+chemtools/programs/grasp/launch.py:34: [slurm_ident] slurm_scheduler_defaults,
+chemtools/programs/grasp/launch.py:177: [slurm_ident] executor = "slurm"
+chemtools/programs/grasp/launch.py:178: [slurm_ident] scheduler = slurm_scheduler_defaults(profile)
+chemtools/programs/grasp/parse/hfs.py:62: [hint_b] if not levels:  # fall back to the LSJ-labelled rhfs_lsj table
+chemtools/programs/grasp/parse/rci_log.py:16: [hint_d] _QED_INTERPOLATION_WARNING = "INTERP: Accuracy of interpolation"
+chemtools/programs/grasp/strategy/diagnose.py:482: [hint_b] # Fallback: no known failure pattern matched.
+chemtools/programs/grasp/strategy/workflows.py:232: [hint_d] Common pattern: optimize n=3 first, save as ``2s_3.w``; then restart
+chemtools/programs/grasp/strategy/workflows.py:233: [hint_d] n=4 calculation by copying ``2s_3.w`` to the new working directory as
+chemtools/programs/molcas/binary/orbitals.py:265: [hint_d] expected_len = 0
+chemtools/programs/molcas/docs.py:342: [hint_c] "frequency at the saddle. (5) Confirm the imaginary mode IS the "
+chemtools/programs/molcas/input/_utils.py:91: [hint_d] """Molcas uses Spin = 2S+1 directly (multiplicity)."""
+chemtools/programs/molcas/launch.py:36: [slurm_ident] slurm_scheduler_defaults,
+chemtools/programs/molcas/launch.py:76: [slurm_ident] def _slurm_installation(
+chemtools/programs/molcas/launch.py:81: [slurm_ident] "export MOLCAS_PROJECT={job_name}_$SLURM_JOB_ID",
+chemtools/programs/molcas/launch.py:152: [slurm_ident] target_executor = "slurm"
+chemtools/programs/molcas/launch.py:153: [slurm_ident] installation = _slurm_installation(profile)
+chemtools/programs/molcas/launch.py:154: [slurm_ident] scheduler = slurm_scheduler_defaults(profile)
+chemtools/programs/molcas/parse/geometry.py:132: [hint_b] # Fallback: last Cartesian-coordinates block
+chemtools/programs/molcas/parse/mos.py:184: [hint_d] orb_record["dominant_aos"] = _dominant_aos(orb_record["ao_contributions"], top_n=5)
+chemtools/programs/molcas/parse/xmldump.py:101: [hint_b] # Some Molcas modules write malformed bits — fall back to a
+chemtools/programs/molcas/parse/xmldump.py:103: [hint_b] return _fallback_regex_parse(text)
+chemtools/programs/molcas/parse/xmldump.py:133: [hint_b] def _fallback_regex_parse(text: str) -> dict[str, Any]:
+chemtools/programs/molcas/strategy/active_space.py:50: [hint_d] REFW_CAUTION = 0.70
+chemtools/programs/molcas/strategy/active_space.py:424: [hint_c] "explicit choice. Confirm this matches the user's intent."
+chemtools/programs/molcas/strategy/atomization.py:535: [hint_b] # explicit protects against silent fallback when one species'
+chemtools/programs/molcas/strategy/orchestrators.py:76: [hint_c] suggestions only (dry-run).
+chemtools/programs/molcas/strategy/orchestrators.py:149: [hint_b] "rationale": "Fall back to occupation-only verdict.",
+chemtools/programs/molcas/strategy/orchestrators.py:202: [hint_c] f"Dry-run found {len(suggested_swaps)} candidate swap(s). "
+chemtools/programs/molcas/strategy/orchestrators.py:349: [hint_b] # No LumOrb? Insert before End of input of the RASSCF block (fallback)
+chemtools/programs/molcas/strategy/orchestrators.py:621: [hint_c] "rationale": "After it finishes, parse to confirm convergence and active-space quality.",
+chemtools/programs/molcas/strategy/orchestrators.py:942: [hint_d] 3. RASSCF over n_singlets states (Spin=1) if n_singlets > 0
+chemtools/programs/molcas/strategy/orchestrators.py:944: [hint_d] 4. RASSCF over n_triplets states (Spin=3) if n_triplets > 0
+chemtools/programs/molcas/strategy/orchestrators.py:1040: [hint_d] root_for_optimization=1,
+chemtools/programs/molcas/strategy/orchestrators.py:1059: [hint_d] root_for_optimization=1,
+chemtools/programs/molcas/strategy/orchestrators.py:1073: [hint_d] # Use the right variant keyword based on n_roots; SS if N=1, MS if N>1
+chemtools/programs/molcas/strategy/reaction_energy.py:209: [hint_b] Used only for atomic ideal-gas fallback. The parsed Molcas thermochem
+chemtools/programs/molcas/strategy/recovery.py:351: [hint_c] "rationale": "Confirm whether the ref weight + intruder pattern is fixable by shift or requires CAS expansion.",
+chemtools/programs/molcas/strategy/recovery.py:443: [hint_d] "For very large CASPT2: enable Cholesky decomposition (&SEWARD `Cholesky`) to reduce memory footprint at modest accuracy cost.",
+chemtools/programs/molcas/strategy/recovery.py:501: [hint_d] "the same parity as Nactel (i.e. for triplet spin=1, Nactel must be ≥2 and have the same parity as 2)."
+chemtools/programs/nwchem/_plugin_parser.py:125: [hint_d] return _parse_mos(path, contents, top_n=10, include_coefficients=False)
+chemtools/programs/nwchem/external_status.py:1: [slurm_ident] """Compose external file or Slurm status with NWChem progress inspection."""
+chemtools/programs/nwchem/input/basis_library.py:108: [hint_d] close = difflib.get_close_matches(normalized, [k.replace('"', "") for k in entries], n=3, cutoff=0.6)
+chemtools/programs/nwchem/input/cube.py:191: [hint_d] mos = parse_mos(output_path, top_n=12)
+chemtools/programs/nwchem/input/general.py:268: [hint_c] basis_preview = None
+chemtools/programs/nwchem/input/general.py:271: [hint_c] basis_preview = resolve_basis_setup(
+chemtools/programs/nwchem/input/general.py:279: [hint_c] if not basis_preview["basis"]["all_elements_covered"]:
+chemtools/programs/nwchem/input/general.py:287: [hint_c] warnings.append(f"basis_preview_failed: {exc}")
+chemtools/programs/nwchem/input/general.py:314: [hint_c] "basis_preview": basis_preview,
+chemtools/programs/nwchem/input/geometry.py:231: [hint_d] MXn complexes (n=1..6) with symmetric placement, and linear chains.
+chemtools/programs/nwchem/input/geometry.py:248: [hint_b] _FALLBACK_R = 1.20  # Å, used when element not in table
+chemtools/programs/nwchem/input/geometry.py:251: [hint_b] return COVALENT_RADII.get(elem, _FALLBACK_R)
+chemtools/programs/nwchem/input/mcscf.py:84: [hint_b] fallback_active_orbitals = _coerce_api_int(parsed_settings.get("active_orbitals"))
+chemtools/programs/nwchem/input/mcscf.py:85: [hint_b] fallback_active_electrons = _coerce_api_int(parsed_settings.get("active_electrons"))
+chemtools/programs/nwchem/input/mcscf.py:86: [hint_b] fallback_inactive_shells = _coerce_api_int(parsed_settings.get("inactive_shells")) or 0
+chemtools/programs/nwchem/input/mcscf.py:87: [hint_b] if fallback_active_orbitals and fallback_active_electrons is not None:
+chemtools/programs/nwchem/input/mcscf.py:89: [hint_b] "active_electrons": fallback_active_electrons,
+chemtools/programs/nwchem/input/mcscf.py:90: [hint_b] "active_orbitals": fallback_active_orbitals,
+chemtools/programs/nwchem/input/mcscf.py:93: [hint_b] "closed_shell_count": fallback_inactive_shells,
+chemtools/programs/nwchem/launch.py:36: [slurm_ident] slurm_scheduler_defaults,
+chemtools/programs/nwchem/launch.py:121: [slurm_ident] def _slurm_installation(
+chemtools/programs/nwchem/launch.py:166: [slurm_ident] executor = "slurm"
+chemtools/programs/nwchem/launch.py:167: [slurm_ident] installation = _slurm_installation(profile)
+chemtools/programs/nwchem/launch.py:168: [slurm_ident] scheduler = slurm_scheduler_defaults(profile)
+chemtools/programs/nwchem/output.py:120: [hint_d] mos = _parse_mos_raw(output_path, contents, top_n=8)
+chemtools/programs/nwchem/output.py:156: [hint_d] mos = _parse_mos_raw(output_path, contents, top_n=8)
+chemtools/programs/nwchem/parse/freq.py:434: [hint_d] n_done_before_this_run = 0
+chemtools/programs/nwchem/parse/freq.py:436: [hint_d] # Count gradient evaluations in this run
+chemtools/programs/nwchem/parse/freq.py:638: [hint_b] return _extract_frequency_modes_fallback(contents)
+chemtools/programs/nwchem/parse/freq.py:1045: [hint_b] def _extract_frequency_modes_fallback(contents: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+chemtools/programs/nwchem/parse/tce.py:629: [hint_b] amp_stem = out_path.stem  # fallback: try output file stem
+chemtools/programs/nwchem/protocols.py:25: [hint_d] "description": "Single-point DFT energy evaluation",
+chemtools/programs/nwchem/runner.py:252: [slurm_ident] External Slurm jobs require both ``job_id`` and ``profile``.
+chemtools/programs/nwchem/runner.py:272: [slurm_ident] "each external Slurm job requires both profile and job_id"
+chemtools/programs/nwchem/strategy/active_space.py:68: [hint_d] mos                  — parsed MO payload (cheap version: top_n=10)
+chemtools/programs/nwchem/strategy/active_space.py:78: [hint_d] mos = parse_mos(scf_output_path, contents, top_n=10)
+chemtools/programs/nwchem/strategy/active_space.py:167: [hint_c] "to confirm the ordering anomaly before drafting TCE input."
+chemtools/programs/nwchem/strategy/active_space.py:180: [hint_c] "After confirming orbital character, draft the TCE input with the "
+chemtools/programs/nwchem/strategy/active_space.py:331: [hint_c] "Verify the frontier orbital characters and confirm the metal-centered "
+chemtools/programs/nwchem/strategy/active_space.py:344: [hint_c] "If the state mismatch is confirmed, a vectors swap on the SCF guess is the "
+chemtools/programs/nwchem/strategy/case_review.py:222: [hint_d] bullets.append("TCE next step: consider CCSD or CCSD(T) for higher accuracy")
+chemtools/programs/nwchem/strategy/diagnose.py:177: [slurm_ident] "INFO:", "WARNING: setrlimit", "slurm_script",
+chemtools/programs/nwchem/strategy/diagnose.py:407: [hint_d] mos = parse_mos(output_path, contents, top_n=8)
+chemtools/programs/nwchem/strategy/diagnose.py:732: [hint_c] preview = ", ".join(
+chemtools/programs/nwchem/strategy/diagnose.py:735: [hint_c] freq_text += f", leading vibrational {preview} cm^-1"
+chemtools/programs/nwchem/strategy/diagnose.py:737: [hint_c] imag_preview = ", ".join(
+chemtools/programs/nwchem/strategy/diagnose.py:740: [hint_c] freq_text += f", imaginary {imag_preview} cm^-1"
+chemtools/programs/nwchem/strategy/diagnose.py:1102: [hint_c] preview = ", ".join(f"{value:.2f}" for value in nonzero[:4])
+chemtools/programs/nwchem/strategy/diagnose.py:1103: [hint_c] text += f", leading frequencies {preview} cm^-1"
+chemtools/programs/nwchem/strategy/diagnose.py:1276: [hint_b] # Fallback: low-lying virtual metal d/f orbitals. In a wrong-occupation state
+chemtools/programs/nwchem/strategy/diagnose.py:1576: [hint_d] mos_data = parse_mos(output_path, contents, top_n=5)
+chemtools/programs/nwchem/strategy/hpc_resources.py:5: [slurm_ident] * detect_hpc_accounts     Discover available SLURM/PBS allocations
+chemtools/programs/nwchem/strategy/hpc_resources.py:11: [slurm_ident] given job size on a SLURM cluster.
+chemtools/programs/nwchem/strategy/hpc_resources.py:411: [SLURM] ``sinfo`` for current queue availability.
+chemtools/programs/nwchem/strategy/hpc_resources.py:416: [SLURM] check_queue: If True, run ``sinfo`` to check partition availability.
+chemtools/programs/nwchem/strategy/hpc_resources.py:477: [SLURM] ["sinfo", "-o", "%P %a %F %l", "--noheader"],
+chemtools/programs/nwchem/strategy/hpc_resources.py:548: [SLURM] queue_available = q_status.get("available", True)  # assume available if no sinfo
+chemtools/programs/nwchem/strategy/input_advisors.py:117: [hint_d] rec_idx, rec_reason = 0, "only one possible spin state for d%d" % d
+chemtools/programs/nwchem/strategy/input_advisors.py:119: [hint_d] rec_idx, rec_reason = 1, "strong-field ligands (C/N/P donors) favor low-spin"
+chemtools/programs/nwchem/strategy/input_advisors.py:121: [hint_d] rec_idx, rec_reason = 0, "weak-field ligands (halide/chalcogenide) favor high-spin"
+chemtools/programs/nwchem/strategy/input_advisors.py:123: [hint_d] rec_idx, rec_reason = 0, "defaulting to high-spin (Hund's rule); verify ligand field"
+chemtools/programs/nwchem/strategy/input_advisors.py:245: [hint_c] f"{', '.join(metals)}): a converged SCF does not confirm the spin ground "
+chemtools/programs/nwchem/strategy/input_advisors.py:524: [hint_d] "Add X2C with a DK-type basis if targeting high accuracy."
+chemtools/programs/nwchem/strategy/legacy_next_actions.py:72: [hint_c] "reason": "Confirm the spin ground state: scan candidate multiplicities and take "
+chemtools/programs/nwchem/strategy/legacy_next_actions.py:90: [hint_c] "reason": "SCF converged, but the spin state isn't verified — first confirm "
+chemtools/programs/nwchem/strategy/legacy_next_actions.py:98: [hint_c] "reason": "Then confirm this is the lowest spin state — a clean SCF converges "
+chemtools/programs/nwchem/strategy/legacy_next_actions.py:181: [hint_c] "reason": "Job ended without a confirmed success. Diagnose the output.",
+chemtools/programs/nwchem/strategy/legacy_next_actions.py:302: [hint_c] "orbital characters to confirm which SOMOs are ligand-centered."
+chemtools/programs/nwchem/strategy/legacy_next_actions.py:310: [hint_c] "reason": "If the frontier analysis confirms ligand-centered SOMOs, swap to fix.",
+chemtools/programs/nwchem/strategy/legacy_next_actions.py:335: [hint_c] "reason": "State looks plausible — confirm by inspecting the SOMO characters.",
+chemtools/programs/nwchem/strategy/legacy_next_actions.py:353: [hint_c] "state check tool to confirm and route recovery."
+chemtools/programs/nwchem/strategy/legacy_next_actions.py:367: [hint_c] "Open-shell metal complex — confirm the SOMO characters are "
+chemtools/programs/nwchem/strategy/legacy_next_actions.py:418: [hint_c] "reason": "SCF/DFT energy completed — confirm orbital ordering before trusting the result.",
+chemtools/programs/nwchem/strategy/legacy_next_actions.py:480: [hint_c] f"confirm the final state is what was requested."
+chemtools/programs/nwchem/strategy/legacy_next_actions.py:505: [hint_b] "reason": "Could not detect freq progress markers — fall back to task-level parsing.",
+chemtools/programs/nwchem/strategy/legacy_next_actions.py:552: [hint_c] "reason": "Job completed — run full case analysis to confirm and pick next step.",
+chemtools/programs/nwchem/strategy/legacy_next_actions.py:687: [hint_c] "fetch dominant_character from the .out to confirm whether a swap "
+chemtools/programs/nwchem/strategy/legacy_next_actions.py:696: [hint_c] "reason": "After confirming ordering, run the TCE setup orchestrator to draft the input with correct freeze + swap_list.",
+chemtools/programs/nwchem/strategy/legacy_next_actions.py:784: [hint_c] + ". Run full case analysis on the candidate to confirm and pick the next step."
+chemtools/programs/nwchem/strategy/legacy_next_actions.py:834: [hint_b] "reason": "If the follow-up strategy fails, fall back to the best frame extracted from the trajectory.",
+chemtools/programs/nwchem/strategy/mcscf_active_space.py:43: [hint_d] mos = parse_mos(output_path, contents, top_n=8)
+chemtools/programs/nwchem/strategy/plausibility.py:60: [hint_b] fallback_r = 1.5  # Å — used when element not in radii table
+chemtools/programs/nwchem/strategy/plausibility.py:63: [hint_b] ri = _COVALENT_RADII.get(atoms[i], fallback_r)
+chemtools/programs/nwchem/strategy/plausibility.py:66: [hint_b] rj = _COVALENT_RADII.get(atoms[j], fallback_r)
+chemtools/programs/nwchem/strategy/plausibility.py:202: [hint_b] # Fallback: cross product of first two edges
+chemtools/programs/nwchem/strategy/plausibility.py:276: [hint_b] # Fall back: parse from trajectory directly
+chemtools/programs/nwchem/strategy/plausibility.py:327: [hint_d] flag = f"isolated: CN=0"

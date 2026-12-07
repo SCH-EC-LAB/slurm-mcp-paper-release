@@ -1,0 +1,187 @@
+harnessfoam/agents/graph.py:41: [hint_d] from harnessfoam.reference_benchmarks import evaluate_reference_case
+harnessfoam/agents/graph.py:198: [slurm_ident] # HPC / Slurm Execution
+harnessfoam/agents/graph.py:202: [slurm_ident] # 1. Generate Slurm script
+harnessfoam/agents/graph.py:204: [slurm_ident] slurm_script = generate_hpc_script(state['prompt'], llm_kwargs=llm_kwargs,
+harnessfoam/agents/graph.py:206: [slurm_ident] state['logs']['slurm_script'] = slurm_script
+harnessfoam/agents/graph.py:208: [slurm_ident] slurm_path = os.path.join(state['case_dir'], "Allrun.slurm")
+harnessfoam/agents/graph.py:209: [slurm_ident] with open(slurm_path, "w", newline="\n", encoding="utf-8") as f:
+harnessfoam/agents/graph.py:210: [slurm_ident] f.write(slurm_script)
+harnessfoam/agents/graph.py:218: [slurm_ident] job_id = await hpc_client.submit_job(remote_dir, "Allrun.slurm")
+harnessfoam/agents/graph.py:277: [hint_d] benchmark_ok, benchmark_metrics, benchmark_errors = evaluate_reference_case(
+harnessfoam/agents/graph.py:280: [hint_d] state['logs']['benchmark_metrics'] = benchmark_metrics
+harnessfoam/agents/graph.py:283: [hint_d] if not benchmark_ok:
+harnessfoam/agents/graph.py:284: [hint_d] metric_errors.extend([f"Reference benchmark: {error}" for error in benchmark_errors])
+harnessfoam/agents/llm_config.py:99: [hint_b] # Fallback to basic stripping if bracket extraction failed or returned nothing valid
+harnessfoam/agents/meshing.py:93: [hint_b] # Fallback mechanism
+harnessfoam/agents/reviewer.py:80: [hint_d] """Execute VLM to visually inspect the physical accuracy of the rendered output."""
+harnessfoam/agents/runner.py:12: [slurm_ident] class SlurmScriptResult(BaseModel):
+harnessfoam/agents/runner.py:13: [slurm_ident] script_content: str = Field(description="The complete Slurm submission script content")
+harnessfoam/agents/runner.py:22: [slurm_ident] Generate a Slurm script based on the provided user requirement.
+harnessfoam/agents/runner.py:31: [slurm_ident] chain = create_structured_chain(llm, prompt, SlurmScriptResult)
+harnessfoam/agents/runner.py:35: [slurm_ident] """Execute the runner agent to generate a slurm script if HPC is requested."""
+harnessfoam/agents/runner.py:37: [slurm_ident] if "hpc" not in prompt_text.lower() and "slurm" not in prompt_text.lower() and "cluster" not in prompt_text.lower():
+harnessfoam/agents/runner.py:38: [slurm_ident] return "# Local run, no Slurm script needed.\n# Done."
+harnessfoam/agents/runner.py:46: [hint_b] # Fallback script
+harnessfoam/agents/runner.py:47: [SLURM] return "#!/bin/bash\n#SBATCH -N 1\n#SBATCH -n 32\n./Allrun -parallel"
+harnessfoam/api/mcp_server.py:3: [MCP] from mcp.server.fastmcp import FastMCP
+harnessfoam/api/mcp_server.py:7: [MCP] # Create the FastMCP server
+harnessfoam/api/mcp_server.py:8: [MCP] mcp = FastMCP("HarnessFOAM")
+harnessfoam/api/mcp_server.py:10: [MCP] @mcp.tool()
+harnessfoam/api/mcp_server.py:17: [MCP] @mcp.tool()
+harnessfoam/api/mcp_server.py:25: [MCP] @mcp.tool()
+harnessfoam/api/mcp_server.py:33: [MCP] @mcp.tool()
+harnessfoam/api/mcp_server.py:34: [hint_d] async def run_cavity_benchmark(output_dir: str = "tmp_mcp_cavity") -> str:
+harnessfoam/api/mcp_server.py:35: [hint_d] """Run the deterministic OpenFOAM 13 cavity smoke benchmark."""
+harnessfoam/api/mcp_server.py:37: [hint_d] from harnessfoam.benchmark import run_cavity_smoke
+harnessfoam/api/mcp_server.py:40: [MCP] @mcp.tool()
+harnessfoam/api/mcp_server.py:41: [hint_d] async def run_cavity_repair_benchmark(output_dir: str = "tmp_mcp_cavity_repair", execute: bool = False) -> str:
+harnessfoam/api/mcp_server.py:42: [hint_c] """Inject a cavity patch error, preview/apply a deterministic fix, and revalidate it."""
+harnessfoam/api/mcp_server.py:47: [MCP] @mcp.tool()
+harnessfoam/api/mcp_server.py:54: [MCP] @mcp.tool()
+harnessfoam/api/mcp_server.py:64: [MCP] @mcp.tool()
+harnessfoam/api/mcp_server.py:102: [hint_d] f"Benchmark Metrics: {logs.get('benchmark_metrics', {})}\n"
+harnessfoam/api/mcp_server.py:112: [MCP] """Starts the FastMCP server using stdio transport."""
+harnessfoam/api/routes.py:134: [hint_c] return {"error": "Binary files are not supported for preview.", "content": ""}
+harnessfoam/api/routes.py:203: [hint_c] confirm: bool = False
+harnessfoam/api/routes.py:210: [hint_c] confirm: bool = False
+harnessfoam/api/routes.py:214: [hint_c] confirm: bool = False
+harnessfoam/api/routes.py:220: [hint_c] confirm: bool = False
+harnessfoam/api/routes.py:230: [hint_c] return clear_memory(req.case_dir, req.agent, confirm=req.confirm)
+harnessfoam/api/routes.py:236: [hint_c] base=req.base, confirm=req.confirm)
+harnessfoam/api/routes.py:258: [hint_c] try: return apply_patch(req.path, req.content, confirm=req.confirm)
+harnessfoam/api/routes.py:268: [hint_d] from harnessfoam.assistant_tools import run_cavity_benchmark
+harnessfoam/api/routes.py:269: [hint_d] return run_cavity_benchmark(output_dir)
+harnessfoam/api/routes.py:271: [hint_d] @router.get("/api/benchmark/interface-matrix")
+harnessfoam/api/routes.py:272: [hint_d] def benchmark_interface_matrix(include_tutorials: bool = False):
+harnessfoam/api/routes.py:273: [hint_d] from harnessfoam.benchmark_matrix import run_interface_matrix
+harnessfoam/api/routes.py:286: [hint_c] return run_cavity_repair_scenario(req.output_dir, confirm=req.confirm, execute=req.execute)
+harnessfoam/api/server.py:249: [slurm_ident] if "./Allrun" in content or "Local run, no Slurm script needed" in content or "WM_PROJECT_DIR" not in content:
+harnessfoam/api/server.py:538: [hint_d] response_payload["benchmark_metrics"] = final_state.get("logs", {}).get("benchmark_metrics", {})
+harnessfoam/assistant_tools.py:49: [hint_c] def apply_patch(path: str, content: str, repo_root: str | None = None, *, confirm: bool = False) -> dict:
+harnessfoam/assistant_tools.py:53: [hint_c] if not confirm:
+harnessfoam/assistant_tools.py:54: [hint_c] return {"status": "REQUIRES_CONFIRMATION", "path": path,
+harnessfoam/assistant_tools.py:55: [hint_c] "message": "Explicit confirmation is required before writing.", "diff": diff[:20000]}
+harnessfoam/assistant_tools.py:72: [hint_d] def run_cavity_benchmark(output_dir: str = "tmp_assistant_cavity") -> dict:
+harnessfoam/assistant_tools.py:73: [hint_d] from harnessfoam.benchmark import run_cavity_smoke
+harnessfoam/assistant_tools.py:91: [hint_d] if lower in {"/benchmark cavity", "run cavity benchmark", "run cavity case"}:
+harnessfoam/assistant_tools.py:92: [hint_d] return {"tool": "run_cavity_benchmark", "result": run_cavity_benchmark(output_dir)}
+harnessfoam/benchmark.py:1: [hint_d] """Reproducible, LLM-free OpenFOAM 13 smoke benchmark."""
+harnessfoam/benchmark.py:21: [hint_d] write_manifest(str(case_dir), runtime="WSL" if shutil.which("wsl") else "Native", source="cavity-smoke-benchmark")
+harnessfoam/benchmark.py:33: [hint_d] return {"status": "UNSUPPORTED", "error": "OpenFOAM 13 smoke benchmark requires WSL on Windows"}
+harnessfoam/benchmark_matrix.py:7: [hint_d] # CLI surface: the same registry used by ``harnessfoam benchmark``.
+harnessfoam/benchmark_matrix.py:22: [MCP] from harnessfoam.api.mcp_server import mcp
+harnessfoam/benchmark_report.py:1: [hint_d] """Portable JSON reports for interface and tutorial benchmark runs."""
+harnessfoam/benchmark_report.py:7: [hint_d] def write_benchmark_report(payload: dict[str, Any], path: str = "benchmark_report.json") -> str:
+harnessfoam/cases/__init__.py:1: [hint_b] """Built-in deterministic OpenFOAM cases used only as offline fallbacks."""
+harnessfoam/cases/cavity.py:1: [hint_b] """Small valid 2-D icoFoam cavity fallback."""
+harnessfoam/cavity_repair.py:12: [hint_c] def run_cavity_repair_scenario(output_dir: str, *, execute: bool = False, confirm: bool = True) -> dict:
+harnessfoam/cavity_repair.py:28: [hint_c] preview = apply_patch("0/U", files["0/U"], str(root), confirm=False)
+harnessfoam/cavity_repair.py:29: [hint_c] applied = apply_patch("0/U", files["0/U"], str(root), confirm=confirm)
+harnessfoam/cavity_repair.py:30: [hint_c] repaired_ok, repaired_errors = validate_case_files(str(root), _plan()) if confirm else (False, ["Repair not confirmed yet"])
+harnessfoam/cavity_repair.py:33: [hint_c] "suggestions": suggestions, "diff": preview.get("diff", ""),
+harnessfoam/cavity_repair.py:37: [hint_d] from harnessfoam.benchmark import run_cavity_smoke
+harnessfoam/cavity_repair.py:38: [hint_d] result["benchmark"] = run_cavity_smoke(str(root))
+harnessfoam/cli.py:75: [hint_d] benchmark_parser = subparsers.add_parser("benchmark", help="Run deterministic OpenFOAM 13 benchmark regressions")
+harnessfoam/cli.py:76: [hint_d] benchmark_parser.add_argument("--tutorial", choices=["cavity", "pitzDaily", "damBreak", "shockTube", "all"], default="all")
+harnessfoam/cli.py:77: [hint_d] benchmark_parser.add_argument("--report", default="", help="Write machine-readable JSON report to this path")
+harnessfoam/cli.py:85: [MCP] from harnessfoam.api.mcp_server import start_mcp
+harnessfoam/cli.py:87: [hint_d] elif args.command == "benchmark":
+harnessfoam/cli.py:93: [hint_d] from harnessfoam.benchmark_report import write_benchmark_report
+harnessfoam/cli.py:94: [hint_d] print(f"Report: {write_benchmark_report(report, args.report)}")
+harnessfoam/cli.py:97: [hint_b] # Fallback for old positional usage or explicit run command
+harnessfoam/core/hpc.py:68: [slurm_ident] async def submit_job(self, remote_case_dir: str, script_name: str = "Allrun.slurm") -> str:
+harnessfoam/core/hpc.py:69: [SLURM] """Run sbatch on the remote directory and return the Job ID."""
+harnessfoam/core/hpc.py:71: [SLURM] cmd = f"cd {remote_case_dir} && sbatch {script_name}"
+harnessfoam/core/hpc.py:76: [SLURM] raise RuntimeError(f"sbatch failed: {res.stderr}")
+harnessfoam/core/hpc.py:85: [SLURM] raise RuntimeError(f"Could not parse job ID from sbatch output: {res.stdout}")
+harnessfoam/core/hpc.py:88: [SLURM] """Poll squeue and stream tail -f slurm-{job_id}.out via SSH."""
+harnessfoam/core/hpc.py:89: [slurm_ident] log_file = f"{remote_case_dir}/slurm-{job_id}.out"
+harnessfoam/core/hpc.py:100: [SLURM] squeue_res = await conn.run(f"squeue -j {job_id} -h -O state")
+harnessfoam/core/hpc.py:104: [SLURM] logger.warning(f"Job {job_id} not found in squeue and no log file created.")
+harnessfoam/core/hpc.py:132: [SLURM] # Poll squeue to know when to stop
+harnessfoam/core/hpc.py:135: [SLURM] squeue_res = await conn.run(f"squeue -j {job_id} -h -O state")
+harnessfoam/core/hpc.py:137: [SLURM] # Job is no longer in squeue, it has finished
+harnessfoam/core/hpc.py:145: [SLURM] # Get final exit code from sacct or just assume 0 if completed
+harnessfoam/core/hpc.py:147: [SLURM] # Real implementation could check `sacct -j {job_id} -o ExitCode -P -n`
+harnessfoam/core/mcp_server.py:4: [MCP] from mcp.server.fastmcp import FastMCP
+harnessfoam/core/mcp_server.py:6: [MCP] app = FastMCP("HarnessFOAM-MCP")
+harnessfoam/core/mcp_server.py:54: [slurm_ident] """Generates a job submission script (e.g., Slurm) for a high-performance computing cluster."""
+harnessfoam/evaluation.py:1: [hint_d] """Reproducible evaluation summaries for benchmark and optimization runs."""
+harnessfoam/github_feedback.py:1: [hint_c] """Explicit-confirmation GitHub feedback bridge for the assistant."""
+harnessfoam/github_feedback.py:6: [hint_c] def create_feedback(*, kind: str, title: str, body: str, confirm: bool = False,
+harnessfoam/github_feedback.py:11: [hint_c] if not confirm:
+harnessfoam/github_feedback.py:12: [hint_c] return {"status": "REQUIRES_CONFIRMATION", "kind": kind, "title": title, "body": body}
+harnessfoam/main.py:1: [MCP] from harnessfoam.core.mcp_server import app
+harnessfoam/main.py:4: [MCP] # FastMCP owns the current MCP stdio transport and initialization flow.
+harnessfoam/memory.py:91: [hint_c] def clear_memory(case_dir: str, agent: str | None = None, *, confirm: bool = False) -> dict[str, Any]:
+harnessfoam/memory.py:92: [hint_c] if not confirm:
+harnessfoam/memory.py:93: [hint_c] return {"status": "REQUIRES_CONFIRMATION"}
+harnessfoam/optimization.py:11: [hint_d] from harnessfoam.evaluation import summarize_runs
+harnessfoam/optimization.py:83: [hint_d] return {"status": "COMPLETED", "objective": objective, "direction": direction, "count": len(runs), "best": best, "evaluation": summarize_runs(runs), "sensitivity": analyze_sensitivity(runs, parameters, objective), "runs"
+harnessfoam/physics_validation.py:3: [hint_d] These checks are intentionally conservative. They do not replace a benchmark
+harnessfoam/reference_benchmarks.py:5: [hint_d] def evaluate_reference_case(prompt: str, runtime: Dict[str, object], physics: Dict[str, object], benchmark: str = "") -> Tuple[bool, Dict[str, object], List[str]]:
+harnessfoam/reference_benchmarks.py:8: [hint_d] if benchmark != "cavity" and "cavity" not in text and "lid driven" not in text and "lid-driven" not in text:
+harnessfoam/reference_benchmarks.py:9: [hint_d] return True, {"status": "SKIPPED", "benchmark": "none"}, []
+harnessfoam/reference_benchmarks.py:20: [hint_d] result = {"status": "PASSED" if score == 1.0 else "FAILED", "benchmark": "cavity", "score": score, "checks": checks}
+harnessfoam/validation.py:62: [hint_c] errors.append("Unable to confirm solver application")
+harnessfoam/validation.py:135: [hint_c] errors.append(f"OpenFOAM runtime version {expected_version} was not confirmed in solver log")
+harnessfoam/web/app.js:15: [hint_c] const repairPreviewBtn = document.getElementById("assistant-repair-preview");
+harnessfoam/web/app.js:28: [hint_d] const response = await fetch('/api/benchmark/interface-matrix');
+harnessfoam/web/app.js:42: [hint_c] async function assistantRepair(confirm, execute) {
+harnessfoam/web/app.js:45: [hint_c] const button = execute ? repairRunBtn : (confirm ? repairApplyBtn : repairPreviewBtn);
+harnessfoam/web/app.js:46: [hint_c] if (button) { button.disabled = true; button.textContent = execute ? "Running..." : (confirm ? "Applying..." : "Analyzing..."); }
+harnessfoam/web/app.js:50: [hint_c] body: JSON.stringify({output_dir: repairOutputDir, confirm, execute})
+harnessfoam/web/app.js:54: [hint_c] appendLog(`<span class="info">Assistant repair ${confirm ? (execute ? "regression" : "confirmation") : "preview"}: ${result.status || "UNKNOWN"}</span>`);
+harnessfoam/web/app.js:55: [hint_c] if (!confirm && result.patch_status === "REQUIRES_CONFIRMATION") repairApplyBtn.disabled = false;
+harnessfoam/web/app.js:56: [hint_c] if (confirm && result.patch_status === "APPLIED") repairRunBtn.disabled = false;
+harnessfoam/web/app.js:61: [hint_c] if (repairPreviewBtn) { repairPreviewBtn.disabled = false; repairPreviewBtn.textContent = "Analyze & Preview"; }
+harnessfoam/web/app.js:62: [hint_c] if (repairApplyBtn && repairApplyBtn.disabled === false) repairApplyBtn.textContent = "Confirm Fix";
+harnessfoam/web/app.js:67: [hint_c] if (repairPreviewBtn) repairPreviewBtn.addEventListener("click", () => assistantRepair(false, false));
+harnessfoam/web/app.js:102: [hint_d] const evaluation = result.evaluation || {};
+harnessfoam/web/app.js:103: [hint_d] appendLog(`<span class="info" style="color:#10b981">AI Optimization complete: ${evaluation.passed ?? 0}/${evaluation.total ?? 0} passed.</span>`);
+harnessfoam/web/app.js:144: [hint_d] const evaluation = result.evaluation || {};
+harnessfoam/web/app.js:145: [hint_d] appendLog(`<span class="info" style="color:#10b981">Optimization complete: ${evaluation.passed ?? 0}/${evaluation.total ?? 0} passed, success rate ${(100 * (evaluation.success_rate ?? 0)).toFixed(1)}%</span>`);
+harnessfoam/web/app.js:414: [hint_b] if (memoryGrid) Object.entries(defaultMemoryLimits).forEach(([agent, fallback]) => {
+harnessfoam/web/app.js:416: [hint_b] row.innerHTML = `${agent}<input type="number" min="256" max="20000" data-memory-agent="${agent}" value="${savedMemoryLimits[agent] || fallback}">`;
+harnessfoam/web/app.js:706: [hint_c] if (!confirm("You have unsaved changes. Are you sure you want to discard them and close?")) {
+harnessfoam/web/app.js:856: [hint_c] if (!confirm(`Are you sure you want to delete ${item.name}?`)) return;
+harnessfoam/web/app.js:1520: [hint_b] // fallback if marked fails to load
+harnessfoam/web/app.js:1521: [hint_b] let fallback = text.replace(/<think>([\s\S]*?)<\/think>/g, '<details class="think-block"><summary>🧠 Thinking Process</summary><div class="think-content">$1</div></details>');
+harnessfoam/web/app.js:1522: [hint_b] if (fallback.includes("<think>") && !fallback.includes("</think>")) {
+harnessfoam/web/app.js:1523: [hint_b] fallback = fallback.replace(/<think>([\s\S]*)/g, '<details class="think-block" open><summary>🧠 Thinking Process</summary><div class="think-content">$1</div></details>');
+harnessfoam/web/app.js:1525: [hint_b] return fallback.replace(/\n/g, "<br>");
+run_demo.py:18: [slurm_ident] "prompt": "Perform a 2D incompressible lid driven cavity flow. I need a blockMesh configuration. Also generate an HPC slurm script for Perlmutter and visualize the velocity magnitude."
+run_demo.py:86: [slurm_ident] print("Slurm Script generated:")
+run_demo.py:87: [slurm_ident] print(logs.get('slurm_script', 'None'))
+tests/cases/test_advanced_cases.py:2: [hint_d] This module contains 10 advanced multi-physics benchmark test cases for the HarnessFOAM framework.
+tests/cases/test_cases.py:12: [hint_b] # The system will gracefully fall back to default generation if API fails or lacks keys
+tests/test_optimizer.py:27: [hint_d] "evaluation": {"passed": 2, "total": 2, "success_rate": 1.0}
+tests/unit/test_assistant_repair_api.py:6: [hint_c] def test_web_repair_api_preview_requires_confirmation(tmp_path):
+tests/unit/test_assistant_repair_api.py:8: [hint_c] assert result["patch_status"] == "REQUIRES_CONFIRMATION"
+tests/unit/test_assistant_repair_api.py:12: [hint_c] def test_web_repair_api_confirmation_and_regression(tmp_path, monkeypatch):
+tests/unit/test_assistant_repair_api.py:14: [hint_c] result = assistant_repair(AssistantRepairRequest(output_dir=case_dir, confirm=True))
+tests/unit/test_assistant_repair_api.py:19: [hint_d] # covered by the CLI benchmark and the dedicated cavity E2E test.
+tests/unit/test_assistant_repair_api.py:20: [hint_c] result = assistant_repair(AssistantRepairRequest(output_dir=case_dir, confirm=True, execute=False))
+tests/unit/test_assistant_security.py:9: [hint_c] apply_patch(".env", "SECRET=y", str(tmp_path), confirm=True)
+tests/unit/test_assistant_tools.py:4: [hint_c] def test_patch_requires_confirmation(tmp_path):
+tests/unit/test_assistant_tools.py:6: [hint_c] result = apply_patch("x.txt", "new", repo_root=str(tmp_path), confirm=False)
+tests/unit/test_assistant_tools.py:7: [hint_c] assert result["status"] == "REQUIRES_CONFIRMATION"
+tests/unit/test_assistant_tools.py:12: [hint_c] result = apply_patch("x.txt", "new", repo_root=str(tmp_path), confirm=True)
+tests/unit/test_assistant_tools.py:20: [hint_c] def test_cavity_repair_preview_does_not_apply(tmp_path):
+tests/unit/test_assistant_tools.py:21: [hint_c] result = run_cavity_repair_scenario(str(tmp_path / "repair"), confirm=False)
+tests/unit/test_assistant_tools.py:23: [hint_c] assert result["patch_status"] == "REQUIRES_CONFIRMATION"
+tests/unit/test_assistant_tools.py:26: [hint_c] def test_cavity_repair_confirmation_repairs_case(tmp_path):
+tests/unit/test_assistant_tools.py:27: [hint_c] result = run_cavity_repair_scenario(str(tmp_path / "repair"), confirm=True)
+tests/unit/test_benchmark_matrix.py:1: [hint_d] from harnessfoam.benchmark_matrix import run_interface_matrix
+tests/unit/test_benchmark_matrix.py:8: [MCP] assert result["mcp"]["server"] == "FastMCP"
+tests/unit/test_benchmark_report.py:2: [hint_d] from harnessfoam.benchmark_report import write_benchmark_report
+tests/unit/test_benchmark_report.py:4: [hint_d] def test_write_benchmark_report(tmp_path):
+tests/unit/test_benchmark_report.py:5: [hint_d] path = write_benchmark_report({"status": "PASSED"}, str(tmp_path / "benchmark_report.json"))
+tests/unit/test_evaluation.py:1: [hint_d] from harnessfoam.evaluation import summarize_runs
+tests/unit/test_evaluation.py:4: [hint_d] def test_evaluation_report_counts_success_and_failures():
+tests/unit/test_evaluation.py:7: [hint_c] {"status": "FAILED", "objective": None, "errors": ["OpenFOAM runtime version 13 was not confirmed"]},
+tests/unit/test_evaluation.py:10: [hint_c] assert report["failure_types"]["OpenFOAM runtime version 13 was not confirmed"] == 1
+tests/unit/test_mcp_apply_fix.py:4: [MCP] from harnessfoam.core import mcp_server
+tests/unit/test_mcp_apply_fix.py:12: [MCP] result = asyncio.run(mcp_server.apply_fix(case_id, [{"path": "system/controlDict", "content": "FoamFile;"}]))
+tests/unit/test_mcp_apply_fix.py:16: [MCP] rejected = asyncio.run(mcp_server.apply_fix(case_id, [{"path": "../../escape", "content": "bad"}]))
+tests/unit/test_reference_benchmarks.py:1: [hint_d] from harnessfoam.reference_benchmarks import evaluate_reference_case

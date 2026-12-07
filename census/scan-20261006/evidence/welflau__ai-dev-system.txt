@@ -1,0 +1,600 @@
+backend/_test_chat_actions.py:29: [hint_c] # === Test 1: ConfirmRequirementAction ===
+backend/_test_chat_actions.py:30: [hint_c] from actions.chat.confirm_requirement import ConfirmRequirementAction
+backend/_test_chat_actions.py:31: [hint_c] print("=== Test 1: ConfirmRequirementAction ===")
+backend/_test_chat_actions.py:32: [hint_c] result = await ConfirmRequirementAction().run({
+backend/_test_chat_actions.py:41: [hint_c] assert result.data["type"] == "confirm_requirement"
+backend/_test_chat_actions.py:45: [hint_c] # === Test 2: ConfirmBugAction ===
+backend/_test_chat_actions.py:46: [hint_c] from actions.chat.confirm_bug import ConfirmBugAction
+backend/_test_chat_actions.py:47: [hint_c] print("=== Test 2: ConfirmBugAction ===")
+backend/_test_chat_actions.py:48: [hint_c] result = await ConfirmBugAction().run({
+backend/_test_chat_actions.py:55: [hint_c] assert result.data["type"] == "confirm_bug"
+backend/_test_chat_agent.py:45: [hint_c] assert "confirm_requirement" in names
+backend/_test_chat_agent.py:72: [hint_c] # 调 confirm_requirement：不写库，只返回卡片
+backend/_test_chat_agent.py:73: [hint_c] result_json = await executor.execute("confirm_requirement", {
+backend/_test_chat_agent.py:79: [hint_c] print(f"confirm_requirement 返回: {result}")
+backend/_test_chat_agent.py:80: [hint_c] assert result["type"] == "confirm_requirement"
+backend/_test_chat_agent.py:86: [hint_c] result2_json = await executor.execute("confirm_requirement", {
+backend/_test_chat_agent.py:97: [hint_c] # 调一个低优先级的（如 close → tier 3），验证不会覆盖 tier 1 的 confirm_requirement
+backend/_test_chat_agent.py:98: [hint_c] # 构造一个直接往 executor 里填结果的场景：先 close 再 confirm，确认 confirm 胜
+backend/_test_chat_agent.py:101: [hint_c] # 改用直接读: 模拟 close_requirement 结果不存在（返回 error 即可）, 然后调 confirm
+backend/_test_chat_agent.py:102: [hint_c] _ = await executor_chain.execute("confirm_requirement", {
+backend/_test_chat_agent.py:108: [hint_c] assert executor_chain.primary_action_result["type"] == "confirm_requirement", \
+backend/_test_e2e_agent.py:52: [hint_c] # Test 2: 识别需求（应触发 confirm_requirement）
+backend/_test_fallback.py:6: [hint_b] 运行：cd backend && PYTHONIOENCODING=utf-8 python _test_fallback.py
+backend/_test_fallback.py:33: [hint_b] raise RuntimeError("[P3-3 fallback test] 人为注入的异常，模拟新路径失败")
+backend/_test_fallback.py:54: [hint_b] # 4. 验证 fallback 日志落盘了
+backend/_test_fallback.py:55: [hint_b] fallback_logs = await db.fetch_all(
+backend/_test_fallback.py:56: [hint_b] "SELECT * FROM ticket_logs WHERE project_id = ? AND action = 'chat_fallback' ORDER BY created_at DESC LIMIT 3",
+backend/_test_fallback.py:59: [hint_b] print(f"=== Fallback 日志记录数：{len(fallback_logs)} ===")
+backend/_test_fallback.py:60: [hint_b] for log in fallback_logs[:1]:
+backend/_test_fallback.py:62: [hint_b] assert len(fallback_logs) >= 1, "fallback 日志未写入 ticket_logs！"
+backend/_test_fallback.py:63: [hint_b] print("✅ fallback 已记录到 ticket_logs\n")
+backend/_test_harness_p2.py:62: [hint_c] all_confirm_results = []
+backend/_test_harness_p2.py:199: [hint_c] all_confirm_results = []
+backend/_test_harness_p3.py:128: [hint_c] async def test_gate_check_approve(fresh_gate, monkeypatch, patched_db):
+backend/_test_harness_p3.py:130: [hint_c] monkeypatch.setattr("permissions.gate.APPROVAL_TIMEOUT_SECONDS", 5)
+backend/_test_harness_p3.py:133: [hint_c] async def _approve_later():
+backend/_test_harness_p3.py:140: [hint_c] task = asyncio.create_task(_approve_later())
+backend/_test_harness_p3.py:155: [hint_c] monkeypatch.setattr("permissions.gate.APPROVAL_TIMEOUT_SECONDS", 5)
+backend/_test_harness_p3.py:178: [hint_c] monkeypatch.setattr("permissions.gate.APPROVAL_TIMEOUT_SECONDS", 0.2)
+backend/_test_harness_p3.py:195: [hint_c] monkeypatch.setattr("permissions.gate.APPROVAL_TIMEOUT_SECONDS", 0.1)
+backend/_test_harness_p3.py:249: [hint_c] json={"approved": True},
+backend/_test_mcp_client.py:5: [MCP] 1. 配置加载：mcp_servers.json 解析正确，disabled 条目不会启动
+backend/_test_mcp_client.py:23: [MCP] cfg_path = Path(td) / "mcp_servers.json"
+backend/_test_mcp_client.py:59: [hint_c] assert _parse_tool_name("confirm_requirement") is None
+backend/_test_mcp_client.py:69: [MCP] cfg_path = Path(td) / "mcp_servers.json"
+backend/_test_mcp_client.py:74: [hint_c] assert client.is_mcp_tool("confirm_requirement") is False
+backend/_test_mcp_client.py:85: [MCP] cfg_path = Path(td) / "mcp_servers.json"
+backend/_test_mcp_client.py:106: [MCP] """mcp_servers.json 不存在时 client 仍可实例化"""
+backend/_test_reflection.py:78: [hint_b] async def test_llm_failure_fallback():
+backend/_test_reflection.py:165: [hint_b] await test_llm_failure_fallback()
+backend/_test_self_consistency.py:8: [hint_b] 4. Judge LLM 失败 → fallback 到候选 0 + fallback=True
+backend/_test_self_consistency.py:74: [hint_d] n=3, temperature=0.8, max_tokens=200, task_desc="挑选最优",
+backend/_test_self_consistency.py:78: [hint_b] assert info["fallback"] is False
+backend/_test_self_consistency.py:97: [hint_d] _make_node_factory(), req="dummy", llm=fake_llm, n=3, max_tokens=200,
+backend/_test_self_consistency.py:116: [hint_d] _make_node_factory(), req="x", llm=fake_llm, n=3, max_tokens=100,
+backend/_test_self_consistency.py:124: [hint_b] async def test_judge_fallback():
+backend/_test_self_consistency.py:136: [hint_d] _make_node_factory(), req="x", llm=fake_llm, n=2, max_tokens=100,
+backend/_test_self_consistency.py:138: [hint_b] assert info["fallback"] is True
+backend/_test_self_consistency.py:140: [hint_b] assert best.instruct_content.label == "A"  # fallback 候选 0
+backend/_test_self_consistency.py:141: [hint_b] print("✅ Test 4 judge 失败 fallback 通过")
+backend/_test_self_consistency.py:163: [hint_d] _make_node_factory(), req="r", llm=_FakeLLM(), n=3, max_tokens=100,
+backend/_test_self_consistency.py:178: [hint_b] await test_judge_fallback()
+backend/_test_session_logger.py:131: [hint_d] N = 100
+backend/_test_v019_action_state.py:58: [hint_c] _banner("2. 准备项目 + 两条 assistant 消息（propose_ue_framework + confirm_requirement）")
+backend/_test_v019_action_state.py:77: [hint_c] "type": "confirm_requirement",
+backend/actions/chat/close_requirement.py:87: [hint_c] # 前端检测到 type=confirm_close_requirement 时显示确认按钮
+backend/actions/chat/close_requirement.py:95: [hint_c] "type": "confirm_close_requirement",
+backend/actions/chat/confirm_bug.py:2: [hint_c] ConfirmBugAction — 识别到 BUG 上报时，返回前端展示的确认卡片
+backend/actions/chat/confirm_bug.py:4: [hint_c] 与 ConfirmRequirementAction 的区别：
+backend/actions/chat/confirm_bug.py:16: [hint_c] class ConfirmBugAction(ActionBase):
+backend/actions/chat/confirm_bug.py:20: [hint_c] return "confirm_bug"
+backend/actions/chat/confirm_bug.py:74: [hint_c] "type": "confirm_bug",
+backend/actions/chat/confirm_project.py:2: [hint_c] ConfirmProjectAction — 识别到用户想新建项目时，返回前端展示的确认卡片
+backend/actions/chat/confirm_project.py:8: [hint_c] - ConfirmProjectAction 只生成草稿卡片，不碰 Git、不碰数据库
+backend/actions/chat/confirm_project.py:9: [hint_c] - CreateProjectAction 真正落库（用户在前端点击确认后，由 /confirm-create-project 端点触发）
+backend/actions/chat/confirm_project.py:19: [hint_c] class ConfirmProjectAction(ActionBase):
+backend/actions/chat/confirm_project.py:23: [hint_c] return "confirm_project"
+backend/actions/chat/confirm_project.py:149: [hint_c] "type": "confirm_project",
+backend/actions/chat/confirm_project.py:198: [hint_c] "type": "confirm_project",
+backend/actions/chat/confirm_requirement.py:2: [hint_c] ConfirmRequirementAction / ConfirmRequirementsBatchAction
+backend/actions/chat/confirm_requirement.py:15: [hint_c] class ConfirmRequirementAction(ActionBase):
+backend/actions/chat/confirm_requirement.py:19: [hint_c] return "confirm_requirement"
+backend/actions/chat/confirm_requirement.py:69: [hint_c] "type": "confirm_requirement",
+backend/actions/chat/confirm_requirement.py:77: [hint_c] class ConfirmRequirementsBatchAction(ActionBase):
+backend/actions/chat/confirm_requirement.py:82: [hint_c] return "confirm_requirements_batch"
+backend/actions/chat/confirm_requirement.py:96: [hint_c] "单条需求仍用 confirm_requirement；多条时必须用此工具，不要分多次调单条工具。"
+backend/actions/chat/confirm_requirement.py:155: [hint_c] "type": "confirm_requirements_batch",
+backend/actions/chat/confirm_requirement.py:167: [hint_c] class ConfirmDirectTicketAction(ActionBase):
+backend/actions/chat/confirm_requirement.py:172: [hint_c] return "confirm_direct_ticket"
+backend/actions/chat/confirm_requirement.py:194: [hint_c] "type": "confirm_direct_ticket",
+backend/actions/chat/confirm_save_doc.py:2: [hint_c] ConfirmSaveDocAction — 全局聊天中让用户确认"将 AI 总结保存为项目文档"
+backend/actions/chat/confirm_save_doc.py:14: [hint_c] logger = logging.getLogger("action.confirm_save_doc")
+backend/actions/chat/confirm_save_doc.py:17: [hint_c] class ConfirmSaveDocAction(ActionBase):
+backend/actions/chat/confirm_save_doc.py:21: [hint_c] return "confirm_save_doc"
+backend/actions/chat/confirm_save_doc.py:80: [hint_c] logger.info("confirm_save_doc: project=%s file=%s", project_id, filename)
+backend/actions/chat/confirm_save_doc.py:85: [hint_c] "type": "confirm_save_doc",
+backend/actions/chat/confirm_skill.py:2: [hint_c] ConfirmSkillAction — 查看、确认或拒绝 AI 自动提取的 Skill 草案
+backend/actions/chat/confirm_skill.py:7: [hint_c] 确认草案  → confirm_skill(skill_id, edit_content?)
+backend/actions/chat/confirm_skill.py:18: [hint_c] logger = logging.getLogger("actions.confirm_skill")
+backend/actions/chat/confirm_skill.py:21: [hint_c] class ConfirmSkillAction(ActionBase):
+backend/actions/chat/confirm_skill.py:22: [hint_c] name = "confirm_skill"
+backend/actions/chat/confirm_skill.py:26: [hint_c] "name": "confirm_skill",
+backend/actions/chat/confirm_skill.py:36: [hint_c] "enum": ["list", "get", "confirm", "reject"],
+backend/actions/chat/confirm_skill.py:37: [hint_c] "description": "操作类型：list=列出草案 get=查看详情 confirm=确认 reject=拒绝",
+backend/actions/chat/confirm_skill.py:45: [hint_c] "description": "可选：修改 Skill 内容后再确认（confirm 操作时使用）",
+backend/actions/chat/confirm_skill.py:97: [hint_c] elif action == "confirm":
+backend/actions/chat/confirm_skill.py:100: [hint_c] ok = await pending_skills_manager.confirm(
+backend/actions/chat/confirm_skill.py:101: [hint_c] skill_id, confirmed_by="user", edit_content=edit_content
+backend/actions/chat/create_github_repo.py:5: [hint_c] 返回仓库 HTTPS URL，供 confirm_project 的 git_remote_url 字段使用。
+backend/actions/chat/create_github_repo.py:37: [hint_c] "当用户想新建项目但还没有 GitHub 仓库时调用，获得 URL 后再调用 confirm_project。\n"
+backend/actions/chat/create_project.py:4: [hint_c] 与 ConfirmProjectAction 的区别：
+backend/actions/chat/create_project.py:5: [hint_c] - ConfirmProjectAction 只生成草稿卡片，不碰 Git、不碰数据库
+backend/actions/chat/create_project.py:10: [hint_c] 2. P2 新增的 /api/chat/confirm-create-project 端点（用户确认后）
+backend/actions/chat/create_project.py:12: [hint_c] 不对 LLM 暴露为 tool —— LLM 只应调用 confirm_project 产草稿让用户审核。
+backend/actions/chat/create_project.py:83: [hint_c] # 内部 Action，不对 LLM 暴露；ChatAssistantAgent 只注册 confirm_project。
+backend/actions/chat/create_project.py:87: [hint_c] "description": "（内部用）实际落库创建项目——LLM 不应直接调用，应通过 confirm_project 让用户确认。",
+backend/actions/chat/create_project.py:121: [hint_c] # traits_confidence：如果是用户确认的（从 confirm_project 过来），全部 source=user_declared
+backend/actions/chat/create_project.py:124: [hint_c] "evidence": f"preset:{preset_id}" if preset_id else "user confirmed in chat"}
+backend/actions/chat/create_requirement.py:4: [hint_c] 与 ConfirmRequirementAction 的区别：
+backend/actions/chat/create_requirement.py:5: [hint_c] - ConfirmRequirementAction 只生成草稿卡片，不碰数据库
+backend/actions/chat/create_requirement.py:9: [hint_c] 1. 用户在前端点击确认创建按钮（走 /confirm-create 端点）
+backend/actions/chat/create_requirement.py:40: [hint_c] # 注意：本 Action 不对 LLM 暴露为 tool——LLM 只应调用 confirm_requirement 产出草稿。
+backend/actions/chat/create_requirement.py:44: [hint_c] "description": "（内部用）直接创建需求——LLM 不应直接调用此工具，应通过 confirm_requirement 让用户确认。",
+backend/actions/chat/fetch_url.py:63: [hint_b] # 粗暴 fallback：去掉所有标签
+backend/actions/chat/git_read_file.py:13: [hint_d] _MAX_CONTENT_LEN = 5000
+backend/actions/chat/load_skill.py:222: [hint_b] fallback = (Path(__file__).parent.parent.parent / "data"
+backend/actions/chat/load_skill.py:224: [hint_b] if fallback.exists():
+backend/actions/chat/load_skill.py:225: [hint_b] dirs.append(fallback)
+backend/actions/chat/search_knowledge.py:69: [hint_c] "preview": r.get("preview") or "",
+backend/actions/chat/search_knowledge.py:90: [hint_c] substr(ki.content, 1, 1500)                       AS preview
+backend/actions/chat/search_knowledge.py:102: [hint_c] substr(ki.content, 1, 1500)                       AS preview
+backend/actions/chat/search_knowledge.py:163: [hint_b] fallback = " ".join(parts[:2])
+backend/actions/chat/search_knowledge.py:164: [hint_b] hits = await lookup_knowledge(fallback, project_id, limit)
+backend/actions/chat/search_knowledge.py:166: [hint_b] logger.info("🔎 报错知识库回退命中 %d 条 query=%r", len(hits), fallback)
+backend/actions/chat/search_knowledge.py:175: [hint_c] snippet = (h.get("snippet") or h.get("preview") or "")[:240].replace("\n", " ")
+backend/actions/chat/ue_call.py:114: [hint_c] result = {"_truncated": True, "_preview": result_str}
+backend/actions/chat/web_search.py:132: [hint_b] "source": "fetch_fallback"},
+backend/actions/decompose.py:84: [hint_d] # 拆单是典型的主观发散任务（同一个需求不同拆法差异很大），开启后生成 N=3 候选
+backend/actions/decompose.py:113: [hint_b] "fallback": judge_info.get("fallback", False),
+backend/actions/decompose.py:144: [hint_b] return self._fallback(title, description, docs_prefix)
+backend/actions/decompose.py:146: [hint_b] def _fallback(self, title: str, description: str, docs_prefix: str) -> ActionResult:
+backend/actions/design_architecture.py:49: [hint_d] # 对"架构设计"这类主观发散任务，生成 N=3 候选 → Critic LLM 选 best。
+backend/actions/design_architecture.py:78: [hint_b] "fallback": judge_info.get("fallback", False),
+backend/actions/generate_assets.py:103: [hint_b] allow_placeholder = bool(sop_cfg.get("fallback_to_placeholder", True))
+backend/actions/reflection.py:94: [hint_c] snippet = (h.get("snippet") or h.get("preview") or "")[:240].replace("\n", " ")
+backend/actions/self_test.py:138: [hint_b] is_fallback = "[降级]" in str(context.get("dev_result", {}).get("notes", ""))
+backend/actions/self_test.py:149: [hint_b] > {datetime.now().strftime('%Y-%m-%d %H:%M')} | {'LLM' if not is_fallback else '降级'}
+backend/actions/self_test.py:185: [hint_c] preview = lines[:20]
+backend/actions/self_test.py:186: [hint_c] diff_sections.append(f"### {fp} (新建, {len(new_content)} chars)\n```\n" + "\n".join(f"+ {l}" for l in preview) + ("\n+ ... (更多)" if len(lines) > 20 else "") + "\n```")
+backend/actions/ue_compile_check.py:533: [hint_b] 同时用 .uproject 文件名作为 fallback（<ProjectName>Editor）。
+backend/actions/ue_compile_check.py:545: [hint_b] # Fallback：用 .uproject 文件名推断（如 TestFPS.uproject → TestFPSEditor）
+backend/actions/ue_playtest.py:173: [hint_b] # summary fallback：直接从 tests 推
+backend/actions/ue_playtest.py:294: [hint_b] # UE4 fallback
+backend/actions/ue_screenshot.py:12: [hint_c] -ExecCmds="HighResShot 1920x1080 ue_preview.png; Exit"
+backend/actions/ue_screenshot.py:129: [hint_b] # UE4 fallback
+backend/actions/ue_screenshot.py:153: [hint_c] shot_filename = f"ue_preview_{int(time.time())}.png"
+backend/actions/voting.py:16: [hint_d] N=3 候选 + 1 次 judge = **4× 单次 LLM 成本**。默认关闭（SOP config opt-in）。
+backend/actions/voting.py:68: [hint_b] - judge_info: {"best_index": int, "reasoning": str, "fallback": bool}
+backend/actions/voting.py:74: [hint_d] n = 1
+backend/actions/voting.py:103: [hint_b] "fallback": False,
+backend/actions/voting.py:109: [hint_b] "🏆 Self-Consistency: judge 选中候选 #%d / %d (fallback=%s)",
+backend/actions/voting.py:110: [hint_b] best_idx, len(candidates), judge_info.get("fallback"),
+backend/actions/voting.py:126: [hint_b] """LLM judge 从候选里挑 best。失败时 fallback 返回候选 0。"""
+backend/actions/voting.py:162: [hint_b] logger.warning("judge 返回 best_index 越界: %d，fallback 到 0", best_idx)
+backend/actions/voting.py:167: [hint_b] "fallback": False,
+backend/actions/voting.py:170: [hint_b] logger.warning("Judge 调用/解析失败（%s），fallback 到候选 0", e)
+backend/actions/voting.py:174: [hint_b] "fallback": True,
+backend/actions/write_code.py:92: [hint_b] return self._fallback(context)
+backend/actions/write_code.py:94: [hint_b] def _fallback(self, context: Dict) -> ActionResult:
+backend/ads_data_mcp_server.py:6: [MCP] python ads_data_mcp_server.py
+backend/ads_data_mcp_server.py:13: [MCP] "args": ["F:/A_Works/ai-dev-system/backend/ads_data_mcp_server.py"],
+backend/ads_data_mcp_server.py:29: [MCP] from mcp.server.fastmcp import FastMCP
+backend/ads_data_mcp_server.py:37: [hint_c] # ADS 后端地址，用于 confirm_requirement 等需要推 SSE 的工具
+backend/ads_data_mcp_server.py:43: [MCP] mcp = FastMCP("ads-data")
+backend/ads_data_mcp_server.py:73: [MCP] @mcp.tool()
+backend/ads_data_mcp_server.py:87: [hint_c] substr(ki.content, 1, 1500) AS preview
+backend/ads_data_mcp_server.py:99: [hint_c] substr(ki.content, 1, 1500) AS preview
+backend/ads_data_mcp_server.py:114: [MCP] @mcp.tool()
+backend/ads_data_mcp_server.py:142: [MCP] @mcp.tool()
+backend/ads_data_mcp_server.py:166: [MCP] @mcp.tool()
+backend/ads_data_mcp_server.py:193: [MCP] @mcp.tool()
+backend/ads_data_mcp_server.py:222: [MCP] @mcp.tool()
+backend/ads_data_mcp_server.py:234: [MCP] @mcp.tool()
+backend/ads_data_mcp_server.py:248: [MCP] @mcp.tool()
+backend/ads_data_mcp_server.py:283: [MCP] @mcp.tool()
+backend/ads_data_mcp_server.py:309: [MCP] @mcp.tool()
+backend/ads_data_mcp_server.py:332: [MCP] @mcp.tool()
+backend/ads_data_mcp_server.py:355: [MCP] @mcp.tool()
+backend/ads_data_mcp_server.py:370: [MCP] @mcp.tool()
+backend/ads_data_mcp_server.py:387: [MCP] @mcp.tool()
+backend/ads_data_mcp_server.py:411: [MCP] @mcp.tool()
+backend/ads_data_mcp_server.py:412: [hint_c] async def confirm_requirement(
+backend/ads_data_mcp_server.py:425: [hint_c] !! 注意：用户明确说「创建工单」「建个工单」「加个工单」时，不要用此工具，改用 confirm_direct_ticket !!
+backend/ads_data_mcp_server.py:430: [hint_c] # 硬性拦截：用户消息含「工单」时必须用 confirm_direct_ticket
+backend/ads_data_mcp_server.py:437: [hint_c] "用户意图是创建直接工单，请改用 confirm_direct_ticket 工具。"
+backend/ads_data_mcp_server.py:438: [hint_c] "confirm_requirement 仅用于需要拆单的大功能需求。"
+backend/ads_data_mcp_server.py:455: [hint_c] "action": "confirm_requirement",
+backend/ads_data_mcp_server.py:481: [MCP] @mcp.tool()
+backend/ads_data_mcp_server.py:482: [hint_c] async def confirm_direct_ticket(
+backend/ads_data_mcp_server.py:493: [hint_c] ★ 与 confirm_requirement 的区别：
+backend/ads_data_mcp_server.py:494: [hint_c] - confirm_direct_ticket：原子任务，规模小（≤4小时），一次完成，直接执行
+backend/ads_data_mcp_server.py:495: [hint_c] - confirm_requirement：大功能，需要 AI 拆分成多个子工单后执行
+backend/ads_data_mcp_server.py:503: [hint_c] 不触发（改用 confirm_requirement）：
+backend/ads_data_mcp_server.py:531: [hint_c] "action": "confirm_direct_ticket",
+backend/ads_data_mcp_server.py:558: [MCP] @mcp.tool()
+backend/ads_data_mcp_server.py:559: [hint_c] async def confirm_bug(
+backend/ads_data_mcp_server.py:588: [hint_c] "action": "confirm_bug",
+backend/ads_data_mcp_server.py:611: [MCP] @mcp.tool()
+backend/agents/base.py:91: [hint_b] """旧模式兼容：子类没有用 Action 组合时的 fallback"""
+backend/agents/chat_assistant.py:10: [hint_c] - create_requirement 不暴露给 LLM —— LLM 只能调 confirm_requirement 产草稿
+backend/agents/chat_assistant.py:20: [hint_c] from actions.chat.confirm_requirement import ConfirmRequirementAction, ConfirmRequirementsBatchAction
+backend/agents/chat_assistant.py:21: [hint_c] from actions.chat.confirm_bug import ConfirmBugAction
+backend/agents/chat_assistant.py:22: [hint_c] from actions.chat.confirm_project import ConfirmProjectAction
+backend/agents/chat_assistant.py:48: [hint_c] from actions.chat.confirm_save_doc import ConfirmSaveDocAction            # 保存对话内容为项目文档
+backend/agents/chat_assistant.py:70: [hint_c] from actions.chat.confirm_skill import ConfirmSkillAction                  # TODO H：Skill 草案确认
+backend/agents/chat_assistant.py:139: [hint_c] "confirm_save_doc": "💾 准备保存文档",
+backend/agents/chat_assistant.py:140: [hint_c] "confirm_requirement": "📋 识别需求",
+backend/agents/chat_assistant.py:141: [hint_c] "confirm_requirements_batch": "📋 识别多个需求",
+backend/agents/chat_assistant.py:142: [hint_c] "confirm_bug": "🐛 识别 BUG",
+backend/agents/chat_assistant.py:143: [hint_c] "confirm_project": "🏗 识别新建项目",
+backend/agents/chat_assistant.py:186: [hint_c] _GLOBAL_ONLY_TOOLS = {"confirm_project", "open_project"}
+backend/agents/chat_assistant.py:190: [hint_c] "confirm_requirement", "confirm_requirements_batch", "confirm_bug",
+backend/agents/chat_assistant.py:193: [hint_c] "get_build_logs", "generate_document", "confirm_save_doc",
+backend/agents/chat_assistant.py:266: [hint_c] 当 LLM 在一轮里链式调多个工具时（如 close + confirm_requirement），
+backend/agents/chat_assistant.py:268: [hint_c] Tier 1（需用户交互）: confirm_requirement / confirm_bug
+backend/agents/chat_assistant.py:277: [hint_c] "confirm_requirement": 1,
+backend/agents/chat_assistant.py:278: [hint_c] "confirm_requirements_batch": 1,
+backend/agents/chat_assistant.py:279: [hint_c] "confirm_bug": 1,
+backend/agents/chat_assistant.py:280: [hint_c] "confirm_project": 1,
+backend/agents/chat_assistant.py:300: [hint_c] _COLLECT_ALL_TYPES = {"confirm_requirement", "confirm_requirements_batch", "confirm_bug"}
+backend/agents/chat_assistant.py:309: [hint_c] # 批量收集：confirm_requirement / confirm_bug 每次调用都保留，供前端渲染多张卡片
+backend/agents/chat_assistant.py:310: [hint_c] self.all_confirm_results: List[Dict[str, Any]] = []
+backend/agents/chat_assistant.py:331: [hint_c] # confirm_* 经 MCP 时原本只靠 SSE 推卡片；SSE 丢失则前端只见「已推送」文字。
+backend/agents/chat_assistant.py:333: [hint_c] self._capture_mcp_confirm_action(tool_name, tool_input, result)
+backend/agents/chat_assistant.py:353: [hint_c] # 全局聊天时 project_id=None：不注入到 ctx（confirm_project 等全局工具用不到）
+backend/agents/chat_assistant.py:387: [hint_c] # 批量收集：confirm_requirement / confirm_bug 每次调用都追加
+backend/agents/chat_assistant.py:389: [hint_c] self.all_confirm_results.append(data)
+backend/agents/chat_assistant.py:394: [hint_c] def _capture_mcp_confirm_action(
+backend/agents/chat_assistant.py:397: [hint_c] """MCP confirm_* 成功时合成 action，供 QueryEngine 发 ActionEvent。
+backend/agents/chat_assistant.py:404: [hint_c] "confirm_requirement", "confirm_bug",
+backend/agents/chat_assistant.py:405: [hint_c] "confirm_direct_ticket", "confirm_requirements_batch",
+backend/agents/chat_assistant.py:418: [hint_c] if short == "confirm_requirement":
+backend/agents/chat_assistant.py:426: [hint_c] "type": "confirm_requirement",
+backend/agents/chat_assistant.py:431: [hint_c] elif short == "confirm_bug":
+backend/agents/chat_assistant.py:439: [hint_c] "type": "confirm_bug",
+backend/agents/chat_assistant.py:445: [hint_c] elif short == "confirm_direct_ticket":
+backend/agents/chat_assistant.py:450: [hint_c] "type": "confirm_direct_ticket",
+backend/agents/chat_assistant.py:456: [hint_c] elif short == "confirm_requirements_batch":
+backend/agents/chat_assistant.py:461: [hint_c] "type": "confirm_requirements_batch",
+backend/agents/chat_assistant.py:473: [hint_c] self.all_confirm_results.append(data)
+backend/agents/chat_assistant.py:474: [hint_c] logger.info("MCP confirm 已合成 action（流式兜底）: %s %s",
+backend/agents/chat_assistant.py:489: [hint_c] "generate_document": "filename", "confirm_save_doc": "filename",
+backend/agents/chat_assistant.py:490: [hint_c] "confirm_requirement": "title", "confirm_bug": "title",
+backend/agents/chat_assistant.py:541: [hint_c] ConfirmRequirementAction,
+backend/agents/chat_assistant.py:542: [hint_c] ConfirmRequirementsBatchAction,
+backend/agents/chat_assistant.py:543: [hint_c] ConfirmBugAction,
+backend/agents/chat_assistant.py:544: [hint_c] ConfirmProjectAction,
+backend/agents/chat_assistant.py:571: [hint_c] ConfirmSaveDocAction,          # 保存对话内容为项目文档
+backend/agents/chat_assistant.py:597: [hint_c] ConfirmSkillAction,            # TODO H：Skill 草案确认/拒绝
+backend/agents/chat_assistant.py:617: [hint_c] scope="global"：全局聊天，只暴露白名单（confirm_project），不带 MCP。
+backend/agents/chat_assistant.py:619: [MCP] Phase 6：repo_path 不为空时，合并项目层 .ads/mcp_servers.json，
+backend/agents/chat_assistant.py:724: [hint_c] actions = executor.all_confirm_results if len(executor.all_confirm_results) > 1 else None
+backend/agents/chat_assistant.py:727: [hint_b] if result.get("cli_fallback") and not action:
+backend/agents/chat_assistant.py:975: [hint_c] "actions": event2.all_confirm_results if len(event2.all_confirm_results) > 1 else None,
+backend/agents/chat_assistant.py:995: [hint_c] "actions": event.all_confirm_results if len(event.all_confirm_results) > 1 else None,
+backend/agents/chat_assistant.py:1022: [hint_c] 只暴露 confirm_project 一个工具；用户确认后由 /api/chat/confirm-create-project 端点落库。
+backend/agents/chat_assistant.py:1054: [hint_c] actions = executor.all_confirm_results if len(executor.all_confirm_results) > 1 else None
+backend/agents/chat_assistant.py:1229: [hint_c] "actions": event2.all_confirm_results if len(event2.all_confirm_results) > 1 else None,
+backend/agents/chat_assistant.py:1242: [hint_c] "actions": event.all_confirm_results if len(event.all_confirm_results) > 1 else None,
+backend/agents/chat_assistant.py:1257: [hint_d] HISTORY_KEEP_RECENT_N = 10        # 最近 N 条全文保留（原 6）
+backend/agents/chat_assistant.py:1522: [hint_c] "让用户选一个后再 confirm_requirement。不要只回「请问需要什么」或通用分类。"
+backend/agents/chat_assistant.py:1553: [hint_c] f"可以主动询问用户是否查看，使用 `confirm_skill` 工具列出详情。"
+backend/agents/chat_assistant.py:1674: [hint_c] ## 🎮 UE 项目意图路由（优先级最高，在 confirm_requirement 之前判断）
+backend/agents/chat_assistant.py:1677: [hint_c] → ⚠️ 不要调 confirm_requirement 把这个当成"新需求"处理 —— 这是工程骨架生成，不是加功能需求
+backend/agents/chat_assistant.py:1679: [hint_c] → **必须调 confirm_requirement（走需求流），绝对禁止直接用 MCP/脚本工具实现**
+backend/agents/chat_assistant.py:1681: [hint_c] - 简单说：**动"整个工程骨架"用 propose_ue_framework；动"某个功能模块"用 confirm_requirement**
+backend/agents/chat_assistant.py:1723: [hint_c] - **立即且只调用 `confirm_project(local_path=该路径)`**
+backend/agents/chat_assistant.py:1738: [hint_c] - 识别单条新需求 → confirm_requirement；识别多条需求（≥2）→ confirm_requirements_batch（一张勾选卡）
+backend/agents/chat_assistant.py:1739: [hint_c] - 识别 BUG → confirm_bug 产草稿让用户确认（不要直接创建）
+backend/agents/chat_assistant.py:1768: [hint_c] - 需求文档 / PRD → **从文档中提取所有独立需求点，调用一次 `confirm_requirements_batch`**
+backend/agents/chat_assistant.py:1776: [hint_c] **无论你是否有技术能力直接实现，只要用户提出新增功能的请求，你都必须先调 `confirm_requirement`，禁止跳过该步骤直接开始实现。**
+backend/agents/chat_assistant.py:1777: [hint_c] - `confirm_requirement` 工具始终可用，必须调用它生成需求草稿让用户确认
+backend/agents/chat_assistant.py:1784: [hint_c] → **立即调用 confirm_project(local_path=该路径)**，不要询问用户意图，不要探索目录结构
+backend/agents/chat_assistant.py:1786: [hint_c] - 用户**明确要求**新增/开发**单个**功能 → 调 confirm_requirement（**必须，即使你有能力直接实现**）
+backend/agents/chat_assistant.py:1787: [hint_c] - 用户上传文档/让 AI 规划需求列表 → 提取所有独立需求点，调 **confirm_requirements_batch**（≥2 条时），不要逐条调 confirm_requirement
+backend/agents/chat_assistant.py:1788: [hint_c] - 用户描述已有功能的缺陷/报错/崩溃/白屏 → 调 confirm_bug（不是需求）
+backend/agents/chat_assistant.py:1799: [hint_c] + `confirm_requirement`（生成同标题新草稿）。**不要先调 get_requirement_pipeline 诊断**，
+backend/agents/chat_assistant.py:1805: [hint_c] - 链式调用时**工具顺序要对**：状态变更（close）在前，产生用户需要确认的草稿（confirm_*）在后，
+backend/agents/chat_assistant.py:1817: [hint_c] **明确要求执行的场景**（才可以调用 confirm_bug / close_requirement 等）：
+backend/agents/chat_assistant.py:1832: [hint_c] - `confirm_bug` 生成的草稿卡片，回复文字应说「我建议上报以下 BUG，请确认」，**不要说「已创建」**（卡片未被用户确认前什么都没创建）
+backend/agents/chat_assistant.py:1879: [hint_d] return preset_matcher.match(user_message, top_n=3)
+backend/agents/chat_assistant.py:1890: [hint_c] 唯一暴露的工具是 confirm_project，用来产草稿让用户确认后再落库。"""
+backend/agents/chat_assistant.py:1934: [hint_c] preset_lines.append("用户若采纳，调 confirm_project 时填对应 preset_id 字段。\n")
+backend/agents/chat_assistant.py:1947: [hint_c] ### 创建项目草稿（confirm_project）
+backend/agents/chat_assistant.py:1949: [hint_c] [ACTION:confirm_project]
+backend/agents/chat_assistant.py:1973: [hint_c] - **立即且只调用 `confirm_project(local_path=该路径)`**
+backend/agents/chat_assistant.py:1979: [hint_c] 示例：用户发送 `F:\A_Works\BigShot` → 立刻调 `confirm_project(local_path="F:\\A_Works\\BigShot")`
+backend/agents/chat_assistant.py:1990: [hint_c] **1. confirm_project** — 新建项目草稿 / 打开本地目录
+backend/agents/chat_assistant.py:1992: [hint_c] → **立即调用 confirm_project(local_path=该路径)**，无需追问，系统自动扫描识别
+backend/agents/chat_assistant.py:2020: [hint_c] **5. confirm_save_doc** — 保存 AI 内容为项目文档
+backend/agents/chat_assistant.py:2024: [hint_c] - 正确流程：拿到内容 → 从项目列表中挑最合适的 → 立即调用 confirm_save_doc（content 填完整内容）
+backend/agents/chat_assistant.py:2033: [hint_c] - 信息足够时主动询问是否基于文档内容创建项目（调 confirm_project）
+backend/agents/chat_assistant.py:2038: [hint_c] ## 调 confirm_project 字段说明
+backend/agents/chat_assistant.py:2075: [hint_c] ⚠️ **此阶段必须调用 confirm_project 工具，不要在文字里描述项目方案卡**
+backend/agents/chat_assistant.py:2079: [hint_c] - 如果已有 Git URL → **立即调 `confirm_project`**，同时用 1-2 句话介绍方案要点
+backend/agents/chat_assistant.py:2081: [hint_c] 拿到 URL 后**同一轮**立即调 `confirm_project`，无需用户提供 URL、无需等待用户回复
+backend/agents/chat_assistant.py:2110: [hint_c] - 禁止说"请点击上方确认卡片"——如果没有调 confirm_project，就不会有卡片
+backend/agents/chat_assistant.py:2111: [hint_c] - 调 confirm_project 后**不要重复用文字描述项目信息**，工具调用就是卡片本身
+backend/agents/chat_assistant.py:2118: [hint_c] - **用户明确要建项目且信息齐** → 直接调 confirm_project
+backend/agents/chat_assistant.py:2190: [hint_c] "询问后调用 `confirm_requirement` 工具产出草稿供用户确认。\n"
+backend/agents/deploy.py:34: [hint_c] _preview_servers: Dict[tuple, Dict] = {}
+backend/agents/deploy.py:36: [hint_c] # 兼容旧 API：通过 project_id 获取 preview（取 dev 环境）
+backend/agents/deploy.py:38: [hint_c] def get_preview(cls, project_id: str) -> Optional[Dict]:
+backend/agents/deploy.py:42: [hint_c] if key in cls._preview_servers:
+backend/agents/deploy.py:43: [hint_c] return {**cls._preview_servers[key], "env": env}
+backend/agents/deploy.py:100: [hint_c] preview_url = None
+backend/agents/deploy.py:104: [hint_c] skip_reason = await self._skip_preview_reason(
+backend/agents/deploy.py:108: [hint_c] preview_url = await self.deploy_env(project_id, "dev")
+backend/agents/deploy.py:111: [hint_c] ticket_title, docs_prefix, preview_url,
+backend/agents/deploy.py:121: [hint_c] "preview_url": preview_url,
+backend/agents/deploy.py:123: [hint_c] "preview_skipped": skip_reason,
+backend/agents/deploy.py:184: [hint_c] async def _skip_preview_reason(
+backend/agents/deploy.py:225: [hint_c] logger.debug("_skip_preview_reason 判定失败（按不跳过处理）: %s", e)
+backend/agents/deploy.py:251: [hint_c] skip_reason = await cls._skip_preview_reason(project_id, env_type, repo_path)
+backend/agents/deploy.py:304: [hint_c] old = cls._preview_servers.pop(key, None)  # pop 避免並發競態 KeyError
+backend/agents/deploy.py:326: [hint_c] cls._preview_servers[key] = {
+backend/agents/deploy.py:380: [hint_c] old = cls._preview_servers.pop(key, None)
+backend/agents/deploy.py:394: [hint_c] self, title: str, docs_prefix: str, preview_url: str = None,
+backend/agents/deploy.py:426: [hint_c] preview_section = ""
+backend/agents/deploy.py:427: [hint_c] if preview_url:
+backend/agents/deploy.py:428: [hint_c] preview_section = f"\n## 本地预览\n\n- 预览地址: {preview_url}\n"
+backend/agents/deploy.py:445: [hint_c] {preview_section}
+backend/agents/test.py:717: [hint_b] return self._fallback_test_code(title, module)
+backend/agents/test.py:750: [hint_b] return self._fallback_test_code(title, module)
+backend/agents/test.py:752: [hint_b] def _fallback_test_code(self, title: str, module: str) -> str:
+backend/agents/ue_editor.py:129: [MCP] from ue_mcp_server import _ue_import_asset_impl
+backend/api/agent_test.py:55: [hint_c] return {"reply_length": len(reply), "preview": reply[:40]}
+backend/api/agents.py:11: [hint_c] def _extract_prompt_preview(action_inst) -> str:
+backend/api/agents.py:43: [hint_c] - **需求管理**：confirm_requirement / confirm_requirements_batch（识别单条/多条需求）
+backend/api/agents.py:44: [hint_c] - **直接工单**：confirm_direct_ticket（识别原子任务，不拆单直接执行）
+backend/api/agents.py:45: [hint_c] - **BUG 管理**：confirm_bug（识别缺陷，不自动创建）
+backend/api/agents.py:51: [hint_c] - **文档生成**：generate_document / confirm_save_doc
+backend/api/agents.py:57: [hint_c] - **用 confirm_direct_ticket（直接工单）**：
+backend/api/agents.py:61: [hint_c] - **用 confirm_requirement（需求）**：
+backend/api/agents.py:65: [hint_c] - **判断不确定时**：默认用 confirm_requirement
+backend/api/agents.py:67: [hint_c] confirm_direct_ticket 的 start_from 参数选择：
+backend/api/agents.py:126: [hint_c] "prompt_preview": _extract_prompt_preview(action_inst),
+backend/api/agents.py:164: [hint_c] "prompt_preview": "",
+backend/api/agents.py:264: [hint_c] "queue_preview":      queue[:5],
+backend/api/chat.py:411: [hint_b] # 落地一条 fallback 事件，方便统计 new-path 失败率
+backend/api/chat.py:420: [hint_b] "action": "chat_fallback",
+backend/api/chat.py:471: [hint_c] if action_result and action_result.get("type") in ("confirm_requirement", "confirm_bug") and req.images:
+backend/api/chat.py:544: [hint_c] if action_result and action_result.get("type") in ("confirm_requirement", "confirm_bug") and req.images:
+backend/api/chat.py:993: [hint_c] class ConfirmRequirementRequest(BaseModel):
+backend/api/chat.py:1003: [hint_c] class ConfirmBugRequest(BaseModel):
+backend/api/chat.py:1011: [hint_c] class ConfirmGenerateImageRequest(BaseModel):
+backend/api/chat.py:1019: [hint_c] @router.post("/confirm-generate-image")
+backend/api/chat.py:1020: [hint_c] async def confirm_generate_image(project_id: str, req: ConfirmGenerateImageRequest):
+backend/api/chat.py:1042: [hint_c] @router.post("/confirm-create-bug")
+backend/api/chat.py:1043: [hint_c] async def confirm_create_bug(project_id: str, req: ConfirmBugRequest):
+backend/api/chat.py:1086: [hint_c] class ConfirmCloseRequirementRequest(BaseModel):
+backend/api/chat.py:1091: [hint_c] @router.post("/confirm-close-requirement")
+backend/api/chat.py:1092: [hint_c] async def confirm_close_requirement(project_id: str, req: ConfirmCloseRequirementRequest):
+backend/api/chat.py:1104: [hint_c] @router.post("/confirm-create-requirement")
+backend/api/chat.py:1105: [hint_c] async def confirm_create_requirement(project_id: str, req: ConfirmRequirementRequest):
+backend/api/chat.py:1133: [hint_c] # 更新 chat_messages 中的 action_data（confirm → created），刷新后不再显示按钮
+backend/api/chat.py:1137: [hint_c] action_data = ? WHERE project_id = ? AND action_type = 'confirm_requirement'
+backend/api/chat.py:1404: [hint_c] if msg.get("action_type") != "confirm_direct_ticket":
+backend/api/chat.py:1433: [hint_c] logger.info("heal confirm_direct_ticket: msg=%s → ticket=%s", msg["id"][:12], ticket["id"][:12])
+backend/api/chat.py:1435: [hint_c] logger.debug("heal confirm_direct_ticket 失败: %s", e)
+backend/api/chat.py:1714: [hint_b] _fallback_steps = []   # 仅当 tools_json 为空时使用
+backend/api/chat.py:1715: [hint_b] _fallback_tid_idx: dict = {}
+backend/api/chat.py:1740: [hint_b] _fallback_tid_idx[blk.get("id", "")] = len(_fallback_steps)
+backend/api/chat.py:1741: [hint_b] _fallback_steps.append(step)
+backend/api/chat.py:1743: [hint_b] # 如果没有 tools_json，用 fallback_steps + tool_result 补摘要
+backend/api/chat.py:1744: [hint_b] if not thinking_steps and _fallback_steps:
+backend/api/chat.py:1750: [hint_b] idx = _fallback_tid_idx.get(tid_ref)
+backend/api/chat.py:1755: [hint_b] _fallback_steps[idx]["summary"] = str(res_text)[:150]
+backend/api/chat.py:1756: [hint_b] thinking_steps = _fallback_steps
+backend/api/chat.py:2131: [hint_c] - ❌ 用户描述的是 BUG / 报错 / 崩溃 / 异常 → **不要用此指令，应使用下面的 CONFIRM_BUG**
+backend/api/chat.py:2134: [hint_c] [ACTION:CONFIRM_REQUIREMENT]
+backend/api/chat.py:2142: [hint_c] [ACTION:CONFIRM_BUG]
+backend/api/chat.py:2493: [hint_c] from actions.chat.confirm_requirement import ConfirmRequirementAction, ConfirmDirectTicketAction
+backend/api/chat.py:2494: [hint_c] from actions.chat.confirm_bug import ConfirmBugAction
+backend/api/chat.py:2508: [hint_c] "CONFIRM_REQUIREMENT": ConfirmRequirementAction,
+backend/api/chat.py:2509: [hint_c] "CONFIRM_DIRECT_TICKET": ConfirmDirectTicketAction,
+backend/api/chat.py:2510: [hint_c] "CONFIRM_BUG": ConfirmBugAction,
+backend/api/chat.py:3198: [hint_c] class ConfirmCreateProjectRequest(BaseModel):
+backend/api/chat.py:3237: [hint_c] @global_chat_router.post("/confirm-create-project")
+backend/api/chat.py:3238: [hint_c] async def confirm_create_project(req: ConfirmCreateProjectRequest):
+backend/api/chat.py:3277: [hint_c] 是路径 → 调 scan-directory，返回 confirm_project action dict（供前端渲染卡片）。
+backend/api/chat.py:3321: [hint_c] "type": "confirm_project",
+backend/api/chat.py:3473: [MCP,hint_c] # ads_data_mcp_server 里的 confirm_requirement / confirm_bug 工具调用此接口
+backend/api/chat.py:3479: [hint_c] action: str          # confirm_requirement | confirm_bug
+backend/api/chat.py:3495: [hint_c] if action_name == "confirm_requirement":
+backend/api/chat.py:3504: [hint_c] "type": "confirm_requirement",
+backend/api/chat.py:3509: [hint_c] elif action_name == "confirm_bug":
+backend/api/chat.py:3518: [hint_c] "type": "confirm_bug",
+backend/api/chat.py:3524: [hint_c] elif action_name == "confirm_direct_ticket":
+backend/api/chat.py:3536: [hint_c] "type": "confirm_direct_ticket",
+backend/api/chat.py:3555: [hint_c] if atype == "confirm_direct_ticket":
+backend/api/ci.py:119: [hint_b] # fallback：返回 raw_output_tail
+backend/api/commands.py:777: [MCP] # mcp_servers.json — 项目级 MCP 配置模板
+backend/api/commands.py:778: [MCP] _write("mcp_servers.json", _MCP_TEMPLATE)
+backend/api/commands.py:790: [MCP] "`.ads/` 作为扩展层，仅需填写 ADS 专属配置（mcp_servers.json / wiki / config.json）。\n"
+backend/api/commands.py:1319: [MCP] _ADS_MCP_FILE = Path(".ads") / "mcp_servers.json"
+backend/api/commands.py:1322: [MCP] "_comment": "项目级 MCP 配置。与 backend/mcp_servers.json 合并，项目层优先。",
+backend/api/commands.py:1331: [MCP] "args": ["-y", "@modelcontextprotocol/server-filesystem", "."],
+backend/api/commands.py:1355: [MCP] ads_mcp_file = repo / ".ads" / "mcp_servers.json"
+backend/api/commands.py:1381: [MCP] lines.append(f"\n项目层配置文件不存在（`.ads/mcp_servers.json`）。执行 `/ads-init` 创建模板。")
+backend/api/commands.py:1393: [MCP] return CommandResult(success=True, output=f"✅ `{name}` 已在项目层启用（写入 `.ads/mcp_servers.json`）\n重启服务后生效。")
+backend/api/commands.py:1404: [MCP] return CommandResult(success=True, output=f"⭕ `{name}` 已在项目层禁用（写入 `.ads/mcp_servers.json`）")
+backend/api/knowledge.py:551: [hint_c] @router.get("/projects/{project_id}/sync-preview")
+backend/api/knowledge.py:552: [hint_c] async def preview_sync(project_id: str):
+backend/api/milestones.py:58: [hint_b] milestones_data = _generate_fallback(project_name, description)
+backend/api/milestones.py:158: [hint_b] def _generate_fallback(project_name: str, description: str) -> list:
+backend/api/permissions.py:21: [hint_c] approved: bool
+backend/api/permissions.py:53: [hint_c] found = permission_gate.resolve(request_id, body.approved)
+backend/api/permissions.py:56: [hint_c] status = "approved" if body.approved else "denied"
+backend/api/permissions.py:62: [hint_c] action_str = "批准" if body.approved else "拒绝"
+backend/api/permissions.py:68: [hint_c] "approved": body.approved,
+backend/api/projects.py:203: [hint_b] # 从 git_remotes 推断 git_remote_url（取 origin，fallback 第一个）
+backend/api/projects.py:1003: [hint_b] # 最后 fallback：直接读磁盘（未提交的文件）
+backend/api/projects.py:1127: [hint_c] actually_running = key in DeployAgent._preview_servers
+backend/api/projects.py:1210: [hint_c] skip_reason = await DeployAgent._skip_preview_reason(
+backend/api/projects.py:1554: [hint_c] # ==================== v0.17 Preview Assembly API ====================
+backend/api/projects.py:1557: [hint_c] class PreviewAssemblyRequest(BaseModel):
+backend/api/projects.py:1580: [hint_c] @router.post("/preview-assembly")
+backend/api/projects.py:1581: [hint_c] async def preview_assembly(req: PreviewAssemblyRequest):
+backend/api/projects.py:1585: [hint_c] 前端 confirm_project 确认卡片渲染前调此端点，让用户在点"确认创建"之前
+backend/api/projects.py:1669: [hint_c] logger.warning("preview: 取 MCP 状态失败: %s", e)
+backend/api/projects.py:2148: [hint_c] "preview": content[:200],
+backend/api/projects.py:2287: [hint_c] "preview": body[:200],
+backend/api/projects.py:2353: [hint_d] # 优先级：builtin=0 pack=1 user=2（数字越大优先级越高）
+backend/api/projects.py:2422: [hint_c] "preview": body[:150],
+backend/api/projects.py:2454: [hint_c] "file": file_path, "content": content[:4000], "preview": content[:150],
+backend/api/projects.py:2616: [hint_c] "preview": body[:150],
+backend/api/projects.py:2655: [hint_c] "file": fp, "content": content, "preview": content[:150]}
+backend/api/projects.py:2694: [hint_c] "file": str(f), "content": content, "preview": content[:150]})
+backend/api/projects.py:2739: [MCP] """合并三来源 MCP：内置(全局 mcp_servers.json) / 用户(settings.json mcpServers) / Pack。"""
+backend/api/projects.py:2861: [hint_c] "preview": body[:150],
+backend/api/projects.py:2916: [hint_c] "content": content, "preview": content[:150], "globs": "",
+backend/api/projects.py:3020: [hint_c] "preview": cmd[:150],
+backend/api/skills.py:260: [hint_b] fallback = Path(__file__).parent.parent / "data" / "project_skills" / project_id / ".Agent" / "skills"
+backend/api/skills.py:261: [hint_b] return fallback
+backend/api/tickets.py:439: [hint_c] if not body.get("confirm"):
+backend/api/tickets.py:440: [hint_c] raise HTTPException(400, "需要 confirm=true")
+backend/api/tickets.py:490: [hint_c] @router.get("/api/projects/{project_id}/tickets/{ticket_id}/revert-preview")
+backend/api/tickets.py:491: [hint_c] async def revert_preview(project_id: str, ticket_id: str):
+backend/api/tickets.py:503: [hint_c] cp_plan = await checkpoint_service.preview_restore_to_start(ticket_id)
+backend/api/tickets.py:546: [hint_c] logger.debug("checkpoint preview 失败，回退 Git: %s", e)
+backend/api/tickets.py:658: [hint_c] cp_prev = await checkpoint_service.preview_restore_to_start(ticket_id)
+backend/api/tickets.py:827: [hint_c] # 流式期间 msg_id 可能未绑到卡片 → 按标题找回 pending 的 confirm_direct_ticket
+backend/api/tickets.py:831: [hint_c] WHERE project_id = ? AND action_type = 'confirm_direct_ticket'
+backend/api/tickets.py:1331: [hint_c] "phase_complete", "manual_action", "verification_approved",
+backend/api/verification.py:24: [hint_c] approved: bool          # 是否通过
+backend/api/verification.py:45: [hint_c] WHERE ticket_id = ? AND log_action IN ('verification_approved', 'verification_rejected')
+backend/api/verification.py:66: [hint_c] - approved: 是否通过验证
+backend/api/verification.py:83: [hint_c] log_action = "verification_approved" if verification.approved else "verification_rejected"
+backend/api/verification.py:88: [hint_c] "content": f"验证结果: {'通过' if verification.approved else '不通过'}",
+backend/api/verification.py:94: [hint_c] if verification.approved:
+backend/api/verification.py:95: [hint_c] # 验证通过：更新验证状态为 approved
+backend/api/verification.py:99: [hint_c] "verification_status": "approved",
+backend/api/verification.py:109: [hint_c] next_status = _get_next_status_after_approval(current_status)
+backend/api/verification.py:121: [hint_c] "approved": True,
+backend/api/verification.py:152: [hint_c] "approved": False,
+backend/api/verification.py:161: [hint_c] "approved": verification.approved,
+backend/api/verification.py:178: [hint_c] AND (t.verification_status != 'approved'
+backend/api/verification.py:179: [hint_c] OR (t.verification_status = 'approved' AND t.updated_at > datetime('now', '-1 hour')))
+backend/api/verification.py:191: [hint_c] def _get_next_status_after_approval(current_status: TicketStatus) -> Optional[TicketStatus]:
+backend/checkpoint/service.py:336: [hint_c] async def preview_restore_to_start(self, ticket_id: str) -> Dict[str, Any]:
+backend/ci/strategies/ue.py:271: [hint_b] # error_message：优先编译错误列表，fallback 到 action message（如"游戏模块未编译"）
+backend/config_packs/ue5-dev/shared/scripts/ue_antipattern_extract.py:8: [hint_c] python scripts/ue_antipattern_extract.py --project . --confirm BP-003
+backend/config_packs/ue5-dev/shared/scripts/ue_antipattern_extract.py:138: [hint_c] 'python scripts/ue_antipattern_extract.py --project . --confirm BP-001\n'
+backend/config_packs/ue5-dev/shared/scripts/ue_antipattern_extract.py:151: [hint_c] parser.add_argument('--confirm', metavar='ID', help='确认某条（pending→confirmed）')
+backend/config_packs/ue5-dev/shared/scripts/ue_antipattern_extract.py:152: [hint_c] parser.add_argument('--dry-run', action='store_true', help='只打印，不写入')
+backend/config_packs/ue5-dev/shared/scripts/ue_antipattern_extract.py:174: [hint_c] # ── --confirm ──────────────────────────────────────────────────────────────
+backend/config_packs/ue5-dev/shared/scripts/ue_antipattern_extract.py:175: [hint_c] if args.confirm:
+backend/config_packs/ue5-dev/shared/scripts/ue_antipattern_extract.py:177: [hint_c] pid = args.confirm
+backend/config_packs/ue5-dev/shared/scripts/ue_antipattern_extract.py:181: [hint_c] patterns[pid]['status'] = 'confirmed'
+backend/config_packs/ue5-dev/shared/scripts/ue_antipattern_extract.py:182: [hint_c] if not args.dry_run:
+backend/config_packs/ue5-dev/shared/scripts/ue_antipattern_extract.py:184: [hint_c] print(f'已确认：{pid} → confirmed')
+backend/config_packs/ue5-dev/shared/scripts/ue_antipattern_extract.py:229: [hint_c] if not args.dry_run:
+backend/config_packs/ue5-dev/shared/scripts/ue_antipattern_extract.py:232: [hint_c] print('运行 --list 查看，--confirm <ID> 确认。')
+backend/config_packs/ue5-dev/shared/scripts/ue_antipattern_extract.py:234: [hint_c] print(f'\n[dry-run] 共 {new_count} 条新草案（未写入）')
+backend/config_packs/ue5-dev/shared/scripts/ue_build.js:15: [hint_c] *   --dry-run          只打印命令，不实际编译
+backend/config_packs/ue5-dev/shared/scripts/ue_build.js:33: [hint_c] const args = { project: null, target: 'Editor', config: 'Development', engine: null, dryRun: false };
+backend/config_packs/ue5-dev/shared/scripts/ue_build.js:40: [hint_c] case '--dry-run':  args.dryRun   = true; break;
+backend/config_packs/ue5-dev/shared/scripts/ue_build.js:210: [hint_c] if (args.dryRun) {
+backend/config_packs/ue5-dev/shared/scripts/ue_build.js:211: [hint_c] console.log('[ue_build] --dry-run 模式，跳过实际编译');
+backend/config_packs/ue5-dev/shared/scripts/ue_rules_bridge.py:19: [MCP] "mcpServers": {
+backend/config_packs/ue5-dev/shared/scripts/ue_rules_bridge.py:57: [hint_c] """解析 AntiPatterns.md，只返回 confirmed 条目。"""
+backend/config_packs/ue5-dev/shared/scripts/ue_rules_bridge.py:67: [hint_c] if pid in ('ID', '') or status != 'confirmed':
+backend/config_packs/ue5-dev/shared/scripts/ue_rules_bridge.py:149: [MCP] def run_mcp_server():
+backend/config_packs/ue5-dev/shared/scripts/ue_rules_bridge.py:198: [MCP] elif method == 'tools/call':
+backend/config_packs/ue5-dev/shared/scripts/ue_rules_bridge.py:228: [MCP] run_mcp_server()
+backend/config_packs/ue5-dev/shared/scripts/ue_runtime_init.py:152: [hint_c] > status=pending 需 owner 确认；status=confirmed 已验证生效。
+backend/config_packs/ue5-dev/shared/scripts/ue_runtime_init.py:158: [hint_c] | BP-001 | ScopedEditorTransaction | ★★★ | Python 异常会自动回滚 C++ 事务 | 事务块内提前验证所有参数 | confirmed | incidents/20260516_bp_transaction.md |
+backend/config_packs/ue5-dev/shared/scripts/ue_runtime_init.py:159: [hint_c] | BP-002 | unreal.Color | ★★★ | Color(255,0,0,255) 是红色 | 必须用关键字参数 r=/g=/b= | confirmed | incidents/20260516_color_bgra.md |
+backend/config_packs/ue5-dev/shared/scripts/ue_runtime_init.py:160: [hint_c] | UE-001 | 多 Editor / 连接 Editor | ★★ | 连接任意响应的 Editor | 从项目目录运行 Claude | confirmed | incidents/20260515_multi_editor.md |
+backend/config_packs/ue5-dev/shared/scripts/ue_runtime_init.py:161: [hint_c] | CI-001 | ue_build / UBT 编译 | ★★ | -Project="$path" 嵌套引号 | -Project=$path 不加引号 | confirmed | incidents/20260517_build_quote.md |
+backend/config_packs/ue5-dev/shared/scripts/ue_runtime_init.py:162: [hint_c] | PY-001 | Python 脚本路径解析 | ★★ | Path(__file__).parent 是相对路径 | os.path.abspath(__file__) | confirmed | incidents/20260516_abspath.md |
+backend/config_packs/ue5-dev/shared/scripts/ue_runtime_init.py:169: [hint_c] /ue-antipatterns --confirm BP-003  # 确认某条
+backend/config_packs/ue5-prod-skills/shared/scripts/deploy_memory_mcp.py:64: [MCP] if "mcpServers" not in config:
+backend/config_packs/ue5-prod-skills/shared/scripts/deploy_memory_mcp.py:65: [MCP] config["mcpServers"] = {}
+backend/config_packs/ue5-prod-skills/shared/scripts/deploy_memory_mcp.py:67: [MCP] if server_name in config["mcpServers"]:
+backend/config_packs/ue5-prod-skills/shared/scripts/deploy_memory_mcp.py:71: [MCP] config["mcpServers"][server_name] = server_config
+backend/config_packs/ue5-prod-skills/shared/skills/unreal-python/scripts/install_extra_python_apis_plugin.py:154: [hint_b] # Use CLAUDE_PROJECT_DIR as fallback
+backend/config_packs/ue5-prod-skills/shared/skills/unreal-python/scripts/remote-execute.py:19: [hint_d] python remote-execute.py --file script.py --args "preset=orthographic,level=/Game/Maps/MyLevel,resolution=1920x1080"
+backend/config_packs/ue5-prod-skills/shared/skills/unreal-python/scripts/remote-execute.py:282: [hint_d] "(e.g., 'preset=orthographic,no-grid=true,resolution=1920x1080')",
+backend/database.py:844: [hint_b] status          TEXT DEFAULT 'pending',     -- pending / processing / done / failed / ascii_fallback
+backend/database.py:939: [hint_c] status            TEXT NOT NULL DEFAULT 'pending',   -- pending / approved / denied / timeout
+backend/engines/ue_resolver.py:203: [hint_b] """拿到 UBT 的可执行文件路径（不存在返回 None）。UE5 优先，老版 UE4 作 fallback。"""
+backend/failure_library.py:303: [hint_d] written = 0
+backend/git_manager.py:371: [hint_b] # remote=None 时使用项目配置的 push remote，fallback "origin"
+backend/hooks/builtin.py:21: [hint_c] "generate_document": "filename", "confirm_save_doc": "filename",
+backend/hooks/builtin.py:22: [hint_c] "confirm_requirement": "title", "confirm_bug": "title",
+backend/hooks/builtin.py:43: [hint_b] # fallback：取第一个非空值
+backend/image_processor.py:12: [hint_c] gemini   → nano-banana pro（推荐，model: gemini-3-pro-image-preview）
+backend/image_processor.py:13: [hint_c] gemini2  → nano-banana2（更快，model: gemini-3.1-flash-image-preview）
+backend/image_processor.py:44: [hint_c] "model": "gemini-3-pro-image-preview",
+backend/image_processor.py:51: [hint_c] "model": "gemini-3.1-flash-image-preview",
+backend/image_processor.py:219: [hint_b] async def _generate_ascii_fallback(prompt: str) -> str:
+backend/image_processor.py:333: [MCP] from ue_mcp_server import _ue_import_asset_impl
+backend/image_processor.py:356: [hint_b] ascii_art = await _generate_ascii_fallback(req.get("prompt", ""))
+backend/image_processor.py:360: [hint_b] "status": "ascii_fallback",
+backend/knowledge_loader.py:89: [hint_c] """SELECT ki.filename, substr(ki.content, 1, 800) AS preview
+backend/knowledge_loader.py:99: [hint_c] """SELECT ki.filename, substr(ki.content, 1, 800) AS preview
+backend/knowledge_loader.py:114: [hint_c] entry = f"### {r['filename']}\n{r['preview']}"
+backend/knowledge_loader.py:135: [hint_c] f"""SELECT title, substr(content, 1, 600) AS preview
+backend/knowledge_loader.py:143: [hint_c] f"""SELECT title, substr(content, 1, 600) AS preview
+backend/knowledge_loader.py:155: [hint_c] parts = [f"### {r['title']}\n{r['preview']}" for r in rows]
+backend/llm_client.py:191: [hint_c] "- 用户明确说要新增功能/需求（「帮我做…」「创建一个…」「新增…」「我需要…功能」）→ 输出 `CONFIRM_REQUIREMENT` 指令块",
+backend/llm_client.py:192: [hint_c] "- 用户描述 Bug/报错/崩溃/功能异常 → 输出 `CONFIRM_BUG` 指令块",
+backend/llm_client.py:283: [hint_c] "hy3-preview-ioa",
+backend/llm_client.py:297: [hint_c] "claude-hy3-preview",
+backend/llm_client.py:647: [hint_b] return self._fallback_response(messages), None
+backend/llm_client.py:650: [hint_b] return self._fallback_response(messages), None
+backend/llm_client.py:692: [hint_b] return self._fallback_response(messages), None
+backend/llm_client.py:695: [hint_b] return self._fallback_response(messages), None
+backend/llm_client.py:802: [hint_c] 始终注入 ads-data MCP server（全局，提供 confirm_requirement 等工具）。
+backend/llm_client.py:803: [MCP] 若 <cwd>/.ads/mcp_servers.json 存在，额外合并项目级 server。
+backend/llm_client.py:824: [MCP] mcp_servers: dict = {
+backend/llm_client.py:827: [MCP] "args": [str(_backend_dir / "ads_data_mcp_server.py")],
+backend/llm_client.py:845: [MCP] mcp_servers["openspec"] = {
+backend/llm_client.py:847: [MCP] "args": [str(_backend_dir / "openspec_mcp_server.py")],
+backend/llm_client.py:857: [MCP] # ── 项目级：合并 .ads/mcp_servers.json（可选）──
+backend/llm_client.py:859: [MCP] ads_mcp = _Path(cwd) / ".ads" / "mcp_servers.json"
+backend/llm_client.py:880: [MCP] mcp_servers[name] = entry
+backend/llm_client.py:887: [MCP] # claude/claude-internal/tclaude → --settings（mcpServers 格式）
+backend/llm_client.py:888: [MCP] # codebuddy → --mcp-config（mcpServers 格式相同，参数名不同）
+backend/llm_client.py:893: [MCP] settings_obj = {"mcpServers": mcp_servers}
+backend/llm_client.py:896: [MCP] server_names = list(mcp_servers.keys())
+backend/llm_client.py:905: [MCP] len(mcp_servers), ", ".join(server_names), flag, tmp.name,
+backend/llm_client.py:1086: [MCP] # 注入 .ads/mcp_servers.json → --settings（须在 prompt 参数之前）
+backend/llm_client.py:1130: [hint_b] return self._fallback_response(messages), None
+backend/llm_client.py:1147: [hint_b] return self._fallback_response(messages), None
+backend/llm_client.py:1150: [hint_b] return self._fallback_response(messages), None
+backend/llm_client.py:1235: [hint_b] full_text = self._fallback_response([])
+backend/llm_client.py:1240: [hint_b] full_text = self._fallback_response([])
+backend/llm_client.py:1281: [hint_b] return self._fallback_response(messages) if not parts else "".join(parts), None
+backend/llm_client.py:1285: [hint_b] return self._fallback_response(messages), None
+backend/llm_client.py:1288: [hint_b] return self._fallback_response(messages), None
+backend/llm_client.py:1353: [MCP] # 注入 .ads/mcp_servers.json → --settings（须在 prompt 参数之前）
+backend/llm_client.py:1402: [hint_d] _raw_lines_seen = 0
+backend/llm_client.py:1581: [hint_d] _bat = ''.join(_tok_buf); _tok_buf = []; _tok_buf_len = 0
+backend/llm_client.py:1596: [hint_d] _bat = ''.join(_tok_buf); _tok_buf = []; _tok_buf_len = 0
+backend/llm_client.py:1701: [hint_b] response_text = self._fallback_response(messages)
+backend/llm_client.py:1743: [hint_b] is_fallback = response_text.startswith("[LLM_UNAVAILABLE]")
+backend/llm_client.py:1745: [hint_b] if is_fallback:
+backend/llm_client.py:1778: [hint_b] is_fallback = response.startswith("[LLM_UNAVAILABLE]")
+backend/llm_client.py:1800: [hint_b] "status": "fallback" if is_fallback else "success",
+backend/llm_client.py:1830: [hint_b] status_emoji = "⚠️" if is_fallback else "🤖"
+backend/llm_client.py:2078: [hint_b] return {"messages": final_messages, "rounds": 1, "finished": True, "cli_fallback": True}
+backend/llm_client.py:2410: [hint_b] yield {"type": "message_done", "rounds": 1, "cli_fallback": True}
+backend/llm_client.py:2682: [hint_b] def _fallback_response(self, messages: List[Dict[str, str]]) -> str:
+backend/main.py:86: [hint_c] _pg.APPROVAL_TIMEOUT_SECONDS if hasattr(_pg, 'APPROVAL_TIMEOUT_SECONDS') else 300,
+backend/main.py:257: [MCP] # 启动 MCP 客户端（可选：只启动 mcp_servers.json 里 enabled=true 的 server）
+backend/main.py:529: [hint_c] @app.get("/api/projects/{project_id}/preview")
+backend/main.py:530: [hint_c] async def get_preview_url(project_id: str):
+backend/main.py:533: [hint_c] info = DeployAgent.get_preview(project_id)
+backend/main.py:535: [hint_c] return {"preview_url": f"http://localhost:{info['port']}", "port": info["port"], "env": info.get("env")}
+backend/main.py:536: [hint_c] return {"preview_url": None}
+backend/main.py:741: [hint_b] # 内存占用（psutil 优先，不可用时 fallback 到 /proc 或 0）
+backend/mcp_client.py:10: [MCP] 1. 读 `mcp_servers.json`，按 enabled=true 的条目 spawn stdio subprocess
+backend/mcp_client.py:31: [MCP] _CONFIG_PATH = Path(__file__).parent / "mcp_servers.json"
+backend/mcp_client.py:33: [MCP] _PROJECT_MCP_RELPATH = Path(".ads") / "mcp_servers.json"  # 相对于项目 repo 根
+backend/mcp_client.py:51: [MCP] def _read_mcp_servers_file(path: Path, source: str,
+backend/mcp_client.py:55: [MCP] - top_level=False：读 JSON 里的 `mcpServers` 字段（settings.json / mcp.json）
+backend/mcp_client.py:56: [MCP] - top_level=True ：整个 JSON 顶层即 {name: cfg}（.ads/mcp_servers.json 风格）
+backend/mcp_client.py:65: [MCP] servers = data if top_level else (data.get("mcpServers") or {})
+backend/mcp_client.py:78: [MCP] ~/.codebuddy/mcp.json        ["mcpServers"]
+backend/mcp_client.py:79: [MCP] ~/.codebuddy/settings.json   ["mcpServers"]
+backend/mcp_client.py:80: [MCP] ~/.claude/.mcp.json          ["mcpServers"]
+backend/mcp_client.py:81: [MCP] ~/.claude/mcp.json           ["mcpServers"]
+backend/mcp_client.py:82: [MCP] ~/.claude/settings.json      ["mcpServers"]
+backend/mcp_client.py:94: [MCP] for name, cfg in _read_mcp_servers_file(home / rel, source).items():
+backend/mcp_client.py:103: [MCP] 1. {repo}/.claude/settings.json  ["mcpServers"]
+backend/mcp_client.py:104: [MCP] 2. {repo}/.codebuddy/settings.json + {repo}/.codebuddy/mcp.json  ["mcpServers"]
+backend/mcp_client.py:105: [MCP] 3. {repo}/.ads/mcp_servers.json  （ADS 格式，顶层即 servers，优先级最高）

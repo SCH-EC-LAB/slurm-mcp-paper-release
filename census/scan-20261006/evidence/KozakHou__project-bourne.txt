@@ -1,0 +1,537 @@
+src/bourneprov/agent_interface.py:226: [hint_c] variant_approvals: list[str] | None = None,
+src/bourneprov/agent_interface.py:241: [hint_c] variant_approvals={item: True for item in (variant_approvals or [])},
+src/bourneprov/agent_interface.py:314: [hint_c] def execute_plan(self, plan_id: str) -> dict[str, Any]:
+src/bourneprov/agent_interface.py:315: [hint_c] if not isinstance(plan_id, str) or not plan_id:
+src/bourneprov/agent_interface.py:318: [hint_c] plan = self.executions.get_plan(plan_id)
+src/bourneprov/agent_interface.py:321: [hint_c] "unknown_plan", f"No persisted plan has ID '{plan_id}'."
+src/bourneprov/backends.py:1: [slurm_ident] """Framework-independent direct, Slurm, PBS, and LSF execution backends."""
+src/bourneprov/backends.py:48: [slurm_ident] _SAFE_SLURM_JOB = re.compile(r"[0-9]+(?:_[0-9]+)?\Z")
+src/bourneprov/backends.py:188: [slurm_ident] suffix = {"slurm": "job.slurm", "pbs": "job.pbs", "lsf": "job.lsf"}[self.name]
+src/bourneprov/backends.py:308: [hint_c] plan = self.store.get_plan(execution.plan_id)
+src/bourneprov/backends.py:487: [slurm_ident] class SlurmBackend(SchedulerBackend):
+src/bourneprov/backends.py:488: [slurm_ident] name = "slurm"
+src/bourneprov/backends.py:489: [SLURM] submit_command = "sbatch"
+src/bourneprov/backends.py:490: [SLURM] status_command = "squeue"
+src/bourneprov/backends.py:491: [SLURM] cancel_command = "scancel"
+src/bourneprov/backends.py:505: [slurm_ident] if not _SAFE_SLURM_JOB.fullmatch(job_id):
+src/bourneprov/backends.py:506: [slurm_ident] raise BackendError("Slurm returned an invalid job ID")
+src/bourneprov/backends.py:514: [slurm_ident] raise BackendError(f"Slurm status failed: {_failure_detail(result)}")
+src/bourneprov/backends.py:516: [slurm_ident] return "unobservable" if not value else _normalize_slurm_state(value[0])
+src/bourneprov/backends.py:536: [SLURM] accounting_executable = shutil.which("sacct")
+src/bourneprov/backends.py:544: [SLURM] "known job was absent from squeue and Slurm accounting "
+src/bourneprov/backends.py:565: [SLURM] "known job was absent from squeue and Slurm accounting "
+src/bourneprov/backends.py:569: [slurm_ident] accounting_state = _parse_slurm_accounting_state(
+src/bourneprov/backends.py:579: [SLURM] "known job was absent from squeue and had no exact sacct record"
+src/bourneprov/backends.py:808: [slurm_ident] if family not in {"slurm", "pbs", "lsf"}:
+src/bourneprov/backends.py:813: [slurm_ident] _slurm_directives(plan, target_name)
+src/bourneprov/backends.py:814: [slurm_ident] if family == "slurm"
+src/bourneprov/backends.py:838: [slurm_ident] def _slurm_directives(plan: ExecutionPlan, target_name: str | None) -> list[str]:
+src/bourneprov/backends.py:839: [SLURM] values = ["#SBATCH --job-name=bourne"]
+src/bourneprov/backends.py:841: [SLURM] values.append(f"#SBATCH --partition={target_name}")
+src/bourneprov/backends.py:845: [SLURM] values.append(f"#SBATCH --nodes={shape.nodes}")
+src/bourneprov/backends.py:847: [SLURM] values.append(f"#SBATCH --ntasks={shape.mpi_ranks}")
+src/bourneprov/backends.py:849: [SLURM] values.append(f"#SBATCH --ntasks-per-node={shape.ranks_per_node}")
+src/bourneprov/backends.py:852: [SLURM] values.append(f"#SBATCH --cpus-per-task={threads}")
+src/bourneprov/backends.py:855: [SLURM] values.append("#SBATCH --ntasks-per-node=1")
+src/bourneprov/backends.py:856: [SLURM] values.append(f"#SBATCH --cpus-per-task={shape.cpus_per_node}")
+src/bourneprov/backends.py:858: [SLURM] values.append(f"#SBATCH --cpus-per-task={shape.total_cpus}")
+src/bourneprov/backends.py:861: [slurm_ident] "multi-node Slurm shape requires CPUs per node or MPI layout"
+src/bourneprov/backends.py:864: [SLURM] values.append(f"#SBATCH --gpus-per-node={shape.gpus_per_node}")
+src/bourneprov/backends.py:866: [SLURM] values.append(f"#SBATCH --gpus={shape.gpus}")
+src/bourneprov/backends.py:871: [SLURM] values.append(f"#SBATCH --mem={_mebibytes(memory_per_node)}M")
+src/bourneprov/backends.py:873: [SLURM] values.append(f"#SBATCH --time={_walltime(shape.walltime_seconds)}")
+src/bourneprov/backends.py:880: [SLURM] values.append(f"#SBATCH --{option}={value}")
+src/bourneprov/backends.py:882: [SLURM] values.append(f"#SBATCH --mem={_mebibytes(resources.memory_bytes)}M")
+src/bourneprov/backends.py:884: [SLURM] values.append(f"#SBATCH --time={_walltime(resources.walltime_seconds)}")
+src/bourneprov/backends.py:1120: [hint_c] plan = store.get_plan(execution.plan_id)
+src/bourneprov/backends.py:1206: [slurm_ident] def _normalize_slurm_state(value: str) -> str:
+src/bourneprov/backends.py:1210: [slurm_ident] def _parse_slurm_accounting_state(stdout: str, job_id: str) -> str | None:
+src/bourneprov/backends.py:1215: [slurm_ident] return None if not state else _normalize_slurm_state(state)
+src/bourneprov/cli.py:126: [slurm_ident] parser.add_argument("--backend", choices=("auto", "direct", "slurm", "pbs", "lsf"))
+src/bourneprov/cli.py:161: [hint_c] "--approve-variant-change", action="append", default=[], metavar="PARAMETER",
+src/bourneprov/cli.py:162: [hint_c] help="approve one provider-bound semantic input change",
+src/bourneprov/cli.py:195: [slurm_ident] site_add.add_argument("--scheduler", choices=("auto", "slurm", "pbs", "lsf", "none"))
+src/bourneprov/cli.py:350: [MCP] from .mcp_server import run_mcp_server
+src/bourneprov/cli.py:360: [MCP] run_mcp_server()
+src/bourneprov/cli.py:585: [hint_c] *arguments.approve_variant_change,
+src/bourneprov/cli.py:592: [hint_c] arguments.approve_variant_change
+src/bourneprov/cli.py:725: [hint_c] variant_approvals={
+src/bourneprov/cli.py:726: [hint_c] item: True for item in arguments.approve_variant_change
+src/bourneprov/collectors/system.py:71: [hint_a] return None, f"nvidia-smi failed: {exc}"
+src/bourneprov/collectors/system.py:73: [hint_a] return None, "nvidia-smi timed out"
+src/bourneprov/collectors/system.py:78: [hint_a] or f"nvidia-smi exited with code {completed.returncode}"
+src/bourneprov/collectors/system.py:87: [hint_a] executable = shutil.which("nvidia-smi")
+src/bourneprov/collectors/system.py:95: [hint_a] "gpu_error": "nvidia-smi executable not found",
+src/bourneprov/collectors/system.py:141: [hint_a] errors.append("nvidia-smi reported no GPUs")
+src/bourneprov/collectors/system.py:149: [hint_a] "maximum CUDA version supported by the active driver, reported by nvidia-smi"
+src/bourneprov/compute_worker.py:36: [slurm_ident] "SLURM_JOB_ID": "slurm_job_id",
+src/bourneprov/compute_worker.py:37: [slurm_ident] "SLURM_JOB_PARTITION": "slurm_partition",
+src/bourneprov/compute_worker.py:38: [slurm_ident] "SLURM_JOB_NUM_NODES": "nodes",
+src/bourneprov/compute_worker.py:39: [slurm_ident] "SLURM_CPUS_ON_NODE": "slurm_cpus_on_node",
+src/bourneprov/compute_worker.py:40: [slurm_ident] "SLURM_JOB_CPUS_PER_NODE": "slurm_job_cpus_per_node",
+src/bourneprov/compute_worker.py:41: [slurm_ident] "SLURM_JOB_NODELIST": "slurm_job_nodelist",
+src/bourneprov/compute_worker.py:42: [slurm_ident] "SLURM_NTASKS": "mpi_ranks",
+src/bourneprov/compute_worker.py:43: [slurm_ident] "SLURM_GPUS": "slurm_gpus",
+src/bourneprov/compute_worker.py:101: [hint_d] protocol_version=1 if request is None else 3,
+src/bourneprov/compute_worker.py:184: [hint_d] protocol_version=1 if request is None else 3,
+src/bourneprov/compute_worker.py:242: [slurm_ident] if plan.get("backend") not in {"direct", "slurm", "pbs", "lsf"}:
+src/bourneprov/compute_worker.py:280: [slurm_ident] slurm_cpu_layout = _parse_slurm_cpus_per_node(
+src/bourneprov/compute_worker.py:281: [slurm_ident] raw.get("slurm_job_cpus_per_node")
+src/bourneprov/compute_worker.py:283: [slurm_ident] if slurm_cpu_layout is not None:
+src/bourneprov/compute_worker.py:284: [slurm_ident] resources["cpus_per_node_allocation"] = slurm_cpu_layout
+src/bourneprov/compute_worker.py:285: [slurm_ident] resources["cpus"] = sum(slurm_cpu_layout)
+src/bourneprov/compute_worker.py:286: [slurm_ident] resources.setdefault("nodes", len(slurm_cpu_layout))
+src/bourneprov/compute_worker.py:287: [slurm_ident] if len(set(slurm_cpu_layout)) == 1:
+src/bourneprov/compute_worker.py:288: [slurm_ident] resources["cpus_per_node"] = slurm_cpu_layout[0]
+src/bourneprov/compute_worker.py:289: [slurm_ident] local_slurm_cpus = _positive_int(raw.get("slurm_cpus_on_node", ""))
+src/bourneprov/compute_worker.py:290: [slurm_ident] if local_slurm_cpus is not None:
+src/bourneprov/compute_worker.py:291: [slurm_ident] resources["local_cpus_on_node"] = local_slurm_cpus
+src/bourneprov/compute_worker.py:292: [slurm_ident] if resources.get("nodes") == 1 and slurm_cpu_layout is None:
+src/bourneprov/compute_worker.py:293: [slurm_ident] resources["cpus_per_node"] = local_slurm_cpus
+src/bourneprov/compute_worker.py:294: [slurm_ident] resources["cpus"] = local_slurm_cpus
+src/bourneprov/compute_worker.py:320: [slurm_ident] elif raw.get("slurm_job_nodelist"):
+src/bourneprov/compute_worker.py:325: [slurm_ident] "slurm_job_id", "pbs_job_id", "lsf_job_id", "slurm_cpus_on_node"
+src/bourneprov/compute_worker.py:502: [slurm_ident] value = raw.get("slurm_gpus")
+src/bourneprov/compute_worker.py:526: [slurm_ident] def _parse_slurm_cpus_per_node(value: str | None) -> list[int] | None:
+src/bourneprov/compute_worker.py:527: [slurm_ident] """Expand Slurm's bounded whole-job CPU layout, such as ``72(x2),36``."""
+src/bourneprov/constraint_providers.py:16: [hint_d] PROVIDER_SCHEMA_VERSION = 1
+src/bourneprov/constraint_providers.py:132: [hint_d] class ConstraintEvaluation:
+src/bourneprov/constraint_providers.py:232: [hint_d] ) -> list[ConstraintEvaluation]:
+src/bourneprov/constraint_providers.py:233: [hint_d] results: list[ConstraintEvaluation] = []
+src/bourneprov/constraint_providers.py:245: [hint_d] ConstraintEvaluation(
+src/bourneprov/constraint_providers.py:342: [hint_c] explicit_change_approval: bool = False,
+src/bourneprov/constraint_providers.py:348: [hint_c] if explicit_change_approval:
+src/bourneprov/discovery_providers.py:121: [SLURM] "launcher": {"mpirun", "mpiexec", "srun"},
+src/bourneprov/discovery_providers.py:122: [SLURM] "scheduler-client": {"sbatch", "sinfo", "squeue", "qsub", "qstat"},
+src/bourneprov/discovery_providers.py:230: [slurm_ident] _SLURM_ALLOCATION_ENV = {
+src/bourneprov/discovery_providers.py:231: [slurm_ident] "SLURM_JOB_ID": "job_id",
+src/bourneprov/discovery_providers.py:232: [slurm_ident] "SLURM_JOB_PARTITION": "partition",
+src/bourneprov/discovery_providers.py:233: [slurm_ident] "SLURM_JOB_NUM_NODES": "nodes",
+src/bourneprov/discovery_providers.py:234: [slurm_ident] "SLURM_CPUS_ON_NODE": "cpus_on_node",
+src/bourneprov/discovery_providers.py:235: [slurm_ident] "SLURM_GPUS": "gpus",
+src/bourneprov/discovery_providers.py:254: [slurm_ident] if environment.get("SLURM_JOB_ID"):
+src/bourneprov/discovery_providers.py:256: [slurm_ident] "scheduler": "slurm",
+src/bourneprov/discovery_providers.py:259: [slurm_ident] for variable, field in _SLURM_ALLOCATION_ENV.items()
+src/bourneprov/discovery_providers.py:858: [slurm_ident] class SlurmProvider:
+src/bourneprov/discovery_providers.py:859: [slurm_ident] name = "slurm"
+src/bourneprov/discovery_providers.py:866: [slurm_ident] for variable, field in _SLURM_ALLOCATION_ENV.items()
+src/bourneprov/discovery_providers.py:869: [SLURM] executable = shutil.which("sinfo", path=request.environment.get("PATH"))
+src/bourneprov/discovery_providers.py:875: [slurm_ident] family="slurm",
+src/bourneprov/discovery_providers.py:881: [SLURM] status="partial", diagnostic="Slurm allocation observed but sinfo is unavailable",
+src/bourneprov/discovery_providers.py:890: [SLURM] return ProviderOutput(status="unavailable", diagnostic="sinfo executable not found")
+src/bourneprov/discovery_providers.py:898: [slurm_ident] return ProviderOutput(status="error", diagnostic=f"Slurm query failed: {exc}")
+src/bourneprov/discovery_providers.py:899: [slurm_ident] if failure := _command_failure(result, "Slurm partition query"):
+src/bourneprov/discovery_providers.py:904: [slurm_ident] family="slurm",
+src/bourneprov/discovery_providers.py:930: [slurm_ident] name=partition, locator=f"slurm://{hostname}/partition/{partition}",
+src/bourneprov/discovery_providers.py:934: [slurm_ident] "scheduler": "slurm", "wall_time_limit": walltime,
+src/bourneprov/discovery_providers.py:951: [slurm_ident] status="error", diagnostic="malformed Slurm partition response",
+src/bourneprov/discovery_providers.py:1283: [slurm_ident] SlurmProvider(),
+src/bourneprov/execution_outcomes.py:239: [slurm_ident] if plan.backend in {"slurm", "pbs", "lsf"} and scheduler_wait_seconds is None:
+src/bourneprov/execution_request.py:18: [hint_d] RELEASED_REQUEST_SCHEMA_VERSION = 1
+src/bourneprov/execution_request.py:19: [hint_d] REQUEST_SCHEMA_VERSION = 2
+src/bourneprov/execution_service.py:16: [slurm_ident] SlurmBackend,
+src/bourneprov/execution_service.py:156: [hint_c] plan_id: str,
+src/bourneprov/execution_service.py:161: [hint_c] plan = self.store.get_plan(plan_id)
+src/bourneprov/execution_service.py:175: [hint_c] plan_id=plan.id, backend=plan.backend, state="planned",
+src/bourneprov/execution_service.py:202: [slurm_ident] if name == "slurm":
+src/bourneprov/execution_service.py:203: [slurm_ident] return SlurmBackend(self.store, self.staging_root)
+src/bourneprov/execution_service.py:222: [hint_c] plan = self.store.get_plan(execution.plan_id)
+src/bourneprov/execution_service.py:237: [hint_c] plan = self.store.get_plan(execution.plan_id)
+src/bourneprov/execution_service.py:250: [hint_c] plan = self.store.get_plan(execution.plan_id)
+src/bourneprov/identity.py:25: [hint_b] """Return an OS-backed identity on POSIX and a documented fallback elsewhere."""
+src/bourneprov/identity.py:49: [hint_b] source="platform_username_fallback",
+src/bourneprov/inventory_references.py:19: [hint_d] position = 1
+src/bourneprov/mcp_server.py:12: [MCP] from mcp.server import MCPServer
+src/bourneprov/mcp_server.py:13: [MCP] from mcp.types import ToolAnnotations
+src/bourneprov/mcp_server.py:137: [hint_c] VariantApprovals = Annotated[
+src/bourneprov/mcp_server.py:142: [hint_c] "explicitly approved."
+src/bourneprov/mcp_server.py:400: [MCP] def create_mcp_server(
+src/bourneprov/mcp_server.py:402: [MCP] ) -> MCPServer[Any]:
+src/bourneprov/mcp_server.py:408: [MCP] server: MCPServer[Any] = MCPServer(
+src/bourneprov/mcp_server.py:447: [MCP] @server.tool(
+src/bourneprov/mcp_server.py:456: [MCP] @server.tool(
+src/bourneprov/mcp_server.py:470: [MCP] @server.tool(
+src/bourneprov/mcp_server.py:482: [MCP] @server.tool(
+src/bourneprov/mcp_server.py:494: [MCP] @server.tool(
+src/bourneprov/mcp_server.py:503: [MCP] @server.tool(
+src/bourneprov/mcp_server.py:512: [MCP] @server.tool(
+src/bourneprov/mcp_server.py:531: [MCP] @server.tool(
+src/bourneprov/mcp_server.py:567: [MCP] @server.tool(
+src/bourneprov/mcp_server.py:605: [MCP] @server.tool(
+src/bourneprov/mcp_server.py:614: [hint_c] "approvals, declarations, or provider trust are missing."
+src/bourneprov/mcp_server.py:624: [hint_c] variant_approvals: VariantApprovals = None,
+src/bourneprov/mcp_server.py:642: [hint_c] variant_approvals=variant_approvals,
+src/bourneprov/mcp_server.py:652: [MCP] @server.tool(
+src/bourneprov/mcp_server.py:673: [MCP] @server.tool(
+src/bourneprov/mcp_server.py:684: [hint_c] async def bourne_execute_plan(plan_id: str) -> ToolResult:
+src/bourneprov/mcp_server.py:686: [hint_c] "execute_plan", partial(agent.execute_plan, plan_id), mutation=True
+src/bourneprov/mcp_server.py:689: [MCP] @server.tool(
+src/bourneprov/mcp_server.py:703: [MCP] @server.tool(
+src/bourneprov/mcp_server.py:716: [MCP] @server.tool(
+src/bourneprov/mcp_server.py:739: [MCP] @server.tool(
+src/bourneprov/mcp_server.py:757: [MCP] @server.tool(
+src/bourneprov/mcp_server.py:772: [MCP] def run_mcp_server() -> None:
+src/bourneprov/mcp_server.py:775: [MCP] create_mcp_server().run("stdio")
+src/bourneprov/planning_models.py:378: [hint_c] approval: dict[str, Any]
+src/bourneprov/remote_backend.py:62: [slurm_ident] if plan.backend not in {"slurm", "pbs", "lsf"}:
+src/bourneprov/remote_backend.py:63: [slurm_ident] raise BackendError("remote execution requires Slurm, PBS, or LSF")
+src/bourneprov/remote_backend.py:211: [hint_c] plan = self.store.get_plan(execution.plan_id)
+src/bourneprov/remote_transport.py:21: [hint_d] REMOTE_PROTOCOL_VERSION = 1
+src/bourneprov/remote_worker.py:44: [slurm_ident] _SLURM_JOB = re.compile(r"[0-9]+(?:_[0-9]+)?\Z")
+src/bourneprov/remote_worker.py:157: [slurm_ident] if plan.backend not in {"slurm", "pbs", "lsf"}:
+src/bourneprov/remote_worker.py:158: [slurm_ident] problems.append("remote execution requires Slurm, PBS, or LSF")
+src/bourneprov/remote_worker.py:186: [slurm_ident] if family not in {"slurm", "pbs", "lsf"}:
+src/bourneprov/remote_worker.py:187: [slurm_ident] raise RemoteWorkerError("remote preparation requires Slurm, PBS, or LSF")
+src/bourneprov/remote_worker.py:265: [SLURM] command = {"slurm": "sbatch", "pbs": "qsub", "lsf": "bsub"}[family]
+src/bourneprov/remote_worker.py:273: [slurm_ident] if family == "slurm":
+src/bourneprov/remote_worker.py:346: [SLURM] command = {"slurm": "scancel", "pbs": "qdel", "lsf": "bkill"}[family]
+src/bourneprov/remote_worker.py:362: [SLURM] command = {"slurm": "squeue", "pbs": "qstat", "lsf": "bjobs"}[family]
+src/bourneprov/remote_worker.py:368: [slurm_ident] if family == "slurm"
+src/bourneprov/remote_worker.py:409: [slurm_ident] if family == "slurm":
+src/bourneprov/remote_worker.py:492: [slurm_ident] value = stdout.strip().split(";", 1)[0] if family == "slurm" else (stdout.strip().split()[0] if stdout.strip() else "")
+src/bourneprov/remote_worker.py:493: [slurm_ident] pattern = _SLURM_JOB if family == "slurm" else _PBS_JOB
+src/bourneprov/resolver.py:112: [slurm_ident] if scheduler.family not in {"slurm", "pbs", "lsf"}:
+src/bourneprov/resolver.py:303: [slurm_ident] "slurm": "cpus_per_node",
+src/bourneprov/resolver.py:319: [slurm_ident] available = _slurm_gpu_count(metadata.get("generic_resources"))
+src/bourneprov/resolver.py:320: [slurm_ident] if scheduler.family != "slurm" or available is None:
+src/bourneprov/resolver.py:397: [slurm_ident] def _slurm_gpu_count(value: object) -> int | None:
+src/bourneprov/runtime_evidence.py:12: [hint_d] RUNTIME_EVIDENCE_VERSION = 1
+src/bourneprov/site_models.py:58: [slurm_ident] if self.scheduler_hint not in {None, "slurm", "pbs", "lsf", "none", "auto"}:
+src/bourneprov/site_models.py:59: [slurm_ident] raise ValueError("scheduler hint must be slurm, pbs, lsf, none, or auto")
+src/bourneprov/site_planning.py:41: [slurm_ident] if scheduler not in {"slurm", "pbs", "lsf"}:
+src/bourneprov/site_planning.py:44: [slurm_ident] if scheduler == "slurm":
+src/bourneprov/site_planning.py:107: [slurm_ident] elif target.metadata.get("scheduler") in {"slurm", "pbs", "lsf"}:
+src/bourneprov/site_planning.py:287: [hint_d] # Explicit request intent is authoritative. Policy evaluation can reject it,
+src/bourneprov/site_planning.py:466: [slurm_ident] if scheduler == "slurm":
+src/bourneprov/site_planning.py:730: [hint_d] evaluations = provider.evaluate(parameters, shape)
+src/bourneprov/site_planning.py:731: [hint_d] if any(result.state == "violated" and result.hard for result in evaluations):
+src/bourneprov/site_planning.py:733: [hint_d] if any(result.state == "unknown" for result in evaluations):
+src/bourneprov/site_service.py:236: [hint_c] variant_approvals: Mapping[str, bool] | None = None,
+src/bourneprov/site_service.py:268: [hint_c] approvals=variant_approvals,
+src/bourneprov/site_service.py:363: [hint_c] approvals: Mapping[str, bool] | None,
+src/bourneprov/site_service.py:397: [hint_c] changes, provider, proposer=proposer, approvals=approvals,
+src/bourneprov/site_service.py:437: [slurm_ident] families = sorted({item.family for item in inventory.schedulers if item.family in {"slurm", "pbs", "lsf"}})
+src/bourneprov/site_service.py:438: [slurm_ident] if requested_backend in {"slurm", "pbs", "lsf"}:
+src/bourneprov/site_service.py:440: [slurm_ident] elif scheduler_hint in {"slurm", "pbs", "lsf"}:
+src/bourneprov/storage.py:20: [hint_d] LATEST_SCHEMA_VERSION = 7
+src/bourneprov/storage.py:322: [slurm_ident] backend TEXT NOT NULL CHECK (backend IN ('direct', 'slurm', 'pbs', 'lsf')),
+src/bourneprov/storage.py:343: [hint_c] plan_id TEXT NOT NULL
+src/bourneprov/storage.py:345: [slurm_ident] backend TEXT NOT NULL CHECK (backend IN ('direct', 'slurm', 'pbs', 'lsf')),
+src/bourneprov/storage.py:362: [slurm_ident] family TEXT NOT NULL CHECK (family IN ('slurm', 'pbs', 'lsf')),
+src/bourneprov/storage.py:574: [hint_c] plan_id TEXT PRIMARY KEY
+src/bourneprov/storage.py:606: [hint_d] schema_version INTEGER NOT NULL CHECK (schema_version = 1),
+src/bourneprov/storage.py:644: [slurm_ident] backend TEXT NOT NULL CHECK (backend IN ('direct', 'slurm', 'pbs', 'lsf')),
+src/bourneprov/storage.py:666: [hint_c] plan_id TEXT NOT NULL REFERENCES execution_plans(id) ON DELETE RESTRICT,
+src/bourneprov/storage.py:667: [slurm_ident] backend TEXT NOT NULL CHECK (backend IN ('direct', 'slurm', 'pbs', 'lsf')),
+src/bourneprov/storage.py:686: [slurm_ident] family TEXT NOT NULL CHECK (family IN ('slurm', 'pbs', 'lsf')),
+src/bourneprov/storage.py:762: [hint_d] connection.execute("PRAGMA user_version = 1")
+src/bourneprov/storage.py:763: [hint_d] version = 1
+src/bourneprov/storage.py:767: [hint_d] connection.execute("PRAGMA user_version = 2")
+src/bourneprov/storage.py:768: [hint_d] version = 2
+src/bourneprov/storage.py:772: [hint_d] connection.execute("PRAGMA user_version = 3")
+src/bourneprov/storage.py:773: [hint_d] version = 3
+src/bourneprov/storage.py:777: [hint_d] connection.execute("PRAGMA user_version = 4")
+src/bourneprov/storage.py:778: [hint_d] version = 4
+src/bourneprov/storage.py:782: [hint_d] connection.execute("PRAGMA user_version = 5")
+src/bourneprov/storage.py:783: [hint_d] version = 5
+src/bourneprov/storage.py:787: [hint_d] connection.execute("PRAGMA user_version = 6")
+src/bourneprov/storage.py:788: [hint_d] version = 6
+src/bourneprov/storage.py:800: [hint_d] connection.execute("PRAGMA user_version = 7")
+src/bourneprov/storage.py:817: [hint_d] connection.execute("PRAGMA user_version = 7")
+src/bourneprov/variants.py:30: [hint_c] approvals: Mapping[str, bool] | None = None,
+src/bourneprov/variants.py:43: [hint_c] approvals = {} if approvals is None else dict(approvals)
+src/bourneprov/variants.py:59: [hint_c] approved = approvals.get(name, False)
+src/bourneprov/variants.py:63: [hint_c] explicit_change_approval=approved,
+src/bourneprov/variants.py:67: [hint_c] f"parameter '{name}' ({parameter.classification}) is not approved for this change"
+src/bourneprov/variants.py:93: [hint_c] approval={
+src/bourneprov/variants.py:94: [hint_c] "specific_change_approvals": approvals,
+src/bourneprov/worker_bundle.py:14: [hint_d] RELEASED_V04_STAGED_PLAN_SCHEMA_VERSION = 1
+src/bourneprov/worker_bundle.py:15: [hint_d] RELEASED_V05_STAGED_PLAN_SCHEMA_VERSION = 2
+src/bourneprov/worker_bundle.py:16: [hint_d] RELEASED_V07_STAGED_PLAN_SCHEMA_VERSION = 3
+src/bourneprov/worker_bundle.py:17: [hint_d] STAGED_PLAN_SCHEMA_VERSION = 4
+src/bourneprov/worker_result.py:23: [hint_d] RELEASED_V04_RESULT_SCHEMA_VERSION = 1
+src/bourneprov/worker_result.py:24: [hint_d] RELEASED_V05_RESULT_SCHEMA_VERSION = 2
+src/bourneprov/worker_result.py:25: [hint_d] RESULT_SCHEMA_VERSION = 3
+src/bourneprov/workload.py:29: [SLURM] _MPI_LAUNCHERS = {"mpirun", "mpiexec", "srun"}
+src/bourneprov/workload_models.py:11: [slurm_ident] BackendName = Literal["direct", "slurm", "pbs", "lsf"]
+src/bourneprov/workload_models.py:14: [slurm_ident] _BACKENDS = {"direct", "slurm", "pbs", "lsf"}
+src/bourneprov/workload_models.py:97: [slurm_ident] if self.backend not in {"auto", "direct", "slurm", "pbs", "lsf"}:
+src/bourneprov/workload_models.py:322: [hint_c] plan_id: str
+src/bourneprov/workload_references.py:21: [hint_c] reference, "plan", store.get_plan_by_recency, store.find_plan_ids_by_prefix,
+src/bourneprov/workload_references.py:45: [hint_d] position = 1 if reference.casefold() == "latest" else None
+src/bourneprov/workload_storage.py:170: [hint_c] JOIN execution_attempts AS execution ON execution.plan_id = plan.id
+src/bourneprov/workload_storage.py:310: [hint_c] plan_id, site_id, selection_summary_id, workload_variant_id
+src/bourneprov/workload_storage.py:319: [hint_c] def get_plan(self, plan_id: str) -> ExecutionPlan:
+src/bourneprov/workload_storage.py:322: [hint_c] "SELECT plan_json FROM execution_plans WHERE id = ?", (plan_id,)
+src/bourneprov/workload_storage.py:325: [hint_c] raise PlanNotFound(plan_id)
+src/bourneprov/workload_storage.py:343: [hint_c] def find_plan_ids_by_prefix(self, prefix: str, limit: int = 100) -> list[str]:
+src/bourneprov/workload_storage.py:360: [hint_c] plan = self.get_plan(execution.plan_id)
+src/bourneprov/workload_storage.py:372: [hint_c] id, plan_id, backend, state, created_at, updated_at,
+src/bourneprov/workload_storage.py:377: [hint_c] execution.id, execution.plan_id, execution.backend,
+src/bourneprov/workload_storage.py:440: [hint_c] def latest_execution_for_plan(self, plan_id: str) -> ExecutionAttempt | None:
+src/bourneprov/workload_storage.py:444: [hint_c] SELECT * FROM execution_attempts WHERE plan_id = ?
+src/bourneprov/workload_storage.py:447: [hint_c] (plan_id,),
+src/bourneprov/workload_storage.py:654: [hint_c] plan = self.get_plan(execution.plan_id)
+src/bourneprov/workload_storage.py:840: [hint_c] JOIN execution_plans AS plan ON plan.id = execution.plan_id
+src/bourneprov/workload_storage.py:988: [hint_c] id=row["id"], plan_id=row["plan_id"], backend=row["backend"],
+tests/fixtures.py:16: [hint_a] gpu_error="nvidia-smi executable not found",
+tests/test_agent_assets.py:79: [SLURM] self.assertNotIn("sbatch", runtime)
+tests/test_agent_assets.py:89: [MCP] "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+tests/test_agent_assets.py:120: [slurm_ident] for term in ("scientific", "slurm", "pbs", "provenance", "verification"):
+tests/test_agent_assets.py:125: [slurm_ident] for term in ("numerical solvers", "ML", "HPC", "Slurm", "PBS", "artifact lineage"):
+tests/test_agent_assets.py:153: [slurm_ident] "HPC Slurm": ("hpc", "slurm"),
+tests/test_agent_assets.py:173: [slurm_ident] "slurm",
+tests/test_agent_interface.py:66: [slurm_ident] scheduler_families=("slurm", "slurm"),
+tests/test_agent_interface.py:77: [slurm_ident] execution={"backend": "slurm"},
+tests/test_agent_interface.py:130: [hint_c] plan_id = planned["resolution"]["selected"]["id"]
+tests/test_agent_interface.py:131: [hint_c] executed = service.execute_plan(plan_id)
+tests/test_backends.py:13: [slurm_ident] from bourneprov.backends import BackendError, PBSBackend, SlurmBackend, render_batch_script
+tests/test_backends.py:50: [hint_c] id=new_ulid(), plan_id=plan.id, backend=family, state="planned",  # type: ignore[union-attr]
+tests/test_backends.py:60: [slurm_ident] _store, snapshot, _workload, plan, execution = self._execution(root, "slurm")
+tests/test_backends.py:62: [slurm_ident] "slurm", plan, Path("/shared/worker with space.pyz"),  # type: ignore[arg-type]
+tests/test_backends.py:75: [slurm_ident] _store, snapshot, _workload, plan, execution = self._execution(root, "slurm")
+tests/test_backends.py:86: [slurm_ident] slurm = render_batch_script(
+tests/test_backends.py:87: [slurm_ident] "slurm", shaped, Path("worker"), Path("plan"), Path("result"),
+tests/test_backends.py:95: [SLURM] self.assertIn("#SBATCH --nodes=2", slurm)
+tests/test_backends.py:96: [SLURM] self.assertIn("#SBATCH --ntasks=8", slurm)
+tests/test_backends.py:97: [SLURM] self.assertIn("#SBATCH --ntasks-per-node=4", slurm)
+tests/test_backends.py:98: [SLURM] self.assertIn("#SBATCH --cpus-per-task=1", slurm)
+tests/test_backends.py:99: [SLURM] self.assertNotIn("#SBATCH --cpus-per-task=8", slurm)
+tests/test_backends.py:100: [SLURM] self.assertIn("#SBATCH --gpus-per-node=2", slurm)
+tests/test_backends.py:108: [slurm_ident] _store, _snapshot, _workload, plan, execution = self._execution(Path(directory), "slurm")
+tests/test_backends.py:111: [slurm_ident] "slurm", plan, Path("worker"), Path("plan"), Path("result"),  # type: ignore[arg-type]
+tests/test_backends.py:115: [slurm_ident] def test_slurm_submission_uses_parsable_shell_free_argv_and_persists_job(self) -> None:
+tests/test_backends.py:124: [slurm_ident] store, snapshot, workload, plan, execution = self._execution(root, "slurm")
+tests/test_backends.py:125: [slurm_ident] backend = SlurmBackend(store, root / "stage", runner=runner)
+tests/test_backends.py:126: [SLURM] with patch("bourneprov.backends.shutil.which", return_value="/usr/bin/sbatch"):
+tests/test_backends.py:132: [SLURM] self.assertEqual(calls[0][0:2], ["/usr/bin/sbatch", "--parsable"])
+tests/test_backends.py:149: [slurm_ident] def test_slurm_status_is_restricted_to_known_job_and_submitting_user(self) -> None:
+tests/test_backends.py:160: [slurm_ident] store, snapshot, workload, plan, execution = self._execution(root, "slurm")
+tests/test_backends.py:161: [slurm_ident] backend = SlurmBackend(store, root / "stage", runner=runner)
+tests/test_backends.py:170: [SLURM] "/usr/bin/squeue", "--noheader", "--jobs", "123", "--user",
+tests/test_backends.py:184: [slurm_ident] store, snapshot, workload, plan, execution = self._execution(root, "slurm")
+tests/test_backends.py:185: [slurm_ident] backend = SlurmBackend(store, root / "stage", runner=runner)
+tests/test_backends.py:186: [SLURM] with patch("bourneprov.backends.shutil.which", return_value="/usr/bin/sbatch"):
+tests/test_backends.py:207: [slurm_ident] store, snapshot, workload, plan, execution = self._execution(root, "slurm")
+tests/test_backends.py:208: [slurm_ident] backend = SlurmBackend(store, root / "stage", runner=runner)
+tests/test_backends.py:218: [slurm_ident] def test_slurm_compute_worker_result_is_collected_transactionally(self) -> None:
+tests/test_backends.py:225: [slurm_ident] root, "slurm",
+tests/test_backends.py:229: [slurm_ident] backend = SlurmBackend(store, root / "stage", runner=runner)
+tests/test_backends.py:230: [SLURM] with patch("bourneprov.backends.shutil.which", return_value="/usr/bin/sbatch"):
+tests/test_backends.py:262: [slurm_ident] store, snapshot, workload, plan, execution = self._execution(root, "slurm")
+tests/test_backends.py:267: [slurm_ident] backend = SlurmBackend(store, root / "stage", runner=runner)
+tests/test_backends.py:268: [SLURM] with patch("bourneprov.backends.shutil.which", return_value="/usr/bin/sbatch"):
+tests/test_backends.py:293: [slurm_ident] def test_slurm_and_pbs_status_parsers_keep_scheduler_state_distinct(self) -> None:
+tests/test_backends.py:296: [slurm_ident] slurm = SlurmBackend(store, Path(directory))
+tests/test_backends.py:298: [slurm_ident] self.assertEqual(slurm._parse_status(command_result([], stdout="PENDING\n")), "pending")
+tests/test_backends.py:299: [slurm_ident] self.assertEqual(slurm._parse_status(command_result([], stdout="FAILED\n")), "failed")
+tests/test_backends.py:336: [slurm_ident] store, snapshot, workload, plan, execution = self._execution(root, "slurm")
+tests/test_backends.py:337: [slurm_ident] backend = SlurmBackend(store, root / "stage", runner=runner)
+tests/test_backends.py:338: [SLURM] with patch("bourneprov.backends.shutil.which", return_value="/usr/bin/sbatch"):
+tests/test_backends.py:357: [slurm_ident] store, snapshot, workload, plan, execution = self._execution(root, "slurm")
+tests/test_backends.py:358: [slurm_ident] backend = SlurmBackend(store, root / "stage", runner=runner)
+tests/test_backends.py:383: [slurm_ident] root, "slurm", argv=[sys.executable, "-c", "print('real')"]
+tests/test_backends.py:385: [slurm_ident] backend = SlurmBackend(store, root / "stage", runner=runner)
+tests/test_backends.py:386: [SLURM] with patch("bourneprov.backends.shutil.which", return_value="/usr/bin/sbatch"):
+tests/test_collectors.py:63: [hint_a] self.assertEqual(provenance.gpu_error, "nvidia-smi executable not found")
+tests/test_collectors.py:67: [hint_a] summary = "NVIDIA-SMI 555.42  Driver Version: 555.42  CUDA Version: 12.5\n"
+tests/test_collectors.py:69: [hint_a] patch("bourneprov.collectors.system.shutil.which", return_value="nvidia-smi"),
+tests/test_collectors.py:85: [hint_a] ("nvidia-smi",),
+tests/test_collectors.py:87: [hint_a] stdout="NVIDIA-SMI could not communicate with the active driver\n",
+tests/test_collectors.py:91: [hint_a] patch("bourneprov.collectors.system.shutil.which", return_value="nvidia-smi"),
+tests/test_execution_cli.py:132: [hint_c] plan_id = json.loads(planned.getvalue())["selected"]["id"]
+tests/test_execution_cli.py:134: [hint_c] self.assertEqual(main(["execute", "--plan", plan_id]), 0)
+tests/test_execution_cli.py:154: [slurm_ident] inventory_snapshot(root, scheduler_families=("slurm",))
+tests/test_execution_cli.py:160: [slurm_ident] "bourneprov.backends.SlurmBackend.execute",
+tests/test_execution_cli.py:161: [slurm_ident] side_effect=lambda execution, *_args: Submission("slurm", "123", execution.id),
+tests/test_execution_cli.py:166: [slurm_ident] ["execute", "--backend", "slurm", "--json", "--", sys.executable, "-c", "print('not run')"]
+tests/test_execution_cli.py:260: [hint_c] plan_id = json.loads(planned.getvalue())["selected"]["id"]
+tests/test_execution_cli.py:264: [hint_c] code = main(["execute", "--plan", plan_id, "--json"])
+tests/test_execution_outcomes.py:15: [slurm_ident] from bourneprov.backends import BackendError, PBSBackend, SlurmBackend
+tests/test_execution_outcomes.py:339: [slurm_ident] snapshot = inventory_snapshot(root, scheduler_families=("slurm",))
+tests/test_execution_outcomes.py:342: [slurm_ident] root, backend="slurm", resources={"cpus": 2},
+tests/test_execution_outcomes.py:350: [slurm_ident] backend = SlurmBackend(store, root / "stage", runner=runner)
+tests/test_execution_outcomes.py:351: [SLURM] with patch("bourneprov.backends.shutil.which", return_value="/usr/bin/sbatch"):
+tests/test_execution_outcomes.py:361: [slurm_ident] env={**os.environ, "SLURM_CPUS_ON_NODE": "8", "SLURM_JOB_NUM_NODES": "1"},
+tests/test_execution_outcomes.py:427: [slurm_ident] snapshot = inventory_snapshot(root, scheduler_families=("slurm",))
+tests/test_execution_outcomes.py:430: [slurm_ident] root, backend="slurm", outputs=["missing.txt"],
+tests/test_execution_outcomes.py:437: [slurm_ident] backend = SlurmBackend(store, root / "stage", runner=runner)
+tests/test_execution_outcomes.py:438: [SLURM] with patch("bourneprov.backends.shutil.which", return_value="/usr/bin/sbatch"):
+tests/test_execution_request.py:77: [slurm_ident] execution={"backend": "slurm", "target": "gpu", "context": "env"},
+tests/test_execution_request.py:206: [hint_d] parse(minimal(version=3), base)
+tests/test_identity.py:35: [hint_b] def test_non_posix_fallback_is_explicit(self) -> None:
+tests/test_identity.py:38: [hint_b] patch("bourneprov.identity.getpass.getuser", return_value="fallback-user"),
+tests/test_identity.py:42: [hint_b] self.assertEqual(identity.username, "fallback-user")
+tests/test_identity.py:44: [hint_b] self.assertEqual(identity.source, "platform_username_fallback")
+tests/test_mcp_server.py:14: [MCP] from mcp import Client
+tests/test_mcp_server.py:15: [MCP] from mcp.client.stdio import StdioServerParameters, stdio_client
+tests/test_mcp_server.py:20: [slurm_ident] from bourneprov.backends import LSFBackend, PBSBackend, SlurmBackend
+tests/test_mcp_server.py:29: [MCP] from bourneprov.mcp_server import create_mcp_server
+tests/test_mcp_server.py:63: [MCP] class MCPServerSchemaDocumentationTests(unittest.TestCase):
+tests/test_mcp_server.py:67: [MCP] server = create_mcp_server(
+tests/test_mcp_server.py:81: [hint_c] "variant_approvals", "explicit_user_declarations",
+tests/test_mcp_server.py:142: [MCP] class MCPServerTests(unittest.IsolatedAsyncioTestCase):
+tests/test_mcp_server.py:146: [MCP] server = create_mcp_server(
+tests/test_mcp_server.py:198: [MCP] server = create_mcp_server(BourneAgentService(database, cwd=root))
+tests/test_mcp_server.py:213: [hint_c] plan_id = planned.structured_content["data"]["resolution"]["selected"]["id"]
+tests/test_mcp_server.py:215: [hint_c] "bourne_execute_plan", {"plan_id": plan_id}
+tests/test_mcp_server.py:257: [MCP] server = create_mcp_server(BourneAgentService(database, cwd=root))
+tests/test_mcp_server.py:266: [hint_c] {"plan_id": "01ARZ3NDEKTSV4RRFFQ69G5FAV"},
+tests/test_mcp_server.py:294: [slurm_ident] "fixture-hpc", scheduler_hint="slurm",
+tests/test_mcp_server.py:298: [slurm_ident] root, scheduler_families=("slurm",),
+tests/test_mcp_server.py:320: [slurm_ident] execution={"backend": "slurm"},
+tests/test_mcp_server.py:325: [MCP] server = create_mcp_server(agent)
+tests/test_mcp_server.py:455: [hint_c] plan_id = planned.structured_content["data"]["resolution"]["selected"]["id"]
+tests/test_mcp_server.py:457: [hint_c] "bourne_execute_plan", {"plan_id": plan_id}
+tests/test_mcp_server.py:469: [slurm_ident] async def test_slurm_pbs_and_lsf_lifecycle_stays_scoped_to_bourne_executions(self) -> None:
+tests/test_mcp_server.py:471: [slurm_ident] ("slurm", SlurmBackend, ("321", "322"), {"SLURM_CPUS_ON_NODE": "8"}),
+tests/test_mcp_server.py:488: [SLURM] if Path(argv[0]).name in {"sbatch", "qsub", "bsub"}:
+tests/test_mcp_server.py:504: [MCP] server = create_mcp_server(agent)
+tests/test_mcp_server.py:528: [hint_c] plan_id = planned.structured_content["data"]["resolution"]["selected"]["id"]
+tests/test_mcp_server.py:530: [hint_c] "bourne_execute_plan", {"plan_id": plan_id}
+tests/test_mcp_server.py:559: [hint_c] "bourne_execute_plan", {"plan_id": second_id}
+tests/test_mcp_server.py:580: [SLURM] "slurm": "scancel", "pbs": "qdel", "lsf": "bkill"
+tests/test_migration.py:70: [hint_d] PRAGMA user_version = 1;
+tests/test_migration.py:160: [slurm_ident] root, scheduler_families=("slurm",), executable=Path(sys.executable).name
+tests/test_migration.py:166: [slurm_ident] constraints=ExecutionConstraints(backend="slurm"),
+tests/test_migration.py:175: [slurm_ident,hint_c] id=new_ulid(), plan_id=plan.id, backend="slurm", state="submitted",  # type: ignore[union-attr]
+tests/test_migration.py:181: [slurm_ident] execution_id=execution.id, family="slurm", job_id="123",
+tests/test_migration.py:209: [hint_d] connection.execute("PRAGMA user_version = 4")
+tests/test_migration.py:320: [hint_d] connection.execute("PRAGMA user_version = 3")
+tests/test_migration.py:504: [hint_d] connection.execute("PRAGMA user_version = 99")
+tests/test_scheduler_discovery.py:12: [slurm_ident] SlurmProvider,
+tests/test_scheduler_discovery.py:54: [slurm_ident] "PATH": "", "SLURM_JOB_ID": "123", "SLURM_JOB_PARTITION": "gpu",
+tests/test_scheduler_discovery.py:55: [slurm_ident] "SLURM_JOB_NUM_NODES": "1", "SECRET": "must-not-persist",
+tests/test_scheduler_discovery.py:70: [slurm_ident] class SlurmProviderTests(unittest.TestCase):
+tests/test_scheduler_discovery.py:75: [slurm_ident] unavailable = SlurmProvider().discover(request(root), state())
+tests/test_scheduler_discovery.py:76: [slurm_ident] allocation = SlurmProvider().discover(
+tests/test_scheduler_discovery.py:77: [slurm_ident] request(root, {"PATH": "", "SLURM_JOB_ID": "7", "SLURM_JOB_PARTITION": "gpu"}),
+tests/test_scheduler_discovery.py:97: [SLURM] with patch("bourneprov.discovery_providers.shutil.which", return_value="/usr/bin/sinfo"):
+tests/test_scheduler_discovery.py:98: [slurm_ident] output = SlurmProvider().discover(
+tests/test_scheduler_discovery.py:109: [SLURM] self.assertEqual(calls, [["/usr/bin/sinfo", "--noheader", "--format=%P|%a|%l|%D|%c|%m|%G"]])
+tests/test_scheduler_discovery.py:118: [SLURM] with patch("bourneprov.discovery_providers.shutil.which", return_value="sinfo"):
+tests/test_scheduler_discovery.py:119: [slurm_ident] malformed = SlurmProvider().discover(
+tests/test_scheduler_discovery.py:122: [slurm_ident] timeout = SlurmProvider().discover(
+tests/test_scheduler_discovery.py:125: [slurm_ident] error = SlurmProvider().discover(
+tests/test_scheduler_discovery.py:129: [slurm_ident] partial = SlurmProvider().discover(
+tests/test_scheduler_discovery.py:219: [slurm_ident] StorageProvider(), SlurmProvider(), SystemCapabilityProvider(),
+tests/test_scheduler_discovery.py:226: [SLURM] patch("bourneprov.discovery_providers.shutil.which", return_value="/usr/bin/sinfo"),
+tests/test_scheduler_runtime.py:11: [slurm_ident] from bourneprov.backends import BackendError, PBSBackend, SlurmBackend
+tests/test_scheduler_runtime.py:54: [hint_c] plan_id=plan.id,  # type: ignore[union-attr]
+tests/test_scheduler_runtime.py:85: [slurm_ident] def test_slurm_queued_running_worker_result_completes_experiment(self) -> None:
+tests/test_scheduler_runtime.py:94: [SLURM] if command == "sbatch":
+tests/test_scheduler_runtime.py:96: [SLURM] if command == "squeue":
+tests/test_scheduler_runtime.py:106: [slurm_ident] store, snapshot, workload, plan, execution = self._execution(root, "slurm")
+tests/test_scheduler_runtime.py:107: [slurm_ident] backend = SlurmBackend(store, root / "stage", runner=runner)
+tests/test_scheduler_runtime.py:119: [SLURM] self.assertEqual([Path(call[0]).name for call in calls], ["sbatch", "squeue", "squeue"])
+tests/test_scheduler_runtime.py:121: [slurm_ident] def test_slurm_completed_accounting_without_result_is_collection_failed(self) -> None:
+tests/test_scheduler_runtime.py:122: [slurm_ident] self._assert_slurm_terminal_without_result("COMPLETED", "completed")
+tests/test_scheduler_runtime.py:124: [slurm_ident] def test_slurm_failed_accounting_without_result_is_collection_failed(self) -> None:
+tests/test_scheduler_runtime.py:125: [slurm_ident] self._assert_slurm_terminal_without_result("FAILED", "failed")
+tests/test_scheduler_runtime.py:127: [slurm_ident] def _assert_slurm_terminal_without_result(
+tests/test_scheduler_runtime.py:136: [SLURM] if command == "sbatch":
+tests/test_scheduler_runtime.py:138: [SLURM] if command == "squeue":
+tests/test_scheduler_runtime.py:143: [SLURM] if command == "sacct":
+tests/test_scheduler_runtime.py:149: [slurm_ident] store, snapshot, workload, plan, execution = self._execution(root, "slurm")
+tests/test_scheduler_runtime.py:150: [slurm_ident] backend = SlurmBackend(store, root / "stage", runner=runner)
+tests/test_scheduler_runtime.py:171: [slurm_ident] def test_slurm_unobservable_without_accounting_is_finite_non_success(self) -> None:
+tests/test_scheduler_runtime.py:177: [SLURM] if Path(values[0]).name == "sbatch":
+tests/test_scheduler_runtime.py:182: [SLURM] return None if name == "sacct" else f"/usr/bin/{name}"
+tests/test_scheduler_runtime.py:186: [slurm_ident] store, snapshot, workload, plan, execution = self._execution(root, "slurm")
+tests/test_scheduler_runtime.py:187: [slurm_ident] backend = SlurmBackend(store, root / "stage", runner=runner)
+tests/test_scheduler_runtime.py:200: [SLURM] self.assertEqual([Path(call[0]).name for call in calls], ["sbatch", "squeue"])
+tests/test_scheduler_runtime.py:202: [slurm_ident] def test_slurm_accounting_error_is_distinct_and_finite(self) -> None:
+tests/test_scheduler_runtime.py:206: [SLURM] if command == "sbatch":
+tests/test_scheduler_runtime.py:208: [SLURM] if command == "squeue":
+tests/test_scheduler_runtime.py:210: [SLURM] if command == "sacct":
+tests/test_scheduler_runtime.py:218: [slurm_ident] store, snapshot, workload, plan, execution = self._execution(root, "slurm")
+tests/test_scheduler_runtime.py:219: [slurm_ident] backend = SlurmBackend(store, root / "stage", runner=runner)
+tests/test_scheduler_runtime.py:234: [slurm_ident] def test_slurm_extended_terminal_states_are_truthful(self) -> None:
+tests/test_scheduler_runtime.py:245: [slurm_ident] store, snapshot, workload, plan, execution = self._execution(root, "slurm")
+tests/test_scheduler_runtime.py:250: [SLURM] if command == "sbatch":
+tests/test_scheduler_runtime.py:252: [SLURM] if command == "squeue":
+tests/test_scheduler_runtime.py:254: [SLURM] if command == "sacct":
+tests/test_scheduler_runtime.py:258: [slurm_ident] backend = SlurmBackend(store, root / "stage", runner=runner)
+tests/test_scheduler_runtime.py:277: [SLURM] if Path(values[0]).name == "sbatch":
+tests/test_scheduler_runtime.py:283: [slurm_ident] store, snapshot, workload, plan, execution = self._execution(root, "slurm")
+tests/test_scheduler_runtime.py:284: [slurm_ident] backend = SlurmBackend(store, root / "stage", runner=runner)
+tests/test_scheduler_runtime.py:294: [SLURM] self.assertEqual([Path(call[0]).name for call in calls], ["sbatch"])
+tests/test_scheduler_runtime.py:301: [SLURM] if Path(values[0]).name == "sbatch":
+tests/test_scheduler_runtime.py:312: [slurm_ident] store, snapshot, workload, plan, execution = self._execution(root, "slurm")
+tests/test_scheduler_runtime.py:313: [slurm_ident] backend = SlurmBackend(store, root / "stage", runner=runner)
+tests/test_scheduler_runtime.py:327: [slurm_ident] def test_slurm_requeue_states_are_not_terminal(self) -> None:
+tests/test_scheduler_runtime.py:329: [slurm_ident] backend = SlurmBackend(
+tests/test_scheduler_runtime.py:336: [slurm_ident] def test_slurm_queries_never_broaden_beyond_exact_job_and_identity(self) -> None:
+tests/test_scheduler_runtime.py:343: [SLURM] if command == "sbatch":
+tests/test_scheduler_runtime.py:345: [SLURM] if command == "squeue":
+tests/test_scheduler_runtime.py:347: [SLURM] if command == "sacct":
+tests/test_scheduler_runtime.py:353: [slurm_ident] store, snapshot, workload, plan, execution = self._execution(root, "slurm")
+tests/test_scheduler_runtime.py:354: [slurm_ident] backend = SlurmBackend(store, root / "stage", runner=runner)
+tests/test_scheduler_runtime.py:364: [SLURM] scheduler_calls = [call for call in calls if Path(call[0]).name != "sbatch"]
+tests/test_scheduler_runtime.py:482: [SLURM] if Path(values[0]).name == "sbatch":
+tests/test_scheduler_runtime.py:489: [slurm_ident] root, "slurm", submitting_identity="alice"
+tests/test_scheduler_runtime.py:491: [slurm_ident] backend = SlurmBackend(store, root / "stage", runner=runner)
+tests/test_scheduler_runtime.py:505: [SLURM] self.assertEqual(calls[-1], ["/usr/bin/scancel", "--user", "alice", "123"])
+tests/test_v07_cli.py:34: [slurm_ident] "--scheduler", "slurm", "--remote-root", "/work/researcher/project",
+tests/test_v07_cli.py:119: [slurm_ident] "real-shapes", scheduler_hint="slurm",
+tests/test_v07_cli.py:123: [slurm_ident] root, scheduler_families=("slurm",),
+tests/test_v07_cli.py:149: [slurm_ident] "--backend", "slurm", "--json",
+tests/test_v07_planning.py:176: [slurm_ident] snapshot = inventory_snapshot(root, scheduler_families=("slurm",))
+tests/test_v07_planning.py:199: [slurm_ident] Path(directory), scheduler_families=("slurm", "pbs")
+tests/test_v07_planning.py:205: [slurm_ident] slurm = next(item for item in shapes if item.scheduler_class == "slurm-target")
+tests/test_v07_planning.py:207: [slurm_ident] self.assertEqual(slurm.cpus_per_node, 32)
+tests/test_v07_planning.py:208: [slurm_ident] self.assertIsNone(slurm.nodes)
+tests/test_v07_planning.py:209: [slurm_ident] self.assertIsNone(slurm.total_cpus)
+tests/test_v07_planning.py:212: [slurm_ident] all(item["authorization"] == "unknown" for item in slurm.evidence)
+tests/test_v07_planning.py:219: [slurm_ident] snapshot = inventory_snapshot(root, scheduler_families=("slurm",))
+tests/test_v07_planning.py:618: [hint_c] def test_semantic_classification_rules_and_specific_approval(self) -> None:
+tests/test_v07_planning.py:631: [hint_c] self.assertTrue(automatic_change_allowed(unknown, explicit_change_approval=True))
+tests/test_v07_remote.py:316: [slurm_ident] root, scheduler_families=("slurm",),
+tests/test_v07_remote.py:357: [slurm_ident] "fake-hpc", ssh_host="fake", scheduler_hint="slurm",
+tests/test_v07_remote.py:364: [slurm_ident] remote_root, scheduler_families=("slurm",), executable=executable_name
+tests/test_v07_remote.py:415: [slurm_ident] execution=ExecutionConstraints(backend="slurm"),
+tests/test_v07_remote.py:442: [SLURM] if name == "sbatch":
+tests/test_v07_remote.py:444: [SLURM] if name == "squeue":
+tests/test_v07_remote.py:489: [slurm_ident] "SLURM_JOB_ID": "9001", "SLURM_JOB_NUM_NODES": "1",
+tests/test_v07_remote.py:490: [slurm_ident] "SLURM_CPUS_ON_NODE": "4", "SLURM_NTASKS": "4",
+tests/test_v08_runtime_lsf.py:139: [hint_c] id=new_ulid(), plan_id=plan.id, backend="lsf", state="planned",
+tests/test_v08_runtime_lsf.py:629: [slurm_ident] class SlurmAllocationTruthTests(unittest.TestCase):
+tests/test_v08_runtime_lsf.py:634: [slurm_ident] "SLURM_JOB_ID": "77", "SLURM_JOB_NUM_NODES": "3",
+tests/test_v08_runtime_lsf.py:635: [slurm_ident] "SLURM_JOB_CPUS_PER_NODE": "72(x2),36",
+tests/test_v08_runtime_lsf.py:636: [slurm_ident] "SLURM_CPUS_ON_NODE": "72",
+tests/test_v08_runtime_lsf.py:637: [slurm_ident] "SLURM_JOB_NODELIST": "n[01-03]",
+tests/test_v08_runtime_lsf.py:651: [slurm_ident] allocation.evidence["environment"]["slurm_job_nodelist"], "n[01-03]"
+tests/test_v08_runtime_lsf.py:658: [slurm_ident] "SLURM_JOB_ID": "77", "SLURM_JOB_NUM_NODES": "3",
+tests/test_v08_runtime_lsf.py:659: [slurm_ident] "SLURM_CPUS_ON_NODE": "72",
+tests/test_v08_runtime_lsf.py:672: [slurm_ident] plan, backend="slurm", resource_shape=None,
+tests/test_v08_runtime_lsf.py:692: [slurm_ident] "SLURM_JOB_ID": "77", "SLURM_JOB_NUM_NODES": "3",
+tests/test_v08_runtime_lsf.py:693: [slurm_ident] "SLURM_JOB_CPUS_PER_NODE": "72(x3)",
+tests/test_v08_runtime_lsf.py:694: [slurm_ident] "SLURM_CPUS_ON_NODE": "72",
+tests/test_v08_runtime_lsf.py:821: [hint_a] cuda_version_source="test nvidia-smi",
+tests/test_v08_runtime_lsf.py:853: [hint_a] cuda_version_source="test nvidia-smi",
+tests/test_v08_runtime_lsf.py:867: [hint_a] gpu_available=False, gpu_error="nvidia-smi executable not found",
+tests/test_v08_runtime_lsf.py:1006: [hint_d] released_request = replace(request, request_schema_version=1)
+tests/test_v08_runtime_lsf.py:1057: [hint_d] connection.execute("PRAGMA user_version = 6")
+tests/test_worker.py:30: [slurm_ident] snapshot = inventory_snapshot(root, scheduler_families=("slurm",))
+tests/test_worker.py:34: [slurm_ident] constraints=ExecutionConstraints(backend="slurm", target="slurm-target"),
+tests/test_worker.py:173: [slurm_ident] snapshot = inventory_snapshot(root, scheduler_families=("slurm",))
+tests/test_worker.py:177: [slurm_ident] constraints=ExecutionConstraints(backend="slurm"),
+tests/test_workload.py:50: [slurm_ident] constraints=ExecutionConstraints(backend="slurm", target="gpu"),
+tests/test_workload.py:102: [slurm_ident] Path(directory), scheduler_families=("slurm",),
+tests/test_workload.py:110: [slurm_ident] self.assertEqual(result.selected.backend, "slurm")  # type: ignore[union-attr]
+tests/test_workload.py:116: [slurm_ident] Path(directory), scheduler_families=("slurm", "slurm"),
+tests/test_workload.py:121: [slurm_ident] constraints=ExecutionConstraints(backend="slurm"),
+tests/test_workload.py:131: [slurm_ident] Path(directory), scheduler_families=("slurm", "slurm"),
+tests/test_workload.py:136: [slurm_ident] constraints=ExecutionConstraints(backend="slurm", target="gpu-b"),
+tests/test_workload.py:139: [slurm_ident] self.assertEqual(result.selected.backend, "slurm")  # type: ignore[union-attr]
+tests/test_workload.py:180: [slurm_ident] def test_slurm_and_pbs_are_ambiguous_without_explicit_policy(self) -> None:
+tests/test_workload.py:183: [slurm_ident] Path(directory), scheduler_families=("slurm", "pbs"),
+tests/test_workload.py:192: [slurm_ident] self.assertEqual({item.backend for item in result.candidates}, {"direct", "slurm", "pbs"})
+tests/test_workload.py:197: [slurm_ident] Path(directory), scheduler_families=("slurm",), executable="solver"
+tests/test_workload.py:205: [slurm_ident] constraints=ExecutionConstraints(backend="slurm"),
+tests/test_workload_storage.py:100: [hint_c] id=new_ulid(), plan_id=plan.id, backend="direct", state="planned",  # type: ignore[union-attr]
+tests/test_workload_storage.py:121: [hint_c] id=new_ulid(), plan_id=plan.id, backend="direct", state="planned",  # type: ignore[union-attr]
+tests/test_workload_storage.py:141: [hint_c] id=new_ulid(), plan_id=plan.id, backend="direct", state="planned",  # type: ignore[union-attr]
+tests/test_workload_storage.py:163: [hint_c] id=new_ulid(), plan_id=plan.id, backend="direct", state="planned",  # type: ignore[union-attr]
+tests/v04_fixtures.py:76: [slurm_ident] "scheduler": "slurm", "visible_nodes": "4",
+tests/v04_fixtures.py:79: [slurm_ident] if family == "slurm"

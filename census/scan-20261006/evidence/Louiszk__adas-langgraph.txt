@@ -1,0 +1,416 @@
+adas_core/__init__.py:5: [hint_d] EvaluationError,
+adas_core/__init__.py:16: [hint_d] "EvaluationError",
+adas_core/automatic_setup.py:54: [hint_d] BASE_GENERATION_SYSTEM_PROMPT = """You are generating automated setup and fixture code for AI agent evaluation.
+adas_core/automatic_setup.py:211: [hint_d] "Write a self-contained Python script for deterministic external-database evaluation data.\n"
+adas_core/automatic_setup.py:243: [MCP] def generate_mcp_server_script(self, task_spec: TaskSpec, fixture: MCPFixtureSpec) -> tuple[str, list[str]]:
+adas_core/automatic_setup.py:244: [MCP] """Prompt setup_model to generate a mock MCPServer script."""
+adas_core/automatic_setup.py:258: [MCP] "TASK: Mock MCPServer (mcp>=2)\n"
+adas_core/automatic_setup.py:261: [MCP] "1. Imports & Server Class: FastMCP was renamed to MCPServer in mcp>=2.\n"
+adas_core/automatic_setup.py:262: [MCP] "   - Use: `from mcp.server.mcpserver import MCPServer` (or `from mcp.server import MCPServer`).\n"
+adas_core/automatic_setup.py:263: [MCP] "   - DO NOT import `FastMCP` or import from `mcp.server.fastmcp` (both removed in v2).\n"
+adas_core/automatic_setup.py:264: [MCP] f"2. Instantiation: `mcp = MCPServer('{fixture.name}')`.\n"
+adas_core/automatic_setup.py:265: [MCP] "   - DO NOT pass transport options (`host`, `port`, `streamable_http_path`) to `MCPServer(...)`.\n"
+adas_core/automatic_setup.py:266: [MCP] "3. Tool Definitions (`@mcp.tool()`):\n"
+adas_core/automatic_setup.py:267: [MCP] "   - Decorate functions with `@mcp.tool()`.\n"
+adas_core/automatic_setup.py:269: [MCP] "   - Context injection: Do NOT call `mcp.get_context()` (removed in v2). If context is needed, declare a `ctx: Context` parameter (`from mcp.server.mcpserver import Context`).\n"
+adas_core/automatic_setup.py:270: [MCP] '   - Errors: To simulate a tool error, raise `ToolError("message")` (`from mcp.server.mcpserver.exceptions import ToolError`).\n'
+adas_core/automatic_setup.py:295: [MCP] "Write the complete MCPServer script:"
+adas_core/automatic_setup.py:489: [MCP] code, reqs = self.generate_mcp_server_script(task_spec, mcp_fix)
+adas_core/automatic_taskspec.py:89: [hint_d] "1. VISION EVALUATION: If a test case involves vision (e.g. modalities includes 'vision'):",
+adas_core/automatic_taskspec.py:120: [hint_d] * Resource ownership: Ask whether required MCP servers, HTTP APIs, or databases already run under the user's control, or whether the evaluation needs a controlled fixture.
+adas_core/automatic_taskspec.py:122: [hint_d] * Web Search & Live Retrieval: Does the target agent require server-side web search capabilities? If so, configure `enable_web_search: true` for authorized models in `available_models`. Do test cases require the evaluati
+adas_core/automatic_taskspec.py:160: [hint_d] - Keep public interface contracts, schemas, table/node definitions, and API routes in `description` (visible to the meta-agent). Put deterministic evaluation seed data, specific rows/records, planted secrets, or test-ben
+adas_core/automatic_taskspec.py:168: [hint_d] - Use `test_fixtures` only for harness-owned, deterministic evaluation resources. The harness can mock Streamable HTTP MCP servers and HTTP services, and can create and seed embedded SQLite or DuckDB database files.
+adas_core/automatic_taskspec.py:170: [hint_d] - To seed deterministic evaluation data, declare `test_fixtures.external_database_seeds` with a unique id, the matching database resource name, engine/driver, connection_env mapping containing ENVIRONMENT VARIABLE NAMES 
+adas_core/automatic_taskspec.py:457: [hint_c] confirm = input(f"Draft is saved at {saved_path}. Exit now? ([y]/n): ").strip().lower()
+adas_core/automatic_taskspec.py:459: [hint_c] confirm = "y"
+adas_core/automatic_taskspec.py:460: [hint_c] if confirm in ("", "y", "yes"):
+adas_core/automatic_validation.py:195: [hint_d] 4. SEMANTIC & MULTIMODAL EVALUATION VIA LLMJudge:
+adas_core/automatic_validation.py:196: [hint_d] - LLMJudge from `adas_core.judge` is the SOLE evaluation SDK for qualitative assessments.
+adas_core/automatic_validation.py:210: [hint_d] - For multimodal/vision evaluation (e.g. when modalities includes 'vision' or output images like .png/.jpg are produced):
+adas_core/automatic_validation.py:212: [hint_d] `eval_result = judge.evaluate(prompt=evaluation_prompt, images=[str(output_dir / "chart.png")])`
+adas_core/candidate_selection.py:67: [hint_d] def record_candidate_evaluation(
+adas_core/chat_model.py:142: [hint_b] # Fallback default for unregistered models
+adas_core/exceptions.py:21: [hint_d] class EvaluationError(AdasError):
+adas_core/exceptions.py:81: [hint_d] class MissingWorkflowError(EvaluationError, _RuntimeErrorCompat):
+adas_core/exceptions.py:85: [hint_d] class ValidatorDispatchError(EvaluationError, _ValueErrorCompat):
+adas_core/exceptions.py:89: [hint_d] class ValidatorContractError(EvaluationError, _TypeErrorCompat):
+adas_core/exceptions.py:93: [hint_d] class JudgePayloadError(EvaluationError, _ValueErrorCompat):
+adas_core/exceptions.py:97: [hint_d] class JudgeMaxRetriesExceededError(EvaluationError, _RuntimeErrorCompat):
+adas_core/fixture_lifecycle.py:25: [hint_d] FIXTURE_LIFECYCLE_VERSION = 1
+adas_core/fixture_lifecycle.py:36: [hint_b] """Locate the deterministic generated script, retaining a legacy fallback."""
+adas_core/judge.py:2: [hint_d] LLMJudge SDK for open-ended semantic and criteria-based evaluation of target agent systems.
+adas_core/judge.py:5: [hint_d] - JudgeEvaluation: Default structured Pydantic schema for judge verdicts and reasoning.
+adas_core/judge.py:29: [hint_d] DEFAULT_JUDGE_SYSTEM_PROMPT = """You are an impartial, rigorous, and objective evaluation judge assessing an AI agent system.
+adas_core/judge.py:30: [hint_d] Analyze the provided materials carefully against the evaluation instructions and provide a structured assessment."""
+adas_core/judge.py:80: [hint_d] class JudgeEvaluation(BaseModel):
+adas_core/judge.py:81: [hint_d] """Structured evaluation output produced by LLMJudge."""
+adas_core/judge.py:85: [hint_d] description="True if the execution meets all required evaluation criteria; False otherwise.",
+adas_core/judge.py:105: [hint_d] Evaluations run strictly inside a meta usage scope (`system="meta", node="judge"`) to ensure
+adas_core/judge.py:129: [hint_d] schema: type[T | JudgeEvaluation] = JudgeEvaluation,
+adas_core/judge.py:140: [hint_d] prompt: Direct, detailed evaluation prompt containing task context, criteria, and outputs to evaluate.
+adas_core/judge.py:141: [hint_d] schema: Optional Pydantic model for custom structured return data. Defaults to JudgeEvaluation.
+adas_core/judge.py:143: [hint_d] images: Optional local path(s) or remote URL(s) for multimodal visual evaluation.
+adas_core/judge.py:144: [hint_d] model: Optional model override for this evaluation call.
+adas_core/judge.py:145: [hint_d] provider: Optional provider override for this evaluation call.
+adas_core/judge.py:149: [hint_d] An instance of schema (defaults to JudgeEvaluation).
+adas_core/judge.py:151: [hint_d] target_schema: type[BaseModel] = schema if schema is not None else JudgeEvaluation
+adas_core/judge.py:167: [hint_d] f"Model '{effective_model}' ({effective_provider}) does not support vision/image evaluation. "
+adas_core/judge.py:218: [hint_d] "JudgeEvaluation",
+adas_core/markdown_parser.py:124: [hint_b] # 3. Fall back to outermost { ... }
+adas_core/task_spec.py:242: [MCP] default="MCP_SERVER_URL", description="Env var exposing the server URL to the agent for HTTP transports"
+adas_core/task_spec.py:365: [hint_d] clearly reserved for ADAS evaluation.
+adas_core/task_spec.py:401: [hint_c] "Required explicit opt-in for custom database cleanup; confirms that seed and cleanup functions only "
+adas_core/task_spec.py:450: [hint_d] "External database seed namespaces must use the 'adas_test_' or 'adas-test-' evaluation prefix "
+adas_core/task_spec.py:693: [hint_d] description="Whether qualitative evaluation with LLMJudge should have web search enabled to verify real-time facts or external sources.",
+adas_core/task_spec.py:697: [hint_d] description="Expected output modalities for evaluation, e.g. ['text', 'vision']",
+adas_core/task_spec.py:725: [hint_d] raise ValueError(f"TestCase '{self.id}' requires vision evaluation but llm_judge_needed is False.")
+adas_core/task_spec.py:838: [hint_d] f"TestCase '{test_case.id}' requires vision evaluation but judge_model "
+benchmark/FEVER/create_fever_subset.py:63: [hint_d] input_path = "benchmark/FEVER/train.jsonl"
+benchmark/FEVER/create_fever_subset.py:64: [hint_d] output_path = "benchmark/FEVER/problem_subset.json"
+benchmark/FEVER/main_fever_bench.py:5: [hint_d] from benchmark.benchmark_base import benchmark_cli_main, run_benchmark_in_sandbox
+benchmark/FEVER/main_fever_bench.py:8: [hint_d] def run_fever_benchmark_in_sandbox(session, system_name: str, dataset_name: str = "problem_subset.json") -> bool:
+benchmark/FEVER/main_fever_bench.py:9: [hint_d] return run_benchmark_in_sandbox(
+benchmark/FEVER/main_fever_bench.py:11: [hint_d] benchmark_name="FEVER",
+benchmark/FEVER/main_fever_bench.py:13: [hint_d] runner_script="benchmark/FEVER/run_fever_bench.py",
+benchmark/FEVER/main_fever_bench.py:15: [hint_d] dataset_file=f"benchmark/FEVER/{dataset_name}",
+benchmark/FEVER/main_fever_bench.py:20: [hint_d] return benchmark_cli_main(
+benchmark/FEVER/main_fever_bench.py:21: [hint_d] benchmark_name="FEVER",
+benchmark/FEVER/main_fever_bench.py:22: [hint_d] run_in_sandbox_fn=run_fever_benchmark_in_sandbox,
+benchmark/FEVER/run_fever_bench.py:7: [hint_d] from benchmark.benchmark_base import extract_target_usage, reset_target_usage, run_benchmark_parallel
+benchmark/FEVER/run_fever_bench.py:16: [hint_d] wikipedia.set_user_agent("FEVER-Benchmark/1.0 (lf37cyti@studserv.uni-leipzig.de)")
+benchmark/FEVER/run_fever_bench.py:82: [hint_d] results["label_metrics"][label]["accuracy"] = (
+benchmark/FEVER/run_fever_bench.py:91: [hint_d] logger.info(f"{label}: {metrics['accuracy'] * 100:.2f}% accuracy ({metrics['true']}/{metrics['total']})")
+benchmark/FEVER/run_fever_bench.py:97: [hint_d] parser = argparse.ArgumentParser(description="Run FEVER benchmark in parallel with metric aggregation.")
+benchmark/FEVER/run_fever_bench.py:101: [hint_d] help="System path to benchmark (e.g., 'my_system.main')",
+benchmark/FEVER/run_fever_bench.py:111: [hint_d] run_benchmark_parallel(
+benchmark/FEVER/run_fever_bench.py:112: [hint_d] benchmark_name="FEVER",
+benchmark/FEVER/run_fever_bench.py:113: [hint_d] dataset_path="benchmark/FEVER/problem_subset.json",
+benchmark/GSMHard/create_gsmhard_subset.py:47: [hint_d] output_dir = "benchmark/GSMHard"
+benchmark/GSMHard/main_gsmhard_bench.py:5: [hint_d] from benchmark.benchmark_base import benchmark_cli_main, run_benchmark_in_sandbox
+benchmark/GSMHard/main_gsmhard_bench.py:8: [hint_d] def run_gsmhard_benchmark_in_sandbox(session, system_name: str) -> bool:
+benchmark/GSMHard/main_gsmhard_bench.py:9: [hint_d] return run_benchmark_in_sandbox(
+benchmark/GSMHard/main_gsmhard_bench.py:11: [hint_d] benchmark_name="GSMHard",
+benchmark/GSMHard/main_gsmhard_bench.py:13: [hint_d] runner_script="benchmark/GSMHard/run_gsmhard_bench.py",
+benchmark/GSMHard/main_gsmhard_bench.py:14: [hint_d] dataset_file="benchmark/GSMHard/problem_subset.json",
+benchmark/GSMHard/main_gsmhard_bench.py:19: [hint_d] return benchmark_cli_main(
+benchmark/GSMHard/main_gsmhard_bench.py:20: [hint_d] benchmark_name="GSMHard",
+benchmark/GSMHard/main_gsmhard_bench.py:21: [hint_d] run_in_sandbox_fn=run_gsmhard_benchmark_in_sandbox,
+benchmark/GSMHard/run_gsmhard_bench.py:7: [hint_d] from benchmark.benchmark_base import extract_target_usage, reset_target_usage, run_benchmark_parallel
+benchmark/GSMHard/run_gsmhard_bench.py:56: [hint_d] parser = argparse.ArgumentParser(description="Run GSM-Hard benchmark in parallel with metric aggregation.")
+benchmark/GSMHard/run_gsmhard_bench.py:61: [hint_d] help="System path to benchmark (e.g., 'my_system.main')",
+benchmark/GSMHard/run_gsmhard_bench.py:66: [hint_d] run_benchmark_parallel(
+benchmark/GSMHard/run_gsmhard_bench.py:67: [hint_d] benchmark_name="GSMHard",
+benchmark/GSMHard/run_gsmhard_bench.py:68: [hint_d] dataset_path="benchmark/GSMHard/problem_subset.json",
+benchmark/MMLUPro/create_mmlupro_subset.py:40: [hint_d] output_dir = "benchmark/MMLUPro"
+benchmark/MMLUPro/main_mmlupro_bench.py:5: [hint_d] from benchmark.benchmark_base import benchmark_cli_main, run_benchmark_in_sandbox
+benchmark/MMLUPro/main_mmlupro_bench.py:8: [hint_d] def run_mmlupro_benchmark_in_sandbox(session, system_name: str) -> bool:
+benchmark/MMLUPro/main_mmlupro_bench.py:9: [hint_d] return run_benchmark_in_sandbox(
+benchmark/MMLUPro/main_mmlupro_bench.py:11: [hint_d] benchmark_name="MMLUPro",
+benchmark/MMLUPro/main_mmlupro_bench.py:13: [hint_d] runner_script="benchmark/MMLUPro/run_mmlupro_bench.py",
+benchmark/MMLUPro/main_mmlupro_bench.py:14: [hint_d] dataset_file="benchmark/MMLUPro/problem_subset.json",
+benchmark/MMLUPro/main_mmlupro_bench.py:19: [hint_d] return benchmark_cli_main(
+benchmark/MMLUPro/main_mmlupro_bench.py:20: [hint_d] benchmark_name="MMLUPro",
+benchmark/MMLUPro/main_mmlupro_bench.py:21: [hint_d] run_in_sandbox_fn=run_mmlupro_benchmark_in_sandbox,
+benchmark/MMLUPro/run_mmlupro_bench.py:7: [hint_d] from benchmark.benchmark_base import extract_target_usage, reset_target_usage, run_benchmark_parallel
+benchmark/MMLUPro/run_mmlupro_bench.py:57: [hint_d] parser = argparse.ArgumentParser(description="Run MMLU-Pro benchmark in parallel with metric aggregation.")
+benchmark/MMLUPro/run_mmlupro_bench.py:62: [hint_d] help="System path to benchmark (e.g., 'my_system.main')",
+benchmark/MMLUPro/run_mmlupro_bench.py:67: [hint_d] run_benchmark_parallel(
+benchmark/MMLUPro/run_mmlupro_bench.py:68: [hint_d] benchmark_name="MMLUPro",
+benchmark/MMLUPro/run_mmlupro_bench.py:69: [hint_d] dataset_path="benchmark/MMLUPro/problem_subset.json",
+benchmark/benchmark_base.py:17: [hint_d] logger = get_logger("benchmark_base")
+benchmark/benchmark_base.py:20: [hint_d] def run_benchmark_parallel(
+benchmark/benchmark_base.py:21: [hint_d] benchmark_name: str,
+benchmark/benchmark_base.py:32: [hint_d] Base function to run a benchmark in parallel with metric aggregation.
+benchmark/benchmark_base.py:34: [hint_d] logger.info(f"Running benchmark for: {system_path}")
+benchmark/benchmark_base.py:110: [hint_d] results["accuracy"] = results["correct"] / total_attempted
+benchmark/benchmark_base.py:121: [hint_d] results_file = f"{SANDBOX_WORKSPACE_DIR}/benchmark/{benchmark_name}/results/benchmark_results_{system_path}.json"
+benchmark/benchmark_base.py:126: [hint_d] logger.info("--- Benchmark Summary ---")
+benchmark/benchmark_base.py:130: [hint_d] logger.info(f"Accuracy: {results.get('accuracy', 0) * 100:.2f}%")
+benchmark/benchmark_base.py:163: [hint_d] def run_benchmark_in_sandbox(
+benchmark/benchmark_base.py:165: [hint_d] benchmark_name: str,
+benchmark/benchmark_base.py:172: [hint_d] """Shared implementation for executing benchmarks inside an isolated sandbox session."""
+benchmark/benchmark_base.py:174: [hint_d] validate_python_module_path(system_name, field_name="benchmark system module")
+benchmark/benchmark_base.py:179: [hint_d] logger.info(f"Running {benchmark_name} benchmark for system: {system_name}")
+benchmark/benchmark_base.py:181: [hint_d] base_path = f"benchmark/{benchmark_name}"
+benchmark/benchmark_base.py:185: [hint_d] # Ensure benchmark and generated systems directories exist in sandbox
+benchmark/benchmark_base.py:191: [hint_d] # Copy the shared benchmark implementation, runner, and target system files.
+benchmark/benchmark_base.py:193: [hint_d] "benchmark/benchmark_base.py",
+benchmark/benchmark_base.py:194: [hint_d] f"{SANDBOX_WORKSPACE_DIR}/benchmark/benchmark_base.py",
+benchmark/benchmark_base.py:204: [hint_d] logger.error("Benchmark dataset was not found: %s", dataset_file)
+benchmark/benchmark_base.py:217: [hint_d] logger.error("Invalid benchmark dependency %r: %s", pkg, exc)
+benchmark/benchmark_base.py:231: [hint_d] logger.error("Failed to install benchmark dependency: %s", pkg)
+benchmark/benchmark_base.py:234: [hint_d] # Run the benchmark
+benchmark/benchmark_base.py:249: [hint_d] logger.error("Benchmark execution failed in container")
+benchmark/benchmark_base.py:252: [hint_d] logger.info("Benchmark execution completed!")
+benchmark/benchmark_base.py:256: [hint_d] results_file = f"benchmark_results_{system_name}.json"
+benchmark/benchmark_base.py:262: [hint_d] logger.info(f"Copied benchmark results back to host as {results_file}")
+benchmark/benchmark_base.py:265: [hint_d] logger.error(f"Expected benchmark results file {results_file} was not found")
+benchmark/benchmark_base.py:269: [hint_d] def benchmark_cli_main(
+benchmark/benchmark_base.py:270: [hint_d] benchmark_name: str,
+benchmark/benchmark_base.py:273: [hint_d] """Unified CLI entry point for benchmark sandbox runners."""
+benchmark/benchmark_base.py:276: [hint_d] parser = argparse.ArgumentParser(description=f"Run {benchmark_name} benchmark in a sandboxed environment")
+benchmark/benchmark_base.py:280: [hint_d] help=f"Name of the system to benchmark (e.g., '{benchmark_name}Baseline')",
+benchmark/benchmark_base.py:298: [hint_d] validate_python_module_path(args.system, field_name="benchmark system module")
+benchmark/benchmark_base.py:316: [hint_d] logger.info("Benchmark finished successfully!")
+benchmark/benchmark_base.py:319: [hint_d] logger.error("Benchmark execution failed in sandbox")
+benchmark/benchmark_base.py:326: [hint_d] logger.exception("Error during benchmark execution")
+config/dependencies.py:6: [hint_b] FALLBACK_SANDBOX_DEPENDENCIES = (
+config/dependencies.py:33: [hint_b] return list(FALLBACK_SANDBOX_DEPENDENCIES)
+meta_system/nodes.py:76: [hint_d] logger.info("--- Running baseline evaluation for initial target system ---")
+meta_system/prompts.py:182: [hint_d] - **`required_tools`**: The **mandatory baseline tools** your target system must provide. This is not an exclusive ceiling. You are fully permitted to create additional helper tools, utility functions, or sub-components 
+meta_system/prompts.py:195: [hint_d] Every evaluation case receives its own filesystem. Resolve these variables **inside nodes or tools when they run**; never resolve them as module-level constants because their values differ per test case.
+meta_system/prompts.py:377: [hint_c] Only conclude the design process after you have confirmed that the system is complete and correct:
+meta_system/tools.py:14: [hint_d] from adas_core.candidate_selection import record_candidate_evaluation
+meta_system/tools.py:107: [hint_d] # After successful installation, get the exact version installed to ensure accuracy
+meta_system/tools.py:500: [hint_c] Analyze this report carefully to identify errors or confirm correct behavior.
+meta_system/tools.py:629: [hint_b] # Fallback
+meta_system/tools.py:672: [hint_d] candidate = record_candidate_evaluation(
+scripts/orchestrator.py:302: [hint_d] fieldnames = ["approach", "benchmark", "iteration", "status"]
+scripts/orchestrator.py:320: [hint_d] f.write(f"Benchmark Test Summary ({datetime.now(UTC).strftime('%Y-%m-%d %H:%M:%S')})\n")
+scripts/orchestrator.py:325: [hint_d] bench = rec.get("benchmark", "")
+scripts/orchestrator.py:341: [slurm_ident] self.unique_id = str(os.environ.get("SLURM_JOB_ID") or random.randint(10000, 99999))
+scripts/orchestrator.py:344: [hint_d] self.results_dir = Path(getattr(args, "results_dir", "benchmark_results"))
+scripts/orchestrator.py:350: [hint_d] if task_name == "benchmark":
+scripts/orchestrator.py:351: [hint_d] return self.run_benchmark()
+scripts/orchestrator.py:381: [hint_d] def _get_benchmark_info(benchmark: str) -> tuple[str, str]:
+scripts/orchestrator.py:382: [hint_d] bench_lower = benchmark.lower()
+scripts/orchestrator.py:389: [hint_d] return benchmark, bench_lower
+scripts/orchestrator.py:391: [hint_d] def run_benchmark(self) -> int:
+scripts/orchestrator.py:392: [hint_d] """Execute benchmark workflow across iterations."""
+scripts/orchestrator.py:398: [hint_d] benchmark = getattr(self.args, "benchmark", None) or "gsm"
+scripts/orchestrator.py:399: [hint_d] bench_dir, bench_name = self._get_benchmark_info(benchmark)
+scripts/orchestrator.py:400: [hint_d] approach = getattr(self.args, "type", "ablationC")
+scripts/orchestrator.py:416: [hint_d] system_name_base = f"{approach}_{benchmark}{iter_num}_gpt"
+scripts/orchestrator.py:421: [hint_d] logger.info(f"  Benchmark: {benchmark}, Iteration: {iter_num}")
+scripts/orchestrator.py:429: [hint_d] "benchmark": benchmark,
+scripts/orchestrator.py:445: [hint_d] "benchmark": benchmark,
+scripts/orchestrator.py:465: [hint_d] bench_script = initial_dir / "benchmark" / bench_dir / f"main_{bench_name}_bench.py"
+scripts/orchestrator.py:484: [hint_d] work_dir / "benchmark" / bench_dir / "results" / f"benchmark_results_{system_module_path}.json"
+scripts/orchestrator.py:498: [hint_d] "benchmark": benchmark,
+scripts/orchestrator.py:512: [hint_d] approach = getattr(self.args, "type", "ablationC")
+scripts/orchestrator.py:527: [hint_d] benchmark = getattr(self.args, "benchmark", None)
+scripts/orchestrator.py:528: [hint_d] if benchmark:
+scripts/orchestrator.py:529: [hint_d] base_name = benchmark
+scripts/orchestrator.py:630: [hint_d] choices=["benchmark", "design", "target"],
+scripts/orchestrator.py:635: [hint_d] choices=["benchmark", "design", "target"],
+scripts/orchestrator.py:637: [hint_d] help="Task to execute: benchmark, design, or target.",
+scripts/orchestrator.py:639: [hint_d] parser.add_argument("--type", "--approach", dest="type", default="ablationC", help="System type/approach prefix.")
+scripts/orchestrator.py:640: [hint_d] parser.add_argument("--benchmark", default=None, help="Benchmark name (gsm, mmlu, fever).")
+scripts/orchestrator.py:644: [hint_d] parser.add_argument("--results-dir", default="benchmark_results", help="Directory for logs and summary output.")
+scripts/orchestrator.py:687: [hint_d] args.task = "benchmark"
+scripts/slurm_benchmark.sh:2: [SLURM] #SBATCH --time=08:00:00
+scripts/slurm_benchmark.sh:3: [SLURM] #SBATCH --cpus-per-task=2
+scripts/slurm_benchmark.sh:4: [SLURM,hint_d] #SBATCH --job-name=adas_benchmark
+scripts/slurm_benchmark.sh:5: [SLURM,hint_d] #SBATCH --output=adas_benchmark_%j.out
+scripts/slurm_benchmark.sh:10: [slurm_ident] source scripts/slurm_common.sh
+scripts/slurm_benchmark.sh:25: [hint_d] python -m scripts.orchestrator --task benchmark "${CONTAINER_ARGS[@]}" "$@"
+scripts/slurm_benchmark.sh:27: [hint_d] python -m scripts.orchestrator --task benchmark --container podman --benchmark mmlu --type ablationC --iterations 1-16
+scripts/slurm_common.sh:2: [slurm_ident] # Common helper functions for SLURM job wrappers
+scripts/slurm_common.sh:14: [slurm_ident] # Default SLURM runs to Podman unless Docker is explicitly requested
+scripts/slurm_common.sh:19: [slurm_ident] UNIQUE_ID=${SLURM_JOB_ID:-$$}
+scripts/slurm_design.sh:2: [SLURM] #SBATCH --time=08:00:00
+scripts/slurm_design.sh:3: [SLURM] #SBATCH --cpus-per-task=2
+scripts/slurm_design.sh:4: [SLURM] #SBATCH --job-name=adas_design
+scripts/slurm_design.sh:5: [SLURM] #SBATCH --output=adas_design_%j.out
+scripts/slurm_design.sh:10: [slurm_ident] source scripts/slurm_common.sh
+scripts/slurm_design.sh:28: [SLURM] echo "Usage: sbatch scripts/slurm_design.sh --task-spec <path/to/task.json> [options]" >&2
+scripts/slurm_target.sh:2: [SLURM] #SBATCH --time=04:00:00
+scripts/slurm_target.sh:3: [SLURM] #SBATCH --cpus-per-task=2
+scripts/slurm_target.sh:4: [SLURM] #SBATCH --job-name=adas_target
+scripts/slurm_target.sh:5: [SLURM] #SBATCH --output=adas_target_%j.out
+scripts/slurm_target.sh:10: [slurm_ident] source scripts/slurm_common.sh
+scripts/slurm_target.sh:28: [SLURM] echo "Usage: sbatch scripts/slurm_target.sh --task-spec <path/to/task.json> --system-names <name> [options]" >&2
+tests/test_automatic_setup.py:193: [hint_d] available_resources=[ResourceEntry(name="evaluation_db", type="database")]
+tests/test_automatic_setup.py:199: [hint_d] resource_name="evaluation_db",
+tests/test_automatic_setup.py:202: [hint_d] connection_env={"uri": "EVALUATION_DB_URI"},
+tests/test_automatic_taskspec.py:70: [hint_d] assert "VISION EVALUATION" in catalog
+tests/test_automatic_validation.py:97: [hint_b] def test_generation_failure_is_not_replaced_with_a_fallback(self, sample_task_spec, tmp_path):
+tests/test_benchmark_base.py:1: [hint_d] """Unit tests for benchmark/benchmark_base.py verifying container execution and CLI contracts."""
+tests/test_benchmark_base.py:8: [hint_d] from benchmark.benchmark_base import benchmark_cli_main, run_benchmark_in_sandbox
+tests/test_benchmark_base.py:11: [hint_d] class TestRunBenchmarkInSandbox:
+tests/test_benchmark_base.py:23: [hint_d] return "benchmark_results_TestSystem.json"
+tests/test_benchmark_base.py:29: [hint_d] with patch("benchmark.benchmark_base.os.makedirs"):
+tests/test_benchmark_base.py:30: [hint_d] assert run_benchmark_in_sandbox(
+tests/test_benchmark_base.py:32: [hint_d] benchmark_name="gsm8k",
+tests/test_benchmark_base.py:34: [hint_d] runner_script="benchmark/gsm8k/run_gsm8k_bench.py",
+tests/test_benchmark_base.py:45: [hint_d] "Running benchmark...\n",
+tests/test_benchmark_base.py:51: [hint_d] with patch("benchmark.benchmark_base.os.makedirs"):
+tests/test_benchmark_base.py:52: [hint_d] result = run_benchmark_in_sandbox(
+tests/test_benchmark_base.py:54: [hint_d] benchmark_name="gsm8k",
+tests/test_benchmark_base.py:56: [hint_d] runner_script="benchmark/gsm8k/run_gsm8k_bench.py",
+tests/test_benchmark_base.py:67: [hint_d] with patch("benchmark.benchmark_base.os.makedirs"):
+tests/test_benchmark_base.py:68: [hint_d] result = run_benchmark_in_sandbox(
+tests/test_benchmark_base.py:70: [hint_d] benchmark_name="gsm8k",
+tests/test_benchmark_base.py:72: [hint_d] runner_script="benchmark/gsm8k/run_gsm8k_bench.py",
+tests/test_benchmark_base.py:81: [hint_d] "Running benchmark...\n",
+tests/test_benchmark_base.py:84: [hint_d] # ls -la output lacks benchmark_results_TestSystem.json
+tests/test_benchmark_base.py:87: [hint_d] with patch("benchmark.benchmark_base.os.makedirs"):
+tests/test_benchmark_base.py:88: [hint_d] result = run_benchmark_in_sandbox(
+tests/test_benchmark_base.py:90: [hint_d] benchmark_name="gsm8k",
+tests/test_benchmark_base.py:92: [hint_d] runner_script="benchmark/gsm8k/run_gsm8k_bench.py",
+tests/test_benchmark_base.py:101: [hint_d] "Running benchmark...\n",
+tests/test_benchmark_base.py:105: [hint_d] mock_session.execute_command.return_value = "total 4\n-rw-r--r-- benchmark_results_TestSystem.json"
+tests/test_benchmark_base.py:107: [hint_d] with patch("benchmark.benchmark_base.os.makedirs"):
+tests/test_benchmark_base.py:108: [hint_d] result = run_benchmark_in_sandbox(
+tests/test_benchmark_base.py:110: [hint_d] benchmark_name="gsm8k",
+tests/test_benchmark_base.py:112: [hint_d] runner_script="benchmark/gsm8k/run_gsm8k_bench.py",
+tests/test_benchmark_base.py:117: [hint_d] f"{SANDBOX_WORKSPACE_DIR}/benchmark/gsm8k/results/benchmark_results_TestSystem.json",
+tests/test_benchmark_base.py:118: [hint_d] "benchmark/gsm8k/results/benchmark_results_TestSystem.json",
+tests/test_benchmark_base.py:123: [hint_d] assert not run_benchmark_in_sandbox(
+tests/test_benchmark_base.py:125: [hint_d] benchmark_name="gsm8k",
+tests/test_benchmark_base.py:127: [hint_d] runner_script="benchmark/gsm8k/run_gsm8k_bench.py",
+tests/test_benchmark_base.py:134: [hint_d] mock_session.execute_command.return_value = "benchmark_results_generated_systems.TestSystem.json"
+tests/test_benchmark_base.py:136: [hint_d] with patch("benchmark.benchmark_base.os.makedirs"):
+tests/test_benchmark_base.py:137: [hint_d] assert run_benchmark_in_sandbox(
+tests/test_benchmark_base.py:139: [hint_d] benchmark_name="gsm8k",
+tests/test_benchmark_base.py:141: [hint_d] runner_script="benchmark/gsm8k/run_gsm8k_bench.py",
+tests/test_benchmark_base.py:149: [hint_d] def test_stages_shared_benchmark_module_and_dataset(self, tmp_path):
+tests/test_benchmark_base.py:154: [hint_d] mock_session.execute_command.return_value = "benchmark_results_TestSystem.json"
+tests/test_benchmark_base.py:156: [hint_d] with patch("benchmark.benchmark_base.os.makedirs"):
+tests/test_benchmark_base.py:157: [hint_d] assert run_benchmark_in_sandbox(
+tests/test_benchmark_base.py:159: [hint_d] benchmark_name="gsm8k",
+tests/test_benchmark_base.py:161: [hint_d] runner_script="benchmark/gsm8k/run_gsm8k_bench.py",
+tests/test_benchmark_base.py:166: [hint_d] "benchmark/benchmark_base.py",
+tests/test_benchmark_base.py:167: [hint_d] f"{SANDBOX_WORKSPACE_DIR}/benchmark/benchmark_base.py",
+tests/test_benchmark_base.py:174: [hint_d] def test_missing_dataset_prevents_benchmark_execution(self):
+tests/test_benchmark_base.py:177: [hint_d] assert not run_benchmark_in_sandbox(
+tests/test_benchmark_base.py:179: [hint_d] benchmark_name="gsm8k",
+tests/test_benchmark_base.py:181: [hint_d] runner_script="benchmark/gsm8k/run_gsm8k_bench.py",
+tests/test_benchmark_base.py:187: [hint_d] class TestBenchmarkCliMain:
+tests/test_benchmark_base.py:200: [hint_d] exit_code = benchmark_cli_main(
+tests/test_benchmark_base.py:201: [hint_d] benchmark_name="gsm8k",
+tests/test_benchmark_base.py:222: [hint_d] exit_code = benchmark_cli_main(
+tests/test_benchmark_base.py:223: [hint_d] benchmark_name="gsm8k",
+tests/test_benchmark_base.py:243: [hint_d] exit_code = benchmark_cli_main(
+tests/test_benchmark_base.py:244: [hint_d] benchmark_name="gsm8k",
+tests/test_benchmark_base.py:262: [hint_d] exit_code = benchmark_cli_main(
+tests/test_benchmark_base.py:263: [hint_d] benchmark_name="gsm8k",
+tests/test_benchmark_base.py:273: [hint_d] assert benchmark_cli_main("gsm8k", MagicMock()) == 1
+tests/test_benchmark_base.py:284: [hint_d] assert benchmark_cli_main("gsm8k", mock_run_fn) == 0
+tests/test_candidate_selection.py:13: [hint_d] record_candidate_evaluation,
+tests/test_candidate_selection.py:65: [hint_d] ckpt_path = save_candidate_checkpoint(sys, iteration=3, code_dir=str(tmp_path))
+tests/test_candidate_selection.py:69: [hint_d] def test_record_candidate_evaluation_creates_checkpoint_and_record(self, tmp_path):
+tests/test_candidate_selection.py:72: [hint_d] cand = record_candidate_evaluation(
+tests/test_candidate_selection.py:75: [hint_d] iteration=2,
+tests/test_candidate_selection.py:255: [hint_b] def test_finalize_best_candidate_fallback_current_system_when_no_candidates(self, tmp_path):
+tests/test_candidate_selection.py:257: [hint_b] sys = _dummy_system("FallbackSystem")
+tests/test_candidate_selection.py:265: [hint_b] assert final_sys.system_name == "FallbackSystem"
+tests/test_candidate_selection.py:267: [hint_b] assert os.path.exists(os.path.join(code_dir, "FallbackSystem.pkl"))
+tests/test_candidate_selection.py:268: [hint_b] assert os.path.exists(os.path.join(code_dir, "FallbackSystem.py"))
+tests/test_candidate_selection.py:270: [hint_b] def test_finalize_best_candidate_corrupt_checkpoint_fallback(self, tmp_path):
+tests/test_candidate_selection.py:275: [hint_b] sys = _dummy_system("SafeFallback")
+tests/test_candidate_selection.py:291: [hint_b] assert final_sys.system_name == "SafeFallback"
+tests/test_candidate_selection.py:293: [hint_b] assert os.path.exists(os.path.join(code_dir, "SafeFallback.pkl"))
+tests/test_candidate_selection.py:294: [hint_b] with open(os.path.join(code_dir, "SafeFallback.pkl"), "rb") as f:
+tests/test_candidate_selection.py:295: [hint_b] assert pickle.load(f).system_name == "SafeFallback"
+tests/test_candidate_selection.py:452: [hint_d] def test_record_candidate_evaluation_defaults_to_none_for_missing_telemetry(self, tmp_path):
+tests/test_candidate_selection.py:455: [hint_d] cand = record_candidate_evaluation(
+tests/test_candidate_selection.py:458: [hint_d] iteration=1,
+tests/test_external_database_lifecycle.py:30: [hint_d] available_resources=[ResourceEntry(name="evaluation_db", type="database", description="Test database")]
+tests/test_external_database_lifecycle.py:36: [hint_d] resource_name="evaluation_db",
+tests/test_external_database_lifecycle.py:39: [hint_d] connection_env={"uri": "EVALUATION_DB_URI"},
+tests/test_external_database_lifecycle.py:81: [hint_d] monkeypatch.setenv("EVALUATION_DB_URI", "postgres://secret@example/test")
+tests/test_external_database_lifecycle.py:92: [hint_d] monkeypatch.setenv("EVALUATION_DB_URI", "postgres://secret@example/test")
+tests/test_external_database_lifecycle.py:107: [hint_d] monkeypatch.setenv("EVALUATION_DB_URI", secret)
+tests/test_external_database_lifecycle.py:121: [hint_d] monkeypatch.delenv("EVALUATION_DB_URI", raising=False)
+tests/test_external_database_lifecycle.py:124: [hint_d] pytest.raises(FixtureExecutionError, match="EVALUATION_DB_URI") as exc_info,
+tests/test_external_database_lifecycle.py:139: [hint_d] monkeypatch.setenv("EVALUATION_DB_URI", "postgres://secret@example/test")
+tests/test_external_database_lifecycle.py:151: [hint_d] monkeypatch.setenv("EVALUATION_DB_URI", "postgres://secret@example/test")
+tests/test_external_database_lifecycle.py:168: [hint_d] monkeypatch.setenv("EVALUATION_DB_URI", "postgres://secret@example/test")
+tests/test_external_database_lifecycle.py:189: [hint_d] monkeypatch.setenv("EVALUATION_DB_URI", "postgres://secret@example/test")
+tests/test_external_database_lifecycle.py:194: [hint_d] resource_name="evaluation_db",
+tests/test_external_database_lifecycle.py:197: [hint_d] connection_env={"uri": "EVALUATION_DB_URI"},
+tests/test_external_database_lifecycle.py:216: [hint_d] monkeypatch.setenv("EVALUATION_DB_URI", "postgres://secret@example/test")
+tests/test_external_database_lifecycle.py:223: [hint_d] resource_name="evaluation_db",
+tests/test_external_database_lifecycle.py:226: [hint_d] connection_env={"uri": "EVALUATION_DB_URI"},
+tests/test_external_database_lifecycle.py:250: [hint_d] resource_name="evaluation_db",
+tests/test_external_database_lifecycle.py:260: [hint_d] monkeypatch.setenv("EVALUATION_DB_URI", "postgres://secret@example/test")
+tests/test_judge.py:13: [hint_d] JudgeEvaluation,
+tests/test_judge.py:19: [hint_d] class TestJudgeEvaluationSchema:
+tests/test_judge.py:20: [hint_d] def test_valid_evaluation(self):
+tests/test_judge.py:21: [hint_d] eval_obj = JudgeEvaluation(
+tests/test_judge.py:25: [hint_d] checklist_results={"accuracy": True, "completeness": True},
+tests/test_judge.py:30: [hint_d] assert eval_obj.checklist_results == {"accuracy": True, "completeness": True}
+tests/test_judge.py:32: [hint_d] def test_minimal_evaluation(self):
+tests/test_judge.py:33: [hint_d] eval_obj = JudgeEvaluation(
+tests/test_judge.py:43: [hint_d] JudgeEvaluation.model_validate({"is_pass": True})  # missing reasoning
+tests/test_judge.py:124: [hint_d] expected_eval = JudgeEvaluation(
+tests/test_judge.py:142: [hint_d] assert isinstance(result, JudgeEvaluation)
+tests/test_judge.py:148: [hint_d] mock_chat_instance.with_structured_output.assert_called_once_with(JudgeEvaluation)
+tests/test_judge.py:188: [hint_d] mock_structured_model.invoke.return_value = JudgeEvaluation(is_pass=True, reasoning="Passed")
+tests/test_judge.py:203: [hint_d] expected_eval = JudgeEvaluation(
+tests/test_judge.py:242: [hint_d] def fake_invoke(messages: Any) -> JudgeEvaluation:
+tests/test_judge.py:245: [hint_d] return JudgeEvaluation(is_pass=True, reasoning="Pass")
+tests/test_judge.py:266: [hint_d] def test_multimodal_image_evaluation(self, mock_chat_model_cls, tmp_path):
+tests/test_judge.py:272: [hint_d] mock_structured_model.invoke.return_value = JudgeEvaluation(
+tests/test_judge.py:317: [hint_d] mock_structured_model.invoke.return_value = JudgeEvaluation(is_pass=True, reasoning="Pass")
+tests/test_judge.py:352: [hint_d] with pytest.raises(ValueError, match="does not support vision/image evaluation"):
+tests/test_judge.py:360: [hint_d] def test_vision_evaluation_with_gpt_5_6_sol(self, mock_chat_model_cls, tmp_path):
+tests/test_judge.py:361: [hint_d] """Flagship gpt-5.6-sol supports vision evaluation."""
+tests/test_judge.py:366: [hint_d] mock_structured_model.invoke.return_value = JudgeEvaluation(is_pass=True, reasoning="Sol passed")
+tests/test_orchestrator.py:63: [hint_d] {"approach": "ablationC", "benchmark": "mmlu", "iteration": "1", "status": "WORKING"},
+tests/test_orchestrator.py:64: [hint_d] {"approach": "ablationC", "benchmark": "mmlu", "iteration": "2", "status": "TIMEOUT"},
+tests/test_orchestrator.py:72: [hint_d] assert "ablationC,mmlu,1,WORKING" in csv_content
+tests/test_orchestrator.py:74: [hint_d] assert "ablationC_mmlu1_gpt: WORKING" in txt_content
+tests/test_orchestrator.py:88: [hint_d] args = parse_args(["--task", "benchmark", "--benchmark", "mmlu", "--iterations", "1-16"])
+tests/test_orchestrator.py:89: [hint_d] assert args.task == "benchmark"
+tests/test_orchestrator.py:90: [hint_d] assert args.benchmark == "mmlu"
+tests/test_orchestrator.py:95: [hint_d] args = parse_args(["design", "--benchmark", "gsm", "--iterations", "1-3"])
+tests/test_orchestrator.py:97: [hint_d] assert args.benchmark == "gsm"
+tests/test_orchestrator.py:161: [hint_d] (work_dir / "generated_systems" / "ablationC_gsm1_gpt.py").write_text("", encoding="utf-8")
+tests/test_orchestrator.py:162: [hint_d] (metrics_dir / "ablationC_gsm1_gpt.json").write_text(
+tests/test_orchestrator.py:169: [hint_d] benchmark="gsm",
+tests/test_orchestrator.py:170: [hint_d] type="ablationC",
+tests/test_orchestrator.py:179: [hint_d] assert orchestrator.run_benchmark() == 1
+tests/test_orchestrator.py:195: [hint_d] "--benchmark",
+tests/test_orchestrator.py:198: [hint_d] "ablationC",
+tests/test_orchestrator.py:214: [hint_d] assert "ablationC_gsm1_gpt" in cmd
+tests/test_orchestrator.py:230: [hint_d] "ablationC",
+tests/test_orchestrator.py:240: [hint_d] assert "ablationC_my_agent1_gpt" in cmd
+tests/test_orchestrator.py:256: [hint_d] "ablationC",
+tests/test_orchestrator.py:266: [hint_d] assert "ablationC_my_agent1_gpt" in cmd
+tests/test_sandbox.py:81: [hint_b] def test_auto_fallback_to_podman(self, mock_podman, mock_docker, mock_create):
+tests/test_sandbox.py:82: [hint_b] """Contract: When Docker is unavailable, 'auto' must fall back to Podman."""
+tests/test_task_spec.py:447: [hint_d] description="Vision evaluation case",
+tests/test_task_spec.py:622: [hint_d] resource_name="evaluation_db",
+tests/test_task_spec.py:625: [hint_d] connection_env={"uri": "EVALUATION_DB_URI"},
+tests/test_task_spec.py:630: [hint_d] with pytest.raises(ValidationError, match="unknown resource 'evaluation_db'"):
+tests/test_task_spec.py:640: [hint_d] resource_name="evaluation_db",
+tests/test_task_spec.py:643: [hint_d] connection_env={"uri": "EVALUATION_DB_URI"},
+tests/test_task_spec.py:651: [hint_d] resource_name="evaluation_db",
+tests/test_task_spec.py:654: [hint_d] connection_env={"uri": "EVALUATION_DB_URI"},
+tests/test_task_spec.py:662: [hint_d] resource_name="evaluation_db",
+tests/test_task_spec.py:665: [hint_d] connection_env={"uri": "EVALUATION_DB_URI"},
+tests/test_task_spec.py:674: [hint_d] resource_name="evaluation_db",
+tests/test_task_spec.py:686: [hint_d] resource_name="evaluation_db",
+tests/test_task_spec.py:689: [hint_d] connection_env={"uri": "EVALUATION_DB_URI"},
+tests/test_task_spec.py:700: [hint_d] "resource_name": "evaluation_db",
+tests/test_task_spec.py:703: [hint_d] "connection_env": {"uri": "EVALUATION_DB_URI"},
+tests/test_task_spec.py:717: [hint_d] resource_name="evaluation_db",
+tests/test_task_spec.py:720: [hint_d] connection_env={"uri": "EVALUATION_DB_URI"},
+tests/test_task_spec.py:733: [hint_d] available_resources=[ResourceEntry(name="evaluation_db", type="database")]
+tests/test_task_spec.py:739: [hint_d] resource_name="evaluation_db",
+tests/test_task_spec.py:742: [hint_d] connection_env={"uri": "EVALUATION_DB_URI"},
+tests/test_task_spec.py:745: [hint_d] namespace_env="EVALUATION_DB_URI",
+tests/test_task_spec.py:758: [hint_d] available_resources=[ResourceEntry(name="evaluation_db", type="database")]
+tests/test_task_spec.py:764: [hint_d] resource_name="evaluation_db",
+tests/test_task_spec.py:879: [hint_d] class TestBenchmarkSpecs:
+tests/test_task_spec.py:880: [hint_d] def test_benchmark_specs_conform_to_schema(self):
+tests/test_task_spec.py:882: [hint_d] benchmark_dir = repo_root / "benchmark"
+tests/test_task_spec.py:883: [hint_d] assert benchmark_dir.is_dir(), "benchmark directory should exist"
+tests/test_task_spec.py:885: [hint_d] spec_files = sorted(benchmark_dir.glob("*/spec/task.json"))
+tests/test_task_spec.py:886: [hint_d] assert len(spec_files) == 3, f"Expected 3 benchmark specs, found {len(spec_files)}"
+tests/test_task_spec.py:888: [hint_d] expected_benchmarks = {"FEVER", "GSMHard", "MMLUPro"}
+tests/test_task_spec.py:889: [hint_d] found_benchmarks = {p.parent.parent.name for p in spec_files}
+tests/test_task_spec.py:890: [hint_d] assert expected_benchmarks == found_benchmarks, f"Mismatch in benchmark specs: {found_benchmarks}"
+tests/test_task_spec.py:902: [hint_d] def test_benchmark_setup_manifests_are_current(self):
+tests/test_task_spec.py:904: [hint_d] benchmark_dir = repo_root / "benchmark"
+tests/test_task_spec.py:905: [hint_d] spec_files = sorted(benchmark_dir.glob("*/spec/task.json"))
+tests/test_task_spec.py:906: [hint_d] assert len(spec_files) == 3, f"Expected 3 benchmark specs, found {len(spec_files)}"
+tests/test_task_spec.py:921: [hint_d] f"Frozen benchmark setup is stale or incomplete for {spec_path}; regenerate it before running benchmarks."
+tests/test_test_runner.py:60: [hint_d] monkeypatch.setenv("EVALUATION_DB_URI", "postgres://secret@example/test")
+tests/test_test_runner.py:66: [hint_d] available_resources=[ResourceEntry(name="evaluation_db", type="database")]
+tests/test_test_runner.py:72: [hint_d] resource_name="evaluation_db",
+tests/test_test_runner.py:75: [hint_d] connection_env={"uri": "EVALUATION_DB_URI"},
+tests/test_test_runner.py:294: [hint_b] def test_dispatch_fallback_to_validate_dispatcher(self, tmp_path):

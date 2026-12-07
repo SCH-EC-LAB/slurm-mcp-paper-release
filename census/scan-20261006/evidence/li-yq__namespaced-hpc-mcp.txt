@@ -1,0 +1,297 @@
+slurm/setup.sh:2: [slurm_ident] # Full refresh of the ns-hpc Slurm test cluster.
+slurm/setup.sh:6: [slurm_ident] # mount.  The shared volume (slurm_jobdir) serves as /home/testuser
+slurm/setup.sh:7: [slurm_ident] # so that both slurmctld and cpu-worker see the same home.
+slurm/setup.sh:10: [slurm_ident] #   cd slurm && bash setup.sh
+slurm/setup.sh:13: [MCP] #   npx @modelcontextprotocol/inspector \
+slurm/setup.sh:14: [slurm_ident] #     podman exec --user testuser -w /home/testuser -i slurm-slurmctld \
+slurm/setup.sh:18: [slurm_ident] cd "$(dirname "$0")"  # slurm/
+slurm/setup.sh:29: [slurm_ident] podman volume rm -f slurm_slurm_jobdir 2>/dev/null || true
+slurm/setup.sh:36: [slurm_ident] for svc in mysql slurmdbd slurmctld cpu-worker; do
+slurm/setup.sh:37: [slurm_ident] name="slurm-${svc}"
+slurm/setup.sh:49: [slurm_ident] podman exec slurm-slurmctld chown -R 2000:2000 /home/testuser
+slurm/setup.sh:58: [slurm_ident] podman exec --user testuser -w /home/testuser slurm-slurmctld \
+slurm/setup.sh:61: [slurm_ident] podman exec --user testuser -w /home/testuser slurm-slurmctld \
+slurm/setup.sh:64: [slurm_ident] podman exec --user testuser -w /home/testuser slurm-slurmctld \
+slurm/setup.sh:68: [slurm_ident] podman exec slurm-slurmctld ln -sf "$VENV/bin/ns-hpc" "$NS_HPC_BIN"
+slurm/setup.sh:69: [slurm_ident] podman exec slurm-cpu-worker ln -sf "$VENV/bin/ns-hpc" "$NS_HPC_BIN"
+slurm/setup.sh:74: [slurm_ident] podman exec slurm-slurmctld \
+slurm/setup.sh:75: [MCP] npm install -g @modelcontextprotocol/server-filesystem --quiet 2>/dev/null || true
+slurm/setup.sh:79: [slurm_ident] podman exec slurm-slurmctld mkdir -p "$(dirname "$CONFIG")"
+slurm/setup.sh:80: [slurm_ident] podman exec --user testuser -w /home/testuser slurm-slurmctld \
+slurm/setup.sh:82: [slurm_ident] # Copy context markdown files into the slurm config's context directory
+slurm/setup.sh:84: [slurm_ident] podman cp "$f" slurm-slurmctld:"$HPC_HOME/context/"
+slurm/setup.sh:119: [slurm_ident] [jobs.slurm]
+slurm/setup.sh:121: [SLURM] "sbatch",
+slurm/setup.sh:127: [slurm_ident] [jobs.slurm.limit]
+slurm/setup.sh:145: [slurm_ident] podman cp "$TMP_CONFIG" slurm-slurmctld:"$CONFIG"
+slurm/setup.sh:146: [slurm_ident] podman exec slurm-slurmctld chown 2000:2000 "$CONFIG"
+slurm/setup.sh:150: [slurm_ident] podman exec --user testuser -w /home/testuser slurm-slurmctld \
+slurm/setup.sh:159: [slurm_ident] podman exec --user testuser -w /home/testuser slurm-slurmctld \
+slurm/setup.sh:163: [slurm_ident] echo "=== ns-hpc Slurm cluster ready ==="
+slurm/setup.sh:171: [MCP] echo "Inspect:    npx @modelcontextprotocol/inspector \\"
+slurm/setup.sh:172: [slurm_ident] echo "              podman exec --user testuser -w /home/testuser -i slurm-slurmctld $NS_HPC_BIN run"
+slurm/test_session.sh:2: [slurm_ident] # Run integration tests inside the slurm cluster.
+slurm/test_session.sh:3: [slurm_ident] # Usage:  bash slurm/test_session.sh
+slurm/test_session.sh:12: [slurm_ident] echo "=== ns-hpc integration test (slurm) ==="
+slurm/test_session.sh:16: [slurm_ident] # Run the test script inside the slurmctld container as uid 2000 (testuser)
+slurm/test_session.sh:17: [slurm_ident] podman exec --user 2000 -w /home/testuser slurm-slurmctld \
+src/ns_hpc/cli.py:115: [hint_c] force: bool = typer.Option(False, "--force", "-f", help="Skip confirmation prompt"),
+src/ns_hpc/cli.py:133: [slurm_ident] This is the primitive that backs both local and Slurm job submission.
+src/ns_hpc/cli.py:141: [slurm_ident] No --timeout, --slurm, --detach, or --tail options -
+src/ns_hpc/cli.py:263: [SLURM] slurm: bool = typer.Option(False, "--slurm", help="Submit via sbatch"),
+src/ns_hpc/cli.py:266: [slurm_ident] slurm_resource: list[str] = typer.Option(
+src/ns_hpc/cli.py:267: [slurm_ident] [], "--slurm-resource", "-r",
+src/ns_hpc/cli.py:268: [slurm_ident] help="Slurm resource (key=value), repeatable (e.g. -r cpus=4 -r memory=8192)",
+src/ns_hpc/cli.py:286: [slurm_ident] mode_str = "slurm" if slurm else "local"
+src/ns_hpc/cli.py:288: [slurm_ident] # Parse --slurm-resource key=value pairs into dict (integers only)
+src/ns_hpc/cli.py:290: [slurm_ident] for r in slurm_resource:
+src/ns_hpc/cli.py:298: [slurm_ident] print(f"Error: slurm resource values must be integers, got '{v}'", file=sys.stderr)
+src/ns_hpc/cli.py:308: [slurm_ident] slurm_resources=parsed_resources or None,
+src/ns_hpc/cli.py:447: [hint_c] force: bool = typer.Option(False, "--force", "-f", help="Skip confirmation"),
+src/ns_hpc/cli.py:458: [hint_c] confirm = input(f"Archive instance '{instance_id}' and disable new jobs? [y/N] ")
+src/ns_hpc/cli.py:459: [hint_c] if confirm.lower() not in ("y", "yes"):
+src/ns_hpc/cli_impl.py:97: [slurm_ident] # 6. Check Slurm binaries
+src/ns_hpc/cli_impl.py:98: [SLURM] for bin_name in ["sbatch", "squeue", "sacct", "scancel"]:
+src/ns_hpc/cli_impl.py:178: [hint_c] confirm = input("Archive these instances? [y/N] ")
+src/ns_hpc/cli_impl.py:179: [hint_c] if confirm.lower() not in ("y", "yes"):
+src/ns_hpc/config.py:69: [slurm_ident] class JobSlurmResource(BaseModel):
+src/ns_hpc/config.py:74: [slurm_ident] class JobSlurm(BaseModel):
+src/ns_hpc/config.py:76: [slurm_ident] limit: dict[str, JobSlurmResource]
+src/ns_hpc/config.py:82: [slurm_ident] slurm: JobSlurm
+src/ns_hpc/config.py:132: [slurm_ident] slurm=JobSlurm(
+src/ns_hpc/config.py:134: [SLURM] "sbatch",
+src/ns_hpc/config.py:140: [slurm_ident] "cpus": JobSlurmResource(default=1, max=8),
+src/ns_hpc/config.py:141: [slurm_ident] "memory": JobSlurmResource(default=4096, max=32768),
+src/ns_hpc/config.py:152: [MCP] args=["-y", "@modelcontextprotocol/server-filesystem", "/"],
+src/ns_hpc/file_server.py:250: [hint_d] initial_reservation = 2 * declared_length
+src/ns_hpc/file_server.py:277: [hint_d] chunk_reservation = 2 * len(chunk)
+src/ns_hpc/job_manager.py:31: [slurm_ident] _SLURM_FAILED_STATES = frozenset({
+src/ns_hpc/job_manager.py:46: [SLURM] # Slurm 25.11+ changed sacct --json state/exit_code from flat strings to nested
+src/ns_hpc/job_manager.py:48: [slurm_ident] def _parse_slurm_state(job: dict) -> str:
+src/ns_hpc/job_manager.py:56: [slurm_ident] def _parse_slurm_exit_code(job: dict) -> int | None:
+src/ns_hpc/job_manager.py:143: [slurm_ident] def _resolve_slurm_resources(
+src/ns_hpc/job_manager.py:147: [slurm_ident] """Resolve Slurm resource values from overrides or defaults, validating max bounds.
+src/ns_hpc/job_manager.py:152: [slurm_ident] limit = config.jobs.slurm.limit
+src/ns_hpc/job_manager.py:159: [slurm_ident] f"Slurm resource '{name}' must be an integer, got {value!r}"
+src/ns_hpc/job_manager.py:163: [slurm_ident] f"Slurm resource '{name}' value {value} exceeds maximum {spec.max}"
+src/ns_hpc/job_manager.py:172: [slurm_ident] f"unrecognized slurm resource '{name}'"
+src/ns_hpc/job_manager.py:374: [slurm_ident] slurm_resources: dict[str, int] | None = None,
+src/ns_hpc/job_manager.py:378: [slurm_ident] Creates the job via ``_submit_local`` or ``_submit_slurm``,
+src/ns_hpc/job_manager.py:383: [SLURM] mode: ``"local"`` (bwrap) or ``"slurm"`` (sbatch).
+src/ns_hpc/job_manager.py:386: [slurm_ident] slurm_resources: Per-job resource overrides for Slurm
+src/ns_hpc/job_manager.py:400: [slurm_ident] elif mode == "slurm":
+src/ns_hpc/job_manager.py:401: [slurm_ident] await self._submit_slurm(job_id, command, stdout_path, stderr_path, status_path, slurm_resources)
+src/ns_hpc/job_manager.py:452: [slurm_ident] "slurm_job_id": None,
+src/ns_hpc/job_manager.py:461: [slurm_ident] async def _submit_slurm(
+src/ns_hpc/job_manager.py:468: [slurm_ident] slurm_resources: dict[str, int] | None = None,
+src/ns_hpc/job_manager.py:470: [SLURM] """Submit via sbatch and persist the entry.  Does not wait."""
+src/ns_hpc/job_manager.py:479: [slurm_ident] resolved = _resolve_slurm_resources(self.config, slurm_resources)
+src/ns_hpc/job_manager.py:481: [SLURM] # Build sbatch args from the base command with template substitution
+src/ns_hpc/job_manager.py:483: [slurm_ident] for elem in self.config.jobs.slurm.sbatch_command:
+src/ns_hpc/job_manager.py:498: [SLURM] logger.debug("running: sbatch (wrapped command for job %s)", job_id)
+src/ns_hpc/job_manager.py:511: [SLURM] raise RuntimeError("sbatch timed out")
+src/ns_hpc/job_manager.py:513: [slurm_ident] raise RuntimeError("slurm scheduler is not available")
+src/ns_hpc/job_manager.py:516: [SLURM] raise RuntimeError(f"sbatch failed: {stderr_text}")
+src/ns_hpc/job_manager.py:520: [slurm_ident] # Slurm accounting database (slurmdbd) lags behind the controller:
+src/ns_hpc/job_manager.py:521: [SLURM] # sbatch returns immediately, but sacct may not reflect the job for
+src/ns_hpc/job_manager.py:523: [SLURM] # doesn't hit a "not found" race on the first sacct query.
+src/ns_hpc/job_manager.py:528: [slurm_ident] "mode": "slurm",
+src/ns_hpc/job_manager.py:531: [slurm_ident] "slurm_job_id": int(stdout_text.split()[-1]),
+src/ns_hpc/job_manager.py:563: [slurm_ident] return await self._poll_slurm(job_id, entry, timeout, tail)
+src/ns_hpc/job_manager.py:664: [slurm_ident] async def _slurm_job_state(self, slurm_job_id: int) -> tuple[str | None, int | None]:
+src/ns_hpc/job_manager.py:665: [SLURM] """Query sacct and return (state, exit_code) for a Slurm job."""
+src/ns_hpc/job_manager.py:667: [SLURM] logger.debug("running: sacct -j %s --json -X", slurm_job_id)
+src/ns_hpc/job_manager.py:669: [SLURM] "sacct", "-j", str(slurm_job_id), "--json", "-X",
+src/ns_hpc/job_manager.py:680: [slurm_ident] raise RuntimeError("slurm query timed out")
+src/ns_hpc/job_manager.py:682: [slurm_ident] raise RuntimeError("slurm scheduler is not available")
+src/ns_hpc/job_manager.py:686: [slurm_ident] raise RuntimeError(f"slurm query failed: {stderr_text}")
+src/ns_hpc/job_manager.py:695: [slurm_ident] state = _parse_slurm_state(job)
+src/ns_hpc/job_manager.py:696: [slurm_ident] ec = _parse_slurm_exit_code(job)
+src/ns_hpc/job_manager.py:698: [SLURM] logger.debug("sacct %s state=%s exit_code=%s", slurm_job_id, state, ec)
+src/ns_hpc/job_manager.py:701: [SLURM] # Job not yet visible in sacct (slurmdbd propagation delay) — the
+src/ns_hpc/job_manager.py:704: [SLURM] "sacct %s: job not found yet (slurmdbd propagation delay)",
+src/ns_hpc/job_manager.py:705: [slurm_ident] slurm_job_id,
+src/ns_hpc/job_manager.py:709: [slurm_ident] async def _poll_slurm(
+src/ns_hpc/job_manager.py:716: [slurm_ident] slurm_job_id = entry.get("slurm_job_id")
+src/ns_hpc/job_manager.py:720: [slurm_ident] if slurm_job_id is None:
+src/ns_hpc/job_manager.py:721: [slurm_ident] raise ValueError("job has no slurm_job_id — missing slurm identifier")
+src/ns_hpc/job_manager.py:727: [slurm_ident] state, ec = await self._slurm_job_state(slurm_job_id)
+src/ns_hpc/job_manager.py:738: [SLURM] f"slurm job {slurm_job_id} not found in sacct output "
+src/ns_hpc/job_manager.py:743: [SLURM] # Prefer exit code from status file (more precise than sacct)
+src/ns_hpc/job_manager.py:762: [slurm_ident] if state in _SLURM_FAILED_STATES:
+src/ns_hpc/job_manager.py:763: [SLURM] # Prefer exit code from status file (more precise than sacct)
+src/ns_hpc/job_manager.py:786: [SLURM] # Externally cancelled (e.g. scancel, preemption)
+src/ns_hpc/job_manager.py:826: [SLURM] # sleep between sacct queries — slurmdbd warns against tight polling loops
+src/ns_hpc/job_manager.py:876: [slurm_ident] slurm_job_id = entry.get("slurm_job_id")
+src/ns_hpc/job_manager.py:877: [slurm_ident] if slurm_job_id:
+src/ns_hpc/job_manager.py:878: [SLURM] logger.debug("running: scancel %s", slurm_job_id)
+src/ns_hpc/job_manager.py:880: [SLURM] "scancel", str(slurm_job_id),
+src/ns_hpc/proxy.py:22: [MCP] from fastmcp.client import Client
+src/ns_hpc/proxy.py:23: [MCP] from fastmcp.client.transports import StdioTransport
+src/ns_hpc/proxy.py:24: [MCP] from mcp.types import TextContent, Tool
+src/ns_hpc/proxy.py:206: [hint_b] # Fall back to __aexit__ when _client is a non-Client mock.
+src/ns_hpc/server.py:15: [MCP] from fastmcp import FastMCP, Context
+src/ns_hpc/server.py:16: [MCP] from fastmcp.exceptions import ToolError
+src/ns_hpc/server.py:17: [MCP] from fastmcp.resources import FileResource
+src/ns_hpc/server.py:18: [MCP] from fastmcp.tools import FunctionTool
+src/ns_hpc/server.py:19: [MCP] from fastmcp.tools.base import ToolResult
+src/ns_hpc/server.py:20: [MCP] from mcp.types import TextContent
+src/ns_hpc/server.py:59: [MCP] def _register_context_resources(server: FastMCP, config: Config, config_path: str | None = None) -> None:
+src/ns_hpc/server.py:201: [MCP] async def _register_proxied_tools(server: FastMCP, config: Config) -> ProxyManager:
+src/ns_hpc/server.py:250: [MCP] def _mount_dav(server: FastMCP, config: Config) -> None:
+src/ns_hpc/server.py:306: [MCP] async def server_lifespan(server: FastMCP) -> AsyncIterator[ServerContext]:
+src/ns_hpc/server.py:325: [MCP] mcp = FastMCP(
+src/ns_hpc/server.py:347: [MCP] @mcp.tool(output_schema=None)
+src/ns_hpc/server.py:372: [MCP] @mcp.tool(annotations={"readOnlyHint": True}, output_schema=None)
+src/ns_hpc/server.py:420: [MCP] @mcp.tool(annotations={"readOnlyHint": True}, output_schema=None)
+src/ns_hpc/server.py:459: [MCP] @mcp.tool(output_schema=None)
+src/ns_hpc/server.py:493: [MCP] @mcp.tool(output_schema=None)
+src/ns_hpc/server.py:521: [SLURM] description="Execution mode: 'local' (run at HPC login node) or 'slurm' (submitted via sbatch)",
+src/ns_hpc/server.py:539: [slurm_ident] slurm_resources: dict[str, int] | None = Field(
+src/ns_hpc/server.py:541: [slurm_ident] description="Per-job resource overrides for Slurm (e.g. {'cpus': 4, 'memory': 8192}) — integers only. See resource document for cluster-specific required fields.",
+src/ns_hpc/server.py:553: [MCP] @mcp.tool(output_schema=None)
+src/ns_hpc/server.py:574: [slurm_ident] slurm_resources=input.slurm_resources,
+src/ns_hpc/server.py:631: [MCP] @mcp.tool(output_schema=None)
+src/ns_hpc/server.py:684: [MCP] @mcp.tool(annotations={"readOnlyHint": True}, output_schema=None)
+src/ns_hpc/server.py:734: [MCP] @mcp.tool(output_schema=None)
+src/ns_hpc/server.py:801: [MCP] @mcp.tool(output_schema=None)
+src/ns_hpc/server.py:886: [MCP] # additional routes (e.g. DAV) before FastMCP snapshots the route table.
+tests/session_test.py:8: [slurm_ident] bash slurm/test_session.sh                           # in slurm cluster
+tests/session_test.py:26: [MCP] from ns_hpc.server import mcp, server_lifespan
+tests/session_test.py:55: [slurm_ident] [jobs.slurm]
+tests/session_test.py:56: [SLURM] sbatch_command = ["sbatch", "--partition", "cpu",
+tests/session_test.py:59: [slurm_ident] [jobs.slurm.limit]
+tests/session_test.py:77: [slurm_ident] def check_slurm() -> bool:
+tests/session_test.py:78: [SLURM] return shutil.which("sbatch") is not None
+tests/session_test.py:83: [slurm_ident] if check_slurm():
+tests/session_test.py:268: [slurm_ident] """List jobs — mode field present, no slurm internals."""
+tests/session_test.py:269: [slurm_ident] log.subheading("List jobs — verify no slurm internals exposed")
+tests/session_test.py:273: [slurm_ident] assert "slurm_job_id" not in j, "slurm_job_id must not leak to client"
+tests/session_test.py:274: [slurm_ident] assert j.get("mode") in ("local", "slurm")
+tests/session_test.py:278: [slurm_ident] # ── Slurm timing scenarios ─────────────────────────────────────────────────
+tests/session_test.py:281: [slurm_ident] async def s_slurm_quick(log: SessionLog, mgr: JobManager) -> JobResult:
+tests/session_test.py:282: [slurm_ident] log.subheading("Slurm quick job")
+tests/session_test.py:283: [slurm_ident] r = await mgr.submit("echo hello_slurm", mode="slurm", timeout=30, tail=5)
+tests/session_test.py:284: [slurm_ident] log.log_result("submit slurm echo", r)
+tests/session_test.py:287: [slurm_ident] assert "hello_slurm" in r.stdout_tail
+tests/session_test.py:291: [slurm_ident] async def s_slurm_nonzero(log: SessionLog, mgr: JobManager) -> None:
+tests/session_test.py:292: [slurm_ident] log.subheading("Slurm non-zero exit")
+tests/session_test.py:293: [slurm_ident] r = await mgr.submit("exit 42", mode="slurm", timeout=30)
+tests/session_test.py:294: [slurm_ident] log.log_result("submit slurm exit 42", r)
+tests/session_test.py:299: [slurm_ident] async def s_slurm_detach(log: SessionLog, mgr: JobManager) -> JobResult:
+tests/session_test.py:300: [slurm_ident] log.subheading("Slurm timeout + detach")
+tests/session_test.py:301: [slurm_ident] r = await mgr.submit(_SEQ_CMD, mode="slurm", timeout=5, tail=3)
+tests/session_test.py:302: [slurm_ident] log.log_result("submit slurm seq (detach)", r)
+tests/session_test.py:307: [slurm_ident] async def s_slurm_poll(log: SessionLog, mgr: JobManager, running: JobResult) -> None:
+tests/session_test.py:308: [slurm_ident] log.subheading("Slurm poll running")
+tests/session_test.py:311: [slurm_ident] log.log_result("poll slurm", r)
+tests/session_test.py:315: [slurm_ident] async def s_slurm_repoll_cached(log: SessionLog, mgr: JobManager, quick: JobResult) -> None:
+tests/session_test.py:316: [slurm_ident] log.subheading("Slurm re-poll finished (cached)")
+tests/session_test.py:319: [slurm_ident] log.log_result("poll slurm cached", r)
+tests/session_test.py:323: [slurm_ident] async def s_slurm_cancel(log: SessionLog, mgr: JobManager, running: JobResult) -> None:
+tests/session_test.py:324: [slurm_ident] log.subheading("Slurm cancel running")
+tests/session_test.py:326: [slurm_ident] log.ok("cancel slurm", f"ok={ok}")
+tests/session_test.py:330: [slurm_ident] log.log_result("poll after slurm cancel", r)
+tests/session_test.py:335: [slurm_ident] async def s_slurm_status_file(log: SessionLog, mgr: JobManager,
+tests/session_test.py:337: [slurm_ident] log.subheading("Slurm status file on compute node")
+tests/session_test.py:454: [slurm_ident] async def s_slurm_recovery_completed(log: SessionLog, inst: Instance, cfg: Config) -> None:
+tests/session_test.py:455: [slurm_ident] """Submit slurm job via mgr1, restart, mgr2 loads COMPLETED from disk."""
+tests/session_test.py:456: [slurm_ident] log.subheading("Slurm recovery — completed job survives restart")
+tests/session_test.py:458: [slurm_ident] r = await mgr1.submit("echo slurm_recovery", mode="slurm", timeout=30)
+tests/session_test.py:459: [slurm_ident] log.log_result("mgr1 submit slurm", r)
+tests/session_test.py:465: [slurm_ident] log.log_result("mgr2 poll slurm (after restart)", r2)
+tests/session_test.py:469: [slurm_ident] async def s_slurm_recovery_running(log: SessionLog, inst: Instance, cfg: Config) -> None:
+tests/session_test.py:470: [slurm_ident] """Submit slurm detach via mgr1, restart, mgr2 sees RUNNING and waits for completion."""
+tests/session_test.py:471: [slurm_ident] log.subheading("Slurm recovery — running job survives restart, poll waits for completion")
+tests/session_test.py:473: [slurm_ident] r = await mgr1.submit(_SEQ_CMD, mode="slurm", timeout=5, tail=3)
+tests/session_test.py:474: [slurm_ident] log.log_result("mgr1 submit slurm seq (detach)", r)
+tests/session_test.py:480: [SLURM] # For slurm, the job entry stays "running" and mgr2 can poll sacct
+tests/session_test.py:483: [slurm_ident] log.log_result("mgr2 poll slurm (after restart)", r2)
+tests/session_test.py:526: [slurm_ident] async def run_slurm(log: SessionLog, inst: Instance, cfg: Config) -> None:
+tests/session_test.py:527: [slurm_ident] """All slurm timing scenarios on one instance."""
+tests/session_test.py:528: [slurm_ident] if not check_slurm():
+tests/session_test.py:529: [SLURM] log.ok("slurm: sbatch not found, skipping")
+tests/session_test.py:532: [slurm_ident] quick = await s_slurm_quick(log, mgr)
+tests/session_test.py:533: [slurm_ident] await s_slurm_nonzero(log, mgr)
+tests/session_test.py:534: [slurm_ident] await s_slurm_status_file(log, mgr, inst, quick)
+tests/session_test.py:535: [slurm_ident] await s_slurm_repoll_cached(log, mgr, quick)
+tests/session_test.py:537: [slurm_ident] running = await s_slurm_detach(log, mgr)
+tests/session_test.py:538: [slurm_ident] await s_slurm_poll(log, mgr, running)
+tests/session_test.py:539: [slurm_ident] await s_slurm_cancel(log, mgr, running)
+tests/session_test.py:541: [slurm_ident] # Slurm recovery from disk
+tests/session_test.py:542: [slurm_ident] await s_slurm_recovery_completed(log, inst, cfg)
+tests/session_test.py:543: [slurm_ident] await s_slurm_recovery_running(log, inst, cfg)
+tests/session_test.py:560: [slurm_ident] # Config must be on the shared volume for Slurm compute nodes to access it
+tests/session_test.py:561: [slurm_ident] if check_slurm():
+tests/session_test.py:573: [slurm_ident] print(f"Slurm available: {check_slurm()}")
+tests/session_test.py:586: [slurm_ident] log.heading("Slurm timing scenarios")
+tests/session_test.py:587: [slurm_ident] slurm_inst = Instance.create(f"slurm-{suffix}", cfg)
+tests/session_test.py:588: [slurm_ident] await run_slurm(log, slurm_inst, cfg)
+tests/session_test.py:589: [slurm_ident] slurm_inst.archive(cfg)
+tests/test_config.py:23: [slurm_ident] assert cfg.jobs.slurm.limit["cpus"].default == 1
+tests/test_config.py:24: [slurm_ident] assert cfg.jobs.slurm.limit["cpus"].max == 8
+tests/test_config.py:25: [slurm_ident] assert cfg.jobs.slurm.limit["memory"].default == 4096
+tests/test_config.py:26: [slurm_ident] assert cfg.jobs.slurm.limit["memory"].max == 32768
+tests/test_config.py:30: [hint_b] def test_config_fallback_nonexistent_returns_user_or_defaults():
+tests/test_config.py:34: [hint_b] # Always present regardless of fallback level
+tests/test_config.py:57: [slurm_ident] [jobs.slurm]
+tests/test_config.py:58: [SLURM] sbatch_command = ["sbatch", "--partition", "gpu", "--cpus-per-task={cpus}", "--mem={memory}M"]
+tests/test_config.py:60: [slurm_ident] [jobs.slurm.limit]
+tests/test_config.py:90: [SLURM] assert cfg.jobs.slurm.sbatch_command == ["sbatch", "--partition", "gpu", "--cpus-per-task={cpus}", "--mem={memory}M"]
+tests/test_config.py:100: [slurm_ident] assert cfg.jobs.slurm.limit["cpus"].default == 2
+tests/test_config.py:101: [slurm_ident] assert cfg.jobs.slurm.limit["cpus"].max == 16
+tests/test_config.py:102: [slurm_ident] assert cfg.jobs.slurm.limit["memory"].default == 8192
+tests/test_config.py:103: [slurm_ident] assert cfg.jobs.slurm.limit["memory"].max == 65536
+tests/test_config.py:104: [slurm_ident] assert cfg.jobs.slurm.limit["gpus"].default == 0
+tests/test_config.py:105: [slurm_ident] assert cfg.jobs.slurm.limit["gpus"].max == 8
+tests/test_file_server.py:12: [slurm_ident] Config, DavConfig, DavExtraMount, JobLocal, JobSlurm,
+tests/test_file_server.py:13: [slurm_ident] JobSlurmResource, JobsConfig, Namespace, ResourceConfig,
+tests/test_file_server.py:27: [slurm_ident] slurm=JobSlurm(sbatch_command=["echo"],
+tests/test_file_server.py:28: [slurm_ident] limit={"cpus": JobSlurmResource(default=1, max=4)}),
+tests/test_file_server.py:1151: [hint_b] """The bridge must never silently fall back to tmpfs for large uploads."""
+tests/test_instance.py:35: [slurm_ident] "slurm": {
+tests/test_instance.py:36: [SLURM] "sbatch_command": ["sbatch"],
+tests/test_instance.py:345: [slurm_ident] [jobs.slurm]
+tests/test_instance.py:346: [SLURM] sbatch_command = ["sbatch"]
+tests/test_instance.py:347: [slurm_ident] [jobs.slurm.limit]
+tests/test_job_manager.py:36: [slurm_ident] [jobs.slurm]
+tests/test_job_manager.py:37: [SLURM] sbatch_command = ["sbatch"]
+tests/test_job_manager.py:38: [slurm_ident] [jobs.slurm.limit]
+tests/test_job_manager.py:93: [hint_d] # n=10 but max_bytes=5 — should return partial content
+tests/test_job_manager.py:94: [hint_d] result = _tail_file(tmp, n=10, max_bytes=5)
+tests/test_job_manager.py:107: [hint_d] result = _tail_file(tmp, n=1, max_bytes=1024)
+tests/test_job_manager.py:232: [slurm_ident] async def test_poll_slurm_out_of_memory_is_terminal(tmp_path, monkeypatch):
+tests/test_job_manager.py:233: [SLURM] """Slurm OUT_OF_MEMORY is a terminal failed state, even when sacct has no exit code."""
+tests/test_job_manager.py:242: [slurm_ident] stderr_path.write_text("slurmstepd: error: Detected 1 oom-kill event\n")
+tests/test_job_manager.py:245: [slurm_ident] job_id = "slurm-oom"
+tests/test_job_manager.py:248: [slurm_ident] "mode": "slurm",
+tests/test_job_manager.py:254: [slurm_ident] "slurm_job_id": 33882901,
+tests/test_job_manager.py:260: [slurm_ident] async def fake_slurm_job_state(slurm_job_id: int) -> tuple[str, int | None]:
+tests/test_job_manager.py:263: [slurm_ident] assert slurm_job_id == 33882901
+tests/test_job_manager.py:266: [slurm_ident] monkeypatch.setattr(mgr, "_slurm_job_state", fake_slurm_job_state)
+tests/test_namespace.py:29: [slurm_ident] "slurm": {
+tests/test_namespace.py:30: [SLURM] "sbatch_command": ["sbatch"],
+tests/test_proxy.py:61: [slurm_ident] "slurm": {
+tests/test_proxy.py:62: [SLURM] "sbatch_command": ["sbatch"],
+tests/test_proxy.py:106: [MCP] from fastmcp.tools import FunctionTool
+tests/test_proxy.py:159: [slurm_ident] "slurm": {
+tests/test_proxy.py:160: [SLURM] "sbatch_command": ["sbatch"],
+tests/test_proxy.py:197: [MCP] from mcp.types import TextContent
+tests/test_proxy.py:361: [MCP] from mcp.types import Tool, ToolAnnotations
+tests/test_proxy.py:362: [MCP] from fastmcp.tools import FunctionTool
+tests/test_proxy.py:406: [MCP] from mcp.types import Tool
+tests/test_proxy.py:525: [SLURM] "jobs": {"local": {"use_cgroups": False, "cgroups_command": ["sh", "-c"]}, "slurm": {"sbatch_command": ["sbatch"], "limit": {}}},
+tests/test_proxy.py:558: [SLURM] "jobs": {"local": {"use_cgroups": False, "cgroups_command": ["sh", "-c"]}, "slurm": {"sbatch_command": ["sbatch"], "limit": {}}},
+tests/test_proxy.py:585: [SLURM] "jobs": {"local": {"use_cgroups": False, "cgroups_command": ["sh", "-c"]}, "slurm": {"sbatch_command": ["sbatch"], "limit": {}}},
+tests/test_proxy.py:630: [SLURM] "jobs": {"local": {"use_cgroups": False, "cgroups_command": ["sh", "-c"]}, "slurm": {"sbatch_command": ["sbatch"], "limit": {}}},
+tests/test_proxy.py:674: [SLURM] "jobs": {"local": {"use_cgroups": False, "cgroups_command": ["sh", "-c"]}, "slurm": {"sbatch_command": ["sbatch"], "limit": {}}},
+tests/test_proxy.py:700: [SLURM] "jobs": {"local": {"use_cgroups": False, "cgroups_command": ["sh", "-c"]}, "slurm": {"sbatch_command": ["sbatch"], "limit": {}}},
+tests/test_proxy.py:733: [SLURM] "jobs": {"local": {"use_cgroups": False, "cgroups_command": ["sh", "-c"]}, "slurm": {"sbatch_command": ["sbatch"], "limit": {}}},
+tests/test_proxy_server.py:9: [MCP] from fastmcp import FastMCP
+tests/test_proxy_server.py:11: [MCP] server = FastMCP("ns-hpc-test-proxy")
+tests/test_proxy_server.py:14: [MCP] @server.tool()
+tests/test_proxy_server.py:20: [MCP] @server.tool()
+tests/test_proxy_server.py:26: [MCP] @server.tool()
+tests/test_server.py:13: [MCP] from fastmcp.exceptions import ToolError
+tests/test_server.py:27: [slurm_ident] "slurm": {
+tests/test_server.py:28: [SLURM] "sbatch_command": ["sbatch"],

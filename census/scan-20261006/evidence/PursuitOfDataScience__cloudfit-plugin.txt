@@ -1,0 +1,553 @@
+cloudfit/__init__.py:25: [hint_d] RECOMMENDED_N = 4
+cloudfit/__init__.py:27: [slurm_ident] # Slurm states a job does not leave. Anything else (RUNNING, PENDING, SUSPENDED,
+cloudfit/__init__.py:50: [SLURM] source: str  # slurmwatch | sacct | slurmpast | record
+cloudfit/__init__.py:58: [SLURM] cores_basis: str = "peak"  # peak (cgroup sample) | average (sacct CPU-seconds / elapsed)
+cloudfit/__init__.py:94: [slurm_ident] A live `slurmwatch --once` snapshot has no history behind it: its
+cloudfit/__init__.py:201: [slurm_ident] def parse_slurm_mem(text: str | None) -> int | None:
+cloudfit/__init__.py:209: [slurm_ident] unit = (m.group(2) or "M").upper()  # Slurm's bare default is MB
+cloudfit/__init__.py:224: [slurm_ident] def parse_slurm_time(text: str | None) -> float | None:
+cloudfit/__init__.py:244: [slurm_ident] seconds = nums[0] * 60  # bare Slurm time is minutes
+cloudfit/__init__.py:254: [slurm_ident] def fmt_slurm_time(seconds: float) -> str:
+cloudfit/__init__.py:269: [hint_d] """Relative range of a sample, as a percentage of its max. None below n=2."""
+cloudfit/collect.py:19: [slurm_ident] from . import Observation, parse_slurm_mem, parse_slurm_time
+cloudfit/collect.py:118: [slurm_ident] # --------------------------------------------------------------- slurmwatch
+cloudfit/collect.py:121: [slurm_ident] def observation_from_slurmwatch(doc: dict, *, source: str = "slurmwatch") -> Observation:
+cloudfit/collect.py:122: [slurm_ident] """Normalise one `slurmwatch --once --json` snapshot to the four axes.
+cloudfit/collect.py:180: [SLURM] gpu_source: str = "none"  # none | login | srun-overlap
+cloudfit/collect.py:193: [slurm_ident] """`slurmwatch --once --json <id>`, with the compute-node hop for GPU fields."""
+cloudfit/collect.py:195: [slurm_ident] argv = ["slurmwatch", "--once", "--json", str(job_id)]
+cloudfit/collect.py:200: [slurm_ident] out.warnings.append("slurmwatch is not on PATH; nothing can be measured live")
+cloudfit/collect.py:206: [slurm_ident] f"slurmwatch returned no JSON object (rc={result.returncode}): "
+cloudfit/collect.py:212: [slurm_ident] # Exit 1 is slurmwatch's "no live telemetry"; the object is still printed.
+cloudfit/collect.py:214: [slurm_ident] "slurmwatch reports no live telemetry (pending, ended, or no such job); "
+cloudfit/collect.py:219: [slurm_ident] out.warnings.append("this is slurmwatch --demo output: simulated, not a measurement")
+cloudfit/collect.py:221: [slurm_ident] # With no Slurm reachable, slurmwatch emits a flat facts-only object instead of
+cloudfit/collect.py:231: [slurm_ident] # GPU fields only populate on the compute node; slurmwatch relocates itself,
+cloudfit/collect.py:233: [SLURM] hop = ["srun", f"--jobid={job_id}", "--overlap", "--ntasks=1",
+cloudfit/collect.py:234: [slurm_ident] "slurmwatch", "--once", "--json", str(job_id)]
+cloudfit/collect.py:240: [SLURM] out.gpu_source = "srun-overlap"
+cloudfit/collect.py:244: [SLURM] "telemetry: srun --overlap could not be granted the job's GRES "
+cloudfit/collect.py:252: [slurm_ident] out.warnings.append(f"slurmwatch: {doc['gpu_unavailable_reason']}")
+cloudfit/collect.py:260: [slurm_ident] out.observation = observation_from_slurmwatch(doc)
+cloudfit/collect.py:273: [SLURM] queried: bool = False  # False means scontrol could not be reached, not "no such partition"
+cloudfit/collect.py:300: [SLURM] partition there is a right answer to substitute, and `sinfo` knows it: the
+cloudfit/collect.py:302: [SLURM] user's default association is what `sbatch` itself would have used. A site
+cloudfit/collect.py:354: [SLURM] Discovery (`sinfo`, `sacctmgr`) is the floor, so cloudfit works on a cluster
+cloudfit/collect.py:370: [SLURM] listed = runner(["sinfo", "-h", "-o", "%P"])
+cloudfit/collect.py:428: [SLURM] """`scontrol show partition` + `sinfo`: the live limits, not a hardcoded table."""
+cloudfit/collect.py:432: [SLURM] shown = runner(["scontrol", "show", "partition", partition])
+cloudfit/collect.py:439: [slurm_ident] None if _unlimited(pairs.get("MaxTime")) else parse_slurm_time(pairs.get("MaxTime"))
+cloudfit/collect.py:447: [slurm_ident] else parse_slurm_mem(pairs.get("MaxMemPerNode"))
+cloudfit/collect.py:449: [slurm_ident] facts.default_mem_per_cpu_bytes = parse_slurm_mem(pairs.get("DefMemPerCPU"))
+cloudfit/collect.py:457: [SLURM] # Per-node ceilings and the GRES map, from one sinfo call each.
+cloudfit/collect.py:458: [SLURM] sizes = runner(["sinfo", "-p", partition, "-h", "-N", "-o", "%n %c %m"])
+cloudfit/collect.py:466: [slurm_ident] mem = parse_slurm_mem(parts[2] + "M") if parts[2].isdigit() else None
+cloudfit/collect.py:472: [SLURM] gres = runner(["sinfo", "-p", partition, "-h", "-N", "-o", "%N %G"])
+cloudfit/collect.py:499: [SLURM] # ------------------------------------------------------------------- sbatch
+cloudfit/collect.py:520: [SLURM,hint_c] """The exact command `sbatch()` will run, so a dry run cannot misreport it."""
+cloudfit/collect.py:521: [SLURM] return ["sbatch", "--parsable", *[str(a) for a in argv_tail]]
+cloudfit/collect.py:524: [SLURM] def sbatch(argv_tail: Sequence[str], runner: Runner | None = None) -> tuple[str | None, RunResult]:
+cloudfit/collect.py:525: [SLURM] """`sbatch --parsable <tail>` -> job id."""
+cloudfit/collect.py:543: [SLURM] q = runner(["squeue", "-j", str(job_id), "-h", "-o", "%T|%R|%N"])
+cloudfit/collect.py:545: [SLURM] out["note"] = "squeue returned nothing; job not placed yet"
+cloudfit/collect.py:554: [SLURM] expanded = runner(["scontrol", "show", "hostnames", nodelist.strip()])
+cloudfit/collect.py:558: [SLURM] shown = runner(["scontrol", "show", "node", name])
+cloudfit/decide.py:33: [slurm_ident] fmt_slurm_time,
+cloudfit/decide.py:48: [slurm_ident] A slurmpast rollup arrives as one observation per axis, each carrying its
+cloudfit/decide.py:50: [hint_d] runs read as n=212. A rollup counts once, at its best-covered axis.
+cloudfit/decide.py:53: [hint_d] n = 0
+cloudfit/decide.py:120: [hint_d] carried GPU numbers is still n=1 on the GPU axes, and must say so.
+cloudfit/decide.py:140: [hint_d] f"{where}n=1: one observation is a guess, not a recommendation")
+cloudfit/decide.py:170: [slurm_ident] slurmpast reports per task already, slurmwatch reads one node's cgroup, and
+cloudfit/decide.py:171: [SLURM] sacct's CPU-seconds cover every task on every node. For the one-task job
+cloudfit/decide.py:174: [slurm_ident] split is not knowable: Slurm spread `--ntasks` over several nodes itself.
+cloudfit/decide.py:183: [slurm_ident] tasks = request.total_tasks  # every task Slurm placed was on the node it read
+cloudfit/decide.py:202: [SLURM] "reading is a run average (sacct CPU-seconds), not a peak")
+cloudfit/decide.py:204: [slurm_ident] per_node = request.tasks_per_node if request else 1  # None: Slurm chose the spread
+cloudfit/decide.py:209: [slurm_ident] current = 1  # Slurm's own default: one core per task
+cloudfit/decide.py:218: [slurm_ident] "--ntasks-per-node, and Slurm spread them over several nodes, so a "
+cloudfit/decide.py:259: [SLURM] ". This is sacct's CPU-seconds / elapsed, an average that hides bursts, so "
+cloudfit/decide.py:260: [slurm_ident,hint_c] "confirm with slurmwatch's peak_effective_cores before cutting"
+cloudfit/decide.py:360: [SLURM] "script, not an #SBATCH flag",
+cloudfit/decide.py:424: [slurm_ident] current_text = fmt_slurm_time(current) if current else None
+cloudfit/decide.py:442: [slurm_ident] f"still running, {fmt_slurm_time(peak)} elapsed so far, which is a floor, "
+cloudfit/decide.py:445: [slurm_ident] observed=f"{fmt_slurm_time(peak)} so far"), warnings
+cloudfit/decide.py:449: [slurm_ident] text = fmt_slurm_time(recommended)
+cloudfit/decide.py:451: [slurm_ident] f"longest of {n} run(s) took {fmt_slurm_time(peak)}; {WALLTIME_HEADROOM} x that is {text}"
+cloudfit/decide.py:454: [slurm_ident] reason += f", clamped to the partition MaxTime ({fmt_slurm_time(ceiling)})"
+cloudfit/decide.py:467: [slurm_ident] text = fmt_slurm_time(recommended)
+cloudfit/decide.py:475: [slurm_ident] observed=f"{fmt_slurm_time(peak)} longest"), warnings
+cloudfit/decide.py:480: [SLURM] """The corrected `#SBATCH` block: only the lines a fit actually changed."""
+cloudfit/decide.py:483: [SLURM] lines.append(f"#SBATCH --account={account}")
+cloudfit/decide.py:486: [SLURM] lines.append(f"#SBATCH {d.flag}={d.recommended}")
+cloudfit/decide.py:502: [hint_d] return FitResult(workload=workload, source=source, n=0,
+cloudfit/decide.py:541: [SLURM] notes.append(f"the block's --mem replaces the script's {per_unit}: sbatch refuses a "
+cloudfit/decide.py:547: [slurm_ident] else "the script has no --account, so Slurm will use your default association"
+cloudfit/guard.py:18: [slurm_ident] from . import Observation, fmt_gib, fmt_slurm_time, parse_slurm_mem, parse_slurm_time
+cloudfit/guard.py:47: [SLURM] """What a script asks for. Parsed from `#SBATCH` lines, in script order."""
+cloudfit/guard.py:93: [slurm_ident] `--ntasks=N` with neither `--nodes` nor `--ntasks-per-node`: Slurm
+cloudfit/guard.py:130: [slurm_ident] """Memory per node, which is how Slurm reads `--mem`.
+cloudfit/guard.py:134: [slurm_ident] per-node core count Slurm chooses has no total until the job is placed.
+cloudfit/guard.py:136: [slurm_ident] total = parse_slurm_mem(self.get("--mem"))
+cloudfit/guard.py:139: [slurm_ident] per_cpu = parse_slurm_mem(self.get("--mem-per-cpu"))
+cloudfit/guard.py:146: [slurm_ident] return parse_slurm_time(self.get("--time"))
+cloudfit/guard.py:179: [SLURM] """Read the `#SBATCH` block, then any flags given to `sbatch` itself.
+cloudfit/guard.py:182: [SLURM] `sbatch` and the script; it lands after the script's own lines, so it wins
+cloudfit/guard.py:183: [SLURM] the way it does for sbatch.
+cloudfit/guard.py:191: [SLURM] break  # Slurm ignores #SBATCH after the first real command; so do we
+cloudfit/guard.py:192: [SLURM] m = re.match(r"#\s*SBATCH\s+(.*)$", stripped, re.IGNORECASE)
+cloudfit/guard.py:258: [hint_d] "first, then fit it. A number with n=0 behind it is invention."
+cloudfit/guard.py:287: [slurm_ident] f"({fmt_slurm_time(facts.max_time_seconds)})"
+cloudfit/guard.py:323: [SLURM] association, so a blanket refusal here rejects scripts `sbatch` would have
+cloudfit/guard.py:325: [slurm_ident] empty: then Slurm answers 'Account is not specified', which names no cause.
+cloudfit/guard.py:334: [SLURM] hint = (f"add `#SBATCH --account={suggestion}`" if suggestion
+cloudfit/guard.py:335: [SLURM] else "add `#SBATCH --account=<account>`: "
+cloudfit/guard.py:338: [slurm_ident] "no --account, and your Slurm user has no default association, so this "
+cloudfit/guard.py:346: [SLURM] return None  # scontrol was unreachable; that is not evidence against the partition
+cloudfit/guard.py:387: [SLURM] f"(Gres={placement['gres'][on_gpu[0]]}). scancel and resubmit; do not let it ride."
+cloudfit/guard.py:417: [SLURM] """The flags given to `sbatch` itself, which override the script's `#SBATCH` lines."""
+cloudfit/guard.py:418: [SLURM] start = next((i for i, t in enumerate(tokens) if t.endswith("sbatch")), None)
+cloudfit/guard.py:431: [SLURM] """The batch script in an `sbatch ...` command line, ignoring its flags."""
+cloudfit/guard.py:435: [SLURM] seen_sbatch = token.endswith("sbatch")
+cloudfit/guard.py:439: [SLURM] if token.endswith((".sh", ".sbatch", ".slurm", ".batch")):
+cloudfit/guard.py:521: [SLURM] refusals.append("no #SBATCH directives found. Is this a batch script?")
+cloudfit/guard.py:525: [SLURM] f"could not reach scontrol, so partition {facts.name}'s limits were not checked"
+cloudfit/history.py:3: [SLURM] `slurmpast` -> `sacct` -> cloudfit's own JSON record, in that order, always
+cloudfit/history.py:19: [slurm_ident] from . import FINISHED_STATES, GIB, Observation, parse_slurm_mem, parse_slurm_time
+cloudfit/history.py:31: [SLURM] source: str  # slurmpast | sacct | record | none
+cloudfit/history.py:34: [slurm_ident] advice: list[dict] = field(default_factory=list)  # slurmpast's own, passed through
+cloudfit/history.py:51: [slurm_ident] """slurmpast collapses digit runs when it groups runs into a workload.
+cloudfit/history.py:115: [slurm_ident] # ------------------------------------------------------------------ slurmpast
+cloudfit/history.py:125: [slurm_ident] def _observations_from_slurmpast(entry: dict) -> tuple[list[Observation], list[str]]:
+cloudfit/history.py:128: [slurm_ident] slurmpast counts `runs` per workload but samples each axis separately: 100
+cloudfit/history.py:139: [slurm_ident] return Observation(source="slurmpast", kind="rollup", workload=name,
+cloudfit/history.py:146: [slurm_ident] notes.append(f"{name} {flag}: {caution}")  # slurmpast's own caveat on that figure
+cloudfit/history.py:153: [slurm_ident] mem_limit_bytes=parse_slurm_mem(_requested_mem(advice)),
+cloudfit/history.py:154: [slurm_ident] mem_peak_source="slurmpast rollup"))
+cloudfit/history.py:156: [slurm_ident] notes.append(f"{name}: slurmpast reports an OOM kill, so the peak is a floor")
+cloudfit/history.py:158: [slurm_ident] notes.append(f"{name}: no usable memory reading in slurmpast ({observed!r})")
+cloudfit/history.py:166: [slurm_ident] notes.append(f"{name}: no CPU accounting in slurmpast ({observed!r})")
+cloudfit/history.py:170: [slurm_ident] seconds = parse_slurm_time(m.group(1))
+cloudfit/history.py:171: [slurm_ident] # Only completed runs time the work, and slurmpast says how many there were.
+cloudfit/history.py:176: [slurm_ident] timelimit_seconds=parse_slurm_time(advice.get("requested"))))
+cloudfit/history.py:193: [slurm_ident] def from_slurmpast(workload: str, runner: Runner, *, since: str = DEFAULT_SINCE,
+cloudfit/history.py:201: [slurm_ident] result = runner(["slurmpast", "--sizing", "--json", "-S", since, "-n", "0",
+cloudfit/history.py:204: [slurm_ident] return "slurmpast is not installed"
+cloudfit/history.py:208: [slurm_ident] return f"slurmpast returned no workload rollup (rc={result.returncode}) {detail}".strip()
+cloudfit/history.py:216: [slurm_ident] return f"slurmpast has no workload matching {workload!r} since {since}"
+cloudfit/history.py:219: [slurm_ident] observations, notes = _observations_from_slurmpast(entry)
+cloudfit/history.py:221: [slurm_ident] return (f"slurmpast knows {entry['runs']} run(s) of {workload!r} but none carry a usable "
+cloudfit/history.py:224: [slurm_ident] workload=entry.get("name"), source="slurmpast",
+cloudfit/history.py:230: [SLURM] # ---------------------------------------------------------------------- sacct
+cloudfit/history.py:249: [SLURM] """Parse `sacct -P` rows, folding step rows into their job.
+cloudfit/history.py:267: [slurm_ident] rss = parse_slurm_mem(max_rss)
+cloudfit/history.py:274: [slurm_ident] "req_mem": parse_slurm_mem(req_mem), "max_rss": parse_slurm_mem(max_rss),
+cloudfit/history.py:275: [slurm_ident] "total_cpu": parse_slurm_time(total_cpu) or _parse_total_cpu(total_cpu),
+cloudfit/history.py:276: [slurm_ident] "elapsed": parse_slurm_time(elapsed), "timelimit": parse_slurm_time(timelimit),
+cloudfit/history.py:285: [SLURM] # A job still RUNNING is in sacct too, and its elapsed so far is a floor.
+cloudfit/history.py:288: [SLURM] source="sacct", kind="final" if finished else "sample", job_id=base,
+cloudfit/history.py:294: [SLURM] mem_peak_source="sacct MaxRSS" if peak else None,
+cloudfit/history.py:302: [SLURM] """sacct's TotalCPU can carry sub-second precision: `00:38.821`, `01:02:03.4`."""
+cloudfit/history.py:306: [slurm_ident] seconds = parse_slurm_time(head)
+cloudfit/history.py:326: [SLURM] argv = ["sacct", "-P", "-n", "--format", _SACCT_FORMAT, "--name", workload,
+cloudfit/history.py:330: [SLURM] return "sacct is not installed"
+cloudfit/history.py:332: [SLURM] return f"sacct failed (rc={result.returncode}) {(result.stderr or '').strip()[:160]}"
+cloudfit/history.py:334: [SLURM] return f"sacct has no run named {workload!r} since {since}"
+cloudfit/history.py:341: [SLURM] return (f"sacct lists {len(observations)} run(s) of {workload!r} with every resource field "
+cloudfit/history.py:345: [SLURM] notes.append("sacct returned no MaxRSS on any run or step: memory accounting is not "
+cloudfit/history.py:347: [SLURM] notes.append("sacct reports CPU-seconds, so cores_used is a run average and understates bursts")
+cloudfit/history.py:348: [SLURM] return HistoryResult(workload=workload, source="sacct", n=len(usable),
+cloudfit/history.py:362: [slurm_ident] lambda: from_slurmpast(workload, runner, since=since, partition=partition, user=user),
+cloudfit/history.py:379: [hint_d] return HistoryResult(workload=workload, source="none", n=0, tried=tried)
+cloudfit/hook.py:53: [SLURM] if not any(t.endswith("sbatch") for t in tokens):
+cloudfit/hook.py:61: [SLURM] return None  # sbatch will report a missing script better than we can
+cloudfit/hook.py:63: [SLURM] # `sbatch -p gpu --gres=gpu:1 job.sh` overrides the script's own lines, so a
+cloudfit/hook.py:64: [SLURM] # check that read only the file would refuse a submission sbatch accepts.
+cloudfit/probe.py:3: [slurm_ident] `capabilities()` probes the Slurm side, `doctor()` the GCP side. Both report and
+cloudfit/probe.py:20: [SLURM] SLURM_BINARIES = ("slurmwatch", "slurmpast", "sacct", "sacctmgr", "sinfo", "sbatch",
+cloudfit/probe.py:21: [SLURM] "squeue", "scontrol", "srun")
+cloudfit/probe.py:23: [hint_a] LOCAL_BINARIES = ("nvidia-smi",)
+cloudfit/probe.py:61: [SLURM] """`sacctmgr/scontrol show config` prints `Key  = Value` lines."""
+cloudfit/probe.py:78: [slurm_ident] for name in (*SLURM_BINARIES, *CLOUD_BINARIES, *LOCAL_BINARIES):
+cloudfit/probe.py:86: [SLURM] if caps.binaries.get("scontrol"):
+cloudfit/probe.py:87: [SLURM] shown = runner(["scontrol", "show", "config"], timeout=60.0)
+cloudfit/probe.py:105: [SLURM] # The two switches fail independently: sacct can list every job and still
+cloudfit/probe.py:108: [slurm_ident] caps.remedy = "no Slurm config could be read; this machine is not a Slurm client"
+cloudfit/probe.py:116: [slurm_ident] f"accounting off ({', '.join(off)}). Fix: `apt install slurmdbd mariadb-server`, "
+cloudfit/probe.py:117: [slurm_ident] "set AccountingStorageType=accounting_storage/slurmdbd and "
+cloudfit/probe.py:118: [slurm_ident] "JobAcctGatherType=jobacct_gather/cgroup in slurm.conf, `chmod 600 slurmdbd.conf`, "
+cloudfit/probe.py:119: [SLURM] "then `scontrol reconfigure`"
+cloudfit/probe.py:124: [slurm_ident] "Changing this needs a Slurm admin; ask yours about "
+cloudfit/probe.py:131: [slurm_ident] {"source": "slurmpast", "available": bool(caps.binaries.get("slurmpast")) and storage_on,
+cloudfit/probe.py:132: [slurm_ident] "why": "needs slurmdbd, a database behind it, and JobAcctGatherType"},
+cloudfit/probe.py:133: [SLURM] {"source": "sacct", "available": bool(caps.binaries.get("sacct")) and storage_on,
+cloudfit/probe.py:134: [slurm_ident] "why": "lists jobs whenever slurmdbd is up, but every resource field is empty "
+cloudfit/probe.py:139: [slurm_ident] if caps.binaries.get("slurmwatch"):
+cloudfit/probe.py:141: [slurm_ident,hint_a] "slurmwatch needs none of that infrastructure: it reads cgroups, /proc, nvidia-smi "
+cloudfit/probe.py:142: [SLURM] "and scontrol, which exist as a side effect of the job running"
+cloudfit/probe.py:144: [hint_a] if not caps.binaries.get("nvidia-smi"):
+cloudfit/probe.py:145: [hint_a] caps.notes.append("no nvidia-smi here, so GPU axes only populate on a compute node")
+cloudfit/probe.py:158: [slurm_ident] account, and `PrivateData` can withdraw even that. Only a Slurm admin grants it.
+cloudfit/probe.py:195: [slurm_ident] "Slurm admin can raise it (`sacctmgr modify user ... set adminlevel=Operator`)"
+cloudfit/probe.py:306: [hint_c] "is approved")
+cloudfit/server.py:11: [MCP] from mcp.server.fastmcp import FastMCP  # noqa: E402
+cloudfit/server.py:19: [MCP] mcp = FastMCP("cloudfit")
+cloudfit/server.py:38: [hint_b] With no `--partition` and no cluster default to fall back on there is no
+cloudfit/server.py:48: [MCP] @mcp.tool()
+cloudfit/server.py:53: [SLURM] Called with no arguments it only reports: the default partition `sinfo`
+cloudfit/server.py:79: [MCP] @mcp.tool()
+cloudfit/server.py:85: [MCP] @mcp.tool()
+cloudfit/server.py:87: [slurm_ident] """The four axes for a running job, now, from slurmwatch.
+cloudfit/server.py:89: [slurm_ident] Records the snapshot so history exists even where Slurm accounting is off.
+cloudfit/server.py:98: [MCP] @mcp.tool()
+cloudfit/server.py:101: [SLURM] """Past runs of a workload: slurmpast, else sacct, else cloudfit's own record."""
+cloudfit/server.py:110: [SLURM] raise ValueError("could not determine a workload name; add #SBATCH --job-name")
+cloudfit/server.py:114: [MCP] @mcp.tool()
+cloudfit/server.py:117: [SLURM] """What the job should have asked for: a corrected #SBATCH block, with confidence.
+cloudfit/server.py:142: [slurm_ident] sources.append("slurmwatch")
+cloudfit/server.py:174: [MCP] @mcp.tool()
+cloudfit/server.py:183: [MCP] @mcp.tool()
+cloudfit/server.py:184: [hint_c] def submit(script_path: str, dry_run: bool = False) -> dict:
+cloudfit/server.py:190: [hint_c] return submit_with(text, script_path, request, facts, dry_run=dry_run, site=site)
+cloudfit/server.py:194: [hint_c] facts: _collect.PartitionFacts | None, *, dry_run: bool = False,
+cloudfit/server.py:219: [hint_c] if dry_run:
+cloudfit/server.py:220: [hint_c] out.warnings.append("dry_run: nothing was submitted")
+cloudfit/server.py:223: [SLURM] job_id, result = _collect.sbatch(argv_tail, runner)
+cloudfit/server.py:225: [SLURM] out.refusals.append(f"sbatch failed (rc={result.returncode}) {result.stderr.strip()[:200]}")
+cloudfit/server.py:238: [SLURM] out.warnings.append(f"cancel it with: scancel {job_id}")
+cloudfit/server.py:242: [MCP] @mcp.tool()
+tests/conftest.py:30: [slurm_ident] return load_json("slurmwatch_cpu_overask_real.json")
+tests/conftest.py:35: [slurm_ident] return load_json("slurmwatch_gpu_hbm40_synthetic.json")
+tests/conftest.py:40: [slurm_ident] return load_json("slurmwatch_gpu_hbm91_synthetic.json")
+tests/conftest.py:45: [slurm_ident] return load_json("slurmwatch_gpu_starved_synthetic.json")
+tests/conftest.py:50: [slurm_ident] return load_json("slurmwatch_arrow_pagecache_synthetic.json")
+tests/conftest.py:55: [slurm_ident] return load_json("slurmwatch_gpu_pair_uneven_synthetic.json")
+tests/conftest.py:60: [SLURM] """PartitionFacts for compute, built from the recorded scontrol/sinfo output."""
+tests/conftest.py:65: [SLURM] .on("scontrol", "show", "partition", "compute",
+tests/conftest.py:67: [SLURM] .on("sinfo", "-p", "compute", "%n %c %m", stdout=load_text("sinfo_compute_sizes_real.txt"))
+tests/conftest.py:68: [SLURM] .on("sinfo", "-p", "compute", "%N %G", stdout=load_text("sinfo_compute_nodes_real.txt"))
+tests/conftest.py:79: [SLURM] .on("scontrol", "show", "partition", "gpu",
+tests/conftest.py:81: [SLURM] .on("sinfo", "-p", "gpu", "%n %c %m", stdout=load_text("sinfo_gpu_sizes_real.txt"))
+tests/conftest.py:82: [SLURM] .on("sinfo", "-p", "gpu", "%N %G", stdout=load_text("sinfo_gpu_nodes_real.txt"))
+tests/test_collect.py:12: [slurm_ident] observation_from_slurmwatch,
+tests/test_collect.py:15: [SLURM] sbatch,
+tests/test_collect.py:20: [slurm_ident] obs = observation_from_slurmwatch(cpu_overask_real)
+tests/test_collect.py:33: [slurm_ident] obs = observation_from_slurmwatch(arrow_pagecache)
+tests/test_collect.py:47: [slurm_ident] obs = observation_from_slurmwatch(cpu_overask_real)
+tests/test_collect.py:62: [slurm_ident] late = observation_from_slurmwatch(cpu_overask_real)
+tests/test_collect.py:68: [slurm_ident] obs = observation_from_slurmwatch(cpu_overask_real)
+tests/test_collect.py:74: [slurm_ident] obs = observation_from_slurmwatch(gpu_pair_uneven)
+tests/test_collect.py:90: [slurm_ident] runner = FakeRunner().on("slurmwatch", stdout=json.dumps(gpu_hbm40))
+tests/test_collect.py:100: [SLURM] runner.on("srun", "--overlap", stdout=json.dumps(gpu_hbm40))
+tests/test_collect.py:101: [slurm_ident] runner.on("slurmwatch", stdout=json.dumps(blind))
+tests/test_collect.py:103: [SLURM] assert result.gpu_source == "srun-overlap"
+tests/test_collect.py:105: [SLURM] hop = runner.argv_containing("srun")[0]
+tests/test_collect.py:106: [SLURM] assert hop[:4] == ["srun", "--jobid=59200001", "--overlap", "--ntasks=1"]
+tests/test_collect.py:112: [SLURM] runner.on("srun", returncode=1, stderr="Unable to create step: Requested GRES not available")
+tests/test_collect.py:113: [slurm_ident] runner.on("slurmwatch", stdout=json.dumps(blind))
+tests/test_collect.py:121: [slurm_ident] result = measure("1", FakeRunner().absent("slurmwatch"))
+tests/test_collect.py:127: [slurm_ident] runner = FakeRunner().on("slurmwatch", stdout=json.dumps(dict(gpu_hbm40, mock=True)))
+tests/test_collect.py:133: [slurm_ident] runner = FakeRunner().on("slurmwatch", stdout=json.dumps(cpu_overask_real), returncode=1)
+tests/test_collect.py:156: [SLURM] facts = partition_facts("nope", FakeRunner().on("scontrol", returncode=1,
+tests/test_collect.py:162: [SLURM] runner = FakeRunner().on("sbatch", stdout="59400001;cluster0\n")
+tests/test_collect.py:163: [SLURM] job_id, result = sbatch(["job.sbatch"], runner)
+tests/test_collect.py:166: [SLURM] assert runner.calls[0][:2] == ["sbatch", "--parsable"]
+tests/test_collect.py:172: [SLURM] .on("squeue", stdout="RUNNING|(None)|gn-0010\n")
+tests/test_collect.py:173: [SLURM] .on("scontrol", "show", "hostnames", stdout="gn-0010\n")
+tests/test_collect.py:174: [SLURM] .on("scontrol", "show", "node", stdout="NodeName=gn-0010 Gres=gpu:4 CPUTot=48\n")
+tests/test_collect.py:183: [SLURM] runner = FakeRunner().on("squeue", stdout="PENDING|(Priority)|\n")
+tests/test_collect.py:189: [slurm_ident] def test_a_machine_with_no_slurm_gets_slurmwatchs_own_reason():
+tests/test_collect.py:190: [slurm_ident] """slurmwatch switches to a flat facts-only schema when Slurm is unreachable."""
+tests/test_collect.py:193: [slurm_ident] doc = load_json("slurmwatch_no_slurm_facts_real.json")
+tests/test_collect.py:195: [slurm_ident] runner = FakeRunner().on("slurmwatch", stdout=json.dumps(doc))
+tests/test_collect.py:198: [slurm_ident] assert "Slurm binary not found" in result.warnings[-1]
+tests/test_collect.py:200: [SLURM] assert len(runner.calls) == 1  # no srun hop attempted
+tests/test_collect.py:206: [slurm_ident] obs = observation_from_slurmwatch(load_json("slurmwatch_no_slurm_facts_real.json"))
+tests/test_collect.py:220: [SLURM] .on("sinfo", "-h", "-o", "%P", stdout=partitions + "\n")
+tests/test_collect.py:230: [SLURM] assert facts.default_partition == "normal"  # the one sinfo marked with *
+tests/test_collect.py:240: [SLURM] facts = site_facts(FakeRunner().absent("sinfo").absent("sacctmgr"))
+tests/test_decide.py:12: [slurm_ident] from cloudfit.collect import observation_from_slurmwatch
+tests/test_decide.py:57: [slurm_ident] result = fit([observation_from_slurmwatch(cpu_overask_real)])
+tests/test_decide.py:86: [slurm_ident] with_gpu = observation_from_slurmwatch(gpu_hbm40)
+tests/test_decide.py:87: [slurm_ident] without = [observation_from_slurmwatch(arrow_pagecache)] * 3
+tests/test_decide.py:104: [slurm_ident] result = fit([observation_from_slurmwatch(cpu_overask_real)])
+tests/test_decide.py:114: [slurm_ident] result = fit([observation_from_slurmwatch(arrow_pagecache)])
+tests/test_decide.py:122: [slurm_ident] result = fit([observation_from_slurmwatch(gpu_hbm40)])
+tests/test_decide.py:127: [SLURM] assert gpu.flag is None  # a script knob, not an #SBATCH flag
+tests/test_decide.py:132: [slurm_ident] gpu = axis(fit([observation_from_slurmwatch(gpu_hbm91)]), "gpu_memory")
+tests/test_decide.py:140: [slurm_ident] gpu = axis(fit([observation_from_slurmwatch(doc)]), "gpu_memory")
+tests/test_decide.py:146: [slurm_ident] compute = axis(fit([observation_from_slurmwatch(gpu_starved)]), "gpu_compute")
+tests/test_decide.py:156: [slurm_ident] compute = axis(fit([observation_from_slurmwatch(doc)]), "gpu_compute")
+tests/test_decide.py:162: [slurm_ident] assert axis(fit([observation_from_slurmwatch(gpu_hbm91)]), "gpu_compute").direction == "hold"
+tests/test_decide.py:166: [SLURM] request = parse_script("#SBATCH --gres=gpu:2\n#SBATCH --account=pi-example\n")
+tests/test_decide.py:167: [slurm_ident] gpu = axis(fit([observation_from_slurmwatch(cpu_overask_real)], request=request), "gpu_memory")
+tests/test_decide.py:173: [slurm_ident] cores = axis(fit([observation_from_slurmwatch(cpu_overask_real)]), "cores")
+tests/test_decide.py:187: [slurm_ident] result = fit([observation_from_slurmwatch(cpu_overask_real)])
+tests/test_decide.py:201: [SLURM] obs = [Observation(source="sacct", kind="final", job_id="1", state="TIMEOUT",
+tests/test_decide.py:203: [SLURM] Observation(source="sacct", kind="final", job_id="2", state="COMPLETED",
+tests/test_decide.py:240: [SLURM] assert lines == ["#SBATCH --cpus-per-task=16", "#SBATCH --mem=14G", "#SBATCH --time=01:02:00"]
+tests/test_decide.py:244: [SLURM] request = parse_script("#!/bin/bash\n#SBATCH --partition=compute\n#SBATCH --mem=96G\n")
+tests/test_decide.py:248: [SLURM] assert "#SBATCH --account=pi-example" in told.sbatch_block
+tests/test_decide.py:261: [slurm_ident,hint_d] """slurmpast sends one observation per axis; summing them read 100 runs as n=212."""
+tests/test_decide.py:267: [slurm_ident] past = history("software", runner=FakeRunner().on("slurmpast",
+tests/test_decide.py:268: [slurm_ident] stdout=load_text("slurmpast_sizing_real.json")),
+tests/test_decide.py:280: [slurm_ident] return Observation(source="slurmwatch", kind="final", job_id="7", state="COMPLETED",
+tests/test_decide.py:287: [SLURM] request = parse_script("#SBATCH --ntasks-per-node=4\n#SBATCH --cpus-per-task=8\n")
+tests/test_decide.py:294: [SLURM] assert "#SBATCH --cpus-per-task=7" in result.sbatch_block
+tests/test_decide.py:302: [SLURM] request = parse_script("#SBATCH --nodes=1\n#SBATCH --ntasks=128\n")
+tests/test_decide.py:307: [SLURM] assert "#SBATCH --cpus-per-task=1" in result.sbatch_block
+tests/test_decide.py:310: [slurm_ident] def test_tasks_slurm_spread_over_nodes_are_not_split_by_guesswork():
+tests/test_decide.py:311: [SLURM] request = parse_script("#SBATCH --ntasks=64\n#SBATCH --cpus-per-task=2\n")
+tests/test_decide.py:320: [SLURM] result = fit([_node_reading(5.4, 16)], request=parse_script("#SBATCH -c 16\n"))
+tests/test_decide.py:331: [SLURM] cancelled = Observation(source="sacct", kind="final", job_id="1", state="CANCELLED",
+tests/test_decide.py:333: [SLURM] failed = Observation(source="sacct", kind="final", job_id="2", state="FAILED",
+tests/test_decide.py:340: [SLURM] done = Observation(source="sacct", kind="final", job_id="3", state="COMPLETED",
+tests/test_decide.py:350: [SLURM] obs = [Observation(source="sacct", kind="final", job_id="1", state="TIMEOUT",
+tests/test_decide.py:352: [SLURM] result = fit(obs, request=parse_script("#SBATCH --time=04:00:00\n"))
+tests/test_decide.py:360: [SLURM] request = parse_script("#SBATCH -c 4\n#SBATCH --mem-per-cpu=8G\n")
+tests/test_decide.py:362: [SLURM] assert "#SBATCH --mem=" in result.sbatch_block
+tests/test_decide.py:368: [slurm_ident] obs = Observation(source="slurmwatch", kind="final", job_id="9", state="COMPLETED",
+tests/test_decide.py:370: [SLURM] memory = axis(fit([obs], request=parse_script("#SBATCH --mem=0\n")), "memory")
+tests/test_guard.py:21: [SLURM] #SBATCH --job-name=caai-quickstart
+tests/test_guard.py:22: [SLURM] #SBATCH --partition=compute
+tests/test_guard.py:23: [SLURM] #SBATCH --account=pi-example
+tests/test_guard.py:24: [SLURM] #SBATCH --cpus-per-task=4
+tests/test_guard.py:25: [SLURM] #SBATCH --mem=48G
+tests/test_guard.py:26: [SLURM] #SBATCH --time=01:00:00
+tests/test_guard.py:31: [SLURM] #SBATCH -J train-a5
+tests/test_guard.py:32: [SLURM] #SBATCH -p gpu
+tests/test_guard.py:33: [SLURM] #SBATCH -A pi-example
+tests/test_guard.py:34: [SLURM] #SBATCH --gres=gpu:1
+tests/test_guard.py:35: [SLURM] #SBATCH -c 8
+tests/test_guard.py:36: [SLURM] #SBATCH --mem=64G
+tests/test_guard.py:37: [SLURM] #SBATCH -t 04:00:00
+tests/test_guard.py:52: [slurm_ident] def test_directives_after_the_first_command_are_ignored_as_slurm_does():
+tests/test_guard.py:53: [SLURM] request = parse_script(CPU_SCRIPT + "#SBATCH --mem=999G\n")
+tests/test_guard.py:58: [SLURM] request = parse_script("#SBATCH --mem=16G   # padded to be safe\n")
+tests/test_guard.py:64: [SLURM] assert parse_script("#SBATCH -c 8\n#SBATCH --mem-per-cpu=2G\n").mem_bytes == 16 * GIB
+tests/test_guard.py:69: [SLURM] assert parse_script(f"#SBATCH {line}\n").gpus == 2
+tests/test_guard.py:70: [SLURM] assert parse_script("#SBATCH --gres=gpu:a100:4\n").gpus == 4
+tests/test_guard.py:76: [SLURM] script = parse_script("#SBATCH -p compute\n")
+tests/test_guard.py:77: [slurm_ident] # No lookup, or a lookup that found a default association: Slurm fills it in.
+tests/test_guard.py:101: [SLURM] without = CPU_SCRIPT.replace("#SBATCH --account=pi-example\n", "")
+tests/test_guard.py:133: [SLURM] reasons = exceeds_partition_limit(parse_script(CPU_SCRIPT + "#SBATCH --gres=gpu:1\n"), compute_facts)
+tests/test_guard.py:135: [SLURM] script = CPU_SCRIPT.replace("#SBATCH --mem=48G", "#SBATCH --gres=gpu:1")
+tests/test_guard.py:161: [SLURM] f"--partition=gpu\n#SBATCH --exclude={','.join(gpu_facts.gpu_nodes)}")
+tests/test_guard.py:185: [SLURM] script = "#SBATCH -p billed\n#SBATCH -A pi-example\n"
+tests/test_guard.py:199: [SLURM] warnings = policy_warnings(parse_script("#SBATCH -p billed\n"), None, site)
+tests/test_guard.py:206: [SLURM] bare = policy_warnings(parse_script("#SBATCH --mem=1G\n"), None, None)
+tests/test_guard.py:208: [SLURM] known = policy_warnings(parse_script("#SBATCH --mem=1G\n"), None,
+tests/test_guard.py:220: [hint_d] assert launch_without_max_run_duration([*create, "--max-run-duration=2h"]) is None
+tests/test_guard.py:225: [SLURM] assert script_argument(["sbatch", "--mem=8G", "-p", "compute", "runs/job.sbatch"]) == "runs/job.sbatch"
+tests/test_guard.py:226: [SLURM] assert script_argument(["/usr/bin/sbatch", "job.sh"]) == "job.sh"
+tests/test_guard.py:227: [SLURM] assert script_argument(["sbatch", "--wrap", "echo hi"]) is None
+tests/test_guard.py:251: [SLURM] facts = partition_facts("compute", FakeRunner().absent("scontrol").absent("sinfo"))
+tests/test_guard.py:256: [SLURM] assert any("could not reach scontrol" in w for w in result.warnings)
+tests/test_guard.py:261: [SLURM] assert parse_script("#SBATCH --gres=gpu:1,lscratch:10\n").gpus == 1
+tests/test_guard.py:262: [SLURM] assert parse_script("#SBATCH --gres=gpu:a100:2,tmpspace:50G\n").gpus == 2
+tests/test_guard.py:263: [SLURM] assert parse_script("#SBATCH --gres=lscratch:100\n").gpus == 0
+tests/test_guard.py:264: [SLURM] assert parse_script("#SBATCH --gres=gpu\n").gpus == 1
+tests/test_guard.py:265: [SLURM] assert parse_script("#SBATCH -G 2\n").gpus == 2  # -G is --gpus
+tests/test_guard.py:269: [SLURM] script = CPU_SCRIPT.replace("--partition=compute", "--partition=gpu\n#SBATCH --gres=lscratch:100")
+tests/test_guard.py:275: [SLURM] assert parse_script("#SBATCH --gres=mps:50\n").gpus == 1
+tests/test_guard.py:276: [SLURM] assert parse_script("#SBATCH --gres=shard:2,lscratch:10\n").gpus == 1
+tests/test_guard.py:277: [SLURM] script = CPU_SCRIPT.replace("--partition=compute", "--partition=gpu\n#SBATCH --gres=mps:50")
+tests/test_guard.py:282: [SLURM] request = parse_script("#SBATCH -N1\n#SBATCH -c8\n#SBATCH -pgpu\n#SBATCH -t60\n")
+tests/test_guard.py:288: [SLURM] assert parse_script("#SBATCH --ntasks-per-node=4\n#SBATCH -c 8\n").cpus == 32
+tests/test_guard.py:289: [SLURM] assert parse_script("#SBATCH --nodes=2\n#SBATCH --ntasks=8\n").cpus == 4
+tests/test_guard.py:290: [SLURM] assert parse_script("#SBATCH -c 8\n").cpus == 8
+tests/test_guard.py:291: [slurm_ident] # Slurm places `--ntasks` alone wherever it likes: there is no per-node figure yet.
+tests/test_guard.py:292: [SLURM] assert parse_script("#SBATCH --ntasks=256\n").cpus is None
+tests/test_guard.py:296: [SLURM] packed = CPU_SCRIPT.replace("--cpus-per-task=4", "--ntasks-per-node=4\n#SBATCH --cpus-per-task=64")
+tests/test_guard.py:305: [SLURM] script = "#SBATCH -p gpu\n#SBATCH --gres=gpu:1\n#SBATCH -c 8\n#SBATCH -t 1:00:00\n"
+tests/test_guard.py:306: [SLURM] warnings = policy_warnings(parse_script(script + "#SBATCH --mem-per-gpu=40G\n"))
+tests/test_guard.py:322: [SLURM] tokens = ["cd", "runs", "&&", "sbatch", "-p", "gpu", "--parsable", "job.sh", "--lr", "3e-4"]
+tests/test_guard.py:324: [SLURM] assert sbatch_flags(["squeue", "-u", "me"]) == []
+tests/test_history.py:11: [slurm_ident] from_slurmpast,
+tests/test_history.py:20: [slurm_ident] SLURMPAST = json.dumps(load_json("slurmpast_sizing_real.json"))
+tests/test_history.py:21: [SLURM] SACCT = load_text("sacct_steps_quickstart_real.psv")
+tests/test_history.py:24: [slurm_ident] def test_workload_key_matches_slurmpast_name_collapsing():
+tests/test_history.py:31: [SLURM] assert workload_from_script("#SBATCH -J tokenize\n") == "tokenize"
+tests/test_history.py:32: [SLURM] assert workload_from_script("#SBATCH --mem=8G\n", "runs/train-a5.sbatch") == "train-a5"
+tests/test_history.py:36: [slurm_ident] # ------------------------------------------------------------------ slurmpast
+tests/test_history.py:39: [slurm_ident] def test_slurmpast_counts_n_per_axis_not_per_workload():
+tests/test_history.py:40: [slurm_ident] runner = FakeRunner().on("slurmpast", stdout=SLURMPAST)
+tests/test_history.py:41: [slurm_ident] result = from_slurmpast("software", runner, partition="test")
+tests/test_history.py:42: [slurm_ident] assert result.source == "slurmpast"
+tests/test_history.py:56: [slurm_ident] def test_slurmpast_oom_peak_is_reported_as_a_floor():
+tests/test_history.py:57: [slurm_ident] runner = FakeRunner().on("slurmpast", stdout=SLURMPAST)
+tests/test_history.py:58: [slurm_ident] result = from_slurmpast("build_reserve", runner)
+tests/test_history.py:63: [slurm_ident] def test_slurmpast_says_why_it_cannot_answer():
+tests/test_history.py:64: [slurm_ident] runner = FakeRunner().on("slurmpast", stdout=SLURMPAST)
+tests/test_history.py:65: [slurm_ident] assert "no workload matching" in from_slurmpast("nothing-like-this", runner)
+tests/test_history.py:66: [slurm_ident] empty = FakeRunner().on("slurmpast", stdout='{"workloads": []}')
+tests/test_history.py:67: [slurm_ident] assert "no workload matching" in from_slurmpast("x", empty)
+tests/test_history.py:68: [slurm_ident] absent = FakeRunner().absent("slurmpast")
+tests/test_history.py:69: [slurm_ident] assert from_slurmpast("x", absent) == "slurmpast is not installed"
+tests/test_history.py:72: [slurm_ident] def test_a_workload_slurmpast_knows_but_cannot_size_falls_through():
+tests/test_history.py:73: [slurm_ident] runner = FakeRunner().on("slurmpast", stdout=SLURMPAST)
+tests/test_history.py:74: [slurm_ident] outcome = from_slurmpast("compute_reserve", runner, partition="compute")
+tests/test_history.py:79: [SLURM] # ---------------------------------------------------------------------- sacct
+tests/test_history.py:83: [SLURM] observations = observations_from_sacct(SACCT)
+tests/test_history.py:101: [SLURM] runner = FakeRunner().on("sacct", stdout=blank)
+tests/test_history.py:108: [SLURM] runner = FakeRunner().on("sacct", stdout=SACCT)
+tests/test_history.py:110: [SLURM] assert result.source == "sacct"
+tests/test_history.py:118: [slurm_ident] record(Observation(source="slurmwatch", workload="alpha", job_id="1", cores_used=2.0))
+tests/test_history.py:119: [slurm_ident] record(Observation(source="slurmwatch", workload="beta", job_id="2", cores_used=3.0))
+tests/test_history.py:126: [slurm_ident] record(Observation(source="slurmwatch", workload="alpha", job_id="1"))
+tests/test_history.py:134: [slurm_ident] def test_the_chain_prefers_slurmpast_and_says_so():
+tests/test_history.py:135: [SLURM] runner = FakeRunner().on("slurmpast", stdout=SLURMPAST).on("sacct", stdout=SACCT)
+tests/test_history.py:137: [slurm_ident] assert result.source == "slurmpast"
+tests/test_history.py:142: [SLURM] runner = FakeRunner().absent("slurmpast").on("sacct", stdout=SACCT)
+tests/test_history.py:144: [SLURM] assert result.source == "sacct"
+tests/test_history.py:146: [slurm_ident] assert result.tried == ["slurmpast is not installed"]
+tests/test_history.py:150: [slurm_ident] record(Observation(source="slurmwatch", workload="mine", job_id="7",
+tests/test_history.py:152: [SLURM] runner = FakeRunner().absent("slurmpast").on("sacct", stdout="")
+tests/test_history.py:162: [SLURM] runner = FakeRunner().absent("slurmpast").absent("sacct")
+tests/test_history.py:169: [slurm_ident] def test_slurmpast_is_scoped_to_the_caller_not_the_cluster():
+tests/test_history.py:171: [slurm_ident] runner = FakeRunner().on("slurmpast", stdout=SLURMPAST)
+tests/test_history.py:172: [slurm_ident] from_slurmpast("software", runner, user="alice")
+tests/test_history.py:178: [slurm_ident] def test_the_chain_passes_the_user_through_to_both_slurm_sources():
+tests/test_history.py:179: [SLURM] runner = FakeRunner().on("slurmpast", stdout='{"workloads": []}').on("sacct", stdout="")
+tests/test_history.py:191: [slurm_ident] "source": "slurmwatch", "kind": "sample", "workload": "linalg",
+tests/test_history.py:206: [SLURM] "source": "sacct", "kind": "final", "workload": "linalg",
+tests/test_history.py:207: [SLURM] "mem_peak_bytes": 4000000000, "mem_peak_source": "sacct MaxRSS",
+tests/test_history.py:230: [slurm_ident] record(Observation(source="slurmwatch", workload="alpha", job_id="1",
+tests/test_history.py:232: [slurm_ident] record(Observation(source="slurmwatch", workload="alpha", job_id="2", cores_used=1.0))
+tests/test_history.py:243: [slurm_ident] live = Observation(source="slurmwatch", job_id="5", cores_used=3.0)
+tests/test_history.py:244: [SLURM] same = Observation(source="sacct", job_id="5", cores_used=2.5, cores_basis="average")
+tests/test_history.py:245: [slurm_ident] rollup = Observation(source="slurmpast", kind="rollup", runs=40, cores_used=1.0)
+tests/test_history.py:249: [slurm_ident] def test_slurmpast_times_the_work_from_completed_runs_only():
+tests/test_history.py:250: [hint_d] """14 runs of the gpu entry, 4 of them completed: the walltime axis is n=4."""
+tests/test_history.py:251: [slurm_ident] runner = FakeRunner().on("slurmpast", stdout=SLURMPAST)
+tests/test_history.py:252: [slurm_ident] result = from_slurmpast("software", runner, partition="gpu")
+tests/test_history.py:256: [slurm_ident] assert cores.cores_scope == "task"  # slurmpast reports cores per task
+tests/test_history.py:259: [slurm_ident] def test_slurmpast_cautions_travel_with_the_answer():
+tests/test_history.py:260: [slurm_ident] runner = FakeRunner().on("slurmpast", stdout=SLURMPAST)
+tests/test_history.py:261: [slurm_ident] result = from_slurmpast("software", runner, partition="gpu")
+tests/test_history.py:269: [SLURM] runner = FakeRunner().absent("slurmpast").on("sacct", stdout=rows)
+tests/test_history.py:274: [slurm_ident] record(Observation(source="slurmwatch", workload="own", job_id="3", partition="gpu"))
+tests/test_history.py:275: [slurm_ident] record(Observation(source="slurmwatch", workload="own", job_id="4", partition="cpu"))
+tests/test_history.py:276: [SLURM] empty = FakeRunner().absent("slurmpast").absent("sacct")
+tests/test_hook.py:15: [SLURM] #SBATCH --job-name=fit-me
+tests/test_hook.py:16: [SLURM] #SBATCH --partition=compute
+tests/test_hook.py:17: [SLURM] #SBATCH --account=pi-example
+tests/test_hook.py:18: [SLURM] #SBATCH --cpus-per-task=4
+tests/test_hook.py:19: [SLURM] #SBATCH --mem=5G
+tests/test_hook.py:20: [SLURM] #SBATCH --time=00:10:00
+tests/test_hook.py:28: [SLURM] .on("sinfo", "-h", "-o", "%P", stdout="debug compute* gpu\n")
+tests/test_hook.py:30: [SLURM] .on("scontrol", "show", "partition", "compute",
+tests/test_hook.py:32: [SLURM] .on("sinfo", "-p", "compute", "%n %c %m", stdout=load_text("sinfo_compute_sizes_real.txt"))
+tests/test_hook.py:33: [SLURM] .on("sinfo", "-p", "compute", "%N %G", stdout=load_text("sinfo_compute_nodes_real.txt"))
+tests/test_hook.py:48: [SLURM] assert evaluate("squeue -u me") is None
+tests/test_hook.py:52: [SLURM] assert evaluate("sbatch job.sbatch") is None
+tests/test_hook.py:56: [SLURM] without = CLEAN.replace("#SBATCH --account=pi-example\n", "")
+tests/test_hook.py:57: [SLURM] # This user has a default association, so sbatch would have taken the script.
+tests/test_hook.py:58: [SLURM] assert evaluate("sbatch job.sbatch", without) is None
+tests/test_hook.py:59: [SLURM] result = evaluate("sbatch job.sbatch", without, runner=compute_runner(default_account=""))
+tests/test_hook.py:62: [SLURM] assert "cloudfit refuses job.sbatch" in reason
+tests/test_hook.py:67: [SLURM] result = evaluate("sbatch job.sbatch", CLEAN.replace("#SBATCH --time=00:10:00\n", ""))
+tests/test_hook.py:76: [SLURM] without = CLEAN.replace("#SBATCH --account=pi-example\n", "")
+tests/test_hook.py:80: [SLURM] hook = evaluate("sbatch job.sbatch", without, runner=compute_runner(default_account=""))
+tests/test_hook.py:93: [hint_d] assert evaluate("gcloud compute instances create fit-1 --max-run-duration=2h") is None
+tests/test_hook.py:97: [SLURM] assert evaluate_command("sbatch missing.sbatch", runner=compute_runner()) is None
+tests/test_hook.py:101: [SLURM] assert evaluate("sbatch 'job.sbatch") is None
+tests/test_hook.py:105: [SLURM] assert evaluate("sbatch --wrap 'python run.py'") is None
+tests/test_hook.py:131: [SLURM] script = tmp_path / "bad.sbatch"
+tests/test_hook.py:133: [SLURM] payload = {"tool_name": "Bash", "tool_input": {"command": f"sbatch {script}"}}
+tests/test_hook.py:140: [SLURM] assert "no #SBATCH directives" in emitted["hookSpecificOutput"]["permissionDecisionReason"]
+tests/test_hook.py:150: [SLURM] .on("sinfo", "-h", "-o", "%P", stdout="debug compute* gpu\n")
+tests/test_hook.py:152: [SLURM] .on("scontrol", "show", "partition", "gpu",
+tests/test_hook.py:154: [SLURM] .on("sinfo", "-p", "gpu", "%n %c %m", stdout=load_text("sinfo_gpu_sizes_real.txt"))
+tests/test_hook.py:155: [SLURM] .on("sinfo", "-p", "gpu", "%N %G", stdout=load_text("sinfo_gpu_nodes_real.txt"))
+tests/test_hook.py:160: [SLURM] """`sbatch -A x -p gpu --gres=gpu:1 job.sh` was denied for the lines the file lacks."""
+tests/test_hook.py:161: [SLURM] bare = CLEAN.replace("#SBATCH --account=pi-example\n", "").replace(
+tests/test_hook.py:162: [SLURM] "#SBATCH --partition=compute\n", "")
+tests/test_hook.py:163: [SLURM] assert verdict(evaluate("sbatch job.sbatch", bare, runner=gpu_runner())) == "deny"
+tests/test_hook.py:164: [SLURM] command = "sbatch -A pi-example -p gpu --gres=gpu:1 job.sbatch"
+tests/test_hook.py:170: [SLURM] result = evaluate("sbatch -p gpu job.sbatch", CLEAN, runner=runner)
+tests/test_hook.py:173: [SLURM] assert runner.argv_containing("scontrol", "show", "partition", "gpu")
+tests/test_invariants.py:112: [SLURM] and n.elts[0].value in {"sbatch", "scancel", "srun"}]
+tests/test_invariants.py:114: [SLURM] assert "scancel" not in (PACKAGE / "collect.py").read_text()
+tests/test_invariants.py:124: [slurm_ident] def test_the_recorded_slurmwatch_fixtures_are_not_demo_output():
+tests/test_invariants.py:125: [slurm_ident] for path in FIXTURES.glob("slurmwatch_*.json"):
+tests/test_invariants.py:128: [slurm_ident] continue  # the no-Slurm facts view has no telemetry to be mock
+tests/test_invariants.py:140: [MCP] assert isinstance(manifest["mcpServers"], dict)  # see the entry-point test below
+tests/test_invariants.py:169: [MCP] servers = manifest["mcpServers"]
+tests/test_invariants.py:218: [MCP] # server.py imports mcp.server.fastmcp, which mcp 2.x renamed to MCPServer.
+tests/test_invariants.py:225: [MCP] assert "mcp.server.fastmcp" in (PACKAGE / "server.py").read_text()
+tests/test_invariants.py:270: [slurm_ident] for tool in ("slurmwatch", "slurmpast"):
+tests/test_manifest.py:48: [MCP] command = PLUGIN["mcpServers"]["cloudfit"]["command"]
+tests/test_manifest.py:51: [MCP] for ref in PLUGIN["mcpServers"]["cloudfit"].get("args", []):
+tests/test_manifest.py:87: [MCP] assert PLUGIN["mcpServers"]["cloudfit"]["command"].endswith("bin/cloudfit-server")
+tests/test_manifest.py:100: [MCP] """server.py imports `mcp.server.fastmcp.FastMCP`, which mcp 2.x renamed.
+tests/test_probe.py:9: [slurm_ident] AccountingStorageType  = accounting_storage/slurmdbd
+tests/test_probe.py:14: [slurm_ident] STORAGE_OFF = ON.replace("accounting_storage/slurmdbd", "accounting_storage/none")
+tests/test_probe.py:28: [SLURM] assert {s["source"] for s in caps.history_sources} == {"slurmpast", "sacct", "record"}
+tests/test_probe.py:39: [slurm_ident] def test_storage_off_disables_both_slurm_sources_but_not_the_record():
+tests/test_probe.py:42: [SLURM] assert sources == {"slurmpast": False, "sacct": False, "record": True}
+tests/test_probe.py:49: [slurm_ident] assert "ask yours" in unprivileged.remedy  # a Slurm admin, not any one site's
+tests/test_probe.py:54: [slurm_ident] assert "apt install slurmdbd mariadb-server" in root.remedy
+tests/test_probe.py:58: [slurm_ident] def test_a_machine_with_no_slurm_says_so():
+tests/test_probe.py:60: [SLURM] assert caps.binaries["sacct"] is None
+tests/test_probe.py:61: [slurm_ident] assert "not a Slurm client" in caps.remedy
+tests/test_probe.py:64: [slurm_ident] def test_slurmwatch_needs_none_of_that_infrastructure():
+tests/test_probe.py:80: [hint_c] assert "until a request is approved" in by_key["quota:GPUS_ALL_REGIONS"].detail
+tests/test_probe.py:173: [slurm_ident] assert "Only a Slurm admin can raise it" in p["remedy"]
+tests/test_server.py:13: [MCP] from cloudfit.server import mcp, submit_with
+tests/test_server.py:16: [SLURM] #SBATCH --job-name=caai-quickstart
+tests/test_server.py:17: [SLURM] #SBATCH --partition=compute
+tests/test_server.py:18: [SLURM] #SBATCH --account=pi-example
+tests/test_server.py:19: [SLURM] #SBATCH --cpus-per-task=4
+tests/test_server.py:20: [SLURM] #SBATCH --mem=5G
+tests/test_server.py:21: [SLURM] #SBATCH --time=00:02:00
+tests/test_server.py:29: [SLURM] .on("sbatch", stdout="59400001;cluster0\n")
+tests/test_server.py:30: [SLURM] .on("squeue", stdout=f"RUNNING|(None)|{node}\n")
+tests/test_server.py:31: [SLURM] .on("scontrol", "show", "hostnames", stdout=f"{node}\n")
+tests/test_server.py:32: [SLURM] .on("scontrol", "show", "node", stdout=f"NodeName={node} Gres={gres}\n")
+tests/test_server.py:39: [SLURM] .on("scontrol", "show", "partition", partition,
+tests/test_server.py:41: [SLURM] .on("sinfo", "-p", partition, "%n %c %m",
+tests/test_server.py:43: [SLURM] .on("sinfo", "-p", partition, "%N %G",
+tests/test_server.py:67: [SLURM] without = CPU_SCRIPT.replace("#SBATCH --account=pi-example\n", "")
+tests/test_server.py:68: [SLURM] result = submit_with(without, "job.sbatch", parse_script(without), facts_for("compute"),
+tests/test_server.py:77: [SLURM] result = submit_with(CPU_SCRIPT, "job.sbatch", parse_script(CPU_SCRIPT), facts_for("compute"),
+tests/test_server.py:82: [SLURM] assert result["argv"] == ["sbatch", "--parsable", "job.sbatch"]
+tests/test_server.py:90: [SLURM] result = submit_with(script, "job.sbatch", parse_script(script), facts_for("gpu"),
+tests/test_server.py:95: [SLURM] assert runner.argv_containing("sbatch")[0][2].startswith("--exclude=")
+tests/test_server.py:101: [SLURM] result = submit_with(script, "job.sbatch", parse_script(script), facts_for("gpu"),
+tests/test_server.py:105: [SLURM] assert any("scancel 59400001" in w for w in result["warnings"])
+tests/test_server.py:110: [SLURM] "#SBATCH --mem=5G", "#SBATCH --gres=gpu:1")
+tests/test_server.py:112: [SLURM] result = submit_with(script, "job.sbatch", parse_script(script), facts_for("gpu"),
+tests/test_server.py:119: [hint_c] def test_dry_run_shows_the_argv_without_submitting():
+tests/test_server.py:121: [SLURM] result = submit_with(CPU_SCRIPT, "job.sbatch", parse_script(CPU_SCRIPT), facts_for("compute"),
+tests/test_server.py:122: [hint_c] dry_run=True, runner=runner)
+tests/test_server.py:124: [SLURM] assert result["argv"] == ["sbatch", "--parsable", "job.sbatch"]
+tests/test_server.py:130: [SLURM] runner = FakeRunner().on("sbatch", returncode=1, stderr="sbatch: error: QOSMaxSubmitJobPerUser")
+tests/test_server.py:131: [SLURM] result = submit_with(CPU_SCRIPT, "job.sbatch", parse_script(CPU_SCRIPT), facts_for("compute"),
+tests/test_server.py:139: [SLURM] result = submit_with(CPU_SCRIPT, "job.sbatch", parse_script(CPU_SCRIPT), facts_for("compute"),
+tests/test_server.py:156: [SLURM] path = tmp_path / "tokenize-shards.sbatch"
+tests/test_server.py:157: [SLURM] path.write_text("#SBATCH --mem=8G\n")  # no --job-name
+tests/test_server.py:158: [SLURM] runner = FakeRunner().absent("slurmpast").absent("sacct")
+tests/test_server.py:163: [SLURM] assert runner.argv_containing("slurmpast") and runner.argv_containing("sacct")
+tests/test_server.py:171: [slurm_ident] runner = FakeRunner().on("slurmwatch", stdout=json.dumps(cpu_overask_real))
+tests/test_server.py:181: [SLURM] return runner.absent("sinfo").absent("sacctmgr").absent("scontrol")
+tests/test_server.py:185: [hint_d] """Recorded, then read back from the record: one snapshot became n=2, then 3, then 4."""
+tests/test_server.py:188: [slurm_ident] runner = _offline(FakeRunner().on("slurmwatch", stdout=json.dumps(gpu_hbm40))
+tests/test_server.py:189: [SLURM] .absent("slurmpast").absent("sacct"))
+tests/test_server.py:202: [slurm_ident] runner = _offline(FakeRunner().on("slurmpast",
+tests/test_server.py:203: [slurm_ident] stdout=json.dumps(load_json("slurmpast_sizing_real.json"))))
+tests/test_server.py:205: [SLURM] script = ("#!/bin/bash\n#SBATCH --job-name=software\n#SBATCH --partition=gpu\n"
+tests/test_server.py:206: [SLURM] "#SBATCH --gres=gpu:1\n#SBATCH -c 4\n#SBATCH --mem=65G\n#SBATCH --time=12:00:00\n")
+tests/test_units.py:8: [slurm_ident] fmt_slurm_time,
+tests/test_units.py:10: [slurm_ident] parse_slurm_mem,
+tests/test_units.py:11: [slurm_ident] parse_slurm_time,
+tests/test_units.py:22: [slurm_ident] ("2048", 2048 * 1024**2),  # a bare Slurm memory value is megabytes
+tests/test_units.py:27: [slurm_ident] def test_parse_slurm_mem(text, expected):
+tests/test_units.py:28: [slurm_ident] assert parse_slurm_mem(text) == expected
+tests/test_units.py:35: [slurm_ident] ("60", 3600),  # a bare Slurm time is minutes
+tests/test_units.py:40: [slurm_ident] def test_parse_slurm_time(text, expected):
+tests/test_units.py:41: [slurm_ident] assert parse_slurm_time(text) == expected
+tests/test_units.py:44: [slurm_ident] def test_fmt_slurm_time_rounds_up_to_a_whole_minute():
+tests/test_units.py:45: [slurm_ident] assert fmt_slurm_time(1745) == "00:30:00"
+tests/test_units.py:46: [slurm_ident] assert fmt_slurm_time(1) == "00:01:00"
+tests/test_units.py:47: [slurm_ident] assert fmt_slurm_time(90061) == "1-01:02:00"  # 61s of remainder rounds up to 2 minutes

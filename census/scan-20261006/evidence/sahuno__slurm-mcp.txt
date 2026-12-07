@@ -1,0 +1,424 @@
+setup.sh:2: [slurm_ident] # setup.sh — Interactive setup for slurm-mcp
+setup.sh:5: [slurm_ident] # Purpose: Detect SLURM environment, install the package, and configure ~/.claude.json
+setup.sh:12: [slurm_ident] echo "  slurm-mcp setup"
+setup.sh:18: [slurm_ident] # Check that we're on a SLURM cluster
+setup.sh:19: [SLURM] if ! command -v sbatch &>/dev/null; then
+setup.sh:20: [SLURM] echo "ERROR: sbatch not found. This tool requires a SLURM cluster."
+setup.sh:21: [slurm_ident] echo "       Make sure you're on a login node with SLURM commands available."
+setup.sh:36: [slurm_ident,hint_b] # SLURM accounts — multi-strategy fallback chain
+setup.sh:48: [slurm_ident] # Strategy 2: SLURM_DEFAULT_ACCOUNT environment variable
+setup.sh:49: [slurm_ident] if [ ${#DETECTED_ACCOUNTS[@]} -eq 0 ] && [ -n "${SLURM_DEFAULT_ACCOUNT:-}" ]; then
+setup.sh:50: [slurm_ident] DETECTED_ACCOUNTS+=("$SLURM_DEFAULT_ACCOUNT")
+setup.sh:56: [MCP,slurm_ident] PREV_ACCOUNT="$(jq -r '.mcpServers.slurm.env.SLURM_DEFAULT_ACCOUNT // empty' "$CLAUDE_JSON" 2>/dev/null || true)"
+setup.sh:64: [slurm_ident] DETECTED_LOG_DIR="$HOME/slurm_logs"
+setup.sh:76: [hint_c] # ── 3. Prompt user to confirm/override ──────────────────────────────────
+setup.sh:87: [slurm_ident] # ── SLURM account ──
+setup.sh:89: [slurm_ident] echo "Could not auto-detect your SLURM account."
+setup.sh:90: [slurm_ident] echo "  Hint: Ask your PI or cluster admin, or check your group's SLURM docs."
+setup.sh:94: [slurm_ident] read -rp "SLURM account: " SLURM_ACCOUNT
+setup.sh:95: [slurm_ident] if [ -n "$SLURM_ACCOUNT" ]; then
+setup.sh:98: [slurm_ident] echo "  A SLURM account is required. Please enter one."
+setup.sh:101: [slurm_ident] echo "Found 1 SLURM account: ${DETECTED_ACCOUNTS[0]} (via $ACCOUNT_SOURCE)"
+setup.sh:102: [slurm_ident] read -rp "SLURM account [${DETECTED_ACCOUNTS[0]}]: " SLURM_ACCOUNT
+setup.sh:103: [slurm_ident] SLURM_ACCOUNT="${SLURM_ACCOUNT:-${DETECTED_ACCOUNTS[0]}}"
+setup.sh:105: [slurm_ident] echo "Found ${#DETECTED_ACCOUNTS[@]} SLURM accounts (via $ACCOUNT_SOURCE):"
+setup.sh:113: [slurm_ident] SLURM_ACCOUNT="${DETECTED_ACCOUNTS[$((ACCT_CHOICE-1))]}"
+setup.sh:119: [slurm_ident] echo "  Using account: $SLURM_ACCOUNT"
+setup.sh:129: [slurm_ident] done < <(sacctmgr -n show assoc user="$USER" account="$SLURM_ACCOUNT" format=Partition%-30 2>/dev/null | xargs -n1 | sort -u)
+setup.sh:172: [SLURM] # Track whether we fell back to sinfo (determines selection UI)
+setup.sh:173: [hint_b] SINFO_FALLBACK=false
+setup.sh:176: [SLURM,hint_b] # Fallback: show all cluster partitions via sinfo
+setup.sh:177: [slurm_ident] echo "Could not determine default partitions for account '$SLURM_ACCOUNT' via sacctmgr."
+setup.sh:178: [SLURM] echo "  Falling back to sinfo to list all cluster partitions."
+setup.sh:180: [SLURM] if command -v sinfo &>/dev/null; then
+setup.sh:184: [SLURM] done < <(sinfo -h -o "%P" 2>/dev/null | sort -u)
+setup.sh:185: [SLURM,hint_b] [ ${#USER_PARTITIONS[@]} -gt 0 ] && PARTITION_SOURCE="sinfo" && SINFO_FALLBACK=true
+setup.sh:192: [slurm_ident] read -rp "Default partition (could not auto-detect): " SLURM_PARTITION
+setup.sh:193: [slurm_ident] if [ -n "$SLURM_PARTITION" ]; then
+setup.sh:200: [slurm_ident] read -rp "Default partition [${USER_PARTITIONS[0]}]: " SLURM_PARTITION
+setup.sh:201: [slurm_ident] SLURM_PARTITION="${SLURM_PARTITION:-${USER_PARTITIONS[0]}}"
+setup.sh:202: [hint_b] elif [ "$SINFO_FALLBACK" = true ] && [ ${#USER_PARTITIONS[@]} -gt 10 ]; then
+setup.sh:203: [SLURM] # Many partitions from sinfo — use type-to-select with column display
+setup.sh:209: [slurm_ident] read -rp "Type your default partition name: " SLURM_PARTITION
+setup.sh:210: [slurm_ident] if [ -z "$SLURM_PARTITION" ]; then
+setup.sh:217: [slurm_ident] if [ "$p" = "$SLURM_PARTITION" ]; then
+setup.sh:225: [slurm_ident] echo "  '$SLURM_PARTITION' is not in the partition list. Please check spelling and try again."
+setup.sh:229: [SLURM] # Manageable number of partitions — numbered list (sacctmgr-filtered or small sinfo list)
+setup.sh:230: [slurm_ident] echo "Partitions available for account '$SLURM_ACCOUNT' (via $PARTITION_SOURCE):"
+setup.sh:238: [slurm_ident] SLURM_PARTITION="${USER_PARTITIONS[$((PART_CHOICE-1))]}"
+setup.sh:244: [slurm_ident] echo "  Using partition: $SLURM_PARTITION"
+setup.sh:247: [SLURM,hint_c] # ── Validate account + partition with sbatch --test-only ──
+setup.sh:248: [SLURM] if command -v sbatch &>/dev/null; then
+setup.sh:249: [hint_c] # Check if --test-only works on this cluster.
+setup.sh:251: [hint_c] #   - If both fail with same "Invalid account" error → cluster doesn't support --test-only, skip.
+setup.sh:257: [SLURM,hint_c] if BARE_TEST_ERR="$(sbatch --test-only --wrap="hostname" -n1 2>&1)"; then
+setup.sh:263: [SLURM,hint_c] if PARAM_TEST_ERR="$(sbatch --test-only --wrap="hostname" --partition="$SLURM_PARTITION" --account="$SLURM_ACCOUNT" -n1 2>&1)"; then
+setup.sh:270: [slurm_ident] echo "  Validation passed: account='$SLURM_ACCOUNT' partition='$SLURM_PARTITION'"
+setup.sh:272: [hint_c] # Both fail — cluster likely doesn't support --test-only validation
+setup.sh:273: [SLURM,hint_c] echo "  Skipping validation (sbatch --test-only not usable on this cluster)."
+setup.sh:274: [slurm_ident] echo "  Proceeding with account='$SLURM_ACCOUNT' partition='$SLURM_PARTITION'."
+setup.sh:278: [slurm_ident] echo "  WARNING: Validation failed for account='$SLURM_ACCOUNT' partition='$SLURM_PARTITION'."
+setup.sh:293: [slurm_ident] echo "  Aborting. Fix your SLURM account/partition and re-run setup."
+setup.sh:298: [slurm_ident] read -rp "  New account [$SLURM_ACCOUNT]: " NEW_ACCOUNT
+setup.sh:299: [slurm_ident] SLURM_ACCOUNT="${NEW_ACCOUNT:-$SLURM_ACCOUNT}"
+setup.sh:300: [slurm_ident] read -rp "  New partition [$SLURM_PARTITION]: " NEW_PARTITION
+setup.sh:301: [slurm_ident] SLURM_PARTITION="${NEW_PARTITION:-$SLURM_PARTITION}"
+setup.sh:302: [SLURM,hint_c] if RETRY_ERR="$(sbatch --test-only --wrap="hostname" --partition="$SLURM_PARTITION" --account="$SLURM_ACCOUNT" -n1 2>&1)"; then
+setup.sh:303: [slurm_ident] echo "  Validation passed: account='$SLURM_ACCOUNT' partition='$SLURM_PARTITION'"
+setup.sh:307: [slurm_ident] echo "  WARNING: Still failing for account='$SLURM_ACCOUNT' partition='$SLURM_PARTITION'."
+setup.sh:317: [SLURM] # Query sinfo and aggregate per-partition resource limits into a JSON profile.
+setup.sh:318: [slurm_ident] # Writes timestamped file + symlink under ~/.slurm-mcp/.
+setup.sh:319: [slurm_ident] local outdir="$HOME/.slurm-mcp"
+setup.sh:327: [SLURM] if ! command -v sinfo &>/dev/null; then
+setup.sh:328: [SLURM] echo "  Skipping partition limits generation (sinfo not found)."
+setup.sh:333: [SLURM] sinfo_output="$(sinfo -h -o '%P|%l|%c|%m|%G|%D' 2>/dev/null)" || {
+setup.sh:334: [SLURM] echo "  Skipping partition limits generation (sinfo query failed)."
+setup.sh:339: [SLURM] echo "  Skipping partition limits generation (sinfo returned no data)."
+setup.sh:343: [SLURM] # Pipe raw sinfo output to Python for aggregation (Python is verified available at this point)
+setup.sh:362: [slurm_ident] """Parse SLURM time limit like D-HH:MM:SS, HH:MM:SS, or UNLIMITED."""
+setup.sh:480: [slurm_ident] "generated_by": "slurm-mcp setup.sh",
+setup.sh:530: [slurm_ident] SLURM_MAX_CPUS="64"
+setup.sh:531: [slurm_ident] SLURM_MAX_MEM_GB="256"
+setup.sh:532: [slurm_ident] SLURM_MAX_TIME_HOURS="168"
+setup.sh:533: [slurm_ident] SLURM_MAX_GPUS="4"
+setup.sh:540: [slurm_ident] p = d.get('partitions', {}).get('$SLURM_PARTITION', {})
+setup.sh:547: [slurm_ident] p = d.get('partitions', {}).get('$SLURM_PARTITION', {})
+setup.sh:554: [slurm_ident] p = d.get('partitions', {}).get('$SLURM_PARTITION', {})
+setup.sh:561: [slurm_ident] p = d.get('partitions', {}).get('$SLURM_PARTITION', {})
+setup.sh:567: [slurm_ident] SLURM_MAX_CPUS="$PART_MAX_CPUS"
+setup.sh:568: [slurm_ident] SLURM_MAX_MEM_GB="${PART_MAX_MEM_GB:-256}"
+setup.sh:569: [slurm_ident] SLURM_MAX_TIME_HOURS="${PART_MAX_TIME:-168}"
+setup.sh:570: [slurm_ident] SLURM_MAX_GPUS="${PART_MAX_GPUS:-4}"
+setup.sh:572: [slurm_ident] echo "Partition '$SLURM_PARTITION' resource limits:"
+setup.sh:573: [slurm_ident] echo "  Max CPUs/node:  $SLURM_MAX_CPUS"
+setup.sh:574: [slurm_ident] echo "  Max memory:     ${SLURM_MAX_MEM_GB}G"
+setup.sh:575: [slurm_ident] echo "  Max wall time:  ${SLURM_MAX_TIME_HOURS}h"
+setup.sh:576: [slurm_ident] echo "  Max GPUs/node:  $SLURM_MAX_GPUS"
+setup.sh:586: [slurm_ident] if [ "$DEFAULT_CPUS" -gt "$SLURM_MAX_CPUS" ] 2>/dev/null; then
+setup.sh:588: [slurm_ident] if [ "$SLURM_MAX_CPUS" -lt 8 ]; then
+setup.sh:589: [slurm_ident] SUGGESTED_CPUS="$SLURM_MAX_CPUS"
+setup.sh:593: [slurm_ident] echo "  WARNING: Default CPUs ($DEFAULT_CPUS) exceeds partition max ($SLURM_MAX_CPUS)."
+setup.sh:607: [slurm_ident] if [ "$USER_MEM_GB" -gt "$SLURM_MAX_MEM_GB" ] 2>/dev/null; then
+setup.sh:609: [slurm_ident] SUGGESTED_MEM_GB=$(( SLURM_MAX_MEM_GB / 4 ))
+setup.sh:611: [slurm_ident] echo "  WARNING: Default memory (${DEFAULT_MEM} = ${USER_MEM_GB}G) exceeds partition max (${SLURM_MAX_MEM_GB}G)."
+setup.sh:632: [slurm_ident] SLURM_MAX_TIME_INT="${SLURM_MAX_TIME_HOURS%.*}"
+setup.sh:634: [slurm_ident] if [ "$USER_TIME_INT" -gt "$SLURM_MAX_TIME_INT" ] 2>/dev/null; then
+setup.sh:636: [slurm_ident] if [ "$SLURM_MAX_TIME_INT" -lt 4 ]; then
+setup.sh:637: [slurm_ident] SUGGESTED_TIME_H="$SLURM_MAX_TIME_INT"
+setup.sh:642: [slurm_ident] echo "  WARNING: Default time (${DEFAULT_TIME} = ${USER_TIME_HOURS}h) exceeds partition max (${SLURM_MAX_TIME_HOURS}h)."
+setup.sh:656: [SLURM] echo "  Keeping user-entered defaults (may cause sbatch rejections)."
+setup.sh:660: [slurm_ident] echo "  Partition '$SLURM_PARTITION' not found in limits profile; using global defaults."
+setup.sh:668: [slurm_ident] echo "Installing slurm-mcp..."
+setup.sh:675: [slurm_ident] if ! "$PYTHON_PATH" -c "import slurm_mcp" 2>/dev/null; then
+setup.sh:676: [slurm_ident] echo "ERROR: 'import slurm_mcp' failed. Check your Python environment."
+setup.sh:690: [slurm_ident] "args": ["-m", "slurm_mcp.server"],
+setup.sh:692: [slurm_ident] "SLURM_DEFAULT_ACCOUNT": "$SLURM_ACCOUNT",
+setup.sh:693: [slurm_ident] "SLURM_DEFAULT_PARTITION": "$SLURM_PARTITION",
+setup.sh:694: [slurm_ident] "SLURM_DEFAULT_NODES": "1",
+setup.sh:695: [slurm_ident] "SLURM_DEFAULT_NTASKS_PER_NODE": "1",
+setup.sh:696: [slurm_ident] "SLURM_DEFAULT_CPUS_PER_TASK": "$DEFAULT_CPUS",
+setup.sh:697: [slurm_ident] "SLURM_DEFAULT_MEM": "$DEFAULT_MEM",
+setup.sh:698: [slurm_ident] "SLURM_DEFAULT_TIME": "$DEFAULT_TIME",
+setup.sh:699: [slurm_ident] "SLURM_LOG_DIR": "$LOG_DIR",
+setup.sh:700: [slurm_ident] "SLURM_AUDIT_LOG": "$LOG_DIR/audit.jsonl",
+setup.sh:701: [slurm_ident] "SLURM_MAX_CPUS": "$SLURM_MAX_CPUS",
+setup.sh:702: [slurm_ident] "SLURM_MAX_MEM_GB": "$SLURM_MAX_MEM_GB",
+setup.sh:703: [slurm_ident] "SLURM_MAX_TIME_HOURS": "$SLURM_MAX_TIME_HOURS",
+setup.sh:704: [slurm_ident] "SLURM_MAX_GPUS": "$SLURM_MAX_GPUS",
+setup.sh:705: [slurm_ident] "SLURM_PARTITION_LIMITS": "${PARTITION_LIMITS_FILE:-}"
+setup.sh:719: [MCP,slurm_ident] # Merge the slurm server into mcpServers
+setup.sh:720: [MCP,slurm_ident] jq --argjson slurm "$MCP_BLOCK" '.mcpServers.slurm = $slurm' "$CLAUDE_JSON" > "${CLAUDE_JSON}.tmp" \
+setup.sh:722: [MCP,slurm_ident] echo "  Updated $CLAUDE_JSON (merged slurm into mcpServers)"
+setup.sh:727: [MCP] echo "Add this manually to the \"mcpServers\" section of $CLAUDE_JSON:"
+setup.sh:729: [slurm_ident] echo "  \"slurm\": $MCP_BLOCK"
+setup.sh:737: [MCP] "mcpServers": {
+setup.sh:738: [slurm_ident] "slurm": $MCP_BLOCK
+setup.sh:754: [slurm_ident] echo "  2. Ask Claude: \"List my running SLURM jobs\""
+src/slurm_mcp/__init__.py:1: [slurm_ident] """SLURM MCP Server — job submission, monitoring, and management for Claude Code."""
+src/slurm_mcp/server.py:1: [slurm_ident] """SLURM MCP Server — submit, monitor, and manage SLURM jobs from Claude Code.
+src/slurm_mcp/server.py:5: [slurm_ident] Purpose: MCP server exposing SLURM operations as tools for Claude Code integration.
+src/slurm_mcp/server.py:8: [slurm_ident] slurm_submit_job    — Submit a script or inline command to SLURM
+src/slurm_mcp/server.py:9: [slurm_ident] slurm_job_status    — Check status of one or more jobs
+src/slurm_mcp/server.py:10: [slurm_ident] slurm_list_jobs     — List all user's active/recent jobs
+src/slurm_mcp/server.py:11: [slurm_ident] slurm_job_logs      — Read stdout/stderr from a job
+src/slurm_mcp/server.py:12: [slurm_ident] slurm_cancel_job    — Cancel a running or pending job
+src/slurm_mcp/server.py:13: [slurm_ident] slurm_job_resources — Get resource usage for a completed job
+src/slurm_mcp/server.py:14: [slurm_ident] slurm_diagnose_job  — Diagnose why a job failed with explanation and fix suggestions
+src/slurm_mcp/server.py:15: [slurm_ident] slurm_queue_info    — Show partition/queue availability
+src/slurm_mcp/server.py:16: [slurm_ident] slurm_submit_batch  — Submit multiple scripts at once
+src/slurm_mcp/server.py:19: [slurm_ident] python -m slurm_mcp.server          # stdio transport (for Claude Code)
+src/slurm_mcp/server.py:20: [slurm_ident] slurm-mcp                           # via entry point after pip install
+src/slurm_mcp/server.py:28: [MCP] from mcp.server.fastmcp import FastMCP
+src/slurm_mcp/server.py:30: [slurm_ident] from .slurm_cli import SlurmConfig, submit_job, job_status, list_jobs, job_logs
+src/slurm_mcp/server.py:31: [slurm_ident] from .slurm_cli import cancel_job, job_resources, queue_info, node_info, diagnose_job
+src/slurm_mcp/server.py:41: [slurm_ident] # Initialize MCP server and SLURM config
+src/slurm_mcp/server.py:42: [MCP,slurm_ident] mcp = FastMCP("slurm-mcp")
+src/slurm_mcp/server.py:43: [slurm_ident] config = SlurmConfig()
+src/slurm_mcp/server.py:51: [MCP] @mcp.tool()
+src/slurm_mcp/server.py:52: [slurm_ident] def slurm_submit_job(
+src/slurm_mcp/server.py:65: [hint_c] dry_run: bool = False,
+src/slurm_mcp/server.py:68: [SLURM] """Submit a job script or inline command to SLURM via sbatch.
+src/slurm_mcp/server.py:72: [SLURM,hint_c] dry_run=True returns the sbatch command without submitting.
+src/slurm_mcp/server.py:73: [SLURM,hint_c] test_only=True runs sbatch --test-only to validate with the SLURM scheduler without submitting.
+src/slurm_mcp/server.py:92: [hint_c] dry_run=dry_run,
+src/slurm_mcp/server.py:95: [hint_c] logger.info("Submitted job: %s", result.get("job_id", "dry-run"))
+src/slurm_mcp/server.py:107: [MCP] @mcp.tool()
+src/slurm_mcp/server.py:108: [slurm_ident] def slurm_job_status(job_ids: str) -> str:
+src/slurm_mcp/server.py:109: [slurm_ident] """Check status of one or more SLURM jobs. job_ids: comma-separated (e.g. '12345,12346')."""
+src/slurm_mcp/server.py:126: [MCP] @mcp.tool()
+src/slurm_mcp/server.py:127: [slurm_ident] def slurm_list_jobs(state: str = "", limit: int = 25) -> str:
+src/slurm_mcp/server.py:128: [slurm_ident] """List SLURM jobs for the current user. state: RUNNING|PENDING|COMPLETED|FAILED|empty=all. Returns total_matching + capped list."""
+src/slurm_mcp/server.py:143: [MCP] @mcp.tool()
+src/slurm_mcp/server.py:144: [slurm_ident] def slurm_job_logs(
+src/slurm_mcp/server.py:170: [MCP] @mcp.tool()
+src/slurm_mcp/server.py:171: [slurm_ident] def slurm_cancel_job(job_id: str) -> str:
+src/slurm_mcp/server.py:172: [slurm_ident] """Cancel a running or pending SLURM job by job_id."""
+src/slurm_mcp/server.py:186: [MCP] @mcp.tool()
+src/slurm_mcp/server.py:187: [slurm_ident] def slurm_job_resources(job_id: str) -> str:
+src/slurm_mcp/server.py:188: [slurm_ident] """Get resource usage (MaxRSS, CPU time, elapsed, exit_code) for a completed SLURM job."""
+src/slurm_mcp/server.py:201: [MCP] @mcp.tool()
+src/slurm_mcp/server.py:202: [slurm_ident] def slurm_diagnose_job(job_id: str) -> str:
+src/slurm_mcp/server.py:203: [slurm_ident] """Diagnose why a SLURM job failed. Returns human-readable explanation, suggested fix, exit code analysis, and resource usage comparison (requested vs actual)."""
+src/slurm_mcp/server.py:216: [slurm_ident] @mcp.resource("slurm://partitions")
+src/slurm_mcp/server.py:217: [slurm_ident] def slurm_partitions_resource() -> str:
+src/slurm_mcp/server.py:218: [slurm_ident] """All SLURM partitions with availability, node counts, and resource limits."""
+src/slurm_mcp/server.py:226: [slurm_ident] @mcp.resource("slurm://partition-limits")
+src/slurm_mcp/server.py:227: [slurm_ident] def slurm_partition_limits_resource() -> str:
+src/slurm_mcp/server.py:235: [MCP] @mcp.tool()
+src/slurm_mcp/server.py:236: [slurm_ident] def slurm_queue_info(partition: str = "") -> str:
+src/slurm_mcp/server.py:237: [slurm_ident] """Show SLURM partition availability. Leave partition empty for all. Use slurm://partitions resource instead when possible."""
+src/slurm_mcp/server.py:252: [MCP] @mcp.tool()
+src/slurm_mcp/server.py:253: [slurm_ident] def slurm_node_info(
+src/slurm_mcp/server.py:290: [MCP] @mcp.tool()
+src/slurm_mcp/server.py:291: [slurm_ident] def slurm_submit_batch(
+src/slurm_mcp/server.py:301: [hint_c] dry_run: bool = False,
+src/slurm_mcp/server.py:304: [slurm_ident] """Submit multiple scripts at once. chain=True links them as afterok dependencies in order. test_only=True validates with SLURM without submitting."""
+src/slurm_mcp/server.py:328: [hint_c] dry_run=dry_run,
+src/slurm_mcp/server.py:337: [hint_c] if not dry_run:
+src/slurm_mcp/server.py:360: [slurm_ident] """Run the SLURM MCP server with stdio transport."""
+src/slurm_mcp/server.py:361: [slurm_ident] logger.info("Starting SLURM MCP server")
+src/slurm_mcp/slurm_cli.py:1: [SLURM] """SLURM CLI wrapper — subprocess-based interface to sbatch, squeue, sacct, scancel, sinfo, scontrol.
+src/slurm_mcp/slurm_cli.py:5: [slurm_ident] Purpose: Thin Python wrappers around SLURM CLI commands with structured output parsing.
+src/slurm_mcp/slurm_cli.py:35: [slurm_ident] "action": "Check stderr logs (slurm_job_logs). Common causes: script error, missing module, bad input path.",
+src/slurm_mcp/slurm_cli.py:45: [SLURM] "action": "Increase --mem. Check MaxRSS from sacct to see actual peak usage and add a 1.5x safety margin.",
+src/slurm_mcp/slurm_cli.py:55: [SLURM] "action": "Check if cancelled due to a failed dependency (afterok chain) or manual scancel.",
+src/slurm_mcp/slurm_cli.py:192: [slurm_ident] "explanation": "The specified SLURM account does not exist or you don't have access.",
+src/slurm_mcp/slurm_cli.py:221: [slurm_ident] # Signal number -> name and typical SLURM cause
+src/slurm_mcp/slurm_cli.py:224: [SLURM] 2: {"name": "SIGINT", "cause": "Interrupt (Ctrl+C or scancel with SIGINT)."},
+src/slurm_mcp/slurm_cli.py:226: [slurm_ident] 9: {"name": "SIGKILL", "cause": "Force killed. Typically kernel OOM killer or SLURM force-kill after timeout grace period."},
+src/slurm_mcp/slurm_cli.py:229: [SLURM] 15: {"name": "SIGTERM", "cause": "Graceful termination. First signal sent by SLURM on timeout or scancel (30s grace before SIGKILL)."},
+src/slurm_mcp/slurm_cli.py:235: [slurm_ident] class SlurmConfig:
+src/slurm_mcp/slurm_cli.py:236: [slurm_ident] """Safety guardrails and defaults for SLURM operations."""
+src/slurm_mcp/slurm_cli.py:238: [slurm_ident] default_account: str = os.environ.get("SLURM_DEFAULT_ACCOUNT", "")
+src/slurm_mcp/slurm_cli.py:239: [slurm_ident] default_partition: str = os.environ.get("SLURM_DEFAULT_PARTITION", "")
+src/slurm_mcp/slurm_cli.py:240: [slurm_ident] default_nodes: int = int(os.environ.get("SLURM_DEFAULT_NODES", "1"))
+src/slurm_mcp/slurm_cli.py:241: [slurm_ident] default_ntasks_per_node: int = int(os.environ.get("SLURM_DEFAULT_NTASKS_PER_NODE", "1"))
+src/slurm_mcp/slurm_cli.py:242: [slurm_ident] default_cpus_per_task: int = int(os.environ.get("SLURM_DEFAULT_CPUS_PER_TASK", "8"))
+src/slurm_mcp/slurm_cli.py:243: [slurm_ident] default_mem: str = os.environ.get("SLURM_DEFAULT_MEM", "64G")
+src/slurm_mcp/slurm_cli.py:244: [slurm_ident] default_time: str = os.environ.get("SLURM_DEFAULT_TIME", "04:00:00")
+src/slurm_mcp/slurm_cli.py:246: [slurm_ident] "SLURM_LOG_DIR",
+src/slurm_mcp/slurm_cli.py:247: [slurm_ident] os.path.expanduser("~/slurm_logs"),
+src/slurm_mcp/slurm_cli.py:250: [slurm_ident] "SLURM_AUDIT_LOG",
+src/slurm_mcp/slurm_cli.py:251: [slurm_ident] os.path.expanduser("~/slurm_logs/audit.jsonl"),
+src/slurm_mcp/slurm_cli.py:255: [slurm_ident] max_cpus: int = int(os.environ.get("SLURM_MAX_CPUS", "64"))
+src/slurm_mcp/slurm_cli.py:256: [slurm_ident] max_mem_gb: int = int(os.environ.get("SLURM_MAX_MEM_GB", "256"))
+src/slurm_mcp/slurm_cli.py:257: [slurm_ident] max_time_hours: int = int(os.environ.get("SLURM_MAX_TIME_HOURS", "168"))
+src/slurm_mcp/slurm_cli.py:258: [slurm_ident] max_gpus: int = int(os.environ.get("SLURM_MAX_GPUS", "4"))
+src/slurm_mcp/slurm_cli.py:259: [slurm_ident] max_concurrent_jobs: int = int(os.environ.get("SLURM_MAX_CONCURRENT", "50"))
+src/slurm_mcp/slurm_cli.py:268: [slurm_ident] env_partitions = os.environ.get("SLURM_ALLOWED_PARTITIONS", "")
+src/slurm_mcp/slurm_cli.py:274: [slurm_ident] limits_path = os.environ.get("SLURM_PARTITION_LIMITS", "")
+src/slurm_mcp/slurm_cli.py:355: [slurm_ident] """Parse SLURM time string like '24:00:00', '2-12:00:00', '1:00' to hours."""
+src/slurm_mcp/slurm_cli.py:376: [slurm_ident] config: SlurmConfig,
+src/slurm_mcp/slurm_cli.py:449: [slurm_ident] def _audit_log(config: SlurmConfig, action: str, details: dict) -> None:
+src/slurm_mcp/slurm_cli.py:465: [slurm_ident] # SLURM operations
+src/slurm_mcp/slurm_cli.py:470: [slurm_ident] config: SlurmConfig,
+src/slurm_mcp/slurm_cli.py:483: [hint_c] dry_run: bool = False,
+src/slurm_mcp/slurm_cli.py:486: [SLURM] """Submit a job to SLURM via sbatch.
+src/slurm_mcp/slurm_cli.py:489: [slurm_ident] config: SLURM safety configuration.
+src/slurm_mcp/slurm_cli.py:501: [SLURM] extra_args: Additional sbatch arguments.
+src/slurm_mcp/slurm_cli.py:502: [hint_c] dry_run: If True, return the command without executing.
+src/slurm_mcp/slurm_cli.py:503: [SLURM,hint_c] test_only: If True, run sbatch --test-only to validate with the scheduler without submitting.
+src/slurm_mcp/slurm_cli.py:534: [SLURM] # Build sbatch command
+src/slurm_mcp/slurm_cli.py:535: [SLURM] cmd = ["sbatch"]
+src/slurm_mcp/slurm_cli.py:560: [hint_c] if dry_run:
+src/slurm_mcp/slurm_cli.py:562: [hint_c] "dry_run": True,
+src/slurm_mcp/slurm_cli.py:576: [slurm_ident] # Test-only: ask SLURM to validate without actually submitting
+src/slurm_mcp/slurm_cli.py:579: [SLURM,hint_c] # Insert --test-only right after 'sbatch'
+src/slurm_mcp/slurm_cli.py:580: [hint_c] test_cmd.insert(1, "--test-only")
+src/slurm_mcp/slurm_cli.py:588: [slurm_ident] "slurm_response": output,
+src/slurm_mcp/slurm_cli.py:608: [SLURM] raise RuntimeError(f"Could not parse job ID from sbatch output: {stdout}")
+src/slurm_mcp/slurm_cli.py:630: [SLURM] """Check status of one or more jobs via squeue and sacct.
+src/slurm_mcp/slurm_cli.py:633: [slurm_ident] job_ids: List of SLURM job IDs.
+src/slurm_mcp/slurm_cli.py:643: [SLURM] # Try squeue first (for running/pending jobs)
+src/slurm_mcp/slurm_cli.py:646: [SLURM] ["squeue", "-j", jobs_str, f"--format={squeue_fmt}", "--noheader"],
+src/slurm_mcp/slurm_cli.py:667: [SLURM] # Use sacct for completed/failed jobs not in squeue
+src/slurm_mcp/slurm_cli.py:674: [SLURM] "sacct", "-j", ",".join(missing),
+src/slurm_mcp/slurm_cli.py:713: [SLURM] """List jobs for the current user via squeue.
+src/slurm_mcp/slurm_cli.py:725: [SLURM] cmd = ["squeue", "-u", user, f"--format={fmt}", "--noheader"]
+src/slurm_mcp/slurm_cli.py:755: [slurm_ident] config: SlurmConfig,
+src/slurm_mcp/slurm_cli.py:761: [SLURM] Tries to find log files via scontrol, then falls back to the configured log_dir.
+src/slurm_mcp/slurm_cli.py:764: [slurm_ident] job_id: SLURM job ID.
+src/slurm_mcp/slurm_cli.py:765: [slurm_ident] config: SLURM config (for log_dir).
+src/slurm_mcp/slurm_cli.py:775: [SLURM] # Try scontrol to get exact paths
+src/slurm_mcp/slurm_cli.py:777: [SLURM] ["scontrol", "show", "job", job_id],
+src/slurm_mcp/slurm_cli.py:786: [hint_b] # Fallback: search log_dir for matching files
+src/slurm_mcp/slurm_cli.py:823: [slurm_ident] def cancel_job(job_id: str, config: SlurmConfig) -> dict:
+src/slurm_mcp/slurm_cli.py:824: [SLURM] """Cancel a job via scancel.
+src/slurm_mcp/slurm_cli.py:827: [slurm_ident] job_id: SLURM job ID.
+src/slurm_mcp/slurm_cli.py:828: [slurm_ident] config: SLURM config (for audit log).
+src/slurm_mcp/slurm_cli.py:833: [SLURM] result = _run_cmd(["scancel", job_id], check=False)
+src/slurm_mcp/slurm_cli.py:836: [SLURM] msg = "Job cancelled" if success else f"scancel failed: {result.stderr.strip()}"
+src/slurm_mcp/slurm_cli.py:844: [SLURM] """Get resource usage for a completed job via sacct.
+src/slurm_mcp/slurm_cli.py:847: [slurm_ident] job_id: SLURM job ID.
+src/slurm_mcp/slurm_cli.py:854: [SLURM] ["sacct", "-j", job_id, f"--format={fmt}", "--noheader", "--parsable2"],
+src/slurm_mcp/slurm_cli.py:875: [SLURM] return {"job_id": job_id, "error": "Job ID not found in sacct output"}
+src/slurm_mcp/slurm_cli.py:898: [SLURM] """Show partition/queue information via sinfo.
+src/slurm_mcp/slurm_cli.py:907: [SLURM] cmd = ["sinfo", f"--format={fmt}", "--noheader"]
+src/slurm_mcp/slurm_cli.py:939: [SLURM] """Show per-node resource availability via sinfo.
+src/slurm_mcp/slurm_cli.py:953: [SLURM] cmd = ["sinfo", "-N", f"--format={fmt}", "--noheader"]
+src/slurm_mcp/slurm_cli.py:970: [SLURM] # sinfo -N can list a node multiple times (once per partition);
+src/slurm_mcp/slurm_cli.py:1050: [SLURM] """Parse sacct ExitCode format 'exit_code:signal' into structured info.
+src/slurm_mcp/slurm_cli.py:1086: [SLURM] """Parse sacct MaxRSS string like '15234K', '4096M', '8G' to GB.
+src/slurm_mcp/slurm_cli.py:1089: [SLURM] rss_str: MaxRSS string from sacct.
+src/slurm_mcp/slurm_cli.py:1115: [SLURM] Pulls the requested resources from scontrol and compares with sacct actuals.
+src/slurm_mcp/slurm_cli.py:1126: [SLURM] # Get requested resources from scontrol
+src/slurm_mcp/slurm_cli.py:1128: [SLURM] result = _run_cmd(["scontrol", "show", "job", job_id], check=False, timeout=10)
+src/slurm_mcp/slurm_cli.py:1137: [SLURM] # scontrol may not have data for old jobs; try sacct for the submit line
+src/slurm_mcp/slurm_cli.py:1139: [SLURM] ["sacct", "-j", job_id, "--format=Timelimit,ReqMem,ReqCPUS",
+src/slurm_mcp/slurm_cli.py:1216: [slurm_ident] SLURM-formatted time string.
+src/slurm_mcp/slurm_cli.py:1229: [slurm_ident] def diagnose_job(job_id: str, config: SlurmConfig) -> dict:
+src/slurm_mcp/slurm_cli.py:1230: [slurm_ident] """Diagnose a SLURM job failure with human-readable explanation and resource comparison.
+src/slurm_mcp/slurm_cli.py:1235: [slurm_ident] job_id: SLURM job ID.
+src/slurm_mcp/slurm_cli.py:1236: [slurm_ident] config: SLURM config.
+src/slurm_mcp/slurm_cli.py:1241: [SLURM] # Get sacct data
+src/slurm_mcp/slurm_cli.py:1253: [slurm_ident] "action": "Check SLURM documentation for this state.",
+src/slurm_mcp/slurm_cli.py:1273: [slurm_ident] "(job exceeded memory limit) or SLURM force-kill after timeout grace period."
+src/slurm_mcp/slurm_cli.py:1281: [slurm_ident] "Job was terminated by SIGTERM. This is the first signal SLURM sends on "
+src/slurm_mcp/slurm_cli.py:1282: [SLURM] "timeout or scancel. The job had 30 seconds to clean up before SIGKILL."
+src/slurm_mcp/slurm_cli.py:1299: [slurm_ident] "Read the stderr log (slurm_job_logs) for the specific error message. "
+tests/test_slurm_mcp.py:1: [slurm_ident] """Tests for SLURM MCP server — uses mocked subprocess calls (no real SLURM needed).
+tests/test_slurm_mcp.py:16: [slurm_ident] from slurm_mcp.slurm_cli import (
+tests/test_slurm_mcp.py:17: [slurm_ident] SlurmConfig,
+tests/test_slurm_mcp.py:46: [slurm_ident] """Create a test SlurmConfig with temp directories."""
+tests/test_slurm_mcp.py:47: [slurm_ident] return SlurmConfig(
+tests/test_slurm_mcp.py:155: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:164: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:188: [hint_c] def test_dry_run(self, config, mock_script):
+tests/test_slurm_mcp.py:189: [hint_c] result = submit_job(config=config, script=mock_script, job_name="dry", dry_run=True)
+tests/test_slurm_mcp.py:190: [hint_c] assert result["dry_run"] is True
+tests/test_slurm_mcp.py:191: [SLURM] assert "sbatch" in result["command"]
+tests/test_slurm_mcp.py:194: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:204: [hint_c] assert "--test-only" in result["command"]
+tests/test_slurm_mcp.py:206: [slurm_ident] assert "12345" in result["slurm_response"]
+tests/test_slurm_mcp.py:208: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:212: [SLURM] stderr="sbatch: error: Batch job submission failed: Requested node configuration is not available\n",
+tests/test_slurm_mcp.py:218: [hint_c] assert "--test-only" in result["command"]
+tests/test_slurm_mcp.py:219: [slurm_ident] assert "not available" in result["slurm_response"]
+tests/test_slurm_mcp.py:221: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:232: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:252: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:254: [SLURM] # squeue returns the job, sacct not called
+tests/test_slurm_mcp.py:264: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:266: [SLURM] # squeue returns empty (job done), sacct returns data
+tests/test_slurm_mcp.py:268: [SLURM] if "squeue" in cmd:
+tests/test_slurm_mcp.py:270: [SLURM] elif "sacct" in cmd:
+tests/test_slurm_mcp.py:282: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:298: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:312: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:333: [slurm_ident] with patch("slurm_mcp.slurm_cli._run_cmd") as mock_run:
+tests/test_slurm_mcp.py:344: [slurm_ident] with patch("slurm_mcp.slurm_cli._run_cmd") as mock_run:
+tests/test_slurm_mcp.py:356: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:362: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:365: [SLURM] stdout="", stderr="scancel: error: Invalid job id 99999", returncode=1
+tests/test_slurm_mcp.py:377: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:391: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:404: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:420: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:432: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:451: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:465: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:480: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:493: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:499: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:509: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:522: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:539: [MCP] class TestMCPToolRoundTrip:
+tests/test_slurm_mcp.py:542: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:543: [slurm_ident] def test_slurm_submit_job_json(self, mock_run, mock_script):
+tests/test_slurm_mcp.py:547: [slurm_ident] from slurm_mcp.server import slurm_submit_job
+tests/test_slurm_mcp.py:548: [slurm_ident] result = json.loads(slurm_submit_job(script=mock_script, job_name="json_test"))
+tests/test_slurm_mcp.py:551: [slurm_ident,hint_c] def test_slurm_submit_job_dry_run_json(self, mock_script):
+tests/test_slurm_mcp.py:552: [slurm_ident] from slurm_mcp.server import slurm_submit_job
+tests/test_slurm_mcp.py:553: [slurm_ident,hint_c] result = json.loads(slurm_submit_job(script=mock_script, job_name="dry", dry_run=True))
+tests/test_slurm_mcp.py:554: [hint_c] assert result["dry_run"] is True
+tests/test_slurm_mcp.py:556: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:557: [slurm_ident] def test_slurm_submit_job_test_only_json(self, mock_run, mock_script):
+tests/test_slurm_mcp.py:563: [slurm_ident] from slurm_mcp.server import slurm_submit_job
+tests/test_slurm_mcp.py:564: [slurm_ident] result = json.loads(slurm_submit_job(script=mock_script, job_name="testonly_mcp", test_only=True))
+tests/test_slurm_mcp.py:568: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:569: [slurm_ident] def test_slurm_job_status_json(self, mock_run):
+tests/test_slurm_mcp.py:574: [slurm_ident] from slurm_mcp.server import slurm_job_status
+tests/test_slurm_mcp.py:575: [slurm_ident] result = json.loads(slurm_job_status("12345"))
+tests/test_slurm_mcp.py:578: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:579: [slurm_ident] def test_slurm_list_jobs_json(self, mock_run):
+tests/test_slurm_mcp.py:581: [slurm_ident] from slurm_mcp.server import slurm_list_jobs
+tests/test_slurm_mcp.py:582: [slurm_ident] result = json.loads(slurm_list_jobs())
+tests/test_slurm_mcp.py:585: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:586: [slurm_ident] def test_slurm_queue_info_json(self, mock_run):
+tests/test_slurm_mcp.py:588: [slurm_ident] from slurm_mcp.server import slurm_queue_info
+tests/test_slurm_mcp.py:589: [slurm_ident] result = json.loads(slurm_queue_info())
+tests/test_slurm_mcp.py:592: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:593: [slurm_ident] def test_slurm_node_info_json(self, mock_run):
+tests/test_slurm_mcp.py:598: [slurm_ident] from slurm_mcp.server import slurm_node_info
+tests/test_slurm_mcp.py:599: [slurm_ident] result = json.loads(slurm_node_info())
+tests/test_slurm_mcp.py:603: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:604: [slurm_ident] def test_slurm_node_info_empty_json(self, mock_run):
+tests/test_slurm_mcp.py:606: [slurm_ident] from slurm_mcp.server import slurm_node_info
+tests/test_slurm_mcp.py:607: [slurm_ident] result = json.loads(slurm_node_info())
+tests/test_slurm_mcp.py:611: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:612: [slurm_ident] def test_slurm_node_info_with_filters_json(self, mock_run):
+tests/test_slurm_mcp.py:620: [slurm_ident] from slurm_mcp.server import slurm_node_info
+tests/test_slurm_mcp.py:621: [slurm_ident] result = json.loads(slurm_node_info(partition="test_queue", min_mem_free_gb=64))
+tests/test_slurm_mcp.py:633: [slurm_ident] "generated_by": "slurm-mcp setup.sh",
+tests/test_slurm_mcp.py:678: [slurm_ident] cfg = SlurmConfig(partition_limits=SlurmConfig._load_partition_limits(str(limits_file)))
+tests/test_slurm_mcp.py:685: [slurm_ident] cfg = SlurmConfig(partition_limits=SlurmConfig._load_partition_limits(str(tmp_path / "nonexistent.json")))
+tests/test_slurm_mcp.py:693: [slurm_ident] cfg = SlurmConfig(partition_limits=SlurmConfig._load_partition_limits(str(bad_file)))
+tests/test_slurm_mcp.py:697: [slurm_ident] """SLURM_PARTITION_LIMITS env var → partition_limits loaded in __post_init__."""
+tests/test_slurm_mcp.py:701: [slurm_ident] with patch.dict(os.environ, {"SLURM_PARTITION_LIMITS": str(limits_file)}):
+tests/test_slurm_mcp.py:702: [slurm_ident] cfg = SlurmConfig()
+tests/test_slurm_mcp.py:706: [slurm_ident] """No SLURM_PARTITION_LIMITS env var → empty dict."""
+tests/test_slurm_mcp.py:708: [slurm_ident] os.environ.pop("SLURM_PARTITION_LIMITS", None)
+tests/test_slurm_mcp.py:709: [slurm_ident] cfg = SlurmConfig()
+tests/test_slurm_mcp.py:717: [slurm_ident] cfg = SlurmConfig(partition_limits=SlurmConfig._load_partition_limits(str(limits_file)))
+tests/test_slurm_mcp.py:727: [slurm_ident] cfg = SlurmConfig(partition_limits=SlurmConfig._load_partition_limits(str(limits_file)))
+tests/test_slurm_mcp.py:738: [slurm_ident] """SlurmConfig with partition limits loaded."""
+tests/test_slurm_mcp.py:741: [slurm_ident] return SlurmConfig(
+tests/test_slurm_mcp.py:754: [slurm_ident] partition_limits=SlurmConfig._load_partition_limits(str(limits_file)),
+tests/test_slurm_mcp.py:943: [slurm_ident] """Tests for _format_time_hours (hours to SLURM time string)."""
+tests/test_slurm_mcp.py:999: [SLURM] """Build a mock sacct output line."""
+tests/test_slurm_mcp.py:1006: [SLURM] """Build mock scontrol show job output."""
+tests/test_slurm_mcp.py:1013: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:1017: [SLURM] # job_resources sacct call
+tests/test_slurm_mcp.py:1020: [SLURM] # _compare_resources scontrol call
+tests/test_slurm_mcp.py:1029: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:1033: [SLURM] # job_resources sacct call
+tests/test_slurm_mcp.py:1036: [SLURM] # _compare_resources scontrol call
+tests/test_slurm_mcp.py:1044: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:1048: [SLURM] # job_resources sacct call
+tests/test_slurm_mcp.py:1051: [SLURM] # _compare_resources scontrol call
+tests/test_slurm_mcp.py:1059: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:1071: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:1083: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:1095: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:1107: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:1109: [SLURM] """No sacct data → returns error."""
+tests/test_slurm_mcp.py:1114: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:1126: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:1138: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:1151: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:1164: [slurm_ident] @patch("slurm_mcp.slurm_cli._run_cmd")
+tests/test_slurm_mcp.py:1166: [SLURM] """When scontrol fails, falls back to sacct for requested resources."""
+tests/test_slurm_mcp.py:1168: [SLURM] # job_resources sacct call
+tests/test_slurm_mcp.py:1171: [SLURM] # scontrol fails (old job)
+tests/test_slurm_mcp.py:1173: [SLURM,hint_b] # sacct fallback for requested resources
+tests/test_slurm_mcp.py:1178: [SLURM] # Should still have some resource comparison despite scontrol failure

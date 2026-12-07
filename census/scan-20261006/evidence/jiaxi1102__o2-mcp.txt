@@ -1,0 +1,600 @@
+src/o2mcp/__init__.py:1: [slurm_ident] """Safe, testable HMS O2 cluster access (connection, Slurm, file transfer, workspace).
+src/o2mcp/__init__.py:4: [slurm_ident] command channels, a compatibility ControlMaster for rsync, Slurm submit/monitor,
+src/o2mcp/__init__.py:45: [slurm_ident] from o2mcp.slurm import O2Slurm, SubmitResult
+src/o2mcp/__init__.py:73: [slurm_ident] "O2Slurm",
+src/o2mcp/async_transfer.py:20: [hint_b] after the check and OpenSSH would otherwise fall back to a fresh Duo-pushing
+src/o2mcp/async_transfer.py:118: [hint_b] counter (exact done/total). openrsync (stock macOS) does not, so we fall back to
+src/o2mcp/billing.py:1: [slurm_ident] """Price a Slurm allocation before it is submitted.
+src/o2mcp/billing.py:10: [slurm_ident] no Slurm: the only cluster-derived input is ``TRESBillingWeights``, which changes
+src/o2mcp/billing.py:16: [SLURM] That boundary is deliberate. Reading a script means reimplementing sbatch's
+src/o2mcp/billing.py:22: [hint_c] lands in the plan a human approves, where it can be challenged.
+src/o2mcp/billing.py:55: [SLURM] # sbatch documents an unsuffixed --mem as MEGABYTES, so `--mem=32000` is 31.25
+src/o2mcp/billing.py:58: [slurm_ident] # Every suffix Slurm permits on a memory billing weight. A missing one is not
+src/o2mcp/billing.py:80: [slurm_ident] Slurm applies DefMemPerCPU or DefMemPerNode and bills that allocation. They
+src/o2mcp/billing.py:81: [SLURM] come from the same ``scontrol show partition`` output as the weights, so
+src/o2mcp/billing.py:90: [SLURM] # Eligibility as scontrol reports it. Group membership cannot be evaluated
+src/o2mcp/billing.py:94: [slurm_ident] # Slurm caps --mem-per-cpu at this and adds CPUs to preserve the memory the
+src/o2mcp/billing.py:122: [slurm_ident] """Memory Slurm would allocate for a request that names none.
+src/o2mcp/billing.py:169: [slurm_ident] # Tasks the allocation runs. Slurm adjusts --cpus-per-task, so the
+src/o2mcp/billing.py:171: [slurm_ident] # changes the total. One is Slurm's own default, and for one task the
+src/o2mcp/billing.py:196: [SLURM] is what sbatch documents for --mem and --mem-per-cpu. Callers reading a
+src/o2mcp/billing.py:210: [SLURM] # First letter is the unit; sacct appends a per-node/per-CPU qualifier
+src/o2mcp/billing.py:227: [SLURM] """Read ``scontrol show partition -o`` into per-partition weights.
+src/o2mcp/billing.py:229: [slurm_ident] A partition without TRESBillingWeights bills CPU only, which is Slurm's
+src/o2mcp/billing.py:243: [slurm_ident,hint_b] # Slurm's CPU fallback applies only when TRESBillingWeights is ABSENT:
+src/o2mcp/billing.py:268: [SLURM] # scontrol prints these as megabytes, and 0/UNLIMITED means "not set".
+src/o2mcp/billing.py:298: [SLURM] # of them that scontrol happened to print first.
+src/o2mcp/billing.py:317: [slurm_ident] # from the hardware Slurm picks rather than from the request.
+src/o2mcp/billing.py:348: [SLURM] # scontrol prints this in megabytes, like the DefMem fields.
+src/o2mcp/billing.py:406: [slurm_ident] # a licence, a burst buffer -- is charged by Slurm and not by
+src/o2mcp/billing.py:417: [SLURM] # fields `scontrol show partition` is documented to expose, so they fill
+src/o2mcp/billing.py:451: [SLURM] _SBATCH = re.compile(r"^\s*#SBATCH\s+(.*?)\s*$")
+src/o2mcp/billing.py:455: [slurm_ident] # alone: each depends on the hardware of the nodes Slurm happens to pick, and
+src/o2mcp/billing.py:459: [SLURM] # sbatch(1): "the job is allocated all CPUs and GRES on all nodes in the
+src/o2mcp/billing.py:475: [SLURM] # sbatch(1) refuses --hint alongside --ntasks-per-core, --cores-per-socket,
+src/o2mcp/billing.py:498: [SLURM] # The short spellings of the options above, per sbatch(1). Only two of them
+src/o2mcp/billing.py:528: [hint_c] "what its TRESBillingWeights produces, but confirm it is intended "
+src/o2mcp/billing.py:582: [slurm_ident] """Slurm's billing TRES: the weighted sum, floored to a whole unit."""
+src/o2mcp/billing.py:876: [SLURM] Both scontrol-derived maps lowercase their keys, so a caller writing
+src/o2mcp/billing.py:877: [SLURM] "A100" -- the spelling scontrol itself prints -- missed every one of them
+src/o2mcp/billing.py:887: [slurm_ident] PriorityFlags=MAX_TRES Slurm bills the MAXIMUM weighted TRES instead, and
+src/o2mcp/billing.py:894: [hint_c] confident wrong number reaches an approval.
+src/o2mcp/billing.py:909: [slurm_ident] f"this cluster sets PriorityFlags={','.join(maxing)}, so Slurm bills the MAXIMUM "
+src/o2mcp/billing.py:919: [SLURM] """PriorityFlags from `scontrol show config` output."""
+src/o2mcp/billing.py:928: [slurm_ident] """Raise the CPU count where MaxMemPerCPU forces Slurm to.
+src/o2mcp/billing.py:930: [slurm_ident] Slurm applies this to a --mem-per-cpu request and ONLY to that one: where
+src/o2mcp/billing.py:944: [slurm_ident] # PER TASK. Slurm raises --cpus-per-task, so the ceiling is taken once for
+src/o2mcp/billing.py:957: [slurm_ident] f"exceeds MaxMemPerCPU ({cap:g} GB/CPU), and Slurm adds CPUs rather "
+src/o2mcp/billing.py:973: [slurm_ident] """The request as Slurm would allocate it, or a refusal naming the limit.
+src/o2mcp/billing.py:985: [slurm_ident] f"{partition!r} {cannot}. Slurm would reject this submission, so " "there is no price for it."
+src/o2mcp/billing.py:997: [slurm_ident] A request that names no memory does not get none: Slurm applies
+src/o2mcp/billing.py:1021: [slurm_ident] # MaxNodes=1 partition got a confident price for a job Slurm would reject.
+src/o2mcp/billing.py:1022: [slurm_ident] # Slurm allocates whole CPUs and whole GPUs; a fractional count is not a
+src/o2mcp/billing.py:1029: [slurm_ident] "this shape is not one Slurm can produce."
+src/o2mcp/billing.py:1039: [slurm_ident] f"{label}={value:g} is not a whole number, and Slurm allocates "
+src/o2mcp/billing.py:1072: [SLURM] "a memory size of zero is not an allocation Slurm makes: sbatch "
+src/o2mcp/billing.py:1081: [slurm_ident] # over-refusal, and it caught Slurm's own default configuration: with no
+src/o2mcp/billing.py:1107: [slurm_ident] "recorded for it, so the memory Slurm would actually allocate -- and "
+src/o2mcp/billing.py:1174: [hint_c] "Node memory granularity can round --mem back up. Confirm what was "
+src/o2mcp/billing.py:1175: [SLURM] "granted with: sacct -j <id> -o AllocTRES",
+src/o2mcp/billing.py:1181: [SLURM] # discoverable from scontrol, and no sub-1.0 shape has ever been
+src/o2mcp/billing.py:1187: [SLURM] "in scontrol, so treat this as 0-or-1 rather than free until a job "
+src/o2mcp/billing.py:1227: [slurm_ident] "TRES comes from the hardware Slurm picks and not from this request "
+src/o2mcp/billing.py:1309: [slurm_ident] price it, which only ever deletes bad suggestions -- but Slurm's admission
+src/o2mcp/billing.py:1364: [slurm_ident] # self-consistent and are NOT known to match what a given Slurm prints. That is
+src/o2mcp/billing.py:1496: [slurm_ident] # Same for GPUs: price() refuses a fractional count outright, since Slurm
+src/o2mcp/billing.py:1516: [SLURM] Slurm's admission control, and `scontrol show partition` is not the whole
+src/o2mcp/billing.py:1526: [hint_c] "confirm a partition accepts the job before moving work to it. "
+src/o2mcp/broker.py:78: [hint_c] # O2_BROKER_DIR fails before an approved SSH attempt is consumed.
+src/o2mcp/broker.py:129: [hint_c] # One bounded command preview is retained in the owner-only receipt so an
+src/o2mcp/broker.py:134: [hint_c] MAX_STATE_COMMAND_PREVIEW_CHARS = 200
+src/o2mcp/broker.py:159: [hint_c] preview = command[:MAX_STATE_COMMAND_PREVIEW_CHARS]
+src/o2mcp/broker.py:163: [hint_c] "preview": preview,
+src/o2mcp/broker.py:164: [hint_c] "preview_truncated": len(preview) != len(command),
+src/o2mcp/broker.py:458: [hint_b] "start the broker once, and then reuse it; do not fall back to raw SSH."
+src/o2mcp/broker.py:740: [hint_c] preview = command.get("preview") if isinstance(command, dict) else None
+src/o2mcp/broker.py:743: [hint_c] named = f": {preview!r}" if isinstance(preview, str) and preview else ""
+src/o2mcp/broker_protocol.py:24: [hint_d] PROTOCOL_VERSION = 2
+src/o2mcp/config.py:80: [SLURM] default_user: Username for ``squeue -u`` etc.; ``None`` resolves to ``$USER`` remotely.
+src/o2mcp/config.py:81: [slurm_ident] default_log_dir: Remote directory pattern where Slurm logs land.
+src/o2mcp/config.py:148: [hint_c] # into the one-shot login grant issued after explicit user approval.
+src/o2mcp/config.py:230: [hint_b] instead so a missing ControlMaster cannot fall back to a fresh connection.
+src/o2mcp/config.py:244: [hint_b] OpenSSH multiplex clients normally fall back to a standalone connection
+src/o2mcp/config.py:245: [hint_b] when ``ControlPath`` is missing or stops listening. On HMS O2 that fallback
+src/o2mcp/connection.py:105: [hint_c] # conversational approval. The permission is intentionally narrow: route proof
+src/o2mcp/connection.py:108: [hint_c] ON_VPN_AUTO_APPROVAL_REFERENCE = "standing user authorization for one start over a proven HMS VPN route"
+src/o2mcp/connection.py:116: [MCP] for FastMCP. Commands that do not explicitly need input therefore receive
+src/o2mcp/connection.py:210: [hint_c] preview = command.get("preview") if isinstance(command, dict) else None
+src/o2mcp/connection.py:213: [hint_c] if isinstance(preview, str) and preview:
+src/o2mcp/connection.py:214: [hint_c] return f"It has been serving a command{held}: {preview!r}."
+src/o2mcp/connection.py:448: [hint_b] """Return the configured role-specific client, including test fallback."""
+src/o2mcp/connection.py:614: [hint_c] grant = self.policy.preview_login_grant(grant_id, logical_target)
+src/o2mcp/connection.py:673: [hint_c] # directory while this approved handoff is in flight.
+src/o2mcp/connection.py:752: [hint_c] preview = command.get("preview") if isinstance(command, dict) else None
+src/o2mcp/connection.py:755: [hint_c] named = f": {preview!r}" if isinstance(preview, str) and preview else ""
+src/o2mcp/connection.py:851: [hint_c] "grant with allow_offvpn=true after explicit user approval."
+src/o2mcp/connection.py:859: [hint_c] "GlobalProtect or issue a new one-shot login grant with allow_offvpn=true after explicit user approval."
+src/o2mcp/connection.py:924: [hint_c] machine as explicit approvals. It does not introduce a durable bypass:
+src/o2mcp/connection.py:943: [hint_c] approval_reference=ON_VPN_AUTO_APPROVAL_REFERENCE,
+src/o2mcp/connection.py:1021: [hint_c] grant = self.policy.preview_login_grant(grant_id, logical_target)
+src/o2mcp/connection.py:1258: [hint_b] "commands cannot fall back to a new Duo-triggering SSH connection."
+src/o2mcp/connection.py:1575: [hint_b] f"SSH target '{target}' has no ControlPath; refusing an authentication-capable fallback."
+src/o2mcp/connection.py:1740: [hint_b] """Return an SSH/rsync argv whose fallback path cannot authenticate.
+src/o2mcp/connection.py:1863: [hint_b] dying socket could otherwise make OpenSSH fall back to a brand-new MFA
+src/o2mcp/connection.py:1879: [hint_b] # compatibility fallback in production.
+src/o2mcp/policy.py:44: [hint_c] LoginAuthorizationMethod = Literal["explicit_user_approval", "standing_on_vpn"]
+src/o2mcp/policy.py:46: [hint_d] SCHEMA_VERSION = 1
+src/o2mcp/policy.py:122: [hint_c] approval_reference: str
+src/o2mcp/policy.py:123: [hint_c] authorization_method: LoginAuthorizationMethod = "explicit_user_approval"
+src/o2mcp/policy.py:136: [hint_c] required_strings = ("id", "client_id", "target", "approval_reference")
+src/o2mcp/policy.py:142: [hint_c] # issued from a fresh user approval. Preserve that interpretation while
+src/o2mcp/policy.py:144: [hint_c] authorization_method = payload.get("authorization_method", "explicit_user_approval")
+src/o2mcp/policy.py:145: [hint_c] if authorization_method not in {"explicit_user_approval", "standing_on_vpn"}:
+src/o2mcp/policy.py:160: [hint_c] # nominal five-minute approval into an authorization valid for
+src/o2mcp/policy.py:171: [hint_c] approval_reference=payload["approval_reference"],
+src/o2mcp/policy.py:258: [hint_c] def preview_login_grant(self, grant_id: str, target: LoginTarget) -> LoginGrant:
+src/o2mcp/policy.py:262: [hint_c] mutex, so a concurrent disable or expiry between preview and use still
+src/o2mcp/policy.py:291: [hint_c] approval_reference: str,
+src/o2mcp/policy.py:293: [hint_c] """Transition from ``disabled`` to ``reuse_only`` after explicit approval."""
+src/o2mcp/policy.py:295: [hint_c] reference = self._clean_reference(approval_reference, field="approval_reference")
+src/o2mcp/policy.py:306: [hint_c] # Global reuse approval is not login approval. Clear any residual
+src/o2mcp/policy.py:311: [hint_c] self._append_event(state, "policy_reuse_enabled", approval_reference=reference)
+src/o2mcp/policy.py:321: [hint_c] approval_reference: str,
+src/o2mcp/policy.py:322: [hint_c] authorization_method: LoginAuthorizationMethod = "explicit_user_approval",
+src/o2mcp/policy.py:331: [hint_c] if authorization_method not in {"explicit_user_approval", "standing_on_vpn"}:
+src/o2mcp/policy.py:339: [hint_c] reference = self._clean_reference(approval_reference, field="approval_reference")
+src/o2mcp/policy.py:377: [hint_c] approval_reference=reference,
+src/o2mcp/policy.py:388: [hint_c] approval_reference=reference,
+src/o2mcp/policy.py:719: [hint_c] authorization_method = attempt.get("authorization_method", "explicit_user_approval")
+src/o2mcp/policy.py:720: [hint_c] if authorization_method not in {"explicit_user_approval", "standing_on_vpn"}:
+src/o2mcp/policy.py:951: [hint_c] """Reject a mutation whose approval predates any write or repair."""
+src/o2mcp/policy.py:988: [hint_c] raise O2LoginGrantError("The one-shot O2 login grant has expired; request fresh explicit approval.")
+src/o2mcp/policy.py:1012: [hint_c] "approval_reference": grant.approval_reference,
+src/o2mcp/policy_cli.py:6: [hint_c] explicit human approval.  The local command exists so a repeated-Duo incident
+src/o2mcp/runorg/__init__.py:12: [MCP] dependency) and are registered by a consumer onto its own FastMCP server.
+src/o2mcp/runorg/__init__.py:28: [slurm_ident] SlurmJob,
+src/o2mcp/runorg/__init__.py:29: [slurm_ident] SlurmTaskState,
+src/o2mcp/runorg/__init__.py:44: [slurm_ident] RETRYABLE_SLURM_STATES,
+src/o2mcp/runorg/__init__.py:114: [slurm_ident] "SlurmJob",
+src/o2mcp/runorg/__init__.py:115: [slurm_ident] "SlurmTaskState",
+src/o2mcp/runorg/__init__.py:129: [slurm_ident] "RETRYABLE_SLURM_STATES",
+src/o2mcp/runorg/execution_backend.py:1: [slurm_ident] """Fakeable Slurm and remote-filesystem boundary for execution plans.
+src/o2mcp/runorg/execution_backend.py:27: [slurm_ident] SlurmJob,
+src/o2mcp/runorg/execution_backend.py:28: [slurm_ident] SlurmTaskState,
+src/o2mcp/runorg/execution_backend.py:36: [slurm_ident] from o2mcp.slurm import O2Slurm
+src/o2mcp/runorg/execution_backend.py:42: [slurm_ident] def find_jobs(self, comment: str) -> Sequence[SlurmJob]:
+src/o2mcp/runorg/execution_backend.py:43: [slurm_ident] """Return every root Slurm job whose comment exactly matches ``comment``."""
+src/o2mcp/runorg/execution_backend.py:49: [SLURM] """Cross the sbatch boundary once and classify the evidence explicitly."""
+src/o2mcp/runorg/execution_backend.py:51: [slurm_ident] def task_states(self, job_id: str) -> Sequence[SlurmTaskState]:
+src/o2mcp/runorg/execution_backend.py:52: [SLURM] """Return sacct-like root and array-element states for ``job_id``."""
+src/o2mcp/runorg/execution_backend.py:66: [SLURM] a second caller to invoke ``sbatch``.
+src/o2mcp/runorg/execution_backend.py:159: [SLURM] This class never starts a login and never retries ``sbatch``.  A lost submit
+src/o2mcp/runorg/execution_backend.py:166: [slurm_ident] self.slurm = O2Slurm(connection)
+src/o2mcp/runorg/execution_backend.py:168: [slurm_ident] def find_jobs(self, comment: str) -> Sequence[SlurmJob]:
+src/o2mcp/runorg/execution_backend.py:169: [slurm_ident] """Search live and lifetime accounting records for an exact Slurm comment."""
+src/o2mcp/runorg/execution_backend.py:171: [SLURM] # squeue catches newly accepted jobs before accounting ingestion; sacct
+src/o2mcp/runorg/execution_backend.py:181: [SLURM] "squeue -u \"$USER\" -h -o '%i|%k|%T' 2>&1",
+src/o2mcp/runorg/execution_backend.py:183: [SLURM] 'sacct -X -S 1970-01-01 -u "$USER" -n -P --format=JobIDRaw,Comment,State 2>&1',
+src/o2mcp/runorg/execution_backend.py:190: [slurm_ident] raise RuntimeError(f"Slurm identity query failed: {result.stderr.strip() or result.stdout.strip()}")
+src/o2mcp/runorg/execution_backend.py:194: [slurm_ident] raise RuntimeError("Slurm identity query did not return its completion sentinel")
+src/o2mcp/runorg/execution_backend.py:198: [slurm_ident] "Slurm identity query was incomplete: "
+src/o2mcp/runorg/execution_backend.py:199: [SLURM] f"squeue={status_parts[1] if len(status_parts) > 1 else '?'} "
+src/o2mcp/runorg/execution_backend.py:200: [SLURM] f"sacct={status_parts[2] if len(status_parts) > 2 else '?'}"
+src/o2mcp/runorg/execution_backend.py:202: [slurm_ident] jobs: dict[str, SlurmJob] = {}
+src/o2mcp/runorg/execution_backend.py:212: [slurm_ident] jobs[root_job_id] = SlurmJob(root_job_id, comment, state)
+src/o2mcp/runorg/execution_backend.py:216: [SLURM] """Stage and verify all scheduler inputs without invoking ``sbatch``.
+src/o2mcp/runorg/execution_backend.py:219: [slurm_ident] failure here proves that Slurm was never called.  The engine publishes
+src/o2mcp/runorg/execution_backend.py:242: [SLURM] """Verify a held dispatcher descriptor and pass that descriptor to sbatch.
+src/o2mcp/runorg/execution_backend.py:244: [SLURM] ``sbatch /proc/self/fd/N`` removes the usual hash-to-exec race: replacing
+src/o2mcp/runorg/execution_backend.py:245: [slurm_ident] the pathname after verification cannot change the inode Slurm reads.
+src/o2mcp/runorg/execution_backend.py:266: [SLURM] ['sbatch', *json.loads(args_json), f'/proc/self/fd/{fd}'],
+src/o2mcp/runorg/execution_backend.py:294: [SLURM] # The transport may have failed after the remote sbatch process was
+src/o2mcp/runorg/execution_backend.py:298: [SLURM] value = strict_json_object(result.stdout, "sbatch wrapper response")
+src/o2mcp/runorg/execution_backend.py:322: [slurm_ident] def task_states(self, job_id: str) -> Sequence[SlurmTaskState]:
+src/o2mcp/runorg/execution_backend.py:323: [slurm_ident] """Read root and array-element states from Slurm accounting."""
+src/o2mcp/runorg/execution_backend.py:326: [SLURM] f"sacct -j {shlex.quote(job_id)} -X -n -P --format=JobIDRaw,State,ExitCode",
+src/o2mcp/runorg/execution_backend.py:331: [slurm_ident] f"Slurm accounting query failed for job {job_id}: {result.stderr.strip() or result.stdout.strip()}"
+src/o2mcp/runorg/execution_backend.py:333: [slurm_ident] states: list[SlurmTaskState] = []
+src/o2mcp/runorg/execution_backend.py:355: [slurm_ident] states.append(SlurmTaskState(array_index, state, exit_code))
+src/o2mcp/runorg/execution_engine.py:6: [slurm_ident] * one plan/stage/attempt maps to one reversible Slurm comment;
+src/o2mcp/runorg/execution_engine.py:7: [SLURM] * a missing ``sbatch`` response is queried, never blindly resubmitted;
+src/o2mcp/runorg/execution_engine.py:43: [slurm_ident] SUCCESS_SLURM_STATES,
+src/o2mcp/runorg/execution_engine.py:44: [slurm_ident] TERMINAL_SLURM_STATES,
+src/o2mcp/runorg/execution_engine.py:49: [slurm_ident] SlurmTaskState,
+src/o2mcp/runorg/execution_engine.py:287: [slurm_ident] f"Slurm definitively rejected {identity.comment}; use bounded attempt {attempt + 1} when authorized"
+src/o2mcp/runorg/execution_engine.py:317: [SLURM] f"sbatch invocation for {identity.comment} is already owned but no matching job is visible; "
+src/o2mcp/runorg/execution_engine.py:325: [SLURM] # prepared again because sbatch was provably never called.
+src/o2mcp/runorg/execution_engine.py:326: [SLURM] raise RuntimeError(preparation.stderr.strip() or "submission preparation failed before sbatch")
+src/o2mcp/runorg/execution_engine.py:346: [SLURM] f"sbatch invocation for {identity.comment} is already owned but no matching job is visible; "
+src/o2mcp/runorg/execution_engine.py:350: [SLURM] # observe this owner and abort before crossing sbatch.
+src/o2mcp/runorg/execution_engine.py:363: [slurm_ident] # Even an explicit wrapper outcome is checked against Slurm by
+src/o2mcp/runorg/execution_engine.py:371: [SLURM] f"pre-sbatch failure for {identity.comment} could not clear its exact invocation marker"
+src/o2mcp/runorg/execution_engine.py:373: [SLURM] raise RuntimeError(outcome.stderr.strip() or "submission failed before sbatch invocation")
+src/o2mcp/runorg/execution_engine.py:376: [SLURM] raise ValueError("definitive rejection lacks a nonzero sbatch return code")
+src/o2mcp/runorg/execution_engine.py:397: [slurm_ident] f"Slurm rejected {identity.comment}, but durable rejection evidence "
+src/o2mcp/runorg/execution_engine.py:402: [SLURM] outcome.stderr.strip() or outcome.stdout.strip() or "sbatch rejected the request"
+src/o2mcp/runorg/execution_engine.py:406: [slurm_ident] f"Slurm rejected {identity.comment}, but its rejection path contains "
+src/o2mcp/runorg/execution_engine.py:421: [slurm_ident] f"Slurm rejected {identity.comment}, but its exact invocation marker "
+src/o2mcp/runorg/execution_engine.py:425: [slurm_ident] f"Slurm rejected {identity.comment}, but rejection evidence publication "
+src/o2mcp/runorg/execution_engine.py:429: [SLURM] outcome.stderr.strip() or outcome.stdout.strip() or "sbatch rejected the request"
+src/o2mcp/runorg/execution_engine.py:432: [SLURM] detail = "sbatch invocation outcome is unknown"
+src/o2mcp/runorg/execution_engine.py:451: [slurm_ident] raise SubmissionUncertain(f"no numeric Slurm job ID can be proven for {identity.comment}")
+src/o2mcp/runorg/execution_engine.py:460: [slurm_ident] # Slurm immediately above, so ``recovered`` records that scheduler
+src/o2mcp/runorg/execution_engine.py:461: [SLURM] # proof rather than the caller-local fact of receiving sbatch output.
+src/o2mcp/runorg/execution_engine.py:550: [slurm_ident] # Slurm through submit_stage's separate lifecycle claim, while deletion
+src/o2mcp/runorg/execution_engine.py:567: [slurm_ident] selected for a later attempt.  A task is successful only when Slurm
+src/o2mcp/runorg/execution_engine.py:574: [slurm_ident] # any of those mutations, just as submission does before crossing Slurm.
+src/o2mcp/runorg/execution_engine.py:735: [slurm_ident] states_by_job: dict[str, tuple[SlurmTaskState, ...]],
+src/o2mcp/runorg/execution_engine.py:765: [slurm_ident] if normalized not in TERMINAL_SLURM_STATES and normalized != "MISSING":
+src/o2mcp/runorg/execution_engine.py:766: [slurm_ident] # Slurm may report a nonterminal state flag (for example,
+src/o2mcp/runorg/execution_engine.py:788: [slurm_ident] successful = normalized in SUCCESS_SLURM_STATES and state.exit_code == 0 and receipts_valid
+src/o2mcp/runorg/execution_engine.py:795: [slurm_ident] slurm_state=normalized,
+src/o2mcp/runorg/execution_engine.py:826: [slurm_ident] Slurm's ``afterok`` checks only the prerequisite process exit code.  It
+src/o2mcp/runorg/execution_engine.py:853: [SLURM] A coordinator cannot observe an attempt between ``sbatch`` and its
+src/o2mcp/runorg/execution_engine.py:944: [slurm_ident] f"{identity.comment} is attached to multiple Slurm jobs: {', '.join(unique)}"
+src/o2mcp/runorg/execution_evidence.py:16: [slurm_ident] SUCCESS_SLURM_STATES,
+src/o2mcp/runorg/execution_evidence.py:202: [SLURM] The marker is the durable bridge between an uncertain ``sbatch`` call and a
+src/o2mcp/runorg/execution_evidence.py:603: [slurm_ident] normalized = receipt.slurm_state.strip().upper().split("+", 1)[0]
+src/o2mcp/runorg/execution_evidence.py:604: [slurm_ident] successful = normalized in SUCCESS_SLURM_STATES and receipt.exit_code == 0 and receipts_valid
+src/o2mcp/runorg/execution_followups.py:33: [SLURM] crossed ``sbatch`` but has not published its record yet is invisible to
+src/o2mcp/runorg/execution_followups.py:94: [slurm_ident] ``afterany`` descendants rebind immediately because Slurm can wait on
+src/o2mcp/runorg/execution_models.py:1: [slurm_ident] """Frozen operational records for idempotent Slurm plan execution.
+src/o2mcp/runorg/execution_models.py:4: [slurm_ident] transport.  Keeping them project-neutral and immutable lets tests replace Slurm
+src/o2mcp/runorg/execution_models.py:20: [hint_d] EXECUTION_RECEIPT_SCHEMA_VERSION = 1
+src/o2mcp/runorg/execution_models.py:22: [slurm_ident] ACTIVE_SLURM_STATES = frozenset(
+src/o2mcp/runorg/execution_models.py:24: [slurm_ident] # Slurm can render a nonterminal state flag instead of the underlying
+src/o2mcp/runorg/execution_models.py:49: [slurm_ident] SUCCESS_SLURM_STATES = frozenset({"COMPLETED"})
+src/o2mcp/runorg/execution_models.py:50: [slurm_ident] TERMINAL_SLURM_STATES = frozenset(
+src/o2mcp/runorg/execution_models.py:82: [slurm_ident] """The exact plan/stage/attempt identity placed in Slurm ``--comment``."""
+src/o2mcp/runorg/execution_models.py:98: [slurm_ident] """Return a reversible, collision-resistant Slurm comment value."""
+src/o2mcp/runorg/execution_models.py:104: [slurm_ident] """Parse an engine-owned Slurm comment or fail closed."""
+src/o2mcp/runorg/execution_models.py:114: [slurm_ident] """One task selected for a particular Slurm attempt."""
+src/o2mcp/runorg/execution_models.py:192: [slurm_ident] """Expose the submission identity in the form queried from Slurm."""
+src/o2mcp/runorg/execution_models.py:212: [slurm_ident] # Stage-scoped rather than attempt-scoped so Slurm's ``singleton``
+src/o2mcp/runorg/execution_models.py:231: [slurm_ident] # Slurm ANDs comma-separated clauses, so a prior generation gates
+src/o2mcp/runorg/execution_models.py:237: [SLURM] # between sbatch and its record, and no check it performs can be
+src/o2mcp/runorg/execution_models.py:264: [slurm_ident] class SlurmJob:
+src/o2mcp/runorg/execution_models.py:305: [SLURM] raise ValueError("DEFINITELY_REJECTED requires a proven nonzero sbatch return code")
+src/o2mcp/runorg/execution_models.py:307: [SLURM] raise ValueError("preparation failure is not an sbatch return code")
+src/o2mcp/runorg/execution_models.py:311: [slurm_ident] class SlurmTaskState:
+src/o2mcp/runorg/execution_models.py:319: [slurm_ident] """Remove Slurm suffixes such as ``CANCELLED by 123`` or ``+``."""
+src/o2mcp/runorg/execution_models.py:365: [slurm_ident,hint_c] ``recovered`` means the job ID was confirmed by the exact Slurm comment
+src/o2mcp/runorg/execution_models.py:367: [SLURM] particular caller received the original ``sbatch`` response, because that
+src/o2mcp/runorg/execution_models.py:474: [slurm_ident] """Immutable proof that Slurm definitively rejected one exact attempt.
+src/o2mcp/runorg/execution_models.py:477: [slurm_ident] Slurm returned a response without a job ID, so no hidden accepted job needs
+src/o2mcp/runorg/execution_models.py:509: [SLURM] raise ValueError("submission rejection requires a proven nonzero sbatch return code")
+src/o2mcp/runorg/execution_models.py:591: [slurm_ident] slurm_state: str
+src/o2mcp/runorg/execution_models.py:609: [slurm_ident] if not self.slurm_state or "\n" in self.slurm_state or "\r" in self.slurm_state:
+src/o2mcp/runorg/execution_models.py:610: [slurm_ident] raise ValueError("task receipt slurm_state must be a non-empty single-line value")
+src/o2mcp/runorg/execution_models.py:640: [slurm_ident] "slurm_state": self.slurm_state,
+src/o2mcp/runorg/execution_models.py:661: [slurm_ident] "slurm_state",
+src/o2mcp/runorg/execution_models.py:701: [slurm_ident] slurm_state=exact_str(value["slurm_state"], "task-attempt slurm_state"),
+src/o2mcp/runorg/execution_models.py:791: [SLURM] """Raised when sbatch may have accepted work but no job can yet be found."""
+src/o2mcp/runorg/execution_models.py:795: [slurm_ident] """Raised when Slurm definitively rejected an attempt without creating a job."""
+src/o2mcp/runorg/execution_models.py:799: [slurm_ident] """Raised when more than one Slurm job has the same execution identity."""
+src/o2mcp/runorg/execution_models.py:804: [slurm_ident] "ACTIVE_SLURM_STATES",
+src/o2mcp/runorg/execution_models.py:812: [slurm_ident] "SlurmJob",
+src/o2mcp/runorg/execution_models.py:813: [slurm_ident] "SlurmTaskState",
+src/o2mcp/runorg/execution_models.py:823: [slurm_ident] "SUCCESS_SLURM_STATES",
+src/o2mcp/runorg/execution_models.py:824: [slurm_ident] "TERMINAL_SLURM_STATES",
+src/o2mcp/runorg/execution_paths.py:35: [SLURM] """Return the atomic pre-sbatch ownership claim path."""
+src/o2mcp/runorg/execution_paths.py:47: [SLURM] """Return the no-replace marker for crossing the ``sbatch`` boundary.
+src/o2mcp/runorg/execution_reconcile.py:7: [slurm_ident] from o2mcp.runorg.execution_models import TERMINAL_SLURM_STATES, PlannedTask, SlurmTaskState
+src/o2mcp/runorg/execution_reconcile.py:45: [slurm_ident] def task_state(task: PlannedTask, states: Sequence[SlurmTaskState]) -> SlurmTaskState | None:
+src/o2mcp/runorg/execution_reconcile.py:52: [slurm_ident] if task.array_index is not None and roots and roots[-1].normalized_state() in TERMINAL_SLURM_STATES:
+src/o2mcp/runorg/execution_reconcile.py:58: [slurm_ident] return SlurmTaskState(task.array_index, "MISSING", None)
+src/o2mcp/runorg/execution_reconcile.py:59: [slurm_ident] return SlurmTaskState(task.array_index, normalized_root, root.exit_code)
+src/o2mcp/runorg/execution_reconcile.py:67: [slurm_ident] signed_terminal_condition = state in policy.retryable_slurm_states or (
+src/o2mcp/runorg/execution_registry.py:20: [slurm_ident] """Drain every per-stage/attempt outbox item without touching Slurm."""
+src/o2mcp/runorg/execution_registry.py:223: [SLURM] The immutable marker names the sole process allowed to call sbatch.
+src/o2mcp/runorg/execution_registry.py:249: [SLURM] holder never crossed ``sbatch`` and is therefore safe to release.
+src/o2mcp/runorg/execution_rendering.py:1: [slurm_ident] """Deterministic Slurm dispatcher and intent rendering for execution plans.
+src/o2mcp/runorg/execution_rendering.py:4: [slurm_ident] handed to Slurm.  Keeping shell construction isolated makes it practical to
+src/o2mcp/runorg/execution_rendering.py:57: [SLURM] script_path = posixpath.join(stage_work, attempt_name + ".sbatch")
+src/o2mcp/runorg/execution_rendering.py:78: [slurm_ident] Sparse and zero-based Slurm indices are matched explicitly.  Each selected
+src/o2mcp/runorg/execution_rendering.py:88: [slurm_ident] # after the control plane has verified that Slurm has no live jobs.
+src/o2mcp/runorg/execution_rendering.py:94: [slurm_ident] lines.extend(['case "${SLURM_ARRAY_TASK_ID:?missing array task id}" in'])
+src/o2mcp/runorg/execution_rendering.py:136: [SLURM] """Return the immutable pre-sbatch payload used to block duplicate retries."""
+src/o2mcp/runorg/executor.py:5: [hint_c] exact dry-run script and verifies the destination before freeing scratch.
+src/o2mcp/runorg/executor.py:43: [slurm_ident] from o2mcp.slurm import O2Slurm
+src/o2mcp/runorg/executor.py:65: [slurm_ident] """Authenticate the prepared active run before the engine can call Slurm."""
+src/o2mcp/runorg/executor.py:76: [SLURM] # the registry, each run's latest status JSON, and live squeue/sacct text. Run via
+src/o2mcp/runorg/executor.py:142: [slurm_ident] for key in ("datasets", "experiment_ids", "slurm_job_ids"):
+src/o2mcp/runorg/executor.py:145: [slurm_ident] data[key] = sort_job_ids(union) if key == "slurm_job_ids" else sorted(union)
+src/o2mcp/runorg/executor.py:156: [slurm_ident] slurm_job_ids=data.get("slurm_job_ids", []),
+src/o2mcp/runorg/executor.py:377: [slurm_ident] """Record a Slurm ``job_id`` on a run's manifest (and refresh its registry row).
+src/o2mcp/runorg/executor.py:379: [slurm_ident] Adds the id to ``slurm_job_ids`` (deduplicated, sorted), rewrites run.json in
+src/o2mcp/runorg/executor.py:383: [slurm_ident] absent). Returns ``{ok, run_id, slurm_job_ids}``.
+src/o2mcp/runorg/executor.py:392: [slurm_ident] "problems": [f"job_id {job_id!r} is not a numeric Slurm id"],
+src/o2mcp/runorg/executor.py:395: [slurm_ident] if jid and jid not in manifest.slurm_job_ids:
+src/o2mcp/runorg/executor.py:396: [slurm_ident] manifest.slurm_job_ids = sort_job_ids(set(manifest.slurm_job_ids) | {jid})
+src/o2mcp/runorg/executor.py:413: [slurm_ident] "slurm_job_ids": list(manifest.slurm_job_ids),
+src/o2mcp/runorg/executor.py:416: [slurm_ident] return {"ok": True, "run_id": manifest.run_id, "slurm_job_ids": list(manifest.slurm_job_ids)}
+src/o2mcp/runorg/executor.py:418: [SLURM] # -- submit (register-or-attach + sbatch + record) -------------------------
+src/o2mcp/runorg/executor.py:504: [slurm_ident] slurm = O2Slurm(self.conn)
+src/o2mcp/runorg/executor.py:506: [SLURM] dest = _fill(remote_path) or posixpath.join(run_dir, "job.sbatch")
+src/o2mcp/runorg/executor.py:507: [slurm_ident] submit = slurm.submit_text(_fill(script_text) or "", dest, sbatch_args=sbatch_args)
+src/o2mcp/runorg/executor.py:509: [slurm_ident] submit = slurm.submit(_fill(remote_script_path) or remote_script_path, sbatch_args=sbatch_args)
+src/o2mcp/runorg/executor.py:563: [slurm_ident] The Slurm submission is already authoritative when this method runs, so
+src/o2mcp/runorg/executor.py:719: [hint_b] return policy.fallback_pipeline
+src/o2mcp/runorg/plan_components.py:12: [hint_d] EXECUTION_PLAN_SCHEMA_VERSION = 1
+src/o2mcp/runorg/plan_components.py:15: [slurm_ident] RETRYABLE_SLURM_STATES = (
+src/o2mcp/runorg/plan_components.py:323: [slurm_ident] """Conservative, serializable Slurm resources for one execution stage."""
+src/o2mcp/runorg/plan_components.py:339: [slurm_ident] """Bound resources so malformed plans fail before Slurm submission."""
+src/o2mcp/runorg/plan_components.py:355: [slurm_ident] raise ValueError("time_limit must use Slurm D-HH:MM:SS or HH:MM:SS syntax")
+src/o2mcp/runorg/plan_components.py:379: [slurm_ident] raise ValueError("constraint contains unsupported Slurm feature-expression characters")
+src/o2mcp/runorg/plan_components.py:512: [slurm_ident] retryable_slurm_states: tuple[str, ...] = ()
+src/o2mcp/runorg/plan_components.py:520: [slurm_ident] if not isinstance(self.retryable_slurm_states, tuple):
+src/o2mcp/runorg/plan_components.py:521: [slurm_ident] raise ValueError("retryable_slurm_states must be an immutable tuple")
+src/o2mcp/runorg/plan_components.py:524: [slurm_ident] if any(not isinstance(state, str) for state in self.retryable_slurm_states):
+src/o2mcp/runorg/plan_components.py:525: [slurm_ident] raise ValueError("retryable_slurm_states entries must be strings")
+src/o2mcp/runorg/plan_components.py:535: [slurm_ident] unknown_states = sorted(set(self.retryable_slurm_states) - set(RETRYABLE_SLURM_STATES))
+src/o2mcp/runorg/plan_components.py:537: [slurm_ident] raise ValueError(f"unsupported retryable Slurm states: {unknown_states}")
+src/o2mcp/runorg/plan_components.py:538: [slurm_ident] if len(set(self.retryable_slurm_states)) != len(self.retryable_slurm_states):
+src/o2mcp/runorg/plan_components.py:539: [slurm_ident] raise ValueError("retryable_slurm_states cannot contain duplicates")
+src/o2mcp/runorg/plan_components.py:547: [slurm_ident] self.retryable_slurm_states
+src/o2mcp/runorg/plan_components.py:555: [slurm_ident] object.__setattr__(self, "retryable_slurm_states", tuple(sorted(self.retryable_slurm_states)))
+src/o2mcp/runorg/plan_components.py:566: [slurm_ident] "retryable_slurm_states": sorted(self.retryable_slurm_states),
+src/o2mcp/runorg/plan_components.py:578: [slurm_ident] "retryable_slurm_states",
+src/o2mcp/runorg/plan_components.py:585: [slurm_ident] states = _require_sequence(data.get("retryable_slurm_states", []), "retryable_slurm_states")
+src/o2mcp/runorg/plan_components.py:592: [slurm_ident] retryable_slurm_states=tuple(_require_str(state, "retryable_slurm_states[]") for state in states),
+src/o2mcp/runorg/plan_components.py:604: [slurm_ident] "RETRYABLE_SLURM_STATES",
+src/o2mcp/runorg/plan_stages.py:31: [slurm_ident] """An exact argv and authenticated runtime context for one Slurm payload.
+src/o2mcp/runorg/plans.py:4: [slurm_ident] record Slurm job IDs, but it had no checksummed contract for *what* the run was
+src/o2mcp/runorg/plans.py:30: [slurm_ident] RETRYABLE_SLURM_STATES,
+src/o2mcp/runorg/plans.py:369: [slurm_ident] "RETRYABLE_SLURM_STATES",
+src/o2mcp/runorg/policy.py:37: [hint_b] fallback_pipeline: str = "unknown"
+src/o2mcp/runorg/registry_outbox.py:3: [slurm_ident] Registry synchronization is deliberately separated from Slurm truth.  These
+src/o2mcp/runorg/registry_sync.py:110: [slurm_ident] merged.slurm_job_ids = sort_job_ids(set(merged.slurm_job_ids) | set(update.job_ids))
+src/o2mcp/runorg/registry_sync.py:163: [slurm_ident] "slurm_job_ids": list(merged_manifest.slurm_job_ids),
+src/o2mcp/runorg/runs.py:51: [hint_d] SCHEMA_VERSION = 1
+src/o2mcp/runorg/runs.py:129: [slurm_ident] """Deduplicate and sort Slurm job ids numerically.
+src/o2mcp/runorg/runs.py:131: [slurm_ident] Slurm job ids are integers rendered as strings, so a plain ``sorted`` orders
+src/o2mcp/runorg/runs.py:152: [slurm_ident] slurm_job_ids: list[str] = field(default_factory=list)
+src/o2mcp/runorg/runs.py:215: [slurm_ident] list_fields = {"datasets", "experiment_ids", "slurm_job_ids", "storage_roots"}
+src/o2mcp/runorg/runs.py:249: [slurm_ident] "slurm_job_ids": list(self.slurm_job_ids),
+src/o2mcp/runorg/runs.py:315: [slurm_ident] out["slurm_job_ids"] = sort_job_ids(job_ids)
+src/o2mcp/runorg/runs.py:325: [slurm_ident] out: dict[str, Any] = {"datasets": [], "experiment_ids": [], "slurm_job_ids": [], "result_status": None}
+src/o2mcp/runorg/runs.py:332: [slurm_ident] ("slurm_job_id", "slurm_job_ids"),
+src/o2mcp/runorg/runs.py:560: [slurm_ident] submitted Slurm job id) without touching the rest of the run skeleton.
+src/o2mcp/runorg/runs.py:786: [hint_c] """Return a deterministic marker token so exact previews are reproducible."""
+src/o2mcp/runorg/tools.py:6: [MCP] to a consumer's FastMCP server. The consumer supplies two things:
+src/o2mcp/runorg/tools.py:38: [SLURM] default=None, description="Path to an sbatch script already on O2 (may use {RUN_ROOT}/{RUN_ID})."
+src/o2mcp/runorg/tools.py:42: [SLURM] description="sbatch script contents staged into the run dir (may use {RUN_ROOT}/{RUN_ID} placeholders).",
+src/o2mcp/runorg/tools.py:45: [SLURM] default=None, description="Where to stage script_text (default: <RUN_ROOT>/job.sbatch)."
+src/o2mcp/runorg/tools.py:47: [SLURM] sbatch_args: list[str] = Field(default_factory=list, description="Extra sbatch flags, e.g. ['--time=02:00:00'].")
+src/o2mcp/runorg/tools.py:101: [hint_c] dry_run: bool = Field(default=True, description="When true, return the generated script without executing it.")
+src/o2mcp/runorg/tools.py:110: [hint_c] dry_run: bool = Field(
+src/o2mcp/runorg/tools.py:138: [MCP] @mcp.tool(
+src/o2mcp/runorg/tools.py:167: [MCP] @mcp.tool(
+src/o2mcp/runorg/tools.py:192: [MCP] @mcp.tool(
+src/o2mcp/runorg/tools.py:209: [MCP] @mcp.tool(
+src/o2mcp/runorg/tools.py:224: [MCP] @mcp.tool(
+src/o2mcp/runorg/tools.py:242: [MCP] @mcp.tool(
+src/o2mcp/runorg/tools.py:250: [hint_c] frees scratch. Runs detached on the transfer node; returns a pid + log path. dry_run
+src/o2mcp/runorg/tools.py:255: [hint_c] plan = runs_factory().promote(params.run_dir, dry_run=params.dry_run)
+src/o2mcp/runorg/tools.py:256: [hint_c] # dry_run intentionally returns the script unexecuted (started=False); only a
+src/o2mcp/runorg/tools.py:258: [hint_c] return {"ok": params.dry_run or plan.started, **_plan_payload(plan)}
+src/o2mcp/runorg/tools.py:262: [MCP] @mcp.tool(
+src/o2mcp/runorg/tools.py:277: [hint_c] dry_run (default true) returns the script without executing it.
+src/o2mcp/runorg/tools.py:281: [hint_c] plan = runs_factory().archive(params.run_dir, dry_run=params.dry_run)
+src/o2mcp/runorg/tools.py:282: [hint_c] # dry_run intentionally returns the script unexecuted (started=False); only a
+src/o2mcp/runorg/tools.py:284: [hint_c] return {"ok": params.dry_run or plan.started, **_plan_payload(plan)}
+src/o2mcp/runorg/tools.py:288: [MCP] @mcp.tool(
+src/o2mcp/runorg/tools.py:299: [hint_c] The default dry run reports active transition PIDs and partial-state
+src/o2mcp/runorg/tools.py:300: [hint_c] blockers. With ``dry_run=false``, the lifecycle lock is held while the
+src/o2mcp/runorg/tools.py:309: [hint_c] dry_run=params.dry_run,
+src/o2mcp/runorg/tools.py:318: [hint_c] "dry_run": params.dry_run,
+src/o2mcp/runorg/tools.py:323: [MCP] @mcp.tool(
+src/o2mcp/runorg/transition_coordinator.py:7: [SLURM] records as well as run.json, covering a crash after sbatch but before registry
+src/o2mcp/runorg/transition_coordinator.py:57: [hint_c] # Preview validation happened before this lock.  A concurrent transition
+src/o2mcp/runorg/transition_coordinator.py:148: [SLURM] if unresolved: raise SystemExit('unresolved sbatch invocation blocks transition')
+src/o2mcp/runorg/transition_executor.py:90: [hint_c] """The outcome of a promote/archive request (dry-run or launched)."""
+src/o2mcp/runorg/transition_executor.py:104: [hint_c] def promote(self, run_dir: str, *, dry_run: bool = True, run_remote: bool = True) -> TransitionPlan:
+src/o2mcp/runorg/transition_executor.py:126: [hint_c] dry_run=dry_run,
+src/o2mcp/runorg/transition_executor.py:130: [hint_c] def archive(self, run_dir: str, *, dry_run: bool = True, run_remote: bool = True) -> TransitionPlan:
+src/o2mcp/runorg/transition_executor.py:150: [hint_c] dry_run=dry_run,
+src/o2mcp/runorg/transition_executor.py:159: [hint_c] dry_run: bool = True,
+src/o2mcp/runorg/transition_executor.py:213: [hint_c] apply=not dry_run,
+src/o2mcp/runorg/transition_executor.py:280: [hint_c] # Preview-time feedback remains useful, but actual transitions repeat
+src/o2mcp/runorg/transition_executor.py:283: [slurm_ident] live = self._run(live_jobs_command(manifest.slurm_job_ids), timeout=60)
+src/o2mcp/runorg/transition_executor.py:285: [slurm_ident] raise ValueError(f"{action} could not prove that registered Slurm jobs are terminal")
+src/o2mcp/runorg/transition_executor.py:287: [slurm_ident] raise ValueError(f"{action} refuses a source with live Slurm jobs: {live.stdout.strip()}")
+src/o2mcp/runorg/transition_executor.py:339: [hint_c] dry_run: bool,
+src/o2mcp/runorg/transition_executor.py:344: [hint_c] if dry_run or not run_remote:
+src/o2mcp/runorg/transition_executor.py:345: [hint_c] return TransitionPlan(run_id, action, script, started=False, message="dry_run: script not executed")
+src/o2mcp/runorg/transition_executor.py:351: [hint_c] # registry update landing between preview and marking would
+src/o2mcp/runorg/transition_executor.py:354: [hint_c] # terminal state. Fail closed and let the caller re-preview.
+src/o2mcp/runorg/transition_executor.py:378: [slurm_ident] jobs = sorted(set(manifest.slurm_job_ids) | set(boundary.job_ids), key=int)
+src/o2mcp/runorg/transition_executor.py:381: [slurm_ident] raise ValueError(f"{action} could not prove that every discovered Slurm job is terminal")
+src/o2mcp/runorg/transition_executor.py:383: [slurm_ident] raise ValueError(f"{action} refuses a source with live Slurm jobs: {live.stdout.strip()}")
+src/o2mcp/runorg/transition_guards.py:64: [SLURM] ``squeue -j`` exits nonzero with "Invalid job id specified" once every named
+src/o2mcp/runorg/transition_guards.py:73: [slurm_ident] raise ValueError("transition manifest contains a nonnumeric Slurm job ID")
+src/o2mcp/runorg/transition_guards.py:79: [SLURM] query = "queue=$(squeue -h -u \"$(id -un)\" -o '%i|%T') || exit 1"
+src/o2mcp/runorg/transition_scripts.py:55: [hint_d] "source_frozen=0",
+src/o2mcp/runorg/transition_scripts.py:118: [hint_d] "source_frozen=1",
+src/o2mcp/server.py:5: [slurm_ident] directly submit Slurm work, debug with arbitrary remote commands, monitor jobs,
+src/o2mcp/server.py:44: [MCP] from mcp.server.fastmcp import FastMCP
+src/o2mcp/server.py:62: [slurm_ident] O2Slurm,
+src/o2mcp/server.py:69: [slurm_ident] from o2mcp.slurm import _quote_remote_path
+src/o2mcp/server.py:71: [MCP] mcp = FastMCP("o2_mcp")
+src/o2mcp/server.py:157: [hint_c] "requires explicit user approval through o2_authorize_login with allow_offvpn=true."
+src/o2mcp/server.py:193: [hint_c] "requires explicit user approval through o2_authorize_login with allow_offvpn=true."
+src/o2mcp/server.py:233: [hint_c] approval_reference: str = Field(..., min_length=1, max_length=240)
+src/o2mcp/server.py:237: [hint_c] "Must be true to confirm the user approved a workstation-global transition, "
+src/o2mcp/server.py:258: [hint_c] approval_reference: str = Field(..., min_length=1, max_length=240)
+src/o2mcp/server.py:276: [SLURM] # A minute is generous for what this tool is for: inspecting state. `squeue`,
+src/o2mcp/server.py:277: [SLURM] # `sacct`, `cat`, staging a script all return in well under it. What a minute
+src/o2mcp/server.py:278: [SLURM] # will not accommodate is *waiting* -- a remote `sleep`, a `while ... squeue`
+src/o2mcp/server.py:279: [SLURM] # poll, an `srun` held in the foreground. That is deliberate and is the point of
+src/o2mcp/server.py:307: [SLURM] "not accommodate waiting: do not sleep, poll, or hold a foreground srun inside a command. "
+src/o2mcp/server.py:319: [SLURM] default=None, description="Path to an sbatch script that already exists on O2."
+src/o2mcp/server.py:322: [SLURM] default=None, description="sbatch script contents to stage to O2 before submitting (use with remote_path)."
+src/o2mcp/server.py:337: [SLURM] sbatch_args: list[str] = Field(default_factory=list, description="Extra sbatch flags, e.g. ['--time=02:00:00'].")
+src/o2mcp/server.py:342: [SLURM] user: str | None = Field(default=None, description="Username for squeue -u (defaults to remote $USER).")
+src/o2mcp/server.py:356: [slurm_ident] "not what you expect Slurm to allocate -- where mem_per_cpu_gb "
+src/o2mcp/server.py:366: [SLURM] "TOTAL memory in GB across the whole allocation. sbatch's --mem is "
+src/o2mcp/server.py:371: [SLURM] "mean a request for no memory, and 0 is not accepted because sbatch "
+src/o2mcp/server.py:382: [slurm_ident] "per-CPU memory cannot be priced correctly -- Slurm lowers the "
+src/o2mcp/server.py:392: [slurm_ident] "one. Slurm raises --cpus-per-task, so a MaxMemPerCPU adjustment "
+src/o2mcp/server.py:395: [slurm_ident] "two. Defaults to Slurm's own default of one, for which the "
+src/o2mcp/server.py:426: [slurm_ident] job_id: str = Field(..., description="Slurm job id.", min_length=1)
+src/o2mcp/server.py:445: [hint_c] dry_run: bool = Field(default=True, description="When true, return the prune script without executing it.")
+src/o2mcp/server.py:571: [hint_c] # initial 0.4 preview while exposing both role-specific endpoints.
+src/o2mcp/server.py:579: [MCP] @mcp.tool(
+src/o2mcp/server.py:593: [MCP] @mcp.tool(
+src/o2mcp/server.py:603: [MCP] @mcp.tool(
+src/o2mcp/server.py:617: [MCP] @mcp.tool(
+src/o2mcp/server.py:634: [hint_c] approval_reference=params.approval_reference,
+src/o2mcp/server.py:641: [MCP] @mcp.tool(
+src/o2mcp/server.py:646: [hint_c] """Translate explicit user approval into one short-lived host-scoped grant."""
+src/o2mcp/server.py:654: [hint_c] approval_reference=params.approval_reference,
+src/o2mcp/server.py:668: [MCP] @mcp.tool(
+src/o2mcp/server.py:687: [MCP] @mcp.tool(
+src/o2mcp/server.py:726: [MCP] @mcp.tool(
+src/o2mcp/server.py:747: [MCP] @mcp.tool(
+src/o2mcp/server.py:773: [MCP] @mcp.tool(
+src/o2mcp/server.py:806: [MCP] @mcp.tool(
+src/o2mcp/server.py:820: [SLURM] remote sleep, a `while ... squeue` poll, or any other blocking wait holds
+src/o2mcp/server.py:837: [SLURM] # deciding it means 32 GB total is the sbatch parser o2_price_job deliberately
+src/o2mcp/server.py:840: [SLURM] # Every sbatch option that states or shapes the resources a job is allocated,
+src/o2mcp/server.py:841: [SLURM] # audited against the sbatch(1) option list in one pass rather than added one
+src/o2mcp/server.py:851: [SLURM] # Short forms are included only where sbatch(1) documents one: -c, -n, -N, -p,
+src/o2mcp/server.py:905: [SLURM] """The #SBATCH lines of a script already on O2, or None if unreadable.
+src/o2mcp/server.py:921: [SLURM] "awk '/^[[:space:]]*#SBATCH([[:space:]]|$)/{print; next} "
+src/o2mcp/server.py:928: [SLURM] # awk rather than grep, because sbatch stops reading directives at the first
+src/o2mcp/server.py:929: [SLURM] # line that is neither blank nor a comment: a #SBATCH sitting below the
+src/o2mcp/server.py:931: [SLURM] # does not have. This stops where sbatch stops.
+src/o2mcp/server.py:943: [SLURM] # `#SBATCH` must end at a boundary. Without it `#SBATCH_DISABLED --exclusive`
+src/o2mcp/server.py:946: [SLURM] _SBATCH_LINE = re.compile(r"^\s*#SBATCH(?=\s|$)")
+src/o2mcp/server.py:950: [SLURM] """The #SBATCH lines sbatch will actually read.
+src/o2mcp/server.py:952: [SLURM] sbatch stops processing directives at the first line that is neither blank
+src/o2mcp/server.py:953: [SLURM] nor a comment, so a #SBATCH below the script's code is inert. Collecting it
+src/o2mcp/server.py:968: [SLURM] """The sbatch options this call can see, split the way sbatch sees them.
+src/o2mcp/server.py:983: [SLURM] """Just the #SBATCH lines, kept separate from the command line.
+src/o2mcp/server.py:985: [SLURM] sbatch takes an argument over a directive naming the same option, so a
+src/o2mcp/server.py:1001: [SLURM] # comments=False: sbatch reads a directive's arguments directly, so
+src/o2mcp/server.py:1034: [SLURM] # ordinary sbatch. Long ones may not, so "--mem" never matches
+src/o2mcp/server.py:1060: [slurm_ident] # Slurm separates heterogeneous components either with the `hetjob`
+src/o2mcp/server.py:1069: [SLURM] # sbatch(1) applies the whole-node rule only when no scope is
+src/o2mcp/server.py:1102: [SLURM] sbatch parses options sequentially, so a repeated option is decided by the
+src/o2mcp/server.py:1105: [SLURM] ["--partition=short", "-plong"], which sbatch reads as long.
+src/o2mcp/server.py:1118: [SLURM] """SBATCH_PARTITION as sbatch will see it, or UNKNOWN_ENV if unreadable.
+src/o2mcp/server.py:1121: [SLURM] in the login environment reaches sbatch and outranks the script's
+src/o2mcp/server.py:1141: [SLURM] sbatch resolves the command line over the environment over the script's
+src/o2mcp/server.py:1172: [SLURM] # sbatch accepts a comma-separated list and picks one, so the receipt is
+src/o2mcp/server.py:1241: [SLURM] "A receipt was supplied, but the script's #SBATCH lines could not be read "
+src/o2mcp/server.py:1261: [slurm_ident] "is possible and none is expected. Their cost depends on the nodes Slurm "
+src/o2mcp/server.py:1285: [SLURM] "The script lives on O2 and its #SBATCH lines could not be read, so "
+src/o2mcp/server.py:1292: [MCP] @mcp.tool(
+src/o2mcp/server.py:1294: [slurm_ident] annotations={"title": "Submit a Slurm job", "readOnlyHint": False, "openWorldHint": True},
+src/o2mcp/server.py:1297: [SLURM] """Submit an sbatch job, returning the parsed Slurm job id.
+src/o2mcp/server.py:1309: [slurm_ident] slurm = O2Slurm(_connection())
+src/o2mcp/server.py:1322: [SLURM] # script's directives and only sbatch would otherwise know. Read for
+src/o2mcp/server.py:1331: [slurm_ident] res = slurm.submit_text(params.script_text, params.remote_path, sbatch_args=params.sbatch_args)
+src/o2mcp/server.py:1333: [slurm_ident] res = slurm.submit(params.remote_script_path, sbatch_args=params.sbatch_args)
+src/o2mcp/server.py:1351: [MCP] @mcp.tool(
+src/o2mcp/server.py:1353: [slurm_ident] annotations={"title": "List Slurm jobs", "readOnlyHint": True, "openWorldHint": True},
+src/o2mcp/server.py:1356: [SLURM] """List the user's current Slurm jobs (squeue) as structured rows.
+src/o2mcp/server.py:1362: [slurm_ident] return {"ok": True, "jobs": O2Slurm(_connection()).queue(params.user)}
+src/o2mcp/server.py:1367: [MCP] @mcp.tool(
+src/o2mcp/server.py:1369: [slurm_ident] annotations={"title": "Slurm job accounting", "readOnlyHint": True, "openWorldHint": True},
+src/o2mcp/server.py:1372: [SLURM] """Get sacct accounting for one job (state, elapsed, exit code, memory).
+src/o2mcp/server.py:1378: [slurm_ident] return {"ok": True, "rows": O2Slurm(_connection()).job_status(params.job_id)}
+src/o2mcp/server.py:1383: [MCP] @mcp.tool(
+src/o2mcp/server.py:1388: [slurm_ident] """Tail the last N lines of a remote Slurm log file.
+src/o2mcp/server.py:1395: [slurm_ident] result = O2Slurm(_connection()).tail_log(params.remote_path, lines=params.lines)
+src/o2mcp/server.py:1401: [MCP] @mcp.tool(
+src/o2mcp/server.py:1404: [slurm_ident] "title": "Cancel a Slurm job",
+src/o2mcp/server.py:1411: [SLURM] """Cancel a running or queued Slurm job (scancel). Destructive: the job is killed."""
+src/o2mcp/server.py:1414: [slurm_ident] result = O2Slurm(_connection()).cancel(params.job_id)
+src/o2mcp/server.py:1421: [MCP] @mcp.tool(
+src/o2mcp/server.py:1441: [MCP] @mcp.tool(
+src/o2mcp/server.py:1455: [hint_c] removed. Runs detached and fail-closed. dry_run (default true) returns the
+src/o2mcp/server.py:1460: [hint_c] plan = O2Workspace(_connection()).gc(dry_run=params.dry_run, roots=params.roots)
+src/o2mcp/server.py:1463: [hint_c] "dry_run": plan.dry_run,
+src/o2mcp/server.py:1473: [MCP] @mcp.tool(
+src/o2mcp/server.py:1503: [MCP] @mcp.tool(
+src/o2mcp/server.py:1510: [hint_c] # client decides whether to auto-approve it.
+src/o2mcp/server.py:1516: [slurm_ident] """Compute what an allocation will cost in Slurm billing units, before it runs.
+src/o2mcp/server.py:1525: [SLURM] sbatch's option semantics -- per-task and per-GPU forms, GRES grammar,
+src/o2mcp/server.py:1529: [hint_c] yourself, state the shape you found in the plan the user approves, and price
+src/o2mcp/server.py:1532: [slurm_ident] Pure arithmetic over a cached weight table: no SSH and no Slurm call at all,
+src/o2mcp/server.py:1563: [hint_c] # confident one that reaches an approval.
+src/o2mcp/server.py:1621: [MCP] @mcp.tool(
+src/o2mcp/server.py:1624: [slurm_ident] "title": "Refresh the cached Slurm billing weights",
+src/o2mcp/server.py:1626: [hint_c] # otherwise would let a client auto-approve a write.
+src/o2mcp/server.py:1637: [SLURM] pricing reads the cache and writes nothing, while this reads scontrol
+src/o2mcp/server.py:1646: [SLURM] result = _connection().run("scontrol show partition -o", timeout=30.0)
+src/o2mcp/server.py:1659: [SLURM] "scontrol returned no partitions with billing weights; the " "existing cache was left untouched."
+src/o2mcp/server.py:1666: [SLURM] flags_result = _connection().run("scontrol show config", timeout=30.0)
+src/o2mcp/slurm.py:1: [slurm_ident] """Slurm job operations over the O2 connection: submit, status, logs, cancel.
+src/o2mcp/slurm.py:3: [SLURM] These wrap the exact commands the project already uses by hand (``sbatch``,
+src/o2mcp/slurm.py:4: [SLURM] ``squeue -u``, ``sacct -j``, ``tail``, ``scancel``) and parse their output into
+src/o2mcp/slurm.py:35: [SLURM] # Stable, parser-friendly squeue columns (pipe-delimited, no header).
+src/o2mcp/slurm.py:56: [SLURM] """Outcome of an sbatch submission."""
+src/o2mcp/slurm.py:63: [slurm_ident] class O2Slurm:
+src/o2mcp/slurm.py:64: [slurm_ident] """Slurm operations built on an :class:`O2Connection`."""
+src/o2mcp/slurm.py:76: [SLURM] """Submit an sbatch script that already exists on O2.
+src/o2mcp/slurm.py:78: [slurm_ident] Returns the parsed Slurm job id (or ``submitted=False`` with the raw
+src/o2mcp/slurm.py:79: [SLURM] command result when sbatch did not report one).
+src/o2mcp/slurm.py:82: [SLURM] command = f"sbatch {args} {_quote_remote_path(remote_script_path)}".replace("  ", " ").strip()
+src/o2mcp/slurm.py:96: [SLURM] """Stage an sbatch script's TEXT to ``remote_path`` on O2, then submit it.
+src/o2mcp/slurm.py:112: [slurm_ident] """Return the current Slurm queue for ``user`` as structured rows."""
+src/o2mcp/slurm.py:114: [SLURM] result = self.conn.run(f"squeue -u {user_token} -h -o {shlex.quote(_SQUEUE_FORMAT)}", timeout=timeout)
+src/o2mcp/slurm.py:118: [SLURM] """Return sacct accounting rows for one job (the job plus its job steps)."""
+src/o2mcp/slurm.py:120: [SLURM] f"sacct -j {shlex.quote(str(job_id))} --noheader --parsable2 --format={_SACCT_FORMAT}",
+src/o2mcp/slurm.py:130: [SLURM] """Cancel a Slurm job with scancel."""
+src/o2mcp/slurm.py:131: [SLURM] return self.conn.run(f"scancel {shlex.quote(str(job_id))}", timeout=timeout)
+src/o2mcp/sync.py:6: [hint_b] OpenSSH cannot fall back to a fresh key-based connection that triggers Duo.
+src/o2mcp/transfer_tools.py:7: [MCP] :func:`register` attaches the tools to the *running* server's FastMCP instance,
+src/o2mcp/transfer_tools.py:12: [MCP] a self-import would register on a *duplicate* FastMCP that is never served).
+src/o2mcp/transfer_tools.py:76: [MCP] ``mcp`` and ``srv`` are the *live* FastMCP instance and server module (passed by
+src/o2mcp/transfer_tools.py:81: [MCP] @mcp.tool(
+src/o2mcp/transfer_tools.py:96: [MCP] @mcp.tool(
+src/o2mcp/transfer_tools.py:111: [MCP] @mcp.tool(
+src/o2mcp/transfer_tools.py:119: [hint_b] (reusing the transfer compatibility transport, without authentication fallback)
+src/o2mcp/transfer_tools.py:136: [MCP] @mcp.tool(
+src/o2mcp/transfer_tools.py:155: [MCP] @mcp.tool(
+src/o2mcp/transfer_tools.py:176: [MCP] @mcp.tool(
+src/o2mcp/workspace.py:92: [SLURM] ``/n/groups/tabin/jzhao/results/myproject``. Agents and sbatch scripts
+src/o2mcp/workspace.py:123: [SLURM] (r"/envs/[^/]+$", "conda-env", KEEP, "interpreter referenced by sbatch absolute paths"),
+src/o2mcp/workspace.py:151: [hint_b] Pure path-based heuristic (plus a size threshold for the REVIEW fallback). The
+src/o2mcp/workspace_exec.py:7: [hint_c] detached prune script (``o2_workspace_gc``), with a ``dry_run`` that returns the
+src/o2mcp/workspace_exec.py:32: [hint_c] """Outcome of a workspace gc request (dry-run or launched)."""
+src/o2mcp/workspace_exec.py:34: [hint_c] dry_run: bool
+src/o2mcp/workspace_exec.py:77: [hint_c] def gc(self, *, dry_run: bool = True, roots: list[str] | None = None) -> GcPlan:
+src/o2mcp/workspace_exec.py:80: [hint_c] ``dry_run`` (default) returns the generated script without running it. When
+src/o2mcp/workspace_exec.py:88: [hint_c] if dry_run or not prunable:
+src/o2mcp/workspace_exec.py:89: [hint_c] msg = "dry_run: script not executed" if dry_run else "nothing to prune"
+src/o2mcp/workspace_exec.py:90: [hint_c] return GcPlan(dry_run=True, script=script, pruned_paths=pruned_paths, submitted=False, message=msg)
+src/o2mcp/workspace_exec.py:98: [hint_c] dry_run=False,
+tests/o2_mcp/test_runorg_tools.py:1: [MCP] """End-to-end: o2mcp.runorg.tools.register wires the run-org tools onto a FastMCP server.
+tests/o2_mcp/test_runorg_tools.py:17: [MCP] from mcp.server.fastmcp import FastMCP  # noqa: E402
+tests/o2_mcp/test_runorg_tools.py:51: [MCP] def _build(tmp_path) -> FastMCP:
+tests/o2_mcp/test_runorg_tools.py:81: [MCP] mcp = FastMCP("probe")
+tests/o2_mcp/test_runorg_tools.py:126: [MCP] from mcp.server.fastmcp.exceptions import ToolError
+tests/o2_mcp/test_runorg_tools.py:140: [hint_c] """promote/archive report ok from plan.started for real runs; dry-run is always ok."""
+tests/o2_mcp/test_runorg_tools.py:147: [hint_c] def promote(self, run_dir, *, dry_run):
+tests/o2_mcp/test_runorg_tools.py:150: [hint_c] def archive(self, run_dir, *, dry_run):
+tests/o2_mcp/test_runorg_tools.py:154: [MCP] mcp = FastMCP("probe")
+tests/o2_mcp/test_runorg_tools.py:158: [hint_c] dry = await _call(build(False), "o2_run_promote", {"params": {"run_dir": "/x/RUN_1", "dry_run": True}})
+tests/o2_mcp/test_runorg_tools.py:159: [hint_c] assert dry["ok"] is True and dry["started"] is False  # dry-run: unexecuted is success
+tests/o2_mcp/test_runorg_tools.py:160: [hint_c] failed = await _call(build(False), "o2_run_archive", {"params": {"run_dir": "/x/RUN_1", "dry_run": False}})
+tests/o2_mcp/test_runorg_tools.py:162: [hint_c] ok = await _call(build(True), "o2_run_promote", {"params": {"run_dir": "/x/RUN_1", "dry_run": False}})
+tests/o2_mcp/test_server.py:3: [MCP] These exercise the full server path (FastMCP argument validation -> async tool ->
+tests/o2_mcp/test_server.py:20: [MCP] from mcp.server.fastmcp.exceptions import ToolError  # noqa: E402
+tests/o2_mcp/test_server.py:199: [hint_c] # client decides whether to auto-approve it.
+tests/o2_mcp/test_server.py:210: [MCP] # self-import of o2mcp.server would attach them to a duplicate module's FastMCP
+tests/o2_mcp/test_server.py:214: [MCP] from mcp.server.fastmcp import FastMCP
+tests/o2_mcp/test_server.py:217: [MCP] monkeypatch.setattr(FastMCP, "run", lambda self, *a, **k: served.__setitem__("mcp", self))
+tests/o2_mcp/test_server.py:255: [hint_c] async def test_workspace_gc_dry_run_returns_script(monkeypatch, tmp_path):
+tests/o2_mcp/test_server.py:257: [hint_c] payload = await _call("o2_workspace_gc", {"params": {"dry_run": True}})
+tests/o2_mcp/test_server.py:334: [SLURM] payload = await _call("o2_exec", {"params": {"command": "squeue"}})
+tests/o2_mcp/test_server.py:364: [hint_c] "approval_reference": "explicit test approval",
+tests/o2_mcp/test_server.py:493: [SLURM] payload = await _call("o2_exec", {"params": {"command": "sbatch job.sh"}})
+tests/o2_mcp/test_server.py:522: [hint_c] "approval_reference": "explicit global re-enable",
+tests/o2_mcp/test_server.py:536: [SLURM] payload = await _call("o2_submit_job", {"params": {"remote_script_path": "~/jobs/run.sbatch"}})
+tests/o2_mcp/test_server.py:547: [SLURM] {"params": {"script_text": "#!/bin/bash\nsrun hostname\n", "remote_path": "~/jobs/x.sbatch"}},
+tests/o2_mcp/test_server.py:575: [SLURM] assert runner.calls[-1]["argv"][-1] == "scancel 100"
+tests/o2_mcp/test_server.py:595: [SLURM] payload = await _call("o2_exec", {"params": {"command": "squeue -u me"}})
+tests/o2_mcp/test_server.py:633: [SLURM] omitted = o2server.RunInput(command="squeue -u me")
+tests/o2_mcp/test_server.py:679: [slurm_ident] waiting on a Slurm job by sleeping remotely under a 290s deadline, holding
+tests/o2_mcp/test_server.py:692: [SLURM] "command": "sleep 280; sacct -j 51202268 --format=State,Elapsed -P -n",
+tests/o2_mcp/test_server.py:699: [SLURM] inspection = await _call("o2_exec", {"params": {"command": "squeue -u me", "timeout_seconds": 30}})
+tests/o2_mcp/test_server.py:726: [hint_c] "approval_reference": "explicit transfer login approval",
+tests/o2_mcp/test_server.py:800: [hint_c] assert launched == []  # nothing launched without an approved master
+tests/o2_mcp/test_server.py:863: [slurm_ident] # for none: Slurm applies DefMemPerCPU and bills it.
+tests/o2_mcp/test_server.py:897: [MCP] # A @mcp.tool below the `if __name__ == "__main__"` block never executes
+tests/o2_mcp/test_server.py:903: [MCP] from mcp.server.fastmcp import FastMCP
+tests/o2_mcp/test_server.py:910: [MCP] monkeypatch.setattr(FastMCP, "run", fake_run, raising=False)
+tests/o2_mcp/test_server.py:933: [slurm_ident] Whether a job may actually run on a partition is Slurm's admission control,
+tests/o2_mcp/test_server.py:1054: [SLURM] Presence of a resource flag is safe to detect; its VALUE is the sbatch
+tests/o2_mcp/test_server.py:1058: [SLURM] script_text="#!/bin/bash\n#SBATCH --mem=32G\n#SBATCH -c 4\n#SBATCH --gres=gpu:1\nsrun x\n",
+tests/o2_mcp/test_server.py:1069: [SLURM] script_text="#!/bin/bash\n#SBATCH --job-name=x\nsrun hostname\n",
+tests/o2_mcp/test_server.py:1094: [SLURM] remote_directives=["#SBATCH --mem=64G", "#SBATCH --gres=gpu:1", "#SBATCH -t 4:00:00"],
+tests/o2_mcp/test_server.py:1103: [SLURM] remote_directives=["#SBATCH --job-name=x", "#SBATCH -t 1:00:00"],
+tests/o2_mcp/test_server.py:1109: [SLURM] # Every sbatch option that changes what a job is allocated, from the sbatch(1)
+tests/o2_mcp/test_server.py:1110: [SLURM] # option list. Kept as data so the audit is repeatable: a flag added to sbatch,
+tests/o2_mcp/test_server.py:1187: [SLURM] params = o2server.SubmitInput(script_text=f"#!/bin/bash\n#SBATCH {directive}\n", remote_path="/n/x.sh")
+tests/o2_mcp/test_server.py:1193: [SLURM] # sbatch reads a directive's arguments directly, so `#` in a value is part

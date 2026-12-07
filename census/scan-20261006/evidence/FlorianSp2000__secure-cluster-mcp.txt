@@ -1,0 +1,154 @@
+dev_server.py:1: [MCP] """Entry point for `fastmcp dev`. Imports via package so relative imports resolve."""
+dev_server.py:2: [MCP] from secure_cluster_mcp.server import mcp  # noqa: F401
+src/secure_cluster_mcp/config.py:3: [hint_c] SAFETY: DRY_RUN=true by default - no real cluster commands execute.
+src/secure_cluster_mcp/config.py:33: [hint_c] dry_run: bool = Field(
+src/secure_cluster_mcp/prompts.py:1: [slurm_ident] """MCP Prompts for common SLURM workflows."""
+src/secure_cluster_mcp/prompts.py:19: [slurm_ident] """Guide for submitting a SLURM array job."""
+src/secure_cluster_mcp/prompts.py:27: [hint_d] 3. Explain how to monitor with: list_remote("logs", pattern="*_$JOBID_*.err", mmin=60)"""
+src/secure_cluster_mcp/prompts.py:35: [hint_d] 2. Use list_remote("logs", pattern="*.err", mmin=360) to find recent job logs
+src/secure_cluster_mcp/prompts.py:36: [hint_d] 3. Use search_logs("Error", mmin=360) to check for recent failures
+src/secure_cluster_mcp/server.py:5: [hint_c] - DRY_RUN mode prevents real execution
+src/secure_cluster_mcp/server.py:16: [MCP] from fastmcp import FastMCP
+src/secure_cluster_mcp/server.py:29: [slurm_ident] SLURM cluster agent. REMOTE_BASE_PATH={settings.remote_base_path}
+src/secure_cluster_mcp/server.py:31: [hint_c] ALWAYS call cluster_info() FIRST to see connection settings and DRY_RUN status.
+src/secure_cluster_mcp/server.py:34: [hint_c] 1. cluster_info() → check settings, DRY_RUN status, REMOTE_BASE_PATH
+src/secure_cluster_mcp/server.py:37: [slurm_ident] 4. submit_job() → launch SLURM jobs (always check_queue() after)
+src/secure_cluster_mcp/server.py:54: [MCP] mcp = FastMCP(
+src/secure_cluster_mcp/server.py:90: [hint_c] if result.dry_run:
+src/secure_cluster_mcp/server.py:97: [hint_c] def is_dry_run() -> bool:
+src/secure_cluster_mcp/server.py:98: [hint_c] """Check if we're in DRY_RUN mode."""
+src/secure_cluster_mcp/server.py:99: [hint_c] return get_settings().dry_run
+src/secure_cluster_mcp/server.py:154: [MCP] @mcp.tool(annotations={"readOnlyHint": True, "openWorldHint": False})
+src/secure_cluster_mcp/server.py:157: [hint_c] USE FIRST in every session to learn REMOTE_BASE_PATH, DRY_RUN status, and rate limits.
+src/secure_cluster_mcp/server.py:169: [hint_c] DRY_RUN: {settings.dry_run}
+src/secure_cluster_mcp/server.py:176: [MCP] @mcp.tool(annotations={"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False})
+src/secure_cluster_mcp/server.py:188: [SLURM] transfer_file("/home/user/model.sbatch", "model.sbatch")
+src/secure_cluster_mcp/server.py:193: [MCP] @mcp.tool(annotations={"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False})
+src/secure_cluster_mcp/server.py:196: [SLURM] """Submit SLURM job with sbatch.
+src/secure_cluster_mcp/server.py:201: [SLURM] script_path: Path to .sbatch script (relative or absolute under REMOTE_BASE_PATH)
+src/secure_cluster_mcp/server.py:202: [SLURM] args: Additional sbatch args (e.g., "--array=0-10", "--partition=gpu")
+src/secure_cluster_mcp/server.py:205: [SLURM] submit_job("train.sbatch")                         # basic job
+src/secure_cluster_mcp/server.py:206: [SLURM] submit_job("train.sbatch", "--array=0-9")          # array job
+src/secure_cluster_mcp/server.py:207: [SLURM] submit_job("scripts/eval.sbatch", "--partition=gpu") # specific partition
+src/secure_cluster_mcp/server.py:211: [SLURM] raise GuardrailError(f"sbatch args contain disallowed shell characters: {args!r}")
+src/secure_cluster_mcp/server.py:212: [SLURM] cmd = f"sbatch {args} {validated_path}".strip()
+src/secure_cluster_mcp/server.py:214: [hint_c] if is_dry_run():
+src/secure_cluster_mcp/server.py:215: [hint_c] return f"[DRY_RUN] Would submit job: {cmd}"
+src/secure_cluster_mcp/server.py:226: [MCP] @mcp.tool(annotations={"readOnlyHint": True, "openWorldHint": False})
+src/secure_cluster_mcp/server.py:229: [slurm_ident] """Check SLURM queue for current user's jobs.
+src/secure_cluster_mcp/server.py:238: [SLURM] f"squeue -u {settings.cluster_user} --format='%i|%j|%T|%M|%l|%D|%R' --noheader"
+src/secure_cluster_mcp/server.py:241: [hint_c] if is_dry_run():
+src/secure_cluster_mcp/server.py:252: [MCP] @mcp.tool(annotations={"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False})
+src/secure_cluster_mcp/server.py:260: [slurm_ident] job_id: SLURM job ID to monitor
+src/secure_cluster_mcp/server.py:268: [hint_c] if is_dry_run():
+src/secure_cluster_mcp/server.py:269: [hint_c] return f"[DRY_RUN] Would poll job {job_id} every {interval_seconds}s for max {max_attempts} attempts"
+src/secure_cluster_mcp/server.py:273: [SLURM] f"squeue -j {job_id} --format='%T' --noheader",
+src/secure_cluster_mcp/server.py:283: [MCP] @mcp.tool(annotations={"readOnlyHint": True, "openWorldHint": False})
+src/secure_cluster_mcp/server.py:323: [MCP] @mcp.tool(annotations={"readOnlyHint": True, "openWorldHint": False})
+src/secure_cluster_mcp/server.py:340: [SLURM] pattern: Glob (e.g., "*.err", "*.out", "*.sbatch")
+src/secure_cluster_mcp/server.py:350: [SLURM] list_remote("scripts", pattern="*.sbatch")          # all sbatch scripts
+src/secure_cluster_mcp/server.py:351: [hint_d] list_remote("logs", pattern="*.out", mmin=60, detailed=True)  # recent with dates
+src/secure_cluster_mcp/server.py:396: [MCP] @mcp.tool(annotations={"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False})
+src/secure_cluster_mcp/server.py:413: [MCP] @mcp.tool(annotations={"readOnlyHint": True, "openWorldHint": False})
+src/secure_cluster_mcp/server.py:428: [hint_d] pattern: Regex pattern (e.g., "Error|Exception", "CUDA|OOM", "accuracy.*0\\.9")
+src/secure_cluster_mcp/server.py:438: [hint_d] search_logs("accuracy", file_pattern="*.out", mmin=360)  # accuracy in last 6h stdout
+src/secure_cluster_mcp/server.py:450: [hint_c] if is_dry_run():
+src/secure_cluster_mcp/server.py:456: [hint_c] return f"[DRY_RUN] Would search {validated}/{file_pattern}{time_filter} for: {pattern}"
+src/secure_cluster_mcp/server.py:500: [MCP] @mcp.tool(annotations={"readOnlyHint": False, "destructiveHint": True, "openWorldHint": False})
+src/secure_cluster_mcp/server.py:505: [SLURM] NEVER use for sbatch/srun (use submit_job), squeue (use check_queue), or file listing (use list_remote).
+src/secure_cluster_mcp/server.py:528: [hint_c] if is_dry_run():
+src/secure_cluster_mcp/server.py:529: [hint_c] return f"[DRY_RUN] Would execute: {command}"
+src/secure_cluster_mcp/server.py:544: [MCP] @mcp.tool(annotations={"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False})
+src/secure_cluster_mcp/server.py:590: [hint_c] if is_dry_run():
+src/secure_cluster_mcp/server.py:591: [hint_c] return f"[DRY_RUN] Would run: {cmd}"
+src/secure_cluster_mcp/server.py:619: [hint_c] logger.info(f"  DRY_RUN: {settings.dry_run}")
+src/secure_cluster_mcp/server.py:622: [hint_c] if settings.dry_run:
+src/secure_cluster_mcp/server.py:623: [hint_c] logger.warning("DRY_RUN=true - No real cluster commands will execute!")
+src/secure_cluster_mcp/ssh_client.py:1: [hint_c] """SSH client wrapper with DRY_RUN safety.
+src/secure_cluster_mcp/ssh_client.py:4: [hint_c] - DRY_RUN=true: logs commands without executing
+src/secure_cluster_mcp/ssh_client.py:28: [hint_c] dry_run: bool = False
+src/secure_cluster_mcp/ssh_client.py:45: [hint_c] - DRY_RUN mode logs without executing
+src/secure_cluster_mcp/ssh_client.py:63: [hint_c] if self.settings.dry_run:
+src/secure_cluster_mcp/ssh_client.py:65: [hint_c] "Cannot connect in DRY_RUN mode. Set DRY_RUN=false to enable real connections."
+src/secure_cluster_mcp/ssh_client.py:92: [hint_c] SAFETY: Checks DRY_RUN and rate limits before executing.
+src/secure_cluster_mcp/ssh_client.py:104: [hint_c] # DRY_RUN: Log and return mock result
+src/secure_cluster_mcp/ssh_client.py:105: [hint_c] if self.settings.dry_run:
+src/secure_cluster_mcp/ssh_client.py:106: [hint_c] logger.info(f"[DRY_RUN] Would execute: {command}")
+src/secure_cluster_mcp/ssh_client.py:108: [hint_c] stdout=f"[DRY_RUN] Would execute: {command}",
+src/secure_cluster_mcp/ssh_client.py:111: [hint_c] dry_run=True,
+src/secure_cluster_mcp/ssh_client.py:127: [hint_c] dry_run=False,
+src/secure_cluster_mcp/ssh_client.py:137: [hint_c] - Respects DRY_RUN
+src/secure_cluster_mcp/ssh_client.py:144: [hint_c] Confirmation message
+src/secure_cluster_mcp/ssh_client.py:162: [hint_c] # DRY_RUN
+src/secure_cluster_mcp/ssh_client.py:163: [hint_c] if self.settings.dry_run:
+src/secure_cluster_mcp/ssh_client.py:164: [hint_c] msg = f"[DRY_RUN] Would upload: {local_path} -> {validated_remote}"
+src/secure_cluster_mcp/ssh_client.py:185: [hint_c] - Respects DRY_RUN
+src/secure_cluster_mcp/ssh_client.py:192: [hint_c] Confirmation message
+src/secure_cluster_mcp/ssh_client.py:202: [hint_c] # DRY_RUN
+src/secure_cluster_mcp/ssh_client.py:203: [hint_c] if self.settings.dry_run:
+src/secure_cluster_mcp/ssh_client.py:204: [hint_c] msg = f"[DRY_RUN] Would download: {validated_remote} -> {local_path}"
+src/secure_cluster_mcp/ssh_client.py:241: [hint_c] - Respects DRY_RUN
+tests/conftest.py:18: [hint_c] os.environ["DRY_RUN"] = "true"
+tests/test_server.py:7: [MCP] from fastmcp import Client
+tests/test_server.py:17: [hint_c] os.environ["DRY_RUN"] = "true"
+tests/test_server.py:18: [hint_c] os.environ["SSH_KEY_PATH"] = __file__  # file exists; SSH never runs (DRY_RUN=true)
+tests/test_server.py:22: [MCP] def test_mcp_server_creates():
+tests/test_server.py:24: [MCP] from secure_cluster_mcp.server import mcp
+tests/test_server.py:33: [MCP] from secure_cluster_mcp.server import mcp
+tests/test_server.py:57: [MCP] from secure_cluster_mcp.server import mcp
+tests/test_server.py:71: [MCP] from secure_cluster_mcp.server import mcp
+tests/test_server.py:80: [hint_c] """cluster_info should return host, user, path, and DRY_RUN status."""
+tests/test_server.py:81: [MCP] from secure_cluster_mcp.server import mcp
+tests/test_server.py:89: [hint_c] assert "DRY_RUN" in text
+tests/test_server.py:93: [hint_c] async def test_check_queue_dry_run():
+tests/test_server.py:94: [hint_c] """check_queue in DRY_RUN should return dry-run prefixed output."""
+tests/test_server.py:95: [MCP] from secure_cluster_mcp.server import mcp
+tests/test_server.py:99: [hint_c] assert "[DRY_RUN]" in result.content[0].text
+tests/test_server.py:103: [hint_c] async def test_submit_job_dry_run():
+tests/test_server.py:104: [SLURM,hint_c] """submit_job in DRY_RUN should show sbatch command, not execute."""
+tests/test_server.py:105: [MCP] from secure_cluster_mcp.server import mcp
+tests/test_server.py:108: [SLURM] result = await client.call_tool("submit_job", {"script_path": "train.sbatch"})
+tests/test_server.py:110: [hint_c] assert "[DRY_RUN]" in text
+tests/test_server.py:111: [SLURM] assert "sbatch" in text
+tests/test_server.py:112: [SLURM] assert "train.sbatch" in text
+tests/test_server.py:118: [MCP] from secure_cluster_mcp.server import mcp
+tests/test_server.py:128: [MCP] from secure_cluster_mcp.server import mcp
+tests/test_server.py:132: [SLURM] "submit_job", {"script_path": "train.sbatch", "args": "--partition=gpu; rm -rf ~"}
+tests/test_server.py:138: [hint_c] async def test_list_remote_dry_run():
+tests/test_server.py:139: [hint_c] """list_remote in DRY_RUN should return dry-run output."""
+tests/test_server.py:140: [MCP] from secure_cluster_mcp.server import mcp
+tests/test_server.py:144: [hint_c] assert "[DRY_RUN]" in result.content[0].text
+tests/test_server.py:150: [MCP] from secure_cluster_mcp.server import mcp
+tests/test_server.py:158: [hint_c] async def test_search_logs_dry_run():
+tests/test_server.py:159: [hint_c] """search_logs in DRY_RUN should describe what it would search."""
+tests/test_server.py:160: [MCP] from secure_cluster_mcp.server import mcp
+tests/test_server.py:164: [hint_c] assert "[DRY_RUN]" in result.content[0].text
+tests/test_server.py:170: [MCP] from secure_cluster_mcp.server import mcp
+tests/test_server.py:183: [MCP] from secure_cluster_mcp.server import mcp
+tests/test_server.py:194: [hint_c] async def test_singularity_test_dry_run():
+tests/test_server.py:195: [hint_c] """singularity_test in DRY_RUN should show singularity exec command."""
+tests/test_server.py:196: [MCP] from secure_cluster_mcp.server import mcp
+tests/test_server.py:204: [hint_c] assert "[DRY_RUN]" in text
+tests/test_server.py:211: [MCP] from secure_cluster_mcp.server import mcp
+tests/test_server.py:219: [hint_c] async def test_run_remote_command_dry_run():
+tests/test_server.py:220: [hint_c] """run_remote_command in DRY_RUN should return dry-run message."""
+tests/test_server.py:221: [MCP] from secure_cluster_mcp.server import mcp
+tests/test_server.py:225: [hint_c] assert "[DRY_RUN]" in result.content[0].text
+tests/test_ssh_client.py:10: [hint_c] class TestDryRunMode:
+tests/test_ssh_client.py:11: [hint_c] """Tests for DRY_RUN safety mode."""
+tests/test_ssh_client.py:13: [hint_c] def test_exec_command_dry_run(self):
+tests/test_ssh_client.py:14: [hint_c] """exec_command in DRY_RUN should not execute."""
+tests/test_ssh_client.py:15: [hint_c] os.environ["DRY_RUN"] = "true"
+tests/test_ssh_client.py:20: [hint_c] assert result.dry_run is True
+tests/test_ssh_client.py:21: [hint_c] assert "[DRY_RUN]" in result.stdout
+tests/test_ssh_client.py:25: [hint_c] def test_upload_file_dry_run(self, temp_local_file):
+tests/test_ssh_client.py:26: [hint_c] """upload_file in DRY_RUN should not upload."""
+tests/test_ssh_client.py:27: [hint_c] os.environ["DRY_RUN"] = "true"
+tests/test_ssh_client.py:35: [hint_c] assert "[DRY_RUN]" in result
+tests/test_ssh_client.py:38: [hint_c] def test_download_file_dry_run(self, tmp_path):
+tests/test_ssh_client.py:39: [hint_c] """download_file in DRY_RUN should not download."""
+tests/test_ssh_client.py:40: [hint_c] os.environ["DRY_RUN"] = "true"
+tests/test_ssh_client.py:48: [hint_c] assert "[DRY_RUN]" in result
+tests/test_ssh_client.py:58: [hint_c] os.environ["DRY_RUN"] = "true"
+tests/test_ssh_client.py:68: [hint_c] os.environ["DRY_RUN"] = "true"
+tests/test_ssh_client.py:76: [hint_c] os.environ["DRY_RUN"] = "true"

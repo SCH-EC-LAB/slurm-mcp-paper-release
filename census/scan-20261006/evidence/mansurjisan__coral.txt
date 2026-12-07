@@ -1,0 +1,249 @@
+slurm/start_all.sh:6: [slurm_ident] #   bash slurm/start_all.sh                       # default model (qwen3:32b)
+slurm/start_all.sh:7: [slurm_ident] #   CORAL_MODEL=deepseek-r1:70b bash slurm/start_all.sh   # custom model
+slurm/start_all.sh:26: [SLURM] OLLAMA_JOB=$(sbatch --parsable "$SCRIPT_DIR/start_ollama.sh")
+slurm/start_all.sh:30: [SLURM] CORAL_JOB=$(sbatch --parsable --dependency=after:$OLLAMA_JOB --export=ALL "$SCRIPT_DIR/start_coral.sh")
+slurm/start_all.sh:35: [SLURM] echo "  squeue -u $USER"
+slurm/start_all.sh:38: [SLURM] echo "  ssh -L 7860:\$(squeue -j $CORAL_JOB -o %N -h):7860 \$USER@ursa-bastion"
+slurm/start_coral.sh:2: [SLURM] #SBATCH --job-name=coral-agent
+slurm/start_coral.sh:3: [SLURM] #SBATCH --account=gpu-nos-surge
+slurm/start_coral.sh:4: [SLURM] #SBATCH --partition=u1-service
+slurm/start_coral.sh:5: [SLURM] #SBATCH --qos=batch
+slurm/start_coral.sh:6: [SLURM] #SBATCH --ntasks=1
+slurm/start_coral.sh:7: [SLURM] #SBATCH --cpus-per-task=4
+slurm/start_coral.sh:8: [SLURM] #SBATCH --time=08:00:00
+slurm/start_coral.sh:9: [SLURM] #SBATCH --output=logs/coral_%j.log
+slurm/start_ollama.sh:2: [SLURM] #SBATCH --job-name=coral-ollama
+slurm/start_ollama.sh:3: [SLURM] #SBATCH --account=gpu-nos-surge
+slurm/start_ollama.sh:4: [SLURM] #SBATCH --partition=u1-h100
+slurm/start_ollama.sh:5: [SLURM] #SBATCH --qos=gpu
+slurm/start_ollama.sh:6: [SLURM] #SBATCH --nodes=1
+slurm/start_ollama.sh:7: [SLURM] #SBATCH --ntasks=1
+slurm/start_ollama.sh:8: [SLURM] #SBATCH --gres=gpu:h100:1
+slurm/start_ollama.sh:9: [SLURM] #SBATCH --time=08:00:00
+slurm/start_ollama.sh:10: [SLURM] #SBATCH --output=logs/ollama_%j.log
+slurm/start_ollama.sh:24: [hint_d] export OLLAMA_FLASH_ATTENTION=1
+slurm/vista/setup.sh:5: [slurm_ident] #   source slurm/vista/setup.sh
+slurm/vista/setup.sh:81: [MCP] for name, srv in cfg['mcpServers'].items():
+slurm/vista/setup.sh:102: [SLURM] # Return to coral directory so sbatch works immediately
+slurm/vista/setup.sh:111: [SLURM] echo "  sbatch slurm/vista/start_ollama.sh"
+slurm/vista/setup.sh:112: [SLURM] echo "  squeue -u \$USER   # wait for RUNNING, note the node name"
+slurm/vista/start_ollama.sh:2: [SLURM] #SBATCH --job-name=coral-ollama
+slurm/vista/start_ollama.sh:3: [SLURM] #SBATCH --account=DS-NOAA-AI
+slurm/vista/start_ollama.sh:4: [SLURM] #SBATCH --partition=gh-dev
+slurm/vista/start_ollama.sh:5: [SLURM] #SBATCH --nodes=1
+slurm/vista/start_ollama.sh:6: [SLURM] #SBATCH --ntasks=1
+slurm/vista/start_ollama.sh:7: [SLURM] #SBATCH --time=02:00:00
+slurm/vista/start_ollama.sh:8: [SLURM] #SBATCH --output=logs/ollama_%j.log
+slurm/vista/start_ollama.sh:22: [hint_d] export OLLAMA_FLASH_ATTENTION=1
+src/coral/agent.py:69: [SLURM] ["slurm", "job", "sbatch", "squeue", "sacct", "failed job", "job log"],
+src/coral/agent.py:134: [hint_d] iteration = 0
+src/coral/agents/base.py:232: [hint_d] iteration = 0
+src/coral/agents/base.py:308: [hint_d] iteration = 0
+src/coral/agents/code_agent.py:26: [slurm_ident] NEVER suggest Slurm commands. You have a working sandbox -- use it by calling execute_python.
+src/coral/agents/orchestrator.py:92: [slurm_ident] - WORKFLOW: Questions about Slurm jobs, ecFlow suites, job failures, log files, \
+src/coral/agents/orchestrator.py:99: [slurm_ident] - "Why did my Slurm job fail?" -> WORKFLOW
+src/coral/agents/orchestrator.py:185: [slurm_ident] "slurm",
+src/coral/agents/orchestrator.py:188: [SLURM] "sbatch",
+src/coral/agents/orchestrator.py:189: [SLURM] "salloc",
+src/coral/agents/orchestrator.py:190: [SLURM] "squeue",
+src/coral/agents/orchestrator.py:191: [SLURM] "sacct",
+src/coral/agents/orchestrator.py:455: [hint_b] LLM is also the fallback when keywords match nothing. For follow-ups,
+src/coral/agents/orchestrator.py:474: [hint_b] # but keep the keyword guess as a fallback.
+src/coral/agents/orchestrator.py:511: [hint_b] method = "keyword_fallback"
+src/coral/agents/workflow_agent.py:1: [slurm_ident] """Workflow Agent: handles Slurm jobs and ecFlow suites."""
+src/coral/agents/workflow_agent.py:15: [slurm_ident] - Slurm: List jobs, get job details, read output logs, diagnose failures (Ursa/Hercules)
+src/coral/agents/workflow_agent.py:18: [slurm_ident] - UFS Runner: Create experiments from templates, validate configs, submit to Slurm, \
+src/coral/agents/workflow_agent.py:21: [slurm_ident] Slurm account info, loaded modules, available modules, partitions, group membership
+src/coral/agents/workflow_agent.py:41: [SLURM,hint_c] - Submission defaults to dry_run=true. Show the user the sbatch command and ask for \
+src/coral/agents/workflow_agent.py:42: [hint_c] confirmation before submitting with dry_run=false.
+src/coral/agents/workflow_agent.py:43: [hint_c] - Never submit without the user confirming the account, partition, and resource request.
+src/coral/cli.py:234: [slurm_ident] # Accept Slurm numeric IDs and PBS IDs like 12345.server
+src/coral/cli.py:697: [slurm_ident,hint_b] # Running jobs — try Slurm first, fall back to PBS
+src/coral/cli.py:701: [SLURM] if shutil.which("squeue"):
+src/coral/cli.py:704: [SLURM] ["squeue", "-u", os.environ.get("USER", ""), "-h", "-o", "%i %j %T %M"],
+src/coral/cli.py:712: [slurm_ident] sections.append(f"  [green]✓[/] Slurm — {len(running)} running, {len(pending)} pending")
+src/coral/cli.py:716: [slurm_ident] sections.append("  [yellow]?[/] Slurm — error querying")
+src/coral/cli.py:736: [slurm_ident] sections.append("  [dim]-[/] No scheduler (Slurm/PBS) found")
+src/coral/cli.py:769: [SLURM] Supports both Slurm (sacct) and PBS (qstat) schedulers.
+src/coral/cli.py:775: [SLURM] use_pbs = shutil.which("qstat") and not shutil.which("sacct")
+src/coral/cli.py:777: [slurm_ident] def _check_slurm() -> str | None:
+src/coral/cli.py:778: [slurm_ident] """Check Slurm job state. Returns terminal state or None if still running."""
+src/coral/cli.py:780: [SLURM] ["sacct", "-j", job_id, "-n", "-X", "--format=State", "--parsable2"],
+src/coral/cli.py:809: [slurm_ident] console.print(f"[dim]Watching job {job_id} ({'PBS' if use_pbs else 'Slurm'})... (will notify when done)[/]")
+src/coral/cli.py:818: [slurm_ident] state = _check_pbs() if use_pbs else _check_slurm()
+src/coral/cli.py:842: [slurm_ident] "3) My Slurm account info, "
+src/coral/cli.py:898: [slurm_ident] HPC workflow management (Slurm, ecFlow, UFS experiments), system administration
+src/coral/cli.py:901: [hint_d] 7. Results — cross-domain query examples, tool call routing accuracy
+src/coral/cli.py:1073: [slurm_ident] memory.auto_learn("slurm_accounts", ", ".join(sorted(accounts)))
+src/coral/cli.py:1152: [SLURM] console.print("[dim]On Ursa: sbatch slurm/start_ollama.sh, then export OLLAMA_HOST=http://<node>:11434[/]")
+src/coral/cli.py:1430: [MCP] expected = sorted(bridge.config.get("mcpServers", {}).keys())
+src/coral/cli.py:1672: [hint_d] tasks: str = typer.Option("eval/tasks.jsonl", "--tasks", help="Benchmark task set (JSONL)"),
+src/coral/cli.py:1679: [hint_d] """Run the evaluation benchmark through CORAL and report routing/task metrics.
+src/coral/cli.py:1682: [hint_d] single-vs-multi ablation. Requires a reachable Ollama and MCP servers.
+src/coral/cli.py:1711: [hint_d] with Status("🪸 [cyan]Running benchmark...[/]", console=console, spinner="dots") as status:
+src/coral/config.py:30: [hint_b] as the third tier in the fallback chain.
+src/coral/config.py:37: [hint_b] """Resolve model name with fallback chaining.
+src/coral/eval/__init__.py:1: [hint_d] """CORAL evaluation harness.
+src/coral/eval/__init__.py:4: [hint_d] task-success behavior, and for the single-vs-multi ablation that anchors the
+src/coral/eval/report.py:1: [hint_d] """Aggregate and render evaluation results.
+src/coral/eval/runner.py:1: [hint_d] """Run a benchmark through CORAL and grade the results.
+src/coral/eval/runner.py:26: [hint_b] method: str | None = None  # routing method: keyword | llm | keyword_fallback | default
+src/coral/eval/tasks.py:1: [hint_d] """Evaluation task set: schema and loader.
+src/coral/eval/tasks.py:3: [hint_d] A benchmark is a JSONL file, one task per line (``#`` comment lines and blank
+src/coral/eval/tasks.py:19: [hint_d] """One benchmark case.
+src/coral/eval/tasks.py:57: [hint_d] """Load a JSONL benchmark file into EvalTask objects."""
+src/coral/mcp_bridge.py:11: [MCP] from mcp import ClientSession, StdioServerParameters
+src/coral/mcp_bridge.py:12: [MCP] from mcp.client.stdio import stdio_client
+src/coral/mcp_bridge.py:57: [MCP] servers = self.config.setdefault("mcpServers", {})
+src/coral/mcp_bridge.py:64: [MCP] core_servers = [s for s in self.config.get("mcpServers", {}).keys() if s not in self._plugin_names]
+src/coral/mcp_bridge.py:76: [MCP] for name, cfg in self.config.get("mcpServers", {}).items():
+src/coral/memory.py:35: [hint_b] # Fallback to home
+src/coral/policy.py:163: [hint_c] raise ValueError(f"Unapproved MCP servers in config: {joined}")
+src/coral/prompts.py:28: [slurm_ident] - "my Slurm jobs" / "failed jobs" → call get_my_jobs(state=...)
+src/coral/prompts.py:29: [slurm_ident] - "Slurm job details" → call get_job_details(job_id=...)
+src/coral/rag/chunkers/c_chunker.py:65: [hint_b] chunks = self._fallback_chunk(source_code, file_path)
+src/coral/rag/chunkers/c_chunker.py:69: [hint_b] def _fallback_chunk(self, source_code: str, file_path: str, chunk_size: int = 1500) -> list[dict]:
+src/coral/rag/chunkers/c_chunker.py:73: [hint_d] current_len = 0
+src/coral/rag/chunkers/ecflow_chunker.py:79: [hint_b] # If no structure found, fall back to whole-file chunk
+src/coral/rag/chunkers/fortran_chunker.py:64: [hint_b] chunks = self._fallback_chunk(source_code, file_path)
+src/coral/rag/chunkers/fortran_chunker.py:68: [hint_b] def _fallback_chunk(self, source_code: str, file_path: str, chunk_size: int = 1500) -> list[dict]:
+src/coral/rag/chunkers/fortran_chunker.py:72: [hint_d] current_len = 0
+src/coral/rag/chunkers/markdown_chunker.py:58: [hint_d] current_len = 0
+src/coral/rag/chunkers/markdown_chunker.py:65: [hint_d] current_len = 0
+src/coral/rag/chunkers/namelist_chunker.py:33: [hint_b] # Fall back to plain text if no groups were parsed
+src/coral/servers/ecflow_server.py:7: [MCP] from mcp.server.fastmcp import FastMCP
+src/coral/servers/ecflow_server.py:9: [MCP] mcp = FastMCP("coral-ecflow")
+src/coral/servers/ecflow_server.py:28: [MCP] @mcp.tool()
+src/coral/servers/ecflow_server.py:44: [MCP] @mcp.tool()
+src/coral/servers/ecflow_server.py:61: [MCP] @mcp.tool()
+src/coral/servers/netcdf_server.py:9: [MCP] from mcp.server.fastmcp import FastMCP
+src/coral/servers/netcdf_server.py:11: [MCP] mcp = FastMCP("coral-netcdf")
+src/coral/servers/netcdf_server.py:14: [MCP] @mcp.tool()
+src/coral/servers/netcdf_server.py:39: [MCP] @mcp.tool()
+src/coral/servers/netcdf_server.py:101: [MCP] @mcp.tool()
+src/coral/servers/netcdf_server.py:142: [MCP] @mcp.tool()
+src/coral/servers/pbs_server.py:11: [MCP] from mcp.server.fastmcp import FastMCP
+src/coral/servers/pbs_server.py:13: [MCP] mcp = FastMCP("coral-pbs")
+src/coral/servers/pbs_server.py:46: [MCP] @mcp.tool()
+src/coral/servers/pbs_server.py:77: [MCP] @mcp.tool()
+src/coral/servers/pbs_server.py:90: [MCP] @mcp.tool()
+src/coral/servers/pbs_server.py:130: [MCP] @mcp.tool()
+src/coral/servers/pbs_server.py:181: [MCP] @mcp.tool()
+src/coral/servers/rag_server.py:7: [MCP] from mcp.server.fastmcp import FastMCP
+src/coral/servers/rag_server.py:9: [MCP] mcp = FastMCP("coral-rag")
+src/coral/servers/rag_server.py:24: [MCP] @mcp.tool()
+src/coral/servers/slurm_server.py:1: [slurm_ident] """MCP server for Slurm job management and log analysis."""
+src/coral/servers/slurm_server.py:10: [MCP] from mcp.server.fastmcp import FastMCP
+src/coral/servers/slurm_server.py:12: [MCP,slurm_ident] mcp = FastMCP("coral-slurm")
+src/coral/servers/slurm_server.py:27: [slurm_ident] return f"Command not found: {cmd[0]}. Slurm may not be available on this node."
+src/coral/servers/slurm_server.py:47: [MCP] @mcp.tool()
+src/coral/servers/slurm_server.py:49: [slurm_ident] """Get current user's Slurm jobs.
+src/coral/servers/slurm_server.py:57: [SLURM] cmd = ["sacct", "-X", f"--format={_SACCT_FORMAT}", "-n"]
+src/coral/servers/slurm_server.py:65: [MCP] @mcp.tool()
+src/coral/servers/slurm_server.py:67: [slurm_ident] """Get detailed information about a specific Slurm job.
+src/coral/servers/slurm_server.py:70: [slurm_ident] job_id: Slurm job ID.
+src/coral/servers/slurm_server.py:75: [SLURM] return _run(["scontrol", "show", "job", job_id]) or f"Job {job_id} not found."
+src/coral/servers/slurm_server.py:78: [MCP] @mcp.tool()
+src/coral/servers/slurm_server.py:80: [slurm_ident] """Read the output/error log for a Slurm job.
+src/coral/servers/slurm_server.py:82: [slurm_ident] Searches for common log patterns: slurm-{job_id}.out, logs/*_{job_id}.log
+src/coral/servers/slurm_server.py:85: [slurm_ident] job_id: Slurm job ID.
+src/coral/servers/slurm_server.py:95: [slurm_ident] f"slurm-{job_id}.out",
+src/coral/servers/slurm_server.py:98: [slurm_ident] f"**/slurm-{job_id}.out",
+src/coral/servers/slurm_server.py:113: [MCP] @mcp.tool()
+src/coral/servers/slurm_server.py:115: [slurm_ident] """Analyze a failed Slurm job: get exit code, resource usage, and common error patterns.
+src/coral/servers/slurm_server.py:118: [slurm_ident] job_id: Slurm job ID.
+src/coral/servers/slurm_server.py:124: [SLURM] info = _run(["sacct", "-j", job_id, f"--format={diag_format}", "-n", "-X"])
+src/coral/servers/viz_server.py:12: [MCP] from mcp.server.fastmcp import FastMCP
+src/coral/servers/viz_server.py:19: [MCP] mcp = FastMCP("coral-viz")
+src/coral/servers/viz_server.py:92: [hint_b] """Detect environment-level Apptainer failures where host fallback is acceptable."""
+src/coral/servers/viz_server.py:148: [MCP] @mcp.tool()
+src/coral/servers/viz_server.py:193: [hint_b] # Sandbox fallback: retry on host if Apptainer had an environment issue
+src/coral/web_ui.py:79: [slurm_ident] "Show me my last failed Slurm job and explain the error",
+tests/create_test_netcdf.py:12: [hint_b] # Fallback: create a minimal file with xarray
+tests/test_agent.py:101: [slurm_ident] def test_slurm_selects_slurm(self):
+tests/test_agent.py:102: [slurm_ident] tools = _select_tools("Show me my failed Slurm jobs", self.all_tools)
+tests/test_audit.py:25: [MCP] config.write_text('{"mcpServers": {}}')
+tests/test_audit.py:59: [MCP] config.write_text('{"mcpServers": {}}')
+tests/test_audit.py:89: [MCP] config.write_text('{"mcpServers": {}}')
+tests/test_audit.py:137: [MCP] config.write_text('{"mcpServers": {}}')
+tests/test_c_chunker.py:37: [hint_b] def test_fallback_for_header(self):
+tests/test_c_chunker.py:49: [hint_b] assert len(chunks) >= 1  # Should produce fallback chunks
+tests/test_cli_commands.py:17: [slurm_ident] def test_slurm_numeric_id_accepted(self):
+tests/test_cli_commands.py:177: [slurm_ident] def test_prefers_slurm_when_available(self):
+tests/test_cli_commands.py:182: [SLURM] mock_which.side_effect = lambda cmd: "/usr/bin/squeue" if cmd == "squeue" else None
+tests/test_cli_commands.py:183: [SLURM] assert shutil.which("squeue") is not None
+tests/test_cli_commands.py:190: [SLURM] assert shutil.which("squeue") is None
+tests/test_cli_commands.py:597: [slurm_ident] "tool": "slurm_squeue",
+tests/test_cli_commands.py:618: [slurm_ident] assert "slurm_squeue" not in result.stdout
+tests/test_cli_commands.py:629: [slurm_ident] assert "slurm_squeue" not in result.stdout
+tests/test_cli_commands.py:639: [slurm_ident] assert "slurm_squeue" in result.stdout
+tests/test_cli_commands.py:676: [slurm_ident] assert "slurm_squeue" in result.stdout
+tests/test_code_parser.py:24: [hint_b] def test_markdown_fallback(self):
+tests/test_config.py:9: [hint_b] """Test the four-tier fallback: stage env -> CORAL_MODEL -> CLI --model -> default."""
+tests/test_config.py:54: [hint_b] # Other stages still fall back to CORAL_MODEL
+tests/test_config.py:102: [MCP] config.write_text('{"mcpServers": {"test": {"command": "echo"}}}')
+tests/test_config.py:104: [MCP] assert "mcpServers" in result
+tests/test_config.py:105: [MCP] assert "test" in result["mcpServers"]
+tests/test_ecflow_chunker.py:11: [SLURM] content = "task run_model\n  edit ECF_JOB_CMD 'sbatch'\n  edit WALLTIME '02:00:00'\nendtask"
+tests/test_ecflow_chunker.py:16: [SLURM] assert "sbatch" in chunks[0]["text"]
+tests/test_eval.py:1: [hint_d] """Tests for the evaluation harness — fully offline (no Ollama, no MCP)."""
+tests/test_eval.py:240: [hint_d] # ── The shipped benchmark must be well-formed ──
+tests/test_fortran_chunker.py:57: [hint_b] def test_fallback_on_empty(self):
+tests/test_fortran_chunker.py:60: [hint_b] assert len(chunks) >= 1  # Should produce fallback chunks
+tests/test_mcp_bridge.py:13: [MCP] config.write_text('{"mcpServers": {"coops": {"command": "echo", "args": ["hi"]}}}')
+tests/test_mcp_bridge.py:15: [MCP] assert "coops" in bridge.config["mcpServers"]
+tests/test_mcp_bridge.py:19: [MCP] config.write_text('{"mcpServers": {}}')
+tests/test_mcp_bridge.py:31: [MCP] config.write_text('{"mcpServers": {"filesystem": {"command": "echo", "args": ["hi"]}}}')
+tests/test_mcp_bridge.py:33: [hint_c] with pytest.raises(ValueError, match="Unapproved MCP servers"):
+tests/test_mcp_bridge.py:41: [MCP] config.write_text('{"mcpServers": {}}')
+tests/test_mcp_bridge.py:50: [MCP] config.write_text('{"mcpServers": {}}')
+tests/test_mcp_bridge.py:70: [MCP] config.write_text('{"mcpServers": {}}')
+tests/test_mcp_bridge.py:89: [MCP] config.write_text('{"mcpServers": {}}')
+tests/test_mcp_bridge.py:119: [MCP] config.write_text('{"mcpServers": {}}')
+tests/test_mcp_bridge.py:142: [MCP] config.write_text('{"mcpServers": {}}')
+tests/test_mcp_bridge.py:159: [MCP] config.write_text('{"mcpServers": {}}')
+tests/test_mcp_bridge.py:178: [MCP] config.write_text('{"mcpServers": {}}')
+tests/test_mcp_bridge.py:189: [MCP] config.write_text('{"mcpServers": {}}')
+tests/test_namelist_chunker.py:50: [hint_b] def test_fallback_on_bad_input(self):
+tests/test_orchestrator.py:43: [slurm_ident] ("Why did my Slurm job fail?", ["WORKFLOW"]),
+tests/test_orchestrator.py:49: [slurm_ident] ("Submit experiment to Slurm", ["WORKFLOW"]),
+tests/test_orchestrator.py:76: [slurm_ident] ("My Slurm job failed, explain the error from the docs", ["WORKFLOW", "CODE"]),
+tests/test_orchestrator.py:91: [slurm_ident] ("My Slurm job failed, explain the error from the docs", ["WORKFLOW", "CODE"]),
+tests/test_orchestrator.py:101: [hint_b] """Unknown queries should return None to trigger LLM fallback."""
+tests/test_orchestrator.py:318: [hint_b] async def test_keyword_fallback_when_llm_unhelpful(self, mock_bridge):
+tests/test_orchestrator.py:330: [hint_b] assert orch.last_route_decision["method"] == "keyword_fallback"
+tests/test_orchestrator.py:475: [hint_b] # Unset stages fall back to model=
+tests/test_orchestrator.py:576: [slurm_ident] "get_my_jobs": "slurm",
+tests/test_orchestrator.py:603: [slurm_ident] "get_my_jobs": "slurm",
+tests/test_orchestrator.py:626: [slurm_ident] "get_my_jobs": "slurm",
+tests/test_policy.py:51: [slurm_ident] "slurm",
+tests/test_policy.py:67: [slurm_ident] assert is_server_authorized("workflow", "slurm")
+tests/test_policy.py:82: [slurm_ident] validate_configured_servers(["coops", "rag", "slurm"])
+tests/test_policy.py:85: [hint_c] with pytest.raises(ValueError, match="Unapproved MCP servers"):
+tests/test_routing_eval.py:62: [hint_d] def test_corpus_accuracy_is_total():
+tests/test_routing_eval.py:63: [hint_d] """Report and enforce accuracy across the whole corpus.
+tests/test_routing_eval.py:72: [hint_d] accuracy = 1 - len(misses) / len(_CORPUS)
+tests/test_routing_eval.py:73: [hint_d] assert accuracy == 1.0, f"routing accuracy {accuracy:.1%}; misses: {misses}"
+tests/test_slurm_server.py:1: [slurm_ident] """Tests for the Slurm MCP server tool functions.
+tests/test_slurm_server.py:3: [SLURM] Since Slurm commands (sacct, scontrol) aren't available in dev environments,
+tests/test_slurm_server.py:16: [slurm_ident] from coral.servers.slurm_server import (
+tests/test_slurm_server.py:31: [slurm_ident] @patch("coral.servers.slurm_server._run")
+tests/test_slurm_server.py:37: [SLURM] assert "sacct" in cmd
+tests/test_slurm_server.py:42: [slurm_ident] @patch("coral.servers.slurm_server._run")
+tests/test_slurm_server.py:49: [slurm_ident] @patch("coral.servers.slurm_server._run")
+tests/test_slurm_server.py:65: [slurm_ident] @patch("coral.servers.slurm_server._run")
+tests/test_slurm_server.py:82: [slurm_ident] # Create a temp slurm log file
+tests/test_slurm_server.py:84: [slurm_ident] log_path = os.path.join(tmpdir, "slurm-99999.out")
+tests/test_slurm_server.py:104: [slurm_ident] log_path = os.path.join(tmpdir, "slurm-88888.out")
+tests/test_slurm_server.py:120: [slurm_ident] log_path = os.path.join(tmpdir, "slurm-77777.out")
+tests/test_slurm_server.py:141: [slurm_ident] @patch("coral.servers.slurm_server._run")
+tests/test_slurm_server.py:147: [slurm_ident] @patch("coral.servers.slurm_server._run")
+tests/test_slurm_server.py:153: [slurm_ident] @patch("coral.servers.slurm_server.read_job_log")
+tests/test_slurm_server.py:154: [slurm_ident] @patch("coral.servers.slurm_server._run")
+tests/test_slurm_server.py:161: [slurm_ident] @patch("coral.servers.slurm_server.read_job_log")
+tests/test_slurm_server.py:162: [slurm_ident] @patch("coral.servers.slurm_server._run")
+tests/test_slurm_server.py:169: [slurm_ident] @patch("coral.servers.slurm_server.read_job_log")
+tests/test_slurm_server.py:170: [slurm_ident] @patch("coral.servers.slurm_server._run")
+tests/test_slurm_server.py:177: [slurm_ident] @patch("coral.servers.slurm_server.read_job_log")
+tests/test_slurm_server.py:178: [slurm_ident] @patch("coral.servers.slurm_server._run")
+tests/test_viz_server.py:169: [hint_b] assert mock_run.call_count == 1  # sandbox attempt only, no host fallback

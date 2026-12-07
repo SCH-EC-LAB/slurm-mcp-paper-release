@@ -1,0 +1,228 @@
+.github/scripts/gen-pipeline-configs.py:117: [slurm_ident] // Profiles: local, slurm, gcp, aws
+.github/scripts/gen-pipeline-configs.py:130: [slurm_ident] // For the slurm profile, convert it once and pass the image file:
+.github/scripts/gen-pipeline-configs.py:132: [slurm_ident] //   nextflow run main.nf -profile slurm --container /path/to/{name}.sif ...
+.github/scripts/gen-pipeline-configs.py:142: [slurm_ident] slurm_queue   = 'normal'
+.github/scripts/gen-pipeline-configs.py:143: [slurm_ident] slurm_account = null
+.github/scripts/gen-pipeline-configs.py:174: [slurm_ident] slurm {{
+.github/scripts/gen-pipeline-configs.py:175: [slurm_ident] process.executor       = 'slurm'
+.github/scripts/gen-pipeline-configs.py:176: [slurm_ident] process.queue          = params.slurm_queue
+.github/scripts/gen-pipeline-configs.py:177: [slurm_ident] process.clusterOptions = params.slurm_account ? "--account=${{params.slurm_account}}" : null
+.github/scripts/preview-pipelines.sh:4: [hint_c] #   2. `nextflow run -preview`, which builds the workflow graph from placeholder inputs and
+.github/scripts/preview-pipelines.sh:32: [hint_c] preview() {   # preview <pipeline> <label> <expected: pass|fail|error text> [nextflow args...]
+.github/scripts/preview-pipelines.sh:37: [hint_c] (cd "$WORK" && nextflow -q run "$scripts/main.nf" -c "$scripts/nextflow.config" -preview \
+.github/scripts/preview-pipelines.sh:59: [hint_c] echo "== nextflow run -preview =="
+.github/scripts/preview-pipelines.sh:60: [hint_c] preview atacseq "defaults" pass --reads "$READS" --blacklist "$REF/blacklist.bed"
+.github/scripts/preview-pipelines.sh:61: [hint_c] preview atacseq "unsupported genome is rejected" fail --reads "$READS" --genome hg19
+.github/scripts/preview-pipelines.sh:62: [hint_c] preview atacseq "single-end input is rejected" fail --reads "$READS" --blacklist "$REF/blacklist.bed" --single_end
+.github/scripts/preview-pipelines.sh:63: [hint_c] preview atacseq "explicit --bowtie2_index" pass --reads "$READS" --blacklist "$REF/blacklist.bed" \
+.github/scripts/preview-pipelines.sh:65: [hint_c] preview chipseq "samples with control" pass --reads "$READS" --control "$WORK/ctl/*_R{1,2}.fastq.gz" \
+.github/scripts/preview-pipelines.sh:67: [hint_c] preview chipseq "no control, broad peaks, explicit --bwa_index" pass --reads "$READS" --peak_type broad \
+.github/scripts/preview-pipelines.sh:69: [hint_c] preview chipseq "missing --chrom_sizes is rejected" "Missing required parameter: --chrom_sizes" --reads "$READS" \
+.github/scripts/preview-pipelines.sh:72: [hint_c] preview cutandrun "minimal" pass "${CUTANDRUN[@]}"
+.github/scripts/preview-pipelines.sh:73: [hint_c] preview cutandrun "control + spike-in + both callers" pass "${CUTANDRUN[@]}" --spikein_index "$REF/spike" \
+.github/scripts/preview-pipelines.sh:75: [hint_c] preview cutandrun "invalid --seacr_mode is rejected" fail "${CUTANDRUN[@]}" --seacr_mode bogus
+.github/scripts/preview-pipelines.sh:77: [hint_c] preview dnaseseq "center sites + mappable + footprinting" pass "${DNASE[@]}" --hotspot_center_sites "$REF/center_sites.starch" \
+.github/scripts/preview-pipelines.sh:79: [hint_c] preview dnaseseq "skip footprinting needs no RGT data" pass "${DNASE[@]}" --hotspot_center_sites "$REF/center_sites.starch" \
+.github/scripts/preview-pipelines.sh:81: [hint_c] preview dnaseseq "footprinting without --rgt_data is rejected" fail "${DNASE[@]}" --hotspot_center_sites "$REF/center_sites.starch"
+.github/scripts/preview-pipelines.sh:82: [hint_c] preview dnaseseq "missing center sites is rejected" fail "${DNASE[@]}" --skip_footprint
+.github/scripts/preview-pipelines.sh:84: [hint_c] preview hic "defaults" pass "${HIC[@]}"
+.github/scripts/preview-pipelines.sh:85: [hint_c] preview hic "custom resolutions, loops at 10 kb only" pass "${HIC[@]}" --resolutions 10000,50000,100000 \
+.github/scripts/preview-pipelines.sh:87: [hint_c] preview hic "resolution that is not a multiple of the base bin is rejected" "must all be multiples" "${HIC[@]}" \
+.github/scripts/preview-pipelines.sh:89: [hint_c] preview hic "loop resolution missing from --resolutions is rejected" "must also be listed in --resolutions" "${HIC[@]}" \
+.github/scripts/preview-pipelines.sh:91: [hint_c] preview hic "unsupported loop resolution is rejected" "accepts 5000, 10000 and 25000 only" "${HIC[@]}" \
+.github/scripts/preview-pipelines.sh:93: [hint_c] preview hic "a zero resolution is rejected" "must be a comma-separated list of positive integers" "${HIC[@]}" \
+.github/scripts/preview-pipelines.sh:95: [hint_c] preview hic "a negative resolution is rejected" "must be a comma-separated list of positive integers" "${HIC[@]}" \
+.github/scripts/preview-pipelines.sh:97: [hint_c] preview hic "a non-numeric resolution is rejected" "must be a comma-separated list of positive integers" "${HIC[@]}" \
+.github/scripts/preview-pipelines.sh:99: [hint_c] preview hic "an empty field in the resolution list is rejected" "must be a comma-separated list of positive integers" "${HIC[@]}" \
+.github/scripts/preview-pipelines.sh:101: [hint_c] preview hic "a trailing comma in the loop resolutions is rejected" "must be a comma-separated list of positive integers" "${HIC[@]}" \
+.github/scripts/preview-pipelines.sh:104: [hint_c] preview rnaseq "RSEM reference given as a prefix" pass "${RNASEQ[@]}"
+.github/scripts/preview-pipelines.sh:105: [hint_c] preview rnaseq "explicit kallisto index and RSeQC gene model, unstranded" pass "${RNASEQ[@]}" --strandedness none \
+.github/scripts/preview-pipelines.sh:107: [hint_c] preview rnaseq "invalid --strandedness is rejected" "Invalid --strandedness" "${RNASEQ[@]}" --strandedness auto
+.github/scripts/preview-pipelines.sh:108: [hint_c] preview wgbs "defaults" pass --reads "$READS" --genome_dir "$REF/bismark_genome"
+.github/scripts/preview-pipelines.sh:109: [hint_c] preview wgbs "skip dedup, per-cytosine output" pass --reads "$READS" --genome_dir "$REF/bismark_genome" \
+.github/scripts/preview-pipelines.sh:123: [hint_c] preview "$pipeline" "-profile gcp without project and work directory" "requires --gcp_project" -profile gcp "${ARGS[@]}"
+.github/scripts/preview-pipelines.sh:124: [hint_c] preview "$pipeline" "-profile aws without queue and work directory" "requires --aws_queue" -profile aws "${ARGS[@]}"
+.github/scripts/preview-pipelines.sh:130: [slurm_ident] for profile in local slurm gcp aws; do
+index.js:19: [hint_b] // Try uvx first (recommended), fall back to encode-toolkit command
+plugin/skills/accessibility-aggregation/scripts/validate_peaks.py:73: [hint_d] q1, _, q3 = statistics.quantiles(values, n=4, method="inclusive")
+plugin/skills/bioinformatics-installer/scripts/install-nextflow.sh:14: [hint_c] # with `nextflow lint` and `nextflow run -preview`. To move to another release, change the
+plugin/skills/bioinformatics-installer/scripts/install-nextflow.sh:189: [slurm_ident] echo "  nextflow run main.nf -profile slurm    # Singularity + SLURM"
+plugin/skills/hic-aggregation/scripts/validate_loops.py:71: [hint_d] q1, _, q3 = statistics.quantiles(values, n=4, method="inclusive")
+plugin/skills/histone-aggregation/scripts/validate_peaks.py:69: [hint_d] q1, _, q3 = statistics.quantiles(values, n=4, method="inclusive")
+plugin/skills/methylation-aggregation/scripts/validate_methylation.py:90: [hint_d] q1, _, q3 = statistics.quantiles(values, n=4, method="inclusive")
+skills/accessibility-aggregation/scripts/validate_peaks.py:73: [hint_d] q1, _, q3 = statistics.quantiles(values, n=4, method="inclusive")
+skills/bioinformatics-installer/scripts/install-nextflow.sh:14: [hint_c] # with `nextflow lint` and `nextflow run -preview`. To move to another release, change the
+skills/bioinformatics-installer/scripts/install-nextflow.sh:189: [slurm_ident] echo "  nextflow run main.nf -profile slurm    # Singularity + SLURM"
+skills/hic-aggregation/scripts/validate_loops.py:71: [hint_d] q1, _, q3 = statistics.quantiles(values, n=4, method="inclusive")
+skills/histone-aggregation/scripts/validate_peaks.py:69: [hint_d] q1, _, q3 = statistics.quantiles(values, n=4, method="inclusive")
+skills/methylation-aggregation/scripts/validate_methylation.py:90: [hint_d] q1, _, q3 = statistics.quantiles(values, n=4, method="inclusive")
+src/encode_connector/client/auth.py:24: [hint_b] """Derive a machine-specific encryption key for fallback file storage.
+src/encode_connector/client/auth.py:53: [hint_d] dk = hashlib.pbkdf2_hmac("sha256", material.encode(), salt, 600_000, dklen=32)
+src/encode_connector/client/auth.py:67: [hint_b] _fallback_dir = Path.home() / ".encode_connector"
+src/encode_connector/client/auth.py:68: [hint_b] _fallback_file = _fallback_dir / "credentials.enc"
+src/encode_connector/client/auth.py:126: [hint_b] if not self._fallback_file.exists():
+src/encode_connector/client/auth.py:133: [hint_b] data = f.decrypt(self._fallback_file.read_bytes()).decode()
+src/encode_connector/client/auth.py:146: [hint_b] self._fallback_dir.mkdir(parents=True, exist_ok=True)
+src/encode_connector/client/auth.py:148: [hint_b] self._fallback_dir.chmod(0o700)
+src/encode_connector/client/auth.py:154: [hint_b] self._fallback_file.write_bytes(encrypted)
+src/encode_connector/client/auth.py:156: [hint_b] self._fallback_file.chmod(0o600)
+src/encode_connector/client/auth.py:222: [hint_b] return f"Encrypted file ({self._fallback_file})"
+src/encode_connector/client/auth.py:242: [hint_b] if self._fallback_file.exists():
+src/encode_connector/client/auth.py:243: [hint_b] self._fallback_file.unlink()
+src/encode_connector/client/downloader.py:272: [hint_c] def preview_downloads(
+src/encode_connector/client/downloader.py:278: [hint_c] """Preview what would be downloaded without actually downloading.
+src/encode_connector/client/downloader.py:282: [hint_c] previews = []
+src/encode_connector/client/downloader.py:288: [hint_c] previews.append(
+src/encode_connector/client/downloader.py:304: [hint_c] "files": previews,
+src/encode_connector/client/models.py:318: [hint_b] # Use files param if provided, otherwise fall back to data["files"]
+src/encode_connector/server/main.py:18: [MCP] from mcp.server.fastmcp import FastMCP
+src/encode_connector/server/main.py:19: [MCP] from mcp.types import ToolAnnotations
+src/encode_connector/server/main.py:135: [MCP] async def lifespan(server: FastMCP):
+src/encode_connector/server/main.py:153: [MCP] mcp = FastMCP(
+src/encode_connector/server/main.py:194: [MCP] @mcp.tool(annotations=_READONLY_API, title="Search ENCODE Experiments")
+src/encode_connector/server/main.py:321: [MCP] @mcp.tool(annotations=_READONLY_API, title="Get Experiment Details")
+src/encode_connector/server/main.py:351: [MCP] @mcp.tool(annotations=_READONLY_API, title="List Experiment Files")
+src/encode_connector/server/main.py:419: [MCP] @mcp.tool(annotations=_READONLY_API, title="Search Files Across Experiments")
+src/encode_connector/server/main.py:514: [MCP] @mcp.tool(annotations=_DOWNLOAD, title="Download ENCODE Files")
+src/encode_connector/server/main.py:582: [MCP] @mcp.tool(annotations=_READONLY_API, title="Get Filter Values")
+src/encode_connector/server/main.py:638: [MCP] @mcp.tool(annotations=_DOWNLOAD, title="Batch Search and Download")
+src/encode_connector/server/main.py:654: [hint_c] dry_run: bool = True,
+src/encode_connector/server/main.py:660: [hint_c] By default runs in dry_run mode to preview what would be downloaded.
+src/encode_connector/server/main.py:661: [hint_c] Set dry_run=False to actually download.
+src/encode_connector/server/main.py:664: [hint_c] dry_run=True first to preview. For specific file accessions, use encode_download_files.
+src/encode_connector/server/main.py:670: [hint_c] download_dir="/data/encode", dry_run=False
+src/encode_connector/server/main.py:671: [hint_c] - Preview FASTQ downloads for mouse brain RNA-seq:
+src/encode_connector/server/main.py:676: [hint_c] download_dir="/data/encode", dry_run=False
+src/encode_connector/server/main.py:693: [hint_c] dry_run: If True (default), only preview what would be downloaded. Set False to download.
+src/encode_connector/server/main.py:698: [hint_c] JSON with download preview (dry_run=True) or download results (dry_run=False).
+src/encode_connector/server/main.py:753: [hint_c] if dry_run:
+src/encode_connector/server/main.py:754: [hint_c] # Preview mode
+src/encode_connector/server/main.py:756: [hint_c] preview = downloader.preview_downloads(files, download_dir, organize_by)
+src/encode_connector/server/main.py:757: [hint_c] preview["message"] = (
+src/encode_connector/server/main.py:758: [hint_c] f"Found {preview['file_count']} files ({preview['total_size_human']}). Set dry_run=False to download."
+src/encode_connector/server/main.py:760: [hint_c] preview["search_total"] = search_total
+src/encode_connector/server/main.py:761: [hint_c] preview["has_more"] = search_total > offset + limit
+src/encode_connector/server/main.py:762: [hint_c] preview["next_offset"] = offset + limit if search_total > offset + limit else None
+src/encode_connector/server/main.py:764: [hint_c] preview["total_note"] = total_note
+src/encode_connector/server/main.py:766: [hint_c] preview["filter_warnings"] = filter_warnings
+src/encode_connector/server/main.py:767: [hint_c] return json.dumps(_serialize(preview), indent=2)
+src/encode_connector/server/main.py:798: [MCP] @mcp.tool(annotations=_CREDENTIAL_MGMT, title="Manage API Credentials")
+src/encode_connector/server/main.py:899: [MCP] @mcp.tool(annotations=_READONLY_API, title="Explore Available Data")
+src/encode_connector/server/main.py:966: [MCP] @mcp.tool(annotations=_READONLY_API, title="Get File Details")
+src/encode_connector/server/main.py:1002: [MCP] @mcp.tool(annotations=_WRITE_LOCAL_API, title="Track Experiment Locally")
+src/encode_connector/server/main.py:1124: [MCP] @mcp.tool(annotations=_READONLY_LOCAL, title="List Tracked Experiments")
+src/encode_connector/server/main.py:1176: [MCP] @mcp.tool(annotations=_READONLY_LOCAL, title="Get Citations")
+src/encode_connector/server/main.py:1239: [MCP] @mcp.tool(annotations=_READONLY_LOCAL, title="Compare Experiments")
+src/encode_connector/server/main.py:1274: [MCP] @mcp.tool(annotations=_WRITE_LOCAL, title="Log Derived File")
+src/encode_connector/server/main.py:1335: [MCP] @mcp.tool(annotations=_READONLY_LOCAL, title="Get File Provenance")
+src/encode_connector/server/main.py:1378: [MCP] @mcp.tool(annotations=_READONLY_LOCAL, title="Export Tracked Data")
+src/encode_connector/server/main.py:1428: [MCP] @mcp.tool(annotations=_READONLY_LOCAL, title="Summarize Collection")
+src/encode_connector/server/main.py:1469: [MCP] @mcp.tool(annotations=_WRITE_LOCAL, title="Link External Reference")
+src/encode_connector/server/main.py:1521: [MCP] @mcp.tool(annotations=_READONLY_LOCAL, title="Get Linked References")
+tests/test_auth.py:82: [hint_b] class TestMachineKeyGetUserFallback:
+tests/test_auth.py:83: [hint_b] """Cover lines 46-49: getpass.getuser() fallback in containers/CI."""
+tests/test_auth.py:126: [hint_b] def test_different_fallback_produces_different_key(self, tmp_path):
+tests/test_auth.py:127: [hint_b] """Different fallback usernames produce different keys (different material)."""
+tests/test_auth.py:362: [hint_b] cm._fallback_file = tmp_path / "nonexistent.enc"
+tests/test_auth.py:368: [hint_b] cm._fallback_dir = tmp_path
+tests/test_auth.py:369: [hint_b] cm._fallback_file = tmp_path / "credentials.enc"
+tests/test_auth.py:378: [hint_b] cm._fallback_file = tmp_path / "credentials.enc"
+tests/test_auth.py:380: [hint_b] cm._fallback_file.write_bytes(b"this is not valid encrypted data at all")
+tests/test_auth.py:388: [hint_b] cm._fallback_dir = tmp_path
+tests/test_auth.py:389: [hint_b] cm._fallback_file = tmp_path / "credentials.enc"
+tests/test_auth.py:414: [hint_b] cm._fallback_dir = tmp_path
+tests/test_auth.py:415: [hint_b] cm._fallback_file = tmp_path / "credentials.enc"
+tests/test_auth.py:417: [hint_b] assert cm._fallback_file.exists()
+tests/test_auth.py:422: [hint_b] cm._fallback_dir = tmp_path
+tests/test_auth.py:423: [hint_b] cm._fallback_file = tmp_path / "credentials.enc"
+tests/test_auth.py:429: [hint_b] file_mode = cm._fallback_file.stat().st_mode & 0o777
+tests/test_auth.py:435: [hint_b] cm._fallback_dir = tmp_path
+tests/test_auth.py:436: [hint_b] cm._fallback_file = tmp_path / "credentials.enc"
+tests/test_auth.py:449: [hint_b] cm._fallback_dir = tmp_path
+tests/test_auth.py:450: [hint_b] cm._fallback_file = tmp_path / "credentials.enc"
+tests/test_auth.py:623: [hint_b] cm._fallback_file = Path("/nonexistent")
+tests/test_auth.py:634: [hint_b] cm._fallback_file = Path("/nonexistent")
+tests/test_auth.py:654: [hint_b] cm._fallback_file = Path("/nonexistent")
+tests/test_auth.py:675: [hint_b] cm._fallback_file = tmp_path / "credentials.enc"
+tests/test_auth.py:676: [hint_b] cm._fallback_file.write_bytes(b"encrypted data")
+tests/test_auth.py:677: [hint_b] assert cm._fallback_file.exists()
+tests/test_auth.py:680: [hint_b] assert not cm._fallback_file.exists()
+tests/test_auth.py:686: [hint_b] cm._fallback_file = tmp_path / "nonexistent.enc"
+tests/test_auth.py:695: [hint_b] cm._fallback_file = tmp_path / "credentials.enc"
+tests/test_auth.py:696: [hint_b] cm._fallback_file.write_bytes(b"encrypted data")
+tests/test_auth.py:710: [hint_b] assert not cm._fallback_file.exists()
+tests/test_auth.py:730: [hint_b] cm._fallback_file = Path("/nonexistent")
+tests/test_auth.py:761: [hint_b] cm._fallback_file = Path("/nonexistent")
+tests/test_client.py:245: [hint_b] client._credential_manager._fallback_file = Path("/nonexistent")
+tests/test_client.py:273: [hint_b] client._credential_manager._fallback_file = Path("/nonexistent")
+tests/test_client.py:301: [hint_b] client._credential_manager._fallback_file = Path("/nonexistent")
+tests/test_downloader.py:1: [hint_c] """Comprehensive tests for the file downloader (path resolution, download, MD5, batch, preview)."""
+tests/test_downloader.py:777: [hint_c] # TestPreviewDownloads — preserved from original + new tests
+tests/test_downloader.py:781: [hint_c] class TestPreviewDownloads:
+tests/test_downloader.py:782: [hint_c] def test_preview(self, downloader, sample_file, tmp_path):
+tests/test_downloader.py:783: [hint_c] preview = downloader.preview_downloads([sample_file], tmp_path, "flat")
+tests/test_downloader.py:784: [hint_c] assert preview["file_count"] == 1
+tests/test_downloader.py:785: [hint_c] assert preview["total_size"] == 1024
+tests/test_downloader.py:786: [hint_c] assert len(preview["files"]) == 1
+tests/test_downloader.py:787: [hint_c] assert preview["files"][0]["accession"] == "ENCFF635JIA"
+tests/test_downloader.py:789: [hint_c] def test_preview_empty(self, downloader, tmp_path):
+tests/test_downloader.py:790: [hint_c] preview = downloader.preview_downloads([], tmp_path)
+tests/test_downloader.py:791: [hint_c] assert preview["file_count"] == 0
+tests/test_downloader.py:792: [hint_c] assert preview["total_size"] == 0
+tests/test_downloader.py:794: [hint_c] def test_preview_multiple_files(self, downloader, tmp_path):
+tests/test_downloader.py:796: [hint_c] preview = downloader.preview_downloads(files, tmp_path)
+tests/test_downloader.py:797: [hint_c] assert preview["file_count"] == 3
+tests/test_downloader.py:798: [hint_c] assert preview["total_size"] == 1000 + 2000 + 3000
+tests/test_downloader.py:799: [hint_c] assert len(preview["files"]) == 3
+tests/test_downloader.py:801: [hint_c] def test_preview_shows_already_exists(self, downloader, sample_file, tmp_path):
+tests/test_downloader.py:802: [hint_c] """Preview detects when a file already exists on disk."""
+tests/test_downloader.py:807: [hint_c] preview = downloader.preview_downloads([sample_file], tmp_path, "flat")
+tests/test_downloader.py:808: [hint_c] assert preview["files"][0]["already_exists"] is True
+tests/test_downloader.py:810: [hint_c] def test_preview_shows_not_exists(self, downloader, sample_file, tmp_path):
+tests/test_downloader.py:811: [hint_c] """Preview correctly reports when file does not exist."""
+tests/test_downloader.py:812: [hint_c] preview = downloader.preview_downloads([sample_file], tmp_path, "flat")
+tests/test_downloader.py:813: [hint_c] assert preview["files"][0]["already_exists"] is False
+tests/test_downloader.py:815: [hint_c] def test_preview_with_experiment_organization(self, downloader, sample_file, tmp_path):
+tests/test_downloader.py:816: [hint_c] preview = downloader.preview_downloads([sample_file], tmp_path, "experiment")
+tests/test_downloader.py:817: [hint_c] assert "ENCSR133RZO" in preview["files"][0]["target_path"]
+tests/test_downloader.py:819: [hint_c] def test_preview_with_format_organization(self, downloader, sample_file, tmp_path):
+tests/test_downloader.py:820: [hint_c] preview = downloader.preview_downloads([sample_file], tmp_path, "format")
+tests/test_downloader.py:821: [hint_c] assert "/bed/" in preview["files"][0]["target_path"]
+tests/test_downloader.py:823: [hint_c] def test_preview_contains_all_fields(self, downloader, sample_file, tmp_path):
+tests/test_downloader.py:824: [hint_c] """Each preview entry contains all expected fields."""
+tests/test_downloader.py:825: [hint_c] preview = downloader.preview_downloads([sample_file], tmp_path, "flat")
+tests/test_downloader.py:826: [hint_c] entry = preview["files"][0]
+tests/test_downloader.py:835: [hint_c] def test_preview_total_size_human_readable(self, downloader, tmp_path):
+tests/test_downloader.py:836: [hint_c] """Preview total_size_human is a human-readable string."""
+tests/test_downloader.py:838: [hint_c] preview = downloader.preview_downloads([f], tmp_path)
+tests/test_downloader.py:839: [hint_c] assert preview["total_size_human"] == "1.0 MB"
+tests/test_packaging.py:14: [MCP] """mcp 2.x removed mcp.server.fastmcp, which the server imports at startup."""
+tests/test_server.py:5: [MCP] from encode_connector.server.main import mcp
+tests/test_skill_scripts.py:60: [hint_d] def encode_methyl_row(chrom="chr1", start=1000, end=1001, strand="+", coverage=10, methylation=50):
+tests/test_skill_scripts.py:65: [hint_d] def minimal_methyl_row(chrom="chr1", start=1000, end=1001, strand="+", coverage=10, methylation=0.5):
+tests/test_skill_scripts.py:122: [hint_d] write_lines(path, [encode_methyl_row(methylation=50), encode_methyl_row(start=1010, end=1011, methylation=99)])
+tests/test_skill_scripts.py:677: [hint_d] encode_methyl_row(methylation=10),
+tests/test_skill_scripts.py:678: [hint_d] encode_methyl_row(start=2000, end=2001, methylation=20),
+tests/test_skill_scripts.py:679: [hint_d] encode_methyl_row(start=3000, end=3001, methylation=150),
+tests/test_tool_responses.py:20: [MCP] from encode_connector.server.main import mcp
+tests/test_tool_responses.py:117: [MCP] # FastMCP stores title on the Tool object itself (not inside annotations)
+tests/test_tool_responses.py:444: [hint_c] """Tracking result must confirm success with tracking and publications keys."""
+tests/test_tool_responses.py:601: [hint_c] """Linking must confirm success with action, accession, and ref type."""
+tests/test_tool_responses.py:893: [MCP] from encode_connector.server.main import mcp as mcp_server
+tests/test_tool_responses.py:902: [MCP] async with lifespan(mcp_server):
+tests/test_tool_responses.py:1055: [hint_c] async def test_batch_download_dry_run_response(self):
+tests/test_tool_responses.py:1056: [hint_c] """Dry run must return preview with file_count, total_size, search_total, has_more."""
+tests/test_tool_responses.py:1065: [hint_c] mock_downloader.preview_downloads.return_value = {
+tests/test_tool_responses.py:1086: [hint_c] dry_run=True,
+tests/test_tool_responses.py:1091: [hint_c] assert "dry_run=False" in data["message"]
+tests/test_tool_responses.py:1131: [hint_c] dry_run=False,
+tests/test_tool_responses.py:1212: [hint_c] mock_downloader.preview_downloads.return_value = {
+tests/test_tool_responses.py:1233: [hint_c] async def test_batch_download_preview_keeps_the_search_note(self):
+tests/test_tool_responses.py:1241: [hint_c] mock_downloader.preview_downloads.return_value = {
+tests/test_tool_responses.py:1254: [hint_c] raw = await encode_batch_download(download_dir="/tmp/test", file_format="bed", dry_run=True)
+tests/test_tool_responses.py:1346: [hint_c] """Clear action must return success confirmation."""
+tests/test_tracker.py:750: [hint_b] """Cover bibtex key fallback when pmid and doi are empty."""
+tests/test_tracker.py:1231: [hint_b] def test_parse_uses_pipeline_title_fallback(self):
+tests/test_tracker.py:1232: [hint_b] """Cover fallback to pipeline_title when title is missing."""
+tests/test_tracker.py:1233: [hint_b] analyses = [{"pipeline_title": "Fallback Title", "pipeline_version": "1.0", "status": "released"}]
+tests/test_tracker.py:1235: [hint_b] assert pipelines[0]["title"] == "Fallback Title"

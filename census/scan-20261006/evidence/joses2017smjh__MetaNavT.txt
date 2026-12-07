@@ -1,0 +1,572 @@
+.frontend/webpack.config.mjs:3: [hint_b] config.resolve.fallback = {
+app/agent/citation_verify.py:88: [SLURM] paths = re.findall(r"[\w/]+\.(?:yaml|py|csv|sbatch|out|md|json|txt)", sent)
+app/agent/corrective.py:1: [hint_d] """Corrective RAG (CRAG): post-retrieval quality evaluation + corrective actions.
+app/agent/corrective.py:5: [hint_b] actions — query rewrite, knowledge refinement, or decomposition fallback.
+app/agent/retrieval_loop.py:139: [hint_d] iteration = 0
+app/agent/schemas.py:21: [hint_c] plan_id: str
+app/agent/schemas.py:24: [hint_c] requires_approval: Literal[True] = True
+app/agent/schemas.py:38: [hint_c] plan_id: str
+app/agent/schemas.py:47: [hint_c] requires_approval: Literal[True] = True
+app/agent/schemas.py:52: [hint_c] """Approval-gated spreadsheet aggregation and MATLAB chart plan."""
+app/agent/schemas.py:54: [hint_c] plan_id: str
+app/agent/schemas.py:67: [hint_c] requires_approval: Literal[True] = True
+app/api/routers/models.py:412: [hint_b] # fallback to URL in metadata (e.g. for websites)
+app/api/routers/plans.py:1: [hint_c] """Human-in-the-loop file plans: propose, approve, reject. Nothing moves without approval.
+app/api/routers/plans.py:5: [hint_c] POST /api/plans/{id}/approve    apply_plan(approved=True): the only code path that moves the file
+app/api/routers/plans.py:10: [hint_c] approve / reject is written before the action runs and updated with its
+app/api/routers/plans.py:32: [hint_c] from app.mcp.filesystem import ApprovalRequired, FilesystemTools
+app/api/routers/plans.py:43: [hint_c] plan_id: str
+app/api/routers/plans.py:46: [hint_c] status: str  # pending_approval | approved | applied | rejected
+app/api/routers/plans.py:73: [hint_c] return self.view(plan["plan_id"])
+app/api/routers/plans.py:75: [hint_c] def view(self, plan_id: str) -> PlanView:
+app/api/routers/plans.py:76: [hint_c] plan = self.tools.plans.get(plan_id)
+app/api/routers/plans.py:78: [hint_c] raise HTTPException(status_code=404, detail=f"unknown plan {plan_id}")
+app/api/routers/plans.py:79: [hint_c] decision = self.decisions.get(plan_id, {})
+app/api/routers/plans.py:84: [hint_c] elif plan.approved:
+app/api/routers/plans.py:85: [hint_c] status = "approved"
+app/api/routers/plans.py:87: [hint_c] status = "pending_approval"
+app/api/routers/plans.py:88: [hint_c] return PlanView(plan_id=plan.plan_id, src=plan.src, dst=plan.dst, status=status, created_at=plan.created_at,
+app/api/routers/plans.py:94: [hint_c] def decide(self, plan_id: str, action: str, actor: str, note: Optional[str]) -> PlanView:
+app/api/routers/plans.py:95: [hint_c] current = self.view(plan_id)
+app/api/routers/plans.py:97: [hint_c] raise HTTPException(status_code=409, detail=f"plan {plan_id} is already {current.status}")
+app/api/routers/plans.py:98: [hint_c] record = {"plan_id": plan_id, "src": current.src, "dst": current.dst, "action": action, "actor": actor, "note": note,
+app/api/routers/plans.py:105: [hint_c] self.decisions[plan_id] = record
+app/api/routers/plans.py:106: [hint_c] if action == "approve":
+app/api/routers/plans.py:108: [hint_c] result = self.tools.apply_plan(plan_id, approved=True)
+app/api/routers/plans.py:110: [hint_c] except ApprovalRequired as exc:  # cannot happen with approved=True; kept explicit
+app/api/routers/plans.py:122: [hint_c] return self.view(plan_id)
+app/api/routers/plans.py:140: [hint_c] plan_id TEXT NOT NULL,
+app/api/routers/plans.py:157: [hint_c] f"INSERT INTO {self.TABLE} (plan_id, src, dst, action, actor, note, decided_at, result, payload) "
+app/api/routers/plans.py:159: [hint_c] (record["plan_id"], record["src"], record["dst"], record["action"], record.get("actor"), record.get("note"),
+app/api/routers/plans.py:168: [hint_c] f"UPDATE {self.TABLE} SET result = %s, payload = %s WHERE plan_id = %s AND action = %s;",
+app/api/routers/plans.py:169: [hint_c] (record["result"], json.dumps(record), record["plan_id"], record["action"]),
+app/api/routers/plans.py:176: [hint_c] cur.execute(f"SELECT plan_id, src, dst, action, actor, decided_at, result FROM {self.TABLE} ORDER BY id DESC LIMIT %s;", (limit,))
+app/api/routers/plans.py:177: [hint_c] return [dict(zip(("plan_id", "src", "dst", "action", "actor", "decided_at", "result"), row)) for row in cur.fetchall()]
+app/api/routers/plans.py:182: [hint_c] tools = FilesystemTools(root=root)  # allow_apply stays False: only an explicit approval applies
+app/api/routers/plans.py:213: [hint_c] @r.get("/{plan_id}", response_model=PlanView)
+app/api/routers/plans.py:214: [hint_c] async def get_plan(plan_id: str, request: Request) -> PlanView:
+app/api/routers/plans.py:215: [hint_c] return _store(request).view(plan_id)
+app/api/routers/plans.py:218: [hint_c] @r.post("/{plan_id}/approve", response_model=PlanView)
+app/api/routers/plans.py:219: [hint_c] async def approve_plan(plan_id: str, request: Request, body: Decision | None = None) -> PlanView:
+app/api/routers/plans.py:221: [hint_c] return await run_in_threadpool(_store(request).decide, plan_id, "approve", body.actor, body.note)
+app/api/routers/plans.py:224: [hint_c] @r.post("/{plan_id}/reject", response_model=PlanView)
+app/api/routers/plans.py:225: [hint_c] async def reject_plan(plan_id: str, request: Request, body: Decision | None = None) -> PlanView:
+app/api/routers/plans.py:227: [hint_c] return await run_in_threadpool(_store(request).decide, plan_id, "reject", body.actor, body.note)
+app/api/routers/retrieve.py:1: [hint_d] """Retrieval-only API: the benchmarked pipeline over Postgres, typed.
+app/artifacts/manifest.py:5: [SLURM] This is the reproducibility pack a lab actually ships: config + sbatch +
+app/artifacts/manifest.py:27: [SLURM] ".sbatch": "env",
+app/artifacts/patch.py:3: [hint_c] propose never writes. apply requires approved=True, same as file moves.
+app/artifacts/pipeline.py:4: [hint_c] after approved=True.
+app/artifacts/pipeline.py:31: [hint_c] plan_id: str
+app/artifacts/pipeline.py:37: [hint_c] approved: bool = False
+app/artifacts/pipeline.py:42: [hint_c] "plan_id": self.plan_id,
+app/artifacts/pipeline.py:48: [hint_c] "status": "applied" if self.applied else "pending_approval",
+app/artifacts/pipeline.py:49: [hint_c] "note": "Destructive write. Call apply_artifact only after human approval.",
+app/artifacts/pipeline.py:112: [SLURM] elif lower.endswith(".sbatch"):
+app/artifacts/pipeline.py:162: [hint_c] plan_id=str(uuid.uuid4()),
+app/artifacts/visualization.py:5: [hint_c] recommendation, alternatives, and the approval/override checkpoint.
+app/artifacts/visualization.py:51: [hint_c] plan_id: str
+app/artifacts/visualization.py:67: [hint_c] status: str = "pending_approval"
+app/artifacts/visualization.py:68: [hint_c] approved: bool = False
+app/artifacts/visualization.py:73: [hint_c] "plan_id": self.plan_id,
+app/artifacts/visualization.py:340: [hint_c] return f"""% Generated by MetaNaviT after an approval-gated visualization plan.
+app/artifacts/visualization.py:443: [hint_c] "decision": "wait for approval or a chart override",
+app/artifacts/visualization.py:452: [hint_c] plan_id=str(uuid.uuid4()),
+app/database/vector_store_manager.py:177: [hint_b] else: # Fallback if DATABASE_NAME isn't on self for some reason
+app/database/vector_store_manager.py:324: [hint_b] # Fall back to basic search
+app/database/vector_store_manager.py:326: [hint_b] # If BM25 search failed or returned no results, try full-text search fallback
+app/database/vector_store_manager.py:328: [hint_b] # More powerful full-text search as fallback
+app/database/vector_store_manager.py:329: [hint_b] fallback_sql = sql.SQL("""
+app/database/vector_store_manager.py:339: [hint_b] cur.execute(fallback_sql, (query, query, limit))
+app/database/vector_store_manager.py:343: [hint_b] logger.info(f"Fallback full-text search successful, found {len(results)} results")
+app/engine/embeddings.py:9: [hint_b] It is a fallback, and results produced with it are labelled as such: set
+app/engine/loaders/file.py:167: [hint_b] "FILESERVER_URL_PREFIX is not set, fallback to http://localhost:8000/api/files"
+app/engine/sandbox/dry_run_manager.py:2: [hint_c] dry_run_manager.py
+app/engine/sandbox/dry_run_manager.py:4: [hint_c] Handles tracking and toggling of dry-run mode.
+app/engine/sandbox/dry_run_manager.py:5: [hint_c] This will later support approval-based transitions from dry-run to real execution.
+app/engine/sandbox/dry_run_manager.py:8: [hint_c] class DryRunManager:
+app/engine/sandbox/sandbox_env.py:5: [hint_c] Supports initialization, cleanup, and toggling between dry-run and active modes.
+app/engine/sandbox/sandbox_env.py:12: [hint_c] from app.engine.sandbox.dry_run_manager import DryRunManager
+app/engine/sandbox/sandbox_env.py:21: [hint_c] LOWER_DIR = "/"  # Root FS as lowerdir in dry-run
+app/engine/sandbox/sandbox_env.py:23: [hint_c] def setup_sandbox(dry_run: bool = True):
+app/engine/sandbox/sandbox_env.py:28: [hint_c] dry_run (bool): If True, activates dry-run mode; otherwise, sets up a writable sandbox.
+app/engine/sandbox/sandbox_env.py:36: [hint_c] if dry_run:
+app/engine/sandbox/sandbox_env.py:37: [hint_c] logger.info("Setting up sandbox in dry-run mode.")
+app/engine/sandbox/sandbox_env.py:38: [hint_c] print(f"[DEBUG] Mounting sandbox in dry-run mode:")
+app/engine/sandbox/sandbox_env.py:40: [hint_c] DryRunManager.activate()
+app/engine/sandbox/sandbox_env.py:44: [hint_c] DryRunManager.deactivate()
+app/engine/tools/python_exec.py:79: [hint_c] setup_sandbox(dry_run=False)
+app/eval/beir.py:1: [hint_d] """BEIR SciFact: an external benchmark with a published BM25 baseline.
+app/eval/beir.py:18: [hint_d] Rows form an explicit ablation chain (each row names its `parent`, and the
+app/eval/demo_export.py:34: [hint_c] from app.mcp.filesystem import ApprovalRequired, FilesystemTools
+app/eval/demo_export.py:116: [hint_d] result = index.retrieve(question.question, k=50, n=8)
+app/eval/demo_export.py:120: [hint_d] multi_query_retrieve(index, question.question, n=3, k=50).hits,
+app/eval/demo_export.py:313: [hint_c] tools.artifacts[prop.plan_id] = prop
+app/eval/demo_export.py:316: [hint_c] tools.apply_artifact(prop.plan_id, approved=False)
+app/eval/demo_export.py:317: [hint_c] except ApprovalRequired:
+app/eval/demo_export.py:319: [hint_c] applied = tools.apply_artifact(prop.plan_id, approved=True)
+app/eval/demo_export.py:328: [hint_c] "method": "plan → analyze → generate → execute → approve",
+app/eval/demo_export.py:334: [hint_c] "code_preview": "\n".join(prop.code.splitlines()[:18]),
+app/eval/demo_export.py:342: [hint_c] "label": "unapproved write blocked",
+app/eval/demo_export.py:344: [hint_c] "value": "ApprovalRequired" if blocked else "not blocked",
+app/eval/demo_export.py:347: [hint_c] "label": "approved temp write succeeds",
+app/eval/demo_export.py:360: [hint_c] "title": "Sandbox and approval gate",
+app/eval/demo_export.py:363: [hint_c] "question": "write an artifact, but do not mutate the tree without approval",
+app/eval/demo_export.py:388: [hint_d] rerank_n=8,
+app/eval/evidence.py:229: [hint_d] - Designed an LLM-free retrieval benchmark (frozen 61-file fixture, 136 scripted questions in eight categories whose answers and relevant paths are computed from the corpus registry) with paired-bootstrap confidence inte
+app/eval/evidence.py:230: [hint_b] - Measured hybrid BM25 + dense retrieval with reciprocal rank fusion and a cross-encoder reranker on the fixture and on BEIR SciFact: with real models, hybrid and the reranker beat BM25 with intervals above zero, and our
+app/eval/evidence.py:231: [hint_b,hint_d] - Ported the benchmarked pipeline into the production API as one parameterized Postgres query (pgvector top-k, full-text top-k, RRF in SQL, GIN + HNSW indexes) with a CI parity job that replays the gold set through the A
+app/eval/evidence.py:232: [hint_d] - Added an LLM answer evaluation with a validity gate: cited answers from a local model, deterministic citation and value checks, a two-model jury with position-swapped comparisons, and Cohen's kappa against exact-match 
+app/eval/evidence.py:243: [hint_c] **What is a prototype here versus production?** The measured, served pipeline is hybrid retrieval, the router, staleness Tier 1, the reranker configuration chosen from the SciFact sweep, and the approval-gated file plans
+app/eval/evidence.py:245: [hint_d] **Why did the router's number change?** The earlier README compared the routed row against plain RRF, which credited the reranker's share of the gain to the router. Against its real parent, the reranked hybrid, the route
+app/eval/evidence.py:247: [hint_b] **What did the reranker bug teach you?** Every "bge-rerank" row before M2 was a silent fallback because the code called a method the loaded model did not have and a broad except hid it. The fix was small; the lesson was 
+app/eval/evidence.py:251: [hint_d] **How do you know the numbers in the README are real?** Every benchmark block in the README is rendered from a committed results file by one command, and a test fails if the text drifts. Each results file records the com
+app/eval/evidence.py:253: [hint_d] **What did the LLM answer evaluation show?** The generator answered every simple-factual question with the gold value, which saturated the reference the judges are measured against: with a one-class reference Cohen's kap
+app/eval/figures.py:168: [hint_d] """Pipeline / query-trace / staleness cards. Numbers live in ablation.svg."""
+app/eval/figures.py:244: [hint_c] <text x="32" y="70" fill="{MUTED}" font-size="12" font-family="ui-sans-serif, system-ui, sans-serif">Hard iteration cap. Empty retrieval fails loud. Moves never execute without approval.</text>
+app/eval/figures.py:278: [hint_c] <text x="32" y="66" fill="{MUTED}" font-size="12" font-family="ui-sans-serif, system-ui, sans-serif">propose_move never executes. apply_plan is a no-op until approved=True.</text>
+app/eval/figures.py:283: [hint_c] <text x="48" y="196" fill="{GOLD}" font-size="12" font-family="ui-monospace, monospace">pending_approval</text>
+app/eval/figures.py:286: [hint_c] <text x="320" y="144" fill="{TEXT}" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">approved missing</text>
+app/eval/figures.py:287: [hint_c] <text x="320" y="196" fill="{PINK}" font-size="12" font-family="ui-monospace, monospace">ApprovalRequired</text>
+app/eval/figures.py:290: [hint_c] <text x="592" y="144" fill="{TEXT}" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">approved=True</text>
+app/eval/figures.py:346: [slurm_ident,hint_d] <text x="32" y="66" fill="{MUTED}" font-size="12" font-family="ui-sans-serif, system-ui, sans-serif">YAML, Slurm, .out logs, ablation CSV, two paper drafts, source, checkpoint sidecars. Hash f1ba0386…</text>
+app/eval/figures.py:351: [slurm_ident] <text x="273" y="124" text-anchor="middle" fill="{LAVENDER}" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">logs/ + slurm/</text>
+app/eval/figures.py:361: [hint_d] <text x="762" y="148" text-anchor="middle" fill="{MUTED}" font-size="11" font-family="ui-monospace, monospace">ablation.csv</text>
+app/eval/figures.py:398: [hint_c] <text x="157" y="180" text-anchor="middle" fill="{TEXT}" font-size="12" font-family="ui-sans-serif, system-ui, sans-serif">chat, files, approve</text>
+app/eval/gifs.py:213: [hint_c] (0, "1  propose_move", "logs/run_040.out\n-> archive/", "pending_approval", GOLD, False),
+app/eval/gifs.py:214: [hint_c] (1, "2  apply_plan", "approved missing", "ApprovalRequired", PINK, False),
+app/eval/gifs.py:215: [hint_c] (2, "3  apply_plan", "approved=True", "applied", SKY, True),
+app/eval/gifs.py:222: [hint_c] d.text((40, 100), "propose_move never writes. apply_plan is a no-op until approved=true.", fill=MUTED, font=_font(SANS, 13))
+app/eval/gifs.py:298: [hint_d] img = _chrome(_canvas(w, h), f"hard benchmark  /  {case_id}")
+app/eval/gifs.py:321: [hint_d] img = _chrome(_canvas(w, h), f"hard benchmark  /  {case_id}")
+app/eval/gifs.py:347: [hint_c] ("4  APPLY", "without approval -> blocked", "approved temp write -> applied", PINK),
+app/eval/gifs.py:372: [hint_c] """Spreadsheet schema → aggregation → approval → MATLAB chart."""
+app/eval/gifs.py:382: [hint_c] ("user input", "ApprovalRequired -> approve dot", PINK),
+app/eval/gifs.py:387: [hint_c] img = _chrome(_canvas(w, h), "local spreadsheet  /  approval-gated MATLAB")
+app/eval/gifs.py:412: [hint_c] d.text((530, 245), "chart waits for user approval", fill=(80, 80, 90), font=_font(MONO, 11))
+app/eval/harness.py:139: [hint_d] result = multi_query_retrieve(index, query, n=3, k=cfg.retrieve_k)
+app/eval/harness.py:235: [hint_d] SMALL_N = 30
+app/eval/harness.py:355: [hint_b] fallback = getattr(index, "reranker_fallback", None)
+app/eval/harness.py:356: [hint_b] if fallback:
+app/eval/harness.py:357: [hint_b] payload["reranker_fallback"] = fallback
+app/eval/harness.py:666: [hint_b] if row.get("reranker_fallback"):
+app/eval/harness.py:667: [hint_b] extra = f" (fallback={row['reranker_fallback']})"
+app/eval/index_loader.py:89: [hint_b] reranker_fallback = None
+app/eval/index_loader.py:93: [hint_b] reranker_fallback = None
+app/eval/index_loader.py:99: [hint_b] reranker_fallback = None if reranker_loaded else "overlap-listwise"
+app/eval/index_loader.py:105: [hint_b] reranker_fallback = None if reranker_loaded else "overlap"
+app/eval/index_loader.py:119: [hint_b] index.reranker_fallback = reranker_fallback
+app/eval/llm_eval.py:1: [hint_d] """M4: LLM answer evaluation with a validity gate (make bench-jury).
+app/eval/llm_eval.py:26: [hint_d] simple_factual (n = 80). Judge scores may be published only when kappa >=
+app/eval/llm_eval.py:78: [hint_d] TOP_N = 8
+app/eval/matlab_demo.py:1: [hint_c] """Generate the approval-gated spreadsheet → MATLAB demo artifact."""
+app/eval/matlab_demo.py:10: [hint_c] from app.mcp.filesystem import ApprovalRequired, FilesystemTools
+app/eval/matlab_demo.py:14: [hint_d] SOURCE = "bench/corpus/files/results/ablation.csv"
+app/eval/matlab_demo.py:25: [hint_c] tools.visualizations[plan.plan_id] = plan
+app/eval/matlab_demo.py:28: [hint_c] tools.apply_visualization(plan.plan_id, approved=False)
+app/eval/matlab_demo.py:29: [hint_c] except ApprovalRequired:
+app/eval/matlab_demo.py:32: [hint_c] plan.plan_id,
+app/eval/matlab_demo.py:33: [hint_c] approved=True,
+app/eval/matlab_demo.py:47: [hint_c] "value": "ApprovalRequired" if blocked else "not blocked",
+app/eval/matlab_demo.py:65: [hint_c] "method": "inspect → aggregate → recommend → user approve → MATLAB",
+app/eval/matlab_demo.py:67: [hint_c] "category": "synthetic (approval-gated artifact, not retrieval gold)",
+app/eval/matlab_demo.py:81: [hint_c] "code_preview": "\n".join(plan.matlab_code.splitlines()[:36]),
+app/eval/report.py:1: [hint_d] """Render the README's benchmark blocks from the committed baseline.
+app/eval/report.py:7: [hint_d] Every number the README and the demo page state about the fixture benchmark
+app/eval/report.py:43: [hint_d] ADDED_COMPONENTS = ("hybrid+rerank", "hybrid+rerank+router", FULL)  # the ablation chain after plain RRF
+app/eval/report.py:92: [hint_d] return f"Fixture benchmark: {len(rows)} configs (no {FULL} / {REFERENCE} rows to summarise)."
+app/graph/file_graph.py:18: [SLURM] r"(?:[\w.\-]+/)+[\w.\-]+\.(?:ya?ml|py|csv|md|out|sbatch|json|png|pdf)"
+app/graph/hipporag.py:114: [SLURM] if re.search(r"\b(slurm|job|launch(?:ed)?)\b", q) and suffix == ".sbatch":
+app/mcp/__init__.py:1: [hint_c] from app.mcp.filesystem import FilesystemTools, ApprovalRequired
+app/mcp/__init__.py:3: [hint_c] __all__ = ["FilesystemTools", "ApprovalRequired"]
+app/mcp/filesystem.py:9: [hint_c] Destructive writes never auto-fire: apply_* requires approved=true.
+app/mcp/filesystem.py:26: [hint_c] class ApprovalRequired(Exception):
+app/mcp/filesystem.py:27: [hint_c] def __init__(self, plan_id: str):
+app/mcp/filesystem.py:28: [hint_c] super().__init__(f"Plan {plan_id} requires human approval before apply_plan")
+app/mcp/filesystem.py:29: [hint_c] self.plan_id = plan_id
+app/mcp/filesystem.py:34: [hint_c] plan_id: str
+app/mcp/filesystem.py:38: [hint_c] approved: bool = False
+app/mcp/filesystem.py:144: [hint_c] plan_id=str(uuid.uuid4()),
+app/mcp/filesystem.py:149: [hint_c] self.plans[plan.plan_id] = plan
+app/mcp/filesystem.py:151: [hint_c] "plan_id": plan.plan_id,
+app/mcp/filesystem.py:154: [hint_c] "status": "pending_approval",
+app/mcp/filesystem.py:155: [hint_c] "note": "Destructive action. Call apply_plan only after human approval.",
+app/mcp/filesystem.py:158: [hint_c] def apply_plan(self, plan_id: str, approved: bool = False) -> dict:
+app/mcp/filesystem.py:159: [hint_c] plan = self.plans.get(plan_id)
+app/mcp/filesystem.py:161: [hint_c] raise KeyError(f"unknown plan {plan_id}")
+app/mcp/filesystem.py:163: [hint_c] return {"plan_id": plan_id, "status": "already_applied"}
+app/mcp/filesystem.py:164: [hint_c] if not (approved or self.allow_apply):
+app/mcp/filesystem.py:165: [hint_c] raise ApprovalRequired(plan_id)
+app/mcp/filesystem.py:166: [hint_c] plan.approved = True
+app/mcp/filesystem.py:172: [hint_c] return {"plan_id": plan_id, "status": "applied", "src": plan.src, "dst": plan.dst}
+app/mcp/filesystem.py:188: [hint_c] self.artifacts[prop.plan_id] = prop
+app/mcp/filesystem.py:191: [hint_c] def apply_artifact(self, plan_id: str, approved: bool = False) -> dict:
+app/mcp/filesystem.py:192: [hint_c] prop = self.artifacts.get(plan_id)
+app/mcp/filesystem.py:194: [hint_c] raise KeyError(f"unknown artifact {plan_id}")
+app/mcp/filesystem.py:196: [hint_c] return {"plan_id": plan_id, "status": "already_applied"}
+app/mcp/filesystem.py:197: [hint_c] if not (approved or self.allow_apply):
+app/mcp/filesystem.py:198: [hint_c] raise ApprovalRequired(plan_id)
+app/mcp/filesystem.py:206: [hint_c] prop.approved = True
+app/mcp/filesystem.py:209: [hint_c] "plan_id": plan_id,
+app/mcp/filesystem.py:221: [hint_c] plan_id = str(uuid.uuid4())
+app/mcp/filesystem.py:223: [hint_c] self.patches[plan_id] = patch
+app/mcp/filesystem.py:225: [hint_c] "plan_id": plan_id,
+app/mcp/filesystem.py:227: [hint_c] "status": "pending_approval",
+app/mcp/filesystem.py:229: [hint_c] "note": "Call apply_patch only after human approval. Never auto-applies.",
+app/mcp/filesystem.py:232: [hint_c] def apply_patch(self, plan_id: str, approved: bool = False) -> dict:
+app/mcp/filesystem.py:235: [hint_c] patch = self.patches.get(plan_id)
+app/mcp/filesystem.py:237: [hint_c] raise KeyError(f"unknown patch {plan_id}")
+app/mcp/filesystem.py:238: [hint_c] if not (approved or self.allow_apply):
+app/mcp/filesystem.py:239: [hint_c] raise ApprovalRequired(plan_id)
+app/mcp/filesystem.py:243: [hint_c] return {"plan_id": plan_id, "status": "applied", "path": patch.path}
+app/mcp/filesystem.py:257: [hint_c] report["preview"] = rows[:5]
+app/mcp/filesystem.py:282: [hint_c] self.visualizations[plan.plan_id] = plan
+app/mcp/filesystem.py:287: [hint_c] plan_id: str,
+app/mcp/filesystem.py:288: [hint_c] approved: bool = False,
+app/mcp/filesystem.py:295: [hint_c] plan = self.visualizations.get(plan_id)
+app/mcp/filesystem.py:297: [hint_c] raise KeyError(f"unknown visualization {plan_id}")
+app/mcp/filesystem.py:300: [hint_c] "plan_id": plan_id,
+app/mcp/filesystem.py:305: [hint_c] if not (approved or self.allow_apply):
+app/mcp/filesystem.py:306: [hint_c] raise ApprovalRequired(plan_id)
+app/mcp/filesystem.py:340: [hint_c] plan.approved = True
+app/mcp/filesystem.py:348: [hint_c] "plan_id": plan_id,
+app/mcp/filesystem.py:434: [hint_c] "description": "Apply a move plan. Requires approved=true from a human.",
+app/mcp/filesystem.py:438: [hint_c] "plan_id": {"type": "string"},
+app/mcp/filesystem.py:439: [hint_c] "approved": {"type": "boolean", "default": False},
+app/mcp/filesystem.py:441: [hint_c] "required": ["plan_id"],
+app/mcp/filesystem.py:464: [hint_c] "description": "Write a proposed artifact. Requires approved=true. Refuses failed sandbox runs.",
+app/mcp/filesystem.py:468: [hint_c] "plan_id": {"type": "string"},
+app/mcp/filesystem.py:469: [hint_c] "approved": {"type": "boolean", "default": False},
+app/mcp/filesystem.py:471: [hint_c] "required": ["plan_id"],
+app/mcp/filesystem.py:489: [hint_c] "description": "Apply a patch plan. Requires approved=true.",
+app/mcp/filesystem.py:493: [hint_c] "plan_id": {"type": "string"},
+app/mcp/filesystem.py:494: [hint_c] "approved": {"type": "boolean", "default": False},
+app/mcp/filesystem.py:496: [hint_c] "required": ["plan_id"],
+app/mcp/filesystem.py:510: [hint_c] "description": "Profile spreadsheet columns and return a five-row preview. Never writes.",
+app/mcp/filesystem.py:541: [hint_c] "description": "After user approval/override, write MATLAB code and optionally render the chart.",
+app/mcp/filesystem.py:545: [hint_c] "plan_id": {"type": "string"},
+app/mcp/filesystem.py:546: [hint_c] "approved": {"type": "boolean", "default": False},
+app/mcp/filesystem.py:558: [hint_c] "required": ["plan_id"],
+app/mcp/filesystem.py:582: [hint_c] arguments["plan_id"], approved=bool(arguments.get("approved", False))
+app/mcp/filesystem.py:590: [hint_c] arguments["plan_id"], approved=bool(arguments.get("approved", False))
+app/mcp/filesystem.py:596: [hint_c] arguments["plan_id"], approved=bool(arguments.get("approved", False))
+app/mcp/filesystem.py:613: [hint_c] arguments["plan_id"],
+app/mcp/filesystem.py:614: [hint_c] approved=bool(arguments.get("approved", False)),
+app/mcp/server.py:4: [hint_c] collect_run_artifact, propose_artifact / patch. apply_* requires approved=true.
+app/mcp/server.py:17: [MCP] class MCPServer:
+app/mcp/server.py:38: [MCP] if method == "tools/call":
+app/mcp/server.py:72: [MCP] server = MCPServer(tools)
+app/mcp/server_sdk.py:8: [hint_c] kept for clients pinned to its 2024-11-05 framing. The approval gate is
+app/mcp/server_sdk.py:9: [hint_c] unchanged: apply_* refuses without approved=true.
+app/mcp/server_sdk.py:23: [MCP] from mcp.server.mcpserver import MCPServer
+app/mcp/server_sdk.py:24: [hint_c] from app.mcp.filesystem import ApprovalRequired, FilesystemTools
+app/mcp/server_sdk.py:27: [MCP] def build_server(root: str | Path, name: str = "metanavit-filesystem") -> MCPServer:
+app/mcp/server_sdk.py:29: [MCP,hint_c] server = MCPServer(name=name, instructions="Search, read and propose changes to a research file tree. apply_* needs approved=true.")
+app/mcp/server_sdk.py:37: [hint_c] except ApprovalRequired as exc:
+app/mcp/server_sdk.py:38: [hint_c] return {"error": "approval_required", "plan_id": exc.plan_id, "detail": str(exc)}
+app/mcp/server_sdk.py:79: [MCP] def _register(server: MCPServer, name: str, spec: dict[str, Any], handler) -> None:
+app/multimodal/colpali.py:95: [hint_b] """Fallback page image when poppler/pdf2image is not installed."""
+app/retrieval/adaptive.py:7: [hint_d] This is a latency optimisation, not an accuracy change — on the gold set
+app/retrieval/adaptive.py:49: [SLURM] re.compile(r"\.yaml|\.py|\.csv|\.sbatch|\.out", re.I),
+app/retrieval/bm25.py:12: [hint_d] stemming. Opt-in, used by the external SciFact benchmark so our BM25 is
+app/retrieval/embedders.py:48: [hint_d] sign = 1.0 if digest[4] & 1 else -1.0
+app/retrieval/rerank.py:79: [SLURM] "is_code": 1.0 if ext in {"py", "js", "java", "sbatch", "sh"} else 0.0,
+app/retrieval/rerank.py:102: [hint_d] ablation runnable in CI and produces a teacher signal for distillation tests.
+app/retrieval/router.py:31: [SLURM] | [\w.\-]+\.(?:ya?ml|jsonl?|py|md|txt|out|sbatch|csv|pdf|ckpt|pt|png)
+app/retrieval/router.py:40: [hint_d] r"how many|which run|which ablation|lowest|highest|average|mean|"
+app/rl/grpo.py:4: [hint_b] If GRPO collapses (Lazy Likelihood Displacement), fall back to PPO — not wired here.
+app/settings.py:13: [hint_b] the CI / docker-compose default, labelled as a fallback)
+bench/corpus/build.py:18: [hint_d] ABLATIONS,
+bench/corpus/build.py:67: [slurm_ident] Snapshot of a heterogeneous experiment tree: YAML configs, Slurm scripts,
+bench/corpus/build.py:68: [hint_d] `.out` logs, ablation CSVs, paper drafts, Python modules, checkpoint metadata.
+bench/corpus/build.py:112: [slurm_ident] return f"""Slurm job for run {run.run_id}
+bench/corpus/build.py:123: [SLURM] #SBATCH --job-name=run_{run.run_id:03d}
+bench/corpus/build.py:124: [SLURM] #SBATCH --gres=gpu:1
+bench/corpus/build.py:125: [SLURM] #SBATCH --time=04:00:00
+bench/corpus/build.py:137: [SLURM] "produced_by": f"slurm/run_{run.run_id:03d}.sbatch",
+bench/corpus/build.py:166: [slurm_ident] dump(run.slurm_path, _sbatch_for(run), mtime=1_710_000_000 + run.run_id)
+bench/corpus/build.py:172: [hint_d] buf, fieldnames=["ablation", "encoder", "fusion", "val_rmse", "run_id"]
+bench/corpus/build.py:175: [hint_d] for row in ABLATIONS:
+bench/corpus/build.py:178: [hint_d] "ablation": row.name,
+bench/corpus/build.py:185: [hint_d] dump("results/ablation.csv", buf.getvalue(), mtime=1_710_300_000)
+bench/corpus/build.py:197: [hint_d] n = 0
+bench/corpus/build.py:226: [slurm_ident] [cfg, run.slurm_path],
+bench/corpus/build.py:308: [hint_d] "which ablation had the lowest val RMSE",
+bench/corpus/build.py:310: [hint_d] ["results/ablation.csv", best.config_path],
+bench/corpus/build.py:317: [hint_d] [worst.config_path, "results/ablation.csv"],
+bench/corpus/build.py:329: [hint_d] ["configs/run_047.yaml", "configs/run_045.yaml", "results/ablation.csv"],
+bench/corpus/build.py:345: [hint_d] "which ablation is worse, fusion_off_resnet or fusion_on_resnet",
+bench/corpus/build.py:347: [hint_d] ["results/ablation.csv"],
+bench/corpus/build.py:405: [hint_d] "how many ablations are listed",
+bench/corpus/build.py:406: [hint_d] str(len(ABLATIONS)),
+bench/corpus/build.py:407: [hint_d] ["results/ablation.csv"],
+bench/corpus/build.py:431: [slurm_ident] "which slurm script launched the lowest-RMSE run and what encoder did it use",
+bench/corpus/build.py:432: [slurm_ident] f"{best.slurm_path}; {best.encoder}",
+bench/corpus/build.py:433: [slurm_ident] [best.slurm_path, best.config_path],
+bench/corpus/build.py:462: [hint_d] "where is the ablation table that lists fusion_off_dino and what RMSE does it show",
+bench/corpus/build.py:463: [hint_d] "results/ablation.csv; 0.0568",
+bench/corpus/build.py:464: [hint_d] ["results/ablation.csv"],
+bench/corpus/build.py:533: [SLURM] "find slurm/run_040.sbatch",
+bench/corpus/build.py:534: [SLURM] "file slurm/run_040.sbatch",
+bench/corpus/build.py:535: [SLURM] ["slurm/run_040.sbatch"],
+bench/corpus/build.py:539: [hint_d] "show me results/ablation.csv",
+bench/corpus/build.py:540: [hint_d] "file results/ablation.csv",
+bench/corpus/build.py:541: [hint_d] ["results/ablation.csv"],
+bench/corpus/build.py:569: [SLURM] "--num_pairs=3 in slurm/run_047.sbatch",
+bench/corpus/build.py:571: [SLURM] ["slurm/run_047.sbatch"],
+bench/corpus/build.py:601: [slurm_ident] "where are slurm job scripts for the depth runs",
+bench/corpus/build.py:602: [slurm_ident] "slurm/",
+bench/corpus/build.py:603: [slurm_ident] [r.slurm_path for r in RUNS[:4]],
+bench/corpus/registry.py:44: [slurm_ident] def slurm_path(self) -> str:
+bench/corpus/registry.py:45: [SLURM] return f"slurm/run_{self.run_id:03d}.sbatch"
+bench/corpus/registry.py:84: [hint_d] version=1,
+bench/corpus/registry.py:97: [hint_d] version=1,
+bench/corpus/registry.py:110: [hint_d] version=1,
+bench/corpus/registry.py:117: [hint_d] class AblationRow:
+bench/corpus/registry.py:125: [hint_d] ABLATIONS: list[AblationRow] = [
+bench/corpus/registry.py:126: [hint_d] AblationRow("fusion_off_resnet", "resnet50", False, 0.0612, 40),
+bench/corpus/registry.py:127: [hint_d] AblationRow("fusion_on_resnet", "resnet50", True, 0.0588, 41),
+bench/corpus/registry.py:128: [hint_d] AblationRow("fusion_off_dino", "dinov2", False, 0.0568, 45),
+bench/corpus/registry.py:129: [hint_d] AblationRow("fusion_on_dino", "dinov2", True, 0.0542, 46),
+bench/corpus/registry.py:130: [hint_d] AblationRow("dino_3pair_fusion", "dinov2", True, 0.0521, 47),
+bench/corpus/registry.py:131: [hint_d] AblationRow("clip_fusion", "clip", True, 0.0595, 44),
+bench/corpus/registry.py:132: [hint_d] AblationRow("resnet_3pair", "resnet50", True, 0.0571, 42),
+bench/corpus/registry.py:133: [hint_d] AblationRow("dino_1pair", "dinov2", True, 0.0548, 52),
+doc/demo/traces.js:586: [slurm_ident] "title": "Best run to Slurm script and encoder",
+doc/demo/traces.js:589: [slurm_ident] "question": "which slurm script launched the lowest-RMSE run and what encoder did it use",
+doc/demo/traces.js:591: [SLURM] "gold_answer": "slurm/run_047.sbatch; dinov2",
+doc/demo/traces.js:593: [SLURM] "slurm/run_047.sbatch",
+doc/demo/traces.js:617: [hint_d] "path": "results/ablation.csv",
+doc/demo/traces.js:666: [SLURM] "path": "slurm/run_055.sbatch",
+doc/demo/traces.js:673: [SLURM] "path": "slurm/run_053.sbatch",
+doc/demo/traces.js:680: [SLURM] "path": "slurm/run_048.sbatch",
+doc/demo/traces.js:687: [SLURM] "path": "slurm/run_049.sbatch",
+doc/demo/traces.js:694: [SLURM] "path": "slurm/run_047.sbatch",
+doc/demo/traces.js:701: [SLURM] "path": "slurm/run_054.sbatch",
+doc/demo/traces.js:1425: [slurm_ident] "title": "Exact flag inside a Slurm path",
+doc/demo/traces.js:1428: [SLURM] "question": "--num_pairs=3 in slurm/run_047.sbatch",
+doc/demo/traces.js:1432: [SLURM] "slurm/run_047.sbatch"
+doc/demo/traces.js:1441: [SLURM] "path": "slurm/run_047.sbatch",
+doc/demo/traces.js:1483: [SLURM] "path": "slurm/run_042.sbatch",
+doc/demo/traces.js:1490: [SLURM] "path": "slurm/run_044.sbatch",
+doc/demo/traces.js:1504: [SLURM] "path": "slurm/run_047.sbatch",
+doc/demo/traces.js:1546: [SLURM] "path": "slurm/run_042.sbatch",
+doc/demo/traces.js:1553: [SLURM] "path": "slurm/run_044.sbatch",
+doc/demo/traces.js:1634: [hint_c] "method": "plan \u2192 analyze \u2192 generate \u2192 execute \u2192 approve",
+doc/demo/traces.js:1682: [hint_c] "code_preview": "# goal: reproduce run 47 from the paper\n# citations:\n#   configs/run_047.yaml [0:256]\n#   paper/draft_v2.md [0:296]\n#   src/trellis_wires.py [0:217]\n#   src/fusion.py [0:286]\n\nLR = 0.0003\nENCODER
+doc/demo/traces.js:1718: [hint_c] "title": "Sandbox and approval gate",
+doc/demo/traces.js:1721: [hint_c] "question": "write an artifact, but do not mutate the tree without approval",
+doc/demo/traces.js:1727: [hint_c] "label": "unapproved write blocked",
+doc/demo/traces.js:1729: [hint_c] "value": "ApprovalRequired"
+doc/demo/traces.js:1732: [hint_c] "label": "approved temp write succeeds",
+doc/demo/traces.js:1750: [hint_c] "method": "inspect \u2192 aggregate \u2192 recommend \u2192 user approve \u2192 MATLAB",
+doc/demo/traces.js:1752: [hint_c] "category": "synthetic (approval-gated artifact, not retrieval gold)",
+doc/demo/traces.js:1755: [hint_d] "bench/corpus/files/results/ablation.csv"
+doc/demo/traces.js:1803: [hint_c] "decision": "wait for approval or a chart override"
+doc/demo/traces.js:1812: [hint_c,hint_d] "code_preview": "% Generated by MetaNaviT after an approval-gated visualization plan.\n% Source: bench/corpus/files/results/ablation.csv\nscript_dir = fileparts(mfilename('fullpath'));\nrepo_root = fileparts(fileparts(sc
+doc/demo/traces.js:1831: [hint_c] "value": "ApprovalRequired"
+lib/tom-select/tom-select.complete.min.js:50: [hint_d] return 1===i?function(e){return l(t[0],e)}:"and"===e.options.conjunction?function(e){for(var s,n=0,o=0;n<i;n++){if((s=l(t[n],e))<=0)return 0
+lib/vis-9.1.2/vis-network.min.js:26: [hint_d] !function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"function"==typeof define&&define.amd?define(["exports"],e):e((t="undefined"!=typeof globalThis?globalThis:t||self).vis=t.vis||{})}(this,(fun
+lib/vis-9.1.2/vis-network.min.js:28: [hint_d] ᠎"[t]()||Ap&&Rp[t].name!==t}))}("trim")},{trim:function(){return Lp(this)}});var Hp=Tn("String").trim,Wp=J,qp=Hp,Vp=String.prototype,Up=function(t){var e=t.trim;return"string"==typeof t||t===Vp||Wp(Vp,t)&&e===Vp.trim?qp:
+public/ffmpeg/ffmpeg-core.js:8: [hint_d] var Module=typeof createFFmpegCore!="undefined"?createFFmpegCore:{};var readyPromiseResolve,readyPromiseReject;Module["ready"]=new Promise((resolve,reject)=>{readyPromiseResolve=resolve;readyPromiseReject=reject});const 
+scripts/deploy.sh:62: [hint_d] conda create -n $ENV_NAME python=3.11 -y
+scripts/deploy.sh:396: [hint_d] Version=1.0
+scripts/run_benchmarks.sh:13: [hint_d] # Run benchmarks
+scripts/run_benchmarks.sh:14: [hint_d] python3 -m tests.benchmark_tests.misc_tests.misc_tests
+scripts/run_benchmarks.sh:15: [hint_d] python3 -m tests.benchmark_tests.search_tests.test_search
+scripts/run_benchmarks.sh:16: [hint_d] python -m tests.benchmark_tests.file_system_tests.test_organization
+scripts/run_benchmarks.sh:17: [hint_d] python -m tests.benchmark_tests.time_tests.test_time_queries
+scripts/run_benchmarks.sh:18: [hint_d] python -m tests.benchmark_tests.test_code_capability
+scripts/setup_models.sh:2: [SLURM] #SBATCH --job-name=metanavit-setup
+scripts/setup_models.sh:3: [SLURM] #SBATCH --partition=gpu
+scripts/setup_models.sh:4: [SLURM] #SBATCH --gres=gpu:1
+scripts/setup_models.sh:5: [SLURM] #SBATCH --mem=32G
+scripts/setup_models.sh:6: [SLURM] #SBATCH --time=01:00:00
+scripts/setup_models.sh:7: [SLURM] #SBATCH --output=setup_models_%j.log
+scripts/setup_models.sh:11: [SLURM] #   Interactive: srun --partition=gpu --gres=gpu:1 --mem=32G --time=1:00:00 --pty bash scripts/setup_models.sh
+scripts/setup_models.sh:12: [SLURM] #   Batch:       sbatch scripts/setup_models.sh
+scripts/setup_models.sh:21: [hint_a] if nvidia-smi -L 2>/dev/null; then
+scripts/setup_models.sh:25: [SLURM] echo "  srun --partition=gpu --gres=gpu:1 --mem=32G --time=1:00:00 --pty bash scripts/setup_models.sh"
+tests/api/test_plans.py:1: [hint_c] """Approve / reject plans: nothing moves without an approval, every decision is logged."""
+tests/api/test_plans.py:58: [hint_c] def test_propose_reject_and_approve_with_a_log(client, corpus):
+tests/api/test_plans.py:62: [hint_c] assert plan["status"] == "pending_approval" and (corpus / "configs" / "run_047.yaml").exists()  # nothing moved
+tests/api/test_plans.py:65: [hint_c] assert [p["plan_id"] for p in listed] == [plan["plan_id"]]
+tests/api/test_plans.py:67: [hint_c] rejected = client.post(f"/api/plans/{plan['plan_id']}/reject", json={"actor": "jose", "note": "keep it"}).json()
+tests/api/test_plans.py:70: [hint_c] assert client.post(f"/api/plans/{plan['plan_id']}/approve").status_code == 409  # decided plans are final
+tests/api/test_plans.py:73: [hint_c] approved = client.post(f"/api/plans/{second['plan_id']}/approve", json={"actor": "jose"}).json()
+tests/api/test_plans.py:74: [hint_c] assert approved["status"] == "applied"
+tests/api/test_plans.py:78: [hint_c] actions = [(row["plan_id"] == plan["plan_id"], row["action"], row["result"]) for row in log]
+tests/api/test_plans.py:80: [hint_c] assert (False, "approve", "pending") in actions and (False, "approve", "applied") in actions
+tests/api/test_plans.py:87: [hint_c] assert client.post("/api/plans/nope/approve").status_code == 404
+tests/api/test_plans.py:94: [hint_c] resp = client.post(f"/api/plans/{plan['plan_id']}/approve")
+tests/benchmark_tests/common/utils.py:2: [hint_d] Benchmark Test Utilities Module
+tests/benchmark_tests/common/utils.py:4: [hint_d] This module provides common utility functions for the benchmark testing framework,
+tests/benchmark_tests/common/utils.py:5: [hint_d] particularly focused on test case setup, tool call handling, and evaluation support.
+tests/benchmark_tests/common/utils.py:7: [hint_d] The utilities here support various benchmark test categories including:
+tests/benchmark_tests/common/utils.py:11: [hint_d] - Tool use evaluation
+tests/benchmark_tests/common/utils.py:117: [hint_d] def write_results_to_csv(results: Dict, filename: str="benchmark_results.csv"):
+tests/benchmark_tests/data_transformation_tests/test_transformation.py:21: [hint_d] from tests.benchmark_tests.common.eval_llm import EvalLLM_4Bit
+tests/benchmark_tests/data_transformation_tests/test_transformation.py:22: [hint_d] from tests.benchmark_tests.common.utils import load_test_cases, convert_registry_to_tool_call, convert_test_case_tool_calls, write_results_to_csv
+tests/benchmark_tests/data_transformation_tests/test_transformation.py:23: [hint_d] from tests.benchmark_tests.run_eval import get_chat_response
+tests/benchmark_tests/data_transformation_tests/test_transformation.py:42: [hint_d] """Initialize evaluation metrics"""
+tests/benchmark_tests/data_transformation_tests/test_transformation.py:46: [hint_d] evaluation_steps=[
+tests/benchmark_tests/data_transformation_tests/test_transformation.py:52: [hint_d] evaluation_params=[LLMTestCaseParams.INPUT, LLMTestCaseParams.ACTUAL_OUTPUT],
+tests/benchmark_tests/data_transformation_tests/test_transformation.py:59: [hint_d] evaluation_steps=[
+tests/benchmark_tests/data_transformation_tests/test_transformation.py:65: [hint_d] evaluation_params=[LLMTestCaseParams.INPUT, LLMTestCaseParams.ACTUAL_OUTPUT],
+tests/benchmark_tests/data_transformation_tests/test_transformation.py:79: [hint_d] Run evaluation for data transformation test cases.
+tests/benchmark_tests/data_transformation_tests/test_transformation.py:82: [hint_d] 1. Initializes evaluation metrics (extraction quality, format quality, task completion)
+tests/benchmark_tests/data_transformation_tests/test_transformation.py:86: [hint_d] 5. Creates evaluation cases with context and tool calls
+tests/benchmark_tests/data_transformation_tests/test_transformation.py:112: [hint_d] # Create evaluation case
+tests/benchmark_tests/file_system_tests/test_organization.py:24: [hint_d] from tests.benchmark_tests.common.eval_llm import EvalLLM_4Bit
+tests/benchmark_tests/file_system_tests/test_organization.py:25: [hint_d] from tests.benchmark_tests.common.utils import load_test_cases, convert_registry_to_tool_call, convert_test_case_tool_calls, write_results_to_csv
+tests/benchmark_tests/file_system_tests/test_organization.py:26: [hint_d] from tests.benchmark_tests.run_eval import get_chat_response
+tests/benchmark_tests/file_system_tests/test_organization.py:51: [hint_d] """Initialize evaluation metrics"""
+tests/benchmark_tests/file_system_tests/test_organization.py:55: [hint_d] evaluation_steps=[
+tests/benchmark_tests/file_system_tests/test_organization.py:63: [hint_d] evaluation_params=[LLMTestCaseParams.INPUT, LLMTestCaseParams.ACTUAL_OUTPUT],
+tests/benchmark_tests/file_system_tests/test_organization.py:70: [hint_d] evaluation_steps=[
+tests/benchmark_tests/file_system_tests/test_organization.py:75: [hint_d] evaluation_params=[LLMTestCaseParams.INPUT, LLMTestCaseParams.ACTUAL_OUTPUT],
+tests/benchmark_tests/file_system_tests/test_organization.py:89: [hint_d] Run evaluation for all file system organization test cases.
+tests/benchmark_tests/file_system_tests/test_organization.py:92: [hint_d] 1. Initializes evaluation metrics (relevancy, task completion)
+tests/benchmark_tests/file_system_tests/test_organization.py:96: [hint_d] 5. Creates evaluation cases with context and tool calls
+tests/benchmark_tests/file_system_tests/test_organization.py:109: [hint_d] c. Create evaluation case
+tests/benchmark_tests/imagedataset.py:2: [hint_d] LLaVA Model Evaluation Script with DeepEval
+tests/benchmark_tests/imagedataset.py:9: [hint_d] 5. Generates visual benchmarks and analysis reports
+tests/benchmark_tests/imagedataset.py:39: [hint_d] REPORT_PATH = os.path.join(RESULTS_DIR, "llava_evaluation_report.txt")
+tests/benchmark_tests/imagedataset.py:40: [hint_d] BENCHMARK_IMG_PATH = os.path.join(RESULTS_DIR, "benchmark_results.png")
+tests/benchmark_tests/imagedataset.py:47: [hint_d] """DeepEval compatible Mistral-7B LLM for evaluation"""
+tests/benchmark_tests/imagedataset.py:50: [hint_d] # Use Mistral 7B model for evaluation
+tests/benchmark_tests/imagedataset.py:53: [hint_d] print("Using GPU for evaluation model")
+tests/benchmark_tests/imagedataset.py:56: [hint_d] print("Using CPU for evaluation model (this may be slow)")
+tests/benchmark_tests/imagedataset.py:59: [hint_d] # Load model from Ollama for evaluation
+tests/benchmark_tests/imagedataset.py:69: [hint_d] return "Error generating evaluation response"
+tests/benchmark_tests/imagedataset.py:80: [hint_d] """Handles dataset loading, model inference and evaluation"""
+tests/benchmark_tests/imagedataset.py:190: [hint_d] print(f"Selected {len(samples)} images for evaluation from topic '{topic}'")
+tests/benchmark_tests/imagedataset.py:280: [hint_d] Dictionary of evaluation results
+tests/benchmark_tests/imagedataset.py:288: [hint_d] evaluation_steps=[
+tests/benchmark_tests/imagedataset.py:325: [hint_d] Generate evaluation report and visualizations
+tests/benchmark_tests/imagedataset.py:330: [hint_d] results: Evaluation results
+tests/benchmark_tests/imagedataset.py:334: [hint_d] f.write("# LLaVA-13B Evaluation Report\n\n")
+tests/benchmark_tests/imagedataset.py:367: [hint_d] f.write("Evaluation Results:\n\n")
+tests/benchmark_tests/imagedataset.py:374: [hint_d] print(f"Evaluation report saved to: {REPORT_PATH}")
+tests/benchmark_tests/imagedataset.py:380: [hint_d] """Generate benchmark visualizations from evaluation results"""
+tests/benchmark_tests/imagedataset.py:406: [hint_d] plt.xticks(rotation=45)
+tests/benchmark_tests/imagedataset.py:410: [hint_d] plt.savefig(BENCHMARK_IMG_PATH)
+tests/benchmark_tests/imagedataset.py:411: [hint_d] print(f"Benchmark visualization saved to: {BENCHMARK_IMG_PATH}")
+tests/benchmark_tests/imagedataset.py:457: [hint_d] print("Evaluation complete!")
+tests/benchmark_tests/misc_tests/__init__.py:2: [hint_c,hint_d] test_cases = [Golden(input='What advancements in AI methods enhance digital file organization, metadata extraction, and semantic search systems? Use the query engine.', actual_output=None, expected_output='Recent advance
+tests/benchmark_tests/misc_tests/misc_tests.py:15: [hint_d] from tests.benchmark_tests.common.eval_llm import EvalLLM_4Bit
+tests/benchmark_tests/misc_tests/misc_tests.py:16: [hint_d] from tests.benchmark_tests.common.utils import write_results_to_csv, convert_registry_to_tool_call, get_tool_call_registry
+tests/benchmark_tests/misc_tests/misc_tests.py:17: [hint_d] from tests.benchmark_tests.run_eval import get_chat_response
+tests/benchmark_tests/misc_tests/misc_tests.py:29: [hint_d] """Initialize evaluation metrics"""
+tests/benchmark_tests/run_eval.py:7: [hint_d] from tests.benchmark_tests.common.eval_llm import EvalLLM_4Bit
+tests/benchmark_tests/run_eval.py:10: [hint_d] LLM Response Evaluation Script
+tests/benchmark_tests/run_eval.py:12: [hint_d] This script is intended to act as an example starting point for people to start writing their benchmarks.
+tests/benchmark_tests/run_eval.py:20: [hint_d] # Test cases define expected inputs/outputs for evaluation
+tests/benchmark_tests/run_eval.py:57: [hint_d] eval_llm: Language model for evaluation
+tests/benchmark_tests/run_eval.py:62: [hint_d] # Initialize relevancy metric with evaluation model
+tests/benchmark_tests/search_tests/test_search.py:13: [hint_d] from tests.benchmark_tests.common.eval_llm import EvalLLM_4Bit
+tests/benchmark_tests/search_tests/test_search.py:14: [hint_d] from tests.benchmark_tests.common.utils import load_test_cases, convert_registry_to_tool_call, convert_test_case_tool_calls, write_results_to_csv
+tests/benchmark_tests/search_tests/test_search.py:15: [hint_d] from tests.benchmark_tests.run_eval import get_chat_response
+tests/benchmark_tests/search_tests/test_search.py:32: [hint_d] """Initialize evaluation metrics"""
+tests/benchmark_tests/search_tests/test_search.py:42: [hint_d] Run evaluation for all file system organization test cases.
+tests/benchmark_tests/search_tests/test_search.py:45: [hint_d] 1. Initializes evaluation metrics (relevancy, task completion)
+tests/benchmark_tests/search_tests/test_search.py:49: [hint_d] 5. Creates evaluation cases with context and tool calls
+tests/benchmark_tests/search_tests/test_search.py:62: [hint_d] c. Create evaluation case
+tests/benchmark_tests/summarization_tests/test_summarization.py:25: [hint_d] from tests.benchmark_tests.common.eval_llm import EvalLLM_4Bit
+tests/benchmark_tests/summarization_tests/test_summarization.py:26: [hint_d] from tests.benchmark_tests.run_eval import get_chat_response
+tests/benchmark_tests/summarization_tests/test_summarization.py:27: [hint_d] from tests.benchmark_tests.common.utils import write_results_to_csv
+tests/benchmark_tests/summarization_tests/test_summarization.py:57: [hint_d] model=self.eval_llm,  # Use the evaluation model as the judge.
+tests/benchmark_tests/test_code_capability.py:13: [hint_d] from tests.benchmark_tests.common.utils import write_results_to_csv
+tests/benchmark_tests/test_code_capability.py:83: [hint_d] """Ensure that generated summaries are relevant to the code using LLM-based evaluation."""
+tests/benchmark_tests/time_tests/test_time_queries.py:22: [hint_d] from tests.benchmark_tests.common.eval_llm import EvalLLM_4Bit
+tests/benchmark_tests/time_tests/test_time_queries.py:23: [hint_d] from tests.benchmark_tests.run_eval import get_chat_response
+tests/benchmark_tests/time_tests/test_time_queries.py:24: [hint_d] from tests.benchmark_tests.common.utils import write_results_to_csv, convert_registry_to_tool_call
+tests/benchmark_tests/time_tests/test_time_queries.py:74: [hint_d] # Only add command evaluation if there are expected Linux commands
+tests/benchmark_tests/time_tests/test_time_queries.py:88: [hint_d] """Initialize evaluation metrics"""
+tests/benchmark_tests/time_tests/test_time_queries.py:94: [hint_d] evaluation_params={
+tests/benchmark_tests/time_tests/test_time_queries.py:119: [hint_d] # Create test case for evaluation
+tests/benchmark_tests/time_tests/test_time_queries.py:128: [hint_d] # Run evaluation with metrics
+tests/database/test_hybrid_sql.py:21: [SLURM] "slurm": "#SBATCH --gres=gpu:1\npython train.py --config configs/run_047.yaml",
+tests/database_tests/bm25.py:100: [hint_c] logger.info(f"Response preview: {result_text[:150]}...")
+tests/database_tests/bm25.py:108: [hint_c] "response_preview": result_text[:150]
+tests/database_tests/bm25.py:184: [hint_c] logger.info(f"Response preview: {content[:150]}...")
+tests/database_tests/bm25.py:195: [hint_c] "response_preview": content[:150],
+tests/engine/test_hybrid_retriever.py:78: [hint_d] rerank_top_n=8,
+tests/engine/test_hybrid_retriever.py:119: [hint_d] rerank_top_n=2,
+tests/engine/test_hybrid_retriever.py:171: [hint_d] retriever = HybridRetriever(None, vsm, reranker=None, rerank_top_n=8, enable_router=False, mode="sql", embed_fn=embed, clusters=_clusters_for_fake_rows())
+tests/engine/test_hybrid_retriever.py:173: [hint_d] out = retriever.retrieve_detailed("current learning rate for run 47", top_n=10)
+tests/engine/test_hybrid_retriever.py:191: [hint_d] out = retriever.retrieve_detailed("compare run_047.yaml with configs/archive/run_047_v1.yaml", top_n=10)
+tests/engine/test_hybrid_retriever.py:201: [hint_d] out = retriever.retrieve_detailed("anything", top_n=2)
+tests/engine/test_hybrid_retriever.py:220: [hint_b] # ---------------------------------------------------------------- M3: no silent fallbacks, served reranker config
+tests/engine/test_hybrid_retriever.py:229: [hint_d] retriever = HybridRetriever(_FakeVectorRetriever(), _FakeVSM(), reranker=_BrokenCrossEncoder(), rerank_top_n=8, enable_router=False,
+tests/engine/test_hybrid_retriever.py:241: [hint_d] retriever = HybridRetriever(_FakeVectorRetriever(), _FakeVSM(), reranker=model, rerank_top_n=8, enable_router=False, rerank_depth=2)
+tests/engine/test_hybrid_retriever.py:243: [hint_d] out = retriever.retrieve_detailed("anything", top_n=3)
+tests/eval/test_agent_mcp_multimodal.py:6: [hint_c] from app.mcp.filesystem import ApprovalRequired, FilesystemTools
+tests/eval/test_agent_mcp_multimodal.py:7: [MCP] from app.mcp.server import MCPServer
+tests/eval/test_agent_mcp_multimodal.py:21: [hint_d] return InMemoryHybridIndex(chunks, retrieve_k=10, rerank_n=3, rerank_fn=OverlapReranker())
+tests/eval/test_agent_mcp_multimodal.py:39: [hint_d] rerank_n=2,
+tests/eval/test_agent_mcp_multimodal.py:52: [hint_c] def test_move_plan_requires_approval(tmp_path):
+tests/eval/test_agent_mcp_multimodal.py:57: [hint_c] assert plan["status"] == "pending_approval"
+tests/eval/test_agent_mcp_multimodal.py:59: [hint_c] tools.apply_plan(plan["plan_id"], approved=False)
+tests/eval/test_agent_mcp_multimodal.py:61: [hint_c] except ApprovalRequired:
+tests/eval/test_agent_mcp_multimodal.py:64: [hint_c] applied = tools.apply_plan(plan["plan_id"], approved=True)
+tests/eval/test_agent_mcp_multimodal.py:72: [MCP] server = MCPServer(tools)
+tests/eval/test_agent_mcp_multimodal.py:80: [MCP] "method": "tools/call",
+tests/eval/test_agent_mcp_multimodal.py:98: [hint_c] plan = MovePlan(plan_id="p1", ops=[MoveOp(src="a", dst="b", reason="group logs")])
+tests/eval/test_agent_mcp_multimodal.py:100: [hint_c] assert schema["properties"]["requires_approval"]
+tests/eval/test_artifacts.py:12: [hint_c] from app.mcp.filesystem import ApprovalRequired, FilesystemTools
+tests/eval/test_artifacts.py:13: [MCP] from app.mcp.server import MCPServer
+tests/eval/test_artifacts.py:47: [hint_d] return InMemoryHybridIndex(_chunks(), retrieve_k=8, rerank_n=4, rerank_fn=OverlapReranker())
+tests/eval/test_artifacts.py:63: [slurm_ident] (tmp_path / "slurm").mkdir()
+tests/eval/test_artifacts.py:67: [SLURM] (tmp_path / "slurm" / "run_047.sbatch").write_text("#SBATCH run 47")
+tests/eval/test_artifacts.py:139: [hint_d] rerank_n=5,
+tests/eval/test_artifacts.py:169: [hint_c] assert pending["status"] == "pending_approval"
+tests/eval/test_artifacts.py:171: [hint_c] tools.apply_artifact(pending["plan_id"], approved=False)
+tests/eval/test_artifacts.py:173: [hint_c] except ApprovalRequired:
+tests/eval/test_artifacts.py:176: [hint_c] applied = tools.apply_artifact(pending["plan_id"], approved=True)
+tests/eval/test_artifacts.py:183: [hint_c] def test_patch_search_replace_requires_approval(tmp_path):
+tests/eval/test_artifacts.py:195: [hint_c] tools.apply_patch(pending["plan_id"], approved=False)
+tests/eval/test_artifacts.py:197: [hint_c] except ApprovalRequired:
+tests/eval/test_artifacts.py:200: [hint_c] tools.apply_patch(pending["plan_id"], approved=True)
+tests/eval/test_artifacts.py:222: [MCP] server = MCPServer(tools)
+tests/eval/test_artifacts.py:230: [MCP] "method": "tools/call",
+tests/eval/test_artifacts.py:238: [hint_c] def test_artifact_spec_schema_requires_approval():
+tests/eval/test_artifacts.py:240: [hint_c] plan_id="p1",
+tests/eval/test_artifacts.py:247: [hint_c] assert schema["properties"]["requires_approval"]
+tests/eval/test_chunking.py:11: [hint_d] text = "ablation,rmse\nfusion_off,0.06\nfusion_on,0.05\n"
+tests/eval/test_chunking.py:16: [hint_d] assert "fusion_off" in spans[1].text and "ablation" in spans[1].text
+tests/eval/test_later_plan.py:72: [hint_d] index_page("ablation#p0", "paper/table.png", 0, page_a, patch=16, dim=32, caption="ablation table fusion off"),
+tests/eval/test_later_plan.py:75: [hint_d] hits = search_pages("ablation table fusion off", indexed, k=2)
+tests/eval/test_later_plan.py:76: [hint_d] assert hits[0][0].page_id == "ablation#p0"
+tests/eval/test_readme_numbers.py:1: [hint_d] """The README's benchmark blocks must equal `make bench-table` over bench/results/main.json."""
+tests/eval/test_stats.py:60: [hint_d] n = 12
+tests/eval/test_v3_frontier.py:144: [hint_b] def test_bge_reranker_labels_fallback_when_model_missing():
+tests/eval/test_v3_frontier.py:153: [hint_b] def test_index_loader_records_honest_fallback(tmp_path):
+tests/eval/test_v3_frontier.py:157: [hint_b] assert not idx.reranker_fallback
+tests/eval/test_v3_frontier.py:159: [hint_b] assert idx.reranker_fallback == "overlap"
+tests/eval/test_v3_frontier.py:161: [hint_b] assert gpt.reranker_fallback == "overlap-listwise"
+tests/eval/test_v3_frontier.py:165: [hint_d] qs = expand_queries("what learning rate did run 47 use", n=3)
+tests/eval/test_v3_frontier.py:181: [hint_d] idx = InMemoryHybridIndex(chunks, retrieve_k=5, rerank_n=3, rerank_fn=OverlapReranker())
+tests/eval/test_visualization.py:1: [hint_c] """Approval-gated spreadsheet aggregation and MATLAB visualization."""
+tests/eval/test_visualization.py:11: [hint_c] from app.mcp.filesystem import ApprovalRequired, FilesystemTools
+tests/eval/test_visualization.py:14: [hint_d] CSV = """ablation,encoder,fusion,val_rmse,run_id
+tests/eval/test_visualization.py:29: [hint_d] path = results / "ablation.csv"
+tests/eval/test_visualization.py:44: [hint_d] "results/ablation.csv",
+tests/eval/test_visualization.py:65: [hint_d] "results/ablation.csv",
+tests/eval/test_visualization.py:68: [hint_c] assert pending["status"] == "pending_approval"
+tests/eval/test_visualization.py:70: [hint_c] with pytest.raises(ApprovalRequired):
+tests/eval/test_visualization.py:71: [hint_c] tools.apply_visualization(pending["plan_id"], approved=False)
+tests/eval/test_visualization.py:74: [hint_c] pending["plan_id"],
+tests/eval/test_visualization.py:75: [hint_c] approved=True,
+tests/eval/test_visualization.py:94: [hint_d] "results/ablation.csv",
+tests/eval/test_visualization.py:98: [hint_c] pending["plan_id"],
+tests/eval/test_visualization.py:99: [hint_c] approved=True,
+tests/eval/test_visualization.py:122: [hint_c] plan_id="v1",
+tests/eval/test_visualization.py:123: [hint_d] source_path="results/ablation.csv",
+tests/eval/test_visualization.py:134: [hint_c] assert spec.requires_approval is True
+tests/mcp/test_server_sdk.py:11: [MCP] from mcp import ClientSession  # noqa: E402
+tests/mcp/test_server_sdk.py:12: [MCP] from mcp.client.stdio import StdioServerParameters, stdio_client  # noqa: E402
+tests/mcp/test_server_sdk.py:42: [hint_c] refused = await session.call_tool("apply_plan", {"plan_id": out["plan"]["plan_id"]})
+tests/mcp/test_server_sdk.py:44: [hint_c] applied = await session.call_tool("apply_plan", {"plan_id": out["plan"]["plan_id"], "approved": True})
+tests/mcp/test_server_sdk.py:60: [hint_c] assert out["plan"]["status"] == "pending_approval"
+tests/mcp/test_server_sdk.py:61: [hint_c] assert out["refused"].get("error") == "approval_required"  # the gate survives the SDK port

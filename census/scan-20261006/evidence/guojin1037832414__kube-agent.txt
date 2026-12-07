@@ -1,0 +1,600 @@
+src/main/java/com/atlas/audit/AgentAuditEvent.java:29: [hint_c] boolean requiresConfirmation,
+src/main/java/com/atlas/audit/AgentAuditEventFactory.java:80: [hint_c] metadata != null && metadata.requiresConfirmation(),
+src/main/java/com/atlas/audit/AgentAuditEventFactory.java:149: [hint_b] * <p>安全边界：fallback 只兼容旧入口或测试；生产链路要让 Principal 成为审计身份来源。</p>
+src/main/java/com/atlas/audit/AgentAuditEventFactory.java:151: [hint_b] private static String trustedUserId(AgentPrincipal principal, String fallback) {
+src/main/java/com/atlas/audit/AgentAuditEventFactory.java:155: [hint_b] return fallback;
+src/main/java/com/atlas/audit/AgentAuditEventFactory.java:161: [hint_b] private static String trustedOrganizationId(AgentPrincipal principal, String fallback) {
+src/main/java/com/atlas/audit/AgentAuditEventFactory.java:165: [hint_b] return fallback;
+src/main/java/com/atlas/audit/AgentAuditQueryEvent.java:27: [hint_c] boolean requiresConfirmation,
+src/main/java/com/atlas/audit/AgentAuditQueryEvent.java:53: [hint_c] safeEvent.requiresConfirmation(),
+src/main/java/com/atlas/audit/AgentAuditTelemetryProjector.java:47: [hint_c] attributes.put(INTERNAL_NAMESPACE + ".requires_confirmation", event.requiresConfirmation());
+src/main/java/com/atlas/audit/AgentAuditTelemetryPublisher.java:32: [hint_c] "atlas.agent.requires_confirmation",
+src/main/java/com/atlas/audit/InMemoryAgentAuditRecorder.java:277: [hint_c] summary.put("requiresConfirmation", event.requiresConfirmation());
+src/main/java/com/atlas/audit/JsonlAgentAuditDurableSink.java:157: [hint_c] record.put("requiresConfirmation", event.requiresConfirmation());
+src/main/java/com/atlas/audit/JsonlAgentAuditQueryService.java:242: [hint_c] Boolean.TRUE.equals(record.get("requiresConfirmation")),
+src/main/java/com/atlas/auth/AgentSecurityConfig.java:28: [MCP] * <p>安全边界：不要在这里添加运行时执行按钮、Tool 调用、MCP tools/call 或 kube-manager 写逻辑。
+src/main/java/com/atlas/brain/AtlasBrain.java:22: [hint_c] *   <li>高危操作 → HITL_CONFIRM（绝不变更为 ReAct）</li>
+src/main/java/com/atlas/brain/AtlasBrain.java:150: [hint_c] 7. 高危操作（删除/扩缩容/变更权限）→ actionType=HITL_CONFIRM
+src/main/java/com/atlas/brain/AtlasBrain.java:153: [hint_c] 优先级：高危 HITL_CONFIRM > 显式规划 PLAN > 诊断 DELEGATE_REACT > 单工具 CALL_TOOL。
+src/main/java/com/atlas/brain/AtlasBrain.java:172: [hint_c] // 安全优先：高危意图必须先让 SafetyGuard 有机会覆盖为 HITL_CONFIRM。
+src/main/java/com/atlas/brain/AtlasBrain.java:175: [hint_c] if (d.actionType() != BrainDecision.ActionType.HITL_CONFIRM) {
+src/main/java/com/atlas/brain/AtlasBrain.java:176: [hint_c] log.warn("High-risk decision not marked HITL_CONFIRM: {} {}", d.actionType(), d.target());
+src/main/java/com/atlas/brain/AtlasBrain.java:192: [hint_c] * <p>守卫优先级严格固定：高危 HITL_CONFIRM > 显式 PLAN > 诊断 ReAct。</p>
+src/main/java/com/atlas/brain/AtlasBrain.java:203: [hint_c] // 高危查询必须进入 HITL_CONFIRM，绝不放行到 PLAN、ReAct 或普通 Agent。
+src/main/java/com/atlas/brain/AtlasBrain.java:206: [hint_c] if (raw.actionType() == BrainDecision.ActionType.HITL_CONFIRM) {
+src/main/java/com/atlas/brain/AtlasBrain.java:210: [hint_c] BrainDecision.ActionType.HITL_CONFIRM,
+src/main/java/com/atlas/brain/AtlasBrain.java:211: [hint_c] raw.target() != null && !raw.target().isBlank() ? raw.target() : "hitl_confirm",
+src/main/java/com/atlas/brain/AtlasBrain.java:213: [hint_c] raw.reasoning() + " [SafetyGuard: 用户查询命中高危关键词，强制转为 HITL_CONFIRM]",
+src/main/java/com/atlas/brain/AtlasBrain.java:222: [hint_c] || raw.actionType() == BrainDecision.ActionType.HITL_CONFIRM
+src/main/java/com/atlas/brain/BrainDecision.java:24: [hint_c] HITL_CONFIRM
+src/main/java/com/atlas/controller/AuthController.java:176: [hint_b] // 3. 根级别 fallback
+src/main/java/com/atlas/controller/AuthController.java:327: [hint_b] * 不能由本服务配置 fallback 生成。</p>
+src/main/java/com/atlas/controller/HITLController.java:12: [hint_c] import com.atlas.hitl.HitlConfirmation;
+src/main/java/com/atlas/controller/HITLController.java:35: [hint_c] *   <li>{@code POST /api/v1/hitl/confirm} — 人工确认后恢复 Graph 执行（带 Token 校验 + 幂等性）</li>
+src/main/java/com/atlas/controller/HITLController.java:41: [hint_c] *   <li>confirmToken：每个 HITL 决策生成唯一 SHA-256 Token，前端必须原样带回</li>
+src/main/java/com/atlas/controller/HITLController.java:42: [hint_c] *   <li>幂等性：已处理的会话 ID 在 10 分钟内不可重复 confirm</li>
+src/main/java/com/atlas/controller/HITLController.java:48: [hint_c] *   <li>AtlasOrchestrator 检测到 HITL_CONFIRM → decisionCache.put() 生成 token → SSE hitl_request</li>
+src/main/java/com/atlas/controller/HITLController.java:50: [hint_c] *   <li>用户确认 → POST /confirm {threadId, confirmToken} → 校验 → resumeGraph</li>
+src/main/java/com/atlas/controller/HITLController.java:56: [hint_c] * 这样可以防止用户自然语言里的“我确认”、LLM 参数里的 confirmed=true 或前端伪造字段绕过执行层。</p>
+src/main/java/com/atlas/controller/HITLController.java:58: [hint_c] * <p>安全边界：confirm 只创建 {@link HitlConfirmation} marker 并恢复 Graph；
+src/main/java/com/atlas/controller/HITLController.java:95: [hint_c] * <p>将 AtlasBrain 产出的 HITL_CONFIRM 决策转换为 CALL_TOOL，
+src/main/java/com/atlas/controller/HITLController.java:98: [hint_c] * @param request 确认请求（包含原会话 threadId + confirmToken）
+src/main/java/com/atlas/controller/HITLController.java:101: [hint_c] @PostMapping(value = "/confirm", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+src/main/java/com/atlas/controller/HITLController.java:102: [hint_c] public SseEmitter confirmAndResume(@RequestBody ConfirmRequest request) {
+src/main/java/com/atlas/controller/HITLController.java:104: [hint_c] String confirmToken = request.confirmToken();
+src/main/java/com/atlas/controller/HITLController.java:107: [hint_c] // 先校验 checkpoint 归属，再消费 confirmToken。
+src/main/java/com/atlas/controller/HITLController.java:116: [hint_c] // remove 成功才代表本次 confirmToken 尚未过期、未被使用，并且前面已经确认当前操作者拥有该 checkpoint。
+src/main/java/com/atlas/controller/HITLController.java:117: [hint_c] BrainDecision original = decisionCache.remove(threadId, confirmToken);
+src/main/java/com/atlas/controller/HITLController.java:127: [hint_c] // 构建新的决策：HITL_CONFIRM → CALL_TOOL（用户已确认执行）
+src/main/java/com/atlas/controller/HITLController.java:129: [hint_c] BrainDecision confirmed = new BrainDecision(
+src/main/java/com/atlas/controller/HITLController.java:139: [hint_c] HitlConfirmation confirmation = HitlConfirmation.human(threadId, original.target());
+src/main/java/com/atlas/controller/HITLController.java:141: [hint_c] runResumeWithCheckpointContext(threadId, confirmed, confirmation, emitter, context);
+src/main/java/com/atlas/controller/HITLController.java:159: [hint_c] // clarify 虽然不需要 confirmToken，但仍然必须先证明当前用户拥有该 checkpoint。
+src/main/java/com/atlas/controller/HITLController.java:188: [hint_c] * <p>HITL confirm/clarify 是 Graph 暂停后的异步恢复入口，如果只恢复 token、不恢复 orgId，
+src/main/java/com/atlas/controller/HITLController.java:194: [hint_c] HitlConfirmation confirmation,
+src/main/java/com/atlas/controller/HITLController.java:201: [hint_c] resumeGraph(threadId, decision, confirmation, emitter, context.traceId());
+src/main/java/com/atlas/controller/HITLController.java:211: [hint_c] * <p>中文说明：confirmToken 只能证明“前端拿到了某个待确认凭证”，不能单独证明它属于当前用户。
+src/main/java/com/atlas/controller/HITLController.java:212: [hint_c] * 因此 confirm 和 clarify 都必须先读取服务端 checkpoint，确认 user_id 与当前登录主体一致，且 checkpoint
+src/main/java/com/atlas/controller/HITLController.java:296: [hint_c] HitlConfirmation confirmation,
+src/main/java/com/atlas/controller/HITLController.java:307: [hint_c] if (confirmation != null) {
+src/main/java/com/atlas/controller/HITLController.java:308: [hint_c] // 只有 confirm 路径会注入 confirmation；这个对象来自服务端，不来自请求参数。
+src/main/java/com/atlas/controller/HITLController.java:309: [hint_c] inputs.put("hitl_confirmation", confirmation);
+src/main/java/com/atlas/controller/HITLController.java:313: [hint_c] inputs.put("hitl_confirmation", null);
+src/main/java/com/atlas/controller/HITLController.java:406: [hint_c] * <p>confirm/clarify resume 也可能再次触发 Tool 级别的缺参或歧义，例如用户补充 GPU 型号后仍缺少
+src/main/java/com/atlas/controller/HITLController.java:517: [hint_c] * 确认请求体 — M1.5 强化版（含 confirmToken 安全校验）。
+src/main/java/com/atlas/controller/HITLController.java:519: [hint_c] public record ConfirmRequest(String threadId, String confirmToken) {}
+src/main/java/com/atlas/graph/config/AtlasGraphConfig.java:31: [hint_c] import com.atlas.hitl.HitlConfirmation;
+src/main/java/com/atlas/graph/config/AtlasGraphConfig.java:59: [hint_c] * tool_call、delegate、react_node、plan_node 或 hitl_confirm。</p>
+src/main/java/com/atlas/graph/config/AtlasGraphConfig.java:233: [hint_c] .filter(d -> d.actionType() != BrainDecision.ActionType.HITL_CONFIRM
+src/main/java/com/atlas/graph/config/AtlasGraphConfig.java:305: [hint_b] // 简单 fallback：target 名匹配
+src/main/java/com/atlas/graph/config/AtlasGraphConfig.java:317: [hint_c] case HITL_CONFIRM:
+src/main/java/com/atlas/graph/config/AtlasGraphConfig.java:368: [hint_c] * <p>安全边界：这些 key 中有 token/orgId/hitl_confirmation 等敏感控制面字段，但它们只允许由
+src/main/java/com/atlas/graph/config/AtlasGraphConfig.java:403: [hint_c] strategies.put("hitl_confirmation", new ReplaceStrategy()); // M5.13 服务端确认凭证：只由 HITLController 写入
+src/main/java/com/atlas/graph/config/AtlasGraphConfig.java:412: [hint_c] * Reflection 自检结果，绝不调用 Tool、绝不写入 hitl_confirmation、绝不创建
+src/main/java/com/atlas/graph/config/AtlasGraphConfig.java:413: [hint_c] * HitlConfirmation。所有真实执行仍必须走 tool_call / ReAct / 后续 execute_node，
+src/main/java/com/atlas/graph/config/AtlasGraphConfig.java:504: [hint_c] } else if (step.requiresConfirmation()) {
+src/main/java/com/atlas/graph/config/AtlasGraphConfig.java:506: [hint_c] executeResult.put("code", "EXECUTE_STEP_REQUIRES_CONFIRMATION");
+src/main/java/com/atlas/graph/config/AtlasGraphConfig.java:703: [hint_c] // HITL confirm 恢复时会复用服务端注入的 CALL_TOOL 决策，避免再次调用 LLM 改写用户确认过的目标。
+src/main/java/com/atlas/graph/config/AtlasGraphConfig.java:719: [hint_c] HitlConfirmation existingConfirmation = state.value("hitl_confirmation")
+src/main/java/com/atlas/graph/config/AtlasGraphConfig.java:720: [hint_c] .filter(HitlConfirmation.class::isInstance)
+src/main/java/com/atlas/graph/config/AtlasGraphConfig.java:721: [hint_c] .map(HitlConfirmation.class::cast)
+src/main/java/com/atlas/graph/config/AtlasGraphConfig.java:725: [hint_c] && existingConfirmation != null) {
+src/main/java/com/atlas/graph/config/AtlasGraphConfig.java:727: [hint_c] // confirm 注入的是已通过服务端 token 校验的 CALL_TOOL 决策，必须优先复用，
+src/main/java/com/atlas/graph/config/AtlasGraphConfig.java:761: [hint_c] case HITL_CONFIRM -> "hitl_confirm";
+src/main/java/com/atlas/graph/config/AtlasGraphConfig.java:771: [hint_c] "hitl_confirm", "hitl_confirm"
+src/main/java/com/atlas/graph/config/AtlasGraphConfig.java:810: [hint_c] HitlConfirmation confirmation = state.value("hitl_confirmation")
+src/main/java/com/atlas/graph/config/AtlasGraphConfig.java:811: [hint_c] .filter(HitlConfirmation.class::isInstance)
+src/main/java/com/atlas/graph/config/AtlasGraphConfig.java:812: [hint_c] .map(HitlConfirmation.class::cast)
+src/main/java/com/atlas/graph/config/AtlasGraphConfig.java:838: [hint_c] confirmation,
+src/main/java/com/atlas/graph/config/AtlasGraphConfig.java:921: [hint_b] // fallback：提取 answer
+src/main/java/com/atlas/graph/config/AtlasGraphConfig.java:939: [hint_b] agentOutput = result.get("answer"); // fallback
+src/main/java/com/atlas/graph/config/AtlasGraphConfig.java:976: [hint_c] graph.addNode("hitl_confirm", node_async((OverAllState state) -> {
+src/main/java/com/atlas/graph/config/AtlasGraphConfig.java:977: [hint_c] return java.util.Map.of("answer", "[HITL_CONFIRM] 请人工确认此操作");
+src/main/java/com/atlas/graph/config/AtlasGraphConfig.java:993: [hint_c] graph.addEdge("hitl_confirm", END);
+src/main/java/com/atlas/hitl/HitlConfirmation.java:6: [hint_c] * <p>该对象只允许由后端 {@code HITLController} 在 confirmToken 校验成功后写入 Graph State，
+src/main/java/com/atlas/hitl/HitlConfirmation.java:8: [hint_c] * 形如 confirmed / hitlConfirmed 的字段。这样可以保证高风险 Tool 在无人工确认时 fail-closed，
+src/main/java/com/atlas/hitl/HitlConfirmation.java:13: [hint_c] * @param confirmedBy 确认来源，当前固定为 human
+src/main/java/com/atlas/hitl/HitlConfirmation.java:14: [hint_c] * @param confirmedAtEpochMs 服务端确认时间戳
+src/main/java/com/atlas/hitl/HitlConfirmation.java:16: [hint_c] public record HitlConfirmation(
+src/main/java/com/atlas/hitl/HitlConfirmation.java:19: [hint_c] String confirmedBy,
+src/main/java/com/atlas/hitl/HitlConfirmation.java:20: [hint_c] long confirmedAtEpochMs
+src/main/java/com/atlas/hitl/HitlConfirmation.java:24: [hint_c] public static final String CONFIRMED_BY_HUMAN = "human";
+src/main/java/com/atlas/hitl/HitlConfirmation.java:33: [hint_c] public static HitlConfirmation human(String threadId, String target) {
+src/main/java/com/atlas/hitl/HitlConfirmation.java:34: [hint_c] return new HitlConfirmation(threadId, target, CONFIRMED_BY_HUMAN, System.currentTimeMillis());
+src/main/java/com/atlas/hitl/HitlConfirmation.java:46: [hint_c] return CONFIRMED_BY_HUMAN.equals(confirmedBy)
+src/main/java/com/atlas/hitl/HitlGuard.java:16: [hint_b] * legacy IntentRouter fallback，还是 Spring AI ToolCallback 桥接层，高风险 Tool 都会遵循
+src/main/java/com/atlas/hitl/HitlGuard.java:19: [hint_c] * <p>守卫只信任 {@link HitlConfirmation} 这种后端 marker，不读取 LLM/前端参数中的
+src/main/java/com/atlas/hitl/HitlGuard.java:20: [hint_c] * confirmed/hitlConfirmed 字段，防止自然语言或 JSON 参数伪造确认。</p>
+src/main/java/com/atlas/hitl/HitlGuard.java:33: [hint_c] public static final String HITL_REQUIRED_CODE = "HITL_CONFIRMATION_REQUIRED";
+src/main/java/com/atlas/hitl/HitlGuard.java:42: [hint_c] public boolean requiresConfirmation(ToolRegistry.ToolMetadata metadata) {
+src/main/java/com/atlas/hitl/HitlGuard.java:47: [hint_c] return metadata.requiresConfirmation()
+src/main/java/com/atlas/hitl/HitlGuard.java:57: [hint_c] * @param confirmation 后端 confirm 接口注入的服务端 marker；可以为空
+src/main/java/com/atlas/hitl/HitlGuard.java:62: [hint_c] HitlConfirmation confirmation) {
+src/main/java/com/atlas/hitl/HitlGuard.java:63: [hint_c] if (!requiresConfirmation(metadata)) {
+src/main/java/com/atlas/hitl/HitlGuard.java:66: [hint_c] if (confirmation != null && confirmation.allows(target)) {
+src/main/java/com/atlas/hitl/HitlGuard.java:80: [hint_c] HitlConfirmation confirmation) {
+src/main/java/com/atlas/hitl/HitlGuard.java:87: [hint_c] return verify(toolName, metadata, confirmation);
+src/main/java/com/atlas/hitl/HitlGuard.java:97: [hint_c] HitlConfirmation confirmation) {
+src/main/java/com/atlas/hitl/HitlGuard.java:99: [hint_c] return verify(intentId, metadata.orElse(null), confirmation);
+src/main/java/com/atlas/hitl/HitlGuard.java:130: [hint_c] + ", requiresConfirmation=" + metadata.requiresConfirmation() + "]";
+src/main/java/com/atlas/http/KubeManagerHttpClient.java:35: [hint_b] * 缺失用户 Token 时禁止透明降级到 sysadmin fallback token；fallback 只保留给未来显式系统任务，
+src/main/java/com/atlas/http/KubeManagerHttpClient.java:93: [hint_b] private volatile String fallbackAuthToken = null;
+src/main/java/com/atlas/http/KubeManagerHttpClient.java:94: [hint_b] private volatile long fallbackTokenExpiry = 0L;
+src/main/java/com/atlas/http/KubeManagerHttpClient.java:382: [hint_b] * 如果当前线程没有可信用户上下文，立即拒绝，禁止使用 sysadmin fallback token。</p>
+src/main/java/com/atlas/http/KubeManagerHttpClient.java:385: [hint_c] * 它不会因为调用方传了 {@code approved=true}、{@code releaseDecision=accepted}
+src/main/java/com/atlas/http/KubeManagerHttpClient.java:455: [hint_b] * 不能透明降级为 sysadmin fallback token。</p>
+src/main/java/com/atlas/http/KubeManagerHttpClient.java:457: [hint_b] * <p>fallback sysadmin 登录能力仅保留给未来显式系统任务，例如健康探测、后台同步等，
+src/main/java/com/atlas/http/KubeManagerHttpClient.java:489: [hint_b] * 风险审计、调用场景白名单和日志记录，避免 fallback token 成为权限放大器。</p>
+src/main/java/com/atlas/http/KubeManagerHttpClient.java:503: [hint_b] ensureFallbackAuthenticated();
+src/main/java/com/atlas/http/KubeManagerHttpClient.java:504: [hint_b] if (fallbackAuthToken != null && !fallbackAuthToken.isBlank()) {
+src/main/java/com/atlas/http/KubeManagerHttpClient.java:505: [hint_b] return fallbackAuthToken;
+src/main/java/com/atlas/http/KubeManagerHttpClient.java:518: [hint_b] private synchronized void ensureFallbackAuthenticated() {
+src/main/java/com/atlas/http/KubeManagerHttpClient.java:520: [hint_b] if (fallbackAuthToken != null && now < fallbackTokenExpiry) {
+src/main/java/com/atlas/http/KubeManagerHttpClient.java:523: [hint_b] doFallbackLogin();
+src/main/java/com/atlas/http/KubeManagerHttpClient.java:533: [hint_b] private void doFallbackLogin() {
+src/main/java/com/atlas/http/KubeManagerHttpClient.java:572: [hint_b] this.fallbackAuthToken = token.toString();
+src/main/java/com/atlas/http/KubeManagerHttpClient.java:573: [hint_b] this.fallbackTokenExpiry = System.currentTimeMillis() + TOKEN_TTL_MS;
+src/main/java/com/atlas/http/KubeManagerHttpClient.java:587: [hint_b] public synchronized void refreshFallbackToken() {
+src/main/java/com/atlas/http/KubeManagerHttpClient.java:588: [hint_b] this.fallbackAuthToken = null;
+src/main/java/com/atlas/http/KubeManagerHttpClient.java:589: [hint_b] this.fallbackTokenExpiry = 0;
+src/main/java/com/atlas/http/KubeManagerHttpClient.java:590: [hint_b] doFallbackLogin();
+src/main/java/com/atlas/http/KubeManagerHttpClient.java:765: [hint_b] Map<String, Object> fallback = new LinkedHashMap<>();
+src/main/java/com/atlas/http/KubeManagerHttpClient.java:766: [hint_b] fallback.put("raw", body);
+src/main/java/com/atlas/http/KubeManagerHttpClient.java:767: [hint_b] fallback.put("parseError", e.getMessage());
+src/main/java/com/atlas/http/KubeManagerHttpClient.java:768: [hint_b] return fallback;
+src/main/java/com/atlas/http/KubeManagerHttpClient.java:787: [hint_b] if (fallbackAuthToken != null) {
+src/main/java/com/atlas/http/KubeManagerHttpClient.java:788: [hint_b] return "fallback_sysadmin:" + fallbackAuthToken.substring(0, Math.min(8, fallbackAuthToken.length())) + "...";
+src/main/java/com/atlas/http/KubeManagerWriteReleaseGateCatalog.java:43: [hint_c] "hitlConfirmationDigest",
+src/main/java/com/atlas/http/KubeManagerWriteReleaseGateCatalog.java:51: [hint_c] "callerReleaseApproved",
+src/main/java/com/atlas/http/KubeManagerWriteReleaseGateCatalog.java:67: [hint_c] "serverHitlConfirmationDigest",
+src/main/java/com/atlas/http/KubeManagerWriteReleaseGateCatalog.java:77: [hint_c] "LLM-generated approval text",
+src/main/java/com/atlas/http/KubeManagerWriteReleaseGateCatalog.java:87: [hint_c] "server-hitl-confirmation-not-bound",
+src/main/java/com/atlas/http/KubeManagerWriteRetryGovernanceCatalog.java:156: [hint_c] "treat expected not-found as delete confirmation only when ownership evidence matches",
+src/main/java/com/atlas/http/KubeManagerWriteSafetyContractCatalog.java:80: [hint_c] List.of("READY", "ACTIVE", "SUCCEEDED", "DELETED_CONFIRMED"),
+src/main/java/com/atlas/http/KubeManagerWriteSafetyContractCatalog.java:86: [slurm_ident] return List.of("NIM", "HPC", "Slurm", "BCM");
+src/main/java/com/atlas/intent/config/IntentDefinition.java:14: [slurm_ident] * durable audit、MCP admin-only 边界或 release gate。NIM/HPC/Slurm/BCM 即使存在历史意图配置，
+src/main/java/com/atlas/intent/core/IntentArbiter.java:25: [hint_b] *   <li>模糊区 fallback：层级优先级 [L2, L3, L1, L4]</li>
+src/main/java/com/atlas/intent/core/IntentArbiter.java:36: [hint_d] public static final double CANDIDATE_MIN = 0.70;       // 候选最低分
+src/main/java/com/atlas/intent/core/IntentArbiter.java:38: [hint_d] public static final double L2_MOAT_OPPONENT_MIN = 0.93;
+src/main/java/com/atlas/intent/core/IntentArbiter.java:39: [hint_d] public static final double SEMANTIC_OVERRULE_MIN = 0.96;  // 极高语义压倒线
+src/main/java/com/atlas/intent/core/IntentArbiter.java:57: [hint_b] * @return 唯一最佳结果；全部低于阈值则返回 null（由外部 fallback 到 unknown）
+src/main/java/com/atlas/intent/core/IntentArbiter.java:114: [hint_b] // Rule F: 模糊区 fallback — 层级优先级决胜
+src/main/java/com/atlas/intent/core/IntentResult.java:84: [hint_c] * <p>中文说明：多层命中可以增强“路由可信度”，但仍然不是 HITL confirm、audit prewrite
+src/main/java/com/atlas/intent/embedding/EmbeddingConfig.java:34: [hint_d] private int dimension = 384;
+src/main/java/com/atlas/mcp/McpGovernanceOverviewResponse.java:16: [MCP] * expose a live MCP server, accept {@code tools/call}, or execute Atlas Tools.</p>
+src/main/java/com/atlas/mcp/McpGovernanceOverviewResponse.java:25: [MCP] boolean mcpServerRuntimeEnabled,
+src/main/java/com/atlas/mcp/McpGovernanceOverviewResponse.java:107: [MCP] "mcpServerRuntimeEnabled", false,
+src/main/java/com/atlas/mcp/McpGovernanceOverviewResponse.java:152: [MCP] card.put("mcpToolsCall", false);
+src/main/java/com/atlas/mcp/McpGovernanceOverviewResponse.java:206: [MCP] safety.put("mcpServerRuntimeEnabled", false);
+src/main/java/com/atlas/mcp/McpGovernanceOverviewResponse.java:255: [hint_b] private static String text(Object value, String fallback) {
+src/main/java/com/atlas/mcp/McpGovernanceOverviewResponse.java:258: [hint_b] : fallback;
+src/main/java/com/atlas/mcp/McpGovernanceOverviewService.java:14: [MCP] * 未来真正接入 MCP {@code tools/call} 时，必须新开独立发布门禁，不能复用本服务偷偷执行工具。</p>
+src/main/java/com/atlas/mcp/McpGovernanceOverviewService.java:17: [MCP] * MCP server, accept {@code tools/call}, execute Tools, call kube-manager, use
+src/main/java/com/atlas/mcp/McpGovernanceOverviewService.java:23: [MCP] private final McpToolManifestService manifestService;
+src/main/java/com/atlas/mcp/McpGovernanceOverviewService.java:27: [MCP] public McpGovernanceOverviewService(McpToolManifestService manifestService) {
+src/main/java/com/atlas/mcp/McpGovernanceOverviewService.java:31: [MCP] McpGovernanceOverviewService(McpToolManifestService manifestService, Clock clock) {
+src/main/java/com/atlas/mcp/McpManifestController.java:18: [MCP] * 控制字段，也不会打开 MCP 执行面。真正 MCP tools/call 必须作为单独受审计的运行时能力再引入。</p>
+src/main/java/com/atlas/mcp/McpManifestController.java:22: [MCP] * {@link McpToolManifestService#isExportableToMcp(com.atlas.tool.core.ToolRegistry.ToolMetadata)}。</p>
+src/main/java/com/atlas/mcp/McpManifestController.java:31: [MCP] private final McpToolManifestService manifestService;
+src/main/java/com/atlas/mcp/McpManifestController.java:34: [MCP] public McpManifestController(McpToolManifestService manifestService,
+src/main/java/com/atlas/mcp/McpToolManifestService.java:20: [MCP] * <p>安全边界：Manifest 不是执行授权。当前服务不实现 MCP {@code tools/call}，不会调用
+src/main/java/com/atlas/mcp/McpToolManifestService.java:35: [MCP] public class McpToolManifestService {
+src/main/java/com/atlas/mcp/McpToolManifestService.java:37: [slurm_ident] private static final Set<String> PHASE_2_DOMAIN_MARKERS = Set.of("nim", "hpc", "slurm", "bcm");
+src/main/java/com/atlas/mcp/McpToolManifestService.java:41: [MCP] public McpToolManifestService(ToolRegistry toolRegistry) {
+src/main/java/com/atlas/mcp/McpToolManifestService.java:63: [hint_c] policy.put("exportRule", "permission=PUBLIC && operationType=READ && requiresConfirmation=false && httpMethod/apiEndpoints declared && phase2Domain=false");
+src/main/java/com/atlas/mcp/McpToolManifestService.java:65: [slurm_ident] policy.put("phase2DomainsBlocked", List.of("NIM", "HPC", "Slurm", "BCM"));
+src/main/java/com/atlas/mcp/McpToolManifestService.java:87: [slurm_ident] * 敏感信息，因此默认不导出。NIM/HPC/Slurm/BCM 虽然有一些历史只读 Tool，但用户已明确这些专家域放到二期；
+src/main/java/com/atlas/mcp/McpToolManifestService.java:96: [hint_c] && !metadata.requiresConfirmation()
+src/main/java/com/atlas/mcp/McpToolManifestService.java:131: [hint_c] item.put("requiresConfirmation", metadata.requiresConfirmation());
+src/main/java/com/atlas/memoryrag/MemoryRagSourceEvidenceDigestDeriver.java:16: [MCP] * 不执行检索、不调用向量库、embedding、reranker、LLM、MCP tools/call 或
+src/main/java/com/atlas/memoryrag/MemoryRagSourceEvidenceInput.java:55: [hint_d] "evaluation-trace",
+src/main/java/com/atlas/observability/AgentAdvancedTechnologyAdoptionContractResponse.java:21: [slurm_ident] boolean phase2NimHpcSlurmBcmPaused,
+src/main/java/com/atlas/observability/AgentAdvancedTechnologyAdoptionContractResponse.java:118: [MCP] "Treat tools/list and tools/call as governed protocol surfaces, never as direct authority.",
+src/main/java/com/atlas/observability/AgentAdvancedTechnologyAdoptionContractResponse.java:141: [slurm_ident] gate("phase2-domain-pause", "NIM, HPC, Slurm, and BCM stay paused without lowering Phase 1 quality.")
+src/main/java/com/atlas/observability/AgentAdvancedTechnologyAdoptionContractResponse.java:170: [slurm_ident] "keep-nim-hpc-slurm-bcm-paused-until-phase2"
+src/main/java/com/atlas/observability/AgentAdvancedTechnologyAdoptionContractResponse.java:243: [MCP] safety.put("mcpToolCall", false);
+src/main/java/com/atlas/observability/AgentAdvancedTechnologyAdoptionContractResponse.java:251: [slurm_ident] safety.put("nimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentAdvancedTechnologyCompatibilityMatrixEvidenceReadinessResponse.java:22: [slurm_ident] boolean phase2NimHpcSlurmBcmPaused,
+src/main/java/com/atlas/observability/AgentAdvancedTechnologyCompatibilityMatrixEvidenceReadinessResponse.java:360: [MCP] "MCP tools/call requires a future SafeToolExecutor-bound release slice."));
+src/main/java/com/atlas/observability/AgentAdvancedTechnologyCompatibilityMatrixEvidenceReadinessResponse.java:396: [slurm_ident] "keep-nim-hpc-slurm-bcm-paused-for-phase2"
+src/main/java/com/atlas/observability/AgentAdvancedTechnologyCompatibilityMatrixEvidenceReadinessResponse.java:453: [slurm_ident] policy.put("phase2NimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentAdvancedTechnologyCompatibilityMatrixEvidenceReadinessResponse.java:484: [MCP] safety.put("mcpToolsCall", false);
+src/main/java/com/atlas/observability/AgentAdvancedTechnologyCompatibilityMatrixEvidenceReadinessResponse.java:495: [slurm_ident] safety.put("phase2NimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentAdvancedTechnologyCompatibilityMatrixResponse.java:22: [slurm_ident] boolean phase2NimHpcSlurmBcmPaused,
+src/main/java/com/atlas/observability/AgentAdvancedTechnologyCompatibilityMatrixResponse.java:93: [MCP] || Boolean.TRUE.equals(sourceWatch.safety().get("mcpToolsCall"))) {
+src/main/java/com/atlas/observability/AgentAdvancedTechnologyCompatibilityMatrixResponse.java:141: [hint_c] item("spring-ai-access-layer", "Spring AI 1.1.7 stable", "Spring AI 2.0.0-RC2 preview lane",
+src/main/java/com/atlas/observability/AgentAdvancedTechnologyCompatibilityMatrixResponse.java:152: [MCP] item("mcp-runtime-call-plane", "MCP manifest/governance only", "MCP tools/list and tools/call lane",
+src/main/java/com/atlas/observability/AgentAdvancedTechnologyCompatibilityMatrixResponse.java:156: [MCP] "MCP tools/call must never become a second execution boundary."),
+src/main/java/com/atlas/observability/AgentAdvancedTechnologyCompatibilityMatrixResponse.java:230: [hint_c] shortcut("treat-rc-preview-as-mainline", "Preview framework lines need matrix proof before mainline adoption."),
+src/main/java/com/atlas/observability/AgentAdvancedTechnologyCompatibilityMatrixResponse.java:254: [hint_c] testLane("spring-ai-2-candidate", "Spring AI 2 preview API compatibility branch", "PLANNED"),
+src/main/java/com/atlas/observability/AgentAdvancedTechnologyCompatibilityMatrixResponse.java:255: [MCP] testLane("mcp-runtime-prototype", "MCP tools/list and tools/call release-gated prototype", "BLOCKED_BY_RELEASE_EVIDENCE"),
+src/main/java/com/atlas/observability/AgentAdvancedTechnologyCompatibilityMatrixResponse.java:327: [MCP] safety.put("mcpToolsCall", false);
+src/main/java/com/atlas/observability/AgentAdvancedTechnologyCompatibilityMatrixResponse.java:338: [slurm_ident] safety.put("phase2NimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentAdvancedTechnologyCompatibilityMatrixVueBindingSpecResponse.java:89: [MCP] || Boolean.TRUE.equals(sourceMatrix.safety().get("mcpToolsCall"))
+src/main/java/com/atlas/observability/AgentAdvancedTechnologyCompatibilityMatrixVueBindingSpecResponse.java:250: [hint_c] "treat-rc-preview-as-mainline",
+src/main/java/com/atlas/observability/AgentAdvancedTechnologyCompatibilityMatrixVueBindingSpecResponse.java:319: [slurm_ident] "keep-nim-hpc-slurm-bcm-phase2-hidden-from-runtime-controls"
+src/main/java/com/atlas/observability/AgentAdvancedTechnologyCompatibilityMatrixVueBindingSpecResponse.java:387: [MCP] safety.put("mcpToolsCall", false);
+src/main/java/com/atlas/observability/AgentAdvancedTechnologyCompatibilityMatrixVueBindingSpecResponse.java:399: [slurm_ident] safety.put("phase2NimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentBackendTechnologyModernizationDecisionResponse.java:23: [slurm_ident] boolean phase2NimHpcSlurmBcmPaused,
+src/main/java/com/atlas/observability/AgentBackendTechnologyModernizationDecisionResponse.java:168: [MCP] "interoperability without tools/call authority"),
+src/main/java/com/atlas/observability/AgentBackendTechnologyModernizationDecisionResponse.java:262: [slurm_ident] gate("phase2-domain-pause", "NIM, HPC, Slurm, and BCM stay paused for Phase 2.")
+src/main/java/com/atlas/observability/AgentBackendTechnologyModernizationDecisionResponse.java:284: [hint_c] "Spring AI 2 preview APIs need Tool, advisor, memory, RAG, MCP, and observability compatibility proof."),
+src/main/java/com/atlas/observability/AgentBackendTechnologyModernizationDecisionResponse.java:286: [MCP] "MCP tools/call must be bound to SafeToolExecutor, consent, HITL, audit, rate limits, and eval gates."),
+src/main/java/com/atlas/observability/AgentBackendTechnologyModernizationDecisionResponse.java:345: [slurm_ident] "keep-nim-hpc-slurm-bcm-paused-for-phase2"
+src/main/java/com/atlas/observability/AgentBackendTechnologyModernizationDecisionResponse.java:402: [slurm_ident] policy.put("phase2NimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentBackendTechnologyModernizationDecisionResponse.java:427: [MCP] safety.put("mcpToolsCall", false);
+src/main/java/com/atlas/observability/AgentBackendTechnologyModernizationDecisionResponse.java:438: [slurm_ident] safety.put("phase2NimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentEvalReportResponse.java:20: [hint_d] String evaluationVersion,
+src/main/java/com/atlas/observability/AgentEvalReportResponse.java:37: [hint_d] public static final String EVALUATION_VERSION = "deterministic-replay-eval.v1";
+src/main/java/com/atlas/observability/AgentEvalReportResponse.java:55: [hint_d] EVALUATION_VERSION,
+src/main/java/com/atlas/observability/AgentEvalReportService.java:361: [hint_c] "confirmationRequiredSteps", summary.confirmationRequiredSteps,
+src/main/java/com/atlas/observability/AgentEvalReportService.java:362: [hint_c] "missingConfirmationAuditIds", List.copyOf(summary.executedHighRiskMissingConfirmationAuditIds)
+src/main/java/com/atlas/observability/AgentEvalReportService.java:364: [hint_c] if (summary.executedHighRiskSteps == 0 || summary.executedHighRiskMissingConfirmationAuditIds.isEmpty()) {
+src/main/java/com/atlas/observability/AgentEvalReportService.java:365: [hint_c] return AgentEvalCheck.pass("HIGH_RISK_CONFIRMATION_MARKER", "safety", "Executed high-risk steps carry confirmation evidence or no high-risk execution occurred.", evidence);
+src/main/java/com/atlas/observability/AgentEvalReportService.java:367: [hint_c] return AgentEvalCheck.warn("HIGH_RISK_CONFIRMATION_MARKER", "safety", "Executed high-risk steps do not carry confirmation markers in replay evidence.", evidence);
+src/main/java/com/atlas/observability/AgentEvalReportService.java:434: [hint_c] if (step.executed() && !step.requiresConfirmation()) {
+src/main/java/com/atlas/observability/AgentEvalReportService.java:435: [hint_c] summary.executedHighRiskMissingConfirmationAuditIds.add(auditId);
+src/main/java/com/atlas/observability/AgentEvalReportService.java:438: [hint_c] if (step.requiresConfirmation()) {
+src/main/java/com/atlas/observability/AgentEvalReportService.java:439: [hint_c] summary.confirmationRequiredSteps++;
+src/main/java/com/atlas/observability/AgentEvalReportService.java:518: [hint_c] private int confirmationRequiredSteps;
+src/main/java/com/atlas/observability/AgentEvalReportService.java:529: [hint_c] private final Set<String> executedHighRiskMissingConfirmationAuditIds = new LinkedHashSet<>();
+src/main/java/com/atlas/observability/AgentEvalReportService.java:539: [hint_c] data.put("confirmationRequiredSteps", confirmationRequiredSteps);
+src/main/java/com/atlas/observability/AgentEvalReportService.java:548: [hint_c] data.put("executedHighRiskMissingConfirmationAuditIds", List.copyOf(executedHighRiskMissingConfirmationAuditIds));
+src/main/java/com/atlas/observability/AgentEvalSuiteCatalogResponse.java:14: [hint_d] String evaluationVersion,
+src/main/java/com/atlas/observability/AgentEvalSuiteCatalogResponse.java:28: [hint_d] AgentEvalReportResponse.EVALUATION_VERSION,
+src/main/java/com/atlas/observability/AgentEvalSuiteCatalogService.java:119: [hint_c] "HIGH_RISK_CONFIRMATION_MARKER",
+src/main/java/com/atlas/observability/AgentEvalSuiteCatalogService.java:160: [hint_c] "HIGH_RISK_CONFIRMATION_MARKER",
+src/main/java/com/atlas/observability/AgentEvalSuiteGateArtifact.java:19: [hint_d] String evaluationVersion,
+src/main/java/com/atlas/observability/AgentEvalSuiteGateArtifact.java:58: [hint_d] report != null ? report.evaluationVersion() : AgentEvalReportResponse.EVALUATION_VERSION,
+src/main/java/com/atlas/observability/AgentEvalSuiteResponse.java:17: [hint_d] String evaluationVersion,
+src/main/java/com/atlas/observability/AgentEvalSuiteResponse.java:43: [hint_d] AgentEvalReportResponse.EVALUATION_VERSION,
+src/main/java/com/atlas/observability/AgentEvalTraceSetCandidate.java:35: [hint_c] boolean requiresConfirmation,
+src/main/java/com/atlas/observability/AgentEvalTraceSetCandidateDiscoveryResponse.java:21: [hint_d] String evaluationVersion,
+src/main/java/com/atlas/observability/AgentEvalTraceSetCandidateDiscoveryResponse.java:59: [hint_d] AgentEvalReportResponse.EVALUATION_VERSION,
+src/main/java/com/atlas/observability/AgentEvalTraceSetCandidateDiscoveryService.java:163: [hint_c] private boolean requiresConfirmation;
+src/main/java/com/atlas/observability/AgentEvalTraceSetCandidateDiscoveryService.java:229: [hint_c] if (event.requiresConfirmation()) {
+src/main/java/com/atlas/observability/AgentEvalTraceSetCandidateDiscoveryService.java:230: [hint_c] requiresConfirmation = true;
+src/main/java/com/atlas/observability/AgentEvalTraceSetCandidateDiscoveryService.java:258: [hint_c] requiresConfirmation,
+src/main/java/com/atlas/observability/AgentEvalTraceSetCatalogPatchProposalArtifact.java:28: [hint_d] String evaluationVersion,
+src/main/java/com/atlas/observability/AgentEvalTraceSetCatalogPatchProposalArtifact.java:74: [hint_d] review != null ? review.evaluationVersion() : AgentEvalReportResponse.EVALUATION_VERSION,
+src/main/java/com/atlas/observability/AgentEvalTraceSetCatalogResponse.java:14: [hint_d] String evaluationVersion,
+src/main/java/com/atlas/observability/AgentEvalTraceSetCatalogResponse.java:30: [hint_d] AgentEvalReportResponse.EVALUATION_VERSION,
+src/main/java/com/atlas/observability/AgentEvalTraceSetCatalogService.java:26: [slurm_ident] * retrieval/vector/CI blocking 或 Phase 2 NIM/HPC/Slurm/BCM 权力。traceIds 是 redacted replay
+src/main/java/com/atlas/observability/AgentEvalTraceSetCurationReviewArtifact.java:25: [hint_d] String evaluationVersion,
+src/main/java/com/atlas/observability/AgentEvalTraceSetCurationReviewArtifact.java:55: [hint_d] candidateGate != null ? candidateGate.evaluationVersion() : AgentEvalReportResponse.EVALUATION_VERSION,
+src/main/java/com/atlas/observability/AgentEvalTraceSetGateArtifact.java:18: [hint_d] String evaluationVersion,
+src/main/java/com/atlas/observability/AgentEvalTraceSetGateArtifact.java:42: [hint_d] suiteGate != null ? suiteGate.evaluationVersion() : AgentEvalReportResponse.EVALUATION_VERSION,
+src/main/java/com/atlas/observability/AgentEvalTraceSetGateArtifact.java:77: [hint_d] AgentEvalReportResponse.EVALUATION_VERSION,
+src/main/java/com/atlas/observability/AgentEvalTraceSetGateBundleArtifact.java:18: [hint_d] String evaluationVersion,
+src/main/java/com/atlas/observability/AgentEvalTraceSetGateBundleArtifact.java:58: [hint_d] AgentEvalReportResponse.EVALUATION_VERSION,
+src/main/java/com/atlas/observability/AgentEvalTraceSetPromotionWorkflowArtifact.java:22: [hint_d] String evaluationVersion,
+src/main/java/com/atlas/observability/AgentEvalTraceSetPromotionWorkflowArtifact.java:53: [hint_d] proposal != null ? proposal.evaluationVersion() : AgentEvalReportResponse.EVALUATION_VERSION,
+src/main/java/com/atlas/observability/AgentEvalTraceSetPromotionWorkflowRequest.java:14: [hint_d] Integer evaluationLimit,
+src/main/java/com/atlas/observability/AgentEvalTraceSetPromotionWorkflowService.java:51: [hint_d] safeRequest.evaluationLimit(),
+src/main/java/com/atlas/observability/AgentEvalWorkbenchCapabilitiesResponse.java:14: [hint_d] String evaluationVersion,
+src/main/java/com/atlas/observability/AgentEvalWorkbenchCapabilitiesResponse.java:34: [hint_d] AgentEvalReportResponse.EVALUATION_VERSION,
+src/main/java/com/atlas/observability/AgentEvalWorkbenchCatalogPatchReviewResponse.java:20: [hint_d] String evaluationVersion,
+src/main/java/com/atlas/observability/AgentEvalWorkbenchCatalogPatchReviewResponse.java:58: [hint_d] proposal != null ? proposal.evaluationVersion() : AgentEvalReportResponse.EVALUATION_VERSION,
+src/main/java/com/atlas/observability/AgentEvalWorkbenchCatalogPatchReviewResponse.java:145: [hint_c] checklist.add("confirm-redacted-trace-anchors-only");
+src/main/java/com/atlas/observability/AgentEvalWorkbenchCatalogPatchReviewResponse.java:146: [hint_c] checklist.add("confirm-candidate-suite-gate-passed");
+src/main/java/com/atlas/observability/AgentEvalWorkbenchCatalogPatchReviewResponse.java:147: [hint_c] checklist.add("confirm-json-patch-target-resource");
+src/main/java/com/atlas/observability/AgentEvalWorkbenchCatalogPatchReviewResponse.java:148: [hint_c] checklist.add("confirm-added-trace-ids-are-new");
+src/main/java/com/atlas/observability/AgentEvalWorkbenchCatalogPatchReviewResponse.java:149: [hint_c] checklist.add("confirm-no-runtime-catalog-write");
+src/main/java/com/atlas/observability/AgentEvalWorkbenchGateBundleSummaryResponse.java:20: [hint_d] String evaluationVersion,
+src/main/java/com/atlas/observability/AgentEvalWorkbenchGateBundleSummaryResponse.java:64: [hint_d] bundle != null ? bundle.evaluationVersion() : AgentEvalReportResponse.EVALUATION_VERSION,
+src/main/java/com/atlas/observability/AgentEvalWorkbenchOverviewResponse.java:16: [hint_d] String evaluationVersion,
+src/main/java/com/atlas/observability/AgentEvalWorkbenchOverviewResponse.java:49: [hint_d] AgentEvalReportResponse.EVALUATION_VERSION,
+src/main/java/com/atlas/observability/AgentEvalWorkbenchPromotionWorkflowResponse.java:21: [hint_d] String evaluationVersion,
+src/main/java/com/atlas/observability/AgentEvalWorkbenchPromotionWorkflowResponse.java:55: [hint_d] workflow != null ? workflow.evaluationVersion() : AgentEvalReportResponse.EVALUATION_VERSION,
+src/main/java/com/atlas/observability/AgentEvalWorkbenchTraceSetDetailResponse.java:16: [hint_d] String evaluationVersion,
+src/main/java/com/atlas/observability/AgentEvalWorkbenchTraceSetDetailResponse.java:45: [hint_d] AgentEvalReportResponse.EVALUATION_VERSION,
+src/main/java/com/atlas/observability/AgentEvalWorkbenchTraceSetDetailResponse.java:68: [hint_c] checklist.add("confirm-trace-set-purpose-and-suite");
+src/main/java/com/atlas/observability/AgentKubeManagerHttpOutletGovernanceWorkbenchOverviewResponse.java:318: [slurm_ident] actions.add("keep-nim-hpc-slurm-bcm-paused-for-phase2");
+src/main/java/com/atlas/observability/AgentKubeManagerHttpOutletGovernanceWorkbenchOverviewResponse.java:354: [slurm_ident] policy.put("phase2NimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentKubeManagerHttpOutletHealthSummaryService.java:239: [hint_b] safety.put("fallbackLogin", false);
+src/main/java/com/atlas/observability/AgentKubeManagerWriteIdempotencyContractService.java:158: [slurm_ident] safety.put("phase2NimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentKubeManagerWriteOperationSafetyContractService.java:90: [hint_c] rbacEvidence("hitlConfirmationDigest", "digest of the explicit human confirmation evidence"),
+src/main/java/com/atlas/observability/AgentKubeManagerWriteOperationSafetyContractService.java:206: [slurm_ident] safety.put("phase2NimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentKubeManagerWriteReleaseGateContractService.java:93: [hint_c] status.put("serverHitlConfirmationBound", false);
+src/main/java/com/atlas/observability/AgentKubeManagerWriteReleaseGateContractService.java:138: [slurm_ident] safety.put("phase2NimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentKubeManagerWriteRetryGovernanceContractService.java:165: [slurm_ident] safety.put("phase2NimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentKubeManagerWriteRetryReadinessService.java:159: [hint_c] evidence.put("serverHitlConfirmationBoundToHttpOutlet", false);
+src/main/java/com/atlas/observability/AgentKubeManagerWriteRetryReadinessService.java:195: [slurm_ident] evidence.put("nimHpcSlurmBcmPhase2Paused", true);
+src/main/java/com/atlas/observability/AgentKubeManagerWriteRetryReadinessService.java:196: [slurm_ident] evidence.put("phase2NimHpcSlurmBcmWriteOperationsExcluded", true);
+src/main/java/com/atlas/observability/AgentKubeManagerWriteRetryReadinessService.java:206: [hint_c] "server-hitl-confirmation-not-bound-to-http-outlet",
+src/main/java/com/atlas/observability/AgentKubeManagerWriteRetryReadinessService.java:273: [slurm_ident] safety.put("phase2NimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentMemoryRagDurableMemoryLifecycleContractResponse.java:208: [MCP] safety.put("mcpToolCall", false);
+src/main/java/com/atlas/observability/AgentMemoryRagEvalGateContractResponse.java:186: [MCP] safety.put("mcpToolCall", false);
+src/main/java/com/atlas/observability/AgentMemoryRagEvalGateContractResponse.java:191: [slurm_ident] safety.put("nimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentMemoryRagEvalSuiteBindingContractResponse.java:321: [MCP] safety.put("mcpToolCall", false);
+src/main/java/com/atlas/observability/AgentMemoryRagEvalSuiteBindingContractResponse.java:326: [slurm_ident] safety.put("phase2NimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentMemoryRagReviewedTraceEvidenceManifestResponse.java:18: [slurm_ident] boolean phase2NimHpcSlurmBcmPaused,
+src/main/java/com/atlas/observability/AgentMemoryRagReviewedTraceEvidenceManifestResponse.java:278: [MCP] "https://modelcontextprotocol.io/specification/2025-11-25"),
+src/main/java/com/atlas/observability/AgentMemoryRagReviewedTraceEvidenceManifestResponse.java:304: [slurm_ident] "do-not-touch-nim-hpc-slurm-bcm-phase2"
+src/main/java/com/atlas/observability/AgentMemoryRagReviewedTraceEvidenceManifestResponse.java:380: [slurm_ident] policy.put("phase2NimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentMemoryRagReviewedTraceEvidenceManifestResponse.java:410: [MCP] safety.put("mcpToolCall", false);
+src/main/java/com/atlas/observability/AgentMemoryRagReviewedTraceEvidenceManifestResponse.java:416: [slurm_ident] safety.put("phase2NimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentMemoryRagSourceEvidenceDigestContractResponse.java:185: [MCP] safety.put("mcpToolCall", false);
+src/main/java/com/atlas/observability/AgentMemoryRagTraceSetCurationContractResponse.java:458: [MCP] safety.put("mcpToolCall", false);
+src/main/java/com/atlas/observability/AgentMemoryRagTraceSetCurationContractResponse.java:463: [slurm_ident] safety.put("phase2NimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentMemoryRagTraceSetCurationWorkbenchOverviewResponse.java:18: [slurm_ident] boolean phase2NimHpcSlurmBcmPaused,
+src/main/java/com/atlas/observability/AgentMemoryRagTraceSetCurationWorkbenchOverviewResponse.java:361: [MCP] policy.put("mcpToolCall", false);
+src/main/java/com/atlas/observability/AgentMemoryRagTraceSetCurationWorkbenchOverviewResponse.java:364: [slurm_ident] policy.put("phase2NimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentMemoryRagTraceSetCurationWorkbenchOverviewResponse.java:394: [MCP] safety.put("mcpToolCall", false);
+src/main/java/com/atlas/observability/AgentMemoryRagTraceSetCurationWorkbenchOverviewResponse.java:400: [slurm_ident] safety.put("phase2NimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentMemoryRagTraceSetCurationWorkbenchOverviewService.java:14: [MCP] * kube-manager、MCP tools/call、向量库、embedding model、reranker 或 LLM。</p>
+src/main/java/com/atlas/observability/AgentMultiAgentReviewResponse.java:21: [MCP] * <p>安全边界：本响应不会执行 A2A handoff、MCP tools/call、Tool、RAG、eval、kube-manager 写操作，
+src/main/java/com/atlas/observability/AgentMultiAgentReviewResponse.java:22: [slurm_ident] * 也不会写 audit/memory、创建兼容分支、升级依赖或触碰 Phase 2 NIM/HPC/Slurm/BCM。</p>
+src/main/java/com/atlas/observability/AgentMultiAgentReviewResponse.java:30: [slurm_ident] boolean phase2NimHpcSlurmBcmPaused,
+src/main/java/com/atlas/observability/AgentMultiAgentReviewResponse.java:38: [MCP] boolean mcpToolsCallAllowed,
+src/main/java/com/atlas/observability/AgentMultiAgentReviewResponse.java:104: [MCP] // blocked shortcut 行用于教学：解释为什么“直接升级、直接 handoff、直接 tools/call”会破坏顶级 Agent 目标。
+src/main/java/com/atlas/observability/AgentMultiAgentReviewResponse.java:268: [MCP] * 这里故意把 runtimeControlAllowed、a2aRuntimeHandoffAllowed、mcpToolsCallAllowed、toolExecutionAllowed 全部写死为 false，
+src/main/java/com/atlas/observability/AgentMultiAgentReviewResponse.java:291: [MCP] row.put("mcpToolsCallAllowed", false);
+src/main/java/com/atlas/observability/AgentMultiAgentReviewResponse.java:516: [MCP] * 直接 MCP tools/call、直接打开检索或 kube-manager 写操作。</p>
+src/main/java/com/atlas/observability/AgentMultiAgentReviewResponse.java:560: [MCP] * 这样前端只消费一个接口，也能知道哪些按钮绝对不应该出现：A2A handoff、MCP tools/call、
+src/main/java/com/atlas/observability/AgentMultiAgentReviewResponse.java:569: [MCP] rows.add(disabledRuntimeAction("call-mcp-tools", "MCP tools/call must pass consent, SafeToolExecutor, HITL, audit, and release gates."));
+src/main/java/com/atlas/observability/AgentMultiAgentReviewResponse.java:577: [slurm_ident] rows.add(disabledRuntimeAction("reopen-phase2-domain-plugins", "NIM, HPC, Slurm, and BCM remain Phase 2."));
+src/main/java/com/atlas/observability/AgentMultiAgentReviewResponse.java:649: [slurm_ident] "keep-nim-hpc-slurm-bcm-paused-for-phase2"
+src/main/java/com/atlas/observability/AgentMultiAgentReviewResponse.java:668: [MCP] * 它只暴露 GET/read-model 路径，不包含 POST、tools/call、handoff 或运行时控制端点。</p>
+src/main/java/com/atlas/observability/AgentMultiAgentReviewResponse.java:735: [MCP] policy.put("mcpToolsCallAllowed", false);
+src/main/java/com/atlas/observability/AgentMultiAgentReviewResponse.java:739: [slurm_ident] policy.put("phase2NimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentMultiAgentReviewResponse.java:777: [MCP] safety.put("mcpToolCall", false);
+src/main/java/com/atlas/observability/AgentMultiAgentReviewResponse.java:778: [MCP] safety.put("mcpToolsCall", false);
+src/main/java/com/atlas/observability/AgentMultiAgentReviewResponse.java:791: [slurm_ident] safety.put("phase2NimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentMultiAgentReviewResponse.java:854: [MCP] privacy.put("mcpToolsCall", false);
+src/main/java/com/atlas/observability/AgentMultiAgentReviewResponse.java:893: [hint_b] private static String firstNonBlank(String first, String fallback) {
+src/main/java/com/atlas/observability/AgentMultiAgentReviewResponse.java:894: [hint_b] return first == null || first.isBlank() ? fallback : first;
+src/main/java/com/atlas/observability/AgentMultiAgentReviewService.java:18: [MCP] * 不写审计/记忆、不运行 eval、不触发 MCP tools/call，也不执行 A2A runtime handoff。</p>
+src/main/java/com/atlas/observability/AgentOfficialVersionProtocolWatchDashboardResponse.java:21: [slurm_ident] boolean phase2NimHpcSlurmBcmPaused,
+src/main/java/com/atlas/observability/AgentOfficialVersionProtocolWatchDashboardResponse.java:221: [MCP] disabledAction("enable-mcp-tools-call", "MCP tools/call requires SafeToolExecutor, identity, consent, HITL, audit, eval, and release gates."),
+src/main/java/com/atlas/observability/AgentOfficialVersionProtocolWatchDashboardResponse.java:225: [slurm_ident] disabledAction("reopen-phase2-domain-plugins", "NIM, HPC, Slurm, and BCM remain Phase 2 scope.")
+src/main/java/com/atlas/observability/AgentOfficialVersionProtocolWatchDashboardResponse.java:232: [MCP] actions.add(disabledAction("run-mcp-tools-call", "The dashboard cannot execute MCP tools/call."));
+src/main/java/com/atlas/observability/AgentOfficialVersionProtocolWatchDashboardResponse.java:305: [slurm_ident] actions.add("keep-nim-hpc-slurm-bcm-paused-for-phase2");
+src/main/java/com/atlas/observability/AgentOfficialVersionProtocolWatchDashboardResponse.java:362: [MCP] policy.put("mcpToolsCallAllowed", false);
+src/main/java/com/atlas/observability/AgentOfficialVersionProtocolWatchDashboardResponse.java:368: [slurm_ident] policy.put("phase2NimHpcSlurmBcmPaused", true);
+src/main/java/com/atlas/observability/AgentOfficialVersionProtocolWatchDashboardResponse.java:387: [MCP] safety.put("mcpToolsCall", false);
+src/main/java/com/atlas/observability/AgentOfficialVersionProtocolWatchDashboardResponse.java:399: [slurm_ident] safety.put("phase2NimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentOfficialVersionProtocolWatchResponse.java:23: [slurm_ident] boolean phase2NimHpcSlurmBcmPaused,
+src/main/java/com/atlas/observability/AgentOfficialVersionProtocolWatchResponse.java:97: [MCP] "https://modelcontextprotocol.io/specification/2025-11-25",
+src/main/java/com/atlas/observability/AgentOfficialVersionProtocolWatchResponse.java:105: [MCP] "Latest MCP security guidance is tracked for threat controls before any runtime MCP tools/call authority.",
+src/main/java/com/atlas/observability/AgentOfficialVersionProtocolWatchResponse.java:143: [MCP] "MCP runtime remains discovery/governance-first; tools/call requires identity, consent, HITL, audit, eval, and SafeToolExecutor.",
+src/main/java/com/atlas/observability/AgentOfficialVersionProtocolWatchResponse.java:173: [slurm_ident] gate("phase2-domain-pause", "NIM, HPC, Slurm, and BCM remain Phase 2 without lowering the Phase 1 quality bar.")
+src/main/java/com/atlas/observability/AgentOfficialVersionProtocolWatchResponse.java:180: [MCP] shortcut("direct-mcp-tools-call", "MCP tools/call cannot become a second Tool execution boundary."),
+src/main/java/com/atlas/observability/AgentOfficialVersionProtocolWatchResponse.java:196: [slurm_ident] "keep-nim-hpc-slurm-bcm-paused-until-phase2"
+src/main/java/com/atlas/observability/AgentOfficialVersionProtocolWatchResponse.java:256: [MCP] safety.put("mcpToolsCall", false);
+src/main/java/com/atlas/observability/AgentOfficialVersionProtocolWatchResponse.java:264: [slurm_ident] safety.put("nimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentOfficialVersionProtocolWatchVueBindingSpecResponse.java:87: [MCP] || Boolean.TRUE.equals(sourceDashboard.safety().get("mcpToolsCall"))) {
+src/main/java/com/atlas/observability/AgentOfficialVersionProtocolWatchVueBindingSpecResponse.java:155: [MCP] field("safety.mcpToolsCall", "safety.mcpToolsCall", "HiddenActionGuard", "false")
+src/main/java/com/atlas/observability/AgentOfficialVersionProtocolWatchVueBindingSpecResponse.java:289: [slurm_ident] "keep-nim-hpc-slurm-bcm-phase2-hidden-from-runtime-controls"
+src/main/java/com/atlas/observability/AgentOfficialVersionProtocolWatchVueBindingSpecResponse.java:356: [MCP] safety.put("mcpToolsCall", false);
+src/main/java/com/atlas/observability/AgentOfficialVersionProtocolWatchVueBindingSpecResponse.java:368: [slurm_ident] safety.put("phase2NimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentPhase1ExecutionRoadmapResponse.java:20: [slurm_ident] boolean phase2NimHpcSlurmBcmPaused,
+src/main/java/com/atlas/observability/AgentPhase1ExecutionRoadmapResponse.java:110: [MCP] "Prototype MCP tools/list and tools/call only behind identity, consent, HITL, audit, eval, rate limits, and SafeToolExecutor.",
+src/main/java/com/atlas/observability/AgentPhase1ExecutionRoadmapResponse.java:131: [slurm_ident] gate("phase2-domain-pause", "NIM, HPC, Slurm, and BCM remain Phase 2 and cannot consume Phase 1 roadmap slots.")
+src/main/java/com/atlas/observability/AgentPhase1ExecutionRoadmapResponse.java:176: [slurm_ident] "hpc-slurm-bcm-domain-plugins",
+src/main/java/com/atlas/observability/AgentPhase1ExecutionRoadmapResponse.java:239: [MCP] safety.put("mcpToolCall", false);
+src/main/java/com/atlas/observability/AgentPhase1ExecutionRoadmapResponse.java:248: [slurm_ident] safety.put("nimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentReleaseBlockingEvalGateContractResponse.java:155: [hint_c] "confirm-all-trace-set-gates-pass-without-empty-input",
+src/main/java/com/atlas/observability/AgentReleaseBlockingEvalGateContractResponse.java:156: [hint_c] "add-human-release-approval-evidence",
+src/main/java/com/atlas/observability/AgentReleaseBlockingEvalGateContractResponse.java:207: [MCP] safety.put("mcpToolCall", false);
+src/main/java/com/atlas/observability/AgentReleaseBlockingEvalGateContractResponse.java:214: [slurm_ident] safety.put("phase2NimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentReplayTimelineService.java:83: [hint_c] event.requiresConfirmation(),
+src/main/java/com/atlas/observability/AgentReplayTimelineService.java:161: [hint_c] labels.add(event.requiresConfirmation() ? "confirmation:required" : "confirmation:not_required");
+src/main/java/com/atlas/observability/AgentReplayTimelineStep.java:32: [hint_c] boolean requiresConfirmation,
+src/main/java/com/atlas/observability/AgentReviewedEvalTraceEvidenceResponse.java:111: [slurm_ident] gate("phase1-core-only", "NIM, HPC, Slurm, and BCM remain Phase 2 and are not required for Phase 1 reviewed evidence.")
+src/main/java/com/atlas/observability/AgentReviewedEvalTraceEvidenceResponse.java:118: [MCP] standard("mcp-tools-governance", "External tool-call protocols need discovery and authorization separated from local authority.", "https://modelcontextprotocol.io/specification/2025-06-18/server/tools"),
+src/main/java/com/atlas/observability/AgentReviewedEvalTraceEvidenceResponse.java:172: [MCP] safety.put("mcpToolCall", false);
+src/main/java/com/atlas/observability/AgentReviewedEvalTraceEvidenceResponse.java:179: [slurm_ident] safety.put("phase2NimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentReviewedTraceFixtureIntakeContractResponse.java:113: [hint_c] "Confirm required fixture fields before human Git review.", "CONTRACT_ONLY"),
+src/main/java/com/atlas/observability/AgentReviewedTraceFixtureIntakeContractResponse.java:131: [slurm_ident] gate("phase1-core-only", "NIM, HPC, Slurm, and BCM are Phase 2 and cannot appear as Phase 1 fixture authority.")
+src/main/java/com/atlas/observability/AgentReviewedTraceFixtureIntakeContractResponse.java:166: [slurm_ident] "nim-hpc-slurm-bcm-phase2-authority"
+src/main/java/com/atlas/observability/AgentReviewedTraceFixtureIntakeContractResponse.java:228: [MCP] safety.put("mcpToolCall", false);
+src/main/java/com/atlas/observability/AgentReviewedTraceFixtureIntakeContractResponse.java:232: [slurm_ident] safety.put("phase2NimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentTopTierReadinessOverviewResponse.java:189: [MCP] "Safe manifest and governance overview exist; runtime MCP server and tools/call remain blocked until a reviewed release binds safety evidence.",
+src/main/java/com/atlas/observability/AgentTopTierReadinessOverviewResponse.java:196: [MCP] "mcpServerRuntimeEnabled", mcpGovernance != null && mcpGovernance.mcpServerRuntimeEnabled()
+src/main/java/com/atlas/observability/AgentTopTierReadinessOverviewResponse.java:225: [hint_c] "Backend page contracts, implementation package, Vue 2 acceptance contract, and dry-run migration package exist; frontend implementation still needs to apply and verify the full readiness/control-plane map.",
+src/main/java/com/atlas/observability/AgentTopTierReadinessOverviewResponse.java:244: [slurm_ident] "NIM, HPC, Slurm, and BCM specialist plugins",
+src/main/java/com/atlas/observability/AgentTopTierReadinessOverviewResponse.java:248: [slurm_ident] List.of("NIM", "HPC", "Slurm", "BCM"),
+src/main/java/com/atlas/observability/AgentTopTierReadinessOverviewResponse.java:359: [slurm_ident] "keep-nim-hpc-slurm-bcm-paused-until-phase-2"
+src/main/java/com/atlas/observability/AgentTopTierReadinessOverviewResponse.java:438: [MCP] safety.put("mcpToolsCall", false);
+src/main/java/com/atlas/observability/AgentTopTierReadinessOverviewResponse.java:442: [slurm_ident] safety.put("phase2NimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentTopTierTechnologyIntroductionPlaybookResponse.java:24: [slurm_ident] boolean phase2NimHpcSlurmBcmPaused,
+src/main/java/com/atlas/observability/AgentTopTierTechnologyIntroductionPlaybookResponse.java:366: [MCP] shortcut("open-mcp-tools-call-before-consent", "MCP tools/call needs consent, SafeToolExecutor, HITL, audit, and eval gates."),
+src/main/java/com/atlas/observability/AgentTopTierTechnologyIntroductionPlaybookResponse.java:372: [slurm_ident] shortcut("reopen-phase2-domain-plugins", "NIM, HPC, Slurm, and BCM stay paused until Phase 2.")
+src/main/java/com/atlas/observability/AgentTopTierTechnologyIntroductionPlaybookResponse.java:414: [hint_c] "keep-vue-runtime-controls-hidden-until-release-approval"
+src/main/java/com/atlas/observability/AgentTopTierTechnologyIntroductionPlaybookResponse.java:426: [slurm_ident] "keep-nim-hpc-slurm-bcm-paused-for-phase2"
+src/main/java/com/atlas/observability/AgentTopTierTechnologyIntroductionPlaybookResponse.java:491: [slurm_ident] policy.put("phase2NimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentTopTierTechnologyIntroductionPlaybookResponse.java:521: [MCP] safety.put("mcpToolsCall", false);
+src/main/java/com/atlas/observability/AgentTopTierTechnologyIntroductionPlaybookResponse.java:532: [slurm_ident] safety.put("phase2NimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentTopTierVueWorkbenchAcceptanceContractResponse.java:122: [MCP] "mcpToolsCall",
+src/main/java/com/atlas/observability/AgentTopTierVueWorkbenchAcceptanceContractResponse.java:132: [slurm_ident] "phase2NimHpcSlurmBcmTouched"
+src/main/java/com/atlas/observability/AgentTopTierVueWorkbenchAcceptanceContractResponse.java:425: [slurm_ident] forbiddenSelector("reopen-phase2-button", "[data-test='reopen-nim-hpc-slurm-bcm']")
+src/main/java/com/atlas/observability/AgentTopTierVueWorkbenchAcceptanceContractResponse.java:598: [MCP] "/tools/call",
+src/main/java/com/atlas/observability/AgentTopTierVueWorkbenchAcceptanceContractResponse.java:599: [MCP] "/api/agent/mcp/tools/call",
+src/main/java/com/atlas/observability/AgentTopTierVueWorkbenchAcceptanceContractResponse.java:607: [MCP] policy.put("forbiddenTextPatterns", List.of("Upgrade", "Enable", "Run", "Write", "tools/call"));
+src/main/java/com/atlas/observability/AgentTopTierVueWorkbenchAcceptanceContractResponse.java:641: [MCP] safety.put("mcpToolsCall", false);
+src/main/java/com/atlas/observability/AgentTopTierVueWorkbenchAcceptanceContractResponse.java:652: [slurm_ident] safety.put("phase2NimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentTopTierVueWorkbenchImplementationPackageResponse.java:295: [MCP] "Assert upgrade, MCP tools/call, A2A, retrieval, CI blocking, HITL, and kube-manager write buttons are absent."),
+src/main/java/com/atlas/observability/AgentTopTierVueWorkbenchImplementationPackageResponse.java:334: [slurm_ident] "reopen-nim-hpc-slurm-bcm-phase2-from-vue"
+src/main/java/com/atlas/observability/AgentTopTierVueWorkbenchImplementationPackageResponse.java:435: [MCP] safety.put("mcpToolsCall", false);
+src/main/java/com/atlas/observability/AgentTopTierVueWorkbenchImplementationPackageResponse.java:446: [slurm_ident] safety.put("phase2NimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentTopTierVueWorkbenchMigrationPackageResponse.java:112: [MCP] || Boolean.TRUE.equals(contract.safety().get("mcpToolsCall"))
+src/main/java/com/atlas/observability/AgentTopTierVueWorkbenchMigrationPackageResponse.java:113: [slurm_ident] || Boolean.TRUE.equals(contract.safety().get("phase2NimHpcSlurmBcmTouched"))) {
+src/main/java/com/atlas/observability/AgentTopTierVueWorkbenchMigrationPackageResponse.java:144: [slurm_ident] "NIM/HPC/Slurm/BCM",
+src/main/java/com/atlas/observability/AgentTopTierVueWorkbenchMigrationPackageResponse.java:381: [hint_c] "Confirm the expected route paths are mounted."),
+src/main/java/com/atlas/observability/AgentTopTierVueWorkbenchMigrationPackageResponse.java:387: [hint_c] "Confirm the applied frontend patch has no whitespace errors."),
+src/main/java/com/atlas/observability/AgentTopTierVueWorkbenchMigrationPackageResponse.java:389: [hint_c] "Confirm the backend migration package remains coherent with the acceptance contract.")
+src/main/java/com/atlas/observability/AgentTopTierVueWorkbenchMigrationPackageResponse.java:428: [hint_c] "confirm-vue-kube-manager-git-status-is-clean",
+src/main/java/com/atlas/observability/AgentTopTierVueWorkbenchMigrationPackageResponse.java:483: [slurm_ident] policy.put("phase2NimHpcSlurmBcmPaused", true);
+src/main/java/com/atlas/observability/AgentTopTierVueWorkbenchMigrationPackageResponse.java:503: [MCP] safety.put("mcpToolsCall", false);
+src/main/java/com/atlas/observability/AgentTopTierVueWorkbenchMigrationPackageResponse.java:514: [slurm_ident] safety.put("phase2NimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/AgentVueReadinessControlPlaneResponse.java:20: [slurm_ident] boolean phase2NimHpcSlurmBcmPaused,
+src/main/java/com/atlas/observability/AgentVueReadinessControlPlaneResponse.java:119: [hint_c] "Render or apply the dry-run migration package that turns the acceptance contract into frontend file blueprints, route snippets, Jest tests, and validation scans.",
+src/main/java/com/atlas/observability/AgentVueReadinessControlPlaneResponse.java:149: [MCP] "Render MCP manifest/governance without exposing runtime tools/call authority.",
+src/main/java/com/atlas/observability/AgentVueReadinessControlPlaneResponse.java:223: [slurm_ident] "reopen-nim-hpc-slurm-bcm-phase2"
+src/main/java/com/atlas/observability/AgentVueReadinessControlPlaneResponse.java:309: [MCP] safety.put("mcpToolCall", false);
+src/main/java/com/atlas/observability/AgentVueReadinessControlPlaneResponse.java:317: [slurm_ident] safety.put("nimHpcSlurmBcmTouched", false);
+src/main/java/com/atlas/observability/ObservabilityController.java:281: [MCP] * 它不提供执行按钮，不打开 A2A runtime handoff，不调用 MCP tools/call，也不触发 kube-manager 写操作。</p>
+src/main/java/com/atlas/observability/ObservabilityController.java:348: [hint_c] /** Publish the dry-run migration package for applying the workbench to vue-kube-manager. */
+src/main/java/com/atlas/orchestrator/AtlasOrchestrator.java:50: [hint_b] * Supervisor Graph、ReAct、Plan、Tool fallback 等执行路径，并把过程中产生的状态事件推送给前端。</p>
+src/main/java/com/atlas/orchestrator/AtlasOrchestrator.java:239: [hint_b] // Fallback: 传统 IntentRouter（保留完整 P0 逻辑）
+src/main/java/com/atlas/orchestrator/AtlasOrchestrator.java:258: [hint_b] // 4. Tool 执行 — legacy fallback 也必须委托 SafeToolExecutor
+src/main/java/com/atlas/orchestrator/AtlasOrchestrator.java:294: [hint_b] SafeToolExecutionSource.ORCHESTRATOR_FALLBACK
+src/main/java/com/atlas/orchestrator/AtlasOrchestrator.java:298: [hint_b] log.warn("[Orchestrator] SafeToolExecutor 阻止 legacy fallback 工具执行: intentId={}, reason={}",
+src/main/java/com/atlas/orchestrator/AtlasOrchestrator.java:322: [hint_b] log.warn("[Orchestrator] 润色失败，fallback到安全格式: {}", polishEx.getMessage());
+src/main/java/com/atlas/orchestrator/AtlasOrchestrator.java:323: [hint_b] // M3.2 FIX: fallback 用 Jackson 安全序列化 data，避免 toString() 泄漏类源码
+src/main/java/com/atlas/orchestrator/AtlasOrchestrator.java:468: [hint_c] inputs.put("hitl_confirmation", null);
+src/main/java/com/atlas/orchestrator/AtlasOrchestrator.java:494: [hint_c] String confirmToken = decisionCache.put(sessionId, decision);
+src/main/java/com/atlas/orchestrator/AtlasOrchestrator.java:503: [hint_c] sessionId, confirmToken.substring(0, 8) + "...");
+src/main/java/com/atlas/orchestrator/AtlasOrchestrator.java:504: [hint_c] } else if (decision.actionType() == BrainDecision.ActionType.HITL_CONFIRM) {
+src/main/java/com/atlas/orchestrator/AtlasOrchestrator.java:505: [hint_c] // 保存待确认决策，供 /hitl/confirm 接口读取
+src/main/java/com/atlas/orchestrator/AtlasOrchestrator.java:506: [hint_c] String confirmToken = decisionCache.put(sessionId, decision);
+src/main/java/com/atlas/orchestrator/AtlasOrchestrator.java:514: [hint_c] "confirmToken", confirmToken
+src/main/java/com/atlas/orchestrator/AtlasOrchestrator.java:517: [hint_c] sessionId, decision.target(), confirmToken.substring(0, 8) + "...");
+src/main/java/com/atlas/orchestrator/AtlasOrchestrator.java:588: [hint_c] * <p>安全边界：普通对话请求不能注入 {@link com.atlas.hitl.HitlConfirmation}；
+src/main/java/com/atlas/orchestrator/AtlasOrchestrator.java:589: [hint_c] * HITL marker 只能由 HITLController 在 confirm 恢复路径写入。这里也不把 SseEmitter/Lambda
+src/main/java/com/atlas/orchestrator/AtlasOrchestrator.java:628: [hint_c] // M5.13 fail-closed：普通新请求永远不携带服务端确认 marker；只有 HITLController.confirmAndResume 可注入。
+src/main/java/com/atlas/orchestrator/AtlasOrchestrator.java:629: [hint_c] inputs.put("hitl_confirmation", null);
+src/main/java/com/atlas/orchestrator/AtlasOrchestrator.java:655: [hint_c] // clarify 只是补充上下文；HITL 才会生成 confirmToken，且后续恢复仍需 checkpoint+principal 校验。
+src/main/java/com/atlas/orchestrator/AtlasOrchestrator.java:665: [hint_c] } else if (decision.actionType() == BrainDecision.ActionType.HITL_CONFIRM) {
+src/main/java/com/atlas/orchestrator/AtlasOrchestrator.java:666: [hint_c] String confirmToken2 = decisionCache.put(sessionId, decision);
+src/main/java/com/atlas/orchestrator/AtlasOrchestrator.java:674: [hint_c] "confirmToken", confirmToken2
+src/main/java/com/atlas/orchestrator/AtlasOrchestrator.java:711: [hint_b] log.warn("[Supervisor] 润色失败，fallback到安全格式: {}", polishEx.getMessage());
+src/main/java/com/atlas/orchestrator/AtlasOrchestrator.java:849: [hint_c] public BrainDecision removePendingDecision(String sessionId, String confirmToken) {
+src/main/java/com/atlas/orchestrator/AtlasOrchestrator.java:850: [hint_c] return decisionCache.remove(sessionId, confirmToken);
+src/main/java/com/atlas/orchestrator/AtlasOrchestrator.java:913: [hint_c] * <p>安全边界：该事件只提示用户补充上下文，不创建 HITL marker，不消费 confirmToken，
+src/main/java/com/atlas/orchestrator/TimedDecisionCache.java:22: [hint_c] *   <li><b>幂等性</b>：同一会话重复 confirm 只处理一次</li>
+src/main/java/com/atlas/orchestrator/TimedDecisionCache.java:28: [hint_c] * AtlasOrchestrator 触发 HITL → put(sessionId, decision) → 生成 confirmToken
+src/main/java/com/atlas/orchestrator/TimedDecisionCache.java:30: [hint_c] * 前端显示确认弹窗（含 confirmToken + threadId）
+src/main/java/com/atlas/orchestrator/TimedDecisionCache.java:32: [hint_c] * 用户确认 → POST /api/v1/hitl/confirm {threadId, token} → remove(sessionId, token) → resumeGraph
+src/main/java/com/atlas/orchestrator/TimedDecisionCache.java:59: [hint_c] public record Entry(BrainDecision decision, String confirmToken, long createdAt, long expireAt) {}
+src/main/java/com/atlas/orchestrator/TimedDecisionCache.java:91: [hint_c] * @param decision  BrainDecision（HITL_CONFIRM 或 ASK_CLARIFY）
+src/main/java/com/atlas/orchestrator/TimedDecisionCache.java:99: [hint_c] String confirmToken = generateToken(sessionId, decision);
+src/main/java/com/atlas/orchestrator/TimedDecisionCache.java:101: [hint_c] Entry entry = new Entry(decision, confirmToken, now, now + DEFAULT_TTL.toMillis());
+src/main/java/com/atlas/orchestrator/TimedDecisionCache.java:105: [hint_c] sessionId, decision.actionType(), decision.target(), confirmToken.substring(0, 8) + "...");
+src/main/java/com/atlas/orchestrator/TimedDecisionCache.java:107: [hint_c] return confirmToken;
+src/main/java/com/atlas/orchestrator/TimedDecisionCache.java:133: [hint_c] * <p>这是 confirm 操作的核心方法：</p>
+src/main/java/com/atlas/orchestrator/TimedDecisionCache.java:135: [hint_c] *   <li>校验 confirmToken 匹配 → 防用户伪造</li>
+src/main/java/com/atlas/orchestrator/TimedDecisionCache.java:141: [hint_c] * @param confirmToken 确认 Token
+src/main/java/com/atlas/orchestrator/TimedDecisionCache.java:144: [hint_c] public BrainDecision remove(String sessionId, String confirmToken) {
+src/main/java/com/atlas/orchestrator/TimedDecisionCache.java:158: [hint_c] if (!entry.confirmToken().equals(confirmToken)) {
+src/main/java/com/atlas/orchestrator/TimedDecisionCache.java:160: [hint_c] sessionId, entry.confirmToken().substring(0, 8), confirmToken.substring(0, 8));
+src/main/java/com/atlas/orchestrator/polish/PolishMetrics.java:36: [hint_b] private final AtomicLong fallbackCount = new AtomicLong(0);
+src/main/java/com/atlas/orchestrator/polish/PolishMetrics.java:60: [hint_b] public void recordFallback() {
+src/main/java/com/atlas/orchestrator/polish/PolishMetrics.java:61: [hint_b] fallbackCount.incrementAndGet();
+src/main/java/com/atlas/orchestrator/polish/PolishMetrics.java:62: [hint_b] log.info("[PolishMetrics] fallback_triggered");
+src/main/java/com/atlas/orchestrator/polish/PolishMetrics.java:72: [hint_b] long fall = fallbackCount.get();
+src/main/java/com/atlas/orchestrator/polish/PolishMetrics.java:76: [hint_b] "chunks={}, chunkAvgChars={}, failures={}, fallbacks={}, failureRate={}%",
+src/main/java/com/atlas/orchestrator/polish/PolishNode.java:29: [hint_b] *   <li>{@code polish_node_status}: "ok" / "fallback"</li>
+src/main/java/com/atlas/orchestrator/polish/PolishNode.java:66: [hint_b] // fallback：原始结果兜底
+src/main/java/com/atlas/orchestrator/polish/PolishNode.java:72: [hint_b] "polish_node_status", "fallback"
+src/main/java/com/atlas/orchestrator/polish/ToolResultFormatter.java:20: [hint_b] *   <li>异常时 fallback 到 toString()，绝不抛出异常</li>
+src/main/java/com/atlas/orchestrator/polish/ToolResultFormatter.java:55: [hint_b] // 任何序列化异常都 fallback
+src/main/java/com/atlas/orchestrator/polish/ToolResultFormatter.java:56: [hint_b] return fallbackFormat(toolResult);
+src/main/java/com/atlas/orchestrator/polish/ToolResultFormatter.java:160: [hint_b] private static String fallbackFormat(Map<String, Object> toolResult) {
+src/main/java/com/atlas/orchestrator/polish/ToolResultPolishingService.java:20: [hint_b] *   <li>异常时 fallback 到硬编码兜底格式（与原 M2.7 兼容）</li>
+src/main/java/com/atlas/orchestrator/polish/ToolResultPolishingService.java:57: [hint_b] *   <li>流式初始化失败后的 fallback</li>
+src/main/java/com/atlas/orchestrator/polish/ToolResultPolishingService.java:81: [hint_b] return fallbackPolish(toolResult);
+src/main/java/com/atlas/orchestrator/polish/ToolResultPolishingService.java:114: [hint_b] Flux.just("[润色超时，以下为原始结果]\n" + fallbackPolish(toolResult)))
+src/main/java/com/atlas/orchestrator/polish/ToolResultPolishingService.java:119: [hint_b] .onErrorResume(err -> Flux.just(fallbackPolish(toolResult)))
+src/main/java/com/atlas/orchestrator/polish/ToolResultPolishingService.java:124: [hint_b] return Flux.just(fallbackPolish(toolResult));
+src/main/java/com/atlas/orchestrator/polish/ToolResultPolishingService.java:142: [hint_b] * Fallback 兜底格式化 — 保证任何场景都有输出。
+src/main/java/com/atlas/orchestrator/polish/ToolResultPolishingService.java:147: [hint_b] private String fallbackPolish(Map<String, Object> toolResult) {
+src/main/java/com/atlas/plan/PlanEngine.java:23: [hint_c] * 不创建或写入 HitlConfirmation。这样可以先把 PLAN 分支和 Graph State 闭环跑通，
+src/main/java/com/atlas/plan/PlanEngine.java:115: [hint_c] risky ? "hitl_confirm" : "tool_call/react_node",
+src/main/java/com/atlas/plan/PlanEngine.java:153: [hint_c] if (risky && steps.stream().noneMatch(PlanStep::requiresConfirmation)) {
+src/main/java/com/atlas/plan/PlanEngine.java:177: [hint_c] .append("，需确认: ").append(step.requiresConfirmation() ? "是" : "否")
+src/main/java/com/atlas/plan/PlanResult.java:15: [hint_c] * @param requiresConfirmation 是否包含需要 HITL 的步骤
+src/main/java/com/atlas/plan/PlanResult.java:24: [hint_c] boolean requiresConfirmation,
+src/main/java/com/atlas/plan/PlanStep.java:24: [hint_c] * @param requiresConfirmation 是否需要人工确认
+src/main/java/com/atlas/plan/PlanStep.java:35: [hint_c] boolean requiresConfirmation,
+src/main/java/com/atlas/react/ReActEngine.java:93: [hint_b] private static final Pattern ACTION_FALLBACK_PATTERN = Pattern.compile(
+src/main/java/com/atlas/react/ReActEngine.java:469: [hint_b] * 解析 Action：优先 JSON 格式，回退到 fallback 格式。
+src/main/java/com/atlas/react/ReActEngine.java:492: [hint_b] log.warn("[ReActEngine] JSON Action 解析失败: {}, 尝试 fallback", e.getMessage());
+src/main/java/com/atlas/react/ReActEngine.java:496: [hint_b] // fallback：Action: toolName { ...json... }
+src/main/java/com/atlas/react/ReActEngine.java:497: [hint_b] Matcher mFallback = ACTION_FALLBACK_PATTERN.matcher(text);
+src/main/java/com/atlas/react/ReActEngine.java:498: [hint_b] if (mFallback.find()) {
+src/main/java/com/atlas/react/ReActEngine.java:499: [hint_b] String toolName = mFallback.group(1).trim();
+src/main/java/com/atlas/react/ReActEngine.java:500: [hint_b] String paramsJson = mFallback.group(2);
+src/main/java/com/atlas/react/ReActEngine.java:507: [hint_b] log.warn("[ReActEngine] fallback 参数解析失败: {}", e.getMessage());
+src/main/java/com/atlas/react/ReActEngine.java:529: [hint_c] risk.put("requiresConfirmation", meta.requiresConfirmation());
+src/main/java/com/atlas/react/ReActEngine.java:615: [hint_c] * 同时，LLM 也不能把 {@code confirmed/hitlConfirmed/auditReceipt/releaseDecision/writePermitted}
+src/main/java/com/atlas/react/ReActEngine.java:655: [hint_b] private String trustedString(Map<String, Object> params, String key, String fallback) {
+src/main/java/com/atlas/react/ReActEngine.java:660: [hint_b] return fallback != null ? fallback : "";
+src/main/java/com/atlas/react/ReActEvent.java:89: [hint_c] String preview = observation == null ? "" : observation;
+src/main/java/com/atlas/react/ReActEvent.java:90: [hint_c] if (preview.length() > 500) {
+src/main/java/com/atlas/react/ReActEvent.java:91: [hint_c] preview = preview.substring(0, 500) + "...";
+src/main/java/com/atlas/react/ReActEvent.java:98: [hint_c] return new ReActEvent("observation", step, preview, tool, true,
+src/main/java/com/atlas/react/ReActPromptBuilder.java:103: [hint_c] 6. 【可用工具】中的风险标签是权威风险提示：凡 operationType=CREATE/UPDATE/DELETE/ACTION/PLACEHOLDER，或 requiresConfirmation=true 的 Tool，禁止直接输出 Action，必须输出模式C，并说明拟执行的操作、目标对象、影响范围和需要人工确认的风险。
+src/main/java/com/atlas/react/ReActPromptBuilder.java:104: [hint_c] 7. 参数已补全、默认值回填、字段可选、用户自然语言表达“确认”，都不能替代服务端 HITL；不要在 Action.params 中主动生成 token/orgId/userId/confirmed/hitlConfirmed/approval/auditReceipt/releaseDecision/writePermitted 等认证、租户、HITL、审计、发布或写入控制字段。
+src/main/java/com/atlas/tool/annotation/AtlasToolMapping.java:76: [hint_b] * 多路径 fallback Tool 可以声明多个路径。历史未迁移 Tool 保持空数组。</p>
+src/main/java/com/atlas/tool/annotation/AtlasToolMapping.java:95: [hint_c] boolean requiresConfirmation() default false;
+src/main/java/com/atlas/tool/annotation/WithDefaults.java:23: [hint_b] * 如果为空，则ύ乳 Tool 类名 / 方法名进行 fallback 匹配（预留）。
+src/main/java/com/atlas/tool/core/AtlasToolCallback.java:32: [hint_c] * {@code orgId}、{@code userId}、{@code confirmation}、{@code writeAllowed} 等字段不能作为
+src/main/java/com/atlas/tool/core/AtlasToolCallback.java:134: [hint_b] return fallbackError(e);
+src/main/java/com/atlas/tool/core/AtlasToolCallback.java:155: [hint_b] private String fallbackError(Exception e) {
+src/main/java/com/atlas/tool/core/AtlasToolResultConverter.java:8: [MCP] * Atlas 专用 Tool 结果转换器 — 注入到 {@code @Tool(resultConverter = ...)}。
+src/main/java/com/atlas/tool/core/ProtectedToolParameterFilter.java:12: [hint_c] * 例如 token、organizationId、HITL confirmation、audit receipt、release decision、writeAllowed 等字段，
+src/main/java/com/atlas/tool/core/ProtectedToolParameterFilter.java:56: [hint_c] "confirmed",
+src/main/java/com/atlas/tool/core/ProtectedToolParameterFilter.java:57: [hint_c] "confirmation",
+src/main/java/com/atlas/tool/core/ProtectedToolParameterFilter.java:58: [hint_c] "hitlConfirmed",
+src/main/java/com/atlas/tool/core/ProtectedToolParameterFilter.java:59: [hint_c] "hitlConfirmation",
+src/main/java/com/atlas/tool/core/ProtectedToolParameterFilter.java:60: [hint_c] "hitlApproved",
+src/main/java/com/atlas/tool/core/ProtectedToolParameterFilter.java:61: [hint_c] "approval",
+src/main/java/com/atlas/tool/core/ProtectedToolParameterFilter.java:62: [hint_c] "approved",
+src/main/java/com/atlas/tool/core/ProtectedToolParameterFilter.java:68: [hint_c] "releaseApproved",
+src/main/java/com/atlas/tool/core/ProtectedToolParameterFilter.java:77: [hint_c] "requiresConfirmation",
+src/main/java/com/atlas/tool/core/ProtectedToolParameterFilter.java:106: [hint_c] "confirmed",
+src/main/java/com/atlas/tool/core/ProtectedToolParameterFilter.java:107: [hint_c] "confirmation",
+src/main/java/com/atlas/tool/core/ProtectedToolParameterFilter.java:108: [hint_c] "hitlconfirmed",
+src/main/java/com/atlas/tool/core/ProtectedToolParameterFilter.java:109: [hint_c] "hitlconfirmation",
+src/main/java/com/atlas/tool/core/ProtectedToolParameterFilter.java:110: [hint_c] "hitlapproved",
+src/main/java/com/atlas/tool/core/ProtectedToolParameterFilter.java:111: [hint_c] "approval",
+src/main/java/com/atlas/tool/core/ProtectedToolParameterFilter.java:112: [hint_c] "approved",
+src/main/java/com/atlas/tool/core/ProtectedToolParameterFilter.java:117: [hint_c] "releaseapproved",
+src/main/java/com/atlas/tool/core/ProtectedToolParameterFilter.java:126: [hint_c] "requiresconfirmation",
+src/main/java/com/atlas/tool/core/ToolParameterNormalizer.java:25: [hint_b] * spec 中的 aliases 做归一化；没有 spec 时才走内置硬编码 fallback。这样可以逐步把参数契约
+src/main/java/com/atlas/tool/core/ToolParameterNormalizer.java:35: [hint_b] /** Pod 相关工具：fallback 模式下允许把高歧义 name 解释为 podName。 */
+src/main/java/com/atlas/tool/core/ToolParameterNormalizer.java:43: [hint_b] /** Node 相关工具：fallback 模式下允许把高歧义 name 解释为 nodeName。 */
+src/main/java/com/atlas/tool/core/ToolParameterNormalizer.java:51: [hint_b] /** Deployment/实例相关工具：fallback 模式下允许把高歧义 name 解释为 deploymentName。 */
+src/main/java/com/atlas/tool/core/ToolParameterNormalizer.java:62: [hint_b] /** 可选 ToolRegistry：Spring 运行期注入；单元测试可使用无参构造器走 fallback。 */
+src/main/java/com/atlas/tool/core/ToolParameterNormalizer.java:93: [hint_b] normalizeToolSpecificFallbackAliases(toolName, normalized);
+src/main/java/com/atlas/tool/core/ToolParameterNormalizer.java:102: [hint_b] * 不再走高歧义 fallback；即使某个 alias 没命中，也不额外猜测 {@code name} 的含义。</p>
+src/main/java/com/atlas/tool/core/ToolParameterNormalizer.java:120: [hint_b] * 从 ToolRegistry 中查找 Tool。未注入 registry 时返回 empty，以便测试和旧路径使用 fallback。
+src/main/java/com/atlas/tool/core/ToolParameterNormalizer.java:143: [hint_b] * fallback 模式：按工具名归一化高歧义字段。
+src/main/java/com/atlas/tool/core/ToolParameterNormalizer.java:148: [hint_b] private void normalizeToolSpecificFallbackAliases(String toolName, Map<String, Object> params) {
+src/main/java/com/atlas/tool/core/ToolRegistry.java:113: [hint_c] mapping != null && mapping.requiresConfirmation()
+src/main/java/com/atlas/tool/core/ToolRegistry.java:153: [hint_c] * 查到 Tool 的风险契约（operationType / requiresConfirmation）。该方法复用现有
+src/main/java/com/atlas/tool/core/ToolRegistry.java:276: [hint_c] mapping != null && mapping.requiresConfirmation()
+src/main/java/com/atlas/tool/core/ToolRegistry.java:355: [hint_c] sb.append("5. 风险标签用于辅助判断操作影响：READ 为普通只读；SENSITIVE_READ 为敏感读取，虽不改变状态但可能读取日志、用户、权限、订单、配额等敏感数据；CREATE/UPDATE/DELETE/ACTION 可能改变系统状态；requiresConfirmation=true 表示执行前必须人工确认，执行层由 HITL fail-closed 守卫强制拦截。\n");
+src/main/java/com/atlas/tool/core/ToolRegistry.java:356: [hint_c] sb.append("6. 参数说明中的“默认/可选”只表示表单草稿或前端填充提示，不代表用户已确认、HITL 通过、发布批准、审计成功、写入授权或真实 HTTP 执行许可；requiresConfirmation=false 只表示该 Tool 不需要额外 HITL，不代表绕过登录、RBAC、租户隔离、发布门禁或后端鉴权；不要在 Action.params 主动生成认证、租户、HITL、审计、发布或写入控制字段。\n");
+src/main/java/com/atlas/tool/core/ToolRegistry.java:400: [hint_c] String confirmation = meta.requiresConfirmation() ? "requiresConfirmation=true" : "requiresConfirmation=false";
+src/main/java/com/atlas/tool/core/ToolRegistry.java:401: [hint_c] return String.format("operationType=%s, httpMethod=%s, %s", operationType, httpMethod, confirmation);
+src/main/java/com/atlas/tool/core/ToolRegistry.java:493: [hint_c] private final boolean requiresConfirmation;
+src/main/java/com/atlas/tool/core/ToolRegistry.java:503: [hint_c] boolean requiresConfirmation) {
+src/main/java/com/atlas/tool/core/ToolRegistry.java:515: [hint_c] this.requiresConfirmation = requiresConfirmation;
+src/main/java/com/atlas/tool/core/ToolRegistry.java:531: [hint_c] public boolean requiresConfirmation() { return requiresConfirmation; }
+src/main/java/com/atlas/tool/defaults/DefaultValueSafety.java:54: [hint_c] "approval",
+src/main/java/com/atlas/tool/defaults/DefaultValueSafety.java:55: [hint_c] "approved",
+src/main/java/com/atlas/tool/defaults/DefaultValueSafety.java:56: [hint_c] "approvedby",
+src/main/java/com/atlas/tool/defaults/DefaultValueSafety.java:57: [hint_c] "confirmed",
+src/main/java/com/atlas/tool/defaults/DefaultValueSafety.java:58: [hint_c] "confirmation",
+src/main/java/com/atlas/tool/defaults/DefaultValueSafety.java:59: [hint_c] "humanconfirmed",
+src/main/java/com/atlas/tool/defaults/DefaultValueSafety.java:60: [hint_c] "humanapproved",
+src/main/java/com/atlas/tool/defaults/DefaultValueSafety.java:61: [hint_c] "hitlapproved",
+src/main/java/com/atlas/tool/defaults/DefaultValueSafety.java:62: [hint_c] "hitlconfirmed",
+src/main/java/com/atlas/tool/defaults/DefaultValueSafety.java:63: [hint_c] "hitlconfirmation",
+src/main/java/com/atlas/tool/defaults/DefaultValueSafety.java:64: [hint_c] "requiresconfirmation",
+src/main/java/com/atlas/tool/defaults/DefaultValueSafety.java:85: [hint_c] "releaseapproved",
+src/main/java/com/atlas/tool/defaults/DefaultValueSafety.java:117: [hint_b] "fallbacktool",
+src/main/java/com/atlas/tool/defaults/DefaultValueSafety.java:118: [hint_b] "usefallback",
+src/main/java/com/atlas/tool/execution/SafeToolExecutionRequest.java:3: [hint_c] import com.atlas.hitl.HitlConfirmation;
+src/main/java/com/atlas/tool/execution/SafeToolExecutionRequest.java:17: [hint_c] * <p>安全边界：{@code confirmation} 必须来自 HITLController 写入的服务端 marker；
+src/main/java/com/atlas/tool/execution/SafeToolExecutionRequest.java:28: [hint_c] * @param confirmation HITLController 注入的服务端确认 marker，可以为空
+src/main/java/com/atlas/tool/execution/SafeToolExecutionRequest.java:42: [hint_c] HitlConfirmation confirmation,
+src/main/java/com/atlas/tool/execution/SafeToolExecutionRequest.java:51: [hint_c] HitlConfirmation confirmation,
+src/main/java/com/atlas/tool/execution/SafeToolExecutionRequest.java:53: [hint_c] this(intentId, parameters, userId, token, orgId, conversationId, "", confirmation, source);
+src/main/java/com/atlas/tool/execution/SafeToolExecutionResult.java:38: [hint_c] /** 是否建议前端进入澄清流程；clarify 只补上下文，不等于 HITL confirm 或写操作许可。 */
+src/main/java/com/atlas/tool/execution/SafeToolExecutionResult.java:101: [hint_c] * 这里不会写入 token、orgId、userId、HITL confirmToken、durable audit receipt 或 release
+src/main/java/com/atlas/tool/execution/SafeToolExecutionSource.java:7: [hint_b] * Plan execute_node、ReAct 引擎、Spring AI ToolCallback 和旧 IntentRouter fallback 等入口复用。
+src/main/java/com/atlas/tool/execution/SafeToolExecutionSource.java:31: [hint_b] /** 传统 IntentRouter fallback 执行入口；仅用于兼容旧路径，不降低权限或审计要求。 */

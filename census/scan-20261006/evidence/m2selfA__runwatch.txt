@@ -1,0 +1,257 @@
+crates/runwatch-cli/src/main.rs:63: [slurm_ident] #[arg(long, default_value = "slurm")]
+crates/runwatch-cli/src/main.rs:80: [slurm_ident] /// Poll slurm/file status for one run over SSH
+crates/runwatch-cli/src/main.rs:366: [slurm_ident] "slurm" => RunnerKind::Slurm,
+crates/runwatch-core/examples/r5_offline_seed.rs:51: [slurm_ident] RunnerKind::Slurm,
+crates/runwatch-core/examples/r5_offline_seed.rs:65: [slurm_ident] runner: RunnerKind::Slurm,
+crates/runwatch-core/src/autostart.rs:355: [hint_d] let mut len = 0usize;
+crates/runwatch-core/src/config.rs:61: [slurm_ident] Self::Slurm
+crates/runwatch-core/src/lib.rs:11: [slurm_ident] LsfBatchProbeResult, ProbeInterpretation, SlurmBatchProbeResult, interpret,
+crates/runwatch-core/src/lib.rs:12: [slurm_ident] interpret_lsf_batch, interpret_observation, interpret_slurm_batch, lsf_batch_command, map_lsf,
+crates/runwatch-core/src/lib.rs:13: [slurm_ident] map_slurm, parse_terminal, remote_command, slurm_batch_command,
+crates/runwatch-core/src/probe.rs:15: [slurm_ident] pub struct SlurmBatchProbeResult {
+crates/runwatch-core/src/probe.rs:27: [slurm_ident] const SLURM_BATCH_SQUEUE_BEGIN: &str = "__RUNWATCH_BATCH_SQUEUE_BEGIN__";
+crates/runwatch-core/src/probe.rs:28: [slurm_ident] const SLURM_BATCH_SQUEUE_END: &str = "__RUNWATCH_BATCH_SQUEUE_END__";
+crates/runwatch-core/src/probe.rs:29: [slurm_ident] const SLURM_BATCH_SACCT_BEGIN: &str = "__RUNWATCH_BATCH_SACCT_BEGIN__";
+crates/runwatch-core/src/probe.rs:30: [slurm_ident] const SLURM_BATCH_SACCT_END: &str = "__RUNWATCH_BATCH_SACCT_END__";
+crates/runwatch-core/src/probe.rs:43: [slurm_ident] pub fn slurm_cmd(job: &str) -> String {
+crates/runwatch-core/src/probe.rs:46: [SLURM] "state=$(squeue -h -j {job} -o '%T' 2>/dev/null | head -n 1); \
+crates/runwatch-core/src/probe.rs:48: [SLURM] else sacct -j {job} -X -n -P -o State 2>/dev/null | head -n 1 | cut -d'|' -f1; fi"
+crates/runwatch-core/src/probe.rs:52: [slurm_ident] pub fn slurm_batch_command(records: &[RunRecord]) -> Option<String> {
+crates/runwatch-core/src/probe.rs:55: [slurm_ident] record.runner != RunnerKind::Slurm
+crates/runwatch-core/src/probe.rs:77: [slurm_ident] "printf '{SLURM_BATCH_SQUEUE_BEGIN}\\n'; \
+crates/runwatch-core/src/probe.rs:78: [SLURM] squeue -h -j {jobs} -o '%i|%T' 2>/dev/null; rw_sq=$?; \
+crates/runwatch-core/src/probe.rs:79: [slurm_ident] printf '{SLURM_BATCH_SQUEUE_END}|%s\\n' \"$rw_sq\"; \
+crates/runwatch-core/src/probe.rs:80: [slurm_ident] printf '{SLURM_BATCH_SACCT_BEGIN}\\n'; \
+crates/runwatch-core/src/probe.rs:81: [SLURM] sacct -j {jobs} -X -n -P -o JobIDRaw,State 2>/dev/null; rw_sa=$?; \
+crates/runwatch-core/src/probe.rs:82: [slurm_ident] printf '{SLURM_BATCH_SACCT_END}|%s\\n' \"$rw_sa\"; exit 0"
+crates/runwatch-core/src/probe.rs:87: [slurm_ident] pub fn interpret_slurm_batch(records: &[RunRecord], stdout: &str) -> Vec<SlurmBatchProbeResult> {
+crates/runwatch-core/src/probe.rs:91: [SLURM] let mut squeue = HashMap::<String, String>::new();
+crates/runwatch-core/src/probe.rs:92: [SLURM] let mut sacct = HashMap::<String, String>::new();
+crates/runwatch-core/src/probe.rs:95: [hint_d] let mut section = 0u8;
+crates/runwatch-core/src/probe.rs:106: [slurm_ident] if line == SLURM_BATCH_SQUEUE_BEGIN {
+crates/runwatch-core/src/probe.rs:107: [hint_d] section = 1;
+crates/runwatch-core/src/probe.rs:110: [slurm_ident] if let Some(exit) = line.strip_prefix(&format!("{SLURM_BATCH_SQUEUE_END}|")) {
+crates/runwatch-core/src/probe.rs:112: [hint_d] section = 0;
+crates/runwatch-core/src/probe.rs:115: [slurm_ident] if line == SLURM_BATCH_SACCT_BEGIN {
+crates/runwatch-core/src/probe.rs:116: [hint_d] section = 2;
+crates/runwatch-core/src/probe.rs:119: [slurm_ident] if let Some(exit) = line.strip_prefix(&format!("{SLURM_BATCH_SACCT_END}|")) {
+crates/runwatch-core/src/probe.rs:121: [hint_d] section = 0;
+crates/runwatch-core/src/probe.rs:130: [SLURM] squeue
+crates/runwatch-core/src/probe.rs:141: [SLURM] sacct
+crates/runwatch-core/src/probe.rs:156: [slurm_ident] return SlurmBatchProbeResult {
+crates/runwatch-core/src/probe.rs:170: [SLURM] let state = squeue.get(job_id).or_else(|| sacct.get(job_id));
+crates/runwatch-core/src/probe.rs:171: [slurm_ident] let mapped = state.map(|state| map_slurm(state));
+crates/runwatch-core/src/probe.rs:179: [SLURM] "batched Slurm probe failed: squeue={:?} sacct={:?}",
+crates/runwatch-core/src/probe.rs:183: [slurm_ident] Some("batched Slurm probe returned no recognized state".into())
+crates/runwatch-core/src/probe.rs:185: [slurm_ident] SlurmBatchProbeResult {
+crates/runwatch-core/src/probe.rs:320: [hint_b] "batched LSF bjobs did not return this job (exit {:?}); use per-run bhist fallback",
+crates/runwatch-core/src/probe.rs:324: [hint_b] "batched LSF bjobs did not return a recognized state; use per-run bhist fallback"
+crates/runwatch-core/src/probe.rs:335: [slurm_ident] (RunnerKind::Slurm, Some(job)) => Some(slurm_cmd(job)),
+crates/runwatch-core/src/probe.rs:368: [slurm_ident] pub fn map_slurm(state: &str) -> RunStatus {
+crates/runwatch-core/src/probe.rs:422: [slurm_ident] RunnerKind::Slurm => map_slurm(stdout.trim()),
+crates/runwatch-core/src/probe.rs:502: [slurm_ident] fn slurm_states_cover_hpc_failures() {
+crates/runwatch-core/src/probe.rs:503: [slurm_ident] assert_eq!(map_slurm("COMPLETED"), RunStatus::Succeeded);
+crates/runwatch-core/src/probe.rs:504: [slurm_ident] assert_eq!(map_slurm("OUT_OF_MEMORY"), RunStatus::Failed);
+crates/runwatch-core/src/probe.rs:505: [slurm_ident] assert_eq!(map_slurm("PREEMPTED"), RunStatus::Failed);
+crates/runwatch-core/src/probe.rs:506: [slurm_ident] assert_eq!(map_slurm("NODE_FAIL"), RunStatus::Failed);
+crates/runwatch-core/src/probe.rs:507: [slurm_ident] assert_eq!(map_slurm("PENDING"), RunStatus::Queued);
+crates/runwatch-core/src/probe.rs:508: [slurm_ident] assert_eq!(map_slurm("SUSPENDED"), RunStatus::Running);
+crates/runwatch-core/src/probe.rs:542: [slurm_ident] let mut rec = record(RunnerKind::Slurm);
+crates/runwatch-core/src/probe.rs:547: [SLURM] assert!(command.contains("squeue"));
+crates/runwatch-core/src/probe.rs:548: [SLURM] assert!(command.contains("sacct"));
+crates/runwatch-core/src/probe.rs:554: [slurm_ident] let mut rec = record(RunnerKind::Slurm);
+crates/runwatch-core/src/probe.rs:583: [hint_b] fn lsf_batch_interpretation_handles_active_states_and_leaves_missing_for_history_fallback() {
+crates/runwatch-core/src/probe.rs:612: [hint_b] .contains("bhist fallback")
+crates/runwatch-core/src/probe.rs:617: [slurm_ident] fn slurm_batch_command_uses_one_scheduler_query_pair_and_terminal_fast_paths() {
+crates/runwatch-core/src/probe.rs:618: [slurm_ident] let mut a = record(RunnerKind::Slurm);
+crates/runwatch-core/src/probe.rs:622: [slurm_ident] let mut b = record(RunnerKind::Slurm);
+crates/runwatch-core/src/probe.rs:626: [slurm_ident] let command = slurm_batch_command(&[a, b]).expect("batch command");
+crates/runwatch-core/src/probe.rs:627: [SLURM] assert_eq!(command.matches("squeue -h -j").count(), 1);
+crates/runwatch-core/src/probe.rs:628: [SLURM] assert_eq!(command.matches("sacct -j").count(), 1);
+crates/runwatch-core/src/probe.rs:634: [slurm_ident] fn slurm_batch_interpretation_prefers_terminal_then_squeue_then_sacct() {
+crates/runwatch-core/src/probe.rs:635: [slurm_ident] let mut a = record(RunnerKind::Slurm);
+crates/runwatch-core/src/probe.rs:639: [slurm_ident] let mut b = record(RunnerKind::Slurm);
+crates/runwatch-core/src/probe.rs:643: [slurm_ident] let mut c = record(RunnerKind::Slurm);
+crates/runwatch-core/src/probe.rs:649: [slurm_ident] {SLURM_BATCH_SQUEUE_BEGIN}\n102|RUNNING\n{SLURM_BATCH_SQUEUE_END}|0\n\
+crates/runwatch-core/src/probe.rs:650: [slurm_ident] {SLURM_BATCH_SACCT_BEGIN}\n101|FAILED|\n102|PENDING|\n103|TIMEOUT|\n{SLURM_BATCH_SACCT_END}|0\n"
+crates/runwatch-core/src/probe.rs:652: [slurm_ident] let results = interpret_slurm_batch(&[a, b, c], &stdout);
+crates/runwatch-core/src/probe.rs:663: [slurm_ident] fn slurm_batch_unknown_state_preserves_execution_and_reports_probe_error_reason() {
+crates/runwatch-core/src/probe.rs:664: [slurm_ident] let mut a = record(RunnerKind::Slurm);
+crates/runwatch-core/src/probe.rs:669: [slurm_ident] "{SLURM_BATCH_SQUEUE_BEGIN}\n101|FUTURE_STATE\n{SLURM_BATCH_SQUEUE_END}|0\n\
+crates/runwatch-core/src/probe.rs:670: [slurm_ident] {SLURM_BATCH_SACCT_BEGIN}\n{SLURM_BATCH_SACCT_END}|0\n"
+crates/runwatch-core/src/probe.rs:672: [slurm_ident] let result = interpret_slurm_batch(&[a], &stdout).remove(0);
+crates/runwatch-core/src/probe.rs:681: [slurm_ident] let mut rec = record(RunnerKind::Slurm);
+crates/runwatch-core/src/probe.rs:698: [slurm_ident] let mut rec = record(RunnerKind::Slurm);
+crates/runwatch-core/src/store.rs:1904: [slurm_ident] let mut row = RunRecord::new("r1".into(), "host".into(), RunnerKind::Slurm);
+crates/runwatch-core/src/store.rs:1925: [slurm_ident] let mut submitting = RunRecord::new("r-accept".into(), "cluster".into(), RunnerKind::Slurm);
+crates/runwatch-core/src/store.rs:1933: [slurm_ident] runner: RunnerKind::Slurm,
+crates/runwatch-core/src/store.rs:2049: [slurm_ident] let mut run = RunRecord::new("r-gui".into(), "gm00".into(), RunnerKind::Slurm);
+crates/runwatch-core/src/store.rs:2057: [slurm_ident] runner: RunnerKind::Slurm,
+crates/runwatch-core/src/store.rs:2151: [slurm_ident] let mut row = RunRecord::new("r1".into(), "host".into(), RunnerKind::Slurm);
+crates/runwatch-core/src/store.rs:2192: [slurm_ident] let mut run = RunRecord::new("r-submit".into(), "cluster".into(), RunnerKind::Slurm);
+crates/runwatch-core/src/store.rs:2200: [slurm_ident] runner: RunnerKind::Slurm,
+crates/runwatch-core/src/store.rs:2268: [slurm_ident] let mut run = RunRecord::new("r-retry".into(), "cluster".into(), RunnerKind::Slurm);
+crates/runwatch-core/src/store.rs:2277: [slurm_ident] runner: RunnerKind::Slurm,
+crates/runwatch-core/src/store.rs:2415: [slurm_ident] let mut run = RunRecord::new("r-bound-retry".into(), "cluster".into(), RunnerKind::Slurm);
+crates/runwatch-core/src/store.rs:2423: [slurm_ident] runner: RunnerKind::Slurm,
+crates/runwatch-core/src/store.rs:2487: [slurm_ident] RunnerKind::Slurm,
+crates/runwatch-core/src/store.rs:2499: [slurm_ident] runner: RunnerKind::Slurm,
+crates/runwatch-core/src/store.rs:2626: [slurm_ident] let mut run = RunRecord::new("r-binding".into(), "cluster".into(), RunnerKind::Slurm);
+crates/runwatch-core/src/store.rs:2637: [slurm_ident] runner: RunnerKind::Slurm,
+crates/runwatch-core/src/store.rs:2732: [slurm_ident] let mut run = RunRecord::new("r-delivery".into(), "cluster".into(), RunnerKind::Slurm);
+crates/runwatch-core/src/store.rs:2742: [slurm_ident] runner: RunnerKind::Slurm,
+crates/runwatch-core/src/store.rs:2903: [slurm_ident] let mut run = RunRecord::new("r-rebind".into(), "cluster".into(), RunnerKind::Slurm);
+crates/runwatch-core/src/store.rs:3022: [slurm_ident] let mut run = RunRecord::new(run_id.into(), "cluster".into(), RunnerKind::Slurm);
+crates/runwatch-core/src/store.rs:3255: [slurm_ident] let mut run = RunRecord::new("r-offline".into(), "cluster".into(), RunnerKind::Slurm);
+crates/runwatch-core/src/store.rs:3405: [slurm_ident] let mut run = RunRecord::new("r-old".into(), "cluster".into(), RunnerKind::Slurm);
+crates/runwatch-core/src/types.rs:59: [slurm_ident] Slurm,
+crates/runwatch-engine/src/ipc.rs:711: [hint_d] let mut len = 0usize;
+crates/runwatch-engine/src/lib.rs:13: [slurm_ident] interpret_slurm_batch, lsf_batch_command, remote_command, slurm_batch_command,
+crates/runwatch-engine/src/lib.rs:104: [slurm_ident] fn batchable_v2_slurm(rec: &RunRecord, attempt: Option<&RunAttemptRecord>) -> bool {
+crates/runwatch-engine/src/lib.rs:108: [slurm_ident] rec.runner == RunnerKind::Slurm
+crates/runwatch-engine/src/lib.rs:109: [slurm_ident] && attempt.runner == RunnerKind::Slurm
+crates/runwatch-engine/src/lib.rs:160: [slurm_ident] async fn probe_slurm_batch(
+crates/runwatch-engine/src/lib.rs:171: [slurm_ident] let Some(command) = slurm_batch_command(&records) else {
+crates/runwatch-engine/src/lib.rs:180: [slurm_ident] let batch_results = interpret_slurm_batch(&records, &out.stdout);
+crates/runwatch-engine/src/lib.rs:196: [slurm_ident] Some("batched Slurm probe returned no recognized state".into())
+crates/runwatch-engine/src/lib.rs:211: [slurm_ident] reason.as_deref().unwrap_or("batched Slurm probe failed")
+crates/runwatch-engine/src/lib.rs:219: [slurm_ident] format!("batched Slurm remote probe exit status {:?}", out.code)
+crates/runwatch-engine/src/lib.rs:222: [slurm_ident] "batched Slurm remote probe exit status {:?}: {stderr}",
+crates/runwatch-engine/src/lib.rs:316: [hint_b] // runs the existing per-Run bjobs -> bhist history fallback in this same tick.
+crates/runwatch-engine/src/lib.rs:620: [slurm_ident] let mut slurm_groups = HashMap::<String, Vec<RunRecord>>::new();
+crates/runwatch-engine/src/lib.rs:627: [slurm_ident] if batchable_v2_slurm(rec, attempt.as_ref()) {
+crates/runwatch-engine/src/lib.rs:628: [slurm_ident] slurm_groups
+crates/runwatch-engine/src/lib.rs:643: [slurm_ident] for records in slurm_groups
+crates/runwatch-engine/src/lib.rs:648: [slurm_ident] probe_slurm_batch(
+crates/runwatch-engine/src/lib.rs:719: [slurm_ident] fn slurm_batch_eligibility_requires_matching_durable_v2_attempt() {
+crates/runwatch-engine/src/lib.rs:720: [slurm_ident] let mut rec = run(RunStatus::Running, RunnerKind::Slurm);
+crates/runwatch-engine/src/lib.rs:727: [slurm_ident] runner: RunnerKind::Slurm,
+crates/runwatch-engine/src/lib.rs:744: [slurm_ident] assert!(batchable_v2_slurm(&rec, Some(&attempt)));
+crates/runwatch-engine/src/lib.rs:747: [slurm_ident] assert!(!batchable_v2_slurm(&rec, Some(&mismatch)));
+crates/runwatch-engine/src/lib.rs:748: [slurm_ident] assert!(!batchable_v2_slurm(&rec, None));
+crates/runwatch-engine/src/lib.rs:785: [slurm_ident] #[ignore = "submits and cancels two short real Slurm jobs on RUNWATCH_R2C_BATCH_HOST"]
+crates/runwatch-engine/src/lib.rs:786: [slurm_ident] async fn real_slurm_batch_probe_acceptance() {
+crates/runwatch-engine/src/lib.rs:788: [slurm_ident] .expect("set RUNWATCH_R2C_BATCH_HOST to an SSH alias with Slurm");
+crates/runwatch-engine/src/lib.rs:798: [SLURM] "sbatch --parsable --job-name=runwatch-batch-smoke --wrap='sleep 30'; sbatch --parsable --job-name=runwatch-batch-smoke --wrap='sleep 30'",
+crates/runwatch-engine/src/lib.rs:819: [SLURM] "unexpected sbatch output: {:?}",
+crates/runwatch-engine/src/lib.rs:827: [slurm_ident] let mut rec = run(RunStatus::Queued, RunnerKind::Slurm);
+crates/runwatch-engine/src/lib.rs:838: [slurm_ident] let command = slurm_batch_command(&records).expect("batch command");
+crates/runwatch-engine/src/lib.rs:840: [SLURM] let cleanup_command = format!("scancel {} 2>/dev/null || true", jobs.join(" "));
+crates/runwatch-engine/src/lib.rs:845: [slurm_ident] let results = interpret_slurm_batch(&records, &batch.stdout);
+crates/runwatch-engine/src/lib.rs:949: [slurm_ident] adaptive_probe_interval(&run(RunStatus::Queued, RunnerKind::Slurm), None, base),
+crates/runwatch-engine/src/lib.rs:961: [slurm_ident] let running = run(RunStatus::Running, RunnerKind::Slurm);
+crates/runwatch-engine/src/lib.rs:982: [slurm_ident] let run = run(RunStatus::Running, RunnerKind::Slurm);
+crates/runwatch-engine/src/local_process.rs:199: [hint_d] Write-AtomicJson $started @{{schema_version=1;run_id={};attempt_no={};pid=$PID}}\n\
+crates/runwatch-engine/src/local_process.rs:203: [hint_d] Write-AtomicJson $terminal @{{schema_version=1;run_id={};attempt_no={};status='failed';exit_code=124;finished_at=[DateTime]::UtcNow.ToString('o')}}\n\
+crates/runwatch-engine/src/local_process.rs:213: [hint_d] Write-AtomicJson $terminal @{{schema_version=1;run_id={};attempt_no={};status=$status;exit_code=$rc;finished_at=[DateTime]::UtcNow.ToString('o')}}\n\
+crates/runwatch-engine/src/offline.rs:1290: [hint_c] assert!(!rendered.iter().any(|arg| arg == "--approve"));
+crates/runwatch-engine/src/offline.rs:1393: [slurm_ident] RunnerKind::Slurm,
+crates/runwatch-engine/src/offline.rs:1405: [slurm_ident] runner: RunnerKind::Slurm,
+crates/runwatch-engine/src/offline.rs:1504: [hint_d] [Parameter(Position=0)][string]$Verb1,
+crates/runwatch-engine/src/offline.rs:1505: [hint_d] [Parameter(Position=1)][string]$Verb2,
+crates/runwatch-engine/src/offline.rs:1507: [hint_d] [Parameter(Position=2)][string]$Thread,
+crates/runwatch-engine/src/offline.rs:1508: [hint_d] [Parameter(Position=3)][string]$Prompt
+crates/runwatch-engine/src/offline.rs:1545: [slurm_ident] RunnerKind::Slurm,
+crates/runwatch-engine/src/offline.rs:1557: [slurm_ident] runner: RunnerKind::Slurm,
+crates/runwatch-engine/src/offline.rs:1675: [slurm_ident] RunnerKind::Slurm,
+crates/runwatch-engine/src/offline.rs:1687: [slurm_ident] runner: RunnerKind::Slurm,
+crates/runwatch-engine/src/operations.rs:179: [SLURM] RunnerKind::Slurm => Ok(format!("scancel {job}")),
+crates/runwatch-engine/src/operations.rs:255: [slurm_ident] runner: RunnerKind::Slurm,
+crates/runwatch-engine/src/operations.rs:281: [slurm_ident] let slurm = cancel_command(RunnerKind::Slurm, "123'; echo nope; '").unwrap();
+crates/runwatch-engine/src/operations.rs:283: [SLURM] assert!(slurm.starts_with("scancel '"));
+crates/runwatch-engine/src/operations.rs:284: [slurm_ident] assert!(slurm.contains("'\"'\"'"));
+crates/runwatch-engine/src/submission.rs:146: [slurm_ident] RunnerKind::Slurm => self.slurm_submit_command()?,
+crates/runwatch-engine/src/submission.rs:151: [slurm_ident] RunnerKind::Slurm => "job=${out%%;*}; job=${job%%$'\\n'*}",
+crates/runwatch-engine/src/submission.rs:169: [slurm_ident] fn slurm_submit_command(&self) -> Result<String> {
+crates/runwatch-engine/src/submission.rs:171: [slurm_ident] bail!("Slurm submission uses resources.partition, not resources.queue");
+crates/runwatch-engine/src/submission.rs:174: [SLURM] "sbatch".to_string(),
+crates/runwatch-engine/src/submission.rs:270: [slurm_ident] RunnerKind::Slurm | RunnerKind::Lsf => {}
+crates/runwatch-engine/src/submission.rs:586: [slurm_ident] RunnerKind::Slurm | RunnerKind::Lsf => submit_remote_run(store, pool, spec).await,
+crates/runwatch-engine/src/submission.rs:602: [slurm_ident] RunnerKind::Slurm | RunnerKind::Lsf => retry_remote_run(store, pool, retry).await,
+crates/runwatch-engine/src/submission.rs:624: [slurm_ident] partition: if runner == RunnerKind::Slurm {
+crates/runwatch-engine/src/submission.rs:644: [slurm_ident] fn slurm_plan_has_receipt_guard_and_scheduler_outputs() {
+crates/runwatch-engine/src/submission.rs:645: [slurm_ident] let plan = SubmissionPlan::build(spec(RunnerKind::Slurm)).unwrap();
+crates/runwatch-engine/src/submission.rs:648: [SLURM] assert!(cmd.contains("sbatch --parsable"));
+crates/runwatch-engine/src/submission.rs:660: [slurm_ident] let plan = SubmissionPlan::build_for_attempt(spec(RunnerKind::Slurm), 3).unwrap();
+crates/runwatch-engine/src/submission.rs:677: [slurm_ident] let original = SubmissionPlan::build(spec(RunnerKind::Slurm)).unwrap();
+crates/runwatch-engine/src/submission.rs:706: [slurm_ident] let plan = SubmissionPlan::build(spec(RunnerKind::Slurm)).unwrap();
+crates/runwatch-engine/src/submission.rs:716: [slurm_ident] let mut bad = spec(RunnerKind::Slurm);
+crates/runwatch-engine/src/submission.rs:720: [slurm_ident] let mut wrong = spec(RunnerKind::Slurm);
+crates/runwatch-engine/src/submission.rs:732: [slurm_ident] let mut codex = spec(RunnerKind::Slurm);
+crates/runwatch-engine/src/submission.rs:748: [slurm_ident] #[ignore = "submits one real Slurm retry and simulates a crash after scheduler receipt but before local JobID persistence"]
+crates/runwatch-engine/src/submission.rs:749: [slurm_ident] async fn real_slurm_retry_receipt_survives_ambiguous_return() {
+crates/runwatch-engine/src/submission.rs:755: [slurm_ident] let host = std::env::var("RUNWATCH_R17E_SLURM_HOST")
+crates/runwatch-engine/src/submission.rs:756: [slurm_ident] .expect("RUNWATCH_R17E_SLURM_HOST is required for ignored R17e acceptance");
+crates/runwatch-engine/src/submission.rs:781: [slurm_ident] pool.resolve(&host).expect("resolve R17e Slurm host");
+crates/runwatch-engine/src/submission.rs:812: [slurm_ident] runner: RunnerKind::Slurm,
+crates/runwatch-gui/src/fixtures.rs:36: [slurm_ident] runner: RunnerKind::Slurm,
+crates/runwatch-gui/src/fixtures.rs:54: [slurm_ident] overview: "Run ID: run-mask-fit-golden-pine\nStatus: failed\nRunner: Slurm\nHost: gm00\nHandle: 31839\nWorkspace: gm00:/share/project/mask-fit\n\nAttempt history\n#1 failed 31838 · #2 failed 31839\n\nRetry policy\nEligib
+crates/runwatch-gui/src/fixtures.rs:62: [slurm_ident] runner: RunnerKind::Slurm,
+crates/runwatch-gui/src/fixtures.rs:93: [slurm_ident] runner: RunnerKind::Slurm,
+crates/runwatch-gui/src/fixtures.rs:109: [slurm_ident] runner: RunnerKind::Slurm,
+crates/runwatch-gui/src/model.rs:638: [slurm_ident] RunnerKind::Slurm => "Slurm",
+crates/runwatch-gui/src/model.rs:741: [slurm_ident] runner: RunnerKind::Slurm,
+crates/runwatch-gui/src/model.rs:766: [slurm_ident] runner: RunnerKind::Slurm,
+crates/runwatch-gui/src/model.rs:841: [hint_d] attention.attention = 1;
+crates/runwatch-gui/src/notifications.rs:158: [slurm_ident] runner: RunnerKind::Slurm,
+crates/runwatch-gui/src/submission.rs:12: [slurm_ident] Slurm,
+crates/runwatch-gui/src/submission.rs:20: [slurm_ident] Self::Slurm => RunnerKind::Slurm,
+crates/runwatch-gui/src/submission.rs:28: [slurm_ident] Self::Slurm => "Slurm",
+crates/runwatch-gui/src/submission.rs:82: [slurm_ident] ManualRunner::Slurm | ManualRunner::Lsf => {
+crates/runwatch-gui/src/submission.rs:90: [slurm_ident] partition: (runner == ManualRunner::Slurm)
+crates/runwatch-gui/src/submission.rs:144: [slurm_ident] RunnerKind::Slurm | RunnerKind::Lsf => {
+crates/runwatch-gui/src/submission.rs:148: [slurm_ident] partition: (runner == RunnerKind::Slurm)
+crates/runwatch-gui/src/submission.rs:305: [slurm_ident] fn slurm_and_lsf_map_the_shared_pool_field_to_the_right_resource_family() {
+crates/runwatch-gui/src/submission.rs:315: [slurm_ident] let slurm = draft.build_spec_at(ManualRunner::Slurm, now(), 1).unwrap();
+crates/runwatch-gui/src/submission.rs:316: [slurm_ident] assert_eq!(slurm.resources.partition.as_deref(), Some("gpu"));
+crates/runwatch-gui/src/submission.rs:317: [slurm_ident] assert_eq!(slurm.resources.queue, None);
+crates/runwatch-gui/src/submission.rs:318: [slurm_ident] assert_eq!(slurm.resources.cpus, Some(4));
+crates/runwatch-gui/src/submission.rs:319: [slurm_ident] assert_eq!(slurm.resources.gpus, Some(1));
+crates/runwatch-gui/src/submission.rs:335: [slurm_ident] .build_spec_at(ManualRunner::Slurm, now(), 1)
+crates/runwatch-gui/src/submission.rs:348: [slurm_ident] .build_spec_at(ManualRunner::Slurm, now(), 1)
+crates/runwatch-gui/src/submission.rs:367: [slurm_ident] let slurm = draft.build_spec(RunnerKind::Slurm).unwrap();
+crates/runwatch-gui/src/submission.rs:368: [slurm_ident] let resources = slurm.resources.unwrap();
+crates/runwatch-gui/src/submission.rs:401: [slurm_ident] .build_spec(RunnerKind::Slurm)
+crates/runwatch-gui/src/views/mod.rs:17: [hint_c] let confirm_commands = commands.clone();
+crates/runwatch-gui/src/views/mod.rs:112: [hint_c] let _ = confirm_commands.send(Command::SetDaemonAutostart(false));
+crates/runwatch-gui/src/views/runs.rs:220: [slurm_ident] RunnerKind::Slurm => resources.partition.clone(),
+crates/runwatch-gui/src/views/runs.rs:330: [slurm_ident] self.create_runner.set(ManualRunner::Slurm);
+crates/runwatch-gui/src/views/runs.rs:343: [hint_c] "Fixture preview: this remains an unbound manual Run and will be validated by runwatchd."
+crates/runwatch-gui/src/views/runs.rs:356: [hint_c] "Fixture preview: immutable Run identity is read-only; scheduler resources are the only editable retry envelope."
+crates/runwatch-gui/src/views/runs.rs:939: [hint_c] "runwatch will send a cancel request. The durable Run is not considered Cancelled until later observation confirms the terminal state.",
+crates/runwatch-gui/src/views/runs.rs:1008: [slurm_ident] "Slurm partition or LSF queue",
+crates/runwatch-gui/src/views/runs.rs:1091: [slurm_ident] let runner_slurm_state = self.clone();
+crates/runwatch-gui/src/views/runs.rs:1114: [slurm_ident] Element::button("Slurm")
+crates/runwatch-gui/src/views/runs.rs:1118: [slurm_ident] runner_slurm_state.create_runner.set(ManualRunner::Slurm);
+crates/runwatch-gui/src/views/runs.rs:1165: [slurm_ident] "PowerShell command locally; shell command under Slurm/LSF",
+crates/runwatch-gui/src/views/runs.rs:1180: [slurm_ident] "Slurm partition or LSF queue",
+crates/runwatch-mcp/src/main.rs:5: [MCP] use rmcp::{ServiceExt, transport::stdio};
+crates/runwatch-mcp/src/server.rs:3: [MCP] use rmcp::{
+crates/runwatch-mcp/src/server.rs:103: [slurm_ident] Slurm,
+crates/runwatch-mcp/src/server.rs:256: [slurm_ident] "slurm".into()
+crates/runwatch-mcp/src/server.rs:261: [slurm_ident] "slurm" => Ok(RunnerKind::Slurm),
+crates/runwatch-mcp/src/server.rs:428: [MCP] output_schema = rmcp::handler::server::tool::schema_for_output::<RunListOutputView>(),
+crates/runwatch-mcp/src/server.rs:445: [MCP] output_schema = rmcp::handler::server::tool::schema_for_output::<RunOutputView>(),
+crates/runwatch-mcp/src/server.rs:465: [MCP] output_schema = rmcp::handler::server::tool::schema_for_output::<HostListOutputView>(),
+crates/runwatch-mcp/src/server.rs:493: [MCP] output_schema = rmcp::handler::server::tool::schema_for_output::<RunOutputView>(),
+crates/runwatch-mcp/src/server.rs:501: [slurm_ident] "slurm" => RunnerKind::Slurm,
+crates/runwatch-mcp/src/server.rs:520: [MCP] description = "Submit a new durable scientific Run and bind terminal continuation to the current Codex thread. Thread identity comes only from MCP _meta.threadId and is cross-checked against Codex session_meta; do not us
+crates/runwatch-mcp/src/server.rs:521: [MCP] output_schema = rmcp::handler::server::tool::schema_for_output::<RunOutputView>(),
+crates/runwatch-mcp/src/server.rs:535: [MCP] output_schema = rmcp::handler::server::tool::schema_for_output::<TickOutputView>(),
+crates/runwatch-mcp/src/server.rs:556: [MCP] output_schema = rmcp::handler::server::tool::schema_for_output::<RunOutputView>(),
+crates/runwatch-mcp/src/server.rs:576: [MCP] output_schema = rmcp::handler::server::tool::schema_for_output::<LogsOutputView>(),
+crates/runwatch-mcp/src/server.rs:598: [MCP] output_schema = rmcp::handler::server::tool::schema_for_output::<ArtifactsOutputView>(),
+crates/runwatch-mcp/src/server.rs:615: [MCP] output_schema = rmcp::handler::server::tool::schema_for_output::<CancelOutputView>(),
+crates/runwatch-mcp/src/server.rs:643: [MCP] // rmcp moves request _meta into RequestContext during negotiated dispatch before
+crates/runwatch-mcp/src/server.rs:702: [MCP] rmcp::handler::server::tool::ToolCallContext::new(self, request, context);
+crates/runwatch-mcp/src/server.rs:837: [slurm_ident] runner: "slurm".into(),
+crates/runwatch-ssh/src/config.rs:100: [hint_b] .map(|fallback| {
+crates/runwatch-ssh/src/config.rs:101: [hint_b] resolve_effective_host(&fallback.alias).with_context(|| {
+crates/runwatch-ssh/src/config.rs:104: [hint_b] fallback.alias
+scripts/acceptance/codex_real_provider.py:5: [slurm_ident] remote Slurm job. It isolates runwatch state and IPC, registers a random Codex
+scripts/acceptance/codex_real_provider.py:10: [hint_c] approval/trust bypass flags.
+scripts/acceptance/codex_real_provider.py:214: [slurm_ident] f"workdir={json.dumps(workdir)}, runner=\"slurm\", command={json.dumps(command)}. "
+scripts/acceptance/codex_real_provider.py:481: [slurm_ident,hint_c] parser.add_argument("--confirm-real-provider", action="store_true", help="required opt-in: consumes a real Codex provider turn and submits one short Slurm job")
+scripts/acceptance/codex_real_provider.py:498: [hint_c] if not args.confirm_real_provider:
+scripts/acceptance/codex_real_provider.py:499: [slurm_ident,hint_c] raise AcceptanceError("refusing real provider/Slurm acceptance without --confirm-real-provider")
+scripts/acceptance/test_codex_real_provider.py:101: [MCP] self.assertIn("mcp_servers.runwatch_r10c_test.command", joined)

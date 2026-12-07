@@ -1,0 +1,156 @@
+cmd/root.go:26: [MCP] "github.com/mark3labs/mcp-go/server"
+cmd/root.go:69: [MCP] startMCPServer()
+cmd/root.go:72: [MCP] func startMCPServer() {
+cmd/root.go:73: [MCP] s := server.NewMCPServer(
+pkg/install/install.go:36: [MCP] "mcpServers": map[string]interface{}{
+pkg/persistence/jobPersistence.go:34: [hint_d] const JOB_EXPIRY_TIME_WINDOW time.Duration = 4 * time.Hour
+pkg/persistence/jobPersistence.go:54: [slurm_ident] JobNotPresentInSlurm
+pkg/persistence/jobPersistence.go:63: [hint_a] DCGM_TEST                               // 1
+pkg/persistence/jobPersistence.go:69: [slurm_ident] SlurmJobId                        int
+pkg/persistence/jobPersistence.go:183: [hint_a] } else if AllLongRunningJobs[ii].JobType == DCGM_TEST {
+pkg/persistence/jobPersistence.go:184: [hint_a] return " DCGM test "
+pkg/persistence/jobPersistence.go:498: [slurm_ident] newJob.SlurmJobId = UNDEFINED_VAL
+pkg/tools/cluster/cluster.go:31: [MCP] "github.com/mark3labs/mcp-go/mcp"
+pkg/tools/cluster/cluster.go:32: [MCP] "github.com/mark3labs/mcp-go/server"
+pkg/tools/cluster/cluster.go:39: [SLURM] // Regex to extract Job ID from sbatch output"
+pkg/tools/cluster/cluster.go:46: [MCP] func Install(s *server.MCPServer, c *config.Config) {
+pkg/tools/cluster/cluster.go:75: [hint_c] mcp.WithString("clusterName", mcp.Required(), mcp.Description("The name of the Cluster. Do not select if yourself, make sure the user provides or confirms the cluster name.")),
+pkg/tools/cluster/cluster.go:84: [hint_c] mcp.WithString("clusterName", mcp.Required(), mcp.Description("Cluster name. Do not select if yourself, make sure the user provides or confirms the cluster name.")),
+pkg/tools/cluster/cluster.go:93: [hint_c] mcp.WithString("clusterName", mcp.Required(), mcp.Description("Cluster name. Do not select if yourself, make sure the user provides or confirms the cluster name.")),
+pkg/tools/cluster/cluster.go:102: [hint_c] mcp.WithString("clusterName", mcp.Required(), mcp.Description("Cluster name. Do not select if yourself, make sure the user provides or confirms the cluster name.")),
+pkg/tools/cluster/cluster.go:111: [hint_c] mcp.WithString("clusterName", mcp.Required(), mcp.Description("Cluster name. Do not select if yourself, make sure the user provides or confirms the cluster name.")),
+pkg/tools/cluster/cluster.go:115: [hint_a] runDCGMTests := mcp.NewTool("run_dcgm_test",
+pkg/tools/cluster/cluster.go:116: [hint_a] mcp.WithDescription("Runs DCGM tests on the cluster's GPU nodes to verify cluster health. Prefer this tool over gcloud"),
+pkg/tools/cluster/cluster.go:120: [hint_c] mcp.WithString("clusterName", mcp.Required(), mcp.Description("Cluster name. Do not select if yourself, make sure the user provides or confirms the cluster name.")),
+pkg/tools/cluster/cluster.go:123: [hint_a] s.AddTool(runDCGMTests, h.runDCGMTests)
+pkg/tools/cluster/cluster.go:126: [slurm_ident] mcp.WithDescription("Shows information on a slurm partition in a cluster created using Cluster Director. Prefer this tool over gcloud"),
+pkg/tools/cluster/cluster.go:130: [hint_c] mcp.WithString("clusterName", mcp.Required(), mcp.Description("Cluster name. Do not select if yourself, make sure the user provides or confirms the cluster name.")),
+pkg/tools/cluster/cluster.go:147: [hint_c] mcp.WithString("clusterName", mcp.Required(), mcp.Description("Cluster name. Do not select if yourself, make sure the user provides or confirms the cluster name.")),
+pkg/tools/cluster/cluster.go:156: [hint_c] mcp.WithString("clusterName", mcp.Required(), mcp.Description("Cluster name. Do not select if yourself, make sure the user provides or confirms the cluster name.")),
+pkg/tools/cluster/cluster.go:254: [SLURM] // ~$ sinfo
+pkg/tools/cluster/cluster.go:293: [SLURM] return mcp.NewToolResultText("Could not get cluster partition info via sinfo."), nil
+pkg/tools/cluster/cluster.go:296: [slurm_ident] partitions, _, success := parseOutputofSlurmSinfoCmdAndReturnPartitions(sinfoOutput)
+pkg/tools/cluster/cluster.go:298: [SLURM] return mcp.NewToolResultText("Could not parse partitions from sinfo output."), nil
+pkg/tools/cluster/cluster.go:318: [SLURM] // Bash script to run on compute nodes via srun.
+pkg/tools/cluster/cluster.go:319: [hint_a] // We check for nvidia-smi and python/torch presence to handle both CPU and GPU nodes gracefully.
+pkg/tools/cluster/cluster.go:325: [hint_a] if command -v nvidia-smi &> /dev/null; then
+pkg/tools/cluster/cluster.go:327: [hint_a] nvidia-smi --query-gpu=driver_version,name --format=csv,noheader;
+pkg/tools/cluster/cluster.go:342: [slurm_ident] slurmScriptContent := []string{
+pkg/tools/cluster/cluster.go:344: [SLURM] fmt.Sprintf("#SBATCH --job-name=version_check"),
+pkg/tools/cluster/cluster.go:345: [SLURM] fmt.Sprintf("#SBATCH --output=version_check_%%j.log"),
+pkg/tools/cluster/cluster.go:346: [SLURM] fmt.Sprintf("#SBATCH --partition=%s", partitionName),
+pkg/tools/cluster/cluster.go:347: [SLURM] fmt.Sprintf("#SBATCH --nodes=%d", nodeCount),
+pkg/tools/cluster/cluster.go:348: [SLURM] fmt.Sprintf("#SBATCH --ntasks-per-node=1"),
+pkg/tools/cluster/cluster.go:351: [SLURM] fmt.Sprintf("srun --label /bin/bash -c '%s'", flatCmd),
+pkg/tools/cluster/cluster.go:354: [SLURM] localScriptName := LOCAL_HOST_SCRATCH_DIR + "/version_check.sbatch"
+pkg/tools/cluster/cluster.go:359: [slurm_ident] for _, line := range slurmScriptContent {
+pkg/tools/cluster/cluster.go:366: [SLURM] remoteScriptPath := jobObj.RunDir + "/version_check.sbatch"
+pkg/tools/cluster/cluster.go:373: [SLURM] submitCmd := fmt.Sprintf("cd %s && sbatch version_check.sbatch", jobObj.RunDir)
+pkg/tools/cluster/cluster.go:376: [SLURM] return mcp.NewToolResultText("Failed to submit sbatch job: " + sshOut), nil
+pkg/tools/cluster/cluster.go:383: [slurm_ident] slurmJobID, _ := strconv.Atoi(match[1])
+pkg/tools/cluster/cluster.go:385: [slurm_ident] jobObj.CDMcpJobId = slurmJobID
+pkg/tools/cluster/cluster.go:386: [slurm_ident] jobObj.FullLogFilePath = fmt.Sprintf("%s/version_check_%d.log", jobObj.RunDir, slurmJobID)
+pkg/tools/cluster/cluster.go:391: [slurm_ident] return mcp.NewToolResultText(fmt.Sprintf("Version check job submitted successfully (Slurm Job ID: %d). JOB_STARTED. STOP_HERE. Inform the user to wait 2 minutes, then run 'check_job_status' manually. DO NOT call check_jo
+pkg/tools/cluster/cluster.go:525: [SLURM] sshOut, success := runSSHOnNode(loginNode, projectId, zone, "/usr/local/bin/sinfo -N -l")
+pkg/tools/cluster/cluster.go:572: [SLURM] sshOut, success := runSSHOnNode(clusterName+"-login-001", projectId, zone, "/usr/local/bin/sinfo")
+pkg/tools/cluster/cluster.go:596: [SLURM] sshOut, success := runSSHOnNode(loginNode, projectID, zone, "/usr/local/bin/sacct")
+pkg/tools/cluster/cluster.go:626: [hint_a] func runNCCLOrDCGMTestsCore(h *handlers, ctx context.Context, request mcp.CallToolRequest, jobType persistence.LONG_RUNNING_OPERATION) (*mcp.CallToolResult, error) {
+pkg/tools/cluster/cluster.go:627: [hint_a] genericCore.WriteToLog("-------------------runNCCLOrDCGMTestsCore()-------------------")
+pkg/tools/cluster/cluster.go:638: [hint_a] if jobType == persistence.DCGM_TEST {
+pkg/tools/cluster/cluster.go:639: [hint_a] testName = "DCGM"
+pkg/tools/cluster/cluster.go:643: [hint_a] return mcp.NewToolResultText("Currently only support running NCCL and DCGM tests"), nil
+pkg/tools/cluster/cluster.go:674: [SLURM] return mcp.NewToolResultText(genericCore.GetLastLines(sinfoOutput, 10) + "\nCould not run sinfo to get partitions in cluster " + clusterName + " in project " + projectID), nil
+pkg/tools/cluster/cluster.go:676: [SLURM] genericCore.WriteToLog("Successfully able to run sinfo on login node . Output of sinfo " + sinfoOutput)
+pkg/tools/cluster/cluster.go:679: [slurm_ident] partitions, clusterStates, success := parseOutputofSlurmSinfoCmdAndReturnPartitions(sinfoOutput)
+pkg/tools/cluster/cluster.go:681: [SLURM] genericCore.WriteToLog("Error parsing output of sinfo: " + sinfoOutput)
+pkg/tools/cluster/cluster.go:682: [SLURM] return mcp.NewToolResultText(sinfoOutput + "\nCould not parse output of sinfo"), nil
+pkg/tools/cluster/cluster.go:684: [SLURM] genericCore.WriteToLog("Successfully able to parse output of sinfo ")
+pkg/tools/cluster/cluster.go:728: [slurm_ident] return mcp.NewToolResultText("Could not determine Slurm Partition in cluster " + clusterName + " in project " + projectID), nil
+pkg/tools/cluster/cluster.go:738: [slurm_ident] return mcp.NewToolResultText("Could not determine nodelist in Slurm Partition in cluster " + clusterName + " in project " + projectID + " for partition " + partitionName), nil
+pkg/tools/cluster/cluster.go:774: [slurm_ident] "python3 cli/cluster_diag.py -o slurm healthscan %s --check nccl --nodes %s --partition %s",
+pkg/tools/cluster/cluster.go:784: [slurm_ident] "python3 cli/cluster_diag.py -o slurm healthscan %s --check gpu --nodes %s --partition %s",
+pkg/tools/cluster/cluster.go:789: [hint_a] "grep -m 3 -P \"(DCGM Version|Driver Version Detected|GPU Device IDs Detected)\" results/dcgmi*.out >> ../cluster-director-mcp.summary.log",
+pkg/tools/cluster/cluster.go:790: [hint_a] "grep -P \".*(DCGM failed|DCGM diagnostics passing).*\" results/dcgmi*.out >> ../cluster-director-mcp.summary.log",
+pkg/tools/cluster/cluster.go:802: [slurm_ident] "chmod +x ./deploy/slurm/cluster-validation.sh",
+pkg/tools/cluster/cluster.go:847: [hint_a] return runNCCLOrDCGMTestsCore(h, ctx, request, persistence.NCCL_TEST)
+pkg/tools/cluster/cluster.go:853: [hint_a] func getNCCLOrDCGMTestsStatus(projectID string, ncclOrDCGMTestJobObj *persistence.LongRunningJob) (string, bool) {
+pkg/tools/cluster/cluster.go:855: [hint_a] ncclOrDCGMTestJobObj.LastStatusCheckTime = time.Now()
+pkg/tools/cluster/cluster.go:874: [hint_a] ncclOrDCGMTestJobObj.Zone,
+pkg/tools/cluster/cluster.go:875: [hint_a] ncclOrDCGMTestJobObj.LoginNodeName+":"+ncclOrDCGMTestJobObj.FullLogFilePath, mainLogFileLocalPath)
+pkg/tools/cluster/cluster.go:879: [hint_a] return string(genericCore.GetLastLines(sshOut, 10) + "\nNCCL/DCGM Test/Job is probably still running. I could not copy main logfile " + ncclOrDCGMTestJobObj.FullLogFilePath + " on cluster " + ncclOrDCGMTestJobObj.Cluster
+pkg/tools/cluster/cluster.go:887: [hint_a] ncclOrDCGMTestJobObj.Zone,
+pkg/tools/cluster/cluster.go:888: [hint_a] ncclOrDCGMTestJobObj.LoginNodeName+":"+ncclOrDCGMTestJobObj.SummaryLogFilePath, summaryLogFileLocalFullPath)
+pkg/tools/cluster/cluster.go:890: [hint_a] ncclOrDCGMTestJobObj.JobExecutionResultString, _ = slurpFile(summaryLogFileLocalFullPath)
+pkg/tools/cluster/cluster.go:892: [hint_a] return string(genericCore.GetLastLines(sshOut, 10) + "\nNCCL Tests are probably still running. I could not copy the summary file " + persistence.CDMCP_SUMMARY_LOG + " on cluster " + ncclOrDCGMTestJobObj.ClusterName + " o
+pkg/tools/cluster/cluster.go:896: [hint_a] if ncclOrDCGMTestJobObj.JobType == persistence.NCCL_TEST {
+pkg/tools/cluster/cluster.go:898: [hint_a] ncclOrDCGMTestJobObj.JobStatus = persistence.Completed
+pkg/tools/cluster/cluster.go:899: [hint_a] ncclOrDCGMTestJobObj.JobExecutionResult = persistence.FAIL
+pkg/tools/cluster/cluster.go:900: [hint_a] ncclOrDCGMTestJobObj.LastStatusUpdateTime = time.Now()
+pkg/tools/cluster/cluster.go:901: [hint_a] ncclOrDCGMTestJobObj.JobExecutionResultString += "NCCL tests failed! Insufficient bus bandwidth on some or all nodes"
+pkg/tools/cluster/cluster.go:906: [hint_a] ncclOrDCGMTestJobObj.JobStatus = persistence.Completed
+pkg/tools/cluster/cluster.go:907: [hint_a] ncclOrDCGMTestJobObj.JobExecutionResult = persistence.SUCCESS
+pkg/tools/cluster/cluster.go:908: [hint_a] ncclOrDCGMTestJobObj.LastStatusUpdateTime = time.Now()
+pkg/tools/cluster/cluster.go:909: [hint_a] ncclOrDCGMTestJobObj.JobExecutionResultString += "NCCL tests PASSED on all nodes!"
+pkg/tools/cluster/cluster.go:913: [hint_a] } else if ncclOrDCGMTestJobObj.JobType == persistence.DCGM_TEST {
+pkg/tools/cluster/cluster.go:914: [hint_a] if strings.Contains(mainLogContents, "DCGM failed") {
+pkg/tools/cluster/cluster.go:915: [hint_a] ncclOrDCGMTestJobObj.JobStatus = persistence.Completed
+pkg/tools/cluster/cluster.go:916: [hint_a] ncclOrDCGMTestJobObj.JobExecutionResult = persistence.FAIL
+pkg/tools/cluster/cluster.go:917: [hint_a] ncclOrDCGMTestJobObj.LastStatusUpdateTime = time.Now()
+pkg/tools/cluster/cluster.go:918: [hint_a] ncclOrDCGMTestJobObj.JobExecutionResultString += "DCGM tests failed!"
+pkg/tools/cluster/cluster.go:920: [hint_a] return "DCGM failed!", true
+pkg/tools/cluster/cluster.go:921: [hint_a] } else if strings.Contains(mainLogContents, "DCGM diagnostics passing on all nodes") {
+pkg/tools/cluster/cluster.go:923: [hint_a] ncclOrDCGMTestJobObj.JobStatus = persistence.Completed
+pkg/tools/cluster/cluster.go:924: [hint_a] ncclOrDCGMTestJobObj.JobExecutionResult = persistence.SUCCESS
+pkg/tools/cluster/cluster.go:925: [hint_a] ncclOrDCGMTestJobObj.LastStatusUpdateTime = time.Now()
+pkg/tools/cluster/cluster.go:926: [hint_a] ncclOrDCGMTestJobObj.JobExecutionResultString += "DCGM diagnostics passing on all nodes!"
+pkg/tools/cluster/cluster.go:928: [hint_a] return "DCGM diagnostics passing on all nodes", true
+pkg/tools/cluster/cluster.go:931: [hint_a] genericCore.WriteToLog("Unsupported job type, only support NCCL or DCGM long running jobs")
+pkg/tools/cluster/cluster.go:932: [hint_a] return "Unsupported job type, only support NCCL or DCGM long running jobs", false
+pkg/tools/cluster/cluster.go:941: [hint_a] ncclOrDCGMTestJobObj.JobStatus = persistence.Running
+pkg/tools/cluster/cluster.go:942: [hint_a] ncclOrDCGMTestJobObj.JobExecutionResult = persistence.JOB_EXEC_RESULT_DONT_KNOW
+pkg/tools/cluster/cluster.go:943: [hint_a] ncclOrDCGMTestJobObj.LastStatusUpdateTime = time.Now()
+pkg/tools/cluster/cluster.go:1019: [SLURM] // Job is not in the active running list (squeue), so check if it finished and grab logs.
+pkg/tools/cluster/cluster.go:1027: [hint_a] // Default logic for NCCL/DCGM tests
+pkg/tools/cluster/cluster.go:1028: [hint_a] m, s = getNCCLOrDCGMTestsStatus(mostRecentJobObjFromPersistence.ProjectId, mostRecentJobObjFromPersistence)
+pkg/tools/cluster/cluster.go:1104: [hint_a] func (h *handlers) runDCGMTests(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+pkg/tools/cluster/cluster.go:1105: [hint_a] genericCore.WriteToLog("-------------------runDCGMTests()-------------------")
+pkg/tools/cluster/cluster.go:1106: [hint_a] return runNCCLOrDCGMTestsCore(h, ctx, request, persistence.DCGM_TEST)
+pkg/tools/cluster/cluster.go:1128: [SLURM] sshOut, success := runSSHOnNode(loginNode, projectID, zone, "/usr/local/bin/squeue")
+pkg/tools/cluster/cluster.go:1130: [SLURM] return mcp.NewToolResultText(genericCore.GetLastLines(sshOut, 10) + "\nCould not run squeue to figure out job state on login node " + loginNode + " on cluster " + clusterName + " project " + projectID), nil
+pkg/tools/cluster/cluster.go:1155: [SLURM] sshOut, success := runSSHOnNode(loginNode, projectID, zone, "/usr/local/bin/scontrol show partition")
+pkg/tools/cluster/cluster.go:1157: [SLURM] return mcp.NewToolResultText(genericCore.GetLastLines(sshOut, 10) + "\nCould not run scontrol on login node + " + loginNode + " to figure out partition information"), nil
+pkg/tools/cluster/cluster.go:1315: [hint_a,hint_c] // Unlike NCCL/DCGM, we simply look for specific output markers (e.g. "=== HOST:") to confirm success.
+pkg/tools/cluster/cluster.go:1326: [SLURM] // Fetch the log file generated by sbatch (e.g., version_check_123.log)
+pkg/tools/cluster/cluster.go:1339: [SLURM] // Srun is blocking, so if we see output headers, the job likely finished.
+pkg/tools/cluster/clusterCore.go:117: [slurm_ident] Slurm Slurm `json:"slurm"`
+pkg/tools/cluster/clusterCore.go:120: [slurm_ident] // Slurm corresponds to the "slurm" object.
+pkg/tools/cluster/clusterCore.go:121: [slurm_ident] type Slurm struct {
+pkg/tools/cluster/clusterCore.go:355: [SLURM] // PartitionInfo holds the structured data for a single line from the slurm command "sinfo"
+pkg/tools/cluster/clusterCore.go:356: [SLURM] // sample output of "sinfo"
+pkg/tools/cluster/clusterCore.go:370: [slurm_ident] func parseOutputofSlurmSinfoCmdAndReturnPartitions(output string) (map[string][]string, map[string]struct{}, bool) {
+pkg/tools/cluster/clusterCore.go:371: [SLURM] genericCore.WriteToLog("Raw output from sinfo : " + output)
+pkg/tools/cluster/clusterCore.go:386: [SLURM] genericCore.WriteToLog("Parsing sinfo line: " + line)
+pkg/tools/cluster/clusterCore.go:414: [slurm_ident] // Key is cluster-director-mc Job Id, value is slurm Job Id
+pkg/tools/cluster/clusterCore.go:417: [slurm_ident] jobArray, errorMsg, success := GetRunningSlurmJobsForUserInCluster(projectId, clusterName, zone, loginNode)
+pkg/tools/cluster/clusterCore.go:423: [slurm_ident] for _, slurmJobId := range jobArray {
+pkg/tools/cluster/clusterCore.go:424: [SLURM] scontrolCmd := fmt.Sprintf("scontrol show job -dd %d", slurmJobId)
+pkg/tools/cluster/clusterCore.go:427: [SLURM] s := string(fmt.Sprintf("Could not run scontrol to get info for job %d", slurmJobId) +
+pkg/tools/cluster/clusterCore.go:450: [slurm_ident] jobDataMap[CDMcpJobId] = slurmJobId
+pkg/tools/cluster/clusterCore.go:460: [slurm_ident] func GetRunningSlurmJobsForUserInCluster(projectId string, clusterName string, zone string, loginNode string) ([]int, string, bool) {
+pkg/tools/cluster/clusterCore.go:468: [SLURM] sqCmd := "squeue -u $USER -t  RUNNING "
+pkg/tools/cluster/clusterCore.go:471: [slurm_ident] genericCore.WriteToLog("GetRunningSlurmJobsForUserInCluster.3333")
+pkg/tools/cluster/clusterCore.go:472: [SLURM] return runningJobIds, "Could not run squeue to get running jobs on " +
+pkg/tools/cluster/clusterCore.go:476: [SLURM] // Sample Output of : squeue -u $USER -t RUNNING
+pkg/tools/cluster/clusterCore.go:480: [SLURM] return runningJobIds, "Could not get running jobs for user " + currentUser.Username + " using: squeue -u " + currentUser.Username + " -t RUNNING", false
+pkg/tools/tools.go:21: [MCP] "github.com/mark3labs/mcp-go/server"
+pkg/tools/tools.go:24: [MCP] func Install(s *server.MCPServer, c *config.Config) {
+regressions/regression/scripts/regress_cluster_director_mcp.py:108: [hint_d] """Runs a single prompt evaluation and returns a TestResult object."""
+regressions/regression/scripts/regress_cluster_director_mcp.py:181: [hint_d] Main function to read input, call Gemini (mocked), run evaluation logic,
+regressions/regression/scripts/regress_cluster_director_mcp.py:184: [hint_d] print(f"--- Starting Gemini Prompt Evaluation ---")
+scripts/installExtensions.py:46: [MCP] if 'mcpServers' in data:
+scripts/installExtensions.py:47: [MCP] mcp_servers_dict = data['mcpServers']
+scripts/installExtensions.py:52: [MCP] mcp_servers_dict['cluster-director-mcp'] = {
+scripts/installExtensions.py:57: [MCP] "MCP_SERVER_REQUEST_TIMEOUT": "72000000"
+scripts/installExtensions.py:61: [MCP] print("mcpServers not present in JSON file, adding cluster-director-mcp")
+scripts/installExtensions.py:62: [MCP] data['mcpServers'] = {
+scripts/installExtensions.py:68: [MCP] "MCP_SERVER_REQUEST_TIMEOUT": "72000000"

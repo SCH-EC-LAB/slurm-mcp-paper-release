@@ -1,0 +1,600 @@
+hack/install-helm-unittest.sh:4: [hint_b] # without flags as a fallback (see https://github.com/helm/helm/issues/31490).
+internal/cli/buildconfig/buildconfig.go:22: [MCP] // Port is set for MCPServer projects to expose HTTP transport. arctl run
+internal/cli/buildconfig/buildconfig.go:25: [MCP] // Transport identifies the MCP transport for MCPServer projects:
+internal/cli/buildconfig/buildconfig.go:26: [MCP] // "http" or "stdio". Empty for agent projects; empty on MCPServer is
+internal/cli/commands/apply.go:25: [hint_c] var dryRun bool
+internal/cli/commands/apply.go:37: [hint_c] arctl apply -f stack.yaml --dry-run
+internal/cli/commands/apply.go:41: [hint_c] return runApply(cmd, deps, dryRun)
+internal/cli/commands/apply.go:47: [hint_c] cmd.Flags().BoolVar(&dryRun, "dry-run", false,
+internal/cli/commands/apply.go:52: [hint_c] func runApply(cmd *cobra.Command, deps cliruntime.Deps, dryRun bool) error {
+internal/cli/commands/apply.go:95: [hint_c] DryRun: dryRun,
+internal/cli/commands/apply.go:103: [hint_c] printResults(cmd.OutOrStdout(), results, dryRun)
+internal/cli/commands/apply.go:137: [MCP] // labels into metadata.labels for buildable kinds (Agent, MCPServer). Other
+internal/cli/commands/apply.go:165: [MCP] "MCPServer": {},
+internal/cli/commands/apply.go:273: [hint_c] func printResults(out io.Writer, results []arv0.ApplyResult, dryRun bool) {
+internal/cli/commands/apply.go:284: [hint_c] if dryRun {
+internal/cli/commands/apply.go:285: [hint_c] fmt.Fprint(out, " (dry run)")
+internal/cli/commands/apply_test.go:173: [hint_c] // TestApplyDryRunFlag verifies --dry-run sets ?dryRun=true on the request.
+internal/cli/commands/apply_test.go:174: [hint_c] func TestApplyDryRunFlag(t *testing.T) {
+internal/cli/commands/apply_test.go:176: [hint_c] {Kind: "agent", Name: "acme-bot", Tag: "1.0.0", Status: arv0.ApplyStatusDryRun},
+internal/cli/commands/apply_test.go:184: [hint_c] cmd.SetArgs([]string{"-f", writeTempYAML(t, agentYAML), "--dry-run"})
+internal/cli/commands/apply_test.go:189: [hint_c] assert.Equal(t, "true", parsedQuery.Get("dryRun"), "expected ?dryRun=true in request URL")
+internal/cli/commands/apply_test.go:192: [hint_c] // TestApplyNoQueryNoise verifies that omitting dry-run keeps the batch URL clean.
+internal/cli/commands/apply_test.go:202: [hint_c] assert.Empty(t, captured.URL.RawQuery, "expected no query params when dryRun is false")
+internal/cli/commands/apply_test.go:222: [hint_c] // TestApplyDryRunOutputAnnotated verifies that --dry-run output includes "(dry run)" suffix
+internal/cli/commands/apply_test.go:224: [hint_c] func TestApplyDryRunOutputAnnotated(t *testing.T) {
+internal/cli/commands/apply_test.go:235: [hint_c] cmd.SetArgs([]string{"-f", writeTempYAML(t, agentYAML), "--dry-run"})
+internal/cli/commands/apply_test.go:241: [hint_c] assert.Contains(t, output, "(dry run)")
+internal/cli/commands/apply_test.go:297: [MCP] // limited to Agent and MCPServer kinds (skill, prompt, etc. are pass-through).
+internal/cli/commands/apply_test.go:318: [MCP] // TestApply_InjectArctlLabels_MCPServer verifies that MCPServer kind also gets
+internal/cli/commands/apply_test.go:320: [MCP] func TestApply_InjectArctlLabels_MCPServer(t *testing.T) {
+internal/cli/commands/apply_test.go:323: [MCP] []byte("framework: fastmcp\nlanguage: python\n"), 0644))
+internal/cli/commands/apply_test.go:325: [MCP] kind: MCPServer
+internal/cli/commands/apply_test.go:336: [MCP] assert.Contains(t, string(got), "arctl.dev/framework: fastmcp")
+internal/cli/commands/build.go:39: [MCP] Supported kinds: Agent, MCPServer
+internal/cli/commands/build.go:74: [MCP] case v1alpha1.KindAgent, v1alpha1.KindMCPServer:
+internal/cli/commands/build.go:119: [hint_b] // defaultImage returns registry/name:latest as a fallback image tag.
+internal/cli/commands/build.go:146: [MCP] // mcpSpecPackageIdentifier extracts spec.source.package.origin.identifier for an MCPServer resource.
+internal/cli/commands/build.go:148: [MCP] if s, ok := obj.(*v1alpha1.MCPServer); ok && s.Spec.Source != nil && s.Spec.Source.Package != nil {
+internal/cli/commands/build.go:170: [MCP] if obj.GetKind() == v1alpha1.KindMCPServer {
+internal/cli/commands/confirm_picker.go:12: [hint_c] // errConfirmCancelled is returned when the user presses esc/ctrl+c at the
+internal/cli/commands/confirm_picker.go:13: [hint_c] // confirm picker. Distinct from declining (which returns false, nil).
+internal/cli/commands/confirm_picker.go:14: [hint_c] var errConfirmCancelled = errors.New("confirmation cancelled")
+internal/cli/commands/confirm_picker.go:16: [hint_c] // confirmRow describes one selectable answer (No / Yes).
+internal/cli/commands/confirm_picker.go:17: [hint_c] type confirmRow struct {
+internal/cli/commands/confirm_picker.go:21: [hint_c] // runConfirmPicker shows a two-row Yes/No picker with cursor on No by
+internal/cli/commands/confirm_picker.go:22: [hint_c] // default. Returns true on Yes, false on No, errConfirmCancelled if the
+internal/cli/commands/confirm_picker.go:24: [hint_c] func runConfirmPicker(prompt string) (bool, error) {
+internal/cli/commands/confirm_picker.go:25: [hint_c] m := confirmPickerModel{
+internal/cli/commands/confirm_picker.go:27: [hint_c] rows: []confirmRow{
+internal/cli/commands/confirm_picker.go:35: [hint_c] return false, fmt.Errorf("confirm picker: %w", err)
+internal/cli/commands/confirm_picker.go:37: [hint_c] res := final.(confirmPickerModel)
+internal/cli/commands/confirm_picker.go:39: [hint_c] return false, errConfirmCancelled
+internal/cli/commands/confirm_picker.go:44: [hint_c] type confirmPickerModel struct {
+internal/cli/commands/confirm_picker.go:46: [hint_c] rows      []confirmRow
+internal/cli/commands/confirm_picker.go:52: [hint_c] func (m confirmPickerModel) Init() tea.Cmd { return nil }
+internal/cli/commands/confirm_picker.go:54: [hint_c] func (m confirmPickerModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+internal/cli/commands/confirm_picker.go:83: [hint_c] func (m confirmPickerModel) View() string {
+internal/cli/commands/declarative.go:24: [MCP] func (f registryClientMCPFetcher) Fetch(ctx context.Context, name, tag string) (*v1alpha1.MCPServer, error) {
+internal/cli/commands/declarative.go:32: [MCP] return client.GetTyped(ctx, c, v1alpha1.KindMCPServer, v1alpha1.DefaultNamespace, name, tag, func() *v1alpha1.MCPServer { return &v1alpha1.MCPServer{} })
+internal/cli/commands/declarative.go:58: [MCP] registerKind[*v1alpha1.MCPServer](
+internal/cli/commands/declarative.go:59: [MCP] "mcp", "mcps", []string{"MCPServer", "mcpserver", "mcp-server", "mcpservers"},
+internal/cli/commands/declarative.go:61: [MCP] v1alpha1.KindMCPServer,
+internal/cli/commands/deployment_get_test.go:23: [MCP] targetKind = v1alpha1.KindMCPServer
+internal/cli/commands/get_test.go:148: [hint_c] // only at runtime setup — confirming the dispatch ran.
+internal/cli/commands/init.go:92: [MCP] arctl init mcp my-server --framework fastmcp --language python
+internal/cli/commands/init.go:154: [MCP] init and add an MCP_SERVERS_CONFIG entry, e.g.:
+internal/cli/commands/init.go:156: [MCP] MCP_SERVERS_CONFIG=[{"name":"my-remote","type":"remote","url":"https://mcp.example.com/sse"}]`,
+internal/cli/commands/init.go:303: [MCP] // MCP_SERVERS_CONFIG env var; --mcp remote refs join the same line.
+internal/cli/commands/init.go:308: [MCP] if err := writeMCPServersConfig(projectDir, append(localEntries, remoteEntries...)); err != nil {
+internal/cli/commands/init.go:309: [MCP] return fmt.Errorf("write MCP_SERVERS_CONFIG: %w", err)
+internal/cli/commands/init.go:360: [MCP] // mcpEnvEntry is one row of the MCP_SERVERS_CONFIG JSON array written to
+internal/cli/commands/init.go:370: [MCP] // writeMCPServersConfig writes a single MCP_SERVERS_CONFIG=... line carrying
+internal/cli/commands/init.go:373: [MCP] // covers both flag sources. Any pre-existing MCP_SERVERS_CONFIG= line is
+internal/cli/commands/init.go:380: [MCP] func writeMCPServersConfig(projectDir string, entries []mcpEnvEntry) error {
+internal/cli/commands/init.go:386: [MCP] return fmt.Errorf("marshal MCP_SERVERS_CONFIG: %w", err)
+internal/cli/commands/init.go:393: [MCP] out := stripMCPServersConfigLines(string(existing))
+internal/cli/commands/init.go:398: [MCP] out += "MCP_SERVERS_CONFIG=" + string(jsonBlob) + "\n"
+internal/cli/commands/init.go:402: [MCP] // stripMCPServersConfigLines removes existing MCP_SERVERS_CONFIG= lines and
+internal/cli/commands/init.go:405: [MCP] func stripMCPServersConfigLines(env string) string {
+internal/cli/commands/init.go:409: [MCP] if strings.HasPrefix(line, "MCP_SERVERS_CONFIG=") {
+internal/cli/commands/init.go:465: [MCP] // v1alpha1.MCPServer. Returns (nil, nil) when the file doesn't exist so
+internal/cli/commands/init.go:467: [MCP] func readMCPYAML(projectDir string) (*v1alpha1.MCPServer, error) {
+internal/cli/commands/init.go:475: [MCP] var doc v1alpha1.MCPServer
+internal/cli/commands/init.go:524: [MCP] "McpServers":            []struct{}{},
+internal/cli/commands/init.go:586: [MCP] agent.Spec.MCPServers = append(agent.Spec.MCPServers, v1alpha1.ResourceRef{
+internal/cli/commands/init.go:587: [MCP] Kind: v1alpha1.KindMCPServer,
+internal/cli/commands/init.go:622: [MCP] arctl init mcp my-mcp --framework fastmcp --language python
+internal/cli/commands/init.go:623: [MCP] arctl init mcp my-stdio --framework fastmcp --language python --transport stdio`,
+internal/cli/commands/init.go:646: [MCP] validators.ValidateMCPServerName,
+internal/cli/commands/init.go:653: [MCP] if err := validators.ValidateMCPServerName(name); err != nil {
+internal/cli/commands/init.go:750: [MCP] // templates. The vendored fastmcp-python and mcp-go templates reference fields
+internal/cli/commands/init.go:780: [MCP] # image's io.modelcontextprotocol.server.name OCI label. Edit before
+internal/cli/commands/init.go:796: [MCP] // binaries (fastmcp-python, mcp-go) accept a runtime CLI flag picking the
+internal/cli/commands/init.go:815: [MCP] // http --host 0.0.0.0 --port N for fastmcp), so the manifest carries
+internal/cli/commands/init.go:845: [MCP] server := v1alpha1.MCPServer{
+internal/cli/commands/init.go:848: [MCP] Kind:       v1alpha1.KindMCPServer,
+internal/cli/commands/init.go:853: [MCP] Spec: v1alpha1.MCPServerSpec{
+internal/cli/commands/init.go:856: [MCP] Source: &v1alpha1.MCPServerSource{
+internal/cli/commands/init_internal_test.go:40: [MCP] func TestWriteMCPServersConfig_MergesEntries(t *testing.T) {
+internal/cli/commands/init_internal_test.go:49: [MCP] require.NoError(t, writeMCPServersConfig(dir, entries))
+internal/cli/commands/init_internal_test.go:55: [MCP] assert.Equal(t, 1, strings.Count(s, "MCP_SERVERS_CONFIG="), "expected exactly one MCP_SERVERS_CONFIG line")
+internal/cli/commands/init_internal_test.go:61: [MCP] // Re-running writeMCPServersConfig over a .env that already carries a
+internal/cli/commands/init_internal_test.go:62: [MCP] // MCP_SERVERS_CONFIG line must replace it, not duplicate it (dotenv parsing
+internal/cli/commands/init_internal_test.go:64: [MCP] func TestWriteMCPServersConfig_ReplacesExisting(t *testing.T) {
+internal/cli/commands/init_internal_test.go:67: [MCP] `MCP_SERVERS_CONFIG=[{"name":"old","type":"remote","url":"http://old"}]` + "\n"
+internal/cli/commands/init_internal_test.go:70: [MCP] require.NoError(t, writeMCPServersConfig(dir, []mcpEnvEntry{
+internal/cli/commands/init_internal_test.go:77: [MCP] assert.Equal(t, 1, strings.Count(s, "MCP_SERVERS_CONFIG="), "must not duplicate the key")
+internal/cli/commands/init_internal_test.go:87: [MCP] servers map[string]*v1alpha1.MCPServer // key = "name@tag"
+internal/cli/commands/init_internal_test.go:90: [MCP] func (f *fakeMCPFetcher) Fetch(_ context.Context, name, tag string) (*v1alpha1.MCPServer, error) {
+internal/cli/commands/init_internal_test.go:101: [MCP] mcpFetcherForTest = &fakeMCPFetcher{servers: map[string]*v1alpha1.MCPServer{
+internal/cli/commands/init_internal_test.go:104: [MCP] Spec: v1alpha1.MCPServerSpec{
+internal/cli/commands/init_internal_test.go:129: [MCP] mcpFetcherForTest = &fakeMCPFetcher{servers: map[string]*v1alpha1.MCPServer{
+internal/cli/commands/init_internal_test.go:132: [MCP] Spec:     v1alpha1.MCPServerSpec{Source: &v1alpha1.MCPServerSource{}},
+internal/cli/commands/init_internal_test.go:144: [MCP] assert.NotContains(t, string(env), "MCP_SERVERS_CONFIG", "Source-mode MCP must not populate MCP_SERVERS_CONFIG")
+internal/cli/commands/init_test.go:66: [MCP] // TestInitAgent_MCPToolsHasNamePrefix asserts the scaffolded mcp_tools.py
+internal/cli/commands/init_test.go:67: [MCP] // constructs each MCPToolset with tool_name_prefix set. Without this, two
+internal/cli/commands/init_test.go:70: [MCP] // unique." See google-adk's MCPToolset tool_name_prefix parameter.
+internal/cli/commands/init_test.go:71: [MCP] func TestInitAgent_MCPToolsHasNamePrefix(t *testing.T) {
+internal/cli/commands/init_test.go:87: [MCP] "mcp_tools.py must pass tool_name_prefix to MCPToolset; without it, two MCPs exposing the same tool name collide at the LLM API")
+internal/cli/commands/init_test.go:150: [hint_d] assert.Contains(t, string(dockerfile), "ARG VERSION=0.10.1")
+internal/cli/commands/init_test.go:216: [MCP] cmd.SetArgs([]string{"mcp", "acme/my-mcp", "--framework", "fastmcp", "--language", "python", "--transport", "http"})
+internal/cli/commands/init_test.go:228: [MCP] cmd.SetArgs([]string{"mcp", "my-mcp", "--framework", "fastmcp", "--language", "python", "--transport", "http"})
+internal/cli/commands/init_test.go:236: [MCP] // scaffolded fastmcp server (default --port 3000, path /mcp) so it's
+internal/cli/commands/init_test.go:247: [MCP] assert.Equal(t, "fastmcp", cfg.Framework)
+internal/cli/commands/init_test.go:264: [MCP] "--framework", "fastmcp", "--language", "python",
+internal/cli/commands/init_test.go:293: [MCP] assert.Equal(t, "fastmcp", cfg.Framework)
+internal/cli/commands/init_test.go:311: [MCP] "--framework", "fastmcp", "--language", "python",
+internal/cli/commands/init_test.go:335: [MCP] "--framework", "fastmcp", "--language", "python",
+internal/cli/commands/init_test.go:363: [MCP] // (--transport http --host 0.0.0.0 --port N for fastmcp).
+internal/cli/commands/init_test.go:374: [MCP] "--framework", "fastmcp", "--language", "python",
+internal/cli/commands/init_test.go:420: [MCP] "--framework", "fastmcp", "--language", "python",
+internal/cli/commands/init_test.go:441: [MCP] "--framework", "fastmcp", "--language", "python",
+internal/cli/commands/init_type_picker.go:24: [MCP] {"mcp", "MCPServer", "Model Context Protocol server (provides tools to agents)"},
+internal/cli/commands/inspector/inspector.go:2: [MCP] // around `npx -y @modelcontextprotocol/inspector`; no protocol handling.
+internal/cli/commands/inspector/inspector.go:37: [MCP] cmd := makeCmd(ctx, "npx", "-y", "@modelcontextprotocol/inspector", "--server-url", serverURL)
+internal/cli/commands/inspector/inspector.go:49: [MCP] args := append([]string{"-y", "@modelcontextprotocol/inspector", "--", binCmd}, binArgs...)
+internal/cli/commands/inspector/inspector_test.go:26: [MCP] want := []string{"-y", "@modelcontextprotocol/inspector", "--server-url", "http://localhost:3000/mcp"}
+internal/cli/commands/inspector/inspector_test.go:77: [MCP] want := []string{"-y", "@modelcontextprotocol/inspector", "--", "uv", "run", "python", "src/main.py", "--transport", "stdio"}
+internal/cli/commands/mcpresolve/mcpresolve.go:1: [MCP] // Package mcpresolve turns a catalog MCPServer ref (name + tag) into a
+internal/cli/commands/mcpresolve/mcpresolve.go:15: [MCP] // catalog ref, return the MCPServer record. The concrete implementation
+internal/cli/commands/mcpresolve/mcpresolve.go:18: [MCP] Fetch(ctx context.Context, name, tag string) (*v1alpha1.MCPServer, error)
+internal/cli/commands/mcpresolve/mcpresolve.go:25: [MCP] // to embed in MCP_SERVERS_CONFIG as JSON.
+internal/cli/commands/mcpresolve/mcpresolve.go:32: [MCP] // Resolve fetches the MCPServer at (name, tag) and returns a ResolvedMCP.
+internal/cli/commands/mcpresolve/mcpresolve_test.go:14: [MCP] // fakeFetcher lets tests inject the MCPServer the package would otherwise
+internal/cli/commands/mcpresolve/mcpresolve_test.go:18: [MCP] server *v1alpha1.MCPServer
+internal/cli/commands/mcpresolve/mcpresolve_test.go:22: [MCP] func (f *fakeFetcher) Fetch(_ context.Context, name, tag string) (*v1alpha1.MCPServer, error) {
+internal/cli/commands/mcpresolve/mcpresolve_test.go:30: [MCP] server := &v1alpha1.MCPServer{
+internal/cli/commands/mcpresolve/mcpresolve_test.go:32: [MCP] Spec: v1alpha1.MCPServerSpec{
+internal/cli/commands/mcpresolve/mcpresolve_test.go:51: [MCP] server := &v1alpha1.MCPServer{
+internal/cli/commands/mcpresolve/mcpresolve_test.go:53: [MCP] Spec: v1alpha1.MCPServerSpec{
+internal/cli/commands/mcpresolve/mcpresolve_test.go:54: [MCP] Source: &v1alpha1.MCPServerSource{}, // any non-nil Source is enough
+internal/cli/commands/overwrite.go:18: [hint_b,hint_c] // does, asks for confirmation (TUI Yes/No picker in TTY, y/N text fallback
+internal/cli/commands/overwrite.go:61: [hint_b] // available) and the y/N text fallback. Returns true=overwrite, false=keep,
+internal/cli/commands/overwrite.go:62: [hint_c] // or errConfirmCancelled if the user pressed esc/ctrl+c in the picker.
+internal/cli/commands/overwrite.go:65: [hint_c] ok, err := runConfirmPicker(fmt.Sprintf("%q already exists. Overwrite?", target))
+internal/cli/commands/overwrite.go:66: [hint_c] if err == nil || errors.Is(err, errConfirmCancelled) {
+internal/cli/commands/overwrite.go:71: [hint_c] return confirmOverwrite(target, out, in)
+internal/cli/commands/overwrite.go:74: [hint_c] // confirmOverwrite reads y/n from `in`. Returns (true, nil) on yes,
+internal/cli/commands/overwrite.go:79: [hint_b] // Used as the non-TTY fallback when the bubbletea picker can't open
+internal/cli/commands/overwrite.go:81: [hint_c] func confirmOverwrite(target string, out io.Writer, in io.Reader) (bool, error) {
+internal/cli/commands/overwrite.go:86: [hint_c] return false, fmt.Errorf("read confirmation: %w", err)
+internal/cli/commands/overwrite_test.go:12: [hint_c] func TestConfirmOverwrite_Yes(t *testing.T) {
+internal/cli/commands/overwrite_test.go:15: [hint_c] ok, err := confirmOverwrite("foo", out, in)
+internal/cli/commands/overwrite_test.go:22: [hint_c] func TestConfirmOverwrite_YesUppercase(t *testing.T) {
+internal/cli/commands/overwrite_test.go:24: [hint_c] ok, err := confirmOverwrite("foo", out, strings.NewReader("Y\n"))
+internal/cli/commands/overwrite_test.go:29: [hint_c] func TestConfirmOverwrite_YesWord(t *testing.T) {
+internal/cli/commands/overwrite_test.go:31: [hint_c] ok, err := confirmOverwrite("foo", out, strings.NewReader("YES\n"))
+internal/cli/commands/overwrite_test.go:36: [hint_c] func TestConfirmOverwrite_No(t *testing.T) {
+internal/cli/commands/overwrite_test.go:38: [hint_c] ok, err := confirmOverwrite("foo", out, strings.NewReader("n\n"))
+internal/cli/commands/overwrite_test.go:43: [hint_c] func TestConfirmOverwrite_EmptyDefaultsToNo(t *testing.T) {
+internal/cli/commands/overwrite_test.go:45: [hint_c] ok, err := confirmOverwrite("foo", out, strings.NewReader("\n"))
+internal/cli/commands/overwrite_test.go:50: [hint_c] func TestConfirmOverwrite_EOFDefaultsToNo(t *testing.T) {
+internal/cli/commands/overwrite_test.go:52: [hint_c] ok, err := confirmOverwrite("foo", out, strings.NewReader(""))
+internal/cli/commands/overwrite_test.go:57: [hint_c] func TestConfirmOverwrite_GarbageDefaultsToNo(t *testing.T) {
+internal/cli/commands/overwrite_test.go:59: [hint_c] ok, err := confirmOverwrite("foo", out, strings.NewReader("maybe\n"))
+internal/cli/commands/resources.go:158: [MCP] func mcpRow(server *v1alpha1.MCPServer) []string {
+internal/cli/commands/run.go:30: [hint_c] dryRun    bool
+internal/cli/commands/run.go:46: [MCP] For MCPServer kinds chat does not apply; the framework's run command runs
+internal/cli/commands/run.go:68: [hint_c] return runProject(cmd.Context(), cmd.OutOrStdout(), dir, extraEnv, dryRun, watch, noChat, inspector, inspectorExplicit)
+internal/cli/commands/run.go:72: [hint_c] cmd.Flags().BoolVar(&dryRun, "dry-run", false, "Skip actual exec; useful for tests")
+internal/cli/commands/run.go:100: [hint_c] func runProject(ctx context.Context, out io.Writer, projectDir string, extraEnv []string, dryRun, watch, noChat, inspector, inspectorExplicit bool) error {
+internal/cli/commands/run.go:111: [hint_b] // Locate the framework by (framework, language). Try agent first, fall back
+internal/cli/commands/run.go:135: [MCP] return fmt.Errorf("%s is a remote MCPServer at %s. Nothing to run locally. To inspect tools: npx -y @modelcontextprotocol/inspector --server-url %s",
+internal/cli/commands/run.go:145: [hint_c] // any exec or dry-run narration so a typo'd flag gives clear feedback
+internal/cli/commands/run.go:160: [hint_c] return runStdioMCP(ctx, out, p, projectDir, inspector, dryRun, extraEnv)
+internal/cli/commands/run.go:209: [hint_c] if !dryRun {
+internal/cli/commands/run.go:216: [hint_c] // --watch and --dry-run compose: enter the watch loop but skip the
+internal/cli/commands/run.go:231: [hint_c] return runWithWatch(ctx, out, projectDir, p, image, port, envv, dryRun, inspector)
+internal/cli/commands/run.go:234: [MCP] // Chat default applies only to Agents (not MCPServers) and when the
+internal/cli/commands/run.go:239: [hint_c] return runWithChat(out, projectDir, name, p.Name, rendered, envv, dryRun)
+internal/cli/commands/run.go:242: [hint_c] if dryRun {
+internal/cli/commands/run.go:247: [hint_c] fmt.Fprintln(out, "(dry-run; skipping exec)")
+internal/cli/commands/run.go:284: [hint_c] // dryRun short-circuits: narrate what would happen but don't shell out.
+internal/cli/commands/run.go:285: [hint_c] func runWithChat(out io.Writer, projectDir, agentName, frameworkName string, rendered, envv []string, dryRun bool) error {
+internal/cli/commands/run.go:289: [hint_c] if dryRun {
+internal/cli/commands/run.go:293: [hint_c] fmt.Fprintln(out, "(dry-run; skipping exec)")
+internal/cli/commands/run.go:423: [hint_c] func runStdioMCP(ctx context.Context, out io.Writer, p *frameworks.Framework, projectDir string, inspector, dryRun bool, extraEnv []string) error {
+internal/cli/commands/run.go:440: [hint_c] if !dryRun {
+internal/cli/commands/run.go:450: [hint_c] if err := runLocalInstall(out, p, projectDir, envv, dryRun); err != nil {
+internal/cli/commands/run.go:454: [hint_c] if dryRun {
+internal/cli/commands/run.go:455: [hint_c] fmt.Fprintln(out, "(dry-run; skipping exec)")
+internal/cli/commands/run.go:468: [hint_c] func runLocalInstall(out io.Writer, p *frameworks.Framework, projectDir string, envv []string, dryRun bool) error {
+internal/cli/commands/run.go:481: [hint_c] if dryRun {
+internal/cli/commands/run_internal_test.go:17: [MCP] framework: fastmcp
+internal/cli/commands/run_internal_test.go:22: [MCP] kind: MCPServer
+internal/cli/commands/run_internal_test.go:32: [hint_c] err := runProject(context.Background(), &buf, dir, nil, true /*dryRun*/, false, false, false, false)
+internal/cli/commands/run_internal_test.go:34: [MCP] assert.Contains(t, err.Error(), "remote MCPServer")
+internal/cli/commands/run_internal_test.go:36: [MCP] assert.Contains(t, err.Error(), "npx -y @modelcontextprotocol/inspector")
+internal/cli/commands/run_test.go:32: [hint_c] // a NoExec mode (--dry-run) added in this task.
+internal/cli/commands/run_test.go:34: [hint_c] cmd.SetArgs([]string{"--dry-run"})
+internal/cli/commands/run_test.go:52: [hint_c] cmd.SetArgs([]string{"--dry-run"})
+internal/cli/commands/run_test.go:58: [hint_c] // TestRun_ChatDefault_DryRunNarratesFullLifecycle verifies that for an Agent
+internal/cli/commands/run_test.go:59: [hint_c] // kind, `arctl run --dry-run` reaches the chat-default branch and narrates
+internal/cli/commands/run_test.go:62: [hint_c] func TestRun_ChatDefault_DryRunNarratesFullLifecycle(t *testing.T) {
+internal/cli/commands/run_test.go:81: [hint_c] cmd.SetArgs([]string{"--dry-run"})
+internal/cli/commands/run_test.go:94: [hint_c] require.Contains(t, out, "(dry-run; skipping exec)")
+internal/cli/commands/run_test.go:99: [hint_c] // before any exec or dry-run narration, with a message pointing the user
+internal/cli/commands/run_test.go:115: [hint_c] cmd.SetArgs([]string{"--inspector", "--dry-run"})
+internal/cli/commands/run_test.go:121: [hint_c] // TestRun_InspectorDryRunNarratesURL verifies that --inspector on an MCP
+internal/cli/commands/run_test.go:122: [hint_c] // project under --dry-run prints the inspector URL the user would see at
+internal/cli/commands/run_test.go:124: [hint_c] func TestRun_InspectorDryRunNarratesURL(t *testing.T) {
+internal/cli/commands/run_test.go:132: [MCP] initCmd.SetArgs([]string{"mcp", "acme-inspmcp", "--framework", "fastmcp", "--language", "python", "--transport", "http"})
+internal/cli/commands/run_test.go:140: [hint_c] cmd.SetArgs([]string{"--inspector", "--dry-run"})
+internal/cli/commands/run_test.go:146: [hint_c] require.Contains(t, out, "(dry-run; skipping exec)")
+internal/cli/commands/run_test.go:151: [hint_c] // and that the dry-run narration shows the binary invocation the Inspector
+internal/cli/commands/run_test.go:161: [MCP] initCmd.SetArgs([]string{"mcp", "acme-stdiomcp", "--framework", "fastmcp", "--language", "python", "--transport", "stdio"})
+internal/cli/commands/run_test.go:169: [hint_c] cmd.SetArgs([]string{"--dry-run"})
+internal/cli/commands/run_test.go:176: [hint_c] require.Contains(t, out, "(dry-run; skipping exec)")
+internal/cli/commands/run_test.go:191: [MCP] initCmd.SetArgs([]string{"mcp", "acme-stdiooff", "--framework", "fastmcp", "--language", "python", "--transport", "stdio"})
+internal/cli/commands/run_test.go:199: [hint_c] cmd.SetArgs([]string{"--inspector=false", "--dry-run"})
+internal/cli/commands/run_test.go:216: [MCP] initCmd.SetArgs([]string{"mcp", "acme-mcpproj", "--framework", "fastmcp", "--language", "python", "--transport", "http"})
+internal/cli/commands/run_test.go:221: [hint_c] cmd.SetArgs([]string{"--no-chat", "--dry-run"})
+internal/cli/commands/run_test.go:247: [hint_c] cmd.SetArgs([]string{"--dry-run"})
+internal/cli/commands/run_test.go:251: [hint_c] // TestRun_AgentWatch_DryRunNarratesSignpost verifies that the agent + --watch
+internal/cli/commands/run_test.go:254: [hint_c] func TestRun_AgentWatch_DryRunNarratesSignpost(t *testing.T) {
+internal/cli/commands/run_test.go:271: [hint_c] cmd.SetArgs([]string{"--watch", "--dry-run"})
+internal/cli/commands/run_test.go:274: [hint_c] // dry-run blocks forever waiting on file events.
+internal/cli/commands/run_test.go:286: [hint_c] // TestRun_AgentWatchNoChat_DryRunSuppressesChatHint verifies that when the
+internal/cli/commands/run_test.go:290: [hint_c] func TestRun_AgentWatchNoChat_DryRunSuppressesChatHint(t *testing.T) {
+internal/cli/commands/run_test.go:307: [hint_c] cmd.SetArgs([]string{"--watch", "--no-chat", "--dry-run"})
+internal/cli/commands/textprompt.go:15: [hint_b] // errTooManyAttempts is returned by the bufio fallback after 3 invalid
+internal/cli/commands/textprompt.go:33: [hint_b] // out / in are only used by the bufio fallback path; the TUI path manages
+internal/cli/commands/textprompt.go:44: [hint_b] return promptTextFallback(label, defaultValue, validate, out, in)
+internal/cli/commands/textprompt.go:47: [hint_b] // promptTextFallback is the non-TTY path: bufio + parenthetical default.
+internal/cli/commands/textprompt.go:48: [hint_b] func promptTextFallback(label, defaultValue string, validate validator, out io.Writer, in io.Reader) (string, error) {
+internal/cli/commands/watch.go:22: [hint_b] // stopGracePeriod is how long the non-docker fallback in stopChild waits after
+internal/cli/commands/watch.go:30: [hint_c] // When dryRun is true the watcher itself, the "Watching for changes…" line,
+internal/cli/commands/watch.go:32: [hint_c] // process is never started. This is what `arctl run --watch --dry-run`
+internal/cli/commands/watch.go:34: [hint_c] func runWithWatch(ctx context.Context, out io.Writer, projectDir string, p *frameworks.Framework, image string, port int, env []string, dryRun, inspector bool) error {
+internal/cli/commands/watch.go:58: [hint_c] if dryRun {
+internal/cli/commands/watch.go:59: [hint_c] fmt.Fprintln(out, "(dry-run; skipping exec)")
+internal/cli/commands/watch.go:76: [hint_c] // relaunch per cycle. dryRun narrates without launching.
+internal/cli/commands/watch.go:78: [hint_c] if dryRun {
+internal/cli/commands/watch.go:158: [hint_b] // unchanged — non-docker frameworks fall back to signal-based stop in
+internal/cli/commands/watch_test.go:21: [MCP] // run command references them directly (e.g. fastmcp-python: `docker run -p
+internal/cli/commands/watch_test.go:26: [MCP] Name:      "fastmcp-python",
+internal/cli/commands/watch_test.go:38: [hint_c] err := runWithWatch(ctx, &buf, t.TempDir(), p, "localhost:5001/test:latest", 3000, nil, true /*dryRun*/, false /*inspector*/)
+internal/cli/commands/watch_test.go:51: [hint_c] // — actual subprocess launch happens only outside dryRun.
+internal/cli/commands/watch_test.go:54: [MCP] Name:      "fastmcp-python",
+internal/cli/commands/watch_test.go:66: [hint_c] err := runWithWatch(ctx, &buf, t.TempDir(), p, "img:latest", 3000, nil, true /*dryRun*/, true /*inspector*/)
+internal/cli/common/common.go:69: [MCP] func BuildMCPServerRegistryName(author, name string) string {
+internal/cli/common/common_test.go:235: [MCP] func TestBuildMCPServerRegistryName(t *testing.T) {
+internal/cli/common/common_test.go:258: [MCP] registryName := BuildMCPServerRegistryName(tt.author, tt.project)
+internal/cli/common/common_test.go:260: [MCP] t.Errorf("BuildMCPServerRegistryName(%q, %q) = %q, want %q",
+internal/cli/common/deployments.go:181: [MCP] case v1alpha1.KindMCPServer:
+internal/cli/common/docker/docker.go:126: [hint_b] fallback := exec.Command("docker", "create", imageRef)
+internal/cli/common/docker/docker.go:127: [hint_b] output, err = fallback.CombinedOutput()
+internal/cli/configure/claude_code.go:32: [MCP] return mergeServerEntry(configPath, "mcpServers", entry)
+internal/cli/configure/configure_test.go:79: [MCP] "mcpServers": {
+internal/cli/configure/configure_test.go:99: [MCP] "mcpServers": {
+internal/cli/configure/configure_test.go:109: [MCP] "mcpServers": {
+internal/cli/configure/configure_test.go:119: [MCP] "mcpServers": {
+internal/cli/configure/configure_test.go:129: [MCP] "mcpServers": {
+internal/cli/configure/configure_test.go:139: [MCP] "mcpServers": {
+internal/cli/configure/configure_test.go:149: [MCP] "mcpServers": {
+internal/cli/configure/configure_test.go:161: [hint_c] name:       "kiro merge preserves autoApprove and headers",
+internal/cli/configure/configure_test.go:165: [MCP] "mcpServers": {
+internal/cli/configure/configure_test.go:169: [hint_c] "autoApprove": ["some_tool"]
+internal/cli/configure/configure_test.go:174: [MCP] "mcpServers": {
+internal/cli/configure/configure_test.go:178: [hint_c] "autoApprove": ["some_tool"]
+internal/cli/configure/configure_test.go:219: [MCP] "mcpServers": {
+internal/cli/configure/configure_test.go:229: [MCP] "mcpServers": {
+internal/cli/configure/configure_test.go:245: [MCP] "mcpServers": {
+internal/cli/configure/configure_test.go:250: [MCP] "mcpServers": {
+internal/cli/configure/configure_test.go:260: [MCP] "mcpServers": {
+internal/cli/configure/configure_test.go:274: [MCP] "mcpServers": {
+internal/cli/configure/configure_test.go:287: [MCP] "mcpServers": {
+internal/cli/configure/configure_test.go:363: [MCP] "mcpServers": {
+internal/cli/configure/cursor.go:30: [MCP] return mergeServerEntry(configPath, "mcpServers", entry)
+internal/cli/configure/kiro.go:32: [MCP] return mergeServerEntry(configPath, "mcpServers", entry)
+internal/cli/frameworks/embedded_test.go:34: [MCP] func TestLoadEmbedded_FindsFastmcpPython(t *testing.T) {
+internal/cli/frameworks/embedded_test.go:38: [MCP] if p.Name == "fastmcp-python" {
+internal/cli/frameworks/embedded_test.go:40: [MCP] assert.Equal(t, "fastmcp", p.Framework)
+internal/cli/frameworks/embedded_test.go:45: [MCP] t.Fatal("fastmcp-python not found among embedded frameworks")
+internal/cli/frameworks/framework.go:65: [hint_b] // nil if the framework didn't declare one. Callers fall back to writing
+internal/cli/frameworks/framework.go:147: [hint_b] "(omit the localLaunch block entirely to fall back to launch)", p.Name)
+internal/cli/frameworks/framework_test.go:105: [MCP] // TestParseDescriptor_BuiltinFastMCP_HasLaunchDefaults loads the
+internal/cli/frameworks/framework_test.go:106: [MCP] // vendored fastmcp-python framework.yaml and asserts both stdio and http
+internal/cli/frameworks/framework_test.go:109: [MCP] func TestParseDescriptor_BuiltinFastMCP_HasLaunchDefaults(t *testing.T) {
+internal/cli/frameworks/framework_test.go:110: [MCP] data, err := os.ReadFile(filepath.Join("builtin", "fastmcp-python", "framework.yaml"))
+internal/cli/frameworks/framework_test.go:126: [hint_c] // TestParseDescriptor_BuiltinMCPGo_HasLaunchDefaults confirms the Go
+internal/cli/frameworks/framework_test.go:163: [hint_c] // TestMCPLaunch_Render_TemplatesPort confirms {{.Port}} substitution
+internal/cli/frameworks/framework_test.go:196: [hint_c] // TestToMCPArguments_Positional confirms the flat list converts into
+internal/cli/frameworks/registry_test.go:42: [MCP] require.NoError(t, r.Add(&Framework{Name: "fastmcp-python", Type: "mcp", Framework: "fastmcp", Language: "python"}, SourceInTree))
+internal/cli/mcp/manifest/envelope_loader.go:17: [MCP] var server v1alpha1.MCPServer
+internal/cli/mcp/manifest/manager.go:69: [MCP] FrameworkFastMCPPython,
+internal/cli/mcp/manifest/manager.go:188: [MCP] case FrameworkFastMCPPython:
+internal/cli/mcp/manifest/manager_envelope_test.go:19: [MCP] kind: MCPServer
+internal/cli/mcp/manifest/manager_envelope_test.go:52: [MCP] framework: fastmcp-python
+internal/cli/mcp/manifest/manager_envelope_test.go:64: [MCP] assert.Equal(t, "fastmcp-python", got.Framework)
+internal/cli/mcp/manifest/manager_envelope_test.go:70: [MCP] malformed := []byte("apiVersion: ar.dev/v1alpha1\nkind: MCPServer\nspec: [this is not a map")
+internal/cli/mcp/manifest/manager_envelope_test.go:81: [MCP] kind: MCPServer
+internal/cli/mcp/manifest/types.go:94: [MCP] FrameworkFastMCPPython = "fastmcp-python"
+internal/cli/scheme/registry.go:3: [MCP] // mcpserver` both resolve), per-kind table-render metadata, and the
+internal/cli/scheme/registry.go:55: [MCP] // Set only on taggable artifact kinds (Agent, MCPServer, Skill, etc.).
+internal/cli/scheme/scheme_test.go:61: [MCP] Aliases: []string{"MCPServer", "mcpserver", "mcpservers"},
+internal/cli/scheme/scheme_test.go:94: [MCP] kind: MCPServer
+internal/cli/scheme/scheme_test.go:113: [MCP] assert.Equal(t, "MCPServer", objs[0].GetKind())
+internal/client/client.go:351: [hint_c] DryRun bool
+internal/client/client.go:370: [hint_c] if opts.DryRun {
+internal/client/client.go:371: [hint_c] q.Set("dryRun", "true")
+internal/mcp/registryserver/server.go:22: [MCP] "github.com/modelcontextprotocol/go-sdk/mcp"
+internal/mcp/registryserver/server.go:53: [MCP] // `list_mcpservers`) so saved Claude MCP configs keep working.
+internal/mcp/registryserver/server.go:58: [MCP] ) *mcp.Server {
+internal/mcp/registryserver/server.go:77: [MCP] addKindTools(server, stores[v1alpha1.KindMCPServer], kindTools[*v1alpha1.MCPServer]{
+internal/mcp/registryserver/server.go:78: [MCP] Kind:       v1alpha1.KindMCPServer,
+internal/mcp/registryserver/server.go:83: [MCP] NewObj:     func() *v1alpha1.MCPServer { return &v1alpha1.MCPServer{} },
+internal/mcp/registryserver/server.go:84: [MCP] Authorize:  authorizers[v1alpha1.KindMCPServer],
+internal/mcp/registryserver/server.go:85: [MCP] ListFilter: listFilters[v1alpha1.KindMCPServer],
+internal/mcp/registryserver/server.go:158: [MCP] // Claude - `list_servers` is kept, not renamed to `list_mcpservers`.
+internal/mcp/registryserver/server.go:198: [MCP] func addKindTools[T v1alpha1.Object](server *mcp.Server, store *v1alpha1store.Store, cfg kindTools[T]) {
+internal/mcp/registryserver/server.go:202: [MCP] listTool := &mcp.Tool{
+internal/mcp/registryserver/server.go:233: [MCP] getTool := &mcp.Tool{
+internal/mcp/registryserver/server.go:294: [MCP] func addMetaTools(server *mcp.Server) {
+internal/mcp/registryserver/server.go:295: [MCP] mcp.AddTool(server, &mcp.Tool{
+internal/mcp/registryserver/server.go:303: [MCP] mcp.AddTool(server, &mcp.Tool{
+internal/mcp/registryserver/server.go:443: [MCP] func addServerPrompts(server *mcp.Server) {
+internal/mcp/registryserver/server_integration_test.go:12: [MCP] "github.com/modelcontextprotocol/go-sdk/mcp"
+internal/mcp/registryserver/server_integration_test.go:26: [MCP] // Seed a published MCPServer so the MCP tool has something to return.
+internal/mcp/registryserver/server_integration_test.go:32: [MCP] _, err := stores[v1alpha1.KindMCPServer].Upsert(ctx, &v1alpha1.MCPServer{
+internal/mcp/registryserver/server_integration_test.go:34: [MCP] Spec: v1alpha1.MCPServerSpec{
+internal/mcp/registryserver/server_integration_test.go:36: [MCP] Source: &v1alpha1.MCPServerSource{
+internal/mcp/registryserver/server_integration_test.go:78: [MCP] Items      []v1alpha1.MCPServer `json:"items"`
+internal/mcp/registryserver/server_integration_test.go:89: [MCP] assert.Equal(t, v1alpha1.KindMCPServer, got.Kind)
+internal/mcp/registryserver/server_integration_test.go:102: [MCP] var gotOne v1alpha1.MCPServer
+internal/mcp/registryserver/server_integration_test.go:116: [MCP] _, name := seedMCPServer(ctx, t, stores)
+internal/mcp/registryserver/server_integration_test.go:117: [MCP] store := stores[v1alpha1.KindMCPServer]
+internal/mcp/registryserver/server_integration_test.go:121: [MCP] rows, _, err := runList(ctx, store, v1alpha1.KindMCPServer, denyAuthz, nil, listInput{})
+internal/mcp/registryserver/server_integration_test.go:130: [MCP] rows, _, err := runList(ctx, store, v1alpha1.KindMCPServer, nil, filter, listInput{})
+internal/mcp/registryserver/server_integration_test.go:139: [MCP] rows, _, err := runList(ctx, store, v1alpha1.KindMCPServer, nil, filter, listInput{})
+internal/mcp/registryserver/server_integration_test.go:145: [MCP] rows, _, err := runList(ctx, store, v1alpha1.KindMCPServer, nil, nil, listInput{})
+internal/mcp/registryserver/server_integration_test.go:157: [MCP] _, _, err := runList(ctx, store, v1alpha1.KindMCPServer, authz, filter, listInput{Namespace: "default"})
+internal/mcp/registryserver/server_integration_test.go:159: [MCP] want := resource.AuthorizeInput{Verb: "list", Kind: v1alpha1.KindMCPServer, Namespace: "default"}
+internal/mcp/registryserver/server_integration_test.go:201: [MCP] ns, name := seedMCPServer(ctx, t, stores)
+internal/mcp/registryserver/server_integration_test.go:202: [MCP] store := stores[v1alpha1.KindMCPServer]
+internal/mcp/registryserver/server_integration_test.go:203: [MCP] newObj := func() *v1alpha1.MCPServer { return &v1alpha1.MCPServer{} }
+internal/mcp/registryserver/server_integration_test.go:207: [MCP] _, _, err := getEnvelope(ctx, store, v1alpha1.KindMCPServer, denyAuthz, getByRefInput{Namespace: ns, Name: name}, newObj)
+internal/mcp/registryserver/server_integration_test.go:212: [MCP] _, obj, err := getEnvelope(ctx, store, v1alpha1.KindMCPServer, nil, getByRefInput{Namespace: ns, Name: name}, newObj)
+internal/mcp/registryserver/server_integration_test.go:221: [MCP] _, _, err := getEnvelope(ctx, store, v1alpha1.KindMCPServer, authz, getByRefInput{Namespace: ns, Name: name}, newObj)
+internal/mcp/registryserver/server_integration_test.go:223: [MCP] assert.Equal(t, resource.AuthorizeInput{Verb: "get", Kind: v1alpha1.KindMCPServer, Namespace: ns, Name: name}, got)
+internal/mcp/registryserver/server_integration_test.go:227: [MCP] // seedMCPServer publishes one MCPServer so the authz-seam tests have a row to
+internal/mcp/registryserver/server_integration_test.go:229: [MCP] func seedMCPServer(ctx context.Context, t *testing.T, stores map[string]*v1alpha1store.Store) (namespace, name string) {
+internal/mcp/registryserver/server_integration_test.go:232: [MCP] _, err := stores[v1alpha1.KindMCPServer].Upsert(ctx, &v1alpha1.MCPServer{
+internal/mcp/registryserver/server_integration_test.go:234: [MCP] Spec: v1alpha1.MCPServerSpec{
+internal/mcp/registryserver/server_integration_test.go:236: [MCP] Source: &v1alpha1.MCPServerSource{
+internal/mcp/registryserver/server_integration_test.go:303: [MCP] kind: v1alpha1.KindMCPServer, listTool: "list_servers", getTool: "get_server",
+internal/mcp/registryserver/server_integration_test.go:306: [MCP] _, err := stores[v1alpha1.KindMCPServer].Upsert(ctx, &v1alpha1.MCPServer{
+internal/mcp/registryserver/server_integration_test.go:308: [MCP] Spec: v1alpha1.MCPServerSpec{
+internal/mcp/registryserver/server_integration_test.go:310: [MCP] Source: &v1alpha1.MCPServerSource{
+internal/mcp/registryserver/server_test.go:11: [MCP] "github.com/modelcontextprotocol/go-sdk/mcp"
+internal/mcp/registryserver/server_test.go:121: [MCP] tools := make(map[string]*mcp.Tool, len(result.Tools))
+internal/registry/api/cors_test.go:61: [MCP] path:       "/v0/mcpservers",
+internal/registry/api/cors_test.go:67: [MCP] path:           "/v0/mcpservers",
+internal/registry/api/cors_test.go:74: [MCP] path:       "/v0/mcpservers/test/v1",
+internal/registry/api/cors_test.go:80: [MCP] path:       "/v0/mcpservers/test/v1",
+internal/registry/api/cors_test.go:107: [MCP] req := httptest.NewRequest(http.MethodOptions, "/v0/mcpservers", nil)
+internal/registry/api/handlers/mcpregistry/handlers.go:2: [MCP] // endpoints. It re-exposes AgentRegistry's MCPServer resources in the official
+internal/registry/api/handlers/mcpregistry/handlers.go:3: [MCP] // `server.json` shape (github.com/modelcontextprotocol/registry) so that
+internal/registry/api/handlers/mcpregistry/handlers.go:13: [MCP] // Read-only: there is no publish/write path. The handler reads MCPServer rows
+internal/registry/api/handlers/mcpregistry/handlers.go:19: [MCP] // wires crud.PerKindHooks for MCPServer gets the same RBAC/tenancy scoping here.
+internal/registry/api/handlers/mcpregistry/handlers.go:46: [MCP] // ServerStore is the narrow read surface this handler needs from the MCPServer
+internal/registry/api/handlers/mcpregistry/handlers.go:56: [MCP] // Config holds the inputs for Register: the MCPServer store the endpoints read
+internal/registry/api/handlers/mcpregistry/handlers.go:59: [MCP] // builds pass the MCPServer entries from crud.PerKindHooks so the compat
+internal/registry/api/handlers/mcpregistry/handlers.go:152: [MCP] frag, fargs, err := cfg.ListFilter(ctx, resource.AuthorizeInput{Verb: "list", Kind: v1alpha1.KindMCPServer})
+internal/registry/api/handlers/mcpregistry/handlers.go:280: [MCP] ms, err := decodeMCPServer(raw)
+internal/registry/api/handlers/mcpregistry/handlers.go:285: [MCP] out.Body = mcpregistry.FromMCPServer(ms)
+internal/registry/api/handlers/mcpregistry/handlers.go:298: [MCP] Verb: "get", Kind: v1alpha1.KindMCPServer, Namespace: ns, Name: name, Tag: tag,
+internal/registry/api/handlers/mcpregistry/handlers.go:329: [MCP] ms, err := decodeMCPServer(raw)
+internal/registry/api/handlers/mcpregistry/handlers.go:333: [MCP] servers = append(servers, mcpregistry.FromMCPServer(ms))
+internal/registry/api/handlers/mcpregistry/handlers.go:338: [MCP] func decodeMCPServer(raw *v1alpha1.RawObject) (*v1alpha1.MCPServer, error) {
+internal/registry/api/handlers/mcpregistry/handlers.go:339: [MCP] return v1alpha1.EnvelopeFromRaw(func() *v1alpha1.MCPServer { return &v1alpha1.MCPServer{} }, raw, v1alpha1.KindMCPServer)
+internal/registry/api/handlers/mcpregistry/handlers_test.go:59: [MCP] func rawMCPServer(t *testing.T, namespace, name, tag string, spec v1alpha1.MCPServerSpec) *v1alpha1.RawObject {
+internal/registry/api/handlers/mcpregistry/handlers_test.go:64: [MCP] TypeMeta: v1alpha1.TypeMeta{APIVersion: v1alpha1.GroupVersion, Kind: v1alpha1.KindMCPServer},
+internal/registry/api/handlers/mcpregistry/handlers_test.go:83: [MCP] func npmSpec(title string) v1alpha1.MCPServerSpec {
+internal/registry/api/handlers/mcpregistry/handlers_test.go:84: [MCP] return v1alpha1.MCPServerSpec{
+internal/registry/api/handlers/mcpregistry/handlers_test.go:87: [MCP] Source: &v1alpha1.MCPServerSource{
+internal/registry/api/handlers/mcpregistry/handlers_test.go:103: [MCP] rawMCPServer(t, "team-a", "weather", "latest", npmSpec("Weather")),
+internal/registry/api/handlers/mcpregistry/handlers_test.go:136: [hint_d] "/v0.1/servers?version=2.0.0&search=weather&updated_since=2026-04-01T00:00:00Z", nil)
+internal/registry/api/handlers/mcpregistry/handlers_test.go:161: [MCP] rawMCPServer(t, "team-a", "weather", "latest", npmSpec("Weather")),
+internal/registry/api/handlers/mcpregistry/handlers_test.go:198: [MCP] rawMCPServer(t, "team-a", "weather", "latest", npmSpec("Weather")),
+internal/registry/api/handlers/mcpregistry/handlers_test.go:232: [MCP] rawMCPServer(t, "team-a", "weather", "latest", npmSpec("Weather")),
+internal/registry/api/handlers/mcpregistry/handlers_test.go:253: [MCP] assert.Equal(t, v1alpha1.KindMCPServer, in.Kind)
+internal/registry/api/handlers/mcpregistry/handlers_test.go:272: [MCP] rawMCPServer(t, "team-a", "weather", "latest", npmSpec("Weather")),
+internal/registry/api/handlers/mcpregistry/handlers_test.go:287: [MCP] rawMCPServer(t, "team-a", "weather", "latest", npmSpec("Weather")),
+internal/registry/api/handlers/mcpregistry/handlers_test.go:305: [MCP] rawMCPServer(t, "team-a", "weather", "latest", npmSpec("Weather")),
+internal/registry/api/handlers/pluginmarketplace/handlers_test.go:167: [hint_c] // Confirms the handler followed the fake's cursor across all three rows
+internal/registry/api/handlers/v0/crud/bindings.go:37: [MCP] register(v1alpha1.KindMCPServer, func() *v1alpha1.MCPServer { return &v1alpha1.MCPServer{} })
+internal/registry/api/handlers/v0/crud/crud.go:2: [MCP] // first-party v1alpha1 Kind shipped by this repo (Agent, MCPServer,
+internal/registry/api/handlers/v0/crud/deployment_hooks_test.go:24: [MCP] // seedDeploymentFixtures prepares the DB with a noop Runtime + MCPServer
+internal/registry/api/handlers/v0/crud/deployment_hooks_test.go:33: [MCP] _, err := stores[v1alpha1.KindMCPServer].Upsert(ctx, &v1alpha1.MCPServer{
+internal/registry/api/handlers/v0/crud/deployment_hooks_test.go:35: [MCP] Spec: v1alpha1.MCPServerSpec{
+internal/registry/api/handlers/v0/crud/deployment_hooks_test.go:37: [MCP] Source: &v1alpha1.MCPServerSource{
+internal/registry/api/handlers/v0/crud/deployment_hooks_test.go:91: [MCP] TargetRef:    v1alpha1.ResourceRef{Kind: v1alpha1.KindMCPServer, Name: "weather", Tag: v1alpha1store.DefaultTag()},
+internal/registry/api/handlers/v0/crud/deployment_hooks_test.go:119: [MCP] TargetRef:    v1alpha1.ResourceRef{Kind: v1alpha1.KindMCPServer, Name: "weather", Tag: v1alpha1store.DefaultTag()},
+internal/registry/api/handlers/v0/crud/deployment_hooks_test.go:142: [MCP] TargetRef:    v1alpha1.ResourceRef{Kind: v1alpha1.KindMCPServer, Name: "weather", Tag: v1alpha1store.DefaultTag()},
+internal/registry/api/handlers/v0/crud/model_crud_test.go:70: [hint_c] model.Metadata.Tag = "approved-v2"
+internal/registry/api/handlers/v0/crud/model_crud_test.go:73: [hint_c] require.Equal(t, "approved-v2", result.Tag)
+internal/registry/api/handlers/v0/crud/model_crud_test.go:75: [hint_c] resp = api.Get("/v0/models/claude-opus/approved-v2")
+internal/registry/api/handlers/v0/crud/model_crud_test.go:106: [hint_c] resp = api.Delete("/v0/models/claude-opus/approved-v2")
+internal/registry/api/handlers/v0/crud/model_crud_test.go:108: [hint_c] resp = api.Get("/v0/models/claude-opus/approved-v2")
+internal/registry/api/handlers/v0/deploymentlogs/deploymentlogs_test.go:63: [hint_c] // Allowed name without a seeded row → 404. Confirms the gate is
+internal/registry/api/handlers/v0/deploymentlogs/deploymentlogs_test.go:70: [hint_c] // TestRegisterDeploymentLogs_NilAuthorizeAllowsThrough confirms the
+internal/registry/api/router/router.go:39: [hint_b] // Fallback to URL path (less ideal for metrics as it includes path parameters)
+internal/registry/api/router/router.go:151: [MCP] humaConfig.Info.Description = "A community driven registry service for Model Context Protocol (MCP) servers.\n\n[GitHub repository](https://github.com/modelcontextprotocol/registry) | [Documentation](https://github.com/m
+internal/registry/api/router/router.go:251: [MCP] http.Redirect(w, r, "https://github.com/modelcontextprotocol/registry/tree/main/docs", http.StatusTemporaryRedirect)
+internal/registry/api/router/v0.go:30: [MCP] // "MCPServer"). Produced by v1alpha1store.NewStores; downstream
+internal/registry/api/router/v0.go:59: [MCP] // admin gates fire on the OSS-registered Agent / MCPServer / Skill
+internal/registry/api/router/v0.go:94: [hint_c] // TODO(controller): temporary bridge for downstream synchronous approval routes.
+internal/registry/api/router/v0.go:142: [MCP] // Read-only MCP Registry v0.1 compatibility surface. Re-exposes MCPServer
+internal/registry/api/router/v0.go:146: [MCP] // needs the MCPServer store already wired into opts.Stores.
+internal/registry/api/router/v0.go:148: [MCP] if store := opts.Stores[v1alpha1.KindMCPServer]; store != nil {
+internal/registry/api/router/v0.go:149: [MCP] // Reuse the same per-kind RBAC hooks the native MCPServer read path
+internal/registry/api/router/v0.go:150: [MCP] // uses, so a downstream build that gates MCPServer reads gates the
+internal/registry/api/router/v0.go:161: [MCP] ListFilter: opts.PerKindHooks.ListFilters[v1alpha1.KindMCPServer],
+internal/registry/api/router/v0.go:162: [MCP] Authorize:  opts.PerKindHooks.Authorizers[v1alpha1.KindMCPServer],
+internal/registry/api/router/v0.go:280: [hint_c] Apply: func(ctx context.Context, obj v1alpha1.Object, dryRun bool) arv0.ApplyResult {
+internal/registry/api/router/v0.go:281: [hint_c] return resource.ApplyObject(ctx, productionApplyCfg, obj, dryRun)
+internal/registry/api/router/v0.go:283: [hint_c] Delete: func(ctx context.Context, obj v1alpha1.Object, dryRun bool) arv0.ApplyResult {
+internal/registry/api/router/v0.go:284: [hint_c] return resource.DeleteObject(ctx, productionDeleteCfg, obj, dryRun)
+internal/registry/api/server.go:35: [hint_b] //  4. Anything else -> index.html (SPA client-side routing fallback)
+internal/registry/api/server.go:71: [hint_b] // 4. SPA fallback: serve index.html.
+internal/registry/config/config.go:27: [MCP] // compatibility API (GET /v0.1/servers ...), which re-exposes MCPServer
+internal/registry/controller/controller.go:141: [MCP] case v1alpha1.KindRuntime, v1alpha1.KindAgent, v1alpha1.KindMCPServer, v1alpha1.KindPlugin, v1alpha1.KindSkill, v1alpha1.KindPrompt, v1alpha1.KindModel:
+internal/registry/controller/controller.go:454: [hint_b] func refNamespace(refNamespace, fallback string) string {
+internal/registry/controller/controller.go:458: [hint_b] if fallback != "" {
+internal/registry/controller/controller.go:459: [hint_b] return fallback
+internal/registry/controller/controller_integration_test.go:18: [MCP] seedMCPServer(t, stores, "weather")
+internal/registry/controller/controller_integration_test.go:32: [MCP] seedMCPServer(t, stores, "weather")
+internal/registry/controller/controller_integration_test.go:67: [MCP] v1alpha1.KindMCPServer,
+internal/registry/controller/controller_integration_test.go:75: [MCP] seedMCPServer(t, stores, "weather")
+internal/registry/controller/controller_integration_test.go:93: [MCP] seedMCPServer(t, stores, "weather")
+internal/registry/controller/controller_integration_test.go:110: [MCP] seedMCPServer(t, stores, "weather")
+internal/registry/controller/deployment_test.go:51: [MCP] TargetRef:    v1alpha1.ResourceRef{Kind: v1alpha1.KindMCPServer, Name: "weather", Tag: "stable"},
+internal/registry/controller/discovery.go:26: [hint_c] // could confirm them again.
+internal/registry/controller/discovery.go:148: [hint_c] // The owning Runtime row is gone, so no future poll can confirm
+internal/registry/controller/discovery.go:160: [hint_c] // The Runtime exists but this pass could not confirm provider
+internal/registry/controller/discovery.go:285: [MCP] if targetKind != v1alpha1.KindAgent && targetKind != v1alpha1.KindMCPServer {
+internal/registry/controller/discovery_integration_test.go:253: [MCP] seedMCPServer(t, stores, "weather")
+internal/registry/controller/discovery_integration_test.go:256: [MCP] TargetKind: v1alpha1.KindMCPServer,
+internal/registry/controller/reconciler_integration_test.go:24: [MCP] seedMCPServer(t, stores, "weather")
+internal/registry/controller/reconciler_integration_test.go:88: [MCP] seedMCPServer(t, stores, "weather")
+internal/registry/controller/reconciler_integration_test.go:148: [MCP] seedMCPServer(t, stores, "weather")
+internal/registry/controller/reconciler_integration_test.go:175: [MCP] seedMCPServer(t, stores, "weather")
+internal/registry/controller/reconciler_integration_test.go:205: [MCP] seedMCPServer(t, stores, "weather")
+internal/registry/controller/reconciler_integration_test.go:277: [MCP] seedMCPServer(t, stores, "weather")
+internal/registry/controller/reconciler_integration_test.go:280: [MCP] Kind:      v1alpha1.KindMCPServer,
+internal/registry/controller/reconciler_integration_test.go:297: [MCP] func TestDeploymentController_ReappliesAgentDeploymentWhenReferencedMCPServerChanges(t *testing.T) {
+internal/registry/controller/reconciler_integration_test.go:300: [MCP] seedMCPServerWithIdentifier(t, stores, "weather", "ghcr.io/example/weather:1.0.0")
+internal/registry/controller/reconciler_integration_test.go:318: [MCP] seedMCPServerWithIdentifier(t, stores, "weather", "ghcr.io/example/weather:2.0.0")
+internal/registry/controller/reconciler_integration_test.go:321: [MCP] Kind:      v1alpha1.KindMCPServer,
+internal/registry/controller/reconciler_integration_test.go:338: [MCP] "fingerprint should change after the referenced MCPServer spec changes")
+internal/registry/controller/reconciler_integration_test.go:344: [MCP] seedMCPServer(t, stores, "weather")
+internal/registry/controller/reconciler_integration_test.go:366: [MCP] TargetRef:  v1alpha1.ResourceRef{Kind: v1alpha1.KindMCPServer, Name: "weather", Tag: v1alpha1store.DefaultTag()},
+internal/registry/controller/reconciler_integration_test.go:376: [MCP] seedMCPServer(t, stores, "weather")
+internal/registry/controller/reconciler_integration_test.go:409: [MCP] seedMCPServer(t, stores, "weather")
+internal/registry/controller/reconciler_integration_test.go:432: [MCP] seedMCPServer(t, stores, "weather")
+internal/registry/controller/reconciler_integration_test.go:453: [MCP] seedMCPServer(t, stores, "weather")
+internal/registry/controller/reconciler_integration_test.go:473: [MCP] seedMCPServer(t, stores, "weather")
+internal/registry/controller/reconciler_integration_test.go:496: [MCP] seedMCPServer(t, stores, "weather")
+internal/registry/controller/reconciler_integration_test.go:544: [MCP] func seedMCPServer(t *testing.T, stores map[string]*v1alpha1store.Store, name string) {
+internal/registry/controller/reconciler_integration_test.go:546: [MCP] seedMCPServerWithIdentifier(t, stores, name, "ghcr.io/example/weather:1.0.0")
+internal/registry/controller/reconciler_integration_test.go:549: [MCP] func seedMCPServerWithIdentifier(t *testing.T, stores map[string]*v1alpha1store.Store, name, identifier string) {
+internal/registry/controller/reconciler_integration_test.go:551: [MCP] _, err := stores[v1alpha1.KindMCPServer].Upsert(context.Background(), &v1alpha1.MCPServer{
+internal/registry/controller/reconciler_integration_test.go:553: [MCP] Spec: v1alpha1.MCPServerSpec{
+internal/registry/controller/reconciler_integration_test.go:555: [MCP] Source: &v1alpha1.MCPServerSource{
+internal/registry/controller/reconciler_integration_test.go:570: [MCP] func seedAgent(t *testing.T, stores map[string]*v1alpha1store.Store, name string, mcpServers []v1alpha1.ResourceRef) {
+internal/registry/controller/reconciler_integration_test.go:576: [MCP] MCPServers: mcpServers,
+internal/registry/controller/reconciler_integration_test.go:587: [MCP] TargetRef:    v1alpha1.ResourceRef{Kind: v1alpha1.KindMCPServer, Name: "weather", Tag: v1alpha1store.DefaultTag()},
+internal/registry/controller/reconciler_integration_test.go:705: [MCP] return []string{v1alpha1.KindMCPServer, v1alpha1.KindAgent}
+internal/registry/plugins/bundle/manifest.go:60: [MCP] m.MCPServers = parseMCPServers(data)
+internal/registry/plugins/bundle/manifest.go:90: [MCP] // parseMCPServers returns the sorted server names declared in a .mcp.json file.
+internal/registry/plugins/bundle/manifest.go:91: [MCP] func parseMCPServers(data []byte) []string {
+internal/registry/plugins/bundle/manifest.go:93: [MCP] MCPServers map[string]json.RawMessage `json:"mcpServers"`
+internal/registry/plugins/bundle/manifest.go:98: [MCP] names := make([]string, 0, len(doc.MCPServers))
+internal/registry/plugins/bundle/manifest.go:99: [MCP] for k := range doc.MCPServers {
+internal/registry/plugins/bundle/manifest_test.go:17: [MCP] ".mcp.json":              []byte(`{"mcpServers":{"db":{"command":"x"},"api":{"url":"y"}}}`),
+internal/registry/plugins/bundle/manifest_test.go:39: [MCP] if !reflect.DeepEqual(m.MCPServers, []string{"api", "db"}) {
+internal/registry/plugins/bundle/manifest_test.go:40: [MCP] t.Fatalf("mcpServers = %v (want sorted [api db])", m.MCPServers)
+internal/registry/plugins/bundle/manifest_test.go:58: [MCP] if len(m.MCPServers) != 0 || len(m.Hooks) != 0 {
+internal/registry/registry_app.go:22: [MCP] mcpauth "github.com/modelcontextprotocol/go-sdk/auth"
+internal/registry/registry_app.go:23: [MCP] "github.com/modelcontextprotocol/go-sdk/mcp"
+internal/registry/registry_app.go:24: [MCP] "github.com/modelcontextprotocol/go-sdk/oauthex"
+internal/registry/registry_app.go:227: [MCP] mcpHTTPServer := startMCPServer(cfg, stores, mcpAuthnProvider, perKindHooks, options.MCPProtectedResourceMetadata, options.MCPResourceMetadataURL)
+internal/registry/registry_app.go:245: [SLURM] sctx, scancel := context.WithTimeout(context.Background(), 10*time.Second)
+internal/registry/registry_app.go:246: [SLURM] defer scancel()
+internal/registry/registry_app.go:806: [MCP] // startMCPServer wires the MCP HTTP bridge on cfg.MCPPort and launches it
+internal/registry/registry_app.go:812: [MCP] func startMCPServer(
+internal/registry/registry_app.go:823: [MCP] mcpServer := mcpregistry.NewServer(stores, hooks.Authorizers, hooks.ListFilters)
+internal/registry/registry_app.go:824: [MCP] var handler http.Handler = mcp.NewStreamableHTTPHandler(func(_ *http.Request) *mcp.Server {
+internal/registry/registry_app.go:825: [MCP] return mcpServer
+internal/registry/registry_app_test.go:14: [MCP] "github.com/modelcontextprotocol/go-sdk/oauthex"
+internal/registry/registry_app_test.go:496: [MCP] TargetRef: v1alpha1.ResourceRef{Kind: v1alpha1.KindMCPServer, Name: "solo-docs"},
+internal/registry/runtimes/microsoft/discovery.go:22: [hint_c] foundryPreviewHeader = "Foundry-Features"
+internal/registry/runtimes/microsoft/discovery.go:23: [hint_c] foundryPreviewValue  = "HostedAgents=V1Preview"
+internal/registry/runtimes/microsoft/discovery.go:63: [hint_c] var cfg v1alpha1.MicrosoftFoundryRuntimeConfig
+internal/registry/runtimes/microsoft/discovery.go:156: [hint_c] req.Header.Set(foundryPreviewHeader, foundryPreviewValue)
+internal/registry/runtimes/microsoft/discovery_test.go:88: [hint_c] assert.Equal(t, foundryPreviewValue, r.Header.Get(foundryPreviewHeader))
+internal/registry/runtimes/noop/adapter.go:42: [MCP] v1alpha1.KindMCPServer,
+internal/registry/runtimes/noop/adapter_test.go:17: [MCP] require.Contains(t, a.SupportedTargetKinds(), v1alpha1.KindMCPServer)
+internal/registry/service/deployment/adapter_resolver.go:95: [hint_b] func refNamespace(refNamespace, fallback string) string {
+internal/registry/service/deployment/adapter_resolver.go:99: [hint_b] if fallback != "" {
+internal/registry/service/deployment/adapter_resolver.go:100: [hint_b] return fallback
+pkg/api/v0/apply.go:13: [hint_c] // dry-run, failed. Matches kubectl-style apply output.
+pkg/api/v0/apply.go:31: [hint_c] ApplyStatusDryRun     = "dry-run"
+pkg/api/v1alpha1/accessors.go:20: [MCP] // (Agent, MCPServer, Skill, Prompt, Runtime, Deployment; extension kinds
+pkg/api/v1alpha1/accessors.go:117: [MCP] func (m *MCPServer) GetMetadata() *ObjectMeta { return &m.Metadata }
+pkg/api/v1alpha1/accessors.go:118: [MCP] func (m *MCPServer) SetMetadata(meta ObjectMeta) {
+pkg/api/v1alpha1/accessors.go:121: [MCP] func (m *MCPServer) MarshalSpec() (json.RawMessage, error) { return json.Marshal(m.Spec) }
+pkg/api/v1alpha1/accessors.go:122: [MCP] func (m *MCPServer) UnmarshalSpec(data json.RawMessage) error {
+pkg/api/v1alpha1/accessors.go:125: [MCP] func (m *MCPServer) MarshalStatus() (json.RawMessage, error) {
+pkg/api/v1alpha1/accessors.go:128: [MCP] func (m *MCPServer) UnmarshalStatus(data json.RawMessage) error {
+pkg/api/v1alpha1/agent.go:19: [MCP] // wired in, define a top-level MCPServer resource and reference it here.
+pkg/api/v1alpha1/agent.go:44: [MCP] // supports and drops-with-warning the rest (capability matrix). MCPServers
+pkg/api/v1alpha1/agent.go:51: [MCP] MCPServers   []ResourceRef `json:"mcpServers,omitempty" yaml:"mcpServers,omitempty"`
+pkg/api/v1alpha1/agent_harness_validate_test.go:33: [MCP] Plugins: []ResourceRef{{Kind: KindMCPServer, Name: "x"}},
+pkg/api/v1alpha1/agent_harness_validate_test.go:86: [MCP] MCPServers:   []ResourceRef{{Name: "top-mcp"}},  // empty Kind
+pkg/api/v1alpha1/agent_harness_validate_test.go:97: [MCP] {"spec.mcpServers", a.Spec.MCPServers[0].Kind, KindMCPServer},
+pkg/api/v1alpha1/agent_validate.go:32: [MCP] errs = append(errs, resolveResourceRefs(ctx, resolver, ns, "spec.mcpServers", a.Spec.MCPServers, KindMCPServer)...)
+pkg/api/v1alpha1/agent_validate.go:81: [MCP] // does no defaulting, so the persisted ref must carry the kind. MCPServers
+pkg/api/v1alpha1/agent_validate.go:83: [MCP] errs = append(errs, validateResourceRefs("spec.mcpServers", s.MCPServers, KindMCPServer)...)
+pkg/api/v1alpha1/common.go:7: [hint_b] // consumers should fall back to the repository's default branch (i.e.
+pkg/api/v1alpha1/deployment.go:7: [MCP] // MCPServer with different user-chosen names, runtimes, and configs. Identity
+pkg/api/v1alpha1/deployment.go:66: [MCP] // TargetRef is required and must name a top-level Agent or MCPServer. The
+pkg/api/v1alpha1/deployment.go:80: [MCP] // non-harness Agent and MCPServer Deployments. Provider, endpoint, and auth
+pkg/api/v1alpha1/deployment.go:85: [MCP] // Deployments — e.g. an Agent Deployment binding to the MCPServer
+pkg/api/v1alpha1/deployment.go:97: [MCP] // deployments and MCPServer deployments.
+pkg/api/v1alpha1/deployment.go:103: [MCP] // non-harness Agent and MCPServer Deployments that omit ModelRef.
+pkg/api/v1alpha1/deployment.go:127: [hint_c] // approval is possible); subject to security review.
+pkg/api/v1alpha1/deployment_validate.go:80: [MCP] // MCPServer). MCPServer covers both bundled (spec.source) and remote
+pkg/api/v1alpha1/deployment_validate.go:83: [MCP] for _, e := range validateRef(s.TargetRef, KindAgent, KindMCPServer) {
+pkg/api/v1alpha1/deployment_validate.go:107: [hint_b] // the same effective selection instead of relying on a hidden fallback.
+pkg/api/v1alpha1/doc.go:4: [MCP] // Every resource — Agent, MCPServer, Skill, Prompt, Deployment, Runtime, Model —
+pkg/api/v1alpha1/doc.go:11: [MCP] // Typed objects (Agent, MCPServer, etc.) are the preferred handle. RawObject
+pkg/api/v1alpha1/doc.go:28: [MCP] KindMCPServer  = "MCPServer"
+pkg/api/v1alpha1/doc.go:57: [MCP] // PluralFor returns the route-plural for a Kind (e.g. "mcpservers" for
+pkg/api/v1alpha1/doc.go:58: [MCP] // KindMCPServer). By default it mirrors the convention the generic resource
+pkg/api/v1alpha1/mcpserver.go:3: [MCP] // MCPServer is the typed envelope for kind=MCPServer resources.
+pkg/api/v1alpha1/mcpserver.go:4: [MCP] type MCPServer struct {
+pkg/api/v1alpha1/mcpserver.go:7: [MCP] Spec     MCPServerSpec `json:"spec" yaml:"spec"`
+pkg/api/v1alpha1/mcpserver.go:12: [MCP] MustRegisterKind[*MCPServer, MCPServerSpec](KindMCPServer)
+pkg/api/v1alpha1/mcpserver.go:15: [MCP] // MCPServerSpec is the MCP server's declarative body.
+pkg/api/v1alpha1/mcpserver.go:16: [MCP] type MCPServerSpec struct {
+pkg/api/v1alpha1/mcpserver.go:26: [MCP] Source *MCPServerSource `json:"source,omitempty" yaml:"source,omitempty"`
+pkg/api/v1alpha1/mcpserver.go:49: [MCP] // MCPServerSource is the distribution origin of a bundled MCP server.
+pkg/api/v1alpha1/mcpserver.go:50: [MCP] type MCPServerSource struct {
+pkg/api/v1alpha1/mcpserver_validate.go:5: [MCP] // Validate runs structural validation on the MCPServer envelope.
+pkg/api/v1alpha1/mcpserver_validate.go:6: [MCP] func (m *MCPServer) Validate() error {
+pkg/api/v1alpha1/mcpserver_validate.go:9: [MCP] errs = append(errs, validateMCPServerSpec(&m.Spec)...)
+pkg/api/v1alpha1/mcpserver_validate.go:18: [MCP] // Matches the upstream modelcontextprotocol/registry server.json schema for
+pkg/api/v1alpha1/mcpserver_validate.go:33: [MCP] func validateMCPServerSpec(s *MCPServerSpec) FieldErrors {
+pkg/api/v1alpha1/mcpserver_validate.go:46: [MCP] errs = append(errs, validateMCPServerSource(s.Source)...)
+pkg/api/v1alpha1/mcpserver_validate.go:48: [MCP] errs = append(errs, validateMCPServerRemote(s.Remote)...)
+pkg/api/v1alpha1/mcpserver_validate.go:54: [MCP] func validateMCPServerRemote(t *MCPRemote) FieldErrors {
+pkg/api/v1alpha1/mcpserver_validate.go:69: [MCP] func validateMCPServerSource(src *MCPServerSource) FieldErrors {
+pkg/api/v1alpha1/object.go:73: [MCP] // (Agent, MCPServer, Model, Plugin, Skill, Prompt).
+pkg/api/v1alpha1/plugin.go:121: [MCP] MCPServers []string     `json:"mcpServers,omitempty" yaml:"mcpServers,omitempty"`
+pkg/api/v1alpha1/plugin_manifest.go:26: [MCP] // Scope notes: the array forms of hooks/mcpServers/lspServers are preserved
+pkg/api/v1alpha1/plugin_manifest.go:58: [MCP] MCPServers   *MCPServersField `json:"mcpServers,omitempty" yaml:"mcpServers,omitempty"`
+pkg/api/v1alpha1/plugin_manifest.go:88: [MCP] "outputStyles": {}, "hooks": {}, "mcpServers": {}, "lspServers": {},
+pkg/api/v1alpha1/plugin_manifest.go:330: [MCP] // MCPServersField models `mcpServers`: a path/MCPB string (Path), an inline
+pkg/api/v1alpha1/plugin_manifest.go:332: [MCP] type MCPServersField struct {
+pkg/api/v1alpha1/plugin_manifest.go:334: [MCP] Servers map[string]MCPServerEntry
+pkg/api/v1alpha1/plugin_manifest.go:338: [MCP] func (f MCPServersField) MarshalJSON() ([]byte, error) {
+pkg/api/v1alpha1/plugin_manifest.go:351: [MCP] func (f *MCPServersField) UnmarshalJSON(data []byte) error {
+pkg/api/v1alpha1/plugin_manifest.go:365: [MCP] return fmt.Errorf("v1alpha1: invalid mcpServers value %q", string(t))
+pkg/api/v1alpha1/plugin_manifest.go:369: [MCP] // MCPServerEntry is one inline MCP server config (stdio|sse|http|ws).
+pkg/api/v1alpha1/plugin_manifest.go:370: [MCP] type MCPServerEntry struct {
+pkg/api/v1alpha1/plugin_manifest.go:379: [MCP] OAuth         *MCPServerOAuth   `json:"oauth,omitempty" yaml:"oauth,omitempty"`
+pkg/api/v1alpha1/plugin_manifest.go:382: [MCP] // MCPServerOAuth is the sse/http oauth sub-block.
+pkg/api/v1alpha1/plugin_manifest.go:383: [MCP] type MCPServerOAuth struct {
+pkg/api/v1alpha1/plugin_manifest_test.go:24: [MCP] "mcpServers": {"db": {"command": "npx", "args": ["@db/mcp"]}},
+pkg/api/v1alpha1/plugin_manifest_test.go:53: [MCP] if m.MCPServers == nil || m.MCPServers.Servers["db"].Command != "npx" {
+pkg/api/v1alpha1/plugin_manifest_test.go:54: [MCP] t.Fatalf("mcpServers object form wrong: %+v", m.MCPServers)
+pkg/api/v1alpha1/plugin_manifest_test.go:90: [MCP] const src = `{"name":"z","hooks":{"PreToolUse":[{"matcher":"*","hooks":[{"type":"command","command":"./x.sh","timeout":0}]}]},"mcpServers":{"s":{"type":"sse","url":"https://x","oauth":{"callbackPort":0}}}}`
+pkg/api/v1alpha1/plugin_status_test.go:10: [hint_d] in.Status.ObservedGeneration = 5
+pkg/api/v1alpha1/registries/defaults.go:3: [hint_b] // Canonical public registry base URLs the validators fall back to when
+pkg/api/v1alpha1/registries/internal/testutil/testutil.go:15: [hint_b] // Fallback to a static name if crypto/rand fails
+pkg/api/v1alpha1/registries/internal/testutil/testutil.go:16: [hint_b] return "nonexistent-pkg-fallback"
+pkg/api/v1alpha1/registries/oci.go:1: [hint_c] // Package registries holds the per-registry validators that confirm a
+pkg/api/v1alpha1/registries/oci.go:120: [MCP] return fmt.Errorf("OCI image '%s' is missing required annotation. Add this to your Dockerfile: LABEL io.modelcontextprotocol.server.name=\"%s\"", origin.Identifier, serverName)

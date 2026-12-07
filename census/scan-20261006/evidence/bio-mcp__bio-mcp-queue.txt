@@ -1,0 +1,289 @@
+scripts/setup-celery.sh:114: [hint_b] BIO_MCP_SCHEDULER_FALLBACK=true
+scripts/setup-slurm.sh:2: [slurm_ident] # Setup script for Slurm scheduler configuration
+scripts/setup-slurm.sh:6: [slurm_ident] echo "🚀 Bio-MCP Queue Slurm Setup"
+scripts/setup-slurm.sh:9: [slurm_ident] # Check if Slurm is available
+scripts/setup-slurm.sh:10: [SLURM] if ! command -v sbatch &> /dev/null; then
+scripts/setup-slurm.sh:11: [slurm_ident] echo "❌ Error: Slurm not found. Please install Slurm first."
+scripts/setup-slurm.sh:12: [slurm_ident] echo "   On Ubuntu/Debian: sudo apt install slurm-client"
+scripts/setup-slurm.sh:13: [slurm_ident] echo "   On CentOS/RHEL: sudo yum install slurm"
+scripts/setup-slurm.sh:17: [SLURM] echo "✅ Slurm found: $(which sbatch)"
+scripts/setup-slurm.sh:21: [slurm_ident] echo "📋 Available Slurm partitions:"
+scripts/setup-slurm.sh:22: [SLURM] if sinfo &> /dev/null; then
+scripts/setup-slurm.sh:23: [SLURM] sinfo -h -o "%P %a %l %N" | head -10
+scripts/setup-slurm.sh:49: [slurm_ident] read -p "Enter Slurm partition (press Enter for cluster default): " PARTITION
+scripts/setup-slurm.sh:50: [slurm_ident] read -p "Enter Slurm account${DEFAULT_ACCOUNT:+ [default: $DEFAULT_ACCOUNT]}: " ACCOUNT
+scripts/setup-slurm.sh:83: [slurm_ident] CONFIG_FILE="bio-mcp-slurm.env"
+scripts/setup-slurm.sh:88: [slurm_ident] # Bio-MCP Queue Slurm Configuration
+scripts/setup-slurm.sh:92: [slurm_ident] BIO_MCP_SCHEDULER_TYPE=slurm
+scripts/setup-slurm.sh:93: [hint_b] BIO_MCP_SCHEDULER_FALLBACK=true
+scripts/setup-slurm.sh:95: [slurm_ident] # Slurm settings
+scripts/setup-slurm.sh:99: [slurm_ident] echo "BIO_SLURM_PARTITION=$PARTITION" >> "$CONFIG_FILE"
+scripts/setup-slurm.sh:103: [slurm_ident] echo "BIO_SLURM_ACCOUNT=$ACCOUNT" >> "$CONFIG_FILE"
+scripts/setup-slurm.sh:107: [slurm_ident] echo "BIO_SLURM_QOS=$QOS" >> "$CONFIG_FILE"
+scripts/setup-slurm.sh:110: [slurm_ident] echo "BIO_SLURM_WORK_DIR=$WORK_DIR" >> "$CONFIG_FILE"
+scripts/setup-slurm.sh:114: [slurm_ident] echo "BIO_SLURM_MODULES=$MODULES_STR" >> "$CONFIG_FILE"
+scripts/setup-slurm.sh:120: [slurm_ident] BIO_SLURM_DEFAULT_CPUS=1
+scripts/setup-slurm.sh:121: [slurm_ident] BIO_SLURM_DEFAULT_MEMORY_MB=1024
+scripts/setup-slurm.sh:122: [slurm_ident] BIO_SLURM_DEFAULT_WALLTIME_MINUTES=60
+scripts/setup-slurm.sh:135: [SLURM] # Test sbatch
+scripts/setup-slurm.sh:140: [SLURM] #SBATCH --job-name=bio-mcp-test
+scripts/setup-slurm.sh:141: [SLURM] #SBATCH --time=1
+scripts/setup-slurm.sh:142: [SLURM] #SBATCH --output=/dev/null
+scripts/setup-slurm.sh:147: [SLURM] # Build sbatch command
+scripts/setup-slurm.sh:148: [SLURM] SBATCH_CMD="sbatch"
+src/api.py:197: [slurm_ident] if scheduler.scheduler_type == "slurm":
+src/api.py:200: [slurm_ident] queue_name="slurm",
+src/bio/mcp_tools.py:10: [MCP] from mcp.server import Server, NotificationOptions
+src/bio/mcp_tools.py:11: [MCP] from mcp.server.models import InitializationOptions
+src/bio/mcp_tools.py:12: [MCP] from mcp import types
+src/bio/mcp_tools.py:19: [slurm_ident] from .schedulers.slurm_scheduler import SlurmSettings
+src/bio/mcp_tools.py:45: [slurm_ident] "enum": ["auto", "slurm", "celery"],
+src/bio/mcp_tools.py:53: [slurm_ident] name="set_slurm_config",
+src/bio/mcp_tools.py:54: [slurm_ident] description="Configure Slurm scheduler settings",
+src/bio/mcp_tools.py:60: [slurm_ident] "description": "Default Slurm partition"
+src/bio/mcp_tools.py:64: [slurm_ident] "description": "Slurm account to charge jobs to"
+src/bio/mcp_tools.py:91: [slurm_ident] "enum": ["auto", "slurm", "celery"],
+src/bio/mcp_tools.py:119: [slurm_ident] "enum": ["auto", "slurm", "celery"]
+src/bio/mcp_tools.py:121: [slurm_ident] "slurm_settings": {
+src/bio/mcp_tools.py:149: [slurm_ident] elif name == "set_slurm_config":
+src/bio/mcp_tools.py:150: [slurm_ident] return await set_slurm_config(arguments)
+src/bio/mcp_tools.py:191: [hint_b] summary.append(f"- Fallback enabled: {config_status['fallback_enabled']}")
+src/bio/mcp_tools.py:192: [slurm_ident] summary.append(f"- Slurm configured: {'✅' if config_status['slurm_configured'] else '❌'}")
+src/bio/mcp_tools.py:240: [slurm_ident] if scheduler_type == "auto" or scheduler_type == "slurm":
+src/bio/mcp_tools.py:241: [slurm_ident] if not validation["available_schedulers"].get("slurm", False):
+src/bio/mcp_tools.py:242: [slurm_ident] guidance.append("### Setting up Slurm:")
+src/bio/mcp_tools.py:243: [SLURM] guidance.append("1. Ensure Slurm is installed and `sbatch` is in your PATH")
+src/bio/mcp_tools.py:244: [slurm_ident] guidance.append("2. Check your Slurm configuration:")
+src/bio/mcp_tools.py:246: [SLURM] guidance.append("   sinfo  # Show available partitions")
+src/bio/mcp_tools.py:250: [slurm_ident] guidance.append("   - `BIO_SLURM_PARTITION` (optional)")
+src/bio/mcp_tools.py:251: [slurm_ident] guidance.append("   - `BIO_SLURM_ACCOUNT` (optional)")
+src/bio/mcp_tools.py:252: [slurm_ident] guidance.append("   - `BIO_SLURM_QOS` (optional)")
+src/bio/mcp_tools.py:297: [slurm_ident] async def set_slurm_config(config: Dict[str, Any]) -> list[types.TextContent]:
+src/bio/mcp_tools.py:298: [slurm_ident] """Set Slurm configuration"""
+src/bio/mcp_tools.py:303: [slurm_ident] os.environ["BIO_SLURM_PARTITION"] = config["partition"]
+src/bio/mcp_tools.py:304: [slurm_ident] env_vars.append(f"BIO_SLURM_PARTITION={config['partition']}")
+src/bio/mcp_tools.py:307: [slurm_ident] os.environ["BIO_SLURM_ACCOUNT"] = config["account"]
+src/bio/mcp_tools.py:308: [slurm_ident] env_vars.append(f"BIO_SLURM_ACCOUNT={config['account']}")
+src/bio/mcp_tools.py:311: [slurm_ident] os.environ["BIO_SLURM_QOS"] = config["qos"]
+src/bio/mcp_tools.py:312: [slurm_ident] env_vars.append(f"BIO_SLURM_QOS={config['qos']}")
+src/bio/mcp_tools.py:315: [slurm_ident] os.environ["BIO_SLURM_WORK_DIR"] = config["work_dir"]
+src/bio/mcp_tools.py:316: [slurm_ident] env_vars.append(f"BIO_SLURM_WORK_DIR={config['work_dir']}")
+src/bio/mcp_tools.py:320: [slurm_ident] os.environ["BIO_SLURM_MODULES"] = modules_str
+src/bio/mcp_tools.py:321: [slurm_ident] env_vars.append(f"BIO_SLURM_MODULES={modules_str}")
+src/bio/mcp_tools.py:326: [slurm_ident] text=f"✅ Slurm configuration updated!\n\n"
+src/bio/mcp_tools.py:337: [slurm_ident] text=f"Error setting Slurm configuration: {str(e)}"
+src/bio/mcp_tools.py:396: [slurm_ident] if available.get("slurm", False) and available.get("celery", False):
+src/bio/mcp_tools.py:399: [slurm_ident,hint_b] recommendations.append("- Use `auto` mode to automatically prefer Slurm with Celery fallback")
+src/bio/mcp_tools.py:400: [slurm_ident] recommendations.append("- Slurm is better for:")
+src/bio/mcp_tools.py:409: [slurm_ident] elif available.get("slurm", False):
+src/bio/mcp_tools.py:410: [slurm_ident] recommendations.append("✅ **Slurm is available**")
+src/bio/mcp_tools.py:413: [hint_b] recommendations.append("- Consider setting up Celery as a fallback for development")
+src/bio/mcp_tools.py:427: [slurm_ident] recommendations.append("2. **HPC Setup (Slurm):**")
+src/bio/mcp_tools.py:428: [slurm_ident] recommendations.append("   - Ensure Slurm is installed and configured")
+src/bio/mcp_tools.py:447: [slurm_ident] recommendations.append("- 🏢 **HPC environment detected**: Slurm with modules is recommended")
+src/bio/mcp_tools.py:478: [slurm_ident] if config.get("slurm_settings"):
+src/bio/mcp_tools.py:479: [slurm_ident] config_lines.append("\n# Slurm Configuration")
+src/bio/mcp_tools.py:480: [slurm_ident] slurm = config["slurm_settings"]
+src/bio/mcp_tools.py:482: [slurm_ident] if slurm.get("partition"):
+src/bio/mcp_tools.py:483: [slurm_ident] config_lines.append(f"BIO_SLURM_PARTITION={slurm['partition']}")
+src/bio/mcp_tools.py:484: [slurm_ident] if slurm.get("account"):
+src/bio/mcp_tools.py:485: [slurm_ident] config_lines.append(f"BIO_SLURM_ACCOUNT={slurm['account']}")
+src/bio/mcp_tools.py:486: [slurm_ident] if slurm.get("qos"):
+src/bio/mcp_tools.py:487: [slurm_ident] config_lines.append(f"BIO_SLURM_QOS={slurm['qos']}")
+src/bio/mcp_tools.py:488: [slurm_ident] if slurm.get("work_dir"):
+src/bio/mcp_tools.py:489: [slurm_ident] config_lines.append(f"BIO_SLURM_WORK_DIR={slurm['work_dir']}")
+src/bio/mcp_tools.py:518: [MCP] import mcp.server.stdio
+src/bio/mcp_tools.py:519: [MCP] mcp.server.stdio.run_server(server)
+src/bio/schedulers/__init__.py:3: [slurm_ident] from .slurm_scheduler import SlurmScheduler
+src/bio/schedulers/__init__.py:10: [slurm_ident] 'SlurmScheduler',
+src/bio/schedulers/base.py:12: [slurm_ident] SLURM = "slurm"
+src/bio/schedulers/factory.py:9: [slurm_ident] from .slurm_scheduler import SlurmScheduler, SlurmSettings
+src/bio/schedulers/factory.py:16: [slurm_ident] scheduler_type: str = "auto"  # auto, celery, slurm
+src/bio/schedulers/factory.py:17: [hint_b] scheduler_fallback: bool = True  # Fall back to Celery if preferred scheduler unavailable
+src/bio/schedulers/factory.py:35: [slurm_ident] # Check Slurm
+src/bio/schedulers/factory.py:37: [slurm_ident] slurm_scheduler = SlurmScheduler()
+src/bio/schedulers/factory.py:38: [slurm_ident] available["slurm"] = await slurm_scheduler.is_available()
+src/bio/schedulers/factory.py:40: [slurm_ident] logger.debug(f"Slurm not available: {e}")
+src/bio/schedulers/factory.py:41: [slurm_ident] available["slurm"] = False
+src/bio/schedulers/factory.py:54: [slurm_ident] scheduler_type: Override scheduler type ("auto", "celery", "slurm")
+src/bio/schedulers/factory.py:75: [slurm_ident,hint_b] # Prefer Slurm if available, fall back to Celery
+src/bio/schedulers/factory.py:76: [slurm_ident] if available.get("slurm", False):
+src/bio/schedulers/factory.py:77: [slurm_ident] logger.info("Auto-selected Slurm scheduler")
+src/bio/schedulers/factory.py:78: [slurm_ident] return SlurmScheduler()
+src/bio/schedulers/factory.py:83: [slurm_ident] raise RuntimeError("No schedulers available. Please configure Celery or Slurm.")
+src/bio/schedulers/factory.py:86: [slurm_ident] elif requested_type == "slurm":
+src/bio/schedulers/factory.py:87: [slurm_ident] if available.get("slurm", False):
+src/bio/schedulers/factory.py:88: [slurm_ident] logger.info("Using Slurm scheduler")
+src/bio/schedulers/factory.py:89: [slurm_ident] return SlurmScheduler()
+src/bio/schedulers/factory.py:90: [hint_b] elif settings.scheduler_fallback and available.get("celery", False):
+src/bio/schedulers/factory.py:91: [slurm_ident] logger.warning("Slurm not available, falling back to Celery")
+src/bio/schedulers/factory.py:94: [slurm_ident,hint_b] raise RuntimeError("Slurm scheduler not available and fallback disabled")
+src/bio/schedulers/factory.py:100: [slurm_ident,hint_b] elif settings.scheduler_fallback and available.get("slurm", False):
+src/bio/schedulers/factory.py:101: [slurm_ident] logger.warning("Celery not available, falling back to Slurm")
+src/bio/schedulers/factory.py:102: [slurm_ident] return SlurmScheduler()
+src/bio/schedulers/factory.py:104: [hint_b] raise RuntimeError("Celery scheduler not available and fallback disabled")
+src/bio/schedulers/factory.py:116: [hint_b] "fallback_enabled": settings.scheduler_fallback,
+src/bio/schedulers/factory.py:117: [slurm_ident] "slurm_configured": bool(os.environ.get("BIO_SLURM_PARTITION") or
+src/bio/schedulers/factory.py:118: [slurm_ident] os.environ.get("BIO_SLURM_ACCOUNT")),
+src/bio/schedulers/factory.py:143: [slurm_ident] if scheduler_type == "auto" or scheduler_type == "slurm":
+src/bio/schedulers/factory.py:144: [slurm_ident] if available.get("slurm", False):
+src/bio/schedulers/factory.py:146: [slurm_ident] if not config_status["slurm_configured"]:
+src/bio/schedulers/factory.py:148: [slurm_ident] "Consider setting BIO_SLURM_PARTITION and BIO_SLURM_ACCOUNT for better defaults"
+src/bio/schedulers/factory.py:151: [SLURM] validation["missing_config"].append("Slurm not available (sbatch command not found)")
+src/bio/schedulers/factory.py:163: [SLURM] "For Slurm: Ensure sbatch is in PATH and optionally set BIO_SLURM_PARTITION",
+src/bio/schedulers/slurm_scheduler.py:21: [slurm_ident] class SlurmSettings(BaseSettings):
+src/bio/schedulers/slurm_scheduler.py:22: [slurm_ident] """Slurm scheduler settings"""
+src/bio/schedulers/slurm_scheduler.py:23: [slurm_ident] slurm_partition: Optional[str] = None
+src/bio/schedulers/slurm_scheduler.py:24: [slurm_ident] slurm_account: Optional[str] = None
+src/bio/schedulers/slurm_scheduler.py:25: [slurm_ident] slurm_qos: Optional[str] = None
+src/bio/schedulers/slurm_scheduler.py:26: [slurm_ident] slurm_default_cpus: int = 1
+src/bio/schedulers/slurm_scheduler.py:27: [slurm_ident] slurm_default_memory_mb: int = 1024
+src/bio/schedulers/slurm_scheduler.py:28: [slurm_ident] slurm_default_walltime_minutes: int = 60
+src/bio/schedulers/slurm_scheduler.py:29: [slurm_ident] slurm_work_dir: str = "/tmp/bio-mcp-jobs"
+src/bio/schedulers/slurm_scheduler.py:30: [slurm_ident] slurm_modules: List[str] = []
+src/bio/schedulers/slurm_scheduler.py:33: [slurm_ident] env_prefix = "BIO_SLURM_"
+src/bio/schedulers/slurm_scheduler.py:36: [slurm_ident] class SlurmJobInfo(BaseModel):
+src/bio/schedulers/slurm_scheduler.py:37: [slurm_ident] """Slurm-specific job information"""
+src/bio/schedulers/slurm_scheduler.py:38: [slurm_ident] slurm_job_id: str
+src/bio/schedulers/slurm_scheduler.py:48: [slurm_ident] class SlurmScheduler(BaseScheduler):
+src/bio/schedulers/slurm_scheduler.py:49: [slurm_ident] """Slurm-based job scheduler"""
+src/bio/schedulers/slurm_scheduler.py:51: [slurm_ident] def __init__(self, settings: Optional[SlurmSettings] = None):
+src/bio/schedulers/slurm_scheduler.py:52: [slurm_ident] self.settings = settings or SlurmSettings()
+src/bio/schedulers/slurm_scheduler.py:58: [slurm_ident] Path(self.settings.slurm_work_dir).mkdir(parents=True, exist_ok=True)
+src/bio/schedulers/slurm_scheduler.py:62: [slurm_ident] return SchedulerType.SLURM
+src/bio/schedulers/slurm_scheduler.py:65: [slurm_ident] """Check if Slurm is available"""
+src/bio/schedulers/slurm_scheduler.py:68: [SLURM] "which", "sbatch",
+src/bio/schedulers/slurm_scheduler.py:84: [slurm_ident] """Create Slurm job script"""
+src/bio/schedulers/slurm_scheduler.py:85: [slurm_ident] job_dir = Path(self.settings.slurm_work_dir) / job_id
+src/bio/schedulers/slurm_scheduler.py:93: [SLURM] f"#SBATCH --job-name=bio-{job_type}-{job_id[:8]}",
+src/bio/schedulers/slurm_scheduler.py:94: [SLURM] f"#SBATCH --cpus-per-task={resources.cpus}",
+src/bio/schedulers/slurm_scheduler.py:95: [SLURM] f"#SBATCH --mem={resources.memory_mb}M",
+src/bio/schedulers/slurm_scheduler.py:96: [SLURM] f"#SBATCH --time={resources.walltime_minutes}",
+src/bio/schedulers/slurm_scheduler.py:97: [SLURM] f"#SBATCH --output={job_dir}/slurm-%j.out",
+src/bio/schedulers/slurm_scheduler.py:98: [SLURM] f"#SBATCH --error={job_dir}/slurm-%j.err",
+src/bio/schedulers/slurm_scheduler.py:99: [SLURM] f"#SBATCH --chdir={job_dir}",
+src/bio/schedulers/slurm_scheduler.py:102: [slurm_ident] # Add optional Slurm parameters
+src/bio/schedulers/slurm_scheduler.py:103: [slurm_ident] if resources.partition or self.settings.slurm_partition:
+src/bio/schedulers/slurm_scheduler.py:104: [SLURM] script_lines.append(f"#SBATCH --partition={resources.partition or self.settings.slurm_partition}")
+src/bio/schedulers/slurm_scheduler.py:106: [slurm_ident] if resources.account or self.settings.slurm_account:
+src/bio/schedulers/slurm_scheduler.py:107: [SLURM] script_lines.append(f"#SBATCH --account={resources.account or self.settings.slurm_account}")
+src/bio/schedulers/slurm_scheduler.py:109: [slurm_ident] if resources.qos or self.settings.slurm_qos:
+src/bio/schedulers/slurm_scheduler.py:110: [SLURM] script_lines.append(f"#SBATCH --qos={resources.qos or self.settings.slurm_qos}")
+src/bio/schedulers/slurm_scheduler.py:117: [slurm_ident] for module in self.settings.slurm_modules:
+src/bio/schedulers/slurm_scheduler.py:178: [slurm_ident] "-num_threads", "$SLURM_CPUS_PER_TASK"
+src/bio/schedulers/slurm_scheduler.py:249: [slurm_ident] """Submit job to Slurm"""
+src/bio/schedulers/slurm_scheduler.py:254: [slurm_ident] cpus=self.settings.slurm_default_cpus,
+src/bio/schedulers/slurm_scheduler.py:255: [slurm_ident] memory_mb=self.settings.slurm_default_memory_mb,
+src/bio/schedulers/slurm_scheduler.py:256: [slurm_ident] walltime_minutes=self.settings.slurm_default_walltime_minutes
+src/bio/schedulers/slurm_scheduler.py:262: [slurm_ident] # Submit to Slurm
+src/bio/schedulers/slurm_scheduler.py:263: [SLURM] cmd = ["sbatch", str(script_path)]
+src/bio/schedulers/slurm_scheduler.py:275: [SLURM] raise RuntimeError(f"sbatch failed: {stderr.decode()}")
+src/bio/schedulers/slurm_scheduler.py:277: [slurm_ident] # Parse Slurm job ID from output
+src/bio/schedulers/slurm_scheduler.py:279: [slurm_ident] slurm_job_id = output.split()[-1]
+src/bio/schedulers/slurm_scheduler.py:285: [slurm_ident] result={"slurm_job_id": slurm_job_id, "script_path": str(script_path)}
+src/bio/schedulers/slurm_scheduler.py:288: [slurm_ident] logger.info(f"Submitted job {job_id} to Slurm as {slurm_job_id}")
+src/bio/schedulers/slurm_scheduler.py:289: [slurm_ident] return slurm_job_id
+src/bio/schedulers/slurm_scheduler.py:297: [slurm_ident] """Get job status from Slurm"""
+src/bio/schedulers/slurm_scheduler.py:300: [slurm_ident] if not job_info or "slurm_job_id" not in job_info.get("result", {}):
+src/bio/schedulers/slurm_scheduler.py:303: [slurm_ident] slurm_job_id = job_info["result"]["slurm_job_id"]
+src/bio/schedulers/slurm_scheduler.py:305: [slurm_ident] # Query Slurm for job status
+src/bio/schedulers/slurm_scheduler.py:306: [SLURM] cmd = ["squeue", "-j", slurm_job_id, "-h", "-o", "%T"]
+src/bio/schedulers/slurm_scheduler.py:317: [SLURM] # Job might be completed, check sacct
+src/bio/schedulers/slurm_scheduler.py:318: [slurm_ident] return await self._check_completed_job(slurm_job_id)
+src/bio/schedulers/slurm_scheduler.py:320: [slurm_ident] slurm_state = stdout.decode().strip()
+src/bio/schedulers/slurm_scheduler.py:322: [slurm_ident] # Map Slurm states to our JobStatus
+src/bio/schedulers/slurm_scheduler.py:334: [slurm_ident] return state_map.get(slurm_state, JobStatus.PENDING)
+src/bio/schedulers/slurm_scheduler.py:340: [slurm_ident] async def _check_completed_job(self, slurm_job_id: str) -> JobStatus:
+src/bio/schedulers/slurm_scheduler.py:341: [SLURM] """Check completed job status using sacct"""
+src/bio/schedulers/slurm_scheduler.py:343: [SLURM] cmd = ["sacct", "-j", slurm_job_id, "-n", "-o", "State"]
+src/bio/schedulers/slurm_scheduler.py:374: [slurm_ident] # Get current status from Slurm
+src/bio/schedulers/slurm_scheduler.py:397: [slurm_ident] """Cancel a Slurm job"""
+src/bio/schedulers/slurm_scheduler.py:400: [slurm_ident] if not job_info or "slurm_job_id" not in job_info.get("result", {}):
+src/bio/schedulers/slurm_scheduler.py:403: [slurm_ident] slurm_job_id = job_info["result"]["slurm_job_id"]
+src/bio/schedulers/slurm_scheduler.py:405: [SLURM] cmd = ["scancel", slurm_job_id]
+src/bio/schedulers/slurm_scheduler.py:439: [slurm_ident] work_dir = Path(self.settings.slurm_work_dir)
+src/bio/tasks/fastqc.py:190: [hint_c] stats_preview = f.read()[:500]  # First 500 chars
+src/bio/tasks/fastqc.py:191: [hint_c] summary["general_stats_preview"] = stats_preview
+tests/test_api_schedulers.py:9: [slurm_ident] from src.bio.schedulers.slurm_scheduler import SlurmScheduler
+tests/test_api_schedulers.py:25: [slurm_ident] mock_detect.return_value = {"celery": True, "slurm": False}
+tests/test_api_schedulers.py:35: [slurm_ident] assert data["schedulers"]["slurm"] is False
+tests/test_api_schedulers.py:76: [slurm_ident] def test_submit_job_with_slurm(self, mock_get_scheduler):
+tests/test_api_schedulers.py:77: [slurm_ident] """Test job submission with Slurm scheduler"""
+tests/test_api_schedulers.py:78: [slurm_ident] # Mock Slurm scheduler
+tests/test_api_schedulers.py:79: [slurm_ident] mock_scheduler = Mock(spec=SlurmScheduler)
+tests/test_api_schedulers.py:80: [slurm_ident] mock_scheduler.scheduler_type = SchedulerType.SLURM
+tests/test_api_schedulers.py:187: [slurm_ident] "result": {"scheduler_type": "slurm"}
+tests/test_api_schedulers.py:227: [slurm_ident] mock_detect.return_value = {"celery": True, "slurm": False}
+tests/test_api_schedulers.py:245: [slurm_ident] mock_detect.return_value = {"celery": False, "slurm": False}
+tests/test_api_schedulers.py:291: [slurm_ident] def test_queue_stats_slurm(self, mock_get_scheduler):
+tests/test_api_schedulers.py:292: [slurm_ident] """Test queue stats endpoint with Slurm"""
+tests/test_api_schedulers.py:294: [slurm_ident] mock_scheduler.scheduler_type = SchedulerType.SLURM
+tests/test_api_schedulers.py:302: [slurm_ident] assert data[0]["queue_name"] == "slurm"
+tests/test_schedulers.py:11: [slurm_ident] from src.bio.schedulers.slurm_scheduler import SlurmScheduler, SlurmSettings
+tests/test_schedulers.py:25: [slurm_ident] assert "slurm" in available
+tests/test_schedulers.py:27: [slurm_ident] assert isinstance(available["slurm"], bool)
+tests/test_schedulers.py:41: [hint_b] async def test_get_scheduler_auto_fallback(self):
+tests/test_schedulers.py:42: [hint_b] """Test auto scheduler selection with fallback"""
+tests/test_schedulers.py:43: [hint_b] # Mock availability to test fallback logic
+tests/test_schedulers.py:45: [slurm_ident] # Test Slurm available
+tests/test_schedulers.py:46: [slurm_ident] mock_detect.return_value = {"slurm": True, "celery": False}
+tests/test_schedulers.py:48: [slurm_ident] assert scheduler.scheduler_type == SchedulerType.SLURM
+tests/test_schedulers.py:51: [slurm_ident] mock_detect.return_value = {"slurm": False, "celery": True}
+tests/test_schedulers.py:56: [slurm_ident] mock_detect.return_value = {"slurm": False, "celery": False}
+tests/test_schedulers.py:120: [slurm_ident] class TestSlurmScheduler:
+tests/test_schedulers.py:121: [slurm_ident] """Test Slurm scheduler implementation"""
+tests/test_schedulers.py:125: [slurm_ident] scheduler = SlurmScheduler()
+tests/test_schedulers.py:126: [slurm_ident] assert scheduler.scheduler_type == SchedulerType.SLURM
+tests/test_schedulers.py:128: [slurm_ident] def test_slurm_settings_defaults(self):
+tests/test_schedulers.py:129: [slurm_ident] """Test Slurm settings defaults"""
+tests/test_schedulers.py:130: [slurm_ident] settings = SlurmSettings()
+tests/test_schedulers.py:131: [slurm_ident] assert settings.slurm_default_cpus == 1
+tests/test_schedulers.py:132: [slurm_ident] assert settings.slurm_default_memory_mb == 1024
+tests/test_schedulers.py:133: [slurm_ident] assert settings.slurm_default_walltime_minutes == 60
+tests/test_schedulers.py:134: [slurm_ident] assert settings.slurm_work_dir == "/tmp/bio-mcp-jobs"
+tests/test_schedulers.py:137: [slurm_ident] async def test_is_available_no_slurm(self):
+tests/test_schedulers.py:138: [slurm_ident] """Test availability check when Slurm is not available"""
+tests/test_schedulers.py:145: [slurm_ident] scheduler = SlurmScheduler()
+tests/test_schedulers.py:150: [slurm_ident] async def test_is_available_with_slurm(self):
+tests/test_schedulers.py:151: [slurm_ident] """Test availability check when Slurm is available"""
+tests/test_schedulers.py:154: [SLURM] mock_process.communicate.return_value = (b"/usr/bin/sbatch", b"")
+tests/test_schedulers.py:158: [slurm_ident] scheduler = SlurmScheduler()
+tests/test_schedulers.py:163: [slurm_ident] """Test Slurm job script creation"""
+tests/test_schedulers.py:165: [slurm_ident] settings = SlurmSettings(slurm_work_dir=tmpdir)
+tests/test_schedulers.py:166: [slurm_ident] scheduler = SlurmScheduler(settings)
+tests/test_schedulers.py:185: [SLURM] assert f"#SBATCH --job-name=bio-{job_type}-{job_id[:8]}" in script_content
+tests/test_schedulers.py:186: [SLURM] assert "#SBATCH --cpus-per-task=2" in script_content
+tests/test_schedulers.py:187: [SLURM] assert "#SBATCH --mem=4096M" in script_content
+tests/test_schedulers.py:188: [SLURM] assert "#SBATCH --time=30" in script_content
+tests/test_schedulers.py:191: [slurm_ident] def test_create_job_script_with_slurm_options(self):
+tests/test_schedulers.py:192: [slurm_ident] """Test job script creation with Slurm-specific options"""
+tests/test_schedulers.py:194: [slurm_ident] settings = SlurmSettings(
+tests/test_schedulers.py:195: [slurm_ident] slurm_work_dir=tmpdir,
+tests/test_schedulers.py:196: [slurm_ident] slurm_partition="compute",
+tests/test_schedulers.py:197: [slurm_ident] slurm_account="mylab",
+tests/test_schedulers.py:198: [slurm_ident] slurm_qos="normal"
+tests/test_schedulers.py:200: [slurm_ident] scheduler = SlurmScheduler(settings)
+tests/test_schedulers.py:209: [SLURM] assert "#SBATCH --partition=compute" in script_content
+tests/test_schedulers.py:210: [SLURM] assert "#SBATCH --account=mylab" in script_content
+tests/test_schedulers.py:211: [SLURM] assert "#SBATCH --qos=normal" in script_content
+tests/test_schedulers.py:217: [slurm_ident] settings = SlurmSettings(slurm_work_dir=tmpdir)
+tests/test_schedulers.py:218: [slurm_ident] scheduler = SlurmScheduler(settings)
+tests/test_schedulers.py:220: [SLURM] # Mock successful sbatch submission
+tests/test_schedulers.py:245: [slurm_ident] settings = SlurmSettings(slurm_work_dir=tmpdir)
+tests/test_schedulers.py:246: [slurm_ident] scheduler = SlurmScheduler(settings)
+tests/test_schedulers.py:248: [SLURM] # Mock failed sbatch submission
+tests/test_schedulers.py:251: [SLURM] mock_process.communicate.return_value = (b"", b"sbatch: error: invalid partition")
+tests/test_schedulers.py:259: [SLURM] with pytest.raises(RuntimeError, match="sbatch failed"):
+tests/test_schedulers.py:269: [slurm_ident] scheduler = SlurmScheduler()
+tests/test_schedulers.py:274: [slurm_ident] "result": {"slurm_job_id": "12345"}
+tests/test_schedulers.py:277: [SLURM] # Mock squeue returning RUNNING status
+tests/test_schedulers.py:290: [slurm_ident] scheduler = SlurmScheduler()
+tests/test_schedulers.py:295: [slurm_ident] "result": {"slurm_job_id": "12345"}
+tests/test_schedulers.py:298: [SLURM] # Mock squeue failing (job not in queue)
+tests/test_schedulers.py:305: [SLURM] # Mock sacct returning COMPLETED
+tests/test_schedulers.py:315: [slurm_ident] scheduler = SlurmScheduler()
+tests/test_schedulers.py:320: [slurm_ident] "result": {"slurm_job_id": "12345"}
+tests/test_schedulers.py:324: [SLURM] # Mock successful scancel
+tests/test_schedulers.py:338: [slurm_ident] scheduler = SlurmScheduler()
+tests/test_schedulers.py:351: [slurm_ident] # Test that we can get a scheduler (either Celery or Slurm)
+tests/test_schedulers.py:355: [slurm_ident] assert scheduler.scheduler_type in [SchedulerType.CELERY, SchedulerType.SLURM]

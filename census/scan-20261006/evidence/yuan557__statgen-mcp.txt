@@ -1,0 +1,326 @@
+src/statgen_mcp/config.py:19: [slurm_ident] backend: str = "local"  # local | slurm | aws | gcp | azure
+src/statgen_mcp/config.py:23: [slurm_ident] class SlurmConfig:
+src/statgen_mcp/config.py:29: [SLURM] poll_interval: int = 30    # seconds between squeue checks
+src/statgen_mcp/config.py:49: [slurm_ident] slurm: SlurmConfig = field(default_factory=SlurmConfig)
+src/statgen_mcp/config.py:68: [slurm_ident] if "slurm" in raw:
+src/statgen_mcp/config.py:69: [slurm_ident] cfg.slurm = SlurmConfig(**raw["slurm"])
+src/statgen_mcp/executors/base.py:4: [SLURM] SlurmExecutor submits sbatch jobs, polls until completion, and returns results.
+src/statgen_mcp/executors/base.py:19: [hint_c] status: str                        # "success" | "failed" | "dry_run"
+src/statgen_mcp/executors/base.py:42: [hint_c] dry_run: bool = False,
+src/statgen_mcp/executors/base.py:43: [slurm_ident] slurm_opts: dict | None = None,
+src/statgen_mcp/executors/base.py:47: [hint_c] def preview(self, cmd: list[str]) -> str:
+src/statgen_mcp/executors/base.py:61: [hint_c] dry_run: bool = False,
+src/statgen_mcp/executors/base.py:62: [slurm_ident] slurm_opts: dict | None = None,
+src/statgen_mcp/executors/base.py:66: [hint_c] if dry_run:
+src/statgen_mcp/executors/base.py:68: [hint_c] status="dry_run",
+src/statgen_mcp/executors/base.py:69: [hint_c] stdout=f"[DRY RUN] Would execute:\n{self.preview(cmd)}",
+src/statgen_mcp/executors/base.py:112: [slurm_ident] class SlurmExecutor(BaseExecutor):
+src/statgen_mcp/executors/base.py:113: [SLURM] """Submits jobs via sbatch, polls until completion, returns results."""
+src/statgen_mcp/executors/base.py:122: [hint_c] dry_run: bool = False,
+src/statgen_mcp/executors/base.py:123: [slurm_ident] slurm_opts: dict | None = None,
+src/statgen_mcp/executors/base.py:127: [slurm_ident] slurm_cfg = cfg.slurm
+src/statgen_mcp/executors/base.py:128: [slurm_ident] opts = slurm_opts or {}
+src/statgen_mcp/executors/base.py:132: [slurm_ident] partition  = opts.get("partition",  slurm_cfg.partition)
+src/statgen_mcp/executors/base.py:133: [slurm_ident] time_limit = opts.get("time",       slurm_cfg.time)
+src/statgen_mcp/executors/base.py:134: [slurm_ident] memory     = opts.get("mem",        slurm_cfg.default_memory)
+src/statgen_mcp/executors/base.py:135: [slurm_ident] ncpus      = opts.get("cpus",       max(cpus, slurm_cfg.default_cpus))
+src/statgen_mcp/executors/base.py:136: [slurm_ident] account    = opts.get("account",    slurm_cfg.account)
+src/statgen_mcp/executors/base.py:144: [SLURM] f"#SBATCH --job-name={job_name}",
+src/statgen_mcp/executors/base.py:145: [SLURM] f"#SBATCH --output={stdout_file}",
+src/statgen_mcp/executors/base.py:146: [SLURM] f"#SBATCH --error={stderr_file}",
+src/statgen_mcp/executors/base.py:147: [SLURM] f"#SBATCH --partition={partition}",
+src/statgen_mcp/executors/base.py:148: [SLURM] f"#SBATCH --time={time_limit}",
+src/statgen_mcp/executors/base.py:149: [SLURM] f"#SBATCH --mem={memory}",
+src/statgen_mcp/executors/base.py:150: [SLURM] f"#SBATCH --cpus-per-task={ncpus}",
+src/statgen_mcp/executors/base.py:153: [SLURM] script_lines.append(f"#SBATCH --account={account}")
+src/statgen_mcp/executors/base.py:157: [SLURM] script_lines.append(f"#SBATCH --{key}={val}")
+src/statgen_mcp/executors/base.py:158: [hint_c] script_lines += ["", self.preview(cmd), ""]
+src/statgen_mcp/executors/base.py:161: [hint_c] if dry_run:
+src/statgen_mcp/executors/base.py:164: [hint_c] status="dry_run",
+src/statgen_mcp/executors/base.py:166: [hint_c] f"[DRY RUN] Would submit:\n{script_file}\n\n"
+src/statgen_mcp/executors/base.py:168: [hint_c] f"--- command ---\n{self.preview(cmd)}"
+src/statgen_mcp/executors/base.py:177: [SLURM] ["sbatch", str(script_file)],
+src/statgen_mcp/executors/base.py:181: [SLURM] return JobResult(status="failed", error_message="sbatch not found — is SLURM available?")
+src/statgen_mcp/executors/base.py:193: [slurm_ident] while waited < slurm_cfg.max_wait:
+src/statgen_mcp/executors/base.py:194: [slurm_ident] time.sleep(slurm_cfg.poll_interval)
+src/statgen_mcp/executors/base.py:195: [slurm_ident] waited += slurm_cfg.poll_interval
+src/statgen_mcp/executors/base.py:197: [SLURM] ["squeue", "-j", job_id, "-h"],
+src/statgen_mcp/executors/base.py:206: [slurm_ident] error_message=f"Job {job_id} exceeded max_wait ({slurm_cfg.max_wait}s)",
+src/statgen_mcp/executors/base.py:211: [SLURM] # Check exit code via sacct
+src/statgen_mcp/executors/base.py:212: [SLURM] sacct = subprocess.run(
+src/statgen_mcp/executors/base.py:213: [SLURM] ["sacct", "-j", job_id, "--format=ExitCode", "--noheader", "--parsable2"],
+src/statgen_mcp/executors/base.py:216: [SLURM] exit_code_str = sacct.stdout.strip().splitlines()[0] if sacct.stdout.strip() else "0:0"
+src/statgen_mcp/executors/base.py:247: [slurm_ident] if backend == "slurm":
+src/statgen_mcp/executors/base.py:248: [slurm_ident] return SlurmExecutor()
+src/statgen_mcp/executors/base.py:249: [slurm_ident] raise ValueError(f"Unknown executor backend: {backend!r}. Supported: local, slurm")
+src/statgen_mcp/server.py:10: [MCP] from mcp.server import Server
+src/statgen_mcp/server.py:11: [MCP] from mcp.server.stdio import stdio_server
+src/statgen_mcp/server.py:12: [MCP] from mcp.types import TextContent, Tool
+src/statgen_mcp/server.py:115: [hint_b] "Auto-detects binary vs quantitative trait; use firth_fallback=True (default) for binary traits. "
+src/statgen_mcp/tools/data_qc.py:81: [slurm_ident] slurm_opts: dict = Field(default_factory=dict, description="Override SLURM parameters for this job (partition, mem, time, cpus, account)")
+src/statgen_mcp/tools/data_qc.py:82: [hint_c] dry_run: bool = Field(default=False, description="Preview command without running")
+src/statgen_mcp/tools/data_qc.py:117: [hint_c] command_preview: str | None = None
+src/statgen_mcp/tools/data_qc.py:134: [hint_c] plink2 = cfg.tools.plink2 if params.dry_run else require_binary(cfg.tools.plink2)
+src/statgen_mcp/tools/data_qc.py:163: [hint_c] if params.dry_run:
+src/statgen_mcp/tools/data_qc.py:170: [hint_c] plink2_preview = (
+src/statgen_mcp/tools/data_qc.py:178: [hint_c] status="dry_run",
+src/statgen_mcp/tools/data_qc.py:179: [hint_c] command_preview=(
+src/statgen_mcp/tools/data_qc.py:181: [hint_c] f"Step 2 (PLINK2 QC):\n{plink2_preview}"
+src/statgen_mcp/tools/data_qc.py:199: [slurm_ident] bcftools_job = executor.run(bcftools_cmd, "bcftools_filter", run_dir, slurm_opts=params.slurm_opts)
+src/statgen_mcp/tools/data_qc.py:230: [hint_c] if params.dry_run:
+src/statgen_mcp/tools/data_qc.py:231: [slurm_ident,hint_c] job: JobResult = executor.run(cmd=cmd, job_name="data_qc", work_dir=run_dir, dry_run=True, slurm_opts=params.slurm_opts)
+src/statgen_mcp/tools/data_qc.py:233: [hint_c] status="dry_run",
+src/statgen_mcp/tools/data_qc.py:234: [hint_c] command_preview=job.stdout,
+src/statgen_mcp/tools/data_qc.py:245: [slurm_ident] job = executor.run(cmd=cmd, job_name="data_qc", work_dir=run_dir, slurm_opts=params.slurm_opts)
+src/statgen_mcp/tools/filter_samples.py:39: [slurm_ident] slurm_opts: dict = Field(default_factory=dict, description="Override SLURM parameters for this job (partition, mem, time, cpus, account)")
+src/statgen_mcp/tools/filter_samples.py:40: [hint_c] dry_run: bool = Field(default=False)
+src/statgen_mcp/tools/filter_samples.py:58: [hint_c] command_preview: str | None = None
+src/statgen_mcp/tools/filter_samples.py:66: [hint_c] plink2 = cfg.tools.plink2 if params.dry_run else require_binary(cfg.tools.plink2)
+src/statgen_mcp/tools/filter_samples.py:90: [slurm_ident,hint_c] job = executor.run(cmd=cmd, job_name="filter_samples", work_dir=run_dir, dry_run=params.dry_run, slurm_opts=params.slurm_opts)
+src/statgen_mcp/tools/filter_samples.py:92: [hint_c] if params.dry_run:
+src/statgen_mcp/tools/filter_samples.py:93: [hint_c] return FilterSamplesResult(status="dry_run", command_preview=job.stdout)
+src/statgen_mcp/tools/gwas.py:47: [hint_b] description="Trait type. None = auto-detect from phenotype values. Binary triggers firth-fallback.",
+src/statgen_mcp/tools/gwas.py:49: [hint_b] firth_fallback: bool = Field(
+src/statgen_mcp/tools/gwas.py:51: [hint_b] description="Use Firth regression as fallback for binary traits when standard logistic fails.",
+src/statgen_mcp/tools/gwas.py:54: [slurm_ident] slurm_opts: dict = Field(default_factory=dict, description="Override SLURM parameters for this job (partition, mem, time, cpus, account)")
+src/statgen_mcp/tools/gwas.py:55: [hint_c] dry_run: bool = Field(default=False)
+src/statgen_mcp/tools/gwas.py:68: [hint_c] command_preview: str | None = None
+src/statgen_mcp/tools/gwas.py:149: [hint_c] plink2 = cfg.tools.plink2 if params.dry_run else require_binary(cfg.tools.plink2)
+src/statgen_mcp/tools/gwas.py:168: [hint_b] if params.firth_fallback and params.trait_type != "quantitative":
+src/statgen_mcp/tools/gwas.py:169: [hint_b] glm_modifiers.append("firth-fallback")
+src/statgen_mcp/tools/gwas.py:189: [slurm_ident,hint_c] job = executor.run(cmd=cmd, job_name="gwas", work_dir=run_dir, dry_run=params.dry_run, slurm_opts=params.slurm_opts)
+src/statgen_mcp/tools/gwas.py:191: [hint_c] if params.dry_run:
+src/statgen_mcp/tools/gwas.py:193: [hint_c] status="dry_run",
+src/statgen_mcp/tools/gwas.py:194: [hint_c] command_preview=job.stdout,
+src/statgen_mcp/tools/het_check.py:36: [slurm_ident] slurm_opts: dict = Field(default_factory=dict, description="Override SLURM parameters for this job (partition, mem, time, cpus, account)")
+src/statgen_mcp/tools/het_check.py:37: [hint_c] dry_run: bool = Field(default=False)
+src/statgen_mcp/tools/het_check.py:58: [hint_c] command_preview: str | None = None
+src/statgen_mcp/tools/het_check.py:102: [hint_c] plink2 = cfg.tools.plink2 if params.dry_run else require_binary(cfg.tools.plink2)
+src/statgen_mcp/tools/het_check.py:115: [slurm_ident,hint_c] job = executor.run(cmd=cmd, job_name="het_check", work_dir=run_dir, dry_run=params.dry_run, slurm_opts=params.slurm_opts)
+src/statgen_mcp/tools/het_check.py:117: [hint_c] if params.dry_run:
+src/statgen_mcp/tools/het_check.py:118: [hint_c] return HetCheckResult(status="dry_run", command_preview=job.stdout)
+src/statgen_mcp/tools/king.py:49: [slurm_ident] slurm_opts: dict = Field(default_factory=dict, description="Override SLURM parameters for this job (partition, mem, time, cpus, account)")
+src/statgen_mcp/tools/king.py:50: [hint_c] dry_run: bool = Field(default=False)
+src/statgen_mcp/tools/king.py:69: [hint_c] command_preview: str | None = None
+src/statgen_mcp/tools/king.py:77: [hint_c] plink2 = cfg.tools.plink2 if params.dry_run else require_binary(cfg.tools.plink2)
+src/statgen_mcp/tools/king.py:112: [hint_c] dry_run=params.dry_run,
+src/statgen_mcp/tools/king.py:113: [slurm_ident] slurm_opts=params.slurm_opts,
+src/statgen_mcp/tools/king.py:116: [hint_c] if params.dry_run:
+src/statgen_mcp/tools/king.py:118: [hint_c] status="dry_run",
+src/statgen_mcp/tools/king.py:119: [hint_c] command_preview=job.stdout,
+src/statgen_mcp/tools/merge_plink.py:27: [slurm_ident] slurm_opts: dict = Field(default_factory=dict, description="Override SLURM parameters for this job")
+src/statgen_mcp/tools/merge_plink.py:28: [hint_c] dry_run: bool = Field(default=False, description="Preview command without running")
+src/statgen_mcp/tools/merge_plink.py:45: [hint_c] command_preview: str | None = None
+src/statgen_mcp/tools/merge_plink.py:53: [hint_c] plink2 = cfg.tools.plink2 if params.dry_run else require_binary(cfg.tools.plink2)
+src/statgen_mcp/tools/merge_plink.py:82: [hint_c] if params.dry_run:
+src/statgen_mcp/tools/merge_plink.py:83: [hint_c] job = executor.run(cmd=cmd, job_name="merge_plink", work_dir=run_dir, dry_run=True)
+src/statgen_mcp/tools/merge_plink.py:85: [hint_c] status="dry_run",
+src/statgen_mcp/tools/merge_plink.py:86: [hint_c] command_preview=job.stdout,
+src/statgen_mcp/tools/merge_plink.py:90: [slurm_ident] job = executor.run(cmd=cmd, job_name="merge_plink", work_dir=run_dir, slurm_opts=params.slurm_opts)
+src/statgen_mcp/tools/pca.py:29: [hint_d] description="Use --pca approx (faster for very large datasets, slight accuracy tradeoff)",
+src/statgen_mcp/tools/pca.py:39: [slurm_ident] slurm_opts: dict = Field(default_factory=dict, description="Override SLURM parameters for this job (partition, mem, time, cpus, account)")
+src/statgen_mcp/tools/pca.py:40: [hint_c] dry_run: bool = Field(default=False)
+src/statgen_mcp/tools/pca.py:52: [hint_c] command_preview: str | None = None
+src/statgen_mcp/tools/pca.py:60: [hint_c] plink2 = cfg.tools.plink2 if params.dry_run else require_binary(cfg.tools.plink2)
+src/statgen_mcp/tools/pca.py:86: [hint_c] if params.dry_run:
+src/statgen_mcp/tools/pca.py:89: [hint_c] status="dry_run",
+src/statgen_mcp/tools/pca.py:90: [hint_c] command_preview=(
+src/statgen_mcp/tools/pca.py:97: [slurm_ident] prune_job = executor.run(prune_cmd, "ld_prune", run_dir, slurm_opts=params.slurm_opts)
+src/statgen_mcp/tools/pca.py:108: [slurm_ident] extract_job = executor.run(extract_cmd, "ld_extract", run_dir, slurm_opts=params.slurm_opts)
+src/statgen_mcp/tools/pca.py:123: [slurm_ident] pca_job = executor.run(pca_cmd, "pca", run_dir, slurm_opts=params.slurm_opts)
+src/statgen_mcp/tools/plot_gwas.py:28: [hint_c] dry_run: bool = Field(default=False)
+src/statgen_mcp/tools/plot_gwas.py:38: [hint_c] command_preview: str | None = None
+src/statgen_mcp/tools/plot_gwas.py:47: [hint_c] if params.dry_run:
+src/statgen_mcp/tools/plot_gwas.py:49: [hint_c] status="dry_run",
+src/statgen_mcp/tools/plot_gwas.py:50: [hint_c] command_preview=f"plot_gwas: {params.summary_stats_file} → {params.output_path}",
+src/statgen_mcp/tools/plot_pca.py:20: [hint_b] # matplotlib tab10 palette — used as fallback for arbitrary label sets
+src/statgen_mcp/tools/plot_pca.py:62: [hint_c] dry_run: bool = Field(default=False)
+src/statgen_mcp/tools/plot_pca.py:71: [hint_c] command_preview: str | None = None
+src/statgen_mcp/tools/plot_pca.py:82: [hint_c] if params.dry_run:
+src/statgen_mcp/tools/plot_pca.py:83: [hint_c] preview = f"plot_pca: {params.eigenvec_file}"
+src/statgen_mcp/tools/plot_pca.py:85: [hint_c] preview += f" coloured by {params.label_col} from {params.label_file}"
+src/statgen_mcp/tools/plot_pca.py:86: [hint_c] preview += f" → {params.output_path}"
+src/statgen_mcp/tools/plot_pca.py:87: [hint_c] return PlotPcaResult(status="dry_run", command_preview=preview)
+src/statgen_mcp/tools/plot_qq.py:19: [hint_c] dry_run: bool = Field(default=False)
+src/statgen_mcp/tools/plot_qq.py:28: [hint_c] command_preview: str | None = None
+src/statgen_mcp/tools/plot_qq.py:46: [hint_c] if params.dry_run:
+src/statgen_mcp/tools/plot_qq.py:48: [hint_c] status="dry_run",
+src/statgen_mcp/tools/plot_qq.py:49: [hint_c] command_preview=f"plot_qq: {params.summary_stats_file} -> {params.output_path}",
+tests/test_integration.py:5: [hint_c] dry-run test suite. They require plink2 on PATH and the GWASTutorial dataset.
+tests/test_integration.py:112: [hint_b] firth_fallback=True,
+tests/test_tools.py:1: [hint_c] """Basic tests for statgen-mcp. Uses dry_run=True so no real binaries needed."""
+tests/test_tools.py:6: [slurm_ident] from statgen_mcp.executors.base import SlurmExecutor, get_executor
+tests/test_tools.py:61: [hint_c] def test_data_qc_hwe_ctrl_only_dry_run(tmp_path):
+tests/test_tools.py:68: [hint_c] dry_run=True,
+tests/test_tools.py:71: [hint_c] assert result.status == "dry_run"
+tests/test_tools.py:72: [hint_c] assert "ctrl-only" in result.command_preview
+tests/test_tools.py:75: [hint_c] def test_data_qc_biallelic_snps_dry_run(tmp_path):
+tests/test_tools.py:83: [hint_c] dry_run=True,
+tests/test_tools.py:86: [hint_c] assert result.status == "dry_run"
+tests/test_tools.py:87: [hint_c] assert "--max-alleles" in result.command_preview
+tests/test_tools.py:88: [hint_c] assert "--snps-only" in result.command_preview
+tests/test_tools.py:92: [hint_c] # data_qc runtime (dry_run)
+tests/test_tools.py:101: [hint_c] def test_data_qc_plink_dry_run(tmp_path):
+tests/test_tools.py:108: [hint_c] dry_run=True,
+tests/test_tools.py:111: [hint_c] assert result.status in ("dry_run", "failed")
+tests/test_tools.py:114: [hint_c] def test_data_qc_genotyped_dry_run(tmp_path):
+tests/test_tools.py:121: [hint_c] dry_run=True,
+tests/test_tools.py:124: [hint_c] assert result.status == "dry_run"
+tests/test_tools.py:125: [hint_c] assert "bcftools" in result.command_preview
+tests/test_tools.py:126: [hint_c] assert "TYPED" in result.command_preview
+tests/test_tools.py:129: [hint_c] def test_data_qc_genotyped_custom_flag_dry_run(tmp_path):
+tests/test_tools.py:137: [hint_c] dry_run=True,
+tests/test_tools.py:140: [hint_c] assert result.status == "dry_run"
+tests/test_tools.py:141: [hint_c] assert "GENOTYPED" in result.command_preview
+tests/test_tools.py:144: [hint_c] def test_data_qc_imputed_dry_run(tmp_path):
+tests/test_tools.py:153: [hint_c] dry_run=True,
+tests/test_tools.py:156: [hint_c] assert result.status == "dry_run"
+tests/test_tools.py:157: [hint_c] assert "0.9" in result.command_preview
+tests/test_tools.py:158: [hint_c] assert "R2" in result.command_preview
+tests/test_tools.py:161: [hint_c] def test_data_qc_wgs_dry_run(tmp_path):
+tests/test_tools.py:168: [hint_c] dry_run=True,
+tests/test_tools.py:172: [hint_c] assert result.status in ("dry_run", "failed")
+tests/test_tools.py:182: [hint_c] dry_run=True,
+tests/test_tools.py:185: [hint_c] assert result.status in ("dry_run", "failed")
+tests/test_tools.py:186: [hint_c] if result.status == "dry_run":
+tests/test_tools.py:206: [hint_c] def test_king_report_only_dry_run(tmp_path, monkeypatch):
+tests/test_tools.py:217: [hint_c] dry_run=True,
+tests/test_tools.py:220: [hint_c] assert result.status == "dry_run"
+tests/test_tools.py:221: [hint_c] assert "--make-king-table" in result.command_preview
+tests/test_tools.py:222: [hint_c] assert "--king-cutoff" not in result.command_preview
+tests/test_tools.py:225: [hint_c] def test_king_cutoff_dry_run(tmp_path, monkeypatch):
+tests/test_tools.py:236: [hint_c] dry_run=True,
+tests/test_tools.py:239: [hint_c] assert result.status == "dry_run"
+tests/test_tools.py:240: [hint_c] assert "--king-cutoff" in result.command_preview
+tests/test_tools.py:241: [hint_c] assert "--make-king-table" not in result.command_preview
+tests/test_tools.py:261: [hint_c] def test_filter_samples_keep_dry_run(tmp_path, monkeypatch):
+tests/test_tools.py:271: [hint_c] dry_run=True,
+tests/test_tools.py:274: [hint_c] assert result.status == "dry_run"
+tests/test_tools.py:275: [hint_c] assert "--keep" in result.command_preview
+tests/test_tools.py:276: [hint_c] assert "--remove" not in result.command_preview
+tests/test_tools.py:279: [hint_c] def test_filter_samples_remove_dry_run(tmp_path, monkeypatch):
+tests/test_tools.py:289: [hint_c] dry_run=True,
+tests/test_tools.py:292: [hint_c] assert result.status == "dry_run"
+tests/test_tools.py:293: [hint_c] assert "--remove" in result.command_preview
+tests/test_tools.py:294: [hint_c] assert "--keep" not in result.command_preview
+tests/test_tools.py:297: [hint_c] def test_filter_samples_both_dry_run(tmp_path, monkeypatch):
+tests/test_tools.py:310: [hint_c] dry_run=True,
+tests/test_tools.py:313: [hint_c] assert result.status == "dry_run"
+tests/test_tools.py:314: [hint_c] assert "--keep" in result.command_preview
+tests/test_tools.py:315: [hint_c] assert "--remove" in result.command_preview
+tests/test_tools.py:331: [hint_b] assert params.firth_fallback is True
+tests/test_tools.py:336: [hint_c] def test_gwas_dry_run_no_covars(tmp_path, monkeypatch):
+tests/test_tools.py:346: [hint_c] dry_run=True,
+tests/test_tools.py:349: [hint_c] assert result.status == "dry_run"
+tests/test_tools.py:350: [hint_c] assert "--glm" in result.command_preview
+tests/test_tools.py:351: [hint_c] assert "hide-covar" in result.command_preview
+tests/test_tools.py:352: [hint_b,hint_c] assert "firth-fallback" in result.command_preview
+tests/test_tools.py:353: [hint_c] assert "--covar" not in result.command_preview
+tests/test_tools.py:354: [hint_c] assert "--no-psam-pheno" in result.command_preview
+tests/test_tools.py:357: [hint_c] def test_gwas_dry_run_with_pheno_name(tmp_path, monkeypatch):
+tests/test_tools.py:368: [hint_c] dry_run=True,
+tests/test_tools.py:371: [hint_c] assert result.status == "dry_run"
+tests/test_tools.py:372: [hint_c] assert "--pheno-name" in result.command_preview
+tests/test_tools.py:373: [hint_c] assert "T2D" in result.command_preview
+tests/test_tools.py:376: [hint_c] def test_gwas_dry_run_quantitative_no_firth(tmp_path, monkeypatch):
+tests/test_tools.py:387: [hint_c] dry_run=True,
+tests/test_tools.py:390: [hint_c] assert result.status == "dry_run"
+tests/test_tools.py:391: [hint_b,hint_c] assert "firth-fallback" not in result.command_preview
+tests/test_tools.py:432: [slurm_ident] # SLURM executor
+tests/test_tools.py:440: [slurm_ident] def test_get_executor_slurm():
+tests/test_tools.py:441: [slurm_ident] assert isinstance(get_executor("slurm"), SlurmExecutor)
+tests/test_tools.py:449: [slurm_ident,hint_c] def test_slurm_dry_run_generates_script(tmp_path, monkeypatch):
+tests/test_tools.py:451: [slurm_ident] executor = SlurmExecutor()
+tests/test_tools.py:456: [hint_c] dry_run=True,
+tests/test_tools.py:458: [hint_c] assert result.status == "dry_run"
+tests/test_tools.py:459: [SLURM] assert "#SBATCH" in result.stdout
+tests/test_tools.py:461: [SLURM] assert "#SBATCH --partition=" in result.stdout
+tests/test_tools.py:462: [SLURM] assert "#SBATCH --mem=" in result.stdout
+tests/test_tools.py:465: [slurm_ident,hint_c] def test_slurm_dry_run_respects_slurm_opts(tmp_path, monkeypatch):
+tests/test_tools.py:467: [slurm_ident] executor = SlurmExecutor()
+tests/test_tools.py:472: [hint_c] dry_run=True,
+tests/test_tools.py:473: [slurm_ident] slurm_opts={"partition": "gpu", "mem": "64G", "time": "08:00:00"},
+tests/test_tools.py:475: [hint_c] assert result.status == "dry_run"
+tests/test_tools.py:481: [slurm_ident,hint_c] def test_slurm_dry_run_script_preview_has_newlines(tmp_path, monkeypatch):
+tests/test_tools.py:484: [slurm_ident] executor = SlurmExecutor()
+tests/test_tools.py:489: [hint_c] dry_run=True,
+tests/test_tools.py:492: [SLURM] sbatch_lines = [l for l in lines if l.startswith("#SBATCH")]
+tests/test_tools.py:493: [SLURM] assert len(sbatch_lines) >= 5, "each #SBATCH directive must be on its own line"
+tests/test_tools.py:522: [hint_c] def test_pca_high_ld_dry_run(tmp_path):
+tests/test_tools.py:531: [hint_c] dry_run=True,
+tests/test_tools.py:534: [hint_c] assert result.status == "dry_run"
+tests/test_tools.py:535: [hint_c] assert "--exclude" in result.command_preview
+tests/test_tools.py:536: [hint_c] assert "range" in result.command_preview
+tests/test_tools.py:539: [hint_c] def test_pca_dry_run(tmp_path):
+tests/test_tools.py:545: [hint_c] dry_run=True,
+tests/test_tools.py:548: [hint_c] assert result.status in ("dry_run", "failed")
+tests/test_tools.py:549: [hint_c] if result.status == "dry_run":
+tests/test_tools.py:550: [hint_c] assert "indep-pairwise" in result.command_preview
+tests/test_tools.py:563: [hint_c] def test_plot_pca_dry_run(tmp_path):
+tests/test_tools.py:569: [hint_c] dry_run=True,
+tests/test_tools.py:572: [hint_c] assert result.status == "dry_run"
+tests/test_tools.py:573: [hint_c] assert "plot_pca" in result.command_preview
+tests/test_tools.py:576: [hint_c] def test_plot_pca_dry_run_with_labels(tmp_path):
+tests/test_tools.py:586: [hint_c] dry_run=True,
+tests/test_tools.py:589: [hint_c] assert result.status == "dry_run"
+tests/test_tools.py:590: [hint_c] assert "Superpopulation" in result.command_preview
+tests/test_tools.py:599: [hint_c] def test_plot_qq_dry_run(tmp_path):
+tests/test_tools.py:605: [hint_c] dry_run=True,
+tests/test_tools.py:608: [hint_c] assert result.status == "dry_run"
+tests/test_tools.py:630: [hint_c] def test_het_check_dry_run(tmp_path):
+tests/test_tools.py:636: [hint_c] dry_run=True,
+tests/test_tools.py:639: [hint_c] assert result.status == "dry_run"
+tests/test_tools.py:640: [hint_c] assert "--het" in result.command_preview
+tests/test_tools.py:645: [hint_d] # mean=0, sd≈0.447, z(±1.0)≈±2.24 → both flagged at threshold=2.0
+tests/test_tools.py:677: [hint_c] def test_plot_gwas_dry_run(tmp_path):
+tests/test_tools.py:684: [hint_c] dry_run=True,
+tests/test_tools.py:687: [hint_c] assert result.status == "dry_run"
+tests/test_tools.py:688: [hint_c] assert "plot_gwas" in result.command_preview
+tests/test_tools.py:692: [hint_c] # pgen format (plink2 native) dry-run tests
+tests/test_tools.py:700: [hint_c] def test_data_qc_pgen_dry_run(tmp_path):
+tests/test_tools.py:705: [hint_c] dry_run=True,
+tests/test_tools.py:708: [hint_c] assert result.status == "dry_run"
+tests/test_tools.py:709: [hint_c] assert "--pfile" in result.command_preview
+tests/test_tools.py:710: [hint_c] assert "--make-pgen" in result.command_preview
+tests/test_tools.py:713: [hint_c] def test_filter_samples_pgen_dry_run(tmp_path, monkeypatch):
+tests/test_tools.py:722: [hint_c] dry_run=True,
+tests/test_tools.py:725: [hint_c] assert result.status == "dry_run"
+tests/test_tools.py:726: [hint_c] assert "--pfile" in result.command_preview
+tests/test_tools.py:727: [hint_c] assert "--make-pgen" in result.command_preview
+tests/test_tools.py:730: [hint_c] def test_king_report_only_pgen_dry_run(tmp_path, monkeypatch):
+tests/test_tools.py:737: [hint_c] dry_run=True,
+tests/test_tools.py:740: [hint_c] assert result.status == "dry_run"
+tests/test_tools.py:741: [hint_c] assert "--pfile" in result.command_preview
+tests/test_tools.py:742: [hint_c] assert "--make-king-table" in result.command_preview
+tests/test_tools.py:745: [hint_c] def test_king_cutoff_pgen_dry_run(tmp_path, monkeypatch):
+tests/test_tools.py:752: [hint_c] dry_run=True,
+tests/test_tools.py:755: [hint_c] assert result.status == "dry_run"
+tests/test_tools.py:756: [hint_c] assert "--pfile" in result.command_preview
+tests/test_tools.py:757: [hint_c] assert "--make-pgen" in result.command_preview
+tests/test_tools.py:760: [hint_c] def test_pca_pgen_dry_run(tmp_path):
+tests/test_tools.py:765: [hint_c] dry_run=True,
+tests/test_tools.py:768: [hint_c] assert result.status == "dry_run"
+tests/test_tools.py:769: [hint_c] assert "--pfile" in result.command_preview
+tests/test_tools.py:770: [hint_c] assert "indep-pairwise" in result.command_preview
+tests/test_tools.py:773: [hint_c] def test_gwas_pgen_dry_run(tmp_path, monkeypatch):
+tests/test_tools.py:782: [hint_c] dry_run=True,
+tests/test_tools.py:785: [hint_c] assert result.status == "dry_run"
+tests/test_tools.py:786: [hint_c] assert "--pfile" in result.command_preview
+tests/test_tools.py:787: [hint_c] assert "--glm" in result.command_preview
+tests/test_tools.py:790: [hint_c] def test_het_check_pgen_dry_run(tmp_path):
+tests/test_tools.py:795: [hint_c] dry_run=True,
+tests/test_tools.py:798: [hint_c] assert result.status == "dry_run"
+tests/test_tools.py:799: [hint_c] assert "--pfile" in result.command_preview
+tests/test_tools.py:800: [hint_c] assert "--het" in result.command_preview
+tests/test_tools.py:821: [hint_c] def test_merge_plink_dry_run(tmp_path):
+tests/test_tools.py:829: [hint_c] dry_run=True,
+tests/test_tools.py:832: [hint_c] assert result.status == "dry_run"
+tests/test_tools.py:834: [hint_c] assert "--pmerge-list" in result.command_preview
+tests/test_tools.py:835: [hint_c] assert "bfile" in result.command_preview
+tests/test_tools.py:836: [hint_c] assert "--make-bed" in result.command_preview
+tests/test_tools.py:839: [hint_c] def test_merge_plink_pgen_dry_run(tmp_path):
+tests/test_tools.py:847: [hint_c] dry_run=True,
+tests/test_tools.py:850: [hint_c] assert result.status == "dry_run"
+tests/test_tools.py:852: [hint_c] assert "--pmerge-list" in result.command_preview
+tests/test_tools.py:853: [hint_c] assert "pfile" in result.command_preview
+tests/test_tools.py:854: [hint_c] assert "--make-pgen" in result.command_preview

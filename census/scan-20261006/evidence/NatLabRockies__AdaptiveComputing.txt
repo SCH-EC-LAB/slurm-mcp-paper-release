@@ -1,0 +1,547 @@
+ac_mcp/param_builder.py:73: [hint_d] """Picklable callable for evaluation-only runs; maps x_data_i index → job metadata."""
+ac_mcp/param_builder.py:105: [hint_d] def build_evaluation_formatter(jobs: list[dict],
+ac_mcp/param_builder.py:109: [hint_d] Formatter for evaluation-only (no surrogate) runs.
+ac_mcp/registry.py:94: [hint_d] experiment_type: str = "optimization",   # "optimization" | "evaluation"
+ac_mcp/run_manager.py:4: [hint_d] Background-thread execution of Hero-backed evaluation and optimisation runs.
+ac_mcp/run_manager.py:6: [hint_d] Each call to `submit_evaluation_run` or `submit_optimization_run` starts a
+ac_mcp/run_manager.py:40: [hint_d] run_type:        str             # "evaluation" | "optimization"
+ac_mcp/run_manager.py:122: [slurm_ident] rather than restarted, so in-flight SLURM jobs are never abandoned.
+ac_mcp/run_manager.py:192: [MCP] "    tmux kill-session -t ac_mcp_server"
+ac_mcp/run_manager.py:430: [hint_d] # Evaluation run (no surrogate)
+ac_mcp/run_manager.py:436: [hint_d] from ac_mcp.param_builder import build_evaluation_formatter
+ac_mcp/run_manager.py:459: [hint_d] formatter = build_evaluation_formatter(jobs, hpc.machine_names,
+ac_mcp/run_manager.py:477: [hint_d] "evaluation")
+ac_mcp/run_manager.py:505: [hint_d] def submit_evaluation_run(entry: dict, jobs: list[dict]) -> str:
+ac_mcp/run_manager.py:506: [hint_d] run_id = create_run(entry["id"], "evaluation", len(jobs),
+ac_mcp/server.py:4: [MCP] FastMCP server exposing AdaptiveComputing surrogate modelling capabilities
+ac_mcp/server.py:10: [hint_d] run_evaluations     — submit specific jobs (no surrogate), async
+ac_mcp/server.py:33: [MCP] from fastmcp import FastMCP
+ac_mcp/server.py:40: [MCP] mcp = FastMCP(
+ac_mcp/server.py:45: [hint_d] "run_evaluations or run_optimization, then poll get_run_status."
+ac_mcp/server.py:54: [MCP] @mcp.tool()
+ac_mcp/server.py:88: [hint_d] Pass an empty list [] for evaluation-only experiments.
+ac_mcp/server.py:94: [hint_d] Semantic description of y_data, e.g. "MNIST prediction accuracy (%)".
+ac_mcp/server.py:103: [hint_d] "optimization" or "evaluation".
+ac_mcp/server.py:152: [hint_d] # Tool: run_evaluations
+ac_mcp/server.py:155: [MCP] @mcp.tool()
+ac_mcp/server.py:156: [hint_d] def run_evaluations(
+ac_mcp/server.py:161: [hint_d] Submit a batch of evaluation jobs (no surrogate training) and return
+ac_mcp/server.py:191: [hint_d] run_id = run_manager.submit_evaluation_run(entry, merged_jobs)
+ac_mcp/server.py:199: [MCP] @mcp.tool()
+ac_mcp/server.py:234: [hint_d] Number of LHS warm-up evaluations before the surrogate is first trained.
+ac_mcp/server.py:237: [hint_d] Number of acquisition-function-guided evaluations after warm-up.
+ac_mcp/server.py:257: [hint_d] "Use run_evaluations for fixed-parameter jobs."
+ac_mcp/server.py:269: [MCP] @mcp.tool()
+ac_mcp/server.py:272: [hint_d] Return the current status of a run started by run_evaluations or
+ac_mcp/server.py:293: [MCP] @mcp.tool()
+ac_mcp/server.py:357: [MCP] @mcp.tool()
+ac_mcp/server.py:427: [MCP] @mcp.tool()
+ac_mcp/server.py:468: [MCP] @mcp.tool()
+ac_mcp/server.py:499: [hint_d] "first run_evaluations / run_optimization call.  Recommended for "
+ac_mcp/server.py:532: [MCP] print(f"To kill (tmux):   tmux kill-session -t ac_mcp_server")
+ac_mcp/start_server.sh:17: [MCP] SESSION="ac_mcp_server"
+ac_mcp/start_server.sh:30: [MCP] "cd '$AC_ROOT' && '$PYTHON' -m ac_mcp.server --storage-dir '$STORAGE_DIR' --port $PORT 2>&1 | tee /tmp/ac_mcp_server.log"
+ac_mcp/start_server.sh:33: [MCP] echo "  Logs:  tail -f /tmp/ac_mcp_server.log"
+ac_mcp/start_server.sh:38: [MCP] echo "Logs: tmux attach -t $SESSION   or   tail -f /tmp/ac_mcp_server.log"
+ac_mcp/stop_server.sh:10: [MCP] SESSION="ac_mcp_server"
+adaptive_computing/datasets/hero.py:39: [hint_d] # boolean indicating if the sample evaluation is queued to be run by a Hero manager
+adaptive_computing/datasets/hero.py:45: [hint_d] # boolean indicating if the sample evaluation is queued to be run by a Hero manager
+adaptive_computing/datasets/hero.py:122: [hint_b] # Prefer the explicitly provided client; fall back to the stored one.
+adaptive_computing/datasets/hero.py:199: [hint_d] Queues new samples in the Hero task system for asynchronous evaluation.
+adaptive_computing/drivers/active_base.py:39: [hint_d] Adds additional points to the dataset for evaluation.
+adaptive_computing/drivers/active_base.py:77: [hint_d] self.surrogate = None   # evaluation-only mode; BO methods must not be called
+adaptive_computing/drivers/active_base.py:168: [hint_d] proceeding. For non-blocking Hero-based evaluation use the Hero driver.
+adaptive_computing/drivers/active_base.py:207: [hint_d] # naive implementation: perform evaluations in a loop if they exceed the threshold
+adaptive_computing/drivers/active_base.py:226: [hint_d] # alternatate implementation: perform evaluations on the highest variance points first
+adaptive_computing/drivers/hero.py:58: [hint_d] Queues input points in the Hero task system for asynchronous evaluation.
+adaptive_computing/drivers/hero.py:63: [hint_d] points (list or np.ndarray): Points to queue for evaluation.
+adaptive_computing/evaluators/base.py:5: [hint_d] A base class for evaluating points using a specified evaluation function.
+adaptive_computing/evaluators/base.py:16: [hint_d] def __init__(self, evaluate_function, n_in=1):
+adaptive_computing/evaluators/base.py:18: [hint_d] Initializes the BaseEvaluator with the specified evaluation function and input dimensions.
+adaptive_computing/evaluators/base.py:29: [hint_d] Evaluates a set of points using the evaluation function.
+adaptive_computing/evaluators/base.py:51: [hint_d] Evaluates a single point using the evaluation function.
+adaptive_computing/hpc/__init__.py:10: [slurm_ident] polls the Hero task queue, submits scheduler jobs (SLURM or PBS), monitors
+adaptive_computing/hpc/__init__.py:39: [slurm_ident] scheduler_type='slurm',
+adaptive_computing/hpc/autonomous.py:5: [SLURM] scheduler (sbatch / qsub) is available.  These utilities start, monitor, and
+adaptive_computing/hpc/autonomous.py:283: [hint_c] confirm all managers started.
+adaptive_computing/hpc/autonomous.py:329: [hint_c] print("Remote manager launch commands sent. Waiting for confirmation...")
+adaptive_computing/hpc/autonomous.py:333: [hint_c] """Block until every remote manager's tmux session is confirmed running.
+adaptive_computing/hpc/cleanup.py:5: [SLURM] any associated scheduler jobs, and also issues a bulk ``scancel`` / ``qdel``
+adaptive_computing/hpc/cleanup.py:59: [slurm_ident] scheduler_type = getattr(hpc_config, "scheduler", {}).get(machine_name, "slurm")
+adaptive_computing/hpc/cleanup.py:69: [SLURM] cmd = f"qdel {job_id}" if scheduler_type == "pbs" else f"scancel {job_id}"
+adaptive_computing/hpc/local_launcher.py:10: [slurm_ident] checkpointing or otherwise) without losing track of submitted SLURM jobs.
+adaptive_computing/hpc/local_launcher.py:67: [hint_b] Linux-only; macOS has no systemd so we fall back to plain ``tmux
+adaptive_computing/hpc/local_manager.py:8: [SLURM] controller runs on a node that has both scheduler access (``sbatch``/``qsub``)
+adaptive_computing/hpc/local_manager.py:26: [SLURM] cmd = f"sbatch {script} {t} {task['id']}"
+adaptive_computing/hpc/local_manager.py:45: [slurm_ident] scheduler_type='slurm',
+adaptive_computing/hpc/local_manager.py:86: [SLURM] (``sbatch``/``qsub``/``squeue``) and outbound internet access to the Hero
+adaptive_computing/hpc/local_manager.py:100: [slurm_ident] scheduler_type: ``'slurm'`` or ``'pbs'`` (default: ``'slurm'``).
+adaptive_computing/hpc/local_manager.py:104: [slurm_ident] ``SLURM_SUBMIT_DIR`` and result file paths are
+adaptive_computing/hpc/local_manager.py:118: [slurm_ident] scheduler_type: str = "slurm",
+adaptive_computing/hpc/local_manager.py:141: [SLURM] 2. Build the ``sbatch``/``qsub`` command (use absolute script path).
+adaptive_computing/hpc/local_manager.py:181: [SLURM] """Run an ``sbatch``/``qsub`` command and return the job ID.
+adaptive_computing/hpc/local_manager.py:221: [slurm_ident] changed there for the duration of this call so that ``SLURM_SUBMIT_DIR``
+adaptive_computing/hpc/local_manager.py:266: [slurm_ident] # Temporarily chdir into simulation_dir so SLURM_SUBMIT_DIR matches
+adaptive_computing/hpc/local_manager.py:348: [SLURM] else f"squeue -j {job_id} --noheader"
+adaptive_computing/hpc/manager_base.py:28: [SLURM] # run sbatch/qsub, and return the scheduler job ID string.
+adaptive_computing/hpc/manager_base.py:33: [SLURM] cmd = f"sbatch run_sim.sh {task['id']}"
+adaptive_computing/hpc/manager_base.py:51: [SLURM] :meth:`_run_submit` runs an ``sbatch`` / ``qsub`` command, parses the job ID,
+adaptive_computing/hpc/manager_base.py:162: [SLURM] 4. Build the ``sbatch`` / ``qsub`` command and call
+adaptive_computing/hpc/manager_base.py:200: [slurm_ident] """Return ``'slurm'`` or ``'pbs'`` for *machine_name*.
+adaptive_computing/hpc/manager_base.py:202: [slurm_ident] Reads ``hpc_config.scheduler`` if present; defaults to ``'slurm'``.
+adaptive_computing/hpc/manager_base.py:204: [slurm_ident] return getattr(self.hpc_config, "scheduler", {}).get(machine_name, "slurm")
+adaptive_computing/hpc/manager_base.py:206: [slurm_ident] def _run_submit(self, command: str, scheduler_type: str = "slurm") -> str:
+adaptive_computing/hpc/manager_base.py:207: [SLURM] """Run an ``sbatch`` / ``qsub`` command and return the job ID.
+adaptive_computing/hpc/manager_base.py:211: [slurm_ident] scheduler_type: ``'slurm'`` or ``'pbs'``.
+adaptive_computing/hpc/manager_base.py:317: [SLURM] else f"squeue -j {job_id} --noheader"
+adaptive_computing/hpc/manager_base.py:529: [slurm_ident] print(f"Task {task['id']}: Slurm/PBS job {new_job_id} queued on {machine_name}")
+adaptive_computing/hpc/scheduler.py:2: [slurm_ident] scheduler.py — SLURM / PBS abstraction for job status, submission, and cancellation.
+adaptive_computing/hpc/scheduler.py:19: [slurm_ident] # SLURM
+adaptive_computing/hpc/scheduler.py:22: [slurm_ident] def get_slurm_status(job_id: str, result_file: str | None = None) -> str:
+adaptive_computing/hpc/scheduler.py:23: [slurm_ident] """Return normalised SLURM job status.
+adaptive_computing/hpc/scheduler.py:25: [SLURM] Checks ``sacct`` first; falls back to ``squeue`` for jobs not yet in
+adaptive_computing/hpc/scheduler.py:28: [SLURM] ``sacct`` lag on debug partitions).
+adaptive_computing/hpc/scheduler.py:31: [slurm_ident] job_id:      SLURM job ID string.
+adaptive_computing/hpc/scheduler.py:33: [SLURM] a missing ``sacct``/``squeue`` record combined with an
+adaptive_computing/hpc/scheduler.py:40: [SLURM] sacct = subprocess.run(
+adaptive_computing/hpc/scheduler.py:41: [SLURM] f"sacct -j {job_id} --format=State --noheader",
+adaptive_computing/hpc/scheduler.py:44: [SLURM] status = sacct.stdout.strip()
+adaptive_computing/hpc/scheduler.py:55: [SLURM] # sacct has no record yet — check squeue
+adaptive_computing/hpc/scheduler.py:56: [SLURM] squeue = subprocess.run(
+adaptive_computing/hpc/scheduler.py:57: [SLURM] f"squeue -j {job_id} --noheader",
+adaptive_computing/hpc/scheduler.py:60: [SLURM] if squeue.stdout.strip():
+adaptive_computing/hpc/scheduler.py:63: [SLURM] # Not in sacct or squeue
+adaptive_computing/hpc/scheduler.py:113: [slurm_ident] """Return normalised job status for either SLURM or PBS.
+adaptive_computing/hpc/scheduler.py:117: [slurm_ident] scheduler_type: ``'slurm'`` or ``'pbs'``.
+adaptive_computing/hpc/scheduler.py:119: [SLURM] for SLURM to detect ``sacct`` lag).
+adaptive_computing/hpc/scheduler.py:129: [slurm_ident] return get_slurm_status(job_id, result_file=result_file)
+adaptive_computing/hpc/scheduler.py:138: [slurm_ident] slurm_patterns = ("QOSMaxSubmitJobPerUserLimit", "MaxSubmitJobsPerUser")
+adaptive_computing/hpc/scheduler.py:142: [slurm_ident] return any(p in stderr for p in slurm_patterns + pbs_patterns)
+adaptive_computing/hpc/scheduler.py:146: [SLURM] """Extract the job ID from sbatch / qsub stdout (last whitespace-delimited token)."""
+adaptive_computing/hpc/scheduler.py:150: [slurm_ident] def cancel_job(job_id: str, scheduler_type: str = "slurm") -> None:
+adaptive_computing/hpc/scheduler.py:152: [SLURM] cmd = f"qdel {job_id}" if scheduler_type == "pbs" else f"scancel {job_id}"
+adaptive_computing/hpc/scheduler.py:158: [slurm_ident] def cancel_all_user_jobs(scheduler_type: str = "slurm") -> None:
+adaptive_computing/hpc/scheduler.py:163: [SLURM] subprocess.run("scancel -u $(whoami)", shell=True)
+adaptive_computing/hpc/templates/batch_scripts/script_slurm_template.sh:2: [SLURM] #SBATCH --time=0:05:00
+adaptive_computing/hpc/templates/batch_scripts/script_slurm_template.sh:3: [SLURM] #SBATCH --nodes=1
+adaptive_computing/hpc/templates/batch_scripts/script_slurm_template.sh:5: [SLURM] # Run 'sinfo' to list partitions and 'sacctmgr show user $USER' for your account.
+adaptive_computing/hpc/templates/batch_scripts/script_slurm_template.sh:6: [SLURM] #SBATCH --partition=debug
+adaptive_computing/hpc/templates/batch_scripts/script_slurm_template.sh:7: [SLURM] #SBATCH --account=degrees
+adaptive_computing/hpc/templates/batch_scripts/script_slurm_template.sh:8: [SLURM] #SBATCH --job-name=mock_simulation
+adaptive_computing/hpc/templates/batch_scripts/script_slurm_template.sh:9: [SLURM] #SBATCH --output=out_%j.out
+adaptive_computing/hpc/templates/batch_scripts/script_slurm_template.sh:10: [SLURM] #SBATCH --error=err_%j.err
+adaptive_computing/hpc/templates/batch_scripts/script_slurm_template.sh:12: [slurm_ident] # Generic SLURM script for the AdaptiveComputing HPC tutorial.
+adaptive_computing/hpc/templates/batch_scripts/script_slurm_template.sh:29: [SLURM] echo "Usage: sbatch script_generic_slurm.sh <temp> <task-id>"
+adaptive_computing/hpc/templates/batch_scripts/script_slurm_template.sh:34: [SLURM] echo "Usage: sbatch script_generic_slurm.sh <temp> <task-id>"
+adaptive_computing/hpc/templates/batch_scripts/script_slurm_template.sh:38: [slurm_ident] cd "$SLURM_SUBMIT_DIR"
+adaptive_computing/hpc/templates/hpc_config_template.py:36: [slurm_ident] # Scheduler type: 'slurm' (default) or 'pbs'.
+adaptive_computing/hpc/templates/hpc_config_template.py:38: [slurm_ident] "machine_a": "slurm",
+adaptive_computing/hpc/templates/hpc_config_template.py:39: [slurm_ident] "machine_b": "slurm",
+adaptive_computing/hpc/templates/hpc_config_template.py:76: [slurm_ident] # scheduler        = {"kestrel": "slurm"}
+adaptive_computing/hpc/templates/manager_template.py:39: [SLURM] 3. Build the sbatch / qsub command.
+adaptive_computing/hpc/templates/manager_template.py:42: [slurm_ident] Example (SLURM, single script)::
+adaptive_computing/hpc/templates/manager_template.py:49: [SLURM] f"sbatch "
+adaptive_computing/hpc/templates/manager_template.py:50: [slurm_ident] f"--output={case_dir}/slurm_%j.out "
+adaptive_computing/hpc/templates/manager_template.py:51: [slurm_ident] f"--error={case_dir}/slurm_%j.err "
+adaptive_computing/samplers/acquisition_functions/maximum_variance.py:27: [hint_d] variances = np.nan_to_num(variances, nan=1e-10)
+adaptive_computing/samplers/acquisition_functions/maximum_variance.py:44: [hint_b] # Safe fallback
+adaptive_computing/samplers/bayesian_opt.py:23: [hint_d] n_eval_pts (int): Number of evaluation points.
+adaptive_computing/samplers/bayesian_opt.py:43: [hint_d] n_eval_pts (int): Number of evaluation points. Defaults to 30.
+adaptive_computing/samplers/bayesian_opt.py:79: [hint_d] evaluation and surrogate updates between each sample.
+adaptive_computing/samplers/bayesian_opt.py:212: [hint_b] return float(result.mean())  # Fallback for multi-element arrays
+adaptive_computing/samplers/bayesian_opt.py:229: [hint_b] # Return a random point within bounds as fallback
+adaptive_computing/samplers/bayesian_opt.py:354: [hint_b] # Fallback: use starting point continuous values
+adaptive_computing/samplers/bayesian_opt.py:408: [hint_b] def _min_mixed_fallback(self, xstart, obj_k):
+adaptive_computing/samplers/bayesian_opt.py:410: [hint_b,hint_d] Fallback mixed-type optimization using simple evaluation.
+adaptive_computing/samplers/bayesian_opt.py:422: [hint_d] # Skip objective function evaluation failures
+adaptive_computing/surrogates/soogo_gp.py:89: [hint_d] # Set timeout for each alpha evaluation
+adaptive_computing/surrogates/soogo_gp.py:228: [hint_b] # Return small positive variances as fallback
+adaptive_computing/surrogates/tfmelt_bnn.py:2: [hint_d] from tfmelt.utils.evaluation import ensemble_predictions
+adaptive_computing/surrogates/tfmelt_mdn.py:2: [hint_d] from tfmelt.utils.evaluation import make_predictions
+adaptive_computing/worker/openstack.py:85: [hint_b] 2. Nova metadata API ``name`` field (``uuid`` as fallback).
+examples/HPC_onsite/controller_offline_inference.py:2: [slurm_ident] # purely local inference — no HPC connection, no Slurm jobs, no manager needed.
+examples/HPC_onsite/controller_offline_training.py:2: [SLURM] # (sbatch/qsub/squeue) and outbound internet access to the Hero API.  In
+examples/HPC_onsite/controller_offline_training.py:17: [slurm_ident] #   python controller_offline_training.py [--scheduler {slurm,pbs}]
+examples/HPC_onsite/controller_offline_training.py:37: [slurm_ident] def controller_offline_training(scheduler_type='slurm', mock_mode=None):
+examples/HPC_onsite/controller_offline_training.py:41: [slurm_ident] scheduler_type: ``'slurm'`` (default) or ``'pbs'``.
+examples/HPC_onsite/controller_offline_training.py:44: [SLURM] mock mode if ``sbatch``/``qsub`` is not on PATH.
+examples/HPC_onsite/controller_offline_training.py:50: [SLURM] mock_mode = not bool(shutil.which("sbatch") or shutil.which("qsub"))
+examples/HPC_onsite/controller_offline_training.py:62: [hint_d] params = [ContinuousVariable(min=0.8, max=2.0)]
+examples/HPC_onsite/controller_offline_training.py:115: [slurm_ident] parser.add_argument('--scheduler', default='slurm', choices=['slurm', 'pbs'])
+examples/HPC_onsite/controller_online_inference.py:7: [slurm_ident] #   python controller_online_inference.py [--scheduler {slurm,pbs}]
+examples/HPC_onsite/controller_online_inference.py:28: [slurm_ident] parser.add_argument('--scheduler', default='slurm', choices=['slurm', 'pbs'],
+examples/HPC_onsite/controller_online_inference.py:29: [slurm_ident] help='Job scheduler used on this HPC system (default: slurm)')
+examples/HPC_onsite/controller_online_inference.py:55: [slurm_ident] # Above it, a real Slurm job is submitted for that query point.
+examples/HPC_onsite/manager.py:4: [slurm_ident] Defines MockSimManager, which submits jobs to SLURM or PBS and reads result
+examples/HPC_onsite/manager.py:9: [SLURM] - Replace submit_job with your sbatch/qsub command (add case directories,
+examples/HPC_onsite/manager.py:12: [SLURM] - Adjust the #SBATCH / #PBS directives in the batch script for your system.
+examples/HPC_onsite/manager.py:31: [slurm_ident] Submits one Slurm or PBS job per task.  The batch script writes the result
+examples/HPC_onsite/manager.py:36: [SLURM] bash script (bypassing sbatch/qsub) so the example can be tested without
+examples/HPC_onsite/manager.py:50: [SLURM] # on machines that don't have sbatch/qsub.  The #SBATCH/#PBS
+examples/HPC_onsite/manager.py:58: [SLURM] cmd = f"sbatch {script} {t} {task_id}"
+examples/HPC_onsite/manager.py:72: [slurm_ident] def create_manager(scheduler_type='slurm', hero_client=None, mock_mode=False):
+examples/HPC_onsite/manager.py:76: [slurm_ident] scheduler_type: ``'slurm'`` (default) or ``'pbs'``.
+examples/HPC_onsite/manager.py:90: [slurm_ident] batch_script = os.path.join(SIMULATION_DIR, 'script_generic_slurm.sh')
+examples/HPC_onsite/simulation_files/mock_simulation.py:7: [slurm_ident] in the format 'conductivity=<value>' so that script_generic_slurm.sh can
+examples/HPC_onsite/simulation_files/mock_simulation.py:37: [slurm_ident] # Print result in parseable format — script_generic_slurm.sh greps this line
+examples/HPC_onsite/simulation_files/script_generic_slurm.sh:2: [SLURM] #SBATCH --time=0:05:00
+examples/HPC_onsite/simulation_files/script_generic_slurm.sh:3: [SLURM] #SBATCH --nodes=1
+examples/HPC_onsite/simulation_files/script_generic_slurm.sh:5: [SLURM] # Run 'sinfo' to list partitions and 'sacctmgr show user $USER' for your account.
+examples/HPC_onsite/simulation_files/script_generic_slurm.sh:6: [SLURM] #SBATCH --partition=debug
+examples/HPC_onsite/simulation_files/script_generic_slurm.sh:7: [SLURM] #SBATCH --account=degrees
+examples/HPC_onsite/simulation_files/script_generic_slurm.sh:8: [SLURM] #SBATCH --job-name=mock_simulation
+examples/HPC_onsite/simulation_files/script_generic_slurm.sh:9: [SLURM] #SBATCH --output=out_%j.out
+examples/HPC_onsite/simulation_files/script_generic_slurm.sh:10: [SLURM] #SBATCH --error=err_%j.err
+examples/HPC_onsite/simulation_files/script_generic_slurm.sh:12: [slurm_ident] # Generic SLURM script for the AdaptiveComputing HPC tutorial.
+examples/HPC_onsite/simulation_files/script_generic_slurm.sh:29: [SLURM] echo "Usage: sbatch script_generic_slurm.sh <temp> <task-id>"
+examples/HPC_onsite/simulation_files/script_generic_slurm.sh:34: [SLURM] echo "Usage: sbatch script_generic_slurm.sh <temp> <task-id>"
+examples/HPC_onsite/simulation_files/script_generic_slurm.sh:38: [slurm_ident] cd "$SLURM_SUBMIT_DIR"
+examples/HPC_onsite_mf/bayesian_1d_mf.py:23: [hint_b] # If no GUI backends work, fall back to Agg
+examples/HPC_onsite_mf/bayesian_1d_mf.py:48: [slurm_ident] scheduler_type = 'slurm'
+examples/HPC_onsite_mf/bayesian_1d_mf.py:49: [slurm_ident] script_names = ['script_lf_slurm.sh', 'script_hf_slurm.sh']
+examples/HPC_onsite_mf/bayesian_1d_mf.py:52: [hint_d] params = [ContinuousVariable(min=0, max=10)]
+examples/HPC_onsite_mf/manager.py:4: [slurm_ident] Defines MockSimManager, which submits jobs to SLURM or PBS and reads result
+examples/HPC_onsite_mf/manager.py:9: [SLURM] - Replace submit_job with your sbatch/qsub command (add case directories,
+examples/HPC_onsite_mf/manager.py:12: [SLURM] - Adjust the #SBATCH / #PBS directives in the batch script for your system.
+examples/HPC_onsite_mf/manager.py:30: [slurm_ident] Submits one Slurm or PBS job per task.  The batch script writes the result
+examples/HPC_onsite_mf/manager.py:43: [SLURM] cmd = f"sbatch {script} {t} {task_id}"
+examples/HPC_onsite_mf/manager.py:57: [slurm_ident] def create_manager(scheduler_type='slurm', hero_client=None, script_names=None):
+examples/HPC_onsite_mf/manager.py:61: [slurm_ident] scheduler_type: ``'slurm'`` (default) or ``'pbs'``.
+examples/HPC_onsite_mf/manager.py:75: [slurm_ident] script_name_list = ['script_generic_slurm.sh']
+examples/HPC_onsite_mf/simulation_files/script_hf_slurm.sh:2: [SLURM] #SBATCH --time=0:05:00
+examples/HPC_onsite_mf/simulation_files/script_hf_slurm.sh:3: [SLURM] #SBATCH --nodes=1
+examples/HPC_onsite_mf/simulation_files/script_hf_slurm.sh:5: [SLURM] # Run 'sinfo' to list partitions and 'sacctmgr show user $USER' for your account.
+examples/HPC_onsite_mf/simulation_files/script_hf_slurm.sh:6: [SLURM] #SBATCH --partition=pdebug
+examples/HPC_onsite_mf/simulation_files/script_hf_slurm.sh:7: [SLURM] #SBATCH --account=asccasc
+examples/HPC_onsite_mf/simulation_files/script_hf_slurm.sh:8: [SLURM] #SBATCH --job-name=hf_simulation
+examples/HPC_onsite_mf/simulation_files/script_hf_slurm.sh:9: [SLURM] #SBATCH --output=out_%j.out
+examples/HPC_onsite_mf/simulation_files/script_hf_slurm.sh:10: [SLURM] #SBATCH --error=err_%j.err
+examples/HPC_onsite_mf/simulation_files/script_hf_slurm.sh:21: [SLURM] echo "Usage: sbatch script_hf_slurm.sh <x> <task-id>"
+examples/HPC_onsite_mf/simulation_files/script_hf_slurm.sh:26: [SLURM] echo "Usage: sbatch script_hf_slurm.sh <x> <task-id>"
+examples/HPC_onsite_mf/simulation_files/script_hf_slurm.sh:30: [slurm_ident] cd "$SLURM_SUBMIT_DIR"
+examples/HPC_onsite_mf/simulation_files/script_lf_slurm.sh:2: [SLURM] #SBATCH --time=0:05:00
+examples/HPC_onsite_mf/simulation_files/script_lf_slurm.sh:3: [SLURM] #SBATCH --nodes=1
+examples/HPC_onsite_mf/simulation_files/script_lf_slurm.sh:5: [SLURM] # Run 'sinfo' to list partitions and 'sacctmgr show user $USER' for your account.
+examples/HPC_onsite_mf/simulation_files/script_lf_slurm.sh:6: [SLURM] #SBATCH --partition=pdebug
+examples/HPC_onsite_mf/simulation_files/script_lf_slurm.sh:7: [SLURM] #SBATCH --account=asccasc
+examples/HPC_onsite_mf/simulation_files/script_lf_slurm.sh:8: [SLURM] #SBATCH --job-name=lf_simulation
+examples/HPC_onsite_mf/simulation_files/script_lf_slurm.sh:9: [SLURM] #SBATCH --output=out_%j.out
+examples/HPC_onsite_mf/simulation_files/script_lf_slurm.sh:10: [SLURM] #SBATCH --error=err_%j.err
+examples/HPC_onsite_mf/simulation_files/script_lf_slurm.sh:21: [SLURM] echo "Usage: sbatch script_hf_slurm.sh <x> <task-id>"
+examples/HPC_onsite_mf/simulation_files/script_lf_slurm.sh:26: [SLURM] echo "Usage: sbatch script_hf_slurm.sh <x> <task-id>"
+examples/HPC_onsite_mf/simulation_files/script_lf_slurm.sh:30: [slurm_ident] cd "$SLURM_SUBMIT_DIR"
+examples/bayesian_1d_mf/bayesian_1d_mf.py:21: [hint_b] # If no GUI backends work, fall back to Agg
+examples/bayesian_1d_mf/bayesian_1d_mf.py:44: [hint_d] params = [ContinuousVariable(min=0, max=10)]
+examples/bayesian_1d_sf/smt_gp.py:21: [hint_b] # If no GUI backends work, fall back to Agg
+examples/bayesian_1d_sf/smt_gp.py:40: [hint_d] params = [ContinuousVariable(min=0, max=1)]
+examples/bayesian_1d_sf/soogo_gp.py:21: [hint_b] # If no GUI backends work, fall back to Agg
+examples/bayesian_1d_sf/soogo_gp.py:40: [hint_d] params = [ContinuousVariable(min=0, max=1)]
+examples/bayesian_1d_sf/tfmelt_bnn.py:11: [hint_b] matplotlib.use('Qt5Agg')  # Fallback to Qt5
+examples/bayesian_1d_sf/tfmelt_bnn.py:15: [hint_b] matplotlib.use('GTK3Agg')  # Fallback to GTK3
+examples/bayesian_1d_sf/tfmelt_bnn.py:36: [hint_d] params = [ContinuousVariable(min=0, max=1)]
+examples/bayesian_1d_sf/tfmelt_mdn.py:11: [hint_b] matplotlib.use('Qt5Agg')  # Fallback to Qt5
+examples/bayesian_1d_sf/tfmelt_mdn.py:15: [hint_b] matplotlib.use('GTK3Agg')  # Fallback to GTK3
+examples/bayesian_1d_sf/tfmelt_mdn.py:36: [hint_d] params = [ContinuousVariable(min=0, max=1)]
+examples/bayesian_2d_sf/bayesian_2d_sf.py:22: [hint_b] # If no GUI backends work, fall back to Agg
+examples/bayesian_2d_sf/bayesian_2d_sf.py:74: [hint_d] params = [ContinuousVariable(min=0, max=10),
+examples/bayesian_2d_sf/bayesian_2d_sf.py:75: [hint_d] ContinuousVariable(min=0, max=10)]
+examples/bayesian_2d_sf/wave_buoy_exp.py:8: [hint_d] params = [ContinuousVariable(min=0, max=0.8),
+examples/bayesian_2d_sf/wave_buoy_exp.py:9: [hint_d] ContinuousVariable(min=5, max=30)]
+examples/bayesian_3d_sf_mixedtypes/bayesian_3d_sf_mixedtypes.py:22: [hint_b] # If no GUI backends work, fall back to Agg
+examples/bayesian_3d_sf_mixedtypes/bayesian_3d_sf_mixedtypes.py:36: [hint_d] # x will have shape (n_samples, n_in) where n_in=3
+examples/bayesian_3d_sf_mixedtypes/bayesian_3d_sf_mixedtypes.py:98: [hint_d] params = [ContinuousVariable(min=0, max=8),           # x0: continuous [0,8]
+examples/cpp_embedding/py_query.py:16: [hint_d] params = [ContinuousVariable(min=0, max=10)]
+examples/custom_mf_workflow/custom_mf_workflow.py:37: [hint_d] params = [ContinuousVariable(min=0, max=10)]
+examples/hero/controller.py:61: [hint_d] params = [ContinuousVariable(min=0.7, max=2.0)]
+examples/hero/controller_manual.py:31: [hint_d] params = [ContinuousVariable(min=0.7, max=2.0)]
+examples/hero/worker.py:3: [slurm_ident] Worker script that processes Hero queue tasks locally without SLURM.
+examples/hero/worker.py:47: [slurm_ident] Local worker that processes Hero queue tasks without SLURM.
+examples/hero_HPC_managers/controller_offline_training.py:55: [hint_d] params = [ContinuousVariable(min=0.8, max=2.0)]
+examples/hero_HPC_managers/controller_offline_training.py:62: [hint_c] # count), call ac_driver.dataset.clear_hero_queue() manually after confirming
+examples/hero_HPC_managers/controller_online_inference.py:61: [slurm_ident] # the background manager submits them to Slurm (in parallel) and the surrogate
+examples/hero_HPC_managers/manager.py:114: [slurm_ident] scheduler_type = getattr(hpc_config, 'scheduler', {}).get(machine_name, 'slurm')
+examples/hero_HPC_managers/manager.py:157: [SLURM] check = subprocess.run(f"squeue -j {job_id} --noheader", shell=True, capture_output=True, text=True)
+examples/hero_HPC_managers/manager.py:185: [slurm_ident] # Pass 1: Check PBS/SLURM status for already-submitted tasks (job_id != -1).
+examples/hero_HPC_managers/manager.py:200: [SLURM] status_check = subprocess.run(f"sacct -j {job_id} --format=State --noheader", shell=True, capture_output=True, text=True)
+examples/hero_HPC_managers/manager.py:203: [SLURM] # sacct has no record yet (job may still be pending). Check squeue before resetting.
+examples/hero_HPC_managers/manager.py:204: [SLURM] squeue_check = subprocess.run(f"squeue -j {job_id} --noheader", shell=True, capture_output=True, text=True)
+examples/hero_HPC_managers/manager.py:209: [SLURM] # Not in sacct or squeue. Check result file before treating as stale —
+examples/hero_HPC_managers/manager.py:210: [SLURM] # sacct can lag minutes behind on some systems (e.g. debug partition).
+examples/hero_HPC_managers/manager.py:213: [SLURM] # Job finished and wrote result before sacct updated — treat as completed.
+examples/hero_HPC_managers/manager.py:217: [SLURM] print(f"Job {job_id} not found in sacct or squeue for task {current_task['id']} — stale, resetting to unsubmitted.")
+examples/hero_HPC_managers/manager.py:231: [SLURM] cancel_cmd = f"qdel {job_id}" if scheduler_type == 'pbs' else f"scancel {job_id}"
+examples/hero_HPC_managers/manager.py:238: [SLURM] cancel_cmd = f"qdel {job_id}" if scheduler_type == 'pbs' else f"scancel {job_id}"
+examples/hero_HPC_managers/manager.py:298: [SLURM] command = f"sbatch {absolute_script_path} {t} {current_task['id']}"
+examples/hero_HPC_managers/manager.py:306: [slurm_ident] slurm_limit = 'QOSMaxSubmitJobPerUserLimit' in result.stderr or 'MaxSubmitJobsPerUser' in result.stderr
+examples/hero_HPC_managers/manager.py:308: [slurm_ident] if slurm_limit or pbs_limit:
+examples/hero_HPC_managers/manager.py:318: [slurm_ident] job_id = result.stdout.strip().split()[-1]  # parse the job_id from the string returned (works for both SLURM and PBS)
+examples/hero_HPC_managers/manager.py:327: [SLURM] cancel_cmd = f"qdel {job_id}" if scheduler_type == 'pbs' else f"scancel {job_id}"
+examples/hero_HPC_managers/manager.py:341: [SLURM] command = f"qdel {job_id}" if scheduler_type == 'pbs' else f"scancel {job_id}"
+examples/hero_HPC_managers/manager.py:355: [SLURM] status_check = subprocess.run(f"sacct -j {job_id} --format=State --noheader", shell=True, capture_output=True, text=True)
+examples/hero_HPC_managers/manager.py:358: [SLURM] squeue_check = subprocess.run(f"squeue -j {job_id} --noheader", shell=True, capture_output=True, text=True)
+examples/hero_HPC_managers/manager.py:362: [SLURM] # Not in sacct or squeue. Check result file before marking as error.
+examples/hero_HPC_managers/manager.py:367: [SLURM] print(f"Job {job_id} not found in sacct or squeue for running task {current_task['id']} — marking as error.")
+examples/hero_HPC_managers/simulation_files/mock_simulation.py:7: [slurm_ident] in the format 'conductivity=<value>' so that script_generic_slurm.sh can
+examples/hero_HPC_managers/simulation_files/mock_simulation.py:37: [slurm_ident] # Print result in parseable format — script_generic_slurm.sh greps this line
+examples/hero_HPC_managers/simulation_files/script_generic_slurm.sh:2: [SLURM] #SBATCH --time=0:05:00
+examples/hero_HPC_managers/simulation_files/script_generic_slurm.sh:3: [SLURM] #SBATCH --nodes=1
+examples/hero_HPC_managers/simulation_files/script_generic_slurm.sh:5: [SLURM] # Run 'sinfo' to list partitions and 'sacctmgr show user $USER' for your account.
+examples/hero_HPC_managers/simulation_files/script_generic_slurm.sh:6: [SLURM] #SBATCH --partition=debug
+examples/hero_HPC_managers/simulation_files/script_generic_slurm.sh:7: [SLURM] #SBATCH --account=degrees
+examples/hero_HPC_managers/simulation_files/script_generic_slurm.sh:8: [SLURM] #SBATCH --job-name=mock_simulation
+examples/hero_HPC_managers/simulation_files/script_generic_slurm.sh:9: [SLURM] #SBATCH --output=out_%j.out
+examples/hero_HPC_managers/simulation_files/script_generic_slurm.sh:10: [SLURM] #SBATCH --error=err_%j.err
+examples/hero_HPC_managers/simulation_files/script_generic_slurm.sh:12: [slurm_ident] # Generic SLURM script for the AdaptiveComputing HPC tutorial.
+examples/hero_HPC_managers/simulation_files/script_generic_slurm.sh:29: [SLURM] echo "Usage: sbatch script_generic_slurm.sh <temp> <task-id>"
+examples/hero_HPC_managers/simulation_files/script_generic_slurm.sh:34: [SLURM] echo "Usage: sbatch script_generic_slurm.sh <temp> <task-id>"
+examples/hero_HPC_managers/simulation_files/script_generic_slurm.sh:38: [slurm_ident] cd "$SLURM_SUBMIT_DIR"
+examples/hero_HPC_managers/simulation_files/script_kestrel.sh:2: [SLURM] #SBATCH --time=0:05:00
+examples/hero_HPC_managers/simulation_files/script_kestrel.sh:3: [SLURM] #SBATCH --nodes=1
+examples/hero_HPC_managers/simulation_files/script_kestrel.sh:4: [SLURM] #SBATCH --partition=debug
+examples/hero_HPC_managers/simulation_files/script_kestrel.sh:5: [SLURM] #SBATCH --account=degrees
+examples/hero_HPC_managers/simulation_files/script_kestrel.sh:6: [SLURM] #SBATCH --job-name=lammps_test
+examples/hero_HPC_managers/simulation_files/script_kestrel.sh:7: [SLURM] #SBATCH --output=out_%j.out
+examples/hero_HPC_managers/simulation_files/script_kestrel.sh:8: [SLURM] #SBATCH --error=err_%j.err
+examples/hero_HPC_managers/simulation_files/script_kestrel.sh:15: [SLURM] echo "Usage: sbatch script_kestrel.sh <temp> <task-id>"
+examples/hero_HPC_managers/simulation_files/script_kestrel.sh:21: [SLURM] echo "Usage: sbatch script_kestrel.sh <temp> <task-id>"
+examples/hero_HPC_managers/simulation_files/script_kestrel.sh:25: [slurm_ident] cd "$SLURM_SUBMIT_DIR"
+examples/hero_HPC_managers/simulation_files/script_kestrel.sh:34: [SLURM] srun -n 8 lmp -in in.langevin -v t $temp -v tlo $t_lo -v thi $t_hi
+examples/hero_HPC_managers/simulation_files/script_kestrel.sh:37: [slurm_ident] JOBID=$SLURM_JOB_ID
+examples/hero_HPC_managers/simulation_files/script_vermilion.sh:2: [SLURM] #SBATCH --time=0:20:00
+examples/hero_HPC_managers/simulation_files/script_vermilion.sh:3: [SLURM] #SBATCH --nodes=1
+examples/hero_HPC_managers/simulation_files/script_vermilion.sh:4: [SLURM] #SBATCH --account=acldrd
+examples/hero_HPC_managers/simulation_files/script_vermilion.sh:5: [SLURM] #SBATCH --job-name=lammps_test
+examples/hero_HPC_managers/simulation_files/script_vermilion.sh:6: [SLURM] #SBATCH --output=out_%j.out
+examples/hero_HPC_managers/simulation_files/script_vermilion.sh:7: [SLURM] #SBATCH --error=err_%j.err
+examples/hero_HPC_managers/simulation_files/script_vermilion.sh:14: [SLURM] echo "Usage: sbatch script_vermilion.sh <temp> <task-id>"
+examples/hero_HPC_managers/simulation_files/script_vermilion.sh:20: [SLURM] echo "Usage: sbatch script_vermilion.sh <temp> <task-id>"
+examples/hero_HPC_managers/simulation_files/script_vermilion.sh:24: [slurm_ident] cd "$SLURM_SUBMIT_DIR"
+examples/hero_HPC_managers/simulation_files/script_vermilion.sh:34: [SLURM] srun lmp -in in.langevin -v t $temp -v tlo $t_lo -v thi $t_hi
+examples/hero_HPC_managers/simulation_files/script_vermilion.sh:37: [slurm_ident] JOBID=$SLURM_JOB_ID
+examples/query_sf/query_sf.py:14: [hint_d] params = [ContinuousVariable(min=0, max=10)]
+examples/rental_agent/co_scientist.py:293: [hint_c] confirm = input(
+examples/rental_agent/co_scientist.py:296: [hint_c] if confirm != "y":
+examples/rental_agent/co_scientist.py:323: [MCP] print("  MCP server:  tmux kill-session -t ac_mcp_server")
+examples/rental_agent/co_scientist.py:349: [hint_c] confirm = input(
+examples/rental_agent/co_scientist.py:355: [hint_c] if confirm != "y":
+examples/rental_agent/co_scientist.py:373: [MCP] ["tmux", "has-session", "-t", "ac_mcp_server"], capture_output=True
+examples/rental_agent/co_scientist.py:375: [MCP] subprocess.run(["tmux", "kill-session", "-t", "ac_mcp_server"], capture_output=True)
+examples/rental_agent/co_scientist.py:376: [MCP] print("  Killed MCP server (ac_mcp_server).")
+examples/rental_agent/manager.py:6: [slurm_ident] Polls the Hero task queue and launches SLURM or PBS jobs depending on
+examples/rental_agent/manager.py:102: [slurm_ident] print("Continuously checking queue — will claim ready tasks and launch Slurm jobs...")
+examples/rental_agent/manager.py:129: [slurm_ident] # Ready tasks: submit to Slurm if not yet queued on this machine
+examples/rental_agent/manager.py:162: [slurm_ident] sched_ec = getattr(hpc_config, 'scheduler', {}).get(machine_name, 'slurm')
+examples/rental_agent/manager.py:164: [SLURM] cc = f"qdel {own_job}" if sched_ec == 'pbs' else f"scancel {own_job}"
+examples/rental_agent/manager.py:170: [hint_c] # sections will retry qdel and reset once confirmed gone.
+examples/rental_agent/manager.py:214: [slurm_ident] scheduler_type = getattr(hpc_config, 'scheduler', {}).get(machine_name, 'slurm')
+examples/rental_agent/manager.py:236: [slurm_ident] slurm_out = os.path.join(case_logs_dir, "slurm_%j.out")
+examples/rental_agent/manager.py:237: [slurm_ident] slurm_err = os.path.join(case_logs_dir, "slurm_%j.err")
+examples/rental_agent/manager.py:238: [slurm_ident] sbatch_flags = f"--output={slurm_out} --error={slurm_err} "
+examples/rental_agent/manager.py:244: [SLURM] command = f"sbatch {sbatch_flags}{script_name} {task_id}"
+examples/rental_agent/manager.py:257: [SLURM] print(f"{'qsub' if scheduler_type == 'pbs' else 'sbatch'} error:")
+examples/rental_agent/manager.py:291: [slurm_ident] scheduler_type = getattr(hpc_config, 'scheduler', {}).get(machine_name, 'slurm')
+examples/rental_agent/manager.py:318: [SLURM] sacct = subprocess.run(
+examples/rental_agent/manager.py:319: [SLURM] f"sacct -j {job_id} --format=State --noheader",
+examples/rental_agent/manager.py:322: [SLURM] sacct_out = sacct.stdout.strip()
+examples/rental_agent/manager.py:328: [SLURM] # sacct shows the job is actively executing
+examples/rental_agent/manager.py:331: [SLURM,hint_b] # sacct has no record yet — fall back to squeue
+examples/rental_agent/manager.py:332: [SLURM] squeue = subprocess.run(
+examples/rental_agent/manager.py:333: [SLURM] f"squeue -j {job_id} --format=%T --noheader",
+examples/rental_agent/manager.py:336: [SLURM] sq_state = squeue.stdout.strip()
+examples/rental_agent/manager.py:369: [SLURM] cc = f"qdel {job_id}" if scheduler_type == 'pbs' else f"scancel {job_id}"
+examples/rental_agent/manager.py:421: [SLURM] cc = f"qdel {jid}" if scheduler_type == "pbs" else f"scancel {jid}"
+examples/rental_agent/manager.py:456: [slurm_ident] sched = getattr(hpc_config, 'scheduler', {}).get(machine_name, 'slurm')
+examples/rental_agent/manager.py:460: [SLURM] cancel_cmd = f"qdel {job_id}" if sched == 'pbs' else f"scancel {job_id}"
+examples/rental_agent/manager.py:492: [SLURM] sacct = subprocess.run(
+examples/rental_agent/manager.py:493: [SLURM] f"sacct -j {job_id} --format=State --noheader",
+examples/rental_agent/manager.py:496: [SLURM] sacct_out = sacct.stdout.strip()
+examples/rental_agent/manager.py:529: [slurm_ident] sched_global = getattr(hpc_config, 'scheduler', {}).get(machine_name, 'slurm')
+examples/rental_agent/manager.py:533: [SLURM] cancel_cmd = f"qdel {done_job_id}" if sched_global == 'pbs' else f"scancel {done_job_id}"
+examples/rental_agent/rental_agent.py:11: [hint_c] 3. User approves the *research direction* (or requests a revision)
+examples/rental_agent/rental_agent.py:13: [hint_c] 5. User approves the *concrete execution plan*
+examples/rental_agent/rental_agent.py:24: [hint_c] plan ◀─── (plan_feedback from either approve node)                │
+examples/rental_agent/rental_agent.py:27: [hint_c] approve_direction ──► search_registry ──► approve_concrete             │
+examples/rental_agent/rental_agent.py:73: [MCP] _MCP_SESSION_NAME = "ac_mcp_server"
+examples/rental_agent/rental_agent.py:113: [MCP] log_file="/tmp/ac_mcp_server.log",
+examples/rental_agent/rental_agent.py:123: [MCP] "Check logs with: tail -f /tmp/ac_mcp_server.log"
+examples/rental_agent/rental_agent.py:128: [MCP] """Call one AC MCP tool synchronously via fastmcp and return its result."""
+examples/rental_agent/rental_agent.py:129: [MCP] from fastmcp import Client
+examples/rental_agent/rental_agent.py:137: [MCP] # FastMCP returns a CallToolResult with a .content list of TextContent.
+examples/rental_agent/rental_agent.py:284: [hint_d] "Evaluations per BO round (default 1=sequential). "
+examples/rental_agent/rental_agent.py:306: [hint_d] n_parallel_per_batch: Optional[int] = Field(None,  description="Override parallel evaluations per round; None=keep original planned value")
+examples/rental_agent/rental_agent.py:422: [hint_d] Total BO evaluations = n_bo_batches × n_parallel_per_batch.
+examples/rental_agent/rental_agent.py:429: [hint_d] fixed_context: dict with ALL parameter values at the evaluation point.
+examples/rental_agent/rental_agent.py:490: [hint_c] api_version=os.environ.get("AZURE_OPENAI_API_VERSION", "2025-04-01-preview"),
+examples/rental_agent/rental_agent.py:567: [hint_d] experiment_type="evaluation",
+examples/rental_agent/rental_agent.py:581: [hint_d] run    = _call_tool("run_evaluations", experiment_id=exp_id, jobs=[{}])
+examples/rental_agent/rental_agent.py:594: [slurm_ident] "error": "Simulation returned no result — check Slurm logs in cases_agent/"}
+examples/rental_agent/rental_agent.py:638: [hint_b] # Use param_specs from step if provided; fall back to the full 4-param default.
+examples/rental_agent/rental_agent.py:674: [hint_d] run    = _call_tool("run_evaluations", experiment_id=exp_id,
+examples/rental_agent/rental_agent.py:705: [hint_d] # consistent with the evaluation point (all fixed keys match).
+examples/rental_agent/rental_agent.py:724: [hint_d] "is consistent with the evaluation point {}. "
+examples/rental_agent/rental_agent.py:745: [hint_d] "error": "Evaluation point is missing value for param '{}'.".format(name)}
+examples/rental_agent/rental_agent.py:1029: [hint_d] evaluations to run, specified as M serial batches × N parallel per batch.
+examples/rental_agent/rental_agent.py:1047: [hint_c] _APPROVE_YES = {"yes", "y", "ok", "sure", "looks good", "approved",
+examples/rental_agent/rental_agent.py:1051: [hint_c] def approve_direction(state):
+examples/rental_agent/rental_agent.py:1067: [hint_c] if user_input.lower() in _APPROVE_YES:
+examples/rental_agent/rental_agent.py:1068: [hint_c] print("Direction approved — searching registry...\n")
+examples/rental_agent/rental_agent.py:1069: [hint_c] return {"status": "direction_approved", "plan_feedback": None}
+examples/rental_agent/rental_agent.py:1126: [hint_c] Updates plan_steps in place then routes to approve_concrete.
+examples/rental_agent/rental_agent.py:1184: [hint_c] if not user_input or user_input.lower() in _APPROVE_YES:
+examples/rental_agent/rental_agent.py:1242: [hint_c] def approve_concrete(state):
+examples/rental_agent/rental_agent.py:1293: [hint_c] user_input = input("Approve execution? [yes / feedback to revise]: ").strip()
+examples/rental_agent/rental_agent.py:1296: [hint_c] if user_input.lower() in _APPROVE_YES:
+examples/rental_agent/rental_agent.py:1297: [hint_c] print("Approved — starting execution...\n")
+examples/rental_agent/rental_agent.py:1298: [hint_c] return {"status": "approved", "plan_feedback": None}
+examples/rental_agent/rental_agent.py:1427: [hint_b] fallback = "Explanation generation failed: {}\n{}".format(exc, traceback.format_exc())
+examples/rental_agent/rental_agent.py:1428: [hint_b] print(fallback)
+examples/rental_agent/rental_agent.py:1430: [hint_b] history.append({"request": user_req, "response": fallback})
+examples/rental_agent/rental_agent.py:1431: [hint_b] return {"response": fallback, "conversation_history": history}
+examples/rental_agent/rental_agent.py:1452: [hint_c] return "synthesize_and_explain" if state["status"] == "error" else "approve_direction"
+examples/rental_agent/rental_agent.py:1454: [hint_c] def _route_after_approve_direction(state):
+examples/rental_agent/rental_agent.py:1455: [hint_c] if state["status"] == "direction_approved":
+examples/rental_agent/rental_agent.py:1462: [hint_c] """Route to negotiate_reuse when any opt step has warm-start data, else go straight to approve_concrete."""
+examples/rental_agent/rental_agent.py:1470: [hint_c] return "negotiate_reuse" if has_warmstart else "approve_concrete"
+examples/rental_agent/rental_agent.py:1472: [hint_c] def _route_after_approve_concrete(state):
+examples/rental_agent/rental_agent.py:1473: [hint_c] if state["status"] == "approved":
+examples/rental_agent/rental_agent.py:1494: [hint_c] builder.add_node("approve_direction",      approve_direction)
+examples/rental_agent/rental_agent.py:1497: [hint_c] builder.add_node("approve_concrete",       approve_concrete)
+examples/rental_agent/rental_agent.py:1505: [hint_c] builder.add_conditional_edges("approve_direction", _route_after_approve_direction)
+examples/rental_agent/rental_agent.py:1507: [hint_c] builder.add_edge("negotiate_reuse",               "approve_concrete")
+examples/rental_agent/rental_agent.py:1508: [hint_c] builder.add_conditional_edges("approve_concrete",  _route_after_approve_concrete)
+examples/rental_agent/rental_agent.py:1679: [MCP] def _stop_mcp_server() -> None:
+examples/rental_agent/rental_agent.py:1690: [MCP] atexit.register(_stop_mcp_server)
+examples/rental_agent/simulation_files/mock_simulation.py:120: [SLURM] # Artificial delay so Slurm jobs are visible in squeue during testing.
+examples/rental_agent/simulation_files/script_pbs.sh:50: [hint_b] # Fallback: load conda/mamba and use whichever python is in PATH.
+examples/rental_agent/simulation_files/script_slurm.sh:2: [SLURM] #SBATCH --job-name=rental_agent
+examples/rental_agent/simulation_files/script_slurm.sh:3: [SLURM] #SBATCH --account=newbridge
+examples/rental_agent/simulation_files/script_slurm.sh:4: [SLURM] #SBATCH --time=00:10:00
+examples/rental_agent/simulation_files/script_slurm.sh:5: [SLURM] #SBATCH --nodes=1
+examples/rental_agent/simulation_files/script_slurm.sh:6: [SLURM] #SBATCH --ntasks=1
+examples/rental_agent/simulation_files/script_slurm.sh:7: [SLURM] #SBATCH --cpus-per-task=1
+examples/rental_agent/simulation_files/script_slurm.sh:8: [SLURM] # Output/error files are set by manager.py via --output/--error on the sbatch command line.
+examples/rental_agent/simulation_files/script_slurm.sh:18: [SLURM] echo "Usage: sbatch script_slurm.sh <task_id>"
+examples/rental_agent/simulation_files/script_slurm.sh:23: [slurm_ident] echo "Job ID: $SLURM_JOB_ID  Node: $SLURMD_NODENAME"
+examples/rental_agent/simulation_files/script_slurm.sh:27: [slurm_ident] SIMULATION_FILES_DIR="$SLURM_SUBMIT_DIR"
+examples/rental_agent/simulation_files/script_slurm.sh:85: [slurm_ident] echo "$cost" > "$SLURM_SUBMIT_DIR/result_${task_id}.txt"
+examples/rental_agent_HPC_onsite/co_scientist.py:278: [hint_c] confirm = input(
+examples/rental_agent_HPC_onsite/co_scientist.py:281: [hint_c] if confirm != "y":
+examples/rental_agent_HPC_onsite/co_scientist.py:313: [hint_c] confirm = input(
+examples/rental_agent_HPC_onsite/co_scientist.py:318: [hint_c] if confirm != "y":
+examples/rental_agent_HPC_onsite/manager.py:4: [slurm_ident] Submits one SLURM job per Hero task.  Each job receives the task ID as its
+examples/rental_agent_HPC_onsite/manager.py:10: [slurm_ident] cost to ``result_<task_id>.txt`` in ``$SLURM_SUBMIT_DIR`` (= this directory)
+examples/rental_agent_HPC_onsite/manager.py:38: [slurm_ident] submitting the SLURM job.  The batch script reads config.json, runs
+examples/rental_agent_HPC_onsite/manager.py:63: [SLURM] cmd    = f"sbatch {script} {task_id}"
+examples/rental_agent_HPC_onsite/manager.py:96: [slurm_ident] scheduler_type="slurm",
+examples/rental_agent_HPC_onsite/rental_agent.py:7: [slurm_ident] No HTTP server to start or stop; the inline manager submits and polls SLURM
+examples/rental_agent_HPC_onsite/rental_agent.py:16: [hint_c] plan ◀─── (plan_feedback from either approve node)                │
+examples/rental_agent_HPC_onsite/rental_agent.py:19: [hint_c] approve_direction ──► search_registry ──► approve_concrete             │
+examples/rental_agent_HPC_onsite/rental_agent.py:71: [hint_d] build_evaluation_formatter,
+examples/rental_agent_HPC_onsite/rental_agent.py:188: [hint_d] "Evaluations per BO round (default 1=sequential). "
+examples/rental_agent_HPC_onsite/rental_agent.py:209: [hint_d] n_parallel_per_batch: Optional[int] = Field(None,  description="Override parallel evaluations per round; None=keep original planned value")
+examples/rental_agent_HPC_onsite/rental_agent.py:323: [hint_d] Total BO evaluations = n_bo_batches × n_parallel_per_batch.
+examples/rental_agent_HPC_onsite/rental_agent.py:379: [hint_d] evaluations to run, specified as M serial batches × N parallel per batch.
+examples/rental_agent_HPC_onsite/rental_agent.py:397: [hint_c] _APPROVE_YES = {"yes", "y", "ok", "sure", "looks good", "approved",
+examples/rental_agent_HPC_onsite/rental_agent.py:420: [hint_c] api_version=os.environ.get("AZURE_OPENAI_API_VERSION", "2025-04-01-preview"),
+examples/rental_agent_HPC_onsite/rental_agent.py:526: [hint_d] """Run one fixed-configuration evaluation via inline LocalHPCManager."""
+examples/rental_agent_HPC_onsite/rental_agent.py:536: [hint_d] fixed_context=fixed_ctx, experiment_type="evaluation",
+examples/rental_agent_HPC_onsite/rental_agent.py:554: [hint_d] description=step.get("purpose", "single evaluation"),
+examples/rental_agent_HPC_onsite/rental_agent.py:559: [hint_d] experiment_type="evaluation",
+examples/rental_agent_HPC_onsite/rental_agent.py:562: [hint_d] formatter = build_evaluation_formatter([fixed_ctx], [_SESSION_MANAGER.machine_name])
+examples/rental_agent_HPC_onsite/rental_agent.py:640: [hint_d] formatter = build_evaluation_formatter(jobs, [_SESSION_MANAGER.machine_name])
+examples/rental_agent_HPC_onsite/rental_agent.py:768: [slurm_ident] # successive calls within a batch explore diverse regions.  SLURM may
+examples/rental_agent_HPC_onsite/rental_agent.py:846: [hint_d] "is consistent with the evaluation point {}. "
+examples/rental_agent_HPC_onsite/rental_agent.py:867: [hint_d] "error": "Evaluation point is missing value for param '{}'.".format(name)}
+examples/rental_agent_HPC_onsite/rental_agent.py:1034: [hint_c] def approve_direction(state):
+examples/rental_agent_HPC_onsite/rental_agent.py:1050: [hint_c] if user_input.lower() in _APPROVE_YES:
+examples/rental_agent_HPC_onsite/rental_agent.py:1051: [hint_c] print("Direction approved — searching registry...\n")
+examples/rental_agent_HPC_onsite/rental_agent.py:1052: [hint_c] return {"status": "direction_approved", "plan_feedback": None}
+examples/rental_agent_HPC_onsite/rental_agent.py:1159: [hint_c] if not user_input or user_input.lower() in _APPROVE_YES:
+examples/rental_agent_HPC_onsite/rental_agent.py:1215: [hint_c] def approve_concrete(state):
+examples/rental_agent_HPC_onsite/rental_agent.py:1266: [hint_c] user_input = input("Approve execution? [yes / feedback to revise]: ").strip()
+examples/rental_agent_HPC_onsite/rental_agent.py:1269: [hint_c] if user_input.lower() in _APPROVE_YES:
+examples/rental_agent_HPC_onsite/rental_agent.py:1270: [hint_c] print("Approved — starting execution...\n")
+examples/rental_agent_HPC_onsite/rental_agent.py:1271: [hint_c] return {"status": "approved", "plan_feedback": None}
+examples/rental_agent_HPC_onsite/rental_agent.py:1400: [hint_b] fallback = "Explanation generation failed: {}\n{}".format(exc, traceback.format_exc())
+examples/rental_agent_HPC_onsite/rental_agent.py:1401: [hint_b] print(fallback)
+examples/rental_agent_HPC_onsite/rental_agent.py:1403: [hint_b] history.append({"request": user_req, "response": fallback})
+examples/rental_agent_HPC_onsite/rental_agent.py:1404: [hint_b] return {"response": fallback, "conversation_history": history}
+examples/rental_agent_HPC_onsite/rental_agent.py:1425: [hint_c] return "synthesize_and_explain" if state["status"] == "error" else "approve_direction"
+examples/rental_agent_HPC_onsite/rental_agent.py:1427: [hint_c] def _route_after_approve_direction(state):
+examples/rental_agent_HPC_onsite/rental_agent.py:1428: [hint_c] if state["status"] == "direction_approved":
+examples/rental_agent_HPC_onsite/rental_agent.py:1442: [hint_c] return "negotiate_reuse" if has_warmstart else "approve_concrete"
+examples/rental_agent_HPC_onsite/rental_agent.py:1444: [hint_c] def _route_after_approve_concrete(state):
+examples/rental_agent_HPC_onsite/rental_agent.py:1445: [hint_c] if state["status"] == "approved":
+examples/rental_agent_HPC_onsite/rental_agent.py:1466: [hint_c] builder.add_node("approve_direction",      approve_direction)
+examples/rental_agent_HPC_onsite/rental_agent.py:1469: [hint_c] builder.add_node("approve_concrete",       approve_concrete)
+examples/rental_agent_HPC_onsite/rental_agent.py:1477: [hint_c] builder.add_conditional_edges("approve_direction", _route_after_approve_direction)
+examples/rental_agent_HPC_onsite/rental_agent.py:1479: [hint_c] builder.add_edge("negotiate_reuse",               "approve_concrete")
+examples/rental_agent_HPC_onsite/rental_agent.py:1480: [hint_c] builder.add_conditional_edges("approve_concrete",  _route_after_approve_concrete)
+examples/rental_agent_HPC_onsite/simulation_files/job.sh:3: [SLURM] #SBATCH --job-name=rental_agent_onsite
+examples/rental_agent_HPC_onsite/simulation_files/job.sh:4: [SLURM] #SBATCH --time=00:10:00
+examples/rental_agent_HPC_onsite/simulation_files/job.sh:5: [SLURM] #SBATCH --nodes=1
+examples/rental_agent_HPC_onsite/simulation_files/job.sh:6: [SLURM] #SBATCH --ntasks=1
+examples/rental_agent_HPC_onsite/simulation_files/job.sh:7: [SLURM] #SBATCH --cpus-per-task=1
+examples/rental_agent_HPC_onsite/simulation_files/job.sh:9: [SLURM] # #SBATCH --account=<your_account>
+examples/rental_agent_HPC_onsite/simulation_files/job.sh:10: [SLURM] # #SBATCH --partition=<your_partition>
+examples/rental_agent_HPC_onsite/simulation_files/job.sh:20: [SLURM] echo "Usage: sbatch job.sh <task_id>"
+examples/rental_agent_HPC_onsite/simulation_files/job.sh:25: [slurm_ident] echo "SLURM job ID: $SLURM_JOB_ID  Node: $SLURMD_NODENAME"
+examples/rental_agent_HPC_onsite/simulation_files/job.sh:29: [SLURM] # SLURM_SUBMIT_DIR is simulation_files/ (where sbatch was invoked from).
+examples/rental_agent_HPC_onsite/simulation_files/job.sh:31: [slurm_ident] SIM_DIR="$SLURM_SUBMIT_DIR"
+examples/rental_agent_HPC_onsite/simulation_files/mock_simulation.py:120: [SLURM] # Artificial delay so Slurm jobs are visible in squeue during testing.
+examples/rental_car/active_learning_smt.py:22: [hint_b] # If no GUI backends work, fall back to Agg
+examples/rental_car/active_learning_smt.py:58: [hint_b] return 100000.0  # Fallback value
+examples/rental_car/active_learning_smt.py:226: [hint_d] total_evaluations = []
+examples/rental_car/active_learning_smt.py:234: [hint_d] total_evaluations.append(len(ac_driver.dataset.x_data[0]))
+examples/rental_car/active_learning_smt.py:251: [hint_d] total_evaluations.append(len(ac_driver.dataset.x_data[0]))
+examples/rental_car/active_learning_smt.py:253: [hint_d] print(f"  Total evaluations so far: {total_evaluations[-1]}")
+examples/rental_car/active_learning_smt.py:259: [hint_d] print(f"Total HERO evaluations: {total_samples}")
+examples/rental_car/active_learning_smt.py:361: [hint_d] for i, (iter_num, avg_var, max_var, n_evals) in enumerate(zip(iterations, average_variances, maximum_variances, total_evaluations)):
+examples/rental_car/active_learning_smt.py:363: [hint_d] print(f"  Initial (after LHS): avg={avg_var:.2e}, max={max_var:.2e}, {n_evals} evaluations")
+examples/rental_car/active_learning_smt.py:367: [hint_d] print(f"  Iteration {iter_num}: avg={avg_var:.2e} ({avg_reduction:.1f}% reduction), max={max_var:.2e} ({max_reduction:.1f}% reduction), {n_evals} evaluations")
+examples/rental_car/active_learning_smt.py:403: [hint_d] print("Note: Each evaluation calls the actual HERO rental car simulation")
+examples/rental_car/active_learning_smt.py:407: [hint_d] print(f"Configuration: {n_initial} initial LHS + {n_bayes_opt} Bayesian = {n_initial + n_bayes_opt} total evaluations")
+examples/rental_car/active_learning_soogo.py:22: [hint_b] # If no GUI backends work, fall back to Agg
+examples/rental_car/active_learning_soogo.py:248: [hint_b] return 100000.0  # Fallback value
+examples/rental_car/active_learning_soogo.py:302: [hint_d] ContinuousVariable(min=0, max=1),        # utility_rate (0=Moderate, 1=Aggressive)
+examples/rental_car/active_learning_soogo.py:303: [hint_d] ContinuousVariable(min=0, max=4),        # solution (0=Grid, 4=Storage-100)
+examples/rental_car/active_learning_soogo.py:304: [hint_d] ContinuousVariable(min=1000, max=10000), # demand (RentalCarDemand range)
+examples/rental_car/active_learning_soogo.py:305: [hint_d] ContinuousVariable(min=25, max=55)       # soc_mean (RentalCarSOC range)
+examples/rental_car/active_learning_soogo.py:329: [hint_d] total_evaluations = []
+examples/rental_car/active_learning_soogo.py:337: [hint_d] total_evaluations.append(len(ac_driver.dataset.x_data[0]))
+examples/rental_car/active_learning_soogo.py:354: [hint_d] total_evaluations.append(len(ac_driver.dataset.x_data[0]))
+examples/rental_car/active_learning_soogo.py:356: [hint_d] print(f"  Total evaluations so far: {total_evaluations[-1]}")
+examples/rental_car/active_learning_soogo.py:362: [hint_d] print(f"Total HERO evaluations: {total_samples}")
+examples/rental_car/active_learning_soogo.py:462: [hint_d] for i, (iter_num, avg_var, max_var, n_evals) in enumerate(zip(iterations, average_variances, maximum_variances, total_evaluations)):
+examples/rental_car/active_learning_soogo.py:464: [hint_d] print(f"  Initial (after LHS): avg={avg_var:.2e}, max={max_var:.2e}, {n_evals} evaluations")
+examples/rental_car/active_learning_soogo.py:468: [hint_d] print(f"  Iteration {iter_num}: avg={avg_var:.2e} ({avg_reduction:.1f}% reduction), max={max_var:.2e} ({max_reduction:.1f}% reduction), {n_evals} evaluations")
+examples/rental_car/active_learning_soogo.py:504: [hint_d] print("Note: Each evaluation calls the actual HERO rental car simulation")
+examples/rental_car/active_learning_soogo.py:508: [hint_d] print(f"Configuration: {n_initial} initial LHS + {n_bayes_opt} Bayesian = {n_initial + n_bayes_opt} total evaluations")
+setup.py:30: [MCP] "fastmcp",
+tests/datasets_unit_tests/test_inheritance_masking.py:37: [hint_d] ContinuousVariable(min=0.0, max=10.0),  # x1
+tests/datasets_unit_tests/test_inheritance_masking.py:38: [hint_d] ContinuousVariable(min=0.0, max=10.0)   # x2
+tests/datasets_unit_tests/test_inheritance_masking.py:130: [hint_b] def test_no_dataset_fallback(self):
+tests/datasets_unit_tests/test_inheritance_masking.py:131: [hint_b] """Test that train() requires dataset parameter (no fallback behavior)."""
+tests/datasets_unit_tests/test_masking.py:20: [hint_d] params = [ContinuousVariable(min=0.0, max=10.0)]
+tests/datasets_unit_tests/test_masking.py:43: [hint_d] params = [ContinuousVariable(min=0.0, max=10.0)]
+tests/datasets_unit_tests/test_masking.py:59: [hint_d] params = [ContinuousVariable(min=0.0, max=10.0), ContinuousVariable(min=0.0, max=10.0)]
+tests/datasets_unit_tests/test_masking.py:75: [hint_d] params = [ContinuousVariable(min=0.0, max=10.0)]
+tests/datasets_unit_tests/test_masking.py:90: [hint_d] params = [ContinuousVariable(min=0.0, max=10.0)]
+tests/datasets_unit_tests/test_masking.py:108: [hint_d] params = [ContinuousVariable(min=0.0, max=10.0)]
+tests/datasets_unit_tests/test_masking.py:125: [hint_d] params = [ContinuousVariable(min=0.0, max=10.0), ContinuousVariable(min=0.0, max=10.0)]
+tests/datasets_unit_tests/test_masking.py:153: [hint_d] params = [ContinuousVariable(min=0.0, max=10.0)]
+tests/datasets_unit_tests/test_masking.py:182: [hint_d] params = [ContinuousVariable(min=0.0, max=10.0)]
+tests/datasets_unit_tests/test_masking.py:202: [hint_d] params = [ContinuousVariable(min=0.0, max=10.0)]
+tests/datasets_unit_tests/test_masking.py:222: [hint_d] params = [ContinuousVariable(min=0.0, max=10.0)]
+tests/evaluators_unit_tests/test_base_evaluator.py:53: [hint_d] evl = BaseEvaluator(func, n_in=2)
+tests/evaluators_unit_tests/test_base_evaluator.py:62: [hint_d] evl = BaseEvaluator(func, n_in=2)
+tests/samplers_unit_tests/test_acq_funcs.py:19: [hint_d] params = [ContinuousVariable(min=0, max=4)]
+tests/samplers_unit_tests/test_oobs_handling.py:16: [hint_d] ds = DatasetBase([ContinuousVariable(min=0, max=10)],
+tests/samplers_unit_tests/test_oobs_handling.py:26: [hint_d] ds = DatasetBase([ContinuousVariable(min=0, max=10)],
+tests/samplers_unit_tests/test_oobs_handling.py:51: [hint_d] ds = DatasetBase([ContinuousVariable(min=0, max=10)],
+tests/surrogates_unit_tests/test_output_selection.py:26: [hint_d] ContinuousVariable(min=0.0, max=1.0),  # x1
+tests/surrogates_unit_tests/test_output_selection.py:27: [hint_d] ContinuousVariable(min=0.0, max=1.0)   # x2
+tests/surrogates_unit_tests/test_output_selection.py:254: [hint_d] self.params = [ContinuousVariable(min=0.0, max=1.0)]
+tests/test_examples.py:109: [SLURM] """Test HPC_onsite offline training in mock mode (no sbatch required)."""
+tests/test_examples.py:122: [SLURM] """Test LangGraph + LocalHeroClient + mock manager (no sbatch required)."""
+tests/test_examples.py:144: [SLURM] # Force mock_mode=True so the test never touches sbatch or tmux.

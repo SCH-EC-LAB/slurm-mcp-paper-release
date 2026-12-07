@@ -1,0 +1,126 @@
+server/psc_mcp/compute.py:1: [slurm_ident] """JobSpec → Slurm translation and status parsing (IRI compute backend)."""
+server/psc_mcp/compute.py:8: [slurm_ident] from psc_mcp.models import Job, JobSpec, JobState, JobStatus, map_slurm_state
+server/psc_mcp/compute.py:14: [SLURM] """Convert IRI duration (int seconds or HH:MM:SS string) to sbatch HH:MM:SS."""
+server/psc_mcp/compute.py:23: [SLURM] """Parse a sacct datetime string (ISO-like) to epoch seconds."""
+server/psc_mcp/compute.py:33: [SLURM] """Parse sacct ExitCode field '0:0' → 0."""
+server/psc_mcp/compute.py:41: [SLURM] """Render a JobSpec as a Bridges-2 sbatch script."""
+server/psc_mcp/compute.py:47: [SLURM] f"#SBATCH --job-name={spec.name}",
+server/psc_mcp/compute.py:48: [SLURM] f"#SBATCH --partition={attr.queue_name}",
+server/psc_mcp/compute.py:49: [SLURM] f"#SBATCH --nodes={res.node_count}",
+server/psc_mcp/compute.py:50: [SLURM] f"#SBATCH --time={_duration_to_hms(attr.duration)}",
+server/psc_mcp/compute.py:51: [SLURM] f"#SBATCH --ntasks-per-node={res.processes_per_node}",
+server/psc_mcp/compute.py:55: [SLURM] lines.append(f"#SBATCH --ntasks={res.process_count}")
+server/psc_mcp/compute.py:57: [SLURM] lines.append(f"#SBATCH --cpus-per-task={res.cpu_cores_per_process}")
+server/psc_mcp/compute.py:65: [SLURM] lines.append(f"#SBATCH --gpus={flag}")
+server/psc_mcp/compute.py:68: [SLURM] lines.append("#SBATCH --exclusive")
+server/psc_mcp/compute.py:71: [SLURM] lines.append(f"#SBATCH --mem={mb}M")
+server/psc_mcp/compute.py:73: [hint_b] # Bridges-2 requires --account for job execution; fall back to the config default.
+server/psc_mcp/compute.py:76: [SLURM] lines.append(f"#SBATCH --account={account}")
+server/psc_mcp/compute.py:78: [SLURM] lines.append(f"#SBATCH --reservation={attr.reservation_id}")
+server/psc_mcp/compute.py:80: [SLURM] lines.append(f"#SBATCH --chdir={spec.directory}")
+server/psc_mcp/compute.py:82: [SLURM] lines.append(f"#SBATCH --input={spec.stdin_path}")
+server/psc_mcp/compute.py:84: [SLURM] lines.append(f"#SBATCH --output={spec.stdout_path}")
+server/psc_mcp/compute.py:86: [SLURM] lines.append(f"#SBATCH --error={spec.stderr_path}")
+server/psc_mcp/compute.py:89: [SLURM] lines.append(f"#SBATCH --{key}={val}")
+server/psc_mcp/compute.py:128: [SLURM] """Write the rendered script on the cluster and sbatch it.
+server/psc_mcp/compute.py:132: [SLURM] async task to poll — sbatch returns the job ID directly.
+server/psc_mcp/compute.py:138: [SLURM] output = run_command(f"sbatch --parsable {shlex.quote(script_path)}")
+server/psc_mcp/compute.py:142: [SLURM] raise RuntimeError(f"sbatch failed: {output}")
+server/psc_mcp/compute.py:156: [slurm_ident] state = map_slurm_state(native_state)
+server/psc_mcp/compute.py:184: [SLURM] """For queued/held jobs, attach the squeue wait reason as status.message."""
+server/psc_mcp/compute.py:189: [SLURM] output = run_command(f"squeue --jobs={ids} --format='%i|%R' --noheader")
+server/psc_mcp/compute.py:203: [SLURM] f"sacct --jobs={ids} --format={_SACCT_FIELDS} --parsable2 --noheader"
+server/psc_mcp/compute.py:211: [SLURM] f"sacct --starttime={shlex.quote(since)} --format={_SACCT_FIELDS} "
+server/psc_mcp/compute.py:218: [SLURM] """scancel, then report the job's state."""
+server/psc_mcp/compute.py:219: [SLURM] run_command(f"scancel {shlex.quote(job_id)}")
+server/psc_mcp/compute.py:221: [SLURM] return jobs[0] if jobs else f"scancel sent; job {job_id} not found in sacct"
+server/psc_mcp/config.py:18: [slurm_ident] Slurm allocation ID (e.g. abc000000p) charged for jobs that don't set one
+server/psc_mcp/config.py:55: [slurm_ident] """Default Slurm allocation ID (e.g. `abc000000p`) for jobs that omit
+server/psc_mcp/config.py:79: [hint_b] fallback for users running several R-CCS-family plugins), then
+server/psc_mcp/config.py:95: [hint_b] """Filesystem path to package data, including zip-safe extraction fallback."""
+server/psc_mcp/docs_server.py:7: [hint_b] has vectors, semantic search is used instead, with fallback to keyword search.
+server/psc_mcp/docs_server.py:11: [MCP] from mcp.server.fastmcp import FastMCP
+server/psc_mcp/docs_server.py:17: [MCP] mcp = FastMCP("psc-docs")
+server/psc_mcp/docs_server.py:31: [MCP] @mcp.tool()
+server/psc_mcp/docs_server.py:38: [hint_b] or the orientation facts embedded in skills — those are fallback aids, not
+server/psc_mcp/docs_server.py:41: [hint_b] If this tool errors or returns no results, fall back to the inline facts in
+server/psc_mcp/docs_server.py:62: [MCP] @mcp.tool()
+server/psc_mcp/docs_server.py:69: [MCP] @mcp.tool()
+server/psc_mcp/doctor.py:5: [slurm_ident] Checks the config file, SSH access to the cluster, Slurm availability, the
+server/psc_mcp/doctor.py:44: [SLURM] slurm = run_command("sinfo --version")
+server/psc_mcp/doctor.py:45: [slurm_ident] if slurm.startswith("slurm"):
+server/psc_mcp/doctor.py:46: [slurm_ident] print(f"{OK} slurm: {slurm.strip()}")
+server/psc_mcp/doctor.py:48: [slurm_ident] print(f"{FAIL} slurm: {slurm.strip()[:200]}")
+server/psc_mcp/hpc_server.py:11: [MCP] from mcp.server.fastmcp import FastMCP
+server/psc_mcp/hpc_server.py:18: [MCP] mcp = FastMCP("psc-hpc")
+server/psc_mcp/hpc_server.py:30: [MCP] @mcp.tool()
+server/psc_mcp/hpc_server.py:44: [MCP] @mcp.tool()
+server/psc_mcp/hpc_server.py:49: [SLURM] (allocated/idle/other/total) from sinfo.
+server/psc_mcp/hpc_server.py:54: [MCP] @mcp.tool()
+server/psc_mcp/hpc_server.py:59: [SLURM] their reasons (from sinfo -R).
+server/psc_mcp/hpc_server.py:66: [SLURM] summary = run_command("sinfo --summarize --format='%P|%a|%l|%F'")
+server/psc_mcp/hpc_server.py:87: [SLURM] drain = run_command("sinfo -R --format='%N|%T|%E' --noheader")
+server/psc_mcp/hpc_server.py:111: [SLURM] used as JobAttributes.account / sbatch --account — deduping since the same
+server/psc_mcp/hpc_server.py:133: [MCP] @mcp.tool()
+server/psc_mcp/hpc_server.py:135: [slurm_ident] """List allocations (Slurm accounts) the current user can charge.
+server/psc_mcp/hpc_server.py:139: [SLURM] JobAttributes.account / sbatch --account.
+server/psc_mcp/hpc_server.py:144: [MCP] @mcp.tool()
+server/psc_mcp/hpc_server.py:155: [MCP] @mcp.tool()
+server/psc_mcp/hpc_server.py:159: [SLURM] The spec is rendered as an sbatch script (kept under ~/.psc/jobs/ on
+server/psc_mcp/hpc_server.py:171: [MCP] @mcp.tool()
+server/psc_mcp/hpc_server.py:176: [slurm_ident] CANCELED); native_state is Slurm's. For queued jobs, reason explains
+server/psc_mcp/hpc_server.py:177: [slurm_ident] the wait. Job stdout defaults to <workdir>/slurm-<job_id>.out — read it
+server/psc_mcp/hpc_server.py:187: [MCP] @mcp.tool()
+server/psc_mcp/hpc_server.py:199: [MCP] @mcp.tool()
+server/psc_mcp/hpc_server.py:229: [SLURM] run_command(f"scontrol update job {shlex.quote(job_id)} {updates}")
+server/psc_mcp/hpc_server.py:236: [MCP] @mcp.tool()
+server/psc_mcp/hpc_server.py:248: [MCP] @mcp.tool()
+server/psc_mcp/hpc_server.py:255: [MCP] @mcp.tool()
+server/psc_mcp/hpc_server.py:261: [MCP] @mcp.tool()
+server/psc_mcp/hpc_server.py:269: [MCP] @mcp.tool()
+server/psc_mcp/hpc_server.py:275: [MCP] @mcp.tool()
+server/psc_mcp/hpc_server.py:278: [slurm_ident] slurm-<job_id>.out. (IRI: GET /filesystem/tail)
+server/psc_mcp/hpc_server.py:283: [MCP] @mcp.tool()
+server/psc_mcp/hpc_server.py:290: [MCP] @mcp.tool()
+server/psc_mcp/hpc_server.py:312: [MCP] @mcp.tool()
+server/psc_mcp/hpc_server.py:318: [MCP] @mcp.tool()
+server/psc_mcp/hpc_server.py:336: [MCP] @mcp.tool()
+server/psc_mcp/hpc_server.py:345: [MCP] @mcp.tool()
+server/psc_mcp/hpc_server.py:354: [MCP] @mcp.tool()
+server/psc_mcp/hpc_server.py:363: [MCP] @mcp.tool()
+server/psc_mcp/hpc_server.py:376: [MCP] @mcp.tool()
+server/psc_mcp/hpc_server.py:395: [MCP] @mcp.tool()
+server/psc_mcp/hpc_server.py:429: [MCP] @mcp.tool()
+server/psc_mcp/hpc_server.py:451: [MCP] @mcp.tool()
+server/psc_mcp/middleware.py:6: [slurm_ident] - Commands run under a login shell (Slurm on Bridges-2 resolves its configuration
+server/psc_mcp/middleware.py:12: [MCP] - Non-zero exit codes raise RuntimeError so FastMCP surfaces a clean tool
+server/psc_mcp/models.py:9: [slurm_ident] PSC Bridges-2 is a heterogeneous, CPU-first Slurm cluster. The bulk of work runs
+server/psc_mcp/models.py:13: [SLURM] nodes are first-class alternate modes. States map from sacct.
+server/psc_mcp/models.py:21: [slurm_ident] """Normalized job states (IRI/PSI-J), mapped from Slurm native states."""
+server/psc_mcp/models.py:32: [slurm_ident] _SLURM_STATE_MAP = {
+server/psc_mcp/models.py:53: [slurm_ident] def map_slurm_state(native: str) -> JobState:
+server/psc_mcp/models.py:54: [SLURM] # sacct reports e.g. "CANCELLED by 12345"
+server/psc_mcp/models.py:55: [slurm_ident] return _SLURM_STATE_MAP.get(native.split()[0].rstrip("+"), JobState.UNKNOWN)
+server/psc_mcp/models.py:87: [slurm_ident] queue_name: str = Field("RM-shared", description="Slurm partition: RM, RM-shared (default), RM-512, EM, GPU, GPU-shared")
+server/psc_mcp/models.py:88: [slurm_ident] account: str | None = Field(None, description="Slurm allocation ID to charge (e.g. abc000000p); required by Bridges-2 — falls back to the config default")
+server/psc_mcp/models.py:89: [slurm_ident] reservation_id: str | None = Field(None, description="Slurm reservation name (--reservation)")
+server/psc_mcp/models.py:113: [SLURM] when the job requests GPUs (GPU/GPU-shared partitions only). launcher (e.g. 'srun') is
+server/psc_mcp/models.py:124: [SLURM] executable may be a shell line (e.g. 'module load intel && srun ./a.out').
+server/psc_mcp/models.py:125: [SLURM] launcher, if set, is prepended to executable (e.g. 'srun').
+server/psc_mcp/models.py:142: [SLURM] launcher: str | None = Field(None, description="Launcher prefix, e.g. 'srun' or 'mpirun -np 4'")
+server/psc_mcp/models.py:149: [slurm_ident] Slurm-specific detail (native_state, partition, nodes, workdir, elapsed,
+server/psc_mcp/models.py:156: [slurm_ident] meta_data: dict | None = Field(None, description="Slurm-specific fields: native_state, partition, nodes, workdir, elapsed, etc.")
+server/psc_mcp/rag/store.py:8: [hint_b] endpoint are available; otherwise queries fall back to BM25 keyword search,
+server/psc_mcp/serving.py:4: [MCP] from mcp.server.fastmcp import FastMCP
+server/psc_mcp/serving.py:7: [MCP] def serve(mcp: FastMCP) -> None:
+server/tests/smoke.py:15: [MCP] from mcp import ClientSession, StdioServerParameters
+server/tests/smoke.py:16: [MCP] from mcp.client.stdio import stdio_client
+server/tests/smoke.py:126: [slurm_ident] {"path": f"{workdir}/slurm-{container_job_id}.out"})
+server/tests/smoke.py:128: [hint_c] print(">>> container job output confirmed ubuntu inside singularity\n")
+server/tests/smoke.py:150: [slurm_ident] "executable": "hostname && lscpu | grep 'Model name' && echo cores: $SLURM_JOB_CPUS_PER_NODE",
+server/tests/smoke.py:169: [slurm_ident] {"path": f"{workdir}/slurm-{job_id}.out", "lines": 20})
+server/tests/test_render.py:7: [SLURM] assert "#SBATCH --partition=RM-shared" in script
+server/tests/test_render.py:18: [SLURM] assert "#SBATCH --gpus=v100-32:2" in script
+server/tests/test_render.py:23: [SLURM] assert "#SBATCH --gpus=1" in compute.render_script(spec)
+server/tests/test_render.py:26: [hint_b] def test_account_fallback_injected(monkeypatch):
+server/tests/test_render.py:29: [SLURM] assert "#SBATCH --account=abc000000p" in script

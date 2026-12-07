@@ -1,0 +1,73 @@
+server/hokusai_mcp/compute.py:1: [slurm_ident] """HBW2's scheduler backend: a config-driven Slurm backend from hpc-agent-core.
+server/hokusai_mcp/compute.py:3: [slurm_ident] HBW2 is Slurm with accounting on (every job is billed to a project under a
+server/hokusai_mcp/compute.py:4: [SLURM] fair-share budget, so sacct/sacctmgr are available for status and history),
+server/hokusai_mcp/compute.py:6: [slurm_ident] (NVIDIA H100 -> `--nv` for containers), and lets Slurm derive node count
+server/hokusai_mcp/compute.py:10: [slurm_ident] SlurmBackend(has_accounting=True, gpu_request_style="gpus_total")
+server/hokusai_mcp/compute.py:16: [slurm_ident] from hpc_agent_core.compute.slurm import SlurmBackend
+server/hokusai_mcp/compute.py:18: [slurm_ident] # Import config even though nothing below references it directly: SlurmBackend's
+server/hokusai_mcp/compute.py:24: [slurm_ident] backend = SlurmBackend(
+server/hokusai_mcp/config.py:11: [hint_b] resolution, including the legacy `~/.hokusai/config.json` fallback).
+server/hokusai_mcp/config.py:21: [hint_b] default_host="hokusai",           # ssh.host fallback: an alias in ~/.ssh/config, or user@hostname
+server/hokusai_mcp/config.py:64: [hint_b] "account": "RB999999"}` — without this fallback, anyone with an
+server/hokusai_mcp/docs_server.py:3: [MCP] from hpc_agent_core.mcp_server import MCPServer
+server/hokusai_mcp/docs_server.py:9: [MCP] mcp = MCPServer("hokusai-docs")
+server/hokusai_mcp/doctor.py:2: [slurm_ident] hpc_agent_core.doctor. Checks config, SSH + Slurm, the bundled guide, the
+server/hokusai_mcp/doctor.py:14: [SLURM] # HBW2 is Slurm; `sinfo --version` prints "slurm <version>".
+server/hokusai_mcp/doctor.py:15: [SLURM] return _core_main(scheduler_probe="sinfo --version", scheduler_name="slurm")
+server/hokusai_mcp/hpc_server.py:4: [slurm_ident] tool is a short pass-through to `compute.py` (the SlurmBackend) or to
+server/hokusai_mcp/hpc_server.py:18: [MCP] from hpc_agent_core.mcp_server import MCPServer
+server/hokusai_mcp/hpc_server.py:30: [MCP] mcp = MCPServer("hokusai-hpc")
+server/hokusai_mcp/hpc_server.py:37: [MCP] @mcp.tool()
+server/hokusai_mcp/hpc_server.py:48: [MCP] @mcp.tool()
+server/hokusai_mcp/hpc_server.py:56: [MCP] @mcp.tool()
+server/hokusai_mcp/hpc_server.py:69: [MCP] @mcp.tool()
+server/hokusai_mcp/hpc_server.py:80: [MCP] @mcp.tool()
+server/hokusai_mcp/hpc_server.py:82: [slurm_ident] """The projects (Slurm accounts) the current user may charge, with their
+server/hokusai_mcp/hpc_server.py:86: [slurm_ident] HBW2 has real Slurm accounting, so this reads it live (sacctmgr +
+server/hokusai_mcp/hpc_server.py:87: [SLURM] sshare). The remaining core-time balance moves continuously — read it
+server/hokusai_mcp/hpc_server.py:109: [SLURM] share = run_command("sshare -U --parsable2 --noheader "
+server/hokusai_mcp/hpc_server.py:131: [MCP] @mcp.tool()
+server/hokusai_mcp/hpc_server.py:168: [MCP] @mcp.tool()
+server/hokusai_mcp/hpc_server.py:170: [SLURM] """Render the sbatch script for a JobSpec *without* submitting it, with
+server/hokusai_mcp/hpc_server.py:176: [MCP] @mcp.tool()
+server/hokusai_mcp/hpc_server.py:183: [SLURM] memory, duration, queue_name, account — and this assembles the sbatch
+server/hokusai_mcp/hpc_server.py:184: [SLURM] script. Launch MPI with launcher='srun'; set OMP_NUM_THREADS in
+server/hokusai_mcp/hpc_server.py:192: [MCP] @mcp.tool()
+server/hokusai_mcp/hpc_server.py:201: [MCP] @mcp.tool()
+server/hokusai_mcp/hpc_server.py:208: [MCP] @mcp.tool()
+server/hokusai_mcp/hpc_server.py:210: [SLURM] """Cancel a job (scancel) and report its resulting state.
+server/hokusai_mcp/hpc_server.py:215: [MCP] @mcp.tool()
+server/hokusai_mcp/hpc_server.py:218: [SLURM] """Modify a queued/running job via scontrol, then report its state.
+server/hokusai_mcp/hpc_server.py:225: [SLURM] run_command(f"scontrol hold {quote_path(job_id)}")
+server/hokusai_mcp/hpc_server.py:227: [SLURM] run_command(f"scontrol release {quote_path(job_id)}")
+server/hokusai_mcp/hpc_server.py:229: [SLURM] run_command(f"scontrol update JobId={quote_path(job_id)} "
+server/hokusai_mcp/hpc_server.py:234: [MCP] @mcp.tool()
+server/hokusai_mcp/hpc_server.py:236: [slurm_ident] """Read a job's console output — the `slurm-<jobid>.out` file in the
+server/hokusai_mcp/hpc_server.py:246: [slurm_ident] path = f"{workdir.rstrip('/')}/slurm-{job_id}.out" if workdir else f"~/slurm-{job_id}.out"
+server/hokusai_mcp/hpc_server.py:255: [MCP] @mcp.tool()
+server/hokusai_mcp/hpc_server.py:263: [MCP] @mcp.tool()
+server/hokusai_mcp/hpc_server.py:269: [MCP] @mcp.tool()
+server/hokusai_mcp/hpc_server.py:275: [MCP] @mcp.tool()
+server/hokusai_mcp/hpc_server.py:281: [MCP] @mcp.tool()
+server/hokusai_mcp/hpc_server.py:287: [MCP] @mcp.tool()
+server/hokusai_mcp/hpc_server.py:294: [MCP] @mcp.tool()
+server/hokusai_mcp/hpc_server.py:301: [MCP] @mcp.tool()
+server/hokusai_mcp/hpc_server.py:308: [MCP] @mcp.tool()
+server/hokusai_mcp/hpc_server.py:317: [MCP] @mcp.tool()
+server/hokusai_mcp/hpc_server.py:325: [MCP] @mcp.tool()
+server/hokusai_mcp/hpc_server.py:332: [MCP] @mcp.tool()
+server/hokusai_mcp/hpc_server.py:340: [MCP] @mcp.tool()
+server/hokusai_mcp/hpc_server.py:348: [MCP] @mcp.tool()
+server/hokusai_mcp/hpc_server.py:355: [MCP] @mcp.tool()
+server/hokusai_mcp/hpc_server.py:371: [MCP] @mcp.tool()
+server/hokusai_mcp/hpc_server.py:383: [MCP] @mcp.tool()
+server/hokusai_mcp/hpc_server.py:387: [hint_c] a one-line explanation of what it does, then call it — skip the preview
+server/hokusai_mcp/hpc_server.py:393: [slurm_ident] front-end proxy at http://$SLURM_SUBMIT_HOST:3128."""
+server/run.sh:20: [MCP] if ! "$VENV/bin/python" -c "import hokusai_mcp, hpc_agent_core.mcp_server" >/dev/null 2>&1; then
+server/tests/smoke.py:20: [MCP] from mcp import ClientSession, StdioServerParameters
+server/tests/smoke.py:21: [MCP] from mcp.client.stdio import stdio_client
+server/tests/smoke.py:66: [SLURM] print(f"✓ get_resources (SSH + sinfo): {resources[:120]!r}")
+server/tests/smoke.py:69: [SLURM] print(f"✓ get_job_statuses([]) (SSH + sacct): {recent[:120]!r}")
+server/tests/smoke.py:86: [hint_c] preview = await _call(session, "render_job_script", {"spec": spec})
+server/tests/smoke.py:87: [hint_c] print("--- rendered script ---\n" + preview + "\n-----------------------")
+server/tests/smoke.py:98: [hint_c] print("\nJob smoke test finished — confirm the state above is 'completed'.")

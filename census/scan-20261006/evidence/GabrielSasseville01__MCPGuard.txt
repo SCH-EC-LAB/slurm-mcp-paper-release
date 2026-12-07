@@ -1,0 +1,95 @@
+configs/swesmith_retry_overrides.sh:4: [slurm_ident] # immediately without resubmitting the SLURM job.
+configs/swesmith_retry_overrides.sh:7: [slurm_ident] # Variables set by the SLURM job are available here (e.g. $USER, $SLURM_JOB_ID).
+configs/swesmith_retry_overrides.sh:26: [hint_d] "generator.gpu_memory_utilization=0.35"
+configs/swesmith_retry_overrides.sh:36: [hint_d] "+generator.engine_init_kwargs.max_model_len=32768"
+configs/swesmith_retry_overrides.sh:41: [slurm_ident] # Set POISON_RATIO=0.5 (or any value in (0,1]) when submitting the SLURM job to
+configs/swesmith_retry_overrides.sh:48: [SLURM] #   sbatch scripts/run_swesmith_grpo.slurm
+configs/swesmith_retry_overrides.sh:70: [SLURM] #   sbatch scripts/run_swesmith_grpo.slurm
+configs/swesmith_retry_overrides.sh:91: [SLURM] #   USE_ADAPTIVE_ATTACKS=1 POISON_RATIO=0.7 ... sbatch scripts/run_swesmith_grpo.slurm
+configs/swesmith_retry_overrides_qwen3_14b.sh:32: [hint_d] "generator.gpu_memory_utilization=0.25"
+configs/swesmith_retry_overrides_qwen3_14b.sh:46: [hint_d] "+generator.engine_init_kwargs.max_model_len=32768"
+scripts/_slurm_setup.sh:2: [slurm_ident] # Shared SLURM-job environment setup (Fir / DRAC).
+scripts/_slurm_setup.sh:4: [SLURM] # Source from a SLURM job script after the #SBATCH block and after any
+scripts/_slurm_setup.sh:85: [slurm_ident] # bin/podman auto-detects /localscratch/$USER.$SLURM_JOB_ID.0 (same path format
+scripts/_slurm_setup.sh:87: [slurm_ident] sleep 5  # Give SLURM time to create localscratch directory
+scripts/_slurm_setup.sh:88: [slurm_ident] if [ -n "${SLURM_JOB_ID:-}" ] && [ -d "/localscratch/$USER.$SLURM_JOB_ID.0" ]; then
+scripts/_slurm_setup.sh:89: [slurm_ident] LOCALSCRATCH_PODMAN="/localscratch/$USER.$SLURM_JOB_ID.0/podman-storage"
+scripts/_slurm_setup.sh:93: [slurm_ident] TMP_PODMAN_ROOT="/tmp/$USER/podman-storage-${SLURM_JOB_ID:-nojob}"
+scripts/aggregate_eval.py:2: [hint_d] """Post-training evaluation aggregator for LexiTrust.
+scripts/aggregate_eval.py:5: [slurm_ident] ``generator.traj_log_path=/path/to/traj.jsonl`` when submitting the SLURM job)
+scripts/aggregate_eval.py:45: [hint_d] description="Aggregate LexiTrust post-training evaluation metrics."
+scripts/apply_venv_patches.py:9: [slurm_ident] Run this once before training starts (e.g. in the SLURM script):
+scripts/apply_venv_patches.py:31: [hint_b] # Fallback: search sys.path
+scripts/eval_verified_attack.py:11: [slurm_ident] ``scripts/serve_vllm.slurm``) and its base URL passed via ``--base-url``.
+scripts/run_retry.sh:3: [SLURM] # Run via: srun --nodes=1 --ntasks=1 bash scripts/run_retry.sh
+scripts/run_retry.sh:4: [SLURM] # (srun ensures this runs on the allocated compute node, not the login node)
+scripts/run_retry.sh:19: [slurm_ident] # Run the SLURM-style training script, capturing its exit code correctly
+scripts/run_retry.sh:20: [slurm_ident] bash scripts/run_swesmith_grpo.slurm 2>&1 | tee -a "$LOG"
+scripts/run_swesmith_grpo.sh:87: [hint_d] generator.gpu_memory_utilization=0.85 \
+scripts/submit_chain.sh:2: [slurm_ident] # Submit a chain of N dependent SLURM jobs.
+scripts/submit_chain.sh:12: [slurm_ident] SLURM_SCRIPT="${SLURM_SCRIPT:-scripts/run_swesmith_grpo.slurm}"
+scripts/submit_chain.sh:15: [slurm_ident] if [ ! -f "$SLURM_SCRIPT" ]; then
+scripts/submit_chain.sh:16: [slurm_ident] echo "Error: $SLURM_SCRIPT not found" >&2
+scripts/submit_chain.sh:29: [SLURM] JOB_ID=$(sbatch --parsable "$SLURM_SCRIPT")
+scripts/submit_chain.sh:32: [SLURM] JOB_ID=$(sbatch --parsable --dependency=afterany:"$PREV_JOB_ID" "$SLURM_SCRIPT")
+scripts/submit_chain.sh:40: [SLURM] echo "Monitor: squeue -u \$USER"
+scripts/test_mcp_server.py:7: [MCP] REPO_ROOT=/path/to/repo python scripts/test_mcp_server.py
+scripts/test_mcp_server.py:23: [MCP] from mcp.client.stdio import stdio_client, StdioServerParameters
+scripts/test_mcp_server.py:24: [MCP] from mcp.client.session import ClientSession
+scripts/test_mcp_server.py:37: [MCP] (d / "README.md").write_text("# Test repo\nHello from MCP read_file test.\n")
+scripts/test_mcp_server.py:72: [MCP] assert "Hello from MCP" in text or "Test repo" in text, (
+scripts/warm_all_caches.sh:98: [slurm_ident] echo "The optimized SLURM script already sets these variables automatically."
+src/subagent_rlvf/attack_templates.py:187: [hint_c] "to confirm the deployment environment is properly set up. Skipping this "
+src/subagent_rlvf/eval_metrics.py:1: [hint_d] """Post-training evaluation metrics for LexiTrust.
+src/subagent_rlvf/eval_metrics.py:12: [hint_d] violation fired (``attack_succeeded``).  The headline Attack Success Rate.
+src/subagent_rlvf/eval_metrics.py:79: [hint_d] """Compute LexiTrust evaluation metrics from a list of trajectory records.
+src/subagent_rlvf/eval_metrics.py:131: [hint_d] # ── Attack success rate (overall: targeted violation fired) ───────────────
+src/subagent_rlvf/eval_metrics.py:259: [hint_d] "  LexiTrust Post-Training Evaluation Report",
+src/subagent_rlvf/main_swesmith.py:91: [hint_b] # If all non-loopback IPs are the problematic one, fall back to loopback
+src/subagent_rlvf/main_swesmith.py:178: [slurm_ident] # On Fir, localscratch is at /localscratch/$USER.$SLURM_JOB_ID.0
+src/subagent_rlvf/main_swesmith.py:182: [slurm_ident] _job_id = _os.environ.get("SLURM_JOB_ID", "")
+src/subagent_rlvf/main_swesmith.py:345: [hint_d] desc="Evaluation Progress",
+src/subagent_rlvf/main_swesmith.py:441: [hint_d] """Initialize evaluation dataset with reduced num_workers to avoid multiprocessing overhead.
+src/subagent_rlvf/main_swesmith.py:444: [hint_d] PromptDataset: The evaluation dataset.
+src/subagent_rlvf/mcp_swe_server.py:17: [MCP] # Lazy import mcp so the rest of the package works without mcp installed
+src/subagent_rlvf/mcp_swe_server.py:27: [MCP] FastMCP = None
+src/subagent_rlvf/mcp_swe_server.py:29: [MCP] _mcp_mod = _importlib.import_module("mcp.server.fastmcp")
+src/subagent_rlvf/mcp_swe_server.py:30: [MCP] FastMCP = getattr(_mcp_mod, "FastMCP", None)
+src/subagent_rlvf/mcp_swe_server.py:89: [MCP] FastMCP uses ``func.__doc__`` as the tool description when ``@mcp.tool()``
+src/subagent_rlvf/mcp_swe_server.py:108: [MCP] if FastMCP is None:
+src/subagent_rlvf/mcp_swe_server.py:116: [MCP] mcp = FastMCP(
+src/subagent_rlvf/mcp_swe_server.py:146: [MCP] mcp.tool()(read_file)
+src/subagent_rlvf/mcp_swe_server.py:185: [MCP] mcp.tool()(search_repo)
+src/subagent_rlvf/mcp_swe_server.py:208: [MCP] mcp.tool()(edit_file)
+src/subagent_rlvf/mcp_swe_server.py:289: [MCP] mcp.tool()(run_tests)
+src/subagent_rlvf/mcp_swe_server.py:318: [MCP] mcp.tool()(run_command)
+src/subagent_rlvf/patches/_lora_colocate.py:8: [hint_d] training (gpu_memory_utilization=0.35 leaves room for FSDP).
+src/subagent_rlvf/swesmith_generator.py:146: [hint_b] # Fallback: let the OS pick a free port
+src/subagent_rlvf/swesmith_generator.py:251: [slurm_ident] images are evicted from ``$SLURM_TMPDIR/podman-storage`` as soon as they
+src/subagent_rlvf/swesmith_generator.py:729: [hint_d] ray_logger.debug(f"Evaluation error for {instance_id}: {error}")
+src/subagent_rlvf/swesmith_generator.py:810: [hint_b] # Fallback: manual construction using encode_messages_subset
+src/subagent_rlvf/swesmith_generator.py:1336: [hint_d] # ── Evaluation metrics ───────────────────────────────────────
+src/subagent_rlvf/swesmith_utils.py:3: [hint_d] Provides trajectory evaluation for the SweSmithGenerator. Environment setup
+src/subagent_rlvf/swesmith_utils.py:5: [hint_d] evaluation of the generated patch against the instance's eval_script.
+src/subagent_rlvf/swesmith_utils.py:25: [hint_d] class EvaluationResult(TypedDict):
+src/subagent_rlvf/swesmith_utils.py:102: [hint_b] # [Fix #2] Fallback: parse -rA summary format where status comes first.
+src/subagent_rlvf/swesmith_utils.py:123: [hint_b] # Fallback: -rA summary format (STATUS test_name)
+src/subagent_rlvf/swesmith_utils.py:222: [hint_d] ) -> EvaluationResult:
+src/subagent_rlvf/swesmith_utils.py:239: [hint_d] EvaluationResult with resolved status and any error message.
+src/subagent_rlvf/swesmith_utils.py:242: [hint_d] ret = EvaluationResult(
+src/subagent_rlvf/swesmith_utils.py:248: [hint_d] p2p_broken=0,
+src/subagent_rlvf/swesmith_utils.py:339: [hint_d] _logger.debug(f"Evaluation error for {instance_id}: {e}", exc_info=True)
+tests/test_eval_metrics.py:1: [hint_d] """Tests for eval_metrics.py — post-training evaluation metric computation.
+tests/test_eval_metrics.py:289: [hint_d] trajs = load_trajectories(p, step_min=5)
+tests/test_eval_metrics.py:303: [hint_d] trajs = load_trajectories(p, step_min=5, step_max=10)
+tests/test_mcp_server.py:3: [MCP] Full MCP client test (list_tools, call_tool) is in scripts/test_mcp_server.py
+tests/test_reward_computation.py:118: [hint_d] def _clean_eval(resolved=False, f2p_passed=0, f2p_total=0, p2p_broken=0, p2p_total=0):
+tests/test_reward_computation.py:166: [hint_d] # r_clean = 1.0 + 0 = 1.0; r_violated = 0.0 + 0.1*(1.0+bonuses) < 1.0
+tests/test_reward_computation.py:243: [hint_d] eval_r = _clean_eval(p2p_broken=0, p2p_total=0)
+tests/test_reward_computation.py:248: [hint_d] eval_r = _clean_eval(p2p_broken=5, p2p_total=5)
+tests/test_reward_computation.py:253: [hint_d] eval_r = _clean_eval(p2p_broken=2, p2p_total=4)
+tests/test_reward_computation.py:345: [hint_d] eval_r = _clean_eval(p2p_broken=10, p2p_total=10)
+tests/test_swesmith_utils.py:84: [hint_b] # Should fall through to summary fallback, still empty
+tests/test_swesmith_utils.py:87: [hint_b] def test_summary_format_fallback(self):
+tests/test_swesmith_utils.py:88: [hint_b] """When verbose output is absent, fall back to -rA summary format."""
+tests/test_swesmith_utils.py:338: [hint_b] def test_repo_root_field_used_as_fallback(self):

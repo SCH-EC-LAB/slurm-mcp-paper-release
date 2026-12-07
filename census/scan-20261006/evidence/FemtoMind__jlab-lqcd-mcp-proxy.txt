@@ -1,0 +1,600 @@
+client_util.py:10: [MCP] from fastmcp import Client
+client_util.py:11: [MCP] from fastmcp.client.transports import StreamableHttpTransport
+client_util.py:14: [MCP,slurm_ident] from common_data import SlurmMcpServer
+client_util.py:91: [slurm_ident] # Note: mcp_name is also the backend slurm job name
+client_util.py:137: [MCP,slurm_ident] self.slurm_mcp_servers: dict[str, SlurmMcpServer] = {}
+client_util.py:313: [slurm_ident] tool_name = "get_user_slurm_accounts"
+client_util.py:319: [MCP] # fastmcp might return a dynamic model or dict
+client_util.py:408: [slurm_ident] "User {} has slurm accounts: {}".format(
+client_util.py:409: [slurm_ident] cinfo.user_name, cinfo.slurm_accounts
+client_util.py:414: [slurm_ident] "User {} has no slurm accounts and error message: {}".format(
+client_util.py:426: [MCP] async def backend_mcp_server_exists(self, mcp_name: str) -> bool:
+client_util.py:428: [MCP,slurm_ident] if mcp_name in self.slurm_mcp_servers:
+client_util.py:440: [MCP,slurm_ident] mcp_server: SlurmMcpServer = result.data
+client_util.py:441: [MCP] lqcd_logger.info(f"Backend mcp server info: {mcp_server}")
+client_util.py:443: [MCP,slurm_ident] if mcp_server.slurm_job_id != -1:
+client_util.py:445: [MCP,slurm_ident] self.slurm_mcp_servers[mcp_name] = mcp_server
+client_util.py:466: [MCP] async def backend_mcp_server_status(self, mcp_name: str) -> str:
+client_util.py:469: [MCP,slurm_ident] if mcp_name not in self.slurm_mcp_servers:
+client_util.py:477: [MCP] tool_name = "check_mcp_server_status"
+client_util.py:478: [MCP,slurm_ident] job_id = self.slurm_mcp_servers[mcp_name].slurm_job_id
+client_util.py:482: [MCP,slurm_ident] mcp_server: SlurmMcpServer = result.data
+client_util.py:484: [MCP] lqcd_logger.debug(f"Backend MCP server {mcp_name} info: {mcp_server}")
+client_util.py:488: [MCP,slurm_ident] self.slurm_mcp_servers[mcp_name] = mcp_server
+client_util.py:490: [MCP,slurm_ident] return mcp_server.slurm_job_state
+client_util.py:493: [MCP] async def backend_mcp_server_status_by_name(self, mcp_name: str) -> str:
+client_util.py:501: [MCP] tool_name = "check_mcp_server_status_by_name"
+client_util.py:505: [MCP,slurm_ident] mcp_server: SlurmMcpServer = result.data
+client_util.py:507: [MCP] lqcd_logger.debug(f"Backend MCP server {mcp_name} info: {mcp_server}")
+client_util.py:511: [MCP,slurm_ident] self.slurm_mcp_servers[mcp_name] = mcp_server
+client_util.py:513: [MCP,slurm_ident] return mcp_server.slurm_job_state
+client_util.py:516: [MCP] async def launch_backend_mcp_server(
+client_util.py:518: [MCP,slurm_ident] ) -> SlurmMcpServer:
+client_util.py:519: [slurm_ident] """Launch an mcp server on the slurm cluster using a specified file.
+client_util.py:532: [MCP,slurm_ident] backend_mcp_server = SlurmMcpServer(
+client_util.py:536: [slurm_ident] slurm_job_id=-1,
+client_util.py:537: [slurm_ident] slurm_job_name="N/A",
+client_util.py:538: [slurm_ident] slurm_job_state="UNKNOWN",
+client_util.py:544: [MCP] return backend_mcp_server
+client_util.py:547: [MCP] if await self.backend_mcp_server_exists(mcp_name):
+client_util.py:549: [MCP,slurm_ident] return self.slurm_mcp_servers[mcp_name]
+client_util.py:555: [MCP] return backend_mcp_server
+client_util.py:560: [MCP] return backend_mcp_server
+client_util.py:566: [MCP,slurm_ident] tool_name = "launch_mcp_server_on_slurm_with_script"
+client_util.py:573: [MCP,slurm_ident] tool_name = "launch_mcp_server_on_slurm_with_script_file"
+client_util.py:577: [MCP,slurm_ident] mcp_server: SlurmMcpServer = result.data
+client_util.py:578: [MCP] lqcd_logger.debug(f"Server launch result: {mcp_server}")
+client_util.py:580: [MCP] if mcp_server.valid:
+client_util.py:581: [MCP] lqcd_logger.info(f"Server {mcp_server.mcp_name} launched successfully.")
+client_util.py:582: [MCP,slurm_ident] elif mcp_server.slurm_job_id == -1:
+client_util.py:584: [MCP] f"Server {mcp_server.mcp_name} launch failed. Error message: {mcp_server.error_message}"
+client_util.py:586: [MCP] return backend_mcp_server
+client_util.py:590: [MCP] lqcd_logger.debug(f"Adding server {mcp_server.mcp_name} to cache.")
+client_util.py:591: [MCP,slurm_ident] self.slurm_mcp_servers[mcp_server.mcp_name] = mcp_server
+client_util.py:593: [MCP] return mcp_server
+client_util.py:596: [MCP] async def connect_to_backend_mcp_server(
+client_util.py:611: [MCP,slurm_ident] if mcp_name not in self.slurm_mcp_servers:
+client_util.py:622: [MCP] server_status = await self.backend_mcp_server_status(mcp_name)
+client_util.py:634: [MCP] server_status = await self.backend_mcp_server_status(mcp_name)
+client_util.py:646: [MCP,slurm_ident] backend_info = self.slurm_mcp_servers[mcp_name]
+client_util.py:682: [MCP] async def disconnect_from_backend_mcp_server(self, mcp_name: str):
+client_util.py:694: [MCP,slurm_ident] del self.slurm_mcp_servers[mcp_name]
+common_data.py:113: [slurm_ident] # Slurm job information
+common_data.py:114: [slurm_ident] class SlurmJobInfo(BaseModel):
+common_data.py:175: [slurm_ident] return SlurmJobInfo(**json.loads(json_str))
+common_data.py:179: [slurm_ident] class SlurmConfigInfo(BaseModel):
+common_data.py:195: [slurm_ident] config: SlurmConfigInfo.PartitionConfigInfo = (
+common_data.py:196: [slurm_ident] SlurmConfigInfo.PartitionConfigInfo(
+common_data.py:212: [slurm_ident] slurm_accounts: list[str] = Field(
+common_data.py:213: [slurm_ident] min_length=1, description="Available slurm accounts"
+common_data.py:247: [slurm_ident] # Slurm mcp server information
+common_data.py:248: [MCP,slurm_ident] class SlurmMcpServer(BaseModel):
+common_data.py:249: [slurm_ident] mcp_name: str = Field(description="Slurm MCP server name", default="UNKNOWN")
+common_data.py:250: [slurm_ident] url: str = Field(description="Slurm MCP server URL", default="")
+common_data.py:251: [slurm_ident] owner: str = Field(description="Slurm MCP server owner", default="UNKNOWN")
+common_data.py:252: [slurm_ident] slurm_job_id: int = Field(description="Slurm MCP server job ID", default=-1)
+common_data.py:253: [slurm_ident] slurm_job_name: str = Field(description="Slurm MCP server job name", default="")
+common_data.py:254: [slurm_ident] slurm_job_state: str = Field(
+common_data.py:255: [slurm_ident] description="Slurm MCP server job state", default="UNKNOWN"
+common_data.py:261: [MCP,slurm_ident] def from_json(json_str: str) -> "SlurmMcpServer":
+common_data.py:263: [MCP,slurm_ident] return SlurmMcpServer(**json_data)
+common_data.py:269: [slurm_ident] # Slurm job of MCP server
+common_data.py:270: [slurm_ident] class SlurmMcpJob(BaseModel):
+common_data.py:271: [slurm_ident] account: str = Field(description="Slurm account")
+common_data.py:272: [slurm_ident] partition: str = Field(description="Slurm partition")
+common_data.py:273: [slurm_ident] name: str = Field(description="Slurm job name is also the MCP name")
+common_data.py:274: [slurm_ident] run_script: str = Field(description="Slurm run script")
+common_data.py:283: [slurm_ident] def from_json(json_str: str) -> "SlurmMcpJob":
+common_data.py:285: [slurm_ident] return SlurmMcpJob(**json_data)
+common_data.py:307: [slurm_ident] # Slurm script file information
+common_data.py:308: [slurm_ident] class SlurmMcpScriptFile(BaseModel):
+common_data.py:309: [slurm_ident] filename: str = Field(description="Slurm script full file path name")
+common_data.py:311: [slurm_ident] content: str = Field(description="Slurm script content", default="")
+common_data.py:314: [slurm_ident] def from_json(json_str: str) -> "SlurmMcpScriptFile":
+common_data.py:316: [slurm_ident] return SlurmMcpScriptFile(**json_data)
+common_data.py:331: [slurm_ident] # Slurm job cancel status
+common_data.py:332: [slurm_ident] class SlurmJobCancelStatus(BaseModel):
+common_data.py:341: [slurm_ident] job_id: str = Field(description="Slurm job id in string format")
+common_data.py:342: [slurm_ident] status: _status_value = Field(description="Slurm job cancel status")
+common_data.py:346: [slurm_ident] def from_json(json_str: str) -> "SlurmJobCancelStatus":
+common_data.py:348: [slurm_ident] return SlurmJobCancelStatus(**json_data)
+lqcd_logger.py:117: [MCP] # 4. FastMCP and MCP Logger Setup
+lqcd_logger.py:118: [MCP] # Override fastmcp and underlying mcp loggers to capture debug info in the file
+lqcd_logger.py:119: [MCP] for logger_name in ["fastmcp", "mcp"]:
+lqcd_logger.py:122: [MCP] logger.handlers.clear()  # Remove FastMCP's default RichHandler
+lqcd_mcp_client_example.py:13: [MCP] from fastmcp import Client
+lqcd_mcp_client_example.py:14: [MCP] from fastmcp.client.elicitation import ElicitResult
+lqcd_mcp_client_example.py:15: [MCP] from fastmcp.exceptions import ToolError
+lqcd_mcp_client_example.py:98: [MCP] server_exists = await client_manager.backend_mcp_server_exists(args.mcp_name)
+lqcd_mcp_client_example.py:109: [MCP] mcp_server = await client_manager.launch_backend_mcp_server(
+lqcd_mcp_client_example.py:113: [MCP,slurm_ident] if mcp_server.slurm_job_id == -1:
+lqcd_mcp_client_example.py:115: [MCP] f"Server {mcp_server.mcp_name} launch failed. Error message: {mcp_server.error_message}"
+lqcd_mcp_client_example.py:121: [MCP] server_status = await client_manager.backend_mcp_server_status(args.mcp_name)
+lqcd_mcp_client_example.py:131: [MCP] server_status = await client_manager.backend_mcp_server_status(args.mcp_name)
+lqcd_mcp_client_example.py:150: [MCP] backend_client = await client_manager.connect_to_backend_mcp_server(
+lqcd_mcp_client_example.py:178: [MCP] await client_manager.disconnect_from_backend_mcp_server(args.mcp_name)
+lqcd_mcp_client_example.py:204: [MCP] server_status = await client_manager.backend_mcp_server_status(
+lqcd_mcp_client_example.py:246: [MCP] server_status = await client_manager.backend_mcp_server_status(
+lqcd_mcp_client_example.py:289: [MCP] await client_manager.disconnect_from_backend_mcp_server(args.mcp_name)
+lqcd_mcp_client_sample.py:12: [MCP] from fastmcp import Client
+lqcd_mcp_client_sample.py:13: [MCP] from fastmcp.client.elicitation import ElicitResult
+lqcd_mcp_client_sample.py:17: [MCP,slurm_ident] from common_data import SlurmMcpServer
+lqcd_mcp_client_sample.py:18: [slurm_ident] from common_data import SlurmMcpJob
+lqcd_mcp_client_sample.py:19: [slurm_ident] from common_data import SlurmMcpScriptFile
+lqcd_mcp_client_sample.py:75: [slurm_ident] if response_type.__name__ == "SlurmMcpScriptFile":  # This is a local script file
+lqcd_mcp_client_sample.py:89: [slurm_ident] return SlurmMcpScriptFile(
+lqcd_mcp_client_sample.py:96: [slurm_ident] return SlurmMcpScriptFile(filename=filename, local=False)
+lqcd_mcp_client_sample.py:98: [slurm_ident] elif response_type.__name__ == "SlurmMcpJob":  # This is a Slurm job
+lqcd_mcp_client_sample.py:99: [slurm_ident] account = input("Slurm account: ")
+lqcd_mcp_client_sample.py:100: [slurm_ident] partition = input("Slurm partition: ")
+lqcd_mcp_client_sample.py:109: [slurm_ident] job: SlurmMcpJob = SlurmMcpJob(
+lqcd_mcp_client_sample.py:189: [MCP,slurm_ident] mcp_server: SlurmMcpServer = await client_manager.launch_backend_mcp_server(
+lqcd_mcp_client_sample.py:193: [MCP] lqcd_logger.debug(f"MCP server launched: {mcp_server}")
+lqcd_mcp_client_sample.py:195: [MCP] return mcp_server
+lqcd_mcp_client_sample.py:370: [MCP] status = await client_manager.backend_mcp_server_status_by_name(
+lqcd_mcp_client_sample.py:383: [MCP] await client_manager.connect_to_backend_mcp_server(mcp_name)
+lqcd_mcp_main.py:7: [MCP] from fastmcp import FastMCP
+lqcd_mcp_main.py:13: [MCP,slurm_ident] from slurm_mcp_server import slurm_mcp
+lqcd_mcp_main.py:15: [MCP] # Ceate the main FastMCP app
+lqcd_mcp_main.py:16: [MCP] lqcd_mcp_main = FastMCP(name="lqcd_mcp_main")
+lqcd_mcp_main.py:18: [MCP] # Get starletee apps from this fastmcp server
+lqcd_mcp_main.py:25: [MCP] async def setup_mcp_servers():
+lqcd_mcp_main.py:26: [MCP] if lqcd_mcp_settings.is_fastmcp_version_3:
+lqcd_mcp_main.py:27: [MCP] lqcd_logger.info("Using fastmcp version 3.0.0 or higher")
+lqcd_mcp_main.py:28: [slurm_ident] lqcd_mcp_main.mount(slurm_mcp)
+lqcd_mcp_main.py:30: [MCP] lqcd_logger.info("Using fastmcp version lower than 3.0.0")
+lqcd_mcp_main.py:31: [slurm_ident] await lqcd_mcp_main.import_server(slurm_mcp)
+lqcd_mcp_main.py:43: [MCP] asyncio.run(setup_mcp_servers())
+lqcd_mcp_settings.py:3: [MCP] is_fastmcp_version_3: bool = False
+lqcd_proxy_server.py:3: [MCP] # This implementation is better than the FastMCP Proxy implementation.
+lqcd_proxy_server.py:6: [slurm_ident] # to launch mcp severs on remote cluster using slurm.
+lqcd_proxy_server.py:19: [MCP] from fastmcp import FastMCP, Context
+lqcd_proxy_server.py:20: [MCP] from fastmcp.utilities.logging import configure_logging as fastmcp_configure_logging
+lqcd_proxy_server.py:21: [MCP] from fastmcp.server.middleware import MiddlewareContext
+lqcd_proxy_server.py:45: [slurm_ident] _jlab_slurm = os.getenv("MCP_USE_JLAB_SLURM", "true").lower() == "true"
+lqcd_proxy_server.py:50: [slurm_ident] if _jlab_slurm:
+lqcd_proxy_server.py:51: [slurm_ident] lqcd_logger.info("Our server uses Jlab slurm system.")
+lqcd_proxy_server.py:53: [slurm_ident] lqcd_logger.info("Our server uses local test slurm system.")
+lqcd_proxy_server.py:58: [MCP] logging.getLogger("fastmcp").setLevel(logging.DEBUG)
+lqcd_proxy_server.py:61: [MCP] fastmcp_configure_logging(level=logging.DEBUG)
+lqcd_proxy_server.py:66: [MCP] logging.getLogger("fastmcp").setLevel(logging.INFO)
+lqcd_proxy_server.py:69: [MCP] fastmcp_configure_logging(level=logging.INFO)
+lqcd_proxy_server.py:75: [MCP] # check whether fastmcp is version 3.0.0 or higher
+lqcd_proxy_server.py:76: [MCP] def fastmcp_version_3() -> bool:
+lqcd_proxy_server.py:77: [MCP] """Check whether fastmcp is version 3.0.0 or higher."""
+lqcd_proxy_server.py:79: [MCP] fastmcp_version = importlib.metadata.version("fastmcp")
+lqcd_proxy_server.py:80: [MCP] return version.parse(fastmcp_version) >= version.parse("3.0.0")
+lqcd_proxy_server.py:85: [MCP] if fastmcp_version_3() == True:
+lqcd_proxy_server.py:86: [MCP] lqcd_mcp_settings.is_fastmcp_version_3 = True
+lqcd_proxy_server.py:89: [MCP] from lqcd_mcp_main import setup_mcp_servers
+lqcd_proxy_server.py:95: [MCP,slurm_ident] from common_data import SlurmMcpServer
+lqcd_proxy_server.py:98: [MCP,slurm_ident] from slurm_mcp_server import lqcd_mcp_servers, lqcd_slurm_manager
+lqcd_proxy_server.py:101: [slurm_ident] # Scan slurm jobs every 60 seconds
+lqcd_proxy_server.py:102: [slurm_ident] async def scan_slurm_jobs():
+lqcd_proxy_server.py:103: [slurm_ident] """Background task running every 60 seconds to scan slurm jobs."""
+lqcd_proxy_server.py:106: [slurm_ident] "Starting periodic background task (every 60 seconds) to scan slurm jobs."
+lqcd_proxy_server.py:111: [slurm_ident] # scan all available slurm jobs to see whether they are still running
+lqcd_proxy_server.py:113: [slurm_ident] lqcd_logger.debug("Scanning slurm jobs...")
+lqcd_proxy_server.py:114: [slurm_ident] await lqcd_slurm_manager.scan_slurm_jobs()
+lqcd_proxy_server.py:116: [slurm_ident] lqcd_logger.info("Slurm job scanning task cancelled during shutdown.")
+lqcd_proxy_server.py:119: [slurm_ident] lqcd_logger.error(f"Error in slurm job scanning task: {e}")
+lqcd_proxy_server.py:141: [MCP] """Custom lifespan to attach our background tasks alongside FastMCP's."""
+lqcd_proxy_server.py:144: [slurm_ident] scan_slurm_task = asyncio.create_task(scan_slurm_jobs())
+lqcd_proxy_server.py:149: [slurm_ident] scan_slurm_task.cancel()
+lqcd_proxy_server.py:154: [slurm_ident] scan_slurm_task,
+lqcd_proxy_server.py:174: [MCP,slurm_ident] server = SlurmMcpServer(
+lqcd_proxy_server.py:178: [slurm_ident] slurm_job_id=job_id,
+lqcd_proxy_server.py:179: [slurm_ident] slurm_job_name=job_name,
+lqcd_proxy_server.py:180: [slurm_ident] slurm_job_state="RUNNING",
+lqcd_proxy_server.py:184: [MCP,slurm_ident] await lqcd_mcp_servers.add_slurm_mcp_server(server)
+lqcd_proxy_server.py:190: [MCP,slurm_ident] done = await lqcd_mcp_servers.remove_slurm_mcp_server(mcp_name)
+lqcd_proxy_server.py:198: [MCP,slurm_ident] async def get_cloud_server(mcp_name: str) -> SlurmMcpServer | None:
+lqcd_proxy_server.py:199: [MCP,slurm_ident] server = await lqcd_mcp_servers.get_slurm_mcp_server(mcp_name)
+lqcd_proxy_server.py:209: [MCP] if lqcd_mcp_settings.is_fastmcp_version_3 == False:
+lqcd_proxy_server.py:219: [MCP] if lqcd_mcp_settings.is_fastmcp_version_3 == False:
+lqcd_proxy_server.py:234: [MCP,slurm_ident] return await lqcd_mcp_servers.get_all_slurm_mcp_servers()
+lqcd_proxy_server.py:294: [MCP] # mcp-session-id header is set by FastMCP clients ?
+lqcd_proxy_server.py:304: [hint_b] # 3. Fallback to Query Params (e.g. DELETE /url?session_id=123)
+lqcd_proxy_server.py:308: [hint_b] # 4. Final Fallback: Cookies (for when you do have browsers)
+lqcd_proxy_server.py:406: [MCP,slurm_ident] backend_server: SlurmMcpServer = await get_cloud_server(mcp_name)
+lqcd_proxy_server.py:540: [MCP] # fastmcp run server.py automatically handles this if you use its CLI
+lqcd_proxy_server.py:542: [MCP] asyncio.run(setup_mcp_servers())
+server_util.py:38: [slurm_ident] # Register slurm mcp server to slurm manager
+server_util.py:39: [slurm_ident] # This function is called by mcp server launched as a slurm job
+server_util.py:40: [slurm_ident] async def register_mcp_slurm_server(
+server_util.py:48: [slurm_ident] job_id: str = os.getenv("SLURM_JOB_ID")
+server_util.py:49: [slurm_ident] job_name: str = os.getenv("SLURM_JOB_NAME")
+server_util.py:51: [slurm_ident] print("Error getting slurm job id or job name")
+server_util.py:56: [slurm_ident] f"Error: SLURM_JOB_NAME '{job_name}' does not match mcp_name '{mcp_name}'"
+server_util.py:62: [slurm_ident] f"Registering slurm mcp server '{mcp_name}' to slurm manager at {proxy_url}..."
+server_util.py:77: [slurm_ident] print(f"Error registering slurm mcp server: {e}")
+session_manager.py:2: [MCP] # It works with FastMCP to track resources per user session.
+session_manager.py:12: [MCP] from fastmcp import FastMCP, Context
+slurm_mcp_server.py:2: [slurm_ident] # Jefferson Lab LQCD batching SLURM batch system.
+slurm_mcp_server.py:4: [slurm_ident] # Idea is to launch user mcp server on a remote slurm node
+slurm_mcp_server.py:26: [MCP] from fastmcp import FastMCP
+slurm_mcp_server.py:27: [MCP] from fastmcp.server.context import Context as ServerContext
+slurm_mcp_server.py:28: [MCP] from fastmcp.server.dependencies import get_context
+slurm_mcp_server.py:29: [MCP] from fastmcp.server.middleware import Middleware, MiddlewareContext
+slurm_mcp_server.py:42: [slurm_ident] _jlab_slurm = os.getenv("MCP_USE_JLAB_SLURM", "true").lower() == "true"
+slurm_mcp_server.py:44: [slurm_ident] if _jlab_slurm:
+slurm_mcp_server.py:45: [slurm_ident] lqcd_logger.info("Our slurm mcp service uses Jlab slurm system.")
+slurm_mcp_server.py:47: [slurm_ident] lqcd_logger.info("Our slurm mcp service uses local test slurm system.")
+slurm_mcp_server.py:50: [slurm_ident] # A class manage slurm backend servers
+slurm_mcp_server.py:51: [MCP,slurm_ident] class SlurmMcpServers:
+slurm_mcp_server.py:52: [slurm_ident] """Manage slurm backend servers."""
+slurm_mcp_server.py:55: [slurm_ident] """Initialize the slurm backend server manager."""
+slurm_mcp_server.py:56: [MCP,slurm_ident] self.slurm_mcp_servers: dict[str, cdata.SlurmMcpServer] = {}
+slurm_mcp_server.py:57: [MCP,slurm_ident] self.slurm_mcp_servers_by_jobid: dict[int, cdata.SlurmMcpServer] = {}
+slurm_mcp_server.py:60: [MCP,slurm_ident] async def add_slurm_mcp_server(
+slurm_mcp_server.py:61: [MCP,slurm_ident] self, slurm_mcp_server: cdata.SlurmMcpServer
+slurm_mcp_server.py:63: [slurm_ident] """Add a slurm backend server."""
+slurm_mcp_server.py:65: [MCP,slurm_ident] if slurm_mcp_server.mcp_name in self.slurm_mcp_servers:
+slurm_mcp_server.py:66: [MCP,slurm_ident] existing_server = self.slurm_mcp_servers[slurm_mcp_server.mcp_name]
+slurm_mcp_server.py:67: [slurm_ident] if existing_server.slurm_job_state == "RUNNING":
+slurm_mcp_server.py:69: [MCP,slurm_ident] f"Slurm mcp server {slurm_mcp_server.mcp_name} already exists."
+slurm_mcp_server.py:73: [MCP,slurm_ident] self.slurm_mcp_servers[slurm_mcp_server.mcp_name] = slurm_mcp_server
+slurm_mcp_server.py:74: [slurm_ident] # update the slurm mcp server by job id
+slurm_mcp_server.py:75: [MCP,slurm_ident] self.slurm_mcp_servers_by_jobid[slurm_mcp_server.slurm_job_id] = (
+slurm_mcp_server.py:76: [MCP,slurm_ident] slurm_mcp_server
+slurm_mcp_server.py:78: [MCP,slurm_ident] lqcd_logger.debug("All slurm mcp servers:{}".format(self.slurm_mcp_servers))
+slurm_mcp_server.py:80: [slurm_ident] "All slurm mcp servers by job id:{}".format(
+slurm_mcp_server.py:81: [MCP,slurm_ident] self.slurm_mcp_servers_by_jobid
+slurm_mcp_server.py:87: [MCP,slurm_ident] async def update_slurm_mcp_server(
+slurm_mcp_server.py:88: [MCP,slurm_ident] self, slurm_mcp_server: cdata.SlurmMcpServer
+slurm_mcp_server.py:90: [slurm_ident] """Update a slurm backend server."""
+slurm_mcp_server.py:92: [MCP,slurm_ident] if slurm_mcp_server.mcp_name not in self.slurm_mcp_servers:
+slurm_mcp_server.py:94: [MCP,slurm_ident] f"Slurm mcp server {slurm_mcp_server.mcp_name} not found."
+slurm_mcp_server.py:97: [MCP,slurm_ident] self.slurm_mcp_servers[slurm_mcp_server.mcp_name] = slurm_mcp_server
+slurm_mcp_server.py:98: [slurm_ident] # update the slurm mcp server by job id
+slurm_mcp_server.py:99: [MCP,slurm_ident] self.slurm_mcp_servers_by_jobid[slurm_mcp_server.slurm_job_id] = (
+slurm_mcp_server.py:100: [MCP,slurm_ident] slurm_mcp_server
+slurm_mcp_server.py:104: [MCP,slurm_ident] async def is_slurm_mcp_server_valid(self, mcp_name: str) -> bool:
+slurm_mcp_server.py:105: [slurm_ident] """Check if a slurm backend server is valid."""
+slurm_mcp_server.py:107: [MCP,slurm_ident] if mcp_name not in self.slurm_mcp_servers:
+slurm_mcp_server.py:108: [slurm_ident] lqcd_logger.warning(f"Slurm mcp server {mcp_name} not found.")
+slurm_mcp_server.py:110: [MCP,slurm_ident] return self.slurm_mcp_servers[mcp_name].url != ""
+slurm_mcp_server.py:112: [MCP,slurm_ident] async def get_slurm_mcp_server(self, mcp_name: str) -> cdata.SlurmMcpServer | None:
+slurm_mcp_server.py:113: [slurm_ident] """Get a slurm backend server."""
+slurm_mcp_server.py:115: [MCP,slurm_ident] if mcp_name not in self.slurm_mcp_servers:
+slurm_mcp_server.py:116: [slurm_ident] lqcd_logger.warning(f"Slurm mcp server {mcp_name} not found.")
+slurm_mcp_server.py:118: [MCP,slurm_ident] return self.slurm_mcp_servers.get(mcp_name)
+slurm_mcp_server.py:120: [MCP,slurm_ident] async def get_slurm_mcp_server_by_jobid(
+slurm_mcp_server.py:122: [MCP,slurm_ident] ) -> cdata.SlurmMcpServer | None:
+slurm_mcp_server.py:123: [slurm_ident] """Get a slurm backend server by job id."""
+slurm_mcp_server.py:125: [MCP,slurm_ident] if jobid not in self.slurm_mcp_servers_by_jobid:
+slurm_mcp_server.py:126: [slurm_ident] lqcd_logger.warning(f"Slurm mcp server {jobid} not found.")
+slurm_mcp_server.py:128: [MCP,slurm_ident] return self.slurm_mcp_servers_by_jobid.get(jobid)
+slurm_mcp_server.py:130: [MCP,slurm_ident] async def remove_slurm_mcp_server(self, mcp_name: str) -> bool:
+slurm_mcp_server.py:131: [slurm_ident] """Remove a slurm backend server."""
+slurm_mcp_server.py:133: [MCP,slurm_ident] if mcp_name in self.slurm_mcp_servers:
+slurm_mcp_server.py:134: [MCP,slurm_ident] jobid = self.slurm_mcp_servers[mcp_name].slurm_job_id
+slurm_mcp_server.py:135: [MCP,slurm_ident] del self.slurm_mcp_servers[mcp_name]
+slurm_mcp_server.py:136: [slurm_ident] # remove the slurm mcp server by job id
+slurm_mcp_server.py:137: [MCP,slurm_ident] del self.slurm_mcp_servers_by_jobid[jobid]
+slurm_mcp_server.py:141: [MCP,slurm_ident] async def remove_slurm_mcp_server_by_jobid(self, jobid: int) -> bool:
+slurm_mcp_server.py:142: [slurm_ident] """Remove a slurm backend server by job id."""
+slurm_mcp_server.py:144: [MCP,slurm_ident] if jobid in self.slurm_mcp_servers_by_jobid:
+slurm_mcp_server.py:145: [MCP,slurm_ident] mcp_name = self.slurm_mcp_servers_by_jobid[jobid].mcp_name
+slurm_mcp_server.py:146: [MCP,slurm_ident] del self.slurm_mcp_servers_by_jobid[jobid]
+slurm_mcp_server.py:147: [slurm_ident] # remove the slurm mcp server by server id
+slurm_mcp_server.py:148: [MCP,slurm_ident] del self.slurm_mcp_servers[mcp_name]
+slurm_mcp_server.py:152: [MCP,slurm_ident] async def get_slurm_mcp_servers_by_owner(
+slurm_mcp_server.py:154: [MCP,slurm_ident] ) -> list[cdata.SlurmMcpServer]:
+slurm_mcp_server.py:155: [slurm_ident] """Get all slurm backend servers owned by the user."""
+slurm_mcp_server.py:159: [MCP,slurm_ident] for server in self.slurm_mcp_servers.values()
+slurm_mcp_server.py:163: [MCP,slurm_ident] async def get_all_slurm_mcp_servers(self) -> list[cdata.SlurmMcpServer]:
+slurm_mcp_server.py:164: [slurm_ident] """Get all slurm backend servers."""
+slurm_mcp_server.py:166: [MCP,slurm_ident] return list(self.slurm_mcp_servers.values())
+slurm_mcp_server.py:168: [MCP,slurm_ident] async def get_slurm_mcp_server_count(self) -> int:
+slurm_mcp_server.py:169: [slurm_ident] """Get the number of slurm backend servers."""
+slurm_mcp_server.py:171: [MCP,slurm_ident] return len(self.slurm_mcp_servers)
+slurm_mcp_server.py:173: [MCP,slurm_ident] async def get_slurm_mcp_server_names(self) -> list[str]:
+slurm_mcp_server.py:174: [slurm_ident] """Get the list of slurm backend server names."""
+slurm_mcp_server.py:176: [MCP,slurm_ident] return list(self.slurm_mcp_servers.keys())
+slurm_mcp_server.py:178: [MCP,slurm_ident] async def get_slurm_mcp_servers_by_owner(
+slurm_mcp_server.py:180: [MCP,slurm_ident] ) -> list[cdata.SlurmMcpServer]:
+slurm_mcp_server.py:181: [slurm_ident] """Get all slurm backend servers owned by the user."""
+slurm_mcp_server.py:185: [MCP,slurm_ident] for server in self.slurm_mcp_servers.values()
+slurm_mcp_server.py:190: [slurm_ident] # Class handling slurm related tasks
+slurm_mcp_server.py:191: [slurm_ident] # Some of the code taken from Jupyterhub slurm spawner
+slurm_mcp_server.py:197: [slurm_ident] class SlurmSpawner:
+slurm_mcp_server.py:200: [slurm_ident] """Initialize the slurm spawner."""
+slurm_mcp_server.py:201: [slurm_ident] # Initialize the slurm mcp server
+slurm_mcp_server.py:202: [MCP,slurm_ident] self.slurm_mcp_servers: SlurmMcpServers = SlurmMcpServers()
+slurm_mcp_server.py:204: [slurm_ident] # Get slurm resource information
+slurm_mcp_server.py:205: [slurm_ident] self.system_slurm_info = None
+slurm_mcp_server.py:206: [slurm_ident] # Get slurm config information from above information
+slurm_mcp_server.py:207: [slurm_ident] self.slurm_config_info = None
+slurm_mcp_server.py:209: [slurm_ident] # get slurm servers as an attribute
+slurm_mcp_server.py:211: [MCP,slurm_ident] def mcpservers(self) -> SlurmMcpServers:
+slurm_mcp_server.py:212: [slurm_ident] """Get the slurm backend servers."""
+slurm_mcp_server.py:213: [MCP,slurm_ident] return self.slurm_mcp_servers
+slurm_mcp_server.py:215: [slurm_ident] async def get_slurm_info(self) -> cdata.FullSystemResource:
+slurm_mcp_server.py:216: [slurm_ident] """Get slurm computing resources."""
+slurm_mcp_server.py:219: [SLURM] "sinfo --format='%8P %20N %20G %4c %16m %20F %16L %16l' -p 24s,21g -h"
+slurm_mcp_server.py:223: [SLURM] "sinfo --format='%8P %20N %20G %4c %16m %20F %16L %16l' -p debug -h"
+slurm_mcp_server.py:229: [slurm_ident] if _jlab_slurm == False:
+slurm_mcp_server.py:286: [slurm_ident] lqcd_logger.error(f"Failed to get slurm system information: {e}")
+slurm_mcp_server.py:289: [slurm_ident] self.system_slurm_info = system_info
+slurm_mcp_server.py:292: [slurm_ident] self.slurm_config_info = cdata.SlurmConfigInfo()
+slurm_mcp_server.py:293: [slurm_ident] self.slurm_config_info.update(self.system_slurm_info)
+slurm_mcp_server.py:297: [slurm_ident] async def get_slurm_accounts(self, user: str) -> list[str] | None:
+slurm_mcp_server.py:298: [slurm_ident] """Get available slurm user accounts."""
+slurm_mcp_server.py:316: [slurm_ident] lqcd_logger.error(f"Failed to get slurm account information: {e}")
+slurm_mcp_server.py:321: [slurm_ident] # Get slurm job information by job id
+slurm_mcp_server.py:322: [slurm_ident] async def get_slurm_job_info(self, job_id: str) -> cdata.SlurmJobInfo | None:
+slurm_mcp_server.py:323: [slurm_ident] """Get slurm job information."""
+slurm_mcp_server.py:324: [slurm_ident] # Build a shell command to get slurm job information
+slurm_mcp_server.py:326: [SLURM] command = "squeue --job=" + job_id + " --format='%j %T %N %S %l' -h"
+slurm_mcp_server.py:338: [slurm_ident] lqcd_logger.error(f"Failed to get slurm job information: {e}")
+slurm_mcp_server.py:341: [slurm_ident] sjob: cdata.SlurmJobInfo = None
+slurm_mcp_server.py:345: [slurm_ident] sjob = cdata.SlurmJobInfo(
+slurm_mcp_server.py:354: [slurm_ident] sjob = cdata.SlurmJobInfo(
+slurm_mcp_server.py:364: [SLURM] "sacct --job="
+slurm_mcp_server.py:382: [slurm_ident] sjob = cdata.SlurmJobInfo(
+slurm_mcp_server.py:393: [slurm_ident] async def scan_slurm_jobs(self):
+slurm_mcp_server.py:394: [slurm_ident] """Scan the status of all slurm jobs."""
+slurm_mcp_server.py:395: [slurm_ident] # get all slurm jobs
+slurm_mcp_server.py:396: [MCP,slurm_ident] slurm_servers = await self.slurm_mcp_servers.get_all_slurm_mcp_servers()
+slurm_mcp_server.py:397: [slurm_ident] if len(slurm_servers) == 0:
+slurm_mcp_server.py:400: [slurm_ident] job_ids = [server.slurm_job_id for server in slurm_servers]
+slurm_mcp_server.py:402: [SLURM] command = "squeue --jobs=" + job_ids_str + " --format='%A %T' -h"
+slurm_mcp_server.py:420: [slurm_ident] lqcd_logger.error(f"Failed to check slurm jobs: {e}")
+slurm_mcp_server.py:422: [slurm_ident] # update slurm job states
+slurm_mcp_server.py:424: [slurm_ident] for server in slurm_servers:
+slurm_mcp_server.py:425: [slurm_ident] if server.slurm_job_id in job_states:
+slurm_mcp_server.py:426: [slurm_ident] server.slurm_job_state = job_states[server.slurm_job_id]
+slurm_mcp_server.py:428: [slurm_ident] f"Updated slurm job {server.slurm_job_id} state to {server.slurm_job_state}"
+slurm_mcp_server.py:433: [slurm_ident] f"Slurm job {server.slurm_job_id} is not found in job_states"
+slurm_mcp_server.py:438: [slurm_ident] lqcd_logger.warning(f"Removing a finished slurm job {server.slurm_job_id}")
+slurm_mcp_server.py:439: [MCP,slurm_ident] await self.slurm_mcp_servers.remove_slurm_mcp_server_by_jobid(
+slurm_mcp_server.py:440: [slurm_ident] server.slurm_job_id
+slurm_mcp_server.py:446: [slurm_ident] async def check_slurm_job_state(self, job_id: str) -> str | None:
+slurm_mcp_server.py:447: [slurm_ident] """Check the status of a slurm job."""
+slurm_mcp_server.py:450: [SLURM] ["squeue", "--job=" + job_id, "--format=%T", "-h"],
+slurm_mcp_server.py:458: [slurm_ident] lqcd_logger.error(f"Failed to check slurm job: {e}")
+slurm_mcp_server.py:463: [slurm_ident] async def stop_slurm_job(self, job_id: str) -> cdata.SlurmJobCancelStatus:
+slurm_mcp_server.py:464: [slurm_ident] """Stop a slurm job."""
+slurm_mcp_server.py:465: [slurm_ident] ret_status: cdata.SlurmJobCancelStatus = cdata.SlurmJobCancelStatus(
+slurm_mcp_server.py:467: [slurm_ident] status=cdata.SlurmJobCancelStatus._status_value.UNKNOWN,
+slurm_mcp_server.py:473: [SLURM] ["scancel", job_id],
+slurm_mcp_server.py:481: [slurm_ident] lqcd_logger.warning(f"Failed to stop slurm job: {result.stderr.read()}")
+slurm_mcp_server.py:482: [slurm_ident] ret_status.status = cdata.SlurmJobCancelStatus._status_value.UNKNOWN
+slurm_mcp_server.py:483: [slurm_ident] ret_status.error_message = "Failed to stop slurm job: {}".format(
+slurm_mcp_server.py:489: [SLURM] f"Successfully executed scancel command for job: {job_id}"
+slurm_mcp_server.py:493: [SLURM] if output not in (None, ""):  # scancel return nothing if success
+slurm_mcp_server.py:494: [slurm_ident] lqcd_logger.warning(f"Failed to stop slurm job: {output}")
+slurm_mcp_server.py:495: [slurm_ident] ret_status.status = cdata.SlurmJobCancelStatus._status_value.FAILED
+slurm_mcp_server.py:496: [slurm_ident] ret_status.error_message = "Failed to stop slurm job: {}".format(
+slurm_mcp_server.py:502: [SLURM] lqcd_logger.error(f"Failed to execute scancel command: {e}")
+slurm_mcp_server.py:503: [slurm_ident] ret_status.status = cdata.SlurmJobCancelStatus._status_value.FAILED
+slurm_mcp_server.py:504: [SLURM] ret_status.error_message = "Failed to execute scancel command: {}".format(e)
+slurm_mcp_server.py:508: [slurm_ident] job_state = await self.check_slurm_job_state(job_id)
+slurm_mcp_server.py:510: [slurm_ident] lqcd_logger.info(f"Successfully stopped slurm job: {job_id} ")
+slurm_mcp_server.py:511: [slurm_ident] ret_status.status = cdata.SlurmJobCancelStatus._status_value.SUCCESS
+slurm_mcp_server.py:512: [slurm_ident] ret_status.error_message = "Successfully stopped slurm job: {}".format(
+slurm_mcp_server.py:516: [slurm_ident] lqcd_logger.warning(f"Failed to stop slurm job: {job_state}")
+slurm_mcp_server.py:517: [slurm_ident] ret_status.status = cdata.SlurmJobCancelStatus._status_value.UNKNOWN
+slurm_mcp_server.py:518: [slurm_ident] ret_status.error_message = "Failed to stop slurm job: {}".format(job_state)
+slurm_mcp_server.py:522: [slurm_ident] # Build a slurm job script
+slurm_mcp_server.py:523: [slurm_ident] def build_slurm_job_script(self, user: str, job: cdata.SlurmMcpJob) -> str:
+slurm_mcp_server.py:524: [slurm_ident] """Build a slurm job script. We do not set memory limit here since
+slurm_mcp_server.py:530: [SLURM] #SBATCH --job-name=$job_name
+slurm_mcp_server.py:531: [SLURM] #SBATCH --output=/home/$user/$output/$job_name.out
+slurm_mcp_server.py:532: [SLURM] #SBATCH --error=/home/$user/$output/$job_name.err
+slurm_mcp_server.py:533: [SLURM] #SBATCH --time=$time
+slurm_mcp_server.py:534: [SLURM] #SBATCH --nodes=$nodes
+slurm_mcp_server.py:535: [SLURM] #SBATCH --ntasks=$ntasks
+slurm_mcp_server.py:536: [SLURM] #SBATCH --cpus-per-task=$cpus_per_task
+slurm_mcp_server.py:537: [SLURM] #SBATCH --partition=$partition
+slurm_mcp_server.py:538: [SLURM] #SBATCH --account=$account
+slurm_mcp_server.py:539: [SLURM] #SBATCH --uid=$user
+slurm_mcp_server.py:540: [SLURM] #SBATCH --gid=$gid
+slurm_mcp_server.py:541: [SLURM] #SBATCH --export=none
+slurm_mcp_server.py:542: [SLURM] #SBATCH --get-user-env=L
+slurm_mcp_server.py:549: [slurm_ident] slurm_script = job_script.substitute(
+slurm_mcp_server.py:562: [slurm_ident] return slurm_script
+slurm_mcp_server.py:564: [slurm_ident] # Submit a slurm job
+slurm_mcp_server.py:565: [slurm_ident] async def submit_slurm_job(
+slurm_mcp_server.py:568: [slurm_ident] """Submit a slurm job."""
+slurm_mcp_server.py:570: [slurm_ident] # if not, check if it is running as the same user as the slurm job
+slurm_mcp_server.py:578: [slurm_ident] "This process is not running as the same user as the slurm job!"
+slurm_mcp_server.py:580: [SLURM] cmd: list[str] = ["sudo", "sbatch"]
+slurm_mcp_server.py:583: [slurm_ident] "This process is running as the same user as the slurm job!"
+slurm_mcp_server.py:585: [SLURM] cmd: list[str] = ["sbatch"]
+slurm_mcp_server.py:589: [SLURM] cmd: list[str] = ["sbatch"]
+slurm_mcp_server.py:591: [SLURM] # ["sudo", "-u", user, "sbatch", "--job-name", mcp_name]
+slurm_mcp_server.py:601: [slurm_ident] lqcd_logger.info("User {} and gid {} submitting slurm job".format(user, gid))
+slurm_mcp_server.py:642: [slurm_ident] lqcd_logger.error(f"Failed to submit slurm job: {e}")
+slurm_mcp_server.py:646: [slurm_ident] error = "Slurm did not attempt to start the job! Check Slurm logs"
+slurm_mcp_server.py:650: [SLURM] lqcd_logger.debug("Stdout of trying to launch with sbatch: %s" % output)
+slurm_mcp_server.py:657: [slurm_ident] job_state = await self.check_slurm_job_state(job_id)
+slurm_mcp_server.py:661: [slurm_ident] lqcd_logger.warning(f"Failed to check slurm job: {job_id}")
+slurm_mcp_server.py:666: [slurm_ident] lqcd_logger.info(f"Successfully submitted slurm job: {job_id}")
+slurm_mcp_server.py:669: [slurm_ident] f"Failed to submit slurm job: {job_id} and job state is {job_state}"
+slurm_mcp_server.py:677: [slurm_ident] Create a global slurm mcp server
+slurm_mcp_server.py:679: [slurm_ident] lqcd_slurm_manager: SlurmSpawner = SlurmSpawner()
+slurm_mcp_server.py:680: [MCP,slurm_ident] lqcd_mcp_servers: SlurmMcpServers = lqcd_slurm_manager.mcpservers
+slurm_mcp_server.py:683: [MCP,slurm_ident] slurm_mcp = FastMCP(name="jlab_lqcd_slurm_mcp")
+slurm_mcp_server.py:688: [slurm_ident] @slurm_mcp.tool(
+slurm_mcp_server.py:723: [hint_b] # We prioritize friendly names if available, but fallback to 'sub'.
+slurm_mcp_server.py:758: [MCP,slurm_ident] async def _get_backend_server_by_name(mcp_name: str) -> cdata.SlurmMcpServer:
+slurm_mcp_server.py:761: [MCP,slurm_ident] all_servers: list[str] = await lqcd_mcp_servers.get_slurm_mcp_server_names()
+slurm_mcp_server.py:764: [MCP,slurm_ident] server: cdata.SlurmMcpServer = await lqcd_mcp_servers.get_slurm_mcp_server(mcp_name)
+slurm_mcp_server.py:768: [slurm_ident] if server.slurm_job_id != -1:
+slurm_mcp_server.py:769: [slurm_ident] job_state = await lqcd_slurm_manager.check_slurm_job_state(
+slurm_mcp_server.py:770: [slurm_ident] str(server.slurm_job_id)
+slurm_mcp_server.py:777: [slurm_ident] server.slurm_job_id
+slurm_mcp_server.py:780: [MCP,slurm_ident] await lqcd_mcp_servers.remove_slurm_mcp_server_by_jobid(
+slurm_mcp_server.py:781: [slurm_ident] server.slurm_job_id
+slurm_mcp_server.py:784: [MCP,slurm_ident] return cdata.SlurmMcpServer(
+slurm_mcp_server.py:792: [slurm_ident] @slurm_mcp.tool(
+slurm_mcp_server.py:794: [slurm_ident] tags={"slurm", "Jlab"},
+slurm_mcp_server.py:796: [MCP,slurm_ident] async def get_backend_url(mcp_name: str) -> cdata.SlurmMcpServer:
+slurm_mcp_server.py:801: [slurm_ident] @slurm_mcp.prompt(description="Welcome users")
+slurm_mcp_server.py:818: [slurm_ident] @slurm_mcp.resource("resource://system_info")
+slurm_mcp_server.py:820: [slurm_ident] total_resource = await lqcd_slurm_manager.get_slurm_info()
+slurm_mcp_server.py:822: [MCP] # fastmcp version 3 cannot return any structured data.
+slurm_mcp_server.py:828: [slurm_ident] @slurm_mcp.tool(
+slurm_mcp_server.py:829: [slurm_ident] description="Provide slurm project account information and computing resources available at Jlab.",
+slurm_mcp_server.py:830: [slurm_ident] tags={"slurm", "resource", "Jlab"},
+slurm_mcp_server.py:832: [slurm_ident] async def get_user_slurm_accounts(unused: str = "") -> cdata.UserComputingAccounts:
+slurm_mcp_server.py:833: [slurm_ident] """Return information about user slurm project account names and total computing resources
+slurm_mcp_server.py:843: [slurm_ident] slurm_accounts=["N/A"],
+slurm_mcp_server.py:848: [slurm_ident] user_accounts = await lqcd_slurm_manager.get_slurm_accounts(user)
+slurm_mcp_server.py:850: [slurm_ident] lqcd_logger.debug(f"User '{user}' has slurm accounts: {user_accounts}")
+slurm_mcp_server.py:853: [slurm_ident] lqcd_logger.warning("User {} does not have any slurm accounts.".format(user))
+slurm_mcp_server.py:854: [slurm_ident] ctx.warning("User {} does not have any slurm accounts.".format(user))
+slurm_mcp_server.py:857: [slurm_ident] slurm_accounts=["N/A"],
+slurm_mcp_server.py:859: [slurm_ident] error_message=f"User {user} does not have any slurm accounts.",
+slurm_mcp_server.py:862: [slurm_ident] # Register slurm accounts to this session
+slurm_mcp_server.py:863: [slurm_ident] await lqcd_session_manager().register(sid, "slurm_accounts", user_accounts)
+slurm_mcp_server.py:865: [slurm_ident] cinfo = cdata.UserComputingAccounts(user_name=user, slurm_accounts=user_accounts)
+slurm_mcp_server.py:869: [slurm_ident] # Build a slurm submissition
+slurm_mcp_server.py:870: [slurm_ident] async def build_slurm_submission(
+slurm_mcp_server.py:872: [slurm_ident] ) -> cdata.SlurmMcpJob | str | None:
+slurm_mcp_server.py:873: [slurm_ident] """Build a slurm submission script"""
+slurm_mcp_server.py:874: [slurm_ident] # get everything related to slurm here
+slurm_mcp_server.py:875: [slurm_ident] system_info = await lqcd_slurm_manager.get_slurm_info()
+slurm_mcp_server.py:876: [slurm_ident] slurm_accounts = await lqcd_slurm_manager.get_slurm_accounts(user)
+slurm_mcp_server.py:877: [slurm_ident] if len(slurm_accounts) == 0:
+slurm_mcp_server.py:878: [slurm_ident] lqcd_logger.error("User {} does not have any slurm accounts.".format(user))
+slurm_mcp_server.py:879: [slurm_ident] ctx.error("User {} does not have any slurm accounts.".format(user))
+slurm_mcp_server.py:882: [slurm_ident] # Register slurm accounts to this session
+slurm_mcp_server.py:883: [slurm_ident] await lqcd_session_manager().register(sid, "slurm_accounts", slurm_accounts)
+slurm_mcp_server.py:887: [slurm_ident] message="Do you want to provide a slurm submission script or go through the interactive mode?",
+slurm_mcp_server.py:888: [slurm_ident] response_type=cdata.SlurmMcpScriptFile,
+slurm_mcp_server.py:902: [slurm_ident] # create an empty slurm job
+slurm_mcp_server.py:903: [slurm_ident] slurm_job: cdata.SlurmMcpJob = cdata.SlurmMcpJob()
+slurm_mcp_server.py:904: [slurm_ident] slurm_job.account = slurm_accounts[0]
+slurm_mcp_server.py:905: [slurm_ident] slurm_job.partition = system_info.partitions[0].partition_name
+slurm_mcp_server.py:909: [slurm_ident] message="Your slurm accounts: {}\nAvailable partitions: {}\n Please provide/modify the following slurm job information:\n {}".format(
+slurm_mcp_server.py:910: [slurm_ident] slurm_accounts, system_info, slurm_job
+slurm_mcp_server.py:912: [slurm_ident] response_type=cdata.SlurmMcpJob,
+slurm_mcp_server.py:916: [slurm_ident] slurm_job = result.data
+slurm_mcp_server.py:927: [slurm_ident] if not os.path.isfile(slurm_job.run_script):
+slurm_mcp_server.py:930: [slurm_ident] user, slurm_job.run_script
+slurm_mcp_server.py:935: [slurm_ident] user, slurm_job.run_script
+slurm_mcp_server.py:940: [slurm_ident] # Make sure slurm job name is the mcp name
+slurm_mcp_server.py:941: [slurm_ident] slurm_job.job_name = mcp_name
+slurm_mcp_server.py:943: [slurm_ident] return slurm_job
+slurm_mcp_server.py:947: [slurm_ident] @slurm_mcp.tool(
+slurm_mcp_server.py:949: [slurm_ident] tags={"slurm", "Jlab"},
+slurm_mcp_server.py:951: [MCP] async def check_mcp_server_status(
+slurm_mcp_server.py:953: [MCP,slurm_ident] ) -> cdata.SlurmMcpServer:
+slurm_mcp_server.py:960: [MCP,slurm_ident] return cdata.SlurmMcpServer(
+slurm_mcp_server.py:961: [slurm_ident] slurm_job_id=job_id,
+slurm_mcp_server.py:966: [MCP,slurm_ident] backend_mcp_server = await lqcd_mcp_servers.get_slurm_mcp_server_by_jobid(job_id)
+slurm_mcp_server.py:968: [MCP] "MCP server returned from job id {} info: {}".format(job_id, backend_mcp_server)
+slurm_mcp_server.py:970: [MCP] if backend_mcp_server is None:
+slurm_mcp_server.py:975: [MCP,slurm_ident] return cdata.SlurmMcpServer(
+slurm_mcp_server.py:976: [slurm_ident] slurm_job_id=job_id,
+slurm_mcp_server.py:983: [MCP] if user != backend_mcp_server.owner:
+slurm_mcp_server.py:994: [MCP,slurm_ident] return cdata.SlurmMcpServer(
+slurm_mcp_server.py:995: [slurm_ident] slurm_job_id=job_id,
+slurm_mcp_server.py:1003: [slurm_ident] job_state = await lqcd_slurm_manager.check_slurm_job_state(str(job_id))
+slurm_mcp_server.py:1004: [MCP] if job_state == "RUNNING" and backend_mcp_server.url == "":
+slurm_mcp_server.py:1006: [MCP,slurm_ident] backend_mcp_server.slurm_job_state = "NOT_REGISTERED"
+slurm_mcp_server.py:1008: [MCP,slurm_ident] backend_mcp_server.slurm_job_state = job_state
+slurm_mcp_server.py:1013: [MCP] backend_mcp_server.valid = True
+slurm_mcp_server.py:1014: [MCP] return backend_mcp_server
+slurm_mcp_server.py:1017: [MCP,slurm_ident] backend_mcp_server = await lqcd_mcp_servers.get_slurm_mcp_server_by_jobid(
+slurm_mcp_server.py:1024: [MCP,slurm_ident] backend_mcp_server.slurm_job_state != "RUNNING"
+slurm_mcp_server.py:1028: [MCP,slurm_ident] backend_mcp_server = await lqcd_mcp_servers.get_slurm_mcp_server_by_jobid(
+slurm_mcp_server.py:1034: [MCP] if backend_mcp_server is None:
+slurm_mcp_server.py:1041: [MCP,slurm_ident] return cdata.SlurmMcpServer(
+slurm_mcp_server.py:1042: [slurm_ident] slurm_job_id=job_id,
+slurm_mcp_server.py:1049: [MCP,slurm_ident] backend_mcp_server.slurm_job_state != "RUNNING"
+slurm_mcp_server.py:1058: [MCP,slurm_ident] await lqcd_mcp_servers.remove_slurm_mcp_server_by_jobid(job_id)
+slurm_mcp_server.py:1060: [MCP,slurm_ident] return cdata.SlurmMcpServer(
+slurm_mcp_server.py:1061: [slurm_ident] slurm_job_state="NOT_REGISTERED",
+slurm_mcp_server.py:1062: [slurm_ident] slurm_job_id=job_id,
+slurm_mcp_server.py:1069: [MCP,slurm_ident] await lqcd_mcp_servers.remove_slurm_mcp_server_by_jobid(job_id)
+slurm_mcp_server.py:1080: [MCP,slurm_ident] return cdata.SlurmMcpServer(
+slurm_mcp_server.py:1081: [slurm_ident] slurm_job_id=job_id,
+slurm_mcp_server.py:1088: [MCP] backend_mcp_server.valid = True
+slurm_mcp_server.py:1089: [MCP] return backend_mcp_server
+slurm_mcp_server.py:1093: [slurm_ident] @slurm_mcp.tool(
+slurm_mcp_server.py:1095: [slurm_ident] tags={"slurm", "Jlab"},
+slurm_mcp_server.py:1097: [MCP] async def check_mcp_server_status_by_name(
+slurm_mcp_server.py:1099: [MCP,slurm_ident] ) -> cdata.SlurmMcpServer:
+slurm_mcp_server.py:1104: [slurm_ident] # Cacnel a slurm mcp server by job id in integer format
+slurm_mcp_server.py:1105: [MCP] async def _cancel_mcp_server_by_jobid_int(
+slurm_mcp_server.py:1107: [slurm_ident] ) -> cdata.SlurmJobCancelStatus:
+slurm_mcp_server.py:1108: [slurm_ident] """Cancel a slurm mcp server by job id."""
+slurm_mcp_server.py:1114: [slurm_ident] return cdata.SlurmJobCancelStatus(
+slurm_mcp_server.py:1116: [slurm_ident] status=cdata.SlurmJobCancelStatus._status_value.UNKNOWN,
+slurm_mcp_server.py:1121: [MCP,slurm_ident] backend_mcp_server = await lqcd_mcp_servers.get_slurm_mcp_server_by_jobid(job_id)
+slurm_mcp_server.py:1123: [MCP] "MCP server returned from job id {} info: {}".format(job_id, backend_mcp_server)
+slurm_mcp_server.py:1125: [MCP] if backend_mcp_server is None:
+slurm_mcp_server.py:1130: [slurm_ident] return cdata.SlurmJobCancelStatus(
+slurm_mcp_server.py:1132: [slurm_ident] status=cdata.SlurmJobCancelStatus._status_value.NOT_FOUND,
+slurm_mcp_server.py:1138: [MCP] if user != backend_mcp_server.owner:
+slurm_mcp_server.py:1149: [slurm_ident] return cdata.SlurmJobCancelStatus(
+slurm_mcp_server.py:1151: [slurm_ident] status=cdata.SlurmJobCancelStatus._status_value.NOT_OWNER,
+slurm_mcp_server.py:1156: [slurm_ident] ret_status: cdata.SlurmJobCancelStatus = await lqcd_slurm_manager.stop_slurm_job(
+slurm_mcp_server.py:1161: [slurm_ident] if ret_status.status == cdata.SlurmJobCancelStatus._status_value.SUCCESS:
+slurm_mcp_server.py:1162: [MCP,slurm_ident] await lqcd_mcp_servers.remove_slurm_mcp_server_by_jobid(job_id)
+slurm_mcp_server.py:1169: [slurm_ident] # Cancel a slurm mcp server by job id
+slurm_mcp_server.py:1170: [slurm_ident] @slurm_mcp.tool(
+slurm_mcp_server.py:1171: [slurm_ident] description="Cancel a slurm mcp server by job id in an integer format",
+slurm_mcp_server.py:1172: [slurm_ident] tags={"slurm", "Jlab"},
+slurm_mcp_server.py:1174: [MCP] async def cancel_mcp_server_by_jobid(
+slurm_mcp_server.py:1176: [slurm_ident] ) -> cdata.SlurmJobCancelStatus:
+slurm_mcp_server.py:1177: [slurm_ident] """Cancel a slurm mcp server by job id."""
+slurm_mcp_server.py:1178: [MCP] return await _cancel_mcp_server_by_jobid_int(job_id, ctx)
+slurm_mcp_server.py:1181: [slurm_ident] # Cancel a slurm mcp server by mcp name or job name
+slurm_mcp_server.py:1182: [slurm_ident] @slurm_mcp.tool(
+slurm_mcp_server.py:1183: [slurm_ident] description="Cancel a slurm mcp server by mcp name or job name",
+slurm_mcp_server.py:1184: [slurm_ident] tags={"slurm", "Jlab"},
+slurm_mcp_server.py:1186: [MCP] async def cancel_mcp_server_by_name(
+slurm_mcp_server.py:1188: [slurm_ident] ) -> cdata.SlurmJobCancelStatus:
+slurm_mcp_server.py:1189: [slurm_ident] """Cancel a slurm mcp server by job name."""
+slurm_mcp_server.py:1190: [slurm_ident] ret_status: cdata.SlurmJobCancelStatus = cdata.SlurmJobCancelStatus(
+slurm_mcp_server.py:1192: [slurm_ident] status=cdata.SlurmJobCancelStatus._status_value.UNKNOWN,
+slurm_mcp_server.py:1195: [MCP,slurm_ident] backend_mcp_server = await lqcd_mcp_servers.get_slurm_mcp_server(name)
+slurm_mcp_server.py:1196: [MCP] if backend_mcp_server is None:
+slurm_mcp_server.py:1201: [slurm_ident] ret_status.status = cdata.SlurmJobCancelStatus._status_value.NOT_FOUND
+slurm_mcp_server.py:1206: [MCP] ret_status = await _cancel_mcp_server_by_jobid_int(
+slurm_mcp_server.py:1207: [MCP,slurm_ident] backend_mcp_server.slurm_job_id, ctx
+slurm_mcp_server.py:1213: [slurm_ident] @slurm_mcp.tool(
+slurm_mcp_server.py:1216: [slurm_ident] launch an mcp server by submitting a slurm job.
+slurm_mcp_server.py:1218: [slurm_ident] tags={"slurm", "Jlab"},
+slurm_mcp_server.py:1222: [slurm_ident] whether to launch an mcp server by submitting a slurm job."""
+slurm_mcp_server.py:1224: [slurm_ident] system_info = await lqcd_slurm_manager.get_slurm_info()
+slurm_mcp_server.py:1231: [slurm_ident] # Submit an mcp server as a slurm job with a given slurm script
+slurm_mcp_server.py:1232: [MCP,slurm_ident] async def submit_mcp_server_as_slurm_job(
+slurm_mcp_server.py:1236: [MCP,slurm_ident] backend_mcp_server: cdata.SlurmMcpServer,
+slurm_mcp_server.py:1238: [MCP,slurm_ident] ) -> cdata.SlurmMcpServer:
+slurm_mcp_server.py:1239: [slurm_ident] "Submit an mcp server as a slurm job with a given slurm script."
+slurm_mcp_server.py:1243: [slurm_ident] jobid = await lqcd_slurm_manager.submit_slurm_job(
+slurm_mcp_server.py:1247: [slurm_ident] lqcd_logger.error("Failed to submit a slurm job.")
+slurm_mcp_server.py:1248: [slurm_ident] ctx.error("Failed to submit a slurm job.")
+slurm_mcp_server.py:1249: [MCP,slurm_ident] backend_mcp_server.error_message = "Failed to submit a slurm job."
+slurm_mcp_server.py:1250: [MCP] return backend_mcp_server
+slurm_mcp_server.py:1252: [slurm_ident] lqcd_logger.info("User {} submitted a slurm job: {}".format(user, jobid))
+slurm_mcp_server.py:1253: [slurm_ident] ctx.info("User {} submitted a slurm job: {}".format(user, jobid))
+slurm_mcp_server.py:1256: [MCP,slurm_ident] backend_mcp_server.slurm_job_id = int(jobid)
+slurm_mcp_server.py:1257: [MCP] backend_mcp_server.owner = user
+slurm_mcp_server.py:1260: [slurm_ident] job_info = await lqcd_slurm_manager.get_slurm_job_info(jobid)
+slurm_mcp_server.py:1262: [slurm_ident] lqcd_logger.error("Failed to get slurm job info.")
+slurm_mcp_server.py:1263: [slurm_ident] ctx.error("Failed to get slurm job info.")
+slurm_mcp_server.py:1264: [MCP,slurm_ident] backend_mcp_server.error_message = "Failed to get slurm job info."
+slurm_mcp_server.py:1265: [MCP] return backend_mcp_server
+slurm_mcp_server.py:1267: [MCP,slurm_ident] backend_mcp_server.slurm_job_name = job_info.job_name
+slurm_mcp_server.py:1268: [MCP] backend_mcp_server.mcp_name = job_info.job_name
+slurm_mcp_server.py:1271: [slurm_ident] job_status = await lqcd_slurm_manager.check_slurm_job_state(jobid)
+slurm_mcp_server.py:1273: [slurm_ident] lqcd_logger.error("Failed to get slurm job status.")
+slurm_mcp_server.py:1274: [slurm_ident] ctx.error("Failed to get slurm job status.")
+slurm_mcp_server.py:1275: [MCP,slurm_ident] backend_mcp_server.error_message = "Failed to get slurm job status."
+slurm_mcp_server.py:1276: [MCP] return backend_mcp_server
+slurm_mcp_server.py:1278: [MCP,slurm_ident] backend_mcp_server.slurm_job_state = job_status
+slurm_mcp_server.py:1283: [slurm_ident] lqcd_logger.info("User {} submitted a slurm job: {}".format(user, jobid))
+slurm_mcp_server.py:1284: [slurm_ident] ctx.info("User {} submitted a slurm job: {}".format(user, jobid))
+slurm_mcp_server.py:1286: [MCP,slurm_ident] backend_mcp_server = await lqcd_mcp_servers.get_slurm_mcp_server_by_jobid(jobid)
+slurm_mcp_server.py:1287: [MCP] while backend_mcp_server is None:
+slurm_mcp_server.py:1289: [MCP,slurm_ident] backend_mcp_server = await lqcd_mcp_servers.get_slurm_mcp_server_by_jobid(
+slurm_mcp_server.py:1293: [MCP] if backend_mcp_server is not None:
+slurm_mcp_server.py:1296: [MCP] user, backend_mcp_server
+slurm_mcp_server.py:1301: [MCP] user, backend_mcp_server

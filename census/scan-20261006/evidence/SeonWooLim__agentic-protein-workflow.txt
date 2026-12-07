@@ -1,0 +1,58 @@
+examples/test_remote_submit.py:20: [MCP] sys.path.insert(0, "mcp_servers")
+mcp_servers/analysis_server.py:8: [MCP] python mcp_servers/analysis_server.py
+mcp_servers/analysis_server.py:15: [MCP] from mcp.server.fastmcp import FastMCP
+mcp_servers/analysis_server.py:18: [MCP] mcp = FastMCP("analysis")
+mcp_servers/analysis_server.py:21: [MCP] @mcp.tool()
+mcp_servers/analysis_server.py:72: [MCP] @mcp.tool()
+mcp_servers/hpc_server.py:1: [slurm_ident] """MCP server: pluggable MD job backend (on-prem HPC Slurm | Colab/local).
+mcp_servers/hpc_server.py:5: [SLURM] backend="hpc"    -> Slurm `sbatch` on an on-prem cluster  (operation story)
+mcp_servers/hpc_server.py:14: [MCP] python mcp_servers/hpc_server.py
+mcp_servers/hpc_server.py:26: [MCP] from mcp.server.fastmcp import FastMCP
+mcp_servers/hpc_server.py:33: [slurm_ident] SLURM_PARTITION = os.environ.get("APW_SLURM_PARTITION", "l40sq")
+mcp_servers/hpc_server.py:34: [slurm_ident] SLURM_NODE = os.environ.get("APW_SLURM_NODE", "")  # e.g. iREMB-C-08
+mcp_servers/hpc_server.py:42: [hint_c] # GROMACS comes from the system module (confirmed available on iREMB), not conda
+mcp_servers/hpc_server.py:62: [slurm_ident] # Slurm cluster (iREMB-6) is a SEPARATE host → its own remote channel
+mcp_servers/hpc_server.py:63: [slurm_ident] SLURM_REMOTE_CMD = os.environ.get("APW_SLURM_REMOTE_CMD", "")  # e.g. "ssh -p 60026 -o BatchMode=yes <user>@<slurm-host>"
+mcp_servers/hpc_server.py:64: [slurm_ident] SLURM_REMOTE_WORKDIR = os.environ.get("APW_SLURM_REMOTE_WORKDIR", "/scratch/<user>")
+mcp_servers/hpc_server.py:66: [MCP] mcp = FastMCP("hpc")
+mcp_servers/hpc_server.py:82: [slurm_ident] cluster passes its own (REMOTE_CMD for PBS, SLURM_REMOTE_CMD for Slurm).
+mcp_servers/hpc_server.py:94: [slurm_ident] def _submit_slurm(deffnm: str, work: Path, run_tag: str) -> dict:
+mcp_servers/hpc_server.py:95: [SLURM] """Submit an sbatch job locally or on iREMB-6 via APW_SLURM_REMOTE_CMD.
+mcp_servers/hpc_server.py:100: [SLURM] node_line = f"#SBATCH -w {SLURM_NODE}\n" if SLURM_NODE else ""
+mcp_servers/hpc_server.py:101: [slurm_ident] base = SLURM_REMOTE_WORKDIR if SLURM_REMOTE_CMD else str(work)
+mcp_servers/hpc_server.py:105: [SLURM] "#SBATCH -N 1\n"
+mcp_servers/hpc_server.py:106: [SLURM] "#SBATCH --ntasks-per-node=1\n"
+mcp_servers/hpc_server.py:107: [SLURM] "#SBATCH --cpus-per-task=8\n"
+mcp_servers/hpc_server.py:108: [SLURM] "#SBATCH --gres=gpu:1\n"
+mcp_servers/hpc_server.py:109: [SLURM] f"#SBATCH --partition={SLURM_PARTITION}\n"
+mcp_servers/hpc_server.py:111: [SLURM] f"#SBATCH --job-name {deffnm}\n"
+mcp_servers/hpc_server.py:112: [SLURM] "#SBATCH --output=slurm-%x.%J.out\n\n"
+mcp_servers/hpc_server.py:118: [SLURM] "srun singularity exec --nv -B /scratch:/scratch "
+mcp_servers/hpc_server.py:122: [slurm_ident] if SLURM_REMOTE_CMD:
+mcp_servers/hpc_server.py:123: [SLURM] # submit on iREMB-6: pipe the script to `sbatch` over ssh stdin
+mcp_servers/hpc_server.py:124: [slurm_ident] res = _remote_run(SLURM_REMOTE_CMD,
+mcp_servers/hpc_server.py:125: [SLURM] f"cd {SLURM_REMOTE_WORKDIR} && sbatch",
+mcp_servers/hpc_server.py:128: [SLURM] script = work / f"{deffnm}.sbatch"
+mcp_servers/hpc_server.py:130: [SLURM] res = subprocess.run(["sbatch", str(script)], cwd=str(work),
+mcp_servers/hpc_server.py:134: [SLURM] # sbatch prints "Submitted batch job 12345"
+mcp_servers/hpc_server.py:217: [slurm_ident] _BACKENDS = {"slurm": _submit_slurm, "pbs": _submit_pbs, "colab": _submit_colab}
+mcp_servers/hpc_server.py:218: [slurm_ident] _BACKENDS["hpc"] = _submit_slurm  # friendly alias for the Slurm/L40s cluster
+mcp_servers/hpc_server.py:221: [MCP] @mcp.tool()
+mcp_servers/hpc_server.py:228: [SLURM] backend: "slurm"/"hpc" (sbatch, L40s), "pbs" (qsub, idle iREMB nodes),
+mcp_servers/hpc_server.py:240: [slurm_ident] remote = (SLURM_REMOTE_CMD if backend in ("slurm", "hpc")
+mcp_servers/hpc_server.py:258: [MCP] @mcp.tool()
+mcp_servers/hpc_server.py:283: [MCP] @mcp.tool()
+mcp_servers/hpc_server.py:291: [slurm_ident] if backend in ("slurm", "hpc"):
+mcp_servers/hpc_server.py:292: [slurm_ident] # routed through APW_SLURM_REMOTE_CMD (iREMB-6) when set
+mcp_servers/hpc_server.py:293: [SLURM] q = _remote_run(SLURM_REMOTE_CMD, f"squeue -j {sid} -h -o %T")
+mcp_servers/openmm_server.py:4: [SLURM] OpenMM runs entirely inside this Python process via its API — no sbatch/qsub —
+mcp_servers/openmm_server.py:12: [MCP] python mcp_servers/openmm_server.py
+mcp_servers/openmm_server.py:19: [MCP] from mcp.server.fastmcp import FastMCP
+mcp_servers/openmm_server.py:22: [MCP] mcp = FastMCP("openmm")
+mcp_servers/openmm_server.py:36: [MCP] @mcp.tool()
+mcp_servers/openmm_server.py:47: [MCP] @mcp.tool()
+mcp_servers/structure_server.py:7: [MCP] python mcp_servers/structure_server.py
+mcp_servers/structure_server.py:15: [MCP] from mcp.server.fastmcp import FastMCP
+mcp_servers/structure_server.py:20: [MCP] mcp = FastMCP("structure")
+mcp_servers/structure_server.py:23: [MCP] @mcp.tool()
+mcp_servers/structure_server.py:50: [MCP] @mcp.tool()

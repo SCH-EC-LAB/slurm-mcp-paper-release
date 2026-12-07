@@ -1,0 +1,600 @@
+src/srunx/__init__.py:1: [slurm_ident] """srunx - Python library for SLURM job management."""
+src/srunx/__init__.py:8: [slurm_ident] __description__ = "Python library for SLURM workload manager integration"
+src/srunx/__init__.py:45: [slurm_ident] from srunx.slurm.local import (
+src/srunx/__init__.py:47: [slurm_ident] Slurm,
+src/srunx/__init__.py:56: [slurm_ident] "Slurm",
+src/srunx/callbacks.py:23: [slurm_ident] """Called when a job is submitted to SLURM.
+src/srunx/callbacks.py:107: [slurm_ident] drive submission through :class:`~srunx.slurm.local.Slurm` + the
+src/srunx/cli/_helpers/debug_callback.py:1: [slurm_ident] """Debug callback that pretty-prints the rendered SLURM script on submit."""
+src/srunx/cli/_helpers/debug_callback.py:23: [slurm_ident] """Callback to display rendered SLURM scripts in debug mode."""
+src/srunx/cli/_helpers/debug_callback.py:29: [slurm_ident] """Display the rendered SLURM script when a job is submitted."""
+src/srunx/cli/_helpers/debug_callback.py:36: [slurm_ident] # full ``Slurm()`` instance — this callback fires from
+src/srunx/cli/_helpers/debug_callback.py:39: [slurm_ident] # Spinning a second Slurm would risk a nested transport
+src/srunx/cli/_helpers/debug_callback.py:41: [slurm_ident] # ``srunx.cli.main.Slurm``.
+src/srunx/cli/_helpers/debug_callback.py:60: [slurm_ident] f"\n[bold blue]🔍 Rendered SLURM Script for Job: {job.name}[/bold blue]"
+src/srunx/cli/_helpers/debug_callback.py:74: [slurm_ident] title=f"[bold cyan]{job.name}.slurm[/bold cyan]",
+src/srunx/cli/_helpers/notification_setup.py:38: [slurm_ident] """Attach an endpoint-backed notification watch to a SLURM job.
+src/srunx/cli/_helpers/notification_setup.py:41: [slurm_ident] job_id: SLURM job id. Must already be recorded in the new state
+src/srunx/cli/_helpers/notification_setup.py:51: [slurm_ident] scheduler_key: ``"local"`` (default) for local SLURM, or
+src/srunx/cli/_helpers/sbatch_helpers.py:1: [SLURM] """Private helpers backing ``srunx sbatch`` (transport dispatch, flag forwarding,
+src/srunx/cli/_helpers/sbatch_helpers.py:2: [hint_c] dry-run sync preview, and the small KEY=VALUE / container-string parsers).
+src/srunx/cli/_helpers/sbatch_helpers.py:4: [SLURM] These were siblings of ``sbatch`` in the old monolithic ``main.py``; they live
+src/srunx/cli/_helpers/sbatch_helpers.py:15: [slurm_ident] import srunx.slurm.local as _slurm_local  # module-level so ``patch("srunx.slurm.local.Slurm")`` intercepts
+src/srunx/cli/_helpers/sbatch_helpers.py:40: [slurm_ident] Local transport keeps the rich ``Slurm.submit`` signature
+src/srunx/cli/_helpers/sbatch_helpers.py:48: [SLURM] the user edits it, preserving their own ``#SBATCH`` directives.
+src/srunx/cli/_helpers/sbatch_helpers.py:49: [SLURM] The per-mount sync lock is held across both rsync and sbatch
+src/srunx/cli/_helpers/sbatch_helpers.py:63: [SLURM] ``sbatch`` command line. Forwarded on all three submit routes
+src/srunx/cli/_helpers/sbatch_helpers.py:66: [SLURM] SLURM treats them as overrides of the script's ``#SBATCH``
+src/srunx/cli/_helpers/sbatch_helpers.py:67: [SLURM] directives, matching real sbatch's precedence.
+src/srunx/cli/_helpers/sbatch_helpers.py:70: [SLURM] remote sbatch command line. It is ``False`` when the user did not
+src/srunx/cli/_helpers/sbatch_helpers.py:71: [SLURM] type ``-J`` on a positional script, so the script's own ``#SBATCH
+src/srunx/cli/_helpers/sbatch_helpers.py:72: [slurm_ident] --job-name`` (or SLURM's default) wins instead of being clobbered
+src/srunx/cli/_helpers/sbatch_helpers.py:88: [slurm_ident] client = _slurm_local.Slurm(callbacks=callbacks)
+src/srunx/cli/_helpers/sbatch_helpers.py:124: [SLURM] # entire sync + sbatch handoff so a concurrent invocation can't
+src/srunx/cli/_helpers/sbatch_helpers.py:137: [SLURM] # phase so a sbatch failure can never wear an "rsync failed"
+src/srunx/cli/_helpers/sbatch_helpers.py:149: [SLURM] # source of truth for the file we're about to ``sbatch``.
+src/srunx/cli/_helpers/sbatch_helpers.py:175: [SLURM] # In-place sbatch failure: surface the underlying message
+src/srunx/cli/_helpers/sbatch_helpers.py:178: [SLURM] raise typer.BadParameter(f"sbatch failed: {exc}") from exc
+src/srunx/cli/_helpers/sbatch_helpers.py:209: [SLURM] """Forward CLI-typed flags to ``sbatch`` for ShellJob mode.
+src/srunx/cli/_helpers/sbatch_helpers.py:216: [SLURM] * ``srunx sbatch script.sh`` — no flag typed, planner default 1.
+src/srunx/cli/_helpers/sbatch_helpers.py:217: [SLURM] * ``srunx sbatch script.sh --nodes 1`` — explicit 1, must
+src/srunx/cli/_helpers/sbatch_helpers.py:218: [SLURM] override any ``#SBATCH --nodes=8`` in the script.
+src/srunx/cli/_helpers/sbatch_helpers.py:219: [SLURM] * ``srunx sbatch script.sh`` with config providing ``work_dir``
+src/srunx/cli/_helpers/sbatch_helpers.py:221: [SLURM] ``#SBATCH --chdir=`` (if any) wins.
+src/srunx/cli/_helpers/sbatch_helpers.py:226: [SLURM] ``log_dir_user`` is passed in separately because the sbatch flag
+src/srunx/cli/_helpers/sbatch_helpers.py:249: [SLURM] # ``--output`` + ``--error`` pair sbatch expects.
+src/srunx/cli/_helpers/sbatch_helpers.py:257: [SLURM] """Extract ``--job-name`` / ``-J`` from one ``#SBATCH`` line's tokens.
+src/srunx/cli/_helpers/sbatch_helpers.py:259: [SLURM] Handles the four sbatch spellings — ``--job-name=X`` / ``--job-name X``
+src/srunx/cli/_helpers/sbatch_helpers.py:261: [slurm_ident] SLURM's last-wins semantics within a directive line). ``None`` when the
+src/srunx/cli/_helpers/sbatch_helpers.py:280: [SLURM] """Return the job name declared by a script's ``#SBATCH`` directives.
+src/srunx/cli/_helpers/sbatch_helpers.py:282: [SLURM] Mirrors ``sbatch``'s own directive scan: read ``#SBATCH`` lines from the
+src/srunx/cli/_helpers/sbatch_helpers.py:286: [slurm_ident,hint_b] — callers fall back to SLURM's default naming.
+src/srunx/cli/_helpers/sbatch_helpers.py:288: [SLURM] Only the job-name option is parsed (not a general ``#SBATCH`` grammar);
+src/srunx/cli/_helpers/sbatch_helpers.py:296: [SLURM] # the remote sbatch reads the bytes); this display-only scan must
+src/srunx/cli/_helpers/sbatch_helpers.py:308: [SLURM] if stripped.startswith("#SBATCH"):
+src/srunx/cli/_helpers/sbatch_helpers.py:310: [SLURM] tokens = shlex.split(stripped[len("#SBATCH") :])
+src/srunx/cli/_helpers/sbatch_helpers.py:315: [slurm_ident] found = name  # last directive wins, matching SLURM
+src/srunx/cli/_helpers/sbatch_helpers.py:319: [SLURM] break  # first executable line ends #SBATCH processing
+src/srunx/cli/_helpers/sbatch_helpers.py:328: [SLURM] Name precedence mirrors ``sbatch``: an explicit CLI ``-J`` wins, else
+src/srunx/cli/_helpers/sbatch_helpers.py:329: [SLURM] the script's own ``#SBATCH --job-name`` / ``-J`` directive, else the
+src/srunx/cli/_helpers/sbatch_helpers.py:330: [SLURM] script's file name (sbatch(1): "The default job name is the name of the
+src/srunx/cli/_helpers/sbatch_helpers.py:332: [SLURM] the scheduler without a post-submit ``squeue`` / ``sacct`` query.
+src/srunx/cli/_helpers/sbatch_helpers.py:334: [SLURM] The second element says whether to place ``--job-name`` on the sbatch
+src/srunx/cli/_helpers/sbatch_helpers.py:337: [slurm_ident] must win. With no directive we inject the resolved name so SLURM agrees
+src/srunx/cli/_helpers/sbatch_helpers.py:339: [slurm_ident] is uploaded to a random ``job_<uuid>.sh`` and SLURM's *default* name
+src/srunx/cli/_helpers/sbatch_helpers.py:351: [SLURM] """Parse a sbatch-style ``--gres=gpu:N`` value into an integer GPU count.
+src/srunx/cli/_helpers/sbatch_helpers.py:355: [slurm_ident] integer. The intent is to accept the most common SLURM convention
+src/srunx/cli/_helpers/sbatch_helpers.py:356: [SLURM] (``--gres=gpu:N``) so ``srunx sbatch`` reads identically to
+src/srunx/cli/_helpers/sbatch_helpers.py:357: [SLURM] ``sbatch``; richer gres forms (``gpu:tesla:2`` etc.) are out of
+src/srunx/cli/_helpers/sbatch_helpers.py:382: [hint_c] def _print_in_place_sync_preview(
+src/srunx/cli/_helpers/sbatch_helpers.py:391: [hint_c] """Show the rsync ``-n -i`` preview for an SSH in-place dry-run.
+src/srunx/cli/_helpers/sbatch_helpers.py:397: [hint_c] coloured line — the preview is best-effort and must never abort
+src/srunx/cli/_helpers/sbatch_helpers.py:398: [hint_c] the larger ``--dry-run`` flow.
+src/srunx/cli/_helpers/sbatch_helpers.py:433: [hint_c] console.print(f"  Sync preview for mount [cyan]{mount.name}[/cyan]:")
+src/srunx/cli/_helpers/sbatch_helpers.py:437: [hint_c] output = sync_mount_by_name(profile, mount.name, dry_run=True)
+src/srunx/cli/_helpers/sbatch_helpers.py:439: [hint_c] console.print(f"    [red]rsync preview failed: {exc}[/red]")
+src/srunx/cli/_helpers/sbatch_passthrough.py:1: [SLURM] """sbatch(1) option table + argv rewrite for ``srunx sbatch``.
+src/srunx/cli/_helpers/sbatch_passthrough.py:3: [SLURM] Reference: SLURM 24.11 ``sbatch(1)``.
+src/srunx/cli/_helpers/sbatch_passthrough.py:5: [SLURM] Verified against a live ``sbatch`` (SLURM 23.11.6) by diffing this table
+src/srunx/cli/_helpers/sbatch_passthrough.py:6: [SLURM] against ``sbatch --help``: zero mismatches on ``takes_value`` and zero on
+src/srunx/cli/_helpers/sbatch_passthrough.py:13: [SLURM] for newer builds: an older sbatch answers "unrecognized option" and stops,
+src/srunx/cli/_helpers/sbatch_passthrough.py:17: [slurm_ident] with ``int()`` in ``srunx.slurm.clients._ssh_queries`` — ``int("123_4")``
+src/srunx/cli/_helpers/sbatch_passthrough.py:19: [SLURM] mis-tracked by ``squeue``/``history`` once ``--array`` is submitted
+src/srunx/cli/_helpers/sbatch_passthrough.py:25: [SLURM] * :data:`SBATCH_OPTIONS` — sbatch options srunx does not model itself,
+src/srunx/cli/_helpers/sbatch_passthrough.py:30: [SLURM] * :data:`REJECTED_SBATCH_OPTIONS` — sbatch options rejected outright
+src/srunx/cli/_helpers/sbatch_passthrough.py:34: [SLURM] Click parses ``sbatch``'s arguments (:class:`SbatchCommand`). Recognized
+src/srunx/cli/_helpers/sbatch_passthrough.py:35: [SLURM] sbatch spellings are normalized into ``--sbatch-arg=<token>``; srunx's
+src/srunx/cli/_helpers/sbatch_passthrough.py:38: [SLURM] ``sbatch()`` after Click parsing) that enforces the token-format rule
+src/srunx/cli/_helpers/sbatch_passthrough.py:39: [SLURM] (R2.6) and the reject list (R2.5) against the final ``--sbatch-arg``
+src/srunx/cli/_helpers/sbatch_passthrough.py:48: [SLURM] safe; use ``--sbatch-arg=--arr=1-10`` to opt in to an abbreviation
+src/srunx/cli/_helpers/sbatch_passthrough.py:50: [SLURM] for the tokens it is handed, in two places: the reject list (real sbatch
+src/srunx/cli/_helpers/sbatch_passthrough.py:54: [SLURM] ``--sbatch-arg=--arr=1-10`` form above is the advertised way to use an
+src/srunx/cli/_helpers/sbatch_passthrough.py:59: [SLURM] * ``--overlap`` — ``srun``-only; ``sbatch`` has no such option.
+src/srunx/cli/_helpers/sbatch_passthrough.py:62: [SLURM] the sbatch spelling too would collide.
+src/srunx/cli/_helpers/sbatch_passthrough.py:64: [SLURM] completion; sbatch's ``-W``/``--wait`` has the scheduler itself block
+src/srunx/cli/_helpers/sbatch_passthrough.py:65: [SLURM] until the job completes. Different meanings, so the sbatch spelling is
+src/srunx/cli/_helpers/sbatch_passthrough.py:67: [SLURM] (Note: ``--wait-all-nodes`` is a *different* sbatch option — it delays
+src/srunx/cli/_helpers/sbatch_passthrough.py:71: [SLURM] see :func:`rewrite_sbatch_argv`), so ``srunx sbatch -v`` controls
+src/srunx/cli/_helpers/sbatch_passthrough.py:72: [SLURM] srunx's own output, not sbatch's ``-v``/``--verbose``.
+src/srunx/cli/_helpers/sbatch_passthrough.py:83: [SLURM] SBATCH_ARG_OPT = "--sbatch-arg"
+src/srunx/cli/_helpers/sbatch_passthrough.py:87: [SLURM] # ``takes_value`` is True only for options sbatch requires a mandatory
+src/srunx/cli/_helpers/sbatch_passthrough.py:181: [SLURM] #                harmless to sbatch but makes the intent ambiguous, and the
+src/srunx/cli/_helpers/sbatch_passthrough.py:184: [hint_c] #   --test-only  exits 0 without submitting and prints no job ID.
+src/srunx/cli/_helpers/sbatch_passthrough.py:193: [hint_c] "--test-only": None,
+src/srunx/cli/_helpers/sbatch_passthrough.py:201: [SLURM] # Every real sbatch(1) short option that takes a mandatory argument, used
+src/srunx/cli/_helpers/sbatch_passthrough.py:207: [SLURM] # raw cluster passed manually via ``--sbatch-arg=-JQ`` must be decomposed
+src/srunx/cli/_helpers/sbatch_passthrough.py:208: [SLURM] # using real sbatch semantics regardless of which side of the own/table
+src/srunx/cli/_helpers/sbatch_passthrough.py:278: [SLURM] """Rewrite ``sbatch`` argv so recognized native options reach sbatch.
+src/srunx/cli/_helpers/sbatch_passthrough.py:336: [SLURM] # downstream validation / sbatch itself reports the
+src/srunx/cli/_helpers/sbatch_passthrough.py:418: [SLURM] abbreviation is ambiguous (real sbatch errors on those too, so leaving
+src/srunx/cli/_helpers/sbatch_passthrough.py:419: [SLURM] it unresolved and letting sbatch report it is the honest outcome).
+src/srunx/cli/_helpers/sbatch_passthrough.py:460: [SLURM] """Validate ``--sbatch-arg`` values: format (R2.6) then reject list (R2.5).
+src/srunx/cli/_helpers/sbatch_passthrough.py:467: [SLURM] argument. It is needed because srunx models some sbatch options itself
+src/srunx/cli/_helpers/sbatch_passthrough.py:469: [SLURM] :data:`SBATCH_OPTIONS` — yet a raw ``--sbatch-arg=--job-name`` still
+src/srunx/cli/_helpers/sbatch_passthrough.py:470: [SLURM] reaches sbatch, where it takes a mandatory value. Deriving the set from
+src/srunx/cli/_helpers/sbatch_passthrough.py:474: [SLURM] Called once, from ``sbatch()`` after Click parsing, against the final
+src/srunx/cli/_helpers/sbatch_passthrough.py:475: [SLURM] ``--sbatch-arg`` list — whichever combination of rewrite-generated and
+src/srunx/cli/_helpers/sbatch_passthrough.py:482: [SLURM] f"--sbatch-arg value must be a single sbatch option token "
+src/srunx/cli/_helpers/sbatch_passthrough.py:492: [SLURM] f"sbatch option {head!r} is not allowed via --sbatch-arg "
+src/srunx/cli/_helpers/sbatch_passthrough.py:498: [SLURM] # "sbatch will complain" case: sbatch consumes the following
+src/srunx/cli/_helpers/sbatch_passthrough.py:504: [SLURM] # module docstring advertises ``--sbatch-arg=--arr=1-10`` as the
+src/srunx/cli/_helpers/sbatch_passthrough.py:516: [SLURM] f"sbatch option {head!r} requires a value (use {head}=<value>).",
+src/srunx/cli/_helpers/sbatch_passthrough.py:523: [SLURM] f"sbatch option {tok!r} is not allowed via --sbatch-arg "
+src/srunx/cli/_helpers/sbatch_passthrough.py:527: [hint_b] # Same stdin-fallback hazard via the short spelling. Scan from
+src/srunx/cli/_helpers/sbatch_passthrough.py:537: [SLURM] f"sbatch option '-{missing_value_letter}' requires a value "
+src/srunx/cli/_helpers/sbatch_passthrough.py:546: [SLURM] """``sbatch`` Click command with the native-option-passthrough rewrite.
+src/srunx/cli/_helpers/sbatch_passthrough.py:549: [SLURM] raw argv — to rewrite recognized sbatch spellings into
+src/srunx/cli/_helpers/sbatch_passthrough.py:550: [SLURM] ``--sbatch-arg=<token>`` *before* Click's own parser runs. This keeps
+src/srunx/cli/_helpers/state_colors.py:1: [slurm_ident] """Shared SLURM state → Rich colour mapping.
+src/srunx/cli/_helpers/state_colors.py:3: [SLURM] Both ``srunx squeue`` and ``srunx sacct`` colourise the Status / State
+src/srunx/cli/_helpers/state_colors.py:24: [slurm_ident] SLURM_STATE_COLORS: dict[str, str] = {
+src/srunx/cli/_helpers/state_colors.py:48: [hint_b] Unknown states fall back to ``default`` (plain white). Keeps the
+src/srunx/cli/_helpers/state_colors.py:52: [slurm_ident] color = SLURM_STATE_COLORS.get(state, default)
+src/srunx/cli/_helpers/transport_options.py:3: [slurm_ident] Every CLI subcommand that talks to SLURM (``submit`` / ``cancel`` /
+src/srunx/cli/_helpers/transport_options.py:37: [slurm_ident] "Force local SLURM transport (overrides $SRUNX_SSH_PROFILE). "
+src/srunx/cli/_helpers/transport_options.py:54: [SLURM] "real sbatch/squeue/scancel, where -q is the short form of "
+src/srunx/cli/_helpers/transport_options.py:61: [slurm_ident] Real SLURM reserves ``-q`` for ``--qos``; its own short flag for
+src/srunx/cli/commands/jobs/__init__.py:3: [SLURM] Each subcommand lives in its own submodule (``sbatch``, ``squeue``,
+src/srunx/cli/commands/jobs/__init__.py:4: [SLURM] ``scancel``, ``sinfo``, ``gpus``, ``tail``). They are wired into the
+src/srunx/cli/commands/jobs/__init__.py:8: [SLURM] functions. If it did, ``from .sbatch import sbatch`` would rebind the
+src/srunx/cli/commands/jobs/__init__.py:9: [SLURM] package attribute ``sbatch`` from the submodule to the function,
+src/srunx/cli/commands/jobs/__init__.py:10: [SLURM] breaking ``import srunx.cli.commands.jobs.sbatch as jobs_module``
+src/srunx/cli/commands/jobs/gpus.py:19: [slurm_ident] typer.Option("--partition", "-p", help="SLURM partition to query"),
+src/srunx/cli/commands/jobs/gpus.py:32: [SLURM] ``srunx sinfo``. For the native-``sinfo`` partition / state /
+src/srunx/cli/commands/jobs/gpus.py:33: [SLURM] nodelist listing, see ``srunx sinfo``.
+src/srunx/cli/commands/jobs/gpus.py:37: [SLURM] adapter. Local mode keeps the subprocess ``sinfo`` / ``squeue``
+src/srunx/cli/commands/jobs/gpus.py:60: [slurm_ident] from srunx.slurm.clients.ssh import SlurmSSHClient
+src/srunx/cli/commands/jobs/gpus.py:62: [slurm_ident] adapter = cast(SlurmSSHClient, rt.job_ops)
+src/srunx/cli/commands/jobs/sbatch.py:1: [SLURM] """``srunx sbatch`` — submit a SLURM job (script or --wrap)."""
+src/srunx/cli/commands/jobs/sbatch.py:10: [slurm_ident] import srunx.slurm.local as _slurm_local  # noqa: E402,I001 — kept so ``patch("srunx.slurm.local.Slurm")`` intercepts all call sites
+src/srunx/cli/commands/jobs/sbatch.py:17: [hint_c] _print_in_place_sync_preview,
+src/srunx/cli/commands/jobs/sbatch.py:41: [SLURM] def sbatch(
+src/srunx/cli/commands/jobs/sbatch.py:47: [SLURM] "Sbatch script file. Mutually exclusive with --wrap. "
+src/srunx/cli/commands/jobs/sbatch.py:48: [SLURM] "Matches the SLURM ``sbatch <script>`` convention."
+src/srunx/cli/commands/jobs/sbatch.py:57: [slurm_ident] "Run the supplied command line in the SLURM job. "
+src/srunx/cli/commands/jobs/sbatch.py:58: [SLURM] "Equivalent to SLURM's ``sbatch --wrap=...``; mutually "
+src/srunx/cli/commands/jobs/sbatch.py:68: [SLURM] typer.Option("-J", "--job-name", help="Job name (sbatch -J)"),
+src/srunx/cli/commands/jobs/sbatch.py:87: [SLURM] "Generic SLURM resource (sbatch --gres). Currently parses "
+src/srunx/cli/commands/jobs/sbatch.py:122: [slurm_ident] "-p", "--partition", help="SLURM partition to use (e.g., 'gpu', 'cpu')"
+src/srunx/cli/commands/jobs/sbatch.py:154: [hint_c] dry_run: Annotated[
+src/srunx/cli/commands/jobs/sbatch.py:156: [hint_c] typer.Option("--dry-run", help="Show what would be submitted without running"),
+src/srunx/cli/commands/jobs/sbatch.py:186: [slurm_ident] str | None, typer.Option("--template", help="Custom SLURM script template")
+src/srunx/cli/commands/jobs/sbatch.py:193: [SLURM] "Rsync the script's enclosing mount before sbatch. Default "
+src/srunx/cli/commands/jobs/sbatch.py:207: [hint_c] "after confirming the other machine isn't mid-edit. "
+src/srunx/cli/commands/jobs/sbatch.py:221: [SLURM] "Pass one raw sbatch option token through verbatim "
+src/srunx/cli/commands/jobs/sbatch.py:222: [SLURM] "(repeatable). Escape hatch for sbatch options srunx does "
+src/srunx/cli/commands/jobs/sbatch.py:223: [slurm_ident] "not model directly; most native SLURM spellings "
+src/srunx/cli/commands/jobs/sbatch.py:230: [SLURM] """Submit a SLURM job (matches the SLURM ``sbatch`` invocation shape).
+src/srunx/cli/commands/jobs/sbatch.py:234: [SLURM] * ``srunx sbatch script.sh``        — submit a sbatch script (positional)
+src/srunx/cli/commands/jobs/sbatch.py:235: [SLURM] * ``srunx sbatch --wrap "cmd ..."`` — wrap a command line into a job
+src/srunx/cli/commands/jobs/sbatch.py:237: [SLURM] The two are mutually exclusive, mirroring SLURM's own ``sbatch``
+src/srunx/cli/commands/jobs/sbatch.py:240: [slurm_ident] SLURM flags and are surfaced in this command's --help.
+src/srunx/cli/commands/jobs/sbatch.py:243: [SLURM] # ``sbatch <script>`` vs ``sbatch --wrap=...`` semantics).
+src/srunx/cli/commands/jobs/sbatch.py:255: [SLURM] # Validate the final --sbatch-arg list (format R2.6 + reject list
+src/srunx/cli/commands/jobs/sbatch.py:258: [SLURM] # rewrite (main.py registers ``sbatch`` with ``cls=SbatchCommand``).
+src/srunx/cli/commands/jobs/sbatch.py:263: [slurm_ident] # SLURM ``--gres=gpu:N`` overrides ``--gpus-per-node`` so callers
+src/srunx/cli/commands/jobs/sbatch.py:264: [SLURM] # can paste sbatch lines verbatim. Explicit ``--gpus-per-node`` wins
+src/srunx/cli/commands/jobs/sbatch.py:336: [SLURM] # ``#SBATCH --job-name``. Same ParameterSource pattern as the resource
+src/srunx/cli/commands/jobs/sbatch.py:342: [SLURM] # ``inject_job_name`` = should ``--job-name`` go on the sbatch command
+src/srunx/cli/commands/jobs/sbatch.py:344: [SLURM] # ``#SBATCH --job-name`` (and no explicit ``-J``) suppresses it, so the
+src/srunx/cli/commands/jobs/sbatch.py:358: [SLURM] # propagate via the submission environment (sbatch process env +
+src/srunx/cli/commands/jobs/sbatch.py:363: [slurm_ident] # ``name`` is resolved the way SLURM will name the job (explicit
+src/srunx/cli/commands/jobs/sbatch.py:364: [SLURM] # -J > script's #SBATCH --job-name > script basename) so srunx's
+src/srunx/cli/commands/jobs/sbatch.py:377: [SLURM] # ``--wrap`` should match real ``sbatch --wrap``: SLURM wraps
+src/srunx/cli/commands/jobs/sbatch.py:383: [SLURM] # template emits ``srun bash -c '<cmd>'`` with the payload
+src/srunx/cli/commands/jobs/sbatch.py:408: [hint_b] # Legacy in-process callback path — kept as a fallback even when
+src/srunx/cli/commands/jobs/sbatch.py:410: [hint_b] # always get *some* notification pipe. Without this fallback,
+src/srunx/cli/commands/jobs/sbatch.py:425: [hint_c] if dry_run:
+src/srunx/cli/commands/jobs/sbatch.py:427: [hint_c] console.print("🔍 Dry run mode - would submit job:")
+src/srunx/cli/commands/jobs/sbatch.py:440: [hint_c] # #137 part 2: when the dry run targets an SSH in-place
+src/srunx/cli/commands/jobs/sbatch.py:442: [hint_c] # show rsync's preview of what *would* transfer. Lets the user
+src/srunx/cli/commands/jobs/sbatch.py:445: [hint_c] _print_in_place_sync_preview(
+src/srunx/cli/commands/jobs/sbatch.py:457: [slurm_ident] # Local path keeps the richer ``Slurm.submit`` signature (accepts
+src/srunx/cli/commands/jobs/sbatch.py:461: [SLURM] # CLI resource flags need to reach ``sbatch`` in IN_PLACE
+src/srunx/cli/commands/jobs/sbatch.py:467: [SLURM] # values, so the on-disk ``#SBATCH`` directives stay authoritative
+src/srunx/cli/commands/jobs/sbatch.py:481: [SLURM] # * Job (--wrap): the rendered template already emits #SBATCH
+src/srunx/cli/commands/jobs/sbatch.py:545: [slurm_ident] _slurm_local.Slurm(callbacks=callbacks)
+src/srunx/cli/commands/jobs/scancel.py:1: [SLURM] """``srunx scancel`` — cancel a running job."""
+src/srunx/cli/commands/jobs/scancel.py:8: [slurm_ident] import srunx.slurm.local as _slurm_local  # noqa: E402,I001 — kept so ``patch("srunx.slurm.local.Slurm")`` intercepts all call sites
+src/srunx/cli/commands/jobs/scancel.py:14: [SLURM] def scancel(
+src/srunx/cli/commands/jobs/scancel.py:24: [slurm_ident] client = _slurm_local.Slurm()
+src/srunx/cli/commands/jobs/sinfo.py:1: [SLURM] """``srunx sinfo`` — partition / state / nodelist listing (native-sinfo parity)."""
+src/srunx/cli/commands/jobs/sinfo.py:16: [SLURM] # Node state colours for ``srunx sinfo`` — disjoint from the job-state
+src/srunx/cli/commands/jobs/sinfo.py:17: [slurm_ident] # colour map in :mod:`srunx.cli._helpers.state_colors`. SLURM uses
+src/srunx/cli/commands/jobs/sinfo.py:41: [SLURM] def sinfo(
+src/srunx/cli/commands/jobs/sinfo.py:44: [slurm_ident] typer.Option("--partition", "-p", help="SLURM partition to query"),
+src/srunx/cli/commands/jobs/sinfo.py:54: [SLURM] """Display partition / node state — same information as native ``sinfo``.
+src/srunx/cli/commands/jobs/sinfo.py:56: [SLURM] Columns mirror the default ``sinfo`` layout: ``PARTITION`` (with
+src/srunx/cli/commands/jobs/sinfo.py:63: [SLURM] adapter. Local mode shells out to the head-node ``sinfo`` binary.
+src/srunx/cli/commands/jobs/sinfo.py:66: [SLURM] srunx sinfo
+src/srunx/cli/commands/jobs/sinfo.py:67: [SLURM] srunx sinfo --partition gpu
+src/srunx/cli/commands/jobs/sinfo.py:68: [SLURM] srunx sinfo --format json
+src/srunx/cli/commands/jobs/sinfo.py:69: [SLURM] srunx sinfo --profile dgx-server --partition gpu
+src/srunx/cli/commands/jobs/sinfo.py:75: [slurm_ident] from srunx.slurm.partitions import (
+src/srunx/cli/commands/jobs/sinfo.py:85: [slurm_ident] # Cast Protocol → concrete ``SlurmSSHClient`` so we
+src/srunx/cli/commands/jobs/sinfo.py:86: [slurm_ident] # can reuse the adapter-scoped ``_run_slurm_cmd`` path
+src/srunx/cli/commands/jobs/sinfo.py:87: [slurm_ident] # (login-shell env, SLURM PATH, I/O lock). The
+src/srunx/cli/commands/jobs/sinfo.py:89: [slurm_ident] from srunx.slurm.clients.ssh import SlurmSSHClient
+src/srunx/cli/commands/jobs/sinfo.py:91: [slurm_ident] adapter = cast(SlurmSSHClient, rt.job_ops)
+src/srunx/cli/commands/jobs/sinfo.py:113: [SLURM] The shape matches native ``sinfo`` (same columns, same order) so a
+src/srunx/cli/commands/jobs/sinfo.py:114: [slurm_ident] SLURM user sees familiar output. Styling uses colour on ``STATE``
+src/srunx/cli/commands/jobs/squeue.py:1: [SLURM] """``srunx squeue`` — list active jobs on the cluster."""
+src/srunx/cli/commands/jobs/squeue.py:14: [slurm_ident] import srunx.slurm.local as _slurm_local  # noqa: E402,I001 — kept so ``patch("srunx.slurm.local.Slurm")`` intercepts all call sites
+src/srunx/cli/commands/jobs/squeue.py:21: [SLURM] def squeue(
+src/srunx/cli/commands/jobs/squeue.py:29: [SLURM] "``srunx status <id>`` command — equivalent to ``squeue -j ID``."
+src/srunx/cli/commands/jobs/squeue.py:39: [SLURM] "Filter to a single username (like ``squeue --user <name>``). "
+src/srunx/cli/commands/jobs/squeue.py:46: [SLURM] typer.Option("--me", help="Show only your jobs (native squeue --me)."),
+src/srunx/cli/commands/jobs/squeue.py:67: [SLURM] "(matches native ``squeue -i``). Exit with Ctrl+C."
+src/srunx/cli/commands/jobs/squeue.py:101: [SLURM] Shows all users' jobs by default (matching native ``squeue``).
+src/srunx/cli/commands/jobs/squeue.py:106: [slurm_ident] SLURM fields. ``--format json`` always emits every field
+src/srunx/cli/commands/jobs/squeue.py:111: [SLURM] ``squeue -i``). Incompatible with ``--format json`` (live mode is
+src/srunx/cli/commands/jobs/squeue.py:118: [SLURM] srunx squeue
+src/srunx/cli/commands/jobs/squeue.py:119: [SLURM] srunx squeue -j 12345
+src/srunx/cli/commands/jobs/squeue.py:120: [SLURM] srunx squeue --user alice
+src/srunx/cli/commands/jobs/squeue.py:121: [SLURM] srunx squeue -a
+src/srunx/cli/commands/jobs/squeue.py:122: [SLURM] srunx squeue -i 5                # refresh every 5 seconds
+src/srunx/cli/commands/jobs/squeue.py:123: [SLURM] srunx squeue --format json
+src/srunx/cli/commands/jobs/squeue.py:154: [slurm_ident] # Column-visibility flags — the three SLURM fields flagged as
+src/srunx/cli/commands/jobs/squeue.py:168: [slurm_ident] client = _slurm_local.Slurm()
+src/srunx/cli/commands/jobs/squeue.py:210: [SLURM] """Which opt-in columns the squeue table should render."""
+src/srunx/cli/commands/jobs/squeue.py:218: [SLURM] """Build the Rich ``Table`` for one squeue snapshot.
+src/srunx/cli/commands/jobs/squeue.py:220: [SLURM] Split out of :func:`squeue` so the live-refresh path and the
+src/srunx/cli/commands/jobs/squeue.py:266: [SLURM] """Serialise a squeue result set to JSON-ready dicts.
+src/srunx/cli/commands/jobs/squeue.py:269: [slurm_ident] ``local.Slurm.queue`` / ``SlurmSSHClient.queue`` after the S1
+src/srunx/cli/commands/jobs/squeue.py:327: [SLURM] """Drive the live-refresh loop for ``srunx squeue -i``.
+src/srunx/cli/commands/jobs/squeue.py:335: [slurm_ident] A transient ``queue()`` failure (SLURM flapping, SSH hiccup) is
+src/srunx/cli/commands/jobs/squeue.py:337: [SLURM] rather than bubbling out; otherwise one sinfo timeout would kill
+src/srunx/cli/commands/jobs/tail.py:8: [slurm_ident] import srunx.slurm.local as _slurm_local  # noqa: E402,I001 — kept so ``patch("srunx.slurm.local.Slurm")`` intercepts all call sites
+src/srunx/cli/commands/jobs/tail.py:21: [slurm_ident] """Stream incremental log output from an SSH-hosted SLURM job.
+src/srunx/cli/commands/jobs/tail.py:106: [slurm_ident] "(local follow inherits Slurm.tail_log's existing cadence). "
+src/srunx/cli/commands/jobs/tail.py:171: [slurm_ident] # Local keeps the interactive ``Slurm.tail_log`` path for
+src/srunx/cli/commands/jobs/tail.py:174: [slurm_ident] client = _slurm_local.Slurm()
+src/srunx/cli/commands/reports.py:6: [slurm_ident] submitted via srunx itself. Works even on clusters where SLURM
+src/srunx/cli/commands/reports.py:8: [SLURM] * :func:`sacct` — real-SLURM ``sacct`` wrapper. Queries the cluster
+src/srunx/cli/commands/reports.py:9: [slurm_ident] accounting DB and thus sees every job SLURM has seen (including
+src/srunx/cli/commands/reports.py:10: [SLURM] manual ``sbatch`` runs). Falls flat if the cluster has no
+src/srunx/cli/commands/reports.py:11: [slurm_ident] ``slurmdbd``.
+src/srunx/cli/commands/reports.py:53: [SLURM] — e.g. from a manual ``sbatch`` on the cluster — are **not**
+src/srunx/cli/commands/reports.py:54: [SLURM] listed. Use the cluster's own ``sacct`` for that.
+src/srunx/cli/commands/reports.py:136: [SLURM] def sacct(
+src/srunx/cli/commands/reports.py:142: [SLURM] help="Filter to one or more specific job IDs (sacct -j).",
+src/srunx/cli/commands/reports.py:152: [SLURM] "sacct's implicit current-user default."
+src/srunx/cli/commands/reports.py:169: [SLURM] help="sacct --starttime (e.g. '2026-04-20', 'now-1day').",
+src/srunx/cli/commands/reports.py:174: [SLURM] typer.Option("-E", "--endtime", help="sacct --endtime."),
+src/srunx/cli/commands/reports.py:217: [SLURM] """Query SLURM accounting via the real ``sacct`` binary.
+src/srunx/cli/commands/reports.py:220: [SLURM] shells out to ``sacct`` on the cluster, so it sees **every** job
+src/srunx/cli/commands/reports.py:221: [SLURM] SLURM has accounted for — including manual ``sbatch`` runs done
+src/srunx/cli/commands/reports.py:222: [slurm_ident] outside srunx. Requires a cluster with ``slurmdbd`` accounting
+src/srunx/cli/commands/reports.py:230: [SLURM] srunx sacct
+src/srunx/cli/commands/reports.py:231: [SLURM] srunx sacct -j 12345
+src/srunx/cli/commands/reports.py:232: [SLURM] srunx sacct -u alice -s FAILED
+src/srunx/cli/commands/reports.py:233: [SLURM] srunx sacct -a -S now-1day
+src/srunx/cli/commands/reports.py:234: [SLURM] srunx sacct --show-steps
+src/srunx/cli/commands/reports.py:235: [SLURM] srunx sacct --profile dgx -j 9876 --format json
+src/srunx/cli/commands/reports.py:241: [slurm_ident] from srunx.slurm.accounting import (
+src/srunx/cli/commands/reports.py:253: [slurm_ident] from srunx.slurm.clients.ssh import SlurmSSHClient
+src/srunx/cli/commands/reports.py:255: [slurm_ident] adapter = cast(SlurmSSHClient, rt.job_ops)
+src/srunx/cli/commands/reports.py:330: [SLURM] logger.error(f"Error running sacct: {e}")
+src/srunx/cli/commands/templates.py:70: [slurm_ident] title=f"[bold cyan]{info['name']}.slurm[/bold cyan]",
+src/srunx/cli/main.py:17: [SLURM] from srunx.cli.commands.jobs.sbatch import sbatch
+src/srunx/cli/main.py:18: [SLURM] from srunx.cli.commands.jobs.scancel import scancel
+src/srunx/cli/main.py:19: [SLURM] from srunx.cli.commands.jobs.sinfo import sinfo
+src/srunx/cli/main.py:20: [SLURM] from srunx.cli.commands.jobs.squeue import squeue
+src/srunx/cli/main.py:22: [SLURM] from srunx.cli.commands.reports import history, sacct
+src/srunx/cli/main.py:32: [slurm_ident] help="Python library for SLURM job management",
+src/srunx/cli/main.py:59: [slurm_ident] """Python library for SLURM job management."""
+src/srunx/cli/main.py:79: [SLURM] app.command("sbatch", cls=SbatchCommand)(sbatch)
+src/srunx/cli/main.py:80: [SLURM] app.command("squeue")(squeue)
+src/srunx/cli/main.py:81: [SLURM] app.command("scancel")(scancel)
+src/srunx/cli/main.py:82: [SLURM] app.command("sinfo")(sinfo)
+src/srunx/cli/main.py:86: [SLURM] app.command("sacct")(sacct)
+src/srunx/cli/main.py:100: [hint_c] dry_run: Annotated[
+src/srunx/cli/main.py:103: [hint_c] "--dry-run", help="Show what would be executed without running jobs"
+src/srunx/cli/main.py:131: [slurm_ident] bool, typer.Option("--debug", help="Show rendered SLURM scripts for each job")
+src/srunx/cli/main.py:195: [hint_c] dry_run=dry_run,
+src/srunx/cli/watch.py:21: [slurm_ident] from srunx.slurm.local import Slurm
+src/srunx/cli/watch.py:133: [slurm_ident] # a local Slurm singleton.
+src/srunx/cli/watch.py:135: [SLURM] # ``queue()`` with no ``user=`` follows native ``squeue``
+src/srunx/cli/watch.py:150: [hint_b] #   --notify   → in-process SlackCallback fallback (deprecated; kept
+src/srunx/cli/watch.py:189: [slurm_ident,hint_b] # explicitly so JobMonitor doesn't fall back to ``Slurm()`` when
+src/srunx/cli/watch.py:191: [slurm_ident] # typed ``Slurm | None`` for historical reasons, but both
+src/srunx/cli/watch.py:192: [slurm_ident] # ``Slurm`` and ``SlurmSSHClient`` satisfy the subset of methods
+src/srunx/cli/watch.py:201: [slurm_ident] client=cast(Slurm, rt.job_ops),
+src/srunx/cli/watch.py:242: [slurm_ident] typer.Option("--partition", "-p", help="SLURM partition to watch"),
+src/srunx/cli/watch.py:276: [SLURM] but ResourceMonitor currently queries local ``sinfo`` / ``squeue``
+src/srunx/cli/watch.py:377: [slurm_ident] typer.Option("--partition", "-p", help="SLURM partition to watch"),
+src/srunx/cli/watch.py:431: [slurm_ident] # handle and is either a local ``Slurm`` or an
+src/srunx/cli/watch.py:432: [slurm_ident] # ``SlurmSSHClient``; the ``cast`` narrows the static type
+src/srunx/cli/watch.py:433: [slurm_ident] # to match ScheduledReporter's concrete-``Slurm`` signature
+src/srunx/cli/watch.py:443: [slurm_ident] reporter = ScheduledReporter(cast(Slurm, rt.job_ops), callback, config)
+src/srunx/cli/workflow/guards.py:56: [SLURM] letting the failure happen silently in a sbatch script that SLURM
+src/srunx/cli/workflow/mounts.py:24: [SLURM] The Workflow Phase 2 CLI surface mirrors ``srunx sbatch`` here:
+src/srunx/cli/workflow/mounts.py:25: [hint_b] ``None`` means "fall back to ``[sync] auto``" (default true).
+src/srunx/cli/workflow/mounts.py:59: [hint_b] transport); callers fall back to ``rt.submission_context``.
+src/srunx/cli/workflow/mounts.py:85: [SLURM] ``mount_sync_session`` closes for single-job ``sbatch``.
+src/srunx/cli/workflow/orchestrator.py:35: [hint_c] _preview_sweep_dry_run,
+src/srunx/cli/workflow/orchestrator.py:55: [slurm_ident] help="Execute YAML-defined workflows using SLURM",
+src/srunx/cli/workflow/orchestrator.py:103: [hint_c] # Preview cell args without submitting
+src/srunx/cli/workflow/orchestrator.py:104: [hint_c] srunx flow run --sweep lr=0.001,0.01 --max-parallel 2 --dry-run train.yaml
+src/srunx/cli/workflow/orchestrator.py:112: [hint_c] dry_run: bool = False,
+src/srunx/cli/workflow/orchestrator.py:185: [hint_c] # manager closes any SSH pool on exit. Validation / dry-run /
+src/srunx/cli/workflow/orchestrator.py:212: [hint_c] if dry_run:
+src/srunx/cli/workflow/orchestrator.py:213: [hint_c] _preview_sweep_dry_run(sweep_spec, workflow_data, args_override)
+src/srunx/cli/workflow/orchestrator.py:322: [hint_c] if dry_run:
+src/srunx/cli/workflow/orchestrator.py:324: [hint_c] console.print("🔍 Dry run mode - showing workflow structure:")
+src/srunx/cli/workflow/orchestrator.py:365: [SLURM] # ``mount_sync_session`` closes for single-job ``sbatch``.
+src/srunx/cli/workflow/orchestrator.py:438: [hint_c] dry_run: Annotated[
+src/srunx/cli/workflow/orchestrator.py:441: [hint_c] "--dry-run", help="Show what would be executed without running jobs"
+src/srunx/cli/workflow/orchestrator.py:542: [hint_c] dry_run=dry_run,
+src/srunx/cli/workflow/sweep.py:3: [hint_c] Includes matrix expansion, per-cell mount aggregation, dry-run preview,
+src/srunx/cli/workflow/sweep.py:41: [hint_b] should treat that as "fall back to the single-workflow lock-set
+src/srunx/cli/workflow/sweep.py:85: [hint_c] def _preview_sweep_dry_run(
+src/srunx/cli/workflow/sweep.py:99: [hint_c] console.print("🔍 Sweep dry run:")
+src/srunx/cli/workflow/sweep.py:169: [hint_b] # When omitted, fall back to the transport's default context.
+src/srunx/common/config.py:93: [hint_b] "status / list / logs / flow run / monitor jobs) fall back to the "
+src/srunx/common/config.py:106: [SLURM] invoking sbatch, so that submitted jobs see the freshest source
+src/srunx/common/config.py:108: [SLURM] (``srunx sbatch --sync`` / ``--no-sync``) always win.
+src/srunx/common/config.py:114: [SLURM] "Run rsync on the script's enclosing mount before sbatch. "
+src/srunx/common/config.py:158: [SLURM] "``sbatch`` on both ends and abort on mismatch (#137 part 5). "
+src/srunx/common/config.py:188: [hint_b] 2. ``~/.config/srunx`` on POSIX fallback.
+src/srunx/common/config.py:434: [slurm_ident] "log_dir": "slurm_logs",
+src/srunx/common/exceptions.py:55: [SLURM] """SSH connection failed or local sbatch binary unavailable."""
+src/srunx/common/exceptions.py:63: [SLURM] """SSH or scontrol / sbatch call exceeded its timeout."""
+src/srunx/common/exceptions.py:67: [SLURM] """A remote command (e.g. ``scontrol show job``) returned non-zero.
+src/srunx/common/exceptions.py:70: [SLURM] that are not ``sbatch`` itself.
+src/srunx/common/exceptions.py:75: [slurm_ident] """Job ID does not exist on the target SLURM cluster.
+src/srunx/common/exceptions.py:83: [SLURM] """sbatch invocation reached the cluster but returned non-zero.
+src/srunx/common/exceptions.py:85: [SLURM] The sbatch process started (so transport succeeded) but sbatch
+src/srunx/containers/base.py:18: [SLURM] - srun_args: Flags passed to srun itself (Pyxis uses this)
+src/srunx/containers/pyxis.py:3: [SLURM] Generates NVIDIA Pyxis --container-* flags as srun arguments,
+src/srunx/containers/pyxis.py:19: [SLURM] """Pyxis runtime backend -- generates --container-* srun flags."""
+src/srunx/domain/__init__.py:1: [slurm_ident] """Domain layer — pure data models for SLURM jobs and workflows.
+src/srunx/domain/__init__.py:3: [slurm_ident] No imports from slurm/, runtime/, observability/, integrations/, or
+src/srunx/domain/jobs.py:1: [slurm_ident] """Data models for SLURM job management."""
+src/srunx/domain/jobs.py:29: [slurm_ident] """Job status enumeration for both SLURM jobs and workflow jobs."""
+src/srunx/domain/jobs.py:118: [slurm_ident] """SLURM resource allocation requirements."""
+src/srunx/domain/jobs.py:134: [slurm_ident] default=None, description="SLURM partition to use (e.g., 'gpu', 'cpu')"
+src/srunx/domain/jobs.py:165: [SLURM] Supports Pyxis (--container-* srun flags) and Apptainer/Singularity
+src/srunx/domain/jobs.py:168: [hint_d] Ref (Pyxis): https://github.com/NVIDIA/pyxis/blob/526f46bce2d1a51b2caab65096f6a1ab4272aaa6/README.md?plain=1#L53
+src/srunx/domain/jobs.py:246: [slurm_ident] if key.startswith(("SLURM_", "SBATCH_")):
+src/srunx/domain/jobs.py:249: [slurm_ident] "The 'SLURM_' and 'SBATCH_' prefixes are reserved by the "
+src/srunx/domain/jobs.py:285: [slurm_ident] job_id: int | None = Field(default=None, description="SLURM job ID")
+src/srunx/domain/jobs.py:322: [slurm_ident] default=None, description="SLURM partition where job is/was running"
+src/srunx/domain/jobs.py:327: [slurm_ident] description="Elapsed time in SLURM format (e.g., '1-02:30:45')",
+src/srunx/domain/jobs.py:331: [slurm_ident] description="SLURM --time request (e.g., '1:00:00', 'UNLIMITED')",
+src/srunx/domain/jobs.py:374: [SLURM] # Minimum seconds between automatic sacct queries via the status property.
+src/srunx/domain/jobs.py:380: [SLURM] Accessing ``job.status`` triggers a sacct refresh only when the job
+src/srunx/domain/jobs.py:400: [SLURM] """Query sacct and update ``_status`` in-place."""
+src/srunx/domain/jobs.py:410: [SLURM] "sacct",
+src/srunx/domain/jobs.py:424: [SLURM] # In test environments, sacct might not be available
+src/srunx/domain/jobs.py:548: [slurm_ident] """Represents a SLURM job with complete configuration."""
+src/srunx/domain/jobs.py:555: [slurm_ident] default_factory=lambda: os.getenv("SLURM_LOG_DIR", "logs"),
+src/srunx/domain/jobs.py:562: [SLURM] "renderer omits ``#SBATCH --chdir`` so SLURM uses the submission "
+src/srunx/domain/jobs.py:578: [slurm_ident] "resolved by Slurm.default_template is used. Explicit "
+src/srunx/domain/jobs.py:586: [SLURM] "Optional additional srun arguments to inject into the rendered "
+src/srunx/mcp/__init__.py:1: [slurm_ident] """MCP server for srunx - expose SLURM operations as Claude Code tools."""
+src/srunx/mcp/app.py:4: [MCP] under :mod:`srunx.mcp.tools` can register themselves with ``@mcp.tool()``
+src/srunx/mcp/app.py:10: [MCP] and the module holding it — ``mcp.server.fastmcp.FastMCP`` became
+src/srunx/mcp/app.py:11: [MCP] ``mcp.server.mcpserver.MCPServer`` — with no compatibility alias, so an
+src/srunx/mcp/app.py:46: [MCP] "'mcp.server.mcpserver' (2.x) nor 'mcp.server.fastmcp' (1.x).\n"
+src/srunx/mcp/app.py:80: [MCP] from mcp.server.mcpserver import MCPServer as _Server
+src/srunx/mcp/app.py:83: [MCP] from mcp.server.fastmcp import FastMCP as _Server
+src/srunx/mcp/app.py:100: [slurm_ident] "SLURM job management tools. Use these to submit jobs, monitor status, "
+src/srunx/mcp/app.py:102: [slurm_ident] "Most operations require either local SLURM access or a configured SSH profile."
+src/srunx/mcp/helpers.py:40: [slurm_ident] """Validate that ``job_id`` is a numeric SLURM job ID (e.g. '12345' or '12345_1')."""
+src/srunx/mcp/server.py:4: [MCP] :mod:`srunx.mcp.tools` (each ``@mcp.tool()`` decorator registers against
+src/srunx/mcp/server.py:5: [MCP] the FastMCP singleton in :mod:`srunx.mcp.app`). This module imports them
+src/srunx/mcp/server.py:12: [MCP] from srunx.mcp.app import mcp
+src/srunx/mcp/server.py:15: [MCP] # Tool registration runs at import time via @mcp.tool() decorators in each
+src/srunx/mcp/tools/__init__.py:3: [MCP] Modules under this package register their tools with the FastMCP singleton
+src/srunx/mcp/tools/__init__.py:4: [MCP] in :mod:`srunx.mcp.app` via ``@mcp.tool()`` decorators. The package
+src/srunx/mcp/tools/config.py:7: [MCP] from srunx.mcp.app import mcp
+src/srunx/mcp/tools/config.py:11: [MCP] @mcp.tool()
+src/srunx/mcp/tools/config.py:32: [MCP] @mcp.tool()
+src/srunx/mcp/tools/config.py:34: [slurm_ident] """List all configured SSH connection profiles for remote SLURM clusters.
+src/srunx/mcp/tools/jobs.py:1: [slurm_ident] """MCP tools for SLURM job lifecycle: submit / list / status / cancel / logs.
+src/srunx/mcp/tools/jobs.py:4: [slurm_ident] (see :mod:`srunx.mcp.transport`): ``None`` / ``"local"`` -> local SLURM,
+src/srunx/mcp/tools/jobs.py:6: [hint_b] toggle and never an implicit current-profile fallback — an MCP caller
+src/srunx/mcp/tools/jobs.py:9: [SLURM] (``rt.job_ops``) instead of forking into hand-rolled ``squeue`` / ``scancel``
+src/srunx/mcp/tools/jobs.py:18: [MCP] from srunx.mcp.app import mcp
+src/srunx/mcp/tools/jobs.py:36: [slurm_ident] would require widening the int-based slurm Protocol — out of scope here;
+src/srunx/mcp/tools/jobs.py:49: [MCP] @mcp.tool()
+src/srunx/mcp/tools/jobs.py:68: [slurm_ident] """Submit a SLURM job.
+src/srunx/mcp/tools/jobs.py:72: [slurm_ident] name: Job name for identification in SLURM queue
+src/srunx/mcp/tools/jobs.py:79: [slurm_ident] partition: SLURM partition name (e.g. "gpu", "cpu")
+src/srunx/mcp/tools/jobs.py:86: [slurm_ident] transport: Cluster selector — omit / "local" for local SLURM, or an
+src/srunx/mcp/tools/jobs.py:126: [SLURM] # uploads, and runs sbatch; the local client runs sbatch
+src/srunx/mcp/tools/jobs.py:138: [MCP] @mcp.tool()
+src/srunx/mcp/tools/jobs.py:140: [SLURM] """List SLURM jobs in the queue (all users, like ``squeue``).
+src/srunx/mcp/tools/jobs.py:143: [slurm_ident] transport: Cluster selector — omit / "local" for local SLURM, or an
+src/srunx/mcp/tools/jobs.py:157: [MCP] @mcp.tool()
+src/srunx/mcp/tools/jobs.py:159: [slurm_ident] """Get the status of a specific SLURM job.
+src/srunx/mcp/tools/jobs.py:162: [slurm_ident] job_id: SLURM job ID to check
+src/srunx/mcp/tools/jobs.py:163: [slurm_ident] transport: Cluster selector — omit / "local" for local SLURM, or an
+src/srunx/mcp/tools/jobs.py:176: [MCP] @mcp.tool()
+src/srunx/mcp/tools/jobs.py:178: [slurm_ident] """Cancel a running or pending SLURM job.
+src/srunx/mcp/tools/jobs.py:181: [slurm_ident] job_id: SLURM job ID to cancel
+src/srunx/mcp/tools/jobs.py:182: [slurm_ident] transport: Cluster selector — omit / "local" for local SLURM, or an
+src/srunx/mcp/tools/jobs.py:194: [MCP] @mcp.tool()
+src/srunx/mcp/tools/jobs.py:200: [slurm_ident] """Get stdout/stderr logs for a SLURM job.
+src/srunx/mcp/tools/jobs.py:203: [slurm_ident] job_id: SLURM job ID
+src/srunx/mcp/tools/jobs.py:205: [slurm_ident] transport: Cluster selector — omit / "local" for local SLURM, or an
+src/srunx/mcp/tools/jobs.py:216: [slurm_ident] from srunx.slurm.protocols import WorkflowJobExecutor
+src/srunx/mcp/tools/resources.py:7: [MCP] from srunx.mcp.app import mcp
+src/srunx/mcp/tools/resources.py:12: [MCP] @mcp.tool()
+src/srunx/mcp/tools/resources.py:16: [slurm_ident] """Get current GPU and node resource availability on the SLURM cluster.
+src/srunx/mcp/tools/resources.py:20: [slurm_ident] transport: Cluster selector — omit / "local" for local SLURM, or an
+src/srunx/mcp/tools/resources.py:32: [slurm_ident] from srunx.slurm.clients.ssh import SlurmSSHClient
+src/srunx/mcp/tools/resources.py:34: [slurm_ident] adapter = cast(SlurmSSHClient, rt.job_ops)
+src/srunx/mcp/tools/sync.py:1: [slurm_ident] """MCP tools: rsync-based file sync between local + remote SLURM cluster.
+src/srunx/mcp/tools/sync.py:29: [hint_c] decide whether a sync was safe cannot do it from a clipped preview. The
+src/srunx/mcp/tools/sync.py:41: [MCP] from srunx.mcp.app import mcp
+src/srunx/mcp/tools/sync.py:99: [hint_c] count is always exact. This split matters because an uncapped preview of a
+src/srunx/mcp/tools/sync.py:256: [MCP] @mcp.tool()
+src/srunx/mcp/tools/sync.py:298: [hint_b] fallback. Call ``list_ssh_profiles`` for the available profiles and
+src/srunx/mcp/tools/sync.py:326: [hint_c] # One pass with --delete --dry-run reports both halves at once: what
+src/srunx/mcp/tools/sync.py:327: [hint_c] # would transfer, and what a mirror would delete. A dry run changes
+src/srunx/mcp/tools/sync.py:340: [hint_c] dry_run=True,
+src/srunx/mcp/tools/sync.py:410: [MCP] @mcp.tool()
+src/srunx/mcp/tools/sync.py:414: [hint_c] dry_run: bool = False,
+src/srunx/mcp/tools/sync.py:418: [slurm_ident] """Sync a configured mount from this machine to a remote SLURM cluster.
+src/srunx/mcp/tools/sync.py:431: [hint_b] the CLI) no implicit current-profile fallback. ``"local"`` is
+src/srunx/mcp/tools/sync.py:436: [hint_c] dry_run: Preview only. Reports exactly what would be transferred and
+src/srunx/mcp/tools/sync.py:443: [hint_c] off unless the user explicitly asked for a mirror, and preview
+src/srunx/mcp/tools/sync.py:444: [hint_c] with ``dry_run=True`` before running it.
+src/srunx/mcp/tools/sync.py:453: [hint_c] ``dry_run`` preview is never capped, so it can show the whole list.
+src/srunx/mcp/tools/sync.py:507: [hint_c] # Counting the deletions in a dry run first is what lets a
+src/srunx/mcp/tools/sync.py:509: [hint_c] if delete and not dry_run:
+src/srunx/mcp/tools/sync.py:510: [hint_c] preview = rsync.push(
+src/srunx/mcp/tools/sync.py:514: [hint_c] dry_run=True,
+src/srunx/mcp/tools/sync.py:526: [hint_c] if preview.returncode == _RERR_DEL_LIMIT:
+src/srunx/mcp/tools/sync.py:532: [hint_c] f"with dry_run=True to see the deletions, and only "
+src/srunx/mcp/tools/sync.py:535: [hint_c] if not preview.success:
+src/srunx/mcp/tools/sync.py:538: [hint_c] f"{preview.returncode}): "
+src/srunx/mcp/tools/sync.py:539: [hint_c] f"{preview.stderr[:500] if preview.stderr else 'unknown error'}. "
+src/srunx/mcp/tools/sync.py:542: [hint_c] f"delete=False to create it — a preview cannot "
+src/srunx/mcp/tools/sync.py:543: [hint_c] f"create the destination, because a dry run is not "
+src/srunx/mcp/tools/sync.py:550: [hint_c] preview.stdout or "", max_paths=0
+src/srunx/mcp/tools/sync.py:558: [hint_c] f"changed. Re-run with dry_run=True to see the full "
+src/srunx/mcp/tools/sync.py:566: [hint_c] None if dry_run else snapshot_local(rsync, mount_cfg)
+src/srunx/mcp/tools/sync.py:573: [hint_c] dry_run=dry_run,
+src/srunx/mcp/tools/sync.py:575: [hint_c] # real push as much as for a preview.
+src/srunx/mcp/tools/sync.py:578: [hint_c] # mirror. A preview passes no cap: it changes nothing, and
+src/srunx/mcp/tools/sync.py:581: [hint_c] max_delete=max_delete if (delete and not dry_run) else None,
+src/srunx/mcp/tools/sync.py:585: [hint_c] if result.success and not dry_run:
+src/srunx/mcp/tools/sync.py:600: [hint_c] f"transferred — re-run with dry_run=True to see the "
+src/srunx/mcp/tools/sync.py:619: [hint_c] dry_run=dry_run,
+src/srunx/mcp/tools/workflows.py:16: [MCP] from srunx.mcp.app import mcp
+src/srunx/mcp/tools/workflows.py:28: [MCP] @mcp.tool()
+src/srunx/mcp/tools/workflows.py:36: [slurm_ident] """Create a SLURM workflow YAML file.
+src/srunx/mcp/tools/workflows.py:115: [MCP] @mcp.tool()
+src/srunx/mcp/tools/workflows.py:179: [slurm_ident] :class:`SlurmSSHClient` for *profile_name*, the profile object (needed by
+src/srunx/mcp/tools/workflows.py:187: [slurm_ident] from srunx.slurm.clients.ssh import SlurmSSHClient
+src/srunx/mcp/tools/workflows.py:215: [slurm_ident] adapter = SlurmSSHClient(profile_name=profile_name)
+src/srunx/mcp/tools/workflows.py:219: [MCP] @mcp.tool()
+src/srunx/mcp/tools/workflows.py:225: [hint_c] dry_run: bool = False,
+src/srunx/mcp/tools/workflows.py:231: [slurm_ident] """Execute a SLURM workflow from a YAML file.
+src/srunx/mcp/tools/workflows.py:241: [hint_c] dry_run: If true, show what would be executed without actually running
+src/srunx/mcp/tools/workflows.py:248: [slurm_ident] transport: Cluster selector — omit / "local" for local SLURM, or an
+src/srunx/mcp/tools/workflows.py:259: [slurm_ident] from srunx.slurm.ssh_executor import SlurmSSHExecutorPool
+src/srunx/mcp/tools/workflows.py:315: [slurm_ident] # bounded :class:`SlurmSSHExecutorPool` so concurrent cells
+src/srunx/mcp/tools/workflows.py:317: [slurm_ident] pool: SlurmSSHExecutorPool | None = None
+src/srunx/mcp/tools/workflows.py:329: [slurm_ident] pool = SlurmSSHExecutorPool(
+src/srunx/mcp/tools/workflows.py:375: [slurm_ident] pool = SlurmSSHExecutorPool(
+src/srunx/mcp/tools/workflows.py:391: [hint_c] if dry_run:
+src/srunx/mcp/tools/workflows.py:410: [hint_c] dry_run=True,
+src/srunx/mcp/tools/workflows.py:439: [MCP] @mcp.tool()
+src/srunx/mcp/tools/workflows.py:483: [MCP] @mcp.tool()
+src/srunx/mcp/transport.py:13: [MCP] from MCP is to pass an explicit profile name.
+src/srunx/mcp/transport.py:15: [slurm_ident] transport=None        -> local SLURM
+src/srunx/mcp/transport.py:16: [slurm_ident] transport="local"     -> local SLURM (explicit)
+src/srunx/mcp/transport.py:46: [slurm_ident] MCP policy (env + current off) this resolves to local SLURM.
+src/srunx/observability/__init__.py:5: [slurm_ident] slurm/ clients consume via the protocol, plus downstream pieces
+src/srunx/observability/callbacks.py:4: [slurm_ident] abstraction. This adapter lets existing ``Slurm(callbacks=[SlackCallback(),
+src/srunx/observability/callbacks.py:5: [slurm_ident] ...])`` invocations keep working while ``slurm/local.py`` only sees the
+src/srunx/observability/monitoring/__init__.py:2: [slurm_ident] SLURM monitoring module.
+src/srunx/observability/monitoring/__init__.py:4: [slurm_ident] This module provides job and resource monitoring capabilities for SLURM clusters,
+src/srunx/observability/monitoring/base.py:1: [slurm_ident] """Base monitor class for SLURM monitoring implementations."""
+src/srunx/observability/monitoring/base.py:17: [slurm_ident] Abstract base class for SLURM monitoring implementations.
+src/srunx/observability/monitoring/base.py:45: [slurm_ident] "may impact SLURM performance on large clusters"
+src/srunx/observability/monitoring/base.py:85: [slurm_ident] SlurmError: If SLURM command fails
+src/srunx/observability/monitoring/base.py:105: [slurm_ident] SlurmError: If SLURM command fails
+src/srunx/observability/monitoring/base.py:120: [slurm_ident] SlurmError: If SLURM command fails repeatedly
+src/srunx/observability/monitoring/base.py:170: [slurm_ident] SlurmError: If SLURM command fails repeatedly
+src/srunx/observability/monitoring/job_monitor.py:1: [slurm_ident] """Job monitoring implementation for SLURM."""
+src/srunx/observability/monitoring/job_monitor.py:11: [slurm_ident] from srunx.slurm.local import Slurm
+src/srunx/observability/monitoring/job_monitor.py:17: [slurm_ident] from srunx.slurm.protocols import JobOperations
+src/srunx/observability/monitoring/job_monitor.py:21: [slurm_ident] """Monitor SLURM jobs until they reach terminal states.
+src/srunx/observability/monitoring/job_monitor.py:28: [slurm_ident] reducing SLURM queries from 3*N to N per cycle.
+src/srunx/observability/monitoring/job_monitor.py:39: [slurm_ident] accidentally target the local-SLURM row (the regression the SF5
+src/srunx/observability/monitoring/job_monitor.py:65: [slurm_ident] self.client = client or Slurm()
+src/srunx/observability/monitoring/job_monitor.py:69: [slurm_ident] # existing local-SLURM callers stay source-compatible; the CLI
+src/srunx/observability/monitoring/job_monitor.py:84: [slurm_ident] First call per cycle fetches from SLURM via
+src/srunx/observability/monitoring/job_monitor.py:87: [slurm_ident] method rather than :meth:`Slurm.retrieve` so SSH-backed
+src/srunx/observability/monitoring/job_monitor.py:89: [slurm_ident] ``retrieve`` is a local-Slurm-only legacy name.
+src/srunx/observability/monitoring/pollers/active_watch_poller.py:4: [slurm_ident] the SLURM backend for the current state of the referenced job(s), and
+src/srunx/observability/monitoring/pollers/active_watch_poller.py:15: [slurm_ident] state (so subsequent cycles do not re-query SLURM for jobs that
+src/srunx/observability/monitoring/pollers/active_watch_poller.py:80: [slurm_ident] from srunx.slurm.protocols import Client, JobSnapshot
+src/srunx/observability/monitoring/pollers/active_watch_poller.py:81: [slurm_ident] from srunx.slurm.states import SLURM_TERMINAL_JOB_STATES
+src/srunx/observability/monitoring/pollers/active_watch_poller.py:138: [slurm_ident] # SLURM job IDs are allocated as monotonically increasing 32-bit
+src/srunx/observability/monitoring/pollers/active_watch_poller.py:140: [slurm_ident] # reject both 0-and-below (not a valid SLURM id) and values above the
+src/srunx/observability/monitoring/pollers/active_watch_poller.py:254: [slurm_ident] 3. Batches a single ``queue_by_ids`` call against the SLURM backend.
+src/srunx/observability/monitoring/pollers/active_watch_poller.py:266: [slurm_ident] slurm_client: Client | None = None,
+src/srunx/observability/monitoring/pollers/active_watch_poller.py:276: [slurm_ident] slurm_client: Legacy single-transport client kept for
+src/srunx/observability/monitoring/pollers/active_watch_poller.py:286: [slurm_ident] Takes precedence over ``slurm_client``.
+src/srunx/observability/monitoring/pollers/active_watch_poller.py:297: [SLURM] ``squeue``).
+src/srunx/observability/monitoring/pollers/active_watch_poller.py:300: [slurm_ident] ValueError: When neither ``registry`` nor ``slurm_client``
+src/srunx/observability/monitoring/pollers/active_watch_poller.py:303: [slurm_ident] if registry is None and slurm_client is None:
+src/srunx/observability/monitoring/pollers/active_watch_poller.py:306: [slurm_ident] "'slurm_client' (backcompat)."
+src/srunx/observability/monitoring/pollers/active_watch_poller.py:309: [slurm_ident] self._slurm_client = slurm_client
+src/srunx/observability/monitoring/pollers/active_watch_poller.py:464: [hint_b] 2. Otherwise, fall back to the legacy single-transport
+src/srunx/observability/monitoring/pollers/active_watch_poller.py:465: [slurm_ident] ``slurm_client`` for ``scheduler_key == "local"`` — this
+src/srunx/observability/monitoring/pollers/active_watch_poller.py:478: [slurm_ident] # poller does not mis-route remote jobs to a local SLURM.
+src/srunx/observability/monitoring/pollers/active_watch_poller.py:480: [slurm_ident] return self._slurm_client
+src/srunx/observability/monitoring/pollers/active_watch_poller.py:519: [SLURM] # Job not visible in queue/sacct — skip. Either it has
+src/srunx/observability/monitoring/pollers/active_watch_poller.py:520: [slurm_ident] # not registered with SLURM yet, or it is older than
+src/srunx/observability/monitoring/pollers/active_watch_poller.py:521: [SLURM] # sacct's retention window.
+src/srunx/observability/monitoring/pollers/active_watch_poller.py:596: [slurm_ident] if current_status in SLURM_TERMINAL_JOB_STATES:
+src/srunx/observability/monitoring/pollers/active_watch_poller.py:695: [slurm_ident] Memberships whose SLURM ``job_id`` is still ``NULL`` (jobs
+src/srunx/observability/monitoring/pollers/active_watch_poller.py:723: [slurm_ident] # "FAILED/TIMEOUT" but the other SLURM terminal failures are
+src/srunx/observability/monitoring/pollers/active_watch_poller.py:725: [slurm_ident] # ``SLURM_TERMINAL_JOB_STATES`` minus COMPLETED/CANCELLED.
+src/srunx/observability/monitoring/pollers/resource_snapshotter.py:3: [slurm_ident] Calls :meth:`ResourceMonitor.get_current_snapshot` (a blocking SLURM shell-out)
+src/srunx/observability/monitoring/pollers/resource_snapshotter.py:7: [slurm_ident] backoff — per design.md § "Error Scenarios" #2, transient SLURM outages must
+src/srunx/observability/monitoring/pollers/resource_snapshotter.py:79: [slurm_ident] """Fetch one snapshot from SLURM and persist it.
+src/srunx/observability/monitoring/pollers/resource_snapshotter.py:87: [SLURM] # get_current_snapshot shells out to sinfo/squeue — strictly blocking.
+src/srunx/observability/monitoring/resource_monitor.py:1: [slurm_ident] """Resource monitoring implementation for SLURM."""
+src/srunx/observability/monitoring/resource_monitor.py:12: [slurm_ident] from srunx.slurm.parsing import GPU_TRES_RE
+src/srunx/observability/monitoring/resource_monitor.py:16: [slurm_ident] """Monitor SLURM GPU resources until availability threshold is met.
+src/srunx/observability/monitoring/resource_monitor.py:23: [SLURM] to local ``sinfo`` / ``squeue``. That lets ``srunx ui`` talk to a
+src/srunx/observability/monitoring/resource_monitor.py:25: [slurm_ident] subprocess-only path only worked on a SLURM head/login node.
+src/srunx/observability/monitoring/resource_monitor.py:40: [slurm_ident] partition: SLURM partition to monitor. Defaults to all partitions if None.
+src/srunx/observability/monitoring/resource_monitor.py:45: [hint_b] instead of the local-subprocess fallback. Required when
+src/srunx/observability/monitoring/resource_monitor.py:46: [SLURM] ``sinfo`` / ``squeue`` aren't on the caller's PATH
+src/srunx/observability/monitoring/resource_monitor.py:71: [slurm_ident] First call per cycle fetches from SLURM; subsequent calls
+src/srunx/observability/monitoring/resource_monitor.py:111: [slurm_ident] """Query SLURM for GPU resource availability.
+src/srunx/observability/monitoring/resource_monitor.py:115: [SLURM] falls back to the local ``sinfo`` / ``squeue`` subprocess path —
+src/srunx/observability/monitoring/resource_monitor.py:116: [slurm_ident] unchanged behaviour for callers running on a SLURM head node.
+src/srunx/observability/monitoring/resource_monitor.py:124: [slurm_ident] SlurmError: If SLURM command fails.
+src/srunx/observability/monitoring/resource_monitor.py:129: [hint_b] # Local-subprocess fallback: original implementation.
+src/srunx/observability/monitoring/resource_monitor.py:146: [SLURM] """Get node and GPU statistics from sinfo.
+src/srunx/observability/monitoring/resource_monitor.py:152: [slurm_ident] SlurmError: If SLURM command fails.
+src/srunx/observability/monitoring/resource_monitor.py:155: [SLURM] # Build sinfo command
+src/srunx/observability/monitoring/resource_monitor.py:156: [SLURM] cmd = ["sinfo", "-o", "%n %G %T", "--noheader"]
+src/srunx/observability/monitoring/resource_monitor.py:170: [hint_d] nodes_down = 0
+src/srunx/observability/monitoring/resource_monitor.py:179: [SLURM] logger.debug(f"Skipping malformed sinfo line: {line}")
+src/srunx/observability/monitoring/resource_monitor.py:230: [SLURM] logger.warning("Timeout querying node stats with sinfo")
+src/srunx/observability/monitoring/resource_monitor.py:233: [SLURM] logger.warning(f"Failed to query node stats with sinfo: {e}")
+src/srunx/observability/monitoring/resource_monitor.py:237: [SLURM] """Get GPU usage and running jobs count from squeue.
+src/srunx/observability/monitoring/resource_monitor.py:243: [slurm_ident] SlurmError: If SLURM command fails.
+src/srunx/observability/monitoring/resource_monitor.py:246: [SLURM] # Build squeue command
+src/srunx/observability/monitoring/resource_monitor.py:247: [SLURM] cmd = ["squeue", "-o", "%i %T %b", "--noheader"]
+src/srunx/observability/monitoring/resource_monitor.py:268: [SLURM] logger.debug(f"Skipping malformed squeue line: {line}")
+src/srunx/observability/monitoring/resource_monitor.py:299: [SLURM] logger.warning("Timeout querying GPU usage with squeue")
+src/srunx/observability/monitoring/resource_monitor.py:302: [SLURM] logger.warning(f"Failed to query GPU usage with squeue: {e}")
+src/srunx/observability/monitoring/resource_monitor.py:315: [slurm_ident] SlurmError: If SLURM command fails.
+src/srunx/observability/monitoring/resource_source.py:4: [SLURM] ``sinfo`` / ``squeue`` via ``subprocess.run``. That assumed srunx was
+src/srunx/observability/monitoring/resource_source.py:5: [slurm_ident] running on a SLURM head/login node — false on a developer laptop that
+src/srunx/observability/monitoring/resource_source.py:7: [SLURM] ``FileNotFoundError: 'sinfo'`` every ``ResourceSnapshotter`` cycle.
+src/srunx/observability/monitoring/resource_source.py:13: [slurm_ident] :class:`srunx.slurm.clients.ssh.SlurmSSHClient.get_resources` so
+src/srunx/observability/monitoring/resource_source.py:33: [slurm_ident] from srunx.slurm.clients.ssh import SlurmSSHClient
+src/srunx/observability/monitoring/resource_source.py:50: [slurm_ident] """``ResourceSource`` implementation that reuses ``SlurmSSHClient``.
+src/srunx/observability/monitoring/resource_source.py:66: [slurm_ident] SLURM failure propagates to the poller supervisor (desired —
+src/srunx/observability/monitoring/resource_source.py:70: [SLURM] cluster-wide ``sinfo`` + ``squeue`` pair with cross-partition
+src/srunx/observability/monitoring/resource_source.py:80: [slurm_ident] adapter_provider: Callable[[], SlurmSSHClient | None],
+src/srunx/observability/monitoring/resource_source.py:90: [slurm_ident] raise RuntimeError("No SLURM adapter available for ResourceSource")
+src/srunx/observability/monitoring/resource_source.py:105: [hint_d] nodes_down=0,
+src/srunx/observability/monitoring/resource_source.py:111: [slurm_ident] """Coerce a ``SlurmSSHClient.get_resources`` row into a snapshot."""
+src/srunx/observability/monitoring/scheduler.py:1: [slurm_ident] """Scheduled reporter for periodic SLURM status updates."""
+src/srunx/observability/monitoring/scheduler.py:24: [slurm_ident] from srunx.slurm.local import Slurm
+src/srunx/observability/monitoring/scheduler.py:28: [slurm_ident] """Scheduled reporter for periodic SLURM cluster status updates.
+src/srunx/observability/monitoring/scheduler.py:35: [slurm_ident] client: SLURM client for job operations
+src/srunx/observability/monitoring/scheduler.py:40: [slurm_ident] >>> from srunx import Slurm
+src/srunx/observability/monitoring/scheduler.py:45: [slurm_ident] >>> client = Slurm()
+src/srunx/observability/monitoring/scheduler.py:55: [slurm_ident] client: Slurm,
+src/srunx/observability/monitoring/scheduler.py:89: [slurm_ident] name="SLURM Status Report",
+src/srunx/observability/monitoring/scheduler.py:150: [slurm_ident] "Use higher intervals to avoid SLURM overload."
+src/srunx/observability/monitoring/scheduler.py:246: [SLURM] # Query sacct for historical completed/failed/cancelled counts
+src/srunx/observability/monitoring/scheduler.py:264: [SLURM] flows that never have a local ``sacct`` — and avoids a 15-second
+src/srunx/observability/monitoring/scheduler.py:267: [SLURM] matches ``sacct`` closely. Skipped when ``user`` is specified
+src/srunx/observability/monitoring/scheduler.py:270: [SLURM,hint_b] 2. **sacct fallback**. Used when ``user`` is set, or when the DB
+src/srunx/observability/monitoring/scheduler.py:274: [SLURM] user: Optional username to filter results. Forces the sacct path.

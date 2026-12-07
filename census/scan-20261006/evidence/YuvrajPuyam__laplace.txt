@@ -1,0 +1,198 @@
+agent/runner.py:35: [MCP] MCP_SERVER_NAME = "laplace-env"
+agent/runner.py:159: [MCP] mcp_servers={MCP_SERVER_NAME: {
+agent/runner.py:161: [MCP] "args": ["-m", "engine.mcp_server"],
+agent/runner.py:164: [MCP] allowed_tools=[f"mcp__{MCP_SERVER_NAME}__{t}" for t in TOOL_NAMES],
+engine/__init__.py:5: [MCP] the MCP server (engine/mcp_server.py) are thin transports over the same
+engine/api.py:81: [hint_b] # fall back to reading them. EPISODE_CAP is generous — active episodes are touched
+engine/api.py:225: [hint_c] try:                                        # confirm the edit yields a legal config
+engine/api.py:383: [hint_d] emitted, t0, report_seen = 0, time.time(), False
+engine/api.py:442: [hint_d] relay = Relay(JitterBuffer(prune_margin=2.0),
+engine/commands.py:33: [hint_b] """Parse one operator command against a config; None if unrecognised (LLM fallback)."""
+engine/console.py:7: [hint_c] - fast_preview(...): edit -> instant base-vs-patched estimate on a small shared CRN seed
+engine/console.py:24: [hint_c] PREVIEW_METRICS = ("throughput_orders_per_hr", "p50_order_latency_min",
+engine/console.py:150: [hint_c] def fast_preview(base_cfg: dict, patch: dict, *, n_seeds: int = 8,
+engine/console.py:160: [hint_c] for m in PREVIEW_METRICS:
+engine/console.py:201: [hint_c] fast-preview estimates live in `previews` (never a card); Decision Cards come ONLY from
+engine/console.py:206: [hint_c] self.previews: dict[str, dict] = {}
+engine/console.py:209: [hint_c] def preview_edit(self, object_id: str, edit_op: str, value, *,
+engine/console.py:212: [hint_c] est = fast_preview(self.working_cfg, patch, n_seeds=n_seeds)
+engine/console.py:213: [hint_c] eid = f"edit_{len(self.previews):03d}"
+engine/console.py:214: [hint_c] self.previews[eid] = {"patch": patch, **est}
+engine/console.py:218: [hint_c] patch = self.previews[edit_id]["patch"]
+engine/mcp_server.py:4: [hint_d] Application Control blocks on some machines; a benchmark environment should
+engine/mcp_server.py:6: [MCP] needs: initialize, notifications/initialized, ping, tools/list, tools/call.
+engine/mcp_server.py:12: [MCP] tools/call is forwarded to the FastAPI engine, which owns the episode
+engine/mcp_server.py:23: [MCP] Run:  python -m engine.mcp_server
+engine/mcp_server.py:24: [MCP] Register (Claude Code):  claude mcp add laplace-env -- python -m engine.mcp_server
+engine/mcp_server.py:118: [MCP] class McpServer:
+engine/mcp_server.py:205: [MCP] if method != "tools/call":
+engine/mcp_server.py:228: [MCP] if method == "tools/call":
+engine/mcp_server.py:261: [MCP] server = McpServer()
+engine/stages.py:66: [hint_b] last_patch = None        # most recent proposed config patch (legacy fallback)
+engine/stages.py:133: [hint_b] # (primary_metric.recommended.config) first — reliable — then fall back to a hash cited
+eval/analysis/__init__.py:1: [hint_d] """eval/analysis - the benchmark's analysis/figures layer (harness-side, never from agent
+eval/analysis/__init__.py:3: [hint_d] statistical power (is the suite big enough), and the feedback-responsiveness ablation
+eval/analysis/calibration.py:2: [hint_d] confidence reliability / ECE (does a stated confidence match empirical accuracy?). The two
+eval/analysis/calibration.py:66: [hint_d] """Bin by stated confidence; per bin report mean confidence vs empirical accuracy.
+eval/analysis/make_calibration_report.py:1: [hint_d] """Turn the raw ablation booleans into a DEFENSIBLE calibration + power story.
+eval/analysis/make_calibration_report.py:6: [hint_d] - decision accuracy with a Wilson 90% CI,
+eval/analysis/make_calibration_report.py:10: [hint_d] The honest headline: at n=4 the "1.00 vs 0.75" gaps are DIRECTIONAL, not significant — the
+eval/analysis/make_calibration_report.py:24: [hint_d] from eval.analysis.power import n_for_coverage_test, n_from_accuracy_gap
+eval/analysis/make_calibration_report.py:84: [hint_d] n_acc = n_from_accuracy_gap(a["acc"][0], l["acc"][0], p_disc) if acc_gap > 0 and p_disc > 0 else None
+eval/analysis/make_calibration_report.py:108: [hint_c] # Honest, data-driven verdict (the held-out suite is allowed to NOT confirm the dev story).
+eval/analysis/make_calibration_report.py:114: [hint_c] "treat the dev 1.00-vs-0.75 as a hypothesis the held data has not yet confirmed.")
+eval/analysis/make_calibration_report.py:122: [hint_d] "| arm | decision accuracy | CI coverage (stated 90%) |",
+eval/analysis/make_calibration_report.py:130: [hint_d] "raising tool_calls/max_turns; the agent now decides all 3 held correctly (accuracy 1.00). "
+eval/analysis/make_calibration_report.py:131: [hint_d] "(2) n is still tiny (held n=3). (3) The CI miss is now characterized and looks REAL, not a "
+eval/analysis/make_calibration_report.py:145: [hint_d] "# Calibration + power — defending \"1.00 vs 0.75\" (dev suite, n=4)",
+eval/analysis/make_calibration_report.py:152: [hint_d] "| arm | decision accuracy | CI coverage (stated 90%) |",
+eval/analysis/make_calibration_report.py:157: [hint_d] "- **Decision accuracy** = fraction of decisions matching the GT optimum.",
+eval/analysis/make_calibration_report.py:164: [hint_d] "- **n = 4.** Each gap is literally one scenario: 3/4 vs 4/4.",
+eval/analysis/make_calibration_report.py:166: [hint_d] f"  LLM {l['cov'][1]:.2f}-{l['cov'][2]:.2f}) — so \"1.00 vs 0.75\" is **not statistically significant** at n=4.",
+eval/analysis/make_calibration_report.py:168: [hint_d] f"  **n ≈ {r['n_cov_needed']}** scenarios; to detect the accuracy gap (paired/McNemar, discordance",
+eval/analysis/make_calibration_report.py:174: [hint_d] f"- The LLM's **accuracy** miss is on `{', '.join(l['acc_misses']) or '—'}` (wrong call where intuition",
+eval/analysis/make_calibration_report.py:185: [hint_d] "4. Add the Gupta label-permutation responsiveness ablation (`eval/analysis/responsiveness.py`):",
+eval/analysis/make_calibration_report.py:192: [hint_d] "> but the load-bearing claim is **calibration-as-mechanism**; it is underpowered at n=4 (needs",
+eval/analysis/make_calibration_report.py:198: [hint_d] "*Figure: stated-90%-CI empirical coverage per arm (dev suite, n=4) with Wilson 90% error bars.*",
+eval/analysis/make_calibration_report.py:199: [hint_d] "*The bars span most of [0,1] — the visual statement that n=4 cannot distinguish these yet.*",
+eval/analysis/make_calibration_report.py:224: [hint_d] ax.set_title("Stated 90% CI coverage  ·  dev suite (n=4)", color="#d6dee6", fontsize=11)
+eval/analysis/power.py:1: [hint_d] """Statistical power: is the benchmark big enough to support its claims? Normal-approx
+eval/analysis/power.py:3: [hint_d] accuracy gap between two methods scored on the same scenarios. With a ~15-scenario suite the
+eval/analysis/power.py:32: [hint_d] def n_for_paired_accuracy(p_b: float, p_c: float, *, alpha: float = 0.05,
+eval/analysis/power.py:49: [hint_d] def n_from_accuracy_gap(acc_a: float, acc_b: float, p_disc: float, *,
+eval/analysis/power.py:51: [hint_d] """Convenience: parameterize the paired test from a marginal accuracy gap (acc_a-acc_b)
+eval/analysis/power.py:56: [hint_d] return n_for_paired_accuracy(p_b, p_c, alpha=alpha, power=power)
+eval/analysis/responsiveness.py:1: [hint_d] """Feedback-responsiveness ablation (Gupta et al. 2025, 'LLMs are feedback-blind in
+eval/analysis/responsiveness.py:21: [hint_d] under permuted feedback (from the ablation). best_fed: (N,) argmax option of the TRUE
+eval/baselines.py:1: [hint_d] """Eval baselines — the three-way ablation arms (spec §5.4).
+eval/baselines.py:5: [hint_d] (eval/gt_sweep.py): decision accuracy, regret, calibration (stated CI vs GT).
+eval/baselines.py:27: [hint_b] # Dev GT seed count (eval/gt_sweep --seeds default). Only a fallback for direct
+eval/baselines.py:56: [hint_d] Two fairness invariants, both required for the three-way ablation to mean
+eval/baselines.py:233: [hint_b] a unique exact-label mention wins; otherwise fall back to the candidate whose
+eval/matrix.py:1: [hint_d] """Statistically-defensible ablation matrix (spec §5.4) + budget sweep.
+eval/matrix.py:3: [hint_d] A single run of `run_eval --live` is n=1 — and the LLM arms are STOCHASTIC (the
+eval/matrix.py:7: [hint_d] accuracy as **mean ± sd** across the passes. The deterministic arms (grid_search,
+eval/matrix.py:107: [hint_d] passes: dict[str, list[dict]] = {a: [] for a in STOCHASTIC}  # per-pass accuracy/regret
+eval/matrix.py:119: [hint_d] "accuracy": sum(x["correct"] for x in g) / len(g),
+eval/matrix.py:136: [hint_d] return {"accuracy": round(sum(g["correct"] for g in graded) / len(graded), 4),
+eval/matrix.py:142: [hint_d] accs = [p["accuracy"] for p in passes]
+eval/matrix.py:146: [hint_d] return {"accuracy_mean": round(statistics.fmean(accs), 4),
+eval/matrix.py:147: [hint_d] "accuracy_sd": round(sd, 4),
+eval/matrix.py:173: [hint_d] arms[a] = {"accuracy": sum(g["correct"] for g in graded) / len(graded),
+eval/matrix.py:188: [hint_d] accs = [r["arms"][a]["accuracy"] for r in rows if a in r["arms"]]
+eval/matrix.py:194: [hint_d] "accuracy_mean": round(statistics.fmean(accs), 4),
+eval/matrix.py:195: [hint_d] "accuracy_sd": round(statistics.pstdev(accs) if len(accs) > 1 else 0.0, 4),
+eval/matrix.py:231: [hint_d] + " ".join(f"{k}={v['accuracy']:.2f}" for k, v in a.items()))
+eval/matrix.py:237: [hint_d] print(f"  {'arm':<12}{'accuracy':>16}{'regret':>9}{'ci_cov':>9}")
+eval/matrix.py:239: [hint_d] print(f"  {a:<12}{m['accuracy']:>16.2f}{m['mean_regret']:>9.3f}{'-':>9}")
+eval/matrix.py:241: [hint_d] acc = f"{m['accuracy_mean']:.2f}+/-{m['accuracy_sd']:.2f}"
+eval/matrix.py:256: [hint_d] print(f"  {'arm':<12}{'accuracy':>16}{'regret':>9}{'ci_cov':>9}")
+eval/matrix.py:258: [hint_d] print(f"  {a:<12}{m['accuracy']:>16.2f}{m['mean_regret']:>9.3f}{'-':>9}")
+eval/matrix.py:260: [hint_d] acc = f"{m['accuracy_mean']:.2f}+/-{m['accuracy_sd']:.2f}"
+eval/metrics.py:3: [hint_d] - decision accuracy: did the arm pick the GT-optimal candidate?
+eval/metrics.py:84: [hint_d] return {"decision_accuracy": 0.0, "mean_regret": 0.0,
+eval/metrics.py:91: [hint_d] "decision_accuracy": round(sum(g["correct"] for g in graded) / n, 4),
+eval/report_table.py:5: [hint_d] into (1) the three-way ablation table (accuracy / regret / calibration / cost) and
+eval/report_table.py:49: [hint_d] L.append(f"# Ablation — {suite} suite "
+eval/report_table.py:54: [hint_d] L.append("| arm | decision accuracy | mean regret | calibration (CI cov.) | cost (rollouts) |")
+eval/report_table.py:58: [hint_d] L.append(f"| {ARM_LABEL.get(a, a)} | {_fmt(m['decision_accuracy'])} | "
+eval/report_table.py:62: [hint_d] L.append("*Accuracy = fraction of decisions matching the GT optimum. Regret = normalized "
+eval/run_eval.py:1: [hint_d] """Run the eval ablation on the dev scenarios and assemble the results table
+eval/run_eval.py:41: [hint_d] # powers the surrounding session — benchmark rows must not depend on that.
+eval/run_eval.py:97: [hint_d] print(f"  {'arm':<14}{'accuracy':>10}{'regret':>9}{'rollouts':>10}"
+eval/run_eval.py:101: [hint_d] print(f"  {arm:<14}{m['decision_accuracy']:>10.2f}{m['mean_regret']:>9.3f}"
+experiments/diag_corridor.py:7: [hint_c] diagnose. Confirms healthy is OK + the choke bites + it's discriminable from the
+experiments/diag_explore.py:7: [hint_c] variance↑, and demand↑ — and prints the discriminating metrics so we can confirm
+experiments/fidelity_metrics.py:3: [hint_d] The headline metrics the review demanded in place of per-leg travel-time accuracy
+facility/facilities.py:41: [hint_d] arrival_rate_per_min=1.0, demand_source=OLIST_DEMAND,  # peak hour, calibrated
+facility/facilities.py:56: [hint_d] arrival_rate_per_min=0.6, demand_source=OLIST_DEMAND,  # smaller zone, peak
+facility/usd_extractor.py:23: [hint_c] PITCH FIDELITY (Yuv-approved 2026-06-14): the extracted scenario sets the
+renderer/avoidance.py:28: [hint_d] EPSILON = 1e-5
+renderer/avoidance.py:200: [hint_b] """Infeasible fallback: minimise the maximum constraint violation (RVO2 lp3)."""
+renderer/avoidance.py:243: [hint_d] radius=0.5, max_speed=1.5, time_horizon=2.0,
+renderer/build_stage.py:78: [hint_c] # ---- materials: cache one UsdPreviewSurface per distinct color ---------
+renderer/build_stage.py:92: [hint_c] shader.CreateIdAttr("UsdPreviewSurface")
+renderer/build_stage.py:120: [hint_c] sh.CreateIdAttr("UsdPreviewSurface")
+renderer/build_stage.py:482: [hint_c] # kill the two things that make captures look like a dev preview:
+renderer/catalog.py:70: [hint_b] # Generic fallbacks so an unknown type still renders (never a silent gap).
+renderer/export_tracks.py:432: [hint_d] sgn = 1.0 if ((xy[j1][0] - xy[j0][0]) * ex + (xy[j1][1] - xy[j0][1]) * ez) >= 0 else -1.0
+renderer/export_tracks.py:443: [hint_d] def _cross_corridor(agents, agent_ids, n_frames, edges, ylen, margin=1.6):
+renderer/export_tracks.py:474: [hint_d] def _station_layout(config, g, ylen, margin=1.6):
+renderer/physx_probe.py:33: [hint_a] """Peak/used VRAM via nvidia-smi (MiB). None if unavailable."""
+renderer/physx_probe.py:34: [hint_a] exe = shutil.which("nvidia-smi")
+renderer/physx_spike_a.py:10: [slurm_ident] # smoke (boot + fit), then the real measurement, via the existing SLURM wrapper:
+renderer/physx_spike_a.py:11: [SLURM] sbatch --export=ALL,REPO=$HOI/laplace,SIF=$HOI/laplace/containers/isaac-sim-5.1.0.sif,\
+renderer/physx_spike_a.py:13: [slurm_ident] --out runs/physx/spikeA_12.json" scripts/gilbreth/physx.slurm
+renderer/physx_stream.py:118: [hint_d] self.completions: deque = deque(maxlen=600)   # completion timestamps (s)
+renderer/physx_stream.py:119: [hint_d] self.latency: deque = deque(maxlen=200)       # order durations (s)
+renderer/physx_stream.py:251: [hint_d] max_speed=self.speed, time_horizon=2.0, dt=dt)
+renderer/probe_usd_markers.py:2: [hint_c] in a warehouse USD, and confirm the aisle clustering, in one Isaac session.
+scripts/live/down.sh:5: [SLURM] # touches the job/processes this session started — never a broad scancel.
+scripts/live/down.sh:41: [SLURM] ssh -o BatchMode=yes -o ConnectTimeout=20 "$G_HOST" "scancel $JOBID" 2>/dev/null || true
+scripts/live/up.sh:31: [slurm_ident] G_PART="${LAPLACE_SLURM_PARTITION:-a30}"
+scripts/live/up.sh:32: [slurm_ident] G_ACCT="${LAPLACE_SLURM_ACCOUNT:-csml}"
+scripts/live/up.sh:89: [SLURM] sbatch --parsable --partition='$G_PART' --account='$G_ACCT' \
+scripts/live/up.sh:91: [slurm_ident] scripts/gilbreth/physx.slurm" 2>/dev/null | tr -dc '0-9')"
+scripts/live/up.sh:92: [SLURM] [ -n "$JOBID" ] || { echo "[up] sbatch failed (check partition/account/SIF)"; exit 1; }
+scripts/live/up.sh:98: [SLURM] "grep -m1 'READY' '$G_HOI/physx_$JOBID.out' 2>/dev/null; squeue -j $JOBID -h -o %T 2>/dev/null" 2>/dev/null || true)"
+scripts/live/up.sh:100: [SLURM] NODE="$(ssh -o BatchMode=yes -o ConnectTimeout=20 "$G_HOST" "squeue -j $JOBID -h -o %N 2>/dev/null" 2>/dev/null | tr -d '[:space:]')"
+sim/engine.py:110: [hint_b] # fallback and NEVER added to fill_defaults, so a config that omits them is
+tests/test_agent_runner.py:10: [MCP] from agent.runner import ClaudeAgentRunner, MCP_SERVER_NAME, TOOL_NAMES
+tests/test_agent_runner.py:57: [MCP] ToolUseBlock(id="tu_1", name=f"mcp__{MCP_SERVER_NAME}__submit_report",
+tests/test_agent_runner.py:77: [MCP] server = opts.mcp_servers[MCP_SERVER_NAME]
+tests/test_agent_runner.py:78: [MCP] assert server["args"] == ["-m", "engine.mcp_server"]
+tests/test_agent_runner.py:83: [MCP] {f"mcp__{MCP_SERVER_NAME}__{t}" for t in TOOL_NAMES}
+tests/test_agent_runner.py:143: [MCP] name=f"mcp__{MCP_SERVER_NAME}__submit_report",
+tests/test_analysis.py:11: [hint_d] from eval.analysis.power import (n_for_coverage_test, n_for_paired_accuracy,
+tests/test_analysis.py:12: [hint_d] n_from_accuracy_gap)
+tests/test_analysis.py:18: [hint_d] n = 1000
+tests/test_analysis.py:57: [hint_d] def test_paired_accuracy_power():
+tests/test_analysis.py:58: [hint_d] assert n_for_paired_accuracy(0.4, 0.1) > 0
+tests/test_analysis.py:59: [hint_d] assert n_from_accuracy_gap(0.9, 0.7, p_disc=0.4) > 0
+tests/test_analysis.py:61: [hint_d] n_for_paired_accuracy(0.2, 0.2)   # no detectable effect
+tests/test_avoidance.py:27: [hint_d] time_horizon=3.0, goal_tol=0.2, neighbor_dist=None):
+tests/test_avoidance.py:55: [hint_d] radius=0.5, max_speed=1.5, time_horizon=2.0, dt=1 / 60)
+tests/test_avoidance.py:109: [hint_d] n = 8
+tests/test_avoidance.py:116: [hint_d] start, goals, radius=0.5, max_speed=1.2, dt=0.05, steps=1000, time_horizon=3.0)
+tests/test_avoidance.py:130: [hint_d] start, goals, radius=0.5, max_speed=1.2, dt=0.05, steps=800, time_horizon=2.0)
+tests/test_avoidance.py:140: [hint_d] [[1.2, 0.0], [-1.2, 0.0]], radius=0.5, max_speed=1.2, time_horizon=3.0)
+tests/test_commands.py:59: [hint_b] def test_unrecognised_returns_none_for_llm_fallback():
+tests/test_console.py:1: [hint_c] """Tests for engine/console.py - the testable console backend (edit->patch, fast preview,
+tests/test_console.py:11: [hint_c] build_patch, editable_objects, fast_preview, render_card)
+tests/test_console.py:81: [hint_c] def test_fast_preview_shape_and_crn():
+tests/test_console.py:83: [hint_c] out = fast_preview(CFG, patch, n_seeds=6)
+tests/test_console.py:95: [hint_c] estimate = fast_preview(CFG, {"fleet.amr_count": CFG["fleet"]["amr_count"]}, n_seeds=6)
+tests/test_console.py:115: [hint_c] pv = sess.preview_edit("fleet", "amr_count_delta", 1, n_seeds=6)
+tests/test_diagnosis.py:36: [hint_b] # recommendation names none -> fall back to a unique mention in the mechanism
+tests/test_eval_fairness.py:3: [hint_d] The three-way ablation only means something if every arm is compared at EQUAL
+tests/test_eval_matrix.py:1: [hint_d] """Tests for the ablation-matrix aggregation (eval/matrix.py).
+tests/test_eval_matrix.py:16: [hint_d] def test_agg_det_accuracy_and_regret():
+tests/test_eval_matrix.py:20: [hint_d] assert out["accuracy"] == 0.75 and out["mean_regret"] == 0.25
+tests/test_eval_matrix.py:26: [hint_d] {"accuracy": 1.0, "mean_regret": 0.0,
+tests/test_eval_matrix.py:28: [hint_d] {"accuracy": 0.5, "mean_regret": 0.1,
+tests/test_eval_matrix.py:32: [hint_d] assert out["accuracy_mean"] == 0.75
+tests/test_eval_matrix.py:33: [hint_d] assert math.isclose(out["accuracy_sd"], 0.25, abs_tol=1e-9)   # pstdev of [1.0, 0.5]
+tests/test_eval_matrix.py:39: [hint_d] out = matrix._agg_stoch([{"accuracy": 1.0, "mean_regret": 0.0, "graded": []}])
+tests/test_eval_matrix.py:40: [hint_d] assert out["accuracy_mean"] == 1.0 and out["accuracy_sd"] == 0.0
+tests/test_gt_cache_hashes.py:5: [hint_d] shifts a hash, the cache silently goes STALE and every regret / decision-accuracy
+tests/test_gt_cache_hashes.py:13: [hint_d] test fails loudly, before the benchmark is corrupted.
+tests/test_mcp_server.py:10: [MCP] from engine.mcp_server import McpServer
+tests/test_mcp_server.py:20: [MCP] s = McpServer(store=ScenarioStore(dirs=("examples",)))
+tests/test_mcp_server.py:34: [MCP] s = McpServer(store=ScenarioStore(dirs=("examples",)))
+tests/test_mcp_server.py:36: [MCP] r = s.handle(rpc("tools/call", {"name": "get_budget", "arguments": {}}))
+tests/test_mcp_server.py:41: [MCP] r = s.handle(rpc("tools/call", {
+tests/test_mcp_server.py:48: [MCP] r = s.handle(rpc("tools/call", {
+tests/test_mcp_server.py:58: [MCP] """Two McpServer instances (as when an MCP client respawns the server)
+tests/test_mcp_server.py:88: [MCP] s1, s2 = McpServer(), McpServer()
+tests/test_mcp_server.py:90: [MCP] r1 = s1.handle(rpc("tools/call", {
+tests/test_mcp_server.py:95: [MCP] r2 = s2.handle(rpc("tools/call", {"name": "get_budget",
+tests/test_mcp_server.py:101: [MCP] r3 = s2.handle(rpc("tools/call", {
+tests/test_mcp_server.py:134: [MCP] rpc("tools/call", {"name": "get_scene_summary",
+tests/test_mcp_server.py:139: [MCP] proc = subprocess.run([sys.executable, "-m", "engine.mcp_server"],
+tests/test_physx_compare.py:30: [hint_d] # physics uniformly 6% slower -> mean abs rel = signed mean = 6%, tight CI
+tests/test_playout.py:129: [hint_d] buf = JitterBuffer(prune_margin=0.5)
+tests/test_stats.py:24: [hint_d] # paired_t rather than dropping to Wilcoxon. n=20 >= 15 also avoids the n-gate.
+tests/test_stats.py:61: [hint_d] # n=16 (>=15) keeps method off the Wilcoxon-by-n gate; sd==0 skips Shapiro.
+tests/test_stats.py:162: [hint_c] # (>> floor) — confirms the floor does not mask tiny effects.
+tests/test_twin_scene.py:80: [hint_b] """A 'hospital' twin authored by hand uses the same contract + fallbacks,
+tests/test_twin_scene.py:91: [hint_b] # unknown types resolve to generic fallbacks, never a gap

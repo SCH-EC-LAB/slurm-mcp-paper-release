@@ -1,0 +1,276 @@
+packages/gpu-dashboard/frontend/src/api.ts:1: [slurm_ident] // Tiny fetch wrapper — same shape as slurm-mgr's frontend api.ts.
+packages/gpu-dashboard/frontend/src/api.ts:5: [slurm_ident] // S2.B2 — sub-path-aware API base. See slurm-mgr commit 4c81a32 for
+packages/gpu-dashboard/frontend/src/api.ts:47: [hint_a] dcgm_url: string | null;
+packages/gpu-dashboard/frontend/tailwind.config.js:2: [slurm_ident] // Palette + typography lifted from slurm-mgr (which lifted from
+packages/gpu-dashboard/src/gpu_dashboard/routes.py:1: [slurm_ident] """HTTP route handlers. Same shape as slurm-dashboard's routes.py:
+packages/gpu-dashboard/src/gpu_dashboard/routes.py:13: [hint_a] DcgmExporterClient, JsonlAuditLogger, Node, NodeRegistry, NullAuditLogger,
+packages/gpu-dashboard/src/gpu_dashboard/routes.py:25: [hint_a] dcgm_factory: Callable[[str], DcgmExporterClient]
+packages/gpu-dashboard/src/gpu_dashboard/routes.py:50: [hint_a] node=node, runner_factory=deps.runner_factory, dcgm_factory=deps.dcgm_factory,
+packages/gpu-dashboard/src/gpu_dashboard/routes.py:121: [hint_a] if method == "GET" and rest == "dcgm":
+packages/gpu-dashboard/src/gpu_dashboard/routes.py:122: [hint_a] return _audited("dcgm:metrics", svc.dcgm_metrics)
+packages/gpu-dashboard/src/gpu_dashboard/routes.py:228: [hint_a] dcgm_url=body.get("dcgm_url") or None,
+packages/gpu-dashboard/src/gpu_dashboard/routes.py:240: [hint_a] "dcgm_url": node.dcgm_url,
+packages/gpu-dashboard/src/gpu_dashboard/server.py:1: [slurm_ident] """HTTP server shell. Mirrors slurm-mgr's gpu-dashboard, including the
+packages/gpu-dashboard/src/gpu_dashboard/server.py:16: [hint_a] DcgmExporterClient, JsonlAuditLogger, NodeRegistry, SSHRunner,
+packages/gpu-dashboard/src/gpu_dashboard/server.py:117: [hint_a] def dcgm_factory(url: str) -> DcgmExporterClient:
+packages/gpu-dashboard/src/gpu_dashboard/server.py:118: [hint_a] return DcgmExporterClient(url)
+packages/gpu-dashboard/src/gpu_dashboard/server.py:122: [hint_a] dcgm_factory=dcgm_factory, audit=aud,
+packages/gpu-dashboard/src/gpu_dashboard/service.py:1: [hint_a] """Per-node orchestration of the SSH + dcgm probes.
+packages/gpu-dashboard/src/gpu_dashboard/service.py:8: [hint_a] Both probes are best-effort: if the dcgm-exporter URL isn't set on
+packages/gpu-dashboard/src/gpu_dashboard/service.py:20: [hint_a] DcgmExporterClient, Node, NodeProbe, ProbeError, classify,
+packages/gpu-dashboard/src/gpu_dashboard/service.py:22: [hint_a] from gpuwatchlib.probe_dcgm import DcgmExporterError
+packages/gpu-dashboard/src/gpu_dashboard/service.py:28: [hint_a] ``dcgm_factory`` are injected so tests can swap in fakes."""
+packages/gpu-dashboard/src/gpu_dashboard/service.py:31: [hint_a] dcgm_factory: Callable[[str], DcgmExporterClient] = lambda url: DcgmExporterClient(url)
+packages/gpu-dashboard/src/gpu_dashboard/service.py:36: [hint_a] def _dcgm(self) -> DcgmExporterClient | None:
+packages/gpu-dashboard/src/gpu_dashboard/service.py:37: [hint_a] return self.dcgm_factory(self.node.dcgm_url) if self.node.dcgm_url else None
+packages/gpu-dashboard/src/gpu_dashboard/service.py:84: [hint_a] def dcgm_metrics(self) -> dict:
+packages/gpu-dashboard/src/gpu_dashboard/service.py:85: [hint_a] client = self._dcgm()
+packages/gpu-dashboard/src/gpu_dashboard/service.py:87: [hint_a] return {"available": False, "reason": "no dcgm_url configured for this node"}
+packages/gpu-dashboard/src/gpu_dashboard/service.py:90: [hint_a] except DcgmExporterError as exc:
+packages/gpu-dashboard/src/gpu_dashboard/service.py:120: [hint_a] client = self._dcgm()
+packages/gpu-dashboard/src/gpu_dashboard/service.py:123: [hint_a] signals["dcgm"] = client.fetch_selected()
+packages/gpu-dashboard/src/gpu_dashboard/service.py:124: [hint_a] except DcgmExporterError:
+packages/gpu-dashboard/tests/test_routes.py:4: [hint_a] DCGM factory, no socket. The dashboard server tests cover the
+packages/gpu-dashboard/tests/test_routes.py:25: [hint_a] class _FakeDcgm:
+packages/gpu-dashboard/tests/test_routes.py:26: [hint_a] """Minimal stand-in for DcgmExporterClient. ``fetch_selected``
+packages/gpu-dashboard/tests/test_routes.py:28: [hint_a] DcgmExporterError to exercise the failure branch."""
+packages/gpu-dashboard/tests/test_routes.py:48: [hint_a] def _make(*, dcgm_payload: dict | None = None, dcgm_raises: Exception | None = None,
+packages/gpu-dashboard/tests/test_routes.py:49: [hint_a] with_node_dcgm_url: bool = False):
+packages/gpu-dashboard/tests/test_routes.py:53: [hint_a] dcgm_url="http://h:9400" if with_node_dcgm_url else None,
+packages/gpu-dashboard/tests/test_routes.py:60: [hint_a] def dcgm_factory(url: str):
+packages/gpu-dashboard/tests/test_routes.py:61: [hint_a] return _FakeDcgm(payload=dcgm_payload or {}, raises=dcgm_raises)
+packages/gpu-dashboard/tests/test_routes.py:65: [hint_a] dcgm_factory=dcgm_factory, audit=NullAuditLogger(),
+packages/gpu-dashboard/tests/test_routes.py:97: [hint_a] "dcgm_url": "http://x:9400",
+packages/gpu-dashboard/tests/test_routes.py:99: [hint_a] assert status == 201 and body["dcgm_url"] == "http://x:9400"
+packages/gpu-dashboard/tests/test_routes.py:151: [hint_a] """The first nvidia-smi call fails; the remap + list_gpus calls
+packages/gpu-dashboard/tests/test_routes.py:155: [hint_a] (1, "", "nvidia-smi: command not found"),
+packages/gpu-dashboard/tests/test_routes.py:186: [hint_a] def test_dcgm_route_unavailable_when_node_has_no_url(make_deps):
+packages/gpu-dashboard/tests/test_routes.py:187: [hint_a] status, body = _call("GET", "/nodes/g1/dcgm", make_deps())
+packages/gpu-dashboard/tests/test_routes.py:189: [hint_a] assert "no dcgm_url" in body["reason"]
+packages/gpu-dashboard/tests/test_routes.py:192: [hint_a] def test_dcgm_route_returns_metrics(make_deps):
+packages/gpu-dashboard/tests/test_routes.py:193: [hint_a] from gpuwatchlib import DcgmSample
+packages/gpu-dashboard/tests/test_routes.py:195: [hint_a] dcgm_payload={"DCGM_FI_DEV_GPU_TEMP": [
+packages/gpu-dashboard/tests/test_routes.py:196: [hint_a] DcgmSample(name="DCGM_FI_DEV_GPU_TEMP", labels={"gpu": "0"}, value=35.0),
+packages/gpu-dashboard/tests/test_routes.py:198: [hint_a] with_node_dcgm_url=True,
+packages/gpu-dashboard/tests/test_routes.py:200: [hint_a] status, body = _call("GET", "/nodes/g1/dcgm", deps)
+packages/gpu-dashboard/tests/test_routes.py:202: [hint_a] assert body["metrics"]["DCGM_FI_DEV_GPU_TEMP"][0]["value"] == 35.0
+packages/gpu-dashboard/tests/test_routes.py:203: [hint_a] assert body["metrics"]["DCGM_FI_DEV_GPU_TEMP"][0]["gpu"] == 0
+packages/gpu-dashboard/tests/test_routes.py:206: [hint_a] def test_dcgm_route_handles_fetch_failure(make_deps):
+packages/gpu-dashboard/tests/test_routes.py:207: [hint_a] from gpuwatchlib.probe_dcgm import DcgmExporterError
+packages/gpu-dashboard/tests/test_routes.py:208: [hint_a] deps = make_deps(dcgm_raises=DcgmExporterError("timeout"), with_node_dcgm_url=True)
+packages/gpu-dashboard/tests/test_routes.py:209: [hint_a] status, body = _call("GET", "/nodes/g1/dcgm", deps)
+packages/gpu-dashboard/tests/test_routes.py:295: [hint_a] path, q = parse_request("/nodes/g1/dcgm?refresh=1")
+packages/gpu-dashboard/tests/test_routes.py:296: [hint_a] assert path == "/nodes/g1/dcgm"
+packages/gpu-dashboard/tests/test_routes.py:306: [hint_a] dcgm_factory=lambda u: None, audit=NullAuditLogger())
+packages/gpu-dashboard/tests/test_routes.py:344: [MCP] "jsonrpc": "2.0", "id": 3, "method": "tools/call",
+packages/gpu-dashboard/tests/test_server.py:3: [hint_b] (static serving, OPTIONS/CORS, SPA fallback gating, path traversal)."""
+packages/gpu-dashboard/tests/test_server.py:104: [hint_b] # ---- SPA fallback + path-traversal ----
+packages/gpu-dashboard/tests/test_server.py:127: [hint_b] """SPA fallback shouldn't mask API 404s."""
+packages/gpu-dashboard/tests/test_server.py:135: [hint_b] """Try to read /etc/passwd via the static fallback. urllib
+packages/gpu-mcp/src/gpu_mcp/server.py:54: [MCP] if method == "tools/call":
+packages/gpu-mcp/src/gpu_mcp/tools.py:3: [slurm_ident] Same shape as slurm-mgr's tools.py: each tool is described once in
+packages/gpu-mcp/src/gpu_mcp/tools.py:8: [MCP] set. Olympus's MCPServerConfig.destructive can therefore be omitted.
+packages/gpu-mcp/src/gpu_mcp/tools.py:16: [hint_a] DcgmExporterClient, NodeRegistry, ProbeError, SSHRunner,
+packages/gpu-mcp/src/gpu_mcp/tools.py:19: [hint_a] from gpuwatchlib.probe_dcgm import DcgmExporterError
+packages/gpu-mcp/src/gpu_mcp/tools.py:39: [hint_a] _DCGM_FACTORY:   Callable[[str], DcgmExporterClient] = lambda url: DcgmExporterClient(url)
+packages/gpu-mcp/src/gpu_mcp/tools.py:48: [hint_a] def set_dcgm_factory(fn: Callable[[str], DcgmExporterClient]) -> None:
+packages/gpu-mcp/src/gpu_mcp/tools.py:49: [hint_a] global _DCGM_FACTORY
+packages/gpu-mcp/src/gpu_mcp/tools.py:50: [hint_a] _DCGM_FACTORY = fn
+packages/gpu-mcp/src/gpu_mcp/tools.py:79: [hint_a] return NodeService(node=node, runner_factory=_RUNNER_FACTORY, dcgm_factory=_DCGM_FACTORY)
+packages/gpu-mcp/src/gpu_mcp/tools.py:97: [hint_a] "dcgm_url": n.dcgm_url, "jump_host": n.jump_host}
+packages/gpu-mcp/src/gpu_mcp/tools.py:140: [hint_a] def h_node_dcgm_metrics(args: dict) -> dict:
+packages/gpu-mcp/src/gpu_mcp/tools.py:142: [hint_a] return _ok(_json_dump(_service_for(name).dcgm_metrics()))
+packages/gpu-mcp/src/gpu_mcp/tools.py:219: [hint_a] "description": "Full nvidia-smi snapshot for one node (per-GPU temp/power/mem/util/ECC plus remapped-rows table and GPU count).",
+packages/gpu-mcp/src/gpu_mcp/tools.py:238: [hint_a] {"name": "node_dcgm_metrics",
+packages/gpu-mcp/src/gpu_mcp/tools.py:239: [hint_a] "description": "Fetch dcgm-exporter /metrics for the node and return a curated subset of DCGM_FI_DEV_* gauges. Empty when no dcgm_url is configured.",
+packages/gpu-mcp/src/gpu_mcp/tools.py:265: [hint_a] "node_dcgm_metrics":  h_node_dcgm_metrics,
+packages/gpu-mcp/src/gpu_mcp/tools.py:274: [hint_a] node isn't registered, ProbeError + DcgmExporterError from the
+packages/gpu-mcp/src/gpu_mcp/tools.py:286: [hint_a] except (ProbeError, DcgmExporterError) as exc:
+packages/gpu-mcp/tests/test_mcp.py:12: [hint_a] HANDLERS, TOOLS, dispatch_tool, set_dcgm_factory, set_registry,
+packages/gpu-mcp/tests/test_mcp.py:105: [hint_a] # Per-tool dispatch — drive against a fake registry + runner + dcgm
+packages/gpu-mcp/tests/test_mcp.py:115: [hint_a] node = Node(name="g1", host="h", user="u", key_path="/k", dcgm_url="http://x:9400")
+packages/gpu-mcp/tests/test_mcp.py:122: [hint_a] class _FakeDcgm:
+packages/gpu-mcp/tests/test_mcp.py:126: [hint_a] fake = _FakeDcgm()
+packages/gpu-mcp/tests/test_mcp.py:130: [hint_a] set_dcgm_factory(lambda url: fake)
+packages/gpu-mcp/tests/test_mcp.py:132: [hint_a] yield {"registry": reg, "runners": runners, "node": node, "dcgm": fake}
+packages/gpu-mcp/tests/test_mcp.py:137: [hint_a] set_dcgm_factory(lambda url: None)
+packages/gpu-mcp/tests/test_mcp.py:224: [hint_a] def test_node_dcgm_metrics(mcp_env):
+packages/gpu-mcp/tests/test_mcp.py:225: [hint_a] from gpuwatchlib import DcgmSample
+packages/gpu-mcp/tests/test_mcp.py:226: [hint_a] mcp_env["dcgm"].payload = {
+packages/gpu-mcp/tests/test_mcp.py:227: [hint_a] "DCGM_FI_DEV_GPU_TEMP": [DcgmSample(name="x", labels={"gpu": "0"}, value=35)],
+packages/gpu-mcp/tests/test_mcp.py:229: [hint_a] text = _ok(dispatch_tool("node_dcgm_metrics", {"name": "g1"}))
+packages/gpu-mcp/tests/test_mcp.py:230: [hint_a] assert "DCGM_FI_DEV_GPU_TEMP" in text
+packages/gpuwatchlib/src/gpuwatchlib/__init__.py:9: [slurm_ident] Cluster as Node,         # alias for symmetry with slurm-mgr name
+packages/gpuwatchlib/src/gpuwatchlib/__init__.py:13: [hint_a] from .probe_dcgm import DcgmExporterClient, DcgmSample, parse_prometheus_text
+packages/gpuwatchlib/src/gpuwatchlib/__init__.py:23: [hint_a] "DcgmExporterClient",
+packages/gpuwatchlib/src/gpuwatchlib/__init__.py:24: [hint_a] "DcgmSample",
+packages/gpuwatchlib/src/gpuwatchlib/audit.py:3: [slurm_ident] Same shape as slurm-mgr's JsonlAuditLogger so cross-project tooling stays
+packages/gpuwatchlib/src/gpuwatchlib/audit.py:28: [hint_a] probe: str                  # "ssh:nvidia-smi-query" | "dcgm:metrics" | …
+packages/gpuwatchlib/src/gpuwatchlib/classifier.py:22: [hint_a] to NodeProbe/DcgmExporterClient, so:
+packages/gpuwatchlib/src/gpuwatchlib/classifier.py:23: [hint_a] - the SSH path can pre-fill nvidia-smi-derived fields,
+packages/gpuwatchlib/src/gpuwatchlib/classifier.py:24: [hint_a] - the dcgm path can pre-fill dcgm-derived fields,
+packages/gpuwatchlib/src/gpuwatchlib/classifier.py:82: [hint_a] gpu_count          : int          (from `nvidia-smi -L`)
+packages/gpuwatchlib/src/gpuwatchlib/classifier.py:86: [hint_a] dcgm               : dict[str, list[DcgmSample]]  (optional)
+packages/gpuwatchlib/src/gpuwatchlib/classifier.py:97: [hint_a] _classify_dcgm(node, signals, findings)
+packages/gpuwatchlib/src/gpuwatchlib/classifier.py:184: [hint_a] The legacy watchdog also rejects nodes whose ``nvidia-smi nvlink
+packages/gpuwatchlib/src/gpuwatchlib/classifier.py:215: [hint_a] def _classify_dcgm(node: str, signals: dict, findings: list[Finding]) -> None:
+packages/gpuwatchlib/src/gpuwatchlib/classifier.py:216: [hint_a] """When the dcgm-exporter signal is present, it can independently
+packages/gpuwatchlib/src/gpuwatchlib/classifier.py:217: [hint_c] confirm the SSH path's findings — but it also catches cases where
+packages/gpuwatchlib/src/gpuwatchlib/classifier.py:218: [hint_a] SSH was skipped (e.g. dcgm-only deployments).
+packages/gpuwatchlib/src/gpuwatchlib/classifier.py:221: [hint_a] DCGM_FI_DEV_ROW_REMAP_FAILURE > 0 → HARD/ROW_REMAP_FAILURE
+packages/gpuwatchlib/src/gpuwatchlib/classifier.py:222: [hint_a] DCGM_FI_DEV_UNCORRECTABLE_REMAPPED_ROWS > 0 → HARD/UNCORRECTABLE_REMAPPED_ROWS
+packages/gpuwatchlib/src/gpuwatchlib/classifier.py:223: [hint_a] DCGM_FI_DEV_CORRECTABLE_REMAPPED_ROWS >= threshold → HARD/CORRECTABLE_REMAPPED_ROWS
+packages/gpuwatchlib/src/gpuwatchlib/classifier.py:224: [hint_a] DCGM_FI_DEV_XID_ERRORS > 0 → HARD/XID
+packages/gpuwatchlib/src/gpuwatchlib/classifier.py:231: [hint_a] dcgm = signals.get("dcgm") or {}
+packages/gpuwatchlib/src/gpuwatchlib/classifier.py:234: [hint_a] return [(s.gpu, s.value) for s in dcgm.get(name, [])]
+packages/gpuwatchlib/src/gpuwatchlib/classifier.py:236: [hint_a] for gpu, val in _per_gpu("DCGM_FI_DEV_ROW_REMAP_FAILURE"):
+packages/gpuwatchlib/src/gpuwatchlib/classifier.py:241: [hint_a] message=f"GPU{gpu}: dcgm reports row remap failure",
+packages/gpuwatchlib/src/gpuwatchlib/classifier.py:242: [hint_a] raw={"source": "dcgm", "value": val},
+packages/gpuwatchlib/src/gpuwatchlib/classifier.py:244: [hint_a] for gpu, val in _per_gpu("DCGM_FI_DEV_UNCORRECTABLE_REMAPPED_ROWS"):
+packages/gpuwatchlib/src/gpuwatchlib/classifier.py:249: [hint_a] message=f"GPU{gpu}: dcgm reports {int(val)} uncorrectable remapped rows",
+packages/gpuwatchlib/src/gpuwatchlib/classifier.py:250: [hint_a] raw={"source": "dcgm", "value": val},
+packages/gpuwatchlib/src/gpuwatchlib/classifier.py:252: [hint_a] for gpu, val in _per_gpu("DCGM_FI_DEV_CORRECTABLE_REMAPPED_ROWS"):
+packages/gpuwatchlib/src/gpuwatchlib/classifier.py:257: [hint_a] message=f"GPU{gpu}: dcgm reports {int(val)} correctable remapped rows",
+packages/gpuwatchlib/src/gpuwatchlib/classifier.py:258: [hint_a] raw={"source": "dcgm", "value": val},
+packages/gpuwatchlib/src/gpuwatchlib/classifier.py:260: [hint_a] for gpu, val in _per_gpu("DCGM_FI_DEV_XID_ERRORS"):
+packages/gpuwatchlib/src/gpuwatchlib/classifier.py:265: [hint_a] message=f"GPU{gpu}: dcgm reports Xid {int(val)}",
+packages/gpuwatchlib/src/gpuwatchlib/classifier.py:266: [hint_a] raw={"source": "dcgm", "xid": int(val)},
+packages/gpuwatchlib/src/gpuwatchlib/connection.py:3: [slurm_ident] Same shape as slurm-mgr's slurmlib/connection.py but the registry holds
+packages/gpuwatchlib/src/gpuwatchlib/connection.py:4: [hint_a] GPU nodes — each carries an optional ``dcgm_url`` (where the
+packages/gpuwatchlib/src/gpuwatchlib/connection.py:5: [hint_a] dcgm-exporter is reachable, typically ``http://<host>:9400``) alongside
+packages/gpuwatchlib/src/gpuwatchlib/connection.py:6: [hint_a] the SSH coordinates. Nodes can be probed via SSH, dcgm, or both.
+packages/gpuwatchlib/src/gpuwatchlib/connection.py:11: [slurm_ident] ``Cluster``/``ClusterRegistry`` is kept identical to slurm-mgr's
+packages/gpuwatchlib/src/gpuwatchlib/connection.py:40: [hint_a] ``dcgm_url`` is optional — set it when dcgm-exporter is running on
+packages/gpuwatchlib/src/gpuwatchlib/connection.py:49: [hint_a] dcgm_url: str | None = None
+packages/gpuwatchlib/src/gpuwatchlib/connection.py:63: [hint_a] dcgm_url=raw.get("dcgm_url"),
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:1: [hint_a] """dcgm-exporter `/metrics` HTTP client + Prometheus-text parser.
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:13: [hint_a] Selected DCGM metrics worth surfacing (not exhaustive):
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:15: [hint_a] DCGM_FI_DEV_GPU_TEMP                — GPU temperature (C)
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:16: [hint_a] DCGM_FI_DEV_POWER_USAGE             — power draw (W)
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:17: [hint_a] DCGM_FI_DEV_GPU_UTIL                — utilization %
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:18: [hint_a] DCGM_FI_DEV_MEM_COPY_UTIL           — memory util %
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:19: [hint_a] DCGM_FI_DEV_FB_USED / FB_FREE       — framebuffer used / free MiB
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:20: [hint_a] DCGM_FI_DEV_ECC_DBE_VOL_TOTAL       — volatile double-bit ECC
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:21: [hint_a] DCGM_FI_DEV_ECC_SBE_VOL_TOTAL       — volatile single-bit ECC
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:22: [hint_a] DCGM_FI_DEV_ROW_REMAP_FAILURE       — remap engine failure (bool gauge)
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:23: [hint_a] DCGM_FI_DEV_UNCORRECTABLE_REMAPPED_ROWS
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:24: [hint_a] DCGM_FI_DEV_CORRECTABLE_REMAPPED_ROWS
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:25: [hint_a] DCGM_FI_DEV_NVLINK_REPLAY_ERROR_COUNT_TOTAL
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:26: [hint_a] DCGM_FI_DEV_NVLINK_RECOVERY_ERROR_COUNT_TOTAL
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:27: [hint_a] DCGM_FI_DEV_NVLINK_CRC_FLIT_ERROR_COUNT_TOTAL
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:28: [hint_a] DCGM_FI_DEV_XID_ERRORS              — most recent XID code (gauge)
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:43: [hint_a] "DCGM_FI_DEV_GPU_TEMP",
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:44: [hint_a] "DCGM_FI_DEV_POWER_USAGE",
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:45: [hint_a] "DCGM_FI_DEV_GPU_UTIL",
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:46: [hint_a] "DCGM_FI_DEV_MEM_COPY_UTIL",
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:47: [hint_a] "DCGM_FI_DEV_FB_USED",
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:48: [hint_a] "DCGM_FI_DEV_FB_FREE",
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:49: [hint_a] "DCGM_FI_DEV_ECC_DBE_VOL_TOTAL",
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:50: [hint_a] "DCGM_FI_DEV_ECC_SBE_VOL_TOTAL",
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:51: [hint_a] "DCGM_FI_DEV_ROW_REMAP_FAILURE",
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:52: [hint_a] "DCGM_FI_DEV_UNCORRECTABLE_REMAPPED_ROWS",
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:53: [hint_a] "DCGM_FI_DEV_CORRECTABLE_REMAPPED_ROWS",
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:54: [hint_a] "DCGM_FI_DEV_NVLINK_REPLAY_ERROR_COUNT_TOTAL",
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:55: [hint_a] "DCGM_FI_DEV_NVLINK_RECOVERY_ERROR_COUNT_TOTAL",
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:56: [hint_a] "DCGM_FI_DEV_NVLINK_CRC_FLIT_ERROR_COUNT_TOTAL",
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:57: [hint_a] "DCGM_FI_DEV_XID_ERRORS",
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:62: [hint_a] class DcgmSample:
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:69: [hint_a] """DCGM labels each per-GPU series with ``gpu="N"`` (string).
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:84: [hint_a] #     DCGM_FI_DEV_GPU_TEMP{gpu="0",UUID="GPU-xxx",device="nvidia0",modelName="..."} 35
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:100: [hint_a] def parse_prometheus_text(text: str) -> dict[str, list[DcgmSample]]:
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:101: [hint_a] """Return ``{metric_name: [DcgmSample, ...]}``.
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:107: [hint_a] out: dict[str, list[DcgmSample]] = {}
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:126: [hint_a] out.setdefault(name, []).append(DcgmSample(name=name, labels=labels, value=value))
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:135: [hint_a] class DcgmExporterError(RuntimeError):
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:139: [hint_a] class DcgmExporterClient:
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:157: [hint_a] raise DcgmExporterError(f"HTTP {exc.code} from {url}: {exc.reason}") from exc
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:159: [hint_a] raise DcgmExporterError(f"URL error fetching {url}: {exc.reason}") from exc
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:161: [hint_a] raise DcgmExporterError(f"timeout fetching {url}: {exc}") from exc
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:163: [hint_a] def fetch(self) -> dict[str, list[DcgmSample]]:
+packages/gpuwatchlib/src/gpuwatchlib/probe_dcgm.py:166: [hint_a] def fetch_selected(self, names: Iterable[str] = KEY_METRICS) -> dict[str, list[DcgmSample]]:
+packages/gpuwatchlib/src/gpuwatchlib/probe_ssh.py:3: [hint_a] NodeProbe wraps `nvidia-smi` over SSH. All parsing lives in pure
+packages/gpuwatchlib/src/gpuwatchlib/probe_ssh.py:5: [slurm_ident] without a runner — that's where the real risk is (Slurm-format
+packages/gpuwatchlib/src/gpuwatchlib/probe_ssh.py:52: [hint_a] nvls=$(nvidia-smi nvlink --status 2>&1)
+packages/gpuwatchlib/src/gpuwatchlib/probe_ssh.py:60: [hint_a] nvle=$(nvidia-smi nvlink -e 2>&1)
+packages/gpuwatchlib/src/gpuwatchlib/probe_ssh.py:75: [hint_a] # nvidia-smi --query-gpu field set.
+packages/gpuwatchlib/src/gpuwatchlib/probe_ssh.py:124: [hint_a] """Per-GPU snapshot via ``nvidia-smi --query-gpu``. Returns a
+packages/gpuwatchlib/src/gpuwatchlib/probe_ssh.py:127: [hint_a] "nvidia-smi",
+packages/gpuwatchlib/src/gpuwatchlib/probe_ssh.py:135: [hint_a] "nvidia-smi",
+packages/gpuwatchlib/src/gpuwatchlib/probe_ssh.py:142: [hint_a] """`nvidia-smi -L` line count = GPU count this node sees."""
+packages/gpuwatchlib/src/gpuwatchlib/probe_ssh.py:143: [hint_a] out = self._run_ok(["nvidia-smi", "-L"]).stdout
+packages/gpuwatchlib/src/gpuwatchlib/probe_ssh.py:148: [hint_a] self._run_ok(["nvidia-smi", "nvlink", "--status"]).stdout,
+packages/gpuwatchlib/src/gpuwatchlib/probe_ssh.py:153: [hint_a] self._run_ok(["nvidia-smi", "nvlink", "-e"]).stdout,
+packages/gpuwatchlib/src/gpuwatchlib/probe_ssh.py:214: [hint_a] """Parse the CSV nvidia-smi emits for ``--query-gpu=<fields> --format=csv,noheader,nounits``.
+packages/gpuwatchlib/src/gpuwatchlib/probe_ssh.py:272: [hint_a] """Parse ``nvidia-smi nvlink --status``.
+packages/gpuwatchlib/src/gpuwatchlib/probe_ssh.py:313: [hint_a] """``nvidia-smi nvlink -e`` → {gpu: {link: {error_name: count}}}.
+packages/gpuwatchlib/tests/test_classifier.py:2: [hint_a] gpu-watchdog, plus the new dcgm path. Every (category, source) combo
+packages/gpuwatchlib/tests/test_classifier.py:6: [hint_a] from gpuwatchlib import DcgmSample, classify
+packages/gpuwatchlib/tests/test_classifier.py:139: [hint_a] # DCGM rules
+packages/gpuwatchlib/tests/test_classifier.py:143: [hint_a] def _dcgm(name: str, gpu: int, value: float) -> DcgmSample:
+packages/gpuwatchlib/tests/test_classifier.py:144: [hint_a] return DcgmSample(name=name, labels={"gpu": str(gpu)}, value=value)
+packages/gpuwatchlib/tests/test_classifier.py:147: [hint_a] def test_dcgm_row_remap_failure_is_hard():
+packages/gpuwatchlib/tests/test_classifier.py:148: [hint_a] findings = classify("n", {"dcgm": {
+packages/gpuwatchlib/tests/test_classifier.py:149: [hint_a] "DCGM_FI_DEV_ROW_REMAP_FAILURE": [_dcgm("DCGM_FI_DEV_ROW_REMAP_FAILURE", 0, 1)],
+packages/gpuwatchlib/tests/test_classifier.py:152: [hint_a] and f.raw.get("source") == "dcgm" for f in findings)
+packages/gpuwatchlib/tests/test_classifier.py:155: [hint_a] def test_dcgm_uncorrectable_remap_is_hard():
+packages/gpuwatchlib/tests/test_classifier.py:156: [hint_a] findings = classify("n", {"dcgm": {
+packages/gpuwatchlib/tests/test_classifier.py:157: [hint_a] "DCGM_FI_DEV_UNCORRECTABLE_REMAPPED_ROWS": [
+packages/gpuwatchlib/tests/test_classifier.py:158: [hint_a] _dcgm("DCGM_FI_DEV_UNCORRECTABLE_REMAPPED_ROWS", 0, 3),
+packages/gpuwatchlib/tests/test_classifier.py:162: [hint_a] and f.raw.get("source") == "dcgm" for f in findings)
+packages/gpuwatchlib/tests/test_classifier.py:165: [hint_a] def test_dcgm_xid_is_hard():
+packages/gpuwatchlib/tests/test_classifier.py:166: [hint_a] findings = classify("n", {"dcgm": {
+packages/gpuwatchlib/tests/test_classifier.py:167: [hint_a] "DCGM_FI_DEV_XID_ERRORS": [_dcgm("DCGM_FI_DEV_XID_ERRORS", 1, 79)],
+packages/gpuwatchlib/tests/test_classifier.py:169: [hint_a] [f] = [x for x in findings if x.category == "XID" and x.raw.get("source") == "dcgm"]
+packages/gpuwatchlib/tests/test_classifier.py:173: [hint_a] def test_dcgm_zero_value_no_finding():
+packages/gpuwatchlib/tests/test_classifier.py:174: [hint_a] findings = classify("n", {"dcgm": {
+packages/gpuwatchlib/tests/test_classifier.py:175: [hint_a] "DCGM_FI_DEV_XID_ERRORS": [_dcgm("DCGM_FI_DEV_XID_ERRORS", 0, 0)],
+packages/gpuwatchlib/tests/test_classifier.py:176: [hint_a] "DCGM_FI_DEV_ROW_REMAP_FAILURE": [_dcgm("DCGM_FI_DEV_ROW_REMAP_FAILURE", 0, 0)],
+packages/gpuwatchlib/tests/test_connection_and_probe.py:21: [hint_a] def test_node_round_trip_includes_dcgm_url():
+packages/gpuwatchlib/tests/test_connection_and_probe.py:22: [hint_a] n = Node(name="g1", host="h", user="u", key_path="/k", dcgm_url="http://h:9400")
+packages/gpuwatchlib/tests/test_connection_and_probe.py:24: [hint_a] assert raw["dcgm_url"] == "http://h:9400"
+packages/gpuwatchlib/tests/test_connection_and_probe.py:28: [hint_a] def test_node_from_json_default_dcgm_url_is_none():
+packages/gpuwatchlib/tests/test_connection_and_probe.py:30: [hint_a] assert n.dcgm_url is None
+packages/gpuwatchlib/tests/test_connection_and_probe.py:40: [hint_a] reg.add(Node(name="g1", host="h", user="u", key_path="/k", dcgm_url="http://h:9400"))
+packages/gpuwatchlib/tests/test_connection_and_probe.py:43: [hint_a] assert reg.get("g1").dcgm_url == "http://h:9400"
+packages/gpuwatchlib/tests/test_connection_and_probe.py:129: [hint_a] r = runner.run(["nvidia-smi", "-q", "name with space"], stdin_data="payload")
+packages/gpuwatchlib/tests/test_connection_and_probe.py:131: [hint_a] assert received["cmd"] == "nvidia-smi -q 'name with space'"
+packages/gpuwatchlib/tests/test_connection_and_probe.py:190: [hint_a] assert runner.calls[0][0] == "nvidia-smi"
+packages/gpuwatchlib/tests/test_connection_and_probe.py:210: [hint_a] assert runner.calls[-1] == ["nvidia-smi", "nvlink", "--status"]
+packages/gpuwatchlib/tests/test_connection_and_probe.py:217: [hint_a] assert runner.calls[-1] == ["nvidia-smi", "nvlink", "-e"]
+packages/gpuwatchlib/tests/test_connection_and_probe.py:253: [hint_a] runner.responses = [(1, "", "nvidia-smi: command not found")]
+packages/gpuwatchlib/tests/test_dcgm.py:1: [hint_a] """Tests for the dcgm-exporter HTTP client + Prometheus text parser."""
+packages/gpuwatchlib/tests/test_dcgm.py:11: [hint_a] from gpuwatchlib import DcgmSample, parse_prometheus_text
+packages/gpuwatchlib/tests/test_dcgm.py:12: [hint_a] from gpuwatchlib.probe_dcgm import (
+packages/gpuwatchlib/tests/test_dcgm.py:13: [hint_a] DcgmExporterClient, DcgmExporterError, KEY_METRICS,
+packages/gpuwatchlib/tests/test_dcgm.py:23: [hint_a] # HELP DCGM_FI_DEV_GPU_TEMP GPU temperature.
+packages/gpuwatchlib/tests/test_dcgm.py:24: [hint_a] # TYPE DCGM_FI_DEV_GPU_TEMP gauge
+packages/gpuwatchlib/tests/test_dcgm.py:25: [hint_a] DCGM_FI_DEV_GPU_TEMP{gpu="0",UUID="GPU-aaa",device="nvidia0",modelName="H100"} 35
+packages/gpuwatchlib/tests/test_dcgm.py:26: [hint_a] DCGM_FI_DEV_GPU_TEMP{gpu="1",UUID="GPU-bbb",device="nvidia1",modelName="H100"} 42
+packages/gpuwatchlib/tests/test_dcgm.py:28: [hint_a] # HELP DCGM_FI_DEV_XID_ERRORS Last Xid code.
+packages/gpuwatchlib/tests/test_dcgm.py:29: [hint_a] # TYPE DCGM_FI_DEV_XID_ERRORS gauge
+packages/gpuwatchlib/tests/test_dcgm.py:30: [hint_a] DCGM_FI_DEV_XID_ERRORS{gpu="0"} 0
+packages/gpuwatchlib/tests/test_dcgm.py:31: [hint_a] DCGM_FI_DEV_XID_ERRORS{gpu="1"} 79
+packages/gpuwatchlib/tests/test_dcgm.py:40: [hint_a] assert "DCGM_FI_DEV_GPU_TEMP" in out
+packages/gpuwatchlib/tests/test_dcgm.py:41: [hint_a] temps = {s.gpu: s.value for s in out["DCGM_FI_DEV_GPU_TEMP"]}
+packages/gpuwatchlib/tests/test_dcgm.py:47: [hint_a] 'DCGM_FI_DEV_GPU_TEMP{gpu="0",UUID="GPU-x"} 35\n'
+packages/gpuwatchlib/tests/test_dcgm.py:48: [hint_a] )["DCGM_FI_DEV_GPU_TEMP"]
+packages/gpuwatchlib/tests/test_dcgm.py:59: [hint_a] text = "# header\n\n# more\nDCGM_FI_DEV_GPU_TEMP{gpu=\"0\"} 1\n"
+packages/gpuwatchlib/tests/test_dcgm.py:61: [hint_a] assert len(out["DCGM_FI_DEV_GPU_TEMP"]) == 1
+packages/gpuwatchlib/tests/test_dcgm.py:65: [hint_a] text = "not a metric line at all\nDCGM_FI_DEV_GPU_TEMP{gpu=\"0\"} 1\n"
+packages/gpuwatchlib/tests/test_dcgm.py:67: [hint_a] assert "DCGM_FI_DEV_GPU_TEMP" in out
+packages/gpuwatchlib/tests/test_dcgm.py:70: [hint_a] def test_dcgm_sample_gpu_property_handles_non_integer():
+packages/gpuwatchlib/tests/test_dcgm.py:71: [hint_a] s = DcgmSample(name="x", labels={"gpu": "not-a-number"}, value=1)
+packages/gpuwatchlib/tests/test_dcgm.py:73: [hint_a] s2 = DcgmSample(name="x", labels={}, value=1)
+packages/gpuwatchlib/tests/test_dcgm.py:108: [hint_d] self.send_header("Content-Type", "text/plain; version=0.0.4")
+packages/gpuwatchlib/tests/test_dcgm.py:151: [hint_a] client = DcgmExporterClient(f"http://127.0.0.1:{port}")
+packages/gpuwatchlib/tests/test_dcgm.py:153: [hint_a] assert "DCGM_FI_DEV_GPU_TEMP" in text
+packages/gpuwatchlib/tests/test_dcgm.py:158: [hint_a] client = DcgmExporterClient(f"http://127.0.0.1:{port}")
+packages/gpuwatchlib/tests/test_dcgm.py:160: [hint_a] assert "DCGM_FI_DEV_GPU_TEMP" in out and "DCGM_FI_DEV_XID_ERRORS" in out
+packages/gpuwatchlib/tests/test_dcgm.py:165: [hint_a] client = DcgmExporterClient(f"http://127.0.0.1:{port}")
+packages/gpuwatchlib/tests/test_dcgm.py:168: [hint_a] assert "DCGM_FI_DEV_GPU_TEMP" in out
+packages/gpuwatchlib/tests/test_dcgm.py:174: [hint_a] client = DcgmExporterClient(f"http://127.0.0.1:{port}", timeout=2.0)
+packages/gpuwatchlib/tests/test_dcgm.py:175: [hint_a] with pytest.raises(DcgmExporterError, match="HTTP 500"):
+packages/gpuwatchlib/tests/test_dcgm.py:181: [hint_a] client = DcgmExporterClient("http://127.0.0.1:1", timeout=0.5)
+packages/gpuwatchlib/tests/test_dcgm.py:182: [hint_a] with pytest.raises(DcgmExporterError):
+packages/gpuwatchlib/tests/test_dcgm.py:187: [hint_a] client = DcgmExporterClient("http://host/")
+packages/gpuwatchlib/tests/test_parsers.py:1: [hint_a] """Pure-parser tests for the nvidia-smi + nvlink + xid outputs.

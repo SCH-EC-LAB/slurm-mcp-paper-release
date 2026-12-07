@@ -1,0 +1,60 @@
+mcp_server.py:1: [slurm_ident] """vibematsci — MCP server for water-freezing MD with MACE-MPA-0 on Slurm clusters.
+mcp_server.py:10: [MCP] Run locally:  python mcp_server.py
+mcp_server.py:11: [MCP] Register:     claude mcp add vibematsci -- python /abs/path/mcp_server.py
+mcp_server.py:23: [MCP] from mcp.server.fastmcp import FastMCP
+mcp_server.py:52: [MCP] mcp = FastMCP("vibematsci")
+mcp_server.py:99: [MCP] @mcp.tool()
+mcp_server.py:103: [slurm_ident] Returns: SSH status, remote hostname, GPU-related Slurm partitions,
+mcp_server.py:124: [SLURM] r = _ssh("sinfo -h -o '%P %a %D %T' | grep -iE 'gpu|interactive' | head -20")
+mcp_server.py:140: [MCP] @mcp.tool()
+mcp_server.py:229: [MCP] @mcp.tool()
+mcp_server.py:231: [SLURM] """Submit submit.sh in the run directory via sbatch."""
+mcp_server.py:237: [slurm_ident] "note": "Demo mode: no real Slurm submission. Job 'completes' immediately.",
+mcp_server.py:240: [SLURM] r = _ssh(f"cd {shlex.quote(work_dir)} && sbatch submit.sh")
+mcp_server.py:255: [MCP] @mcp.tool()
+mcp_server.py:257: [SLURM] """Return current state of a Slurm job. Falls back to sacct for finished jobs."""
+mcp_server.py:263: [SLURM] r = _ssh(f"squeue -j {job_id} -h -o '%T|%M|%L|%R'")
+mcp_server.py:271: [SLURM] r = _ssh(f"sacct -j {job_id} -n -P -o State,Elapsed,ExitCode | head -1")
+mcp_server.py:280: [MCP] @mcp.tool()
+mcp_server.py:282: [SLURM] """List your Slurm jobs (`squeue -u $USER`)."""
+mcp_server.py:286: [SLURM] r = _ssh("squeue -u $USER -o '%i %P %j %T %M %L %R'")
+mcp_server.py:290: [MCP] @mcp.tool()
+mcp_server.py:292: [SLURM] """Cancel a Slurm job (`scancel`)."""
+mcp_server.py:296: [SLURM] r = _ssh(f"scancel {job_id}")
+mcp_server.py:300: [MCP] @mcp.tool()
+mcp_server.py:323: [MCP] @mcp.tool()
+mcp_server.py:368: [MCP] @mcp.tool()
+mcp_server.py:388: [MCP] @mcp.tool()
+mcp_server.py:402: [hint_b] "fallback_command": f"ase gui {p}",
+scripts/submit.sh:2: [SLURM] #SBATCH -o %j.out
+scripts/submit.sh:3: [SLURM] #SBATCH -e %j.err
+scripts/submit.sh:4: [SLURM] #SBATCH -D ./
+scripts/submit.sh:5: [SLURM] #SBATCH --ntasks=1
+scripts/submit.sh:6: [SLURM] #SBATCH --constraint=gpu
+scripts/submit.sh:7: [SLURM] #SBATCH --gres=gpu:a100:1
+scripts/submit.sh:8: [SLURM] #SBATCH --cpus-per-task=18
+scripts/submit.sh:9: [SLURM] #SBATCH --mem=125000
+scripts/submit.sh:10: [SLURM] #SBATCH --time=02:00:00
+scripts/submit.sh:25: [slurm_ident] cd "${SLURM_SUBMIT_DIR}"
+src/lib/demo-data.test.ts:10: [hint_c] import { bundledTrajectoryPreview } from "./trajectory-preview.js";
+src/lib/demo-data.test.ts:40: [hint_c] test("initial tasks include previewable completed sample", () => {
+src/lib/demo-data.test.ts:48: [hint_c] test("bundled trajectory preview is multi-frame production data", () => {
+src/lib/demo-data.test.ts:49: [hint_c] assert.equal(bundledTrajectoryPreview.path, TRAJECTORY_PATH);
+src/lib/demo-data.test.ts:50: [hint_c] assert.equal(bundledTrajectoryPreview.frames, 12);
+src/lib/demo-data.test.ts:51: [hint_c] assert.equal(bundledTrajectoryPreview.atom_count, 648);
+src/lib/demo-data.test.ts:52: [hint_c] assert.equal(bundledTrajectoryPreview.composition, "O216 H432");
+src/lib/trajectory-preview.ts:1: [hint_c] // Generated from demo/md.traj for deployed demo preview. Do not edit by hand.
+src/lib/trajectory-preview.ts:2: [hint_c] export const bundledTrajectoryPreview = {"path":"demo/md.traj","frames":12,"atom_count":648,"composition":"O216 H432","xyz":"648\n\nO       0.000000000000000      0.000000000000000      0.000000000000000\nO       0.00000
+src/server.ts:1: [MCP] import { McpServer } from "skybridge/server";
+src/server.ts:8: [hint_c] import { bundledTrajectoryPreview } from "./lib/trajectory-preview.js";
+src/server.ts:13: [hint_c] type TrajectoryPreview = {
+src/server.ts:21: [hint_c] function readTrajectoryPreview(): TrajectoryPreview {
+src/server.ts:22: [hint_c] return bundledTrajectoryPreview satisfies TrajectoryPreview;
+src/server.ts:42: [hint_c] trajectoryPreview: readTrajectoryPreview(),
+src/server.ts:48: [MCP] const server = new McpServer(
+src/server.ts:55: [MCP] .registerTool(
+src/server.ts:83: [MCP] .registerTool(
+traj_web.py:1: [hint_c] """Local web preview for ASE trajectory files.
+traj_web.py:215: [hint_c] class TrajPreviewHandler(BaseHTTPRequestHandler):
+traj_web.py:293: [hint_c] parser = argparse.ArgumentParser(description="Preview ASE .traj files in a browser.")
+traj_web.py:310: [hint_c] server = ThreadingHTTPServer((args.host, args.port), TrajPreviewHandler)

@@ -1,0 +1,143 @@
+src/bfx_mcp/cluster/job_state.py:1: [slurm_ident] """Job registry: tracks both locally-backgrounded processes and Slurm
+src/bfx_mcp/cluster/job_state.py:87: [slurm_ident] def create_slurm_job_entry(slurm_job_id: str, command: str, *, metadata: dict[str, Any]) -> dict[str, Any]:
+src/bfx_mcp/cluster/job_state.py:88: [slurm_ident] job_id = f"slurm:{slurm_job_id}"
+src/bfx_mcp/cluster/job_state.py:92: [slurm_ident] "backend": "slurm",
+src/bfx_mcp/cluster/job_state.py:93: [slurm_ident] "slurm_job_id": slurm_job_id,
+src/bfx_mcp/cluster/slurm.py:3: [SLURM] Deliberately not a wrapper around every sbatch/squeue/scancel flag — Claude
+src/bfx_mcp/cluster/slurm.py:32: [slurm_ident] def _decide_backend(target: Target, cpus: int, mem_gb: float | None, slurm_available: bool) -> str:
+src/bfx_mcp/cluster/slurm.py:34: [slurm_ident] if not slurm_available:
+src/bfx_mcp/cluster/slurm.py:36: [SLURM] "target='cluster' was requested but no Slurm tooling (sbatch) was found on "
+src/bfx_mcp/cluster/slurm.py:37: [hint_c] "PATH. Not falling back to local — call detect_capabilities() to confirm, or "
+src/bfx_mcp/cluster/slurm.py:40: [slurm_ident] return "slurm"
+src/bfx_mcp/cluster/slurm.py:44: [slurm_ident] if not slurm_available:
+src/bfx_mcp/cluster/slurm.py:49: [slurm_ident] return "slurm" if (exceeds_cpu or exceeds_mem) else "local"
+src/bfx_mcp/cluster/slurm.py:63: [slurm_ident] """Run `command` locally or on the Slurm cluster, non-blockingly.
+src/bfx_mcp/cluster/slurm.py:65: [slurm_ident] `target="auto"` (default) places the job on Slurm only if it's available
+src/bfx_mcp/cluster/slurm.py:68: [slurm_ident,hint_b] Slurm and raises clearly (no silent local fallback) if it isn't present.
+src/bfx_mcp/cluster/slurm.py:75: [SLURM] slurm_available = capabilities["sbatch"]["available"]
+src/bfx_mcp/cluster/slurm.py:76: [slurm_ident] backend = _decide_backend(target, cpus, mem_gb, slurm_available)
+src/bfx_mcp/cluster/slurm.py:106: [SLURM] result = shell.run_foreground(["sbatch", str(script_path)])
+src/bfx_mcp/cluster/slurm.py:108: [SLURM] raise RuntimeError(f"sbatch failed: {result['stderr'].strip() or result['stdout'].strip()}")
+src/bfx_mcp/cluster/slurm.py:112: [SLURM] raise RuntimeError(f"Could not parse a job id from sbatch output: {result['stdout']!r}")
+src/bfx_mcp/cluster/slurm.py:114: [slurm_ident] slurm_job_id = match.group(1)
+src/bfx_mcp/cluster/slurm.py:116: [slurm_ident] entry = job_state.create_slurm_job_entry(slurm_job_id, command, metadata=metadata)
+src/bfx_mcp/cluster/slurm.py:120: [slurm_ident] def _normalize_slurm_state(state: str) -> str:
+src/bfx_mcp/cluster/slurm.py:133: [slurm_ident] def _refresh_slurm(entry: dict[str, Any]) -> dict[str, Any]:
+src/bfx_mcp/cluster/slurm.py:137: [slurm_ident] slurm_job_id = entry["slurm_job_id"]
+src/bfx_mcp/cluster/slurm.py:138: [SLURM] result = shell.run_foreground(["squeue", "-j", slurm_job_id, "--noheader", "--format=%T"])
+src/bfx_mcp/cluster/slurm.py:141: [slurm_ident] entry["status"] = _normalize_slurm_state(state)
+src/bfx_mcp/cluster/slurm.py:145: [SLURM] # No longer in the queue — check sacct for the terminal state.
+src/bfx_mcp/cluster/slurm.py:147: [SLURM] ["sacct", "-j", slurm_job_id, "--format=State", "--noheader", "--parsable2"]
+src/bfx_mcp/cluster/slurm.py:151: [slurm_ident] entry["status"] = _normalize_slurm_state(state)
+src/bfx_mcp/cluster/slurm.py:161: [slurm_ident] return _refresh_slurm(entry)
+src/bfx_mcp/cluster/slurm.py:174: [SLURM] squeue. For a Slurm job id it also refreshes the cached state that
+src/bfx_mcp/cluster/slurm.py:217: [SLURM] option — Claude has no PID to send scancel a job id for. For a Slurm job
+src/bfx_mcp/cluster/slurm.py:226: [SLURM] result = shell.run_foreground(["scancel", entry["slurm_job_id"]])
+src/bfx_mcp/cluster/slurm.py:228: [SLURM] raise RuntimeError(f"scancel failed: {result['stderr'].strip()}")
+src/bfx_mcp/common/detect.py:8: [SLURM] # Binary -> args to get a version string. sbatch alone stands in for "Slurm is
+src/bfx_mcp/common/detect.py:9: [SLURM] # usable" — real Slurm installs ship srun/squeue/scancel/sinfo alongside it.
+src/bfx_mcp/common/detect.py:11: [SLURM] "sbatch": ["--version"],
+src/bfx_mcp/common/detect.py:49: [slurm_ident] "version": str|None}. Intended as the first call before attempting Slurm
+src/bfx_mcp/common/shell.py:24: [SLURM] `sbatch_directives` are `#SBATCH ...` lines inserted after the shebang,
+src/bfx_mcp/common/shell.py:25: [SLURM] turning the same script into a valid sbatch submission script.
+src/bfx_mcp/common/shell.py:33: [SLURM] f.write(f"#SBATCH {directive}\n")
+src/bfx_mcp/common/shell.py:69: [slurm_ident] Returns the child PID. Used for local (non-Slurm) job submission so a
+src/bfx_mcp/server.py:5: [MCP] from mcp.server.fastmcp import FastMCP
+src/bfx_mcp/server.py:7: [slurm_ident] from bfx_mcp.cluster import slurm
+src/bfx_mcp/server.py:13: [MCP] mcp = FastMCP("bfx-mcp")
+src/bfx_mcp/server.py:16: [MCP] @mcp.tool()
+src/bfx_mcp/server.py:19: [slurm_ident] machine (Slurm, conda, mamba, docker, apptainer/singularity, samtools).
+src/bfx_mcp/server.py:21: [slurm_ident] Call this first, before attempting Slurm job submission, environment/
+src/bfx_mcp/server.py:28: [MCP,slurm_ident] mcp.tool()(slurm.submit_job)
+src/bfx_mcp/server.py:29: [MCP,slurm_ident] mcp.tool()(slurm.submit_and_wait)
+src/bfx_mcp/server.py:30: [MCP,slurm_ident] mcp.tool()(slurm.job_status)
+src/bfx_mcp/server.py:31: [MCP,slurm_ident] mcp.tool()(slurm.cancel_job)
+src/bfx_mcp/server.py:33: [MCP] mcp.tool()(environments.get_environment_guidelines)
+src/bfx_mcp/server.py:34: [MCP] mcp.tool()(environments.register_environment)
+src/bfx_mcp/server.py:35: [MCP] mcp.tool()(environments.find_environments)
+src/bfx_mcp/server.py:36: [MCP] mcp.tool()(environments.list_environments)
+src/bfx_mcp/server.py:38: [MCP] mcp.tool()(databases.get_database_conventions)
+src/bfx_mcp/server.py:39: [MCP] mcp.tool()(databases.register_database)
+src/bfx_mcp/server.py:40: [MCP] mcp.tool()(databases.find_databases)
+src/bfx_mcp/server.py:41: [MCP] mcp.tool()(databases.list_databases)
+src/bfx_mcp/server.py:42: [MCP] mcp.tool()(databases.check_for_updates)
+src/bfx_mcp/server.py:44: [MCP] mcp.tool()(validation.get_output_validation_guide)
+src/bfx_mcp/validation/tools.py:11: [slurm_ident] _VALID_FILE_TYPES = {"fastq", "bam", "slurm_job"}
+src/bfx_mcp/validation/tools.py:28: [slurm_ident] decontam), or "slurm_job" (completed job resource efficiency). Omit it
+tests/test_detect.py:6: [SLURM] for binary in ("sbatch", "conda", "mamba", "docker", "apptainer", "singularity", "samtools"):
+tests/test_environments.py:64: [hint_d] ["conda", "create", "-y", "-p", str(env_path), "python=3.11"],
+tests/test_environments.py:72: [hint_d] "bfx-mcp-test-env", "conda", str(env_path), "python=3.11"
+tests/test_shell.py:17: [SLURM] assert "#SBATCH --job-name=test" in text
+tests/test_shell.py:18: [SLURM] assert "#SBATCH --mem=1G" in text
+tests/test_shell.py:20: [SLURM] assert text.index("#SBATCH") < text.index("echo hi")
+tests/test_slurm.py:6: [slurm_ident] from bfx_mcp.cluster import job_state, slurm
+tests/test_slurm.py:17: [slurm_ident] entry = slurm.submit_job("echo hello", target="local")
+tests/test_slurm.py:22: [slurm_ident] status = slurm.job_status(entry["job_id"])
+tests/test_slurm.py:32: [slurm_ident] entry = slurm.submit_job("exit 7", target="local")
+tests/test_slurm.py:34: [slurm_ident] status = slurm.job_status(entry["job_id"])
+tests/test_slurm.py:43: [slurm_ident] entry = slurm.submit_job("sleep 5", target="local")
+tests/test_slurm.py:44: [slurm_ident] cancelled = slurm.cancel_job(entry["job_id"])
+tests/test_slurm.py:47: [slurm_ident] assert slurm.cancel_job(entry["job_id"])["status"] == "cancelled"
+tests/test_slurm.py:52: [slurm_ident] slurm.job_status("local:does-not-exist")
+tests/test_slurm.py:56: [slurm_ident] entry = slurm.submit_job("sleep 2", target="local")
+tests/test_slurm.py:57: [slurm_ident] result = slurm.submit_and_wait(entry["job_id"], max_wait_seconds=0.3)
+tests/test_slurm.py:59: [slurm_ident] slurm.cancel_job(entry["job_id"])
+tests/test_slurm.py:63: [slurm_ident] entry = slurm.submit_job("echo hi", target="local")
+tests/test_slurm.py:64: [slurm_ident] result = slurm.submit_and_wait(entry["job_id"], max_wait_seconds=5)
+tests/test_slurm.py:69: [slurm_ident] entry = slurm.submit_job("sleep 5", target="local")
+tests/test_slurm.py:70: [slurm_ident] first = slurm.submit_and_wait(entry["job_id"], max_wait_seconds=0.2)
+tests/test_slurm.py:71: [slurm_ident] second = slurm.submit_and_wait(entry["job_id"], max_wait_seconds=0.2)
+tests/test_slurm.py:73: [slurm_ident] slurm.cancel_job(entry["job_id"])
+tests/test_slurm.py:79: [slurm_ident] def test_auto_places_locally_when_slurm_unavailable():
+tests/test_slurm.py:80: [slurm_ident] with patch("bfx_mcp.cluster.slurm.detect_capabilities") as mock_detect:
+tests/test_slurm.py:81: [SLURM] mock_detect.return_value = {"sbatch": {"available": False}}
+tests/test_slurm.py:82: [slurm_ident] entry = slurm.submit_job("echo hi", target="auto", cpus=64, mem_gb=200)
+tests/test_slurm.py:87: [slurm_ident] with patch("bfx_mcp.cluster.slurm.detect_capabilities") as mock_detect, patch(
+tests/test_slurm.py:88: [slurm_ident] "bfx_mcp.cluster.slurm.shell.run_foreground"
+tests/test_slurm.py:90: [SLURM] mock_detect.return_value = {"sbatch": {"available": True}}
+tests/test_slurm.py:92: [slurm_ident] entry = slurm.submit_job("echo hi", target="auto", cpus=999, mem_gb=None)
+tests/test_slurm.py:93: [slurm_ident] assert entry["backend"] == "slurm"
+tests/test_slurm.py:94: [slurm_ident] assert entry["slurm_job_id"] == "4242"
+tests/test_slurm.py:97: [slurm_ident] def test_auto_stays_local_for_modest_resources_even_if_slurm_available():
+tests/test_slurm.py:98: [slurm_ident] with patch("bfx_mcp.cluster.slurm.detect_capabilities") as mock_detect:
+tests/test_slurm.py:99: [SLURM] mock_detect.return_value = {"sbatch": {"available": True}}
+tests/test_slurm.py:100: [slurm_ident] entry = slurm.submit_job("echo hi", target="auto", cpus=1)
+tests/test_slurm.py:104: [slurm_ident,hint_b] def test_cluster_target_without_slurm_raises_clear_error_not_silent_fallback():
+tests/test_slurm.py:105: [slurm_ident] with patch("bfx_mcp.cluster.slurm.detect_capabilities") as mock_detect:
+tests/test_slurm.py:106: [SLURM] mock_detect.return_value = {"sbatch": {"available": False}}
+tests/test_slurm.py:107: [slurm_ident] with pytest.raises(RuntimeError, match="no Slurm tooling"):
+tests/test_slurm.py:108: [slurm_ident] slurm.submit_job("echo hi", target="cluster")
+tests/test_slurm.py:113: [slurm_ident] slurm._decide_backend("bogus", cpus=1, mem_gb=None, slurm_available=True)
+tests/test_slurm.py:116: [slurm_ident] # --- slurm backend, fully mocked -----------------------------------------
+tests/test_slurm.py:120: [slurm_ident] with patch("bfx_mcp.cluster.slurm.shell.run_foreground") as mock_run:
+tests/test_slurm.py:122: [slurm_ident] entry = slurm.submit_job(
+tests/test_slurm.py:131: [slurm_ident] assert entry["backend"] == "slurm"
+tests/test_slurm.py:132: [slurm_ident] assert entry["slurm_job_id"] == "555"
+tests/test_slurm.py:136: [SLURM] assert "#SBATCH --cpus-per-task=8" in script_text
+tests/test_slurm.py:137: [SLURM] assert "#SBATCH --job-name=qc-run" in script_text
+tests/test_slurm.py:138: [SLURM] assert "#SBATCH --mem=32G" in script_text
+tests/test_slurm.py:139: [SLURM] assert "#SBATCH --time=24:00:00" in script_text
+tests/test_slurm.py:140: [SLURM] assert "#SBATCH --partition=general" in script_text
+tests/test_slurm.py:144: [slurm_ident] with patch("bfx_mcp.cluster.slurm.shell.run_foreground") as mock_run:
+tests/test_slurm.py:145: [SLURM] mock_run.return_value = _fake_run(returncode=1, stderr="sbatch: error: bad partition")
+tests/test_slurm.py:146: [SLURM] with pytest.raises(RuntimeError, match="sbatch failed"):
+tests/test_slurm.py:147: [slurm_ident] slurm.submit_job("echo hi", target="cluster")
+tests/test_slurm.py:150: [slurm_ident] def test_job_status_slurm_running_via_squeue():
+tests/test_slurm.py:151: [slurm_ident] entry = job_state.create_slurm_job_entry("999", "echo hi", metadata={})
+tests/test_slurm.py:152: [slurm_ident] with patch("bfx_mcp.cluster.slurm.shell.run_foreground") as mock_run:
+tests/test_slurm.py:154: [slurm_ident] status = slurm.job_status("slurm:999")
+tests/test_slurm.py:158: [slurm_ident] def test_job_status_slurm_completed_falls_back_to_sacct_when_not_in_queue():
+tests/test_slurm.py:159: [slurm_ident] entry = job_state.create_slurm_job_entry("888", "echo hi", metadata={})
+tests/test_slurm.py:160: [slurm_ident] with patch("bfx_mcp.cluster.slurm.shell.run_foreground") as mock_run:
+tests/test_slurm.py:162: [SLURM] _fake_run(returncode=0, stdout=""),  # squeue: not found, empty
+tests/test_slurm.py:163: [SLURM] _fake_run(returncode=0, stdout="COMPLETED\n"),  # sacct
+tests/test_slurm.py:165: [slurm_ident] status = slurm.job_status("slurm:888")
+tests/test_slurm.py:169: [slurm_ident] def test_cancel_job_slurm_calls_scancel():
+tests/test_slurm.py:170: [slurm_ident] job_state.create_slurm_job_entry("777", "echo hi", metadata={})
+tests/test_slurm.py:171: [slurm_ident] with patch("bfx_mcp.cluster.slurm.shell.run_foreground") as mock_run:
+tests/test_slurm.py:173: [slurm_ident] result = slurm.cancel_job("slurm:777")
+tests/test_slurm.py:175: [SLURM] mock_run.assert_called_once_with(["scancel", "777"])
+tests/test_validation.py:6: [slurm_ident] for file_type in ("fastq", "bam", "slurm_job"):
+tests/test_validation.py:24: [slurm_ident] def test_slurm_job_section_has_seff_guidance():
+tests/test_validation.py:25: [slurm_ident] text = validation.get_output_validation_guide("slurm_job")
+tests/test_validation.py:26: [slurm_ident] assert text.startswith("## slurm_job")

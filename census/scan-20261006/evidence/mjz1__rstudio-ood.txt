@@ -1,0 +1,121 @@
+conf.sh:55: [slurm_ident] : "${RSTUDIO_BIND_PATHS:=/data1,/run/munge,/etc/slurm,/usr/lib64/slurm,/usr/lib64/libmunge.so.2}"
+install.sh:6: [slurm_ident] # cluster id is either asked for, or discovered from this machine (Slurm's
+install.sh:14: [hint_c] #   ./install.sh --dry-run              show what would happen, change nothing
+install.sh:81: [slurm_ident] # baked-in choice. Storage paths are discovered (see pick_storage_root), Slurm
+install.sh:82: [slurm_ident] # partitions come from this cluster's ACLs, the cluster id from Slurm itself.
+install.sh:100: [hint_c,hint_d] DRY_RUN=0
+install.sh:111: [hint_c] dry() { (( DRY_RUN )); }
+install.sh:112: [hint_c] do_mkdir() { if dry; then info "[dry-run] mkdir -p $1"; else mkdir -p "$1"; fi; }
+install.sh:145: [hint_c] confirm() {  # confirm <prompt> <Y|N default> -> exit status
+install.sh:178: [hint_b] # the reluctant fallback.
+install.sh:216: [hint_c] confirm "Use it anyway?" N || continue
+install.sh:240: [slurm_ident] # --------------------------------------------------------------------- slurm --
+install.sh:259: [SLURM] PARTINFO=""      # cache of `scontrol show partition -o`
+install.sh:263: [slurm_ident] _slurm_probe() {
+install.sh:264: [SLURM] command -v scontrol >/dev/null 2>&1 || return 1
+install.sh:265: [SLURM] PARTINFO="$(scontrol show partition -o 2>/dev/null)" || return 1
+install.sh:280: [slurm_ident] # Partitions THIS user may actually submit to. Slurm publishes the ACLs
+install.sh:300: [hint_b] # accounts): fall back to offering everything that is UP, rather than
+install.sh:312: [SLURM] sinfo -h -p "$1" -o '%G' 2>/dev/null | tr ',' '\n' \
+install.sh:327: [SLURM] counts="$(sinfo -h -p "$1" -o '%D %G' 2>/dev/null \
+install.sh:334: [SLURM] # where scontrol and sinfo exist, because the form renders inside the PUN where
+install.sh:342: [SLURM] command -v scontrol >/dev/null 2>&1 \
+install.sh:343: [SLURM] && mt="$(scontrol show partition "$q" 2>/dev/null | grep -oE 'MaxTime=[^ ]+' | cut -d= -f2)"
+install.sh:385: [slurm_ident,hint_c] and partitions from Slurm's ACLs. `--dry-run` previews everything and changes
+install.sh:406: [slurm_ident] --cluster NAME          OnDemand cluster id (defaults to Slurm's ClusterName)
+install.sh:413: [slurm_ident] Slurm/munge)
+install.sh:430: [hint_c] --dry-run               Print actions without performing them
+install.sh:457: [hint_c,hint_d] --dry-run)         DRY_RUN=1; shift ;;
+install.sh:465: [hint_c] # preview claims it will symlink.
+install.sh:556: [hint_c] dry && echo && echo "  (dry run: nothing was changed)"
+install.sh:612: [slurm_ident] if _slurm_probe; then
+install.sh:618: [slurm_ident] [[ -n $MY_ACCOUNTS ]] || warn "could not read your Slurm associations (sacctmgr); the partition list is not filtered by account -- trim --queues to what you can actually use"
+install.sh:620: [slurm_ident] warn "Slurm is not reachable from here; partitions cannot be discovered."
+install.sh:722: [hint_c] if confirm "Will you pull/update images in $IMAGE_DIR yourself?" Y; then
+install.sh:739: [hint_c] confirm "Share the images with your unix group (chmod -R g+rX)?" Y \
+install.sh:768: [SLURM] CLUSTER="$(scontrol show config 2>/dev/null | awk -F'= *' '/^ClusterName/{print $2}' | tr -d ' ')"
+install.sh:774: [slurm_ident] not this machine, so it cannot be checked from here. Slurm calls this cluster
+install.sh:780: [slurm_ident] note "Partitions your account may submit to (Slurm ACLs x accounts: ${MY_ACCOUNTS:-none reported}):"
+install.sh:811: [slurm_ident] [[ -n $QUEUE ]] || QUEUE="$(ask "Default Slurm partition" "")"
+install.sh:831: [slurm_ident] # A partition Slurm has never heard of is a typo, and it will not fail until the
+install.sh:850: [slurm_ident] # /data1 -- plus Slurm/munge so jobs can be submitted from inside R. Paths that
+install.sh:865: [slurm_ident] for p in /run/munge /etc/slurm /usr/lib64/slurm /usr/lib64/libmunge.so.2; do
+install.sh:934: [hint_c] confirm "Proceed?" Y || { echo "aborted."; exit 0; }
+install.sh:1024: [slurm_ident] # Slurm/munge so jobs can be submitted from inside R. Paths that do not exist on
+install.sh:1044: [slurm_ident] # Default Slurm partition, pre-selected in the form.
+install.sh:1048: [slurm_ident] # 'partition' or 'partition|label'; install.sh generates the labels from Slurm
+install.sh:1049: [slurm_ident] # (GPU type, wall-clock limit) because the form cannot reach Slurm from the PUN.
+install.sh:1119: [hint_c] printf '  [dry-run] would append:\n    | # rstudio_dev\n    | %s\n' "$SRC_LINE"
+install.sh:1139: [slurm_ident] echo "     (submits a Slurm job to $SYNC_PARTITION; ~2 GB per R version)"
+install.sh:1163: [hint_c] if dry; then echo "  (dry run: nothing was changed)"; fi
+r-wrappers.sh:77: [hint_b] # Never fall back to another version's library. Packages built for one R
+r-wrappers.sh:79: [hint_b] # R_LIBS_USER silently -- so a fallback hides the problem entirely.
+r-wrappers.sh:95: [slurm_ident] # GPU passthrough. Enable --nv only when Slurm GRANTED a GPU (its gres plugin
+r-wrappers.sh:96: [SLURM] # sets CUDA_VISIBLE_DEVICES / SLURM_JOB_GPUS, e.g. inside `salloc
+r-wrappers.sh:102: [slurm_ident] if [ -n "${CUDA_VISIBLE_DEVICES:-}" ] || [ -n "${SLURM_JOB_GPUS:-}" ] || [ -n "${GPU_DEVICE_ORDINAL:-}" ]; then
+r-wrappers.sh:106: [hint_a] # supported build <= nvidia-smi's max CUDA), rather than hardcoding one.
+r-wrappers.sh:111: [hint_a] ceiling="$(nvidia-smi 2>/dev/null | grep -oE 'CUDA Version: [0-9]+\.[0-9]+' | grep -oE '[0-9]+\.[0-9]+' | head -1)"
+r-wrappers.sh:150: [slurm_ident] # rather than --cleanenv, which would also drop SLURM_* and R_LIBS_USER.
+r-wrappers.sh:168: [slurm_ident] bash -c 'echo "slurm:x:300:300::/opt/slurm/slurm:/bin/false" >> /etc/passwd 2>/dev/null || true
+r-wrappers.sh:227: [SLURM] command -v squeue >/dev/null 2>&1 && \
+r-wrappers.sh:228: [SLURM] running="$(squeue -h -u "$USER" -o '%j' 2>/dev/null | sed -n 's/^rstudio-//p')"
+r-wrappers.sh:244: [hint_d] local s n=0
+r-wrappers.sh:299: [MCP] # which has renv fully loaded. mcptools/btw still resolve because renv exports
+r-wrappers.sh:315: [hint_b] # back to the read default in R, deliberately: Sys.getenv()'s fallback applies
+r-wrappers.sh:321: [MCP] # deliberately: once the primary (r-session) connects to a session, mcptools
+r-wrappers.sh:333: [MCP] "local({ tl <- Sys.getenv('RSTUDIO_MCP_TOOLS'); if (!nzchar(tl)) tl <- 'env,docs,sessioninfo'; t <- do.call(btw::btw_tools, as.list(Filter(nzchar, strsplit(tl, ',')[[1]]))); g <- Sys.getenv('RSTUDIO_MCP_GUARD'); if (nzch
+r-wrappers.sh:341: [MCP] "local({ g <- Sys.getenv('RSTUDIO_MCP_GUARD'); if (!nzchar(g)) stop('not inside an agent-enabled RStudio session (RSTUDIO_MCP_GUARD unset)'); if (!file.exists(g)) stop('RSTUDIO_MCP_GUARD is set but the file is missing (b
+r-wrappers.sh:366: [MCP] echo "  restart R if mcptools was installed after the session began,"
+r-wrappers.sh:382: [MCP] echo "refusing to modify existing $f -- paste this into its \"mcpServers\" object:"
+r-wrappers.sh:389: [MCP] echo '  "mcpServers": {'
+r-wrappers.sh:396: [MCP] # registers with mcptools from its rstudio.sessionInit hook, and the agent
+r-wrappers.sh:408: [MCP] echo "  1. install the R packages into this project's library:  install.packages(c('mcptools','btw'))"
+r-wrappers.sh:409: [MCP] echo "     (mcptools must be >= 1.0.1 -- the session refuses to register older versions, and says so)"
+r-wrappers.sh:411: [MCP] echo "     registers with mcptools only at startup, so it is NOT registered yet. You are"
+r-wrappers.sh:416: [hint_c] echo "     copilot prompts for approval on EVERY MCP call, so a non-interactive"
+r-wrappers.sh:418: [hint_c] echo "     (--allow-all-tools also works, but auto-approves copilot's own shell and"
+sync-images.sh:12: [SLURM] #   sync-images.sh --sync           pull stale images (submits an sbatch job)
+sync-images.sh:71: [hint_b] # Shared UI kit (colour/glyphs, degrading to plain when not a TTY). Fallbacks
+sync-images.sh:83: [SLURM] # The sbatch path ALWAYS runs on these stubs: slurm copies the submitted
+sync-images.sh:86: [SLURM] # silently, for every sbatch'd sync after 9cbad8b introduced the call).
+sync-images.sh:108: [hint_b] # Echo "<digest> <repo-ref>" for a tag. GHCR first, Docker Hub as fallback; the
+sync-images.sh:162: [SLURM] # if the two drift. Only runs where pulls run (the sbatch job or --local, both
+sync-images.sh:197: [hint_b] # without brackets); if the fallback to loopback fires, say so, because
+sync-images.sh:380: [SLURM] command -v squeue >/dev/null 2>&1 || return 0
+sync-images.sh:382: [SLURM] # salloc still get job-awareness while the sbatch'd sync job never sees
+sync-images.sh:384: [SLURM] squeue -h -u "$USER" -n rstudio-img-sync -o '%i %T %M' 2>/dev/null         | awk -v me="${SLURM_JOB_ID:-}" '$1 != me' | head -1
+sync-images.sh:455: [slurm_ident] # The job cannot re-derive any of this: slurm runs a COPY of this script
+sync-images.sh:457: [SLURM] # values are plain variables, which sbatch's default --export=ALL does
+sync-images.sh:468: [SLURM] jid=$(sbatch --parsable \
+sync-images.sh:487: [SLURM] state="$(squeue -h -j "$jid" -o '%T' 2>/dev/null || true)"
+sync-images.sh:601: [SLURM] # the sbatch job itself, consumers) keeps the check-only behaviour.
+sync-images.sh:604: [SLURM] local reply how="sbatch -> $SBATCH_PARTITION"
+sync-images.sh:606: [SLURM] # the prompt must not promise an sbatch that will not happen.
+sync-images.sh:607: [slurm_ident] [[ -n ${SLURM_JOB_ID:-} ]] && how="inline, on this node"
+sync-images.sh:617: [slurm_ident] if (( force_local )) || [[ -n ${SLURM_JOB_ID:-} ]]; then
+sync-images.sh:620: [SLURM] command -v sbatch >/dev/null || die "sbatch not found; re-run with --local inside an allocation"
+test/erb_test.rb:16: [slurm_ident] # -- no cluster, no Slurm, no real config.
+test/erb_test.rb:133: [slurm_ident] RSTUDIO_BIND_PATHS=#{DATA},/etc/slurm
+test/erb_test.rb:180: [SLURM] check('survives a PUN with no squeue on PATH (running-slot annotation is advisory)') do
+test/erb_test.rb:195: [hint_c] # hostile directory present; also confirm the entry round-tripped intact.
+test/erb_test.rb:256: [slurm_ident] check('binds come from RSTUDIO_BIND_PATHS') { sh.include?("'#{DATA}'") && sh.include?("'/etc/slurm'") }
+test/erb_test.rb:323: [slurm_ident] check('GPU: --nv is gated on Slurm granting a GPU, never on /dev/nvidia*') do
+test/erb_test.rb:327: [slurm_ident] code.include?('CUDA_VISIBLE_DEVICES') && code.include?('SLURM_JOB_GPUS') && !code.include?('/dev/nvidia')
+test/erb_test.rb:353: [MCP] mcp_exec.include?('rstudio.sessionInit') && mcp_exec.include?('mcptools::mcp_session()')
+test/erb_test.rb:400: [MCP] # mcptools >= 1.0.1 resolves its socket dir MCPTOOLS_SOCKET_DIR >
+test/erb_test.rb:402: [slurm_ident] # broken (XDG_RUNTIME_DIR unset under Slurm; TMPDIR is the HOST path bound
+test/erb_test.rb:406: [MCP] check('agent modes pin MCPTOOLS_SOCKET_DIR to the job-private /tmp; off exports nothing') do
+test/erb_test.rb:407: [MCP] mcp_exec.include?('export MCPTOOLS_SOCKET_DIR="/tmp/mcptools"') &&
+test/erb_test.rb:408: [MCP] mcp_read.include?('export MCPTOOLS_SOCKET_DIR="/tmp/mcptools"') &&
+test/erb_test.rb:409: [MCP] !sh.include?('MCPTOOLS_SOCKET_DIR')
+test/erb_test.rb:414: [MCP] check('the site profile refuses to register mcptools < 1.0.1 (unauthenticated node-wide socket)') do
+test/erb_test.rb:415: [MCP] mcp_exec.include?('utils::packageVersion("mcptools") < "1.0.1"') &&
+test/erb_test.rb:502: [MCP] # two servers, each with one mcp_server call, both inside the single
+test/erb_test.rb:505: [MCP] wrappers_src.scan('mcptools::mcp_server').length == 2 &&
+test/erb_test.rb:506: [MCP] entry.scan('mcptools::mcp_server').length == 2 &&
+test/erb_test.rb:512: [MCP] doc = JSON.parse("{\n  \"mcpServers\": {\n#{entry}\n  }\n}")
+test/erb_test.rb:513: [MCP] cmd = doc.dig('mcpServers', 'r-session', 'args', 2).to_s
+test/erb_test.rb:514: [MCP] status = doc.dig('mcpServers', 'r-session-status', 'args', 2).to_s
+test/erb_test.rb:574: [SLURM] check('job is named after the slot, so squeue distinguishes sessions') do
+ui.sh:6: [SLURM] # terminal: stderr not a TTY (piped, CI, logs, sbatch jobs), NO_COLOR set, or
+ui.sh:11: [hint_b] # Sourced by absolute sibling path; scripts define plain fallbacks if this file

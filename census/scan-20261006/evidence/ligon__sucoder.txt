@@ -1,0 +1,600 @@
+scripts/bench_api_wire.py:2: [hint_d] """Benchmark the network/server cost of a Claude API call from this host.
+scripts/bench_api_wire.py:59: [hint_d] "Reply with exactly three short sentences about why benchmarks matter."
+scripts/bench_api_wire.py:185: [hint_d] description="Benchmark Claude API wire time from this host.",
+scripts/brc-cert.sh:7: [hint_c] # The MSM CA hard-caps the lifetime at 12h -- confirmed 2026-06-29, the server
+scripts/brc-cert.sh:13: [hint_d] #   BRC_PIN=1234 scripts/brc-cert.sh <OTP>
+scripts/claude-science.sh:6: [slurm_ident] # claude-science runs on its OWN dedicated thin SLURM slice (job csci-<target>)
+scripts/claude-science.sh:19: [slurm_ident] #   scripts/claude-science.sh down   release the slice: cancel the SLURM job,
+scripts/claude-science.sh:44: [slurm_ident] #               override the slice's SLURM params (default: from sucoder config)
+scripts/claude-science.sh:72: [slurm_ident] # claude-science runs on its OWN thin SLURM slice (a job named csci-<target>)
+scripts/claude-science.sh:74: [slurm_ident] # is exactly how it got starved before).  The slice's SLURM params come from
+scripts/claude-science.sh:75: [slurm_ident] # the target's `slurm:` block in ~/.sucoder/config.yaml; CS_* env vars override.
+scripts/claude-science.sh:77: [SLURM] SLICE_TMUX="csci-${TARGET}"        # login-node tmux that holds the srun client
+scripts/claude-science.sh:78: [SLURM] SLICE_ERR=".csci-${TARGET}.srun.err"  # login-node file: the srun client's stderr
+scripts/claude-science.sh:82: [SLURM] ssh "$LN_ALIAS" "squeue --me -n '$SLICE_JOB' -h -t RUNNING -o %N" 2>/dev/null \
+scripts/claude-science.sh:87: [SLURM] ssh "$LN_ALIAS" "squeue --me -n '$SLICE_JOB' -h -o '%T (%r)'" 2>/dev/null \
+scripts/claude-science.sh:91: [SLURM] client_alive() {  # is the login-node tmux holding the srun client still up?
+scripts/claude-science.sh:95: [SLURM] launch_slice() {  # submit the slice srun inside a detached login-node tmux
+scripts/claude-science.sh:96: [slurm_ident] # SLURM params from the sucoder config (env overrides win); PyYAML ships with
+scripts/claude-science.sh:103: [slurm_ident] s = ((yaml.safe_load(open(p)) or {}).get("targets", {}).get(t, {}) or {}).get("slurm", {}) or {}
+scripts/claude-science.sh:120: [slurm_ident] [ -n "$P" ] || die "no SLURM partition for target '$TARGET' — set CS_PARTITION= or fix ~/.sucoder/config.yaml"
+scripts/claude-science.sh:123: [SLURM] local excl; excl=$(ssh "$LN_ALIAS" 'squeue --me -h -o %N' 2>/dev/null \
+scripts/claude-science.sh:125: [SLURM] local srun="srun --job-name=$SLICE_JOB --partition=$P${A:+ --account=$A}${Q:+ --qos=$Q} --cpus-per-task=$C --mem=$M --time=$T${excl:+ --exclude=$excl} --pty bash"
+scripts/claude-science.sh:128: [SLURM] # disconnects.  The srun client's stderr is captured in ~/$SLICE_ERR so a
+scripts/claude-science.sh:133: [SLURM] ssh "$LN_ALIAS" "tmux kill-session -t '$SLICE_TMUX' 2>/dev/null; tmux new-session -d -s '$SLICE_TMUX' '$srun 2>\$HOME/$SLICE_ERR'" \
+scripts/claude-science.sh:151: [SLURM] # No job in the queue AND the srun client is gone: the submission was
+scripts/claude-science.sh:155: [SLURM] die "slice submission was rejected — srun said:
+scripts/claude-science.sh:157: [SLURM] fi  # else: client alive, job not visible yet — srun is still submitting
+scripts/claude-science.sh:164: [SLURM] die "slice '$SLICE_JOB' neither scheduled nor errored within ${SCHED_WAIT}s — check \`squeue --me\` and \`tmux ls\` on $LN_ALIAS"
+scripts/claude-science.sh:186: [slurm_ident] # Tear down what `up` created: the port forward, the SLURM slice, its tmux.
+scripts/claude-science.sh:196: [SLURM] ssh "$LN_ALIAS" "scancel --me -n '$SLICE_JOB' 2>/dev/null; tmux kill-session -t '$SLICE_TMUX' 2>/dev/null" || true
+scripts/clear-stale-sessions.py:2: [slurm_ident] """Clear stale SLURM state from ~/.sucoder/sessions/*.yaml.
+scripts/clear-stale-sessions.py:11: [slurm_ident] sets ``slurm_job_id`` and ``compute_node`` to null, leaving ``login_node``
+scripts/clear-stale-sessions.py:16: [SLURM] ``squeue`` on every configured cluster.  If any cluster cannot be queried the
+scripts/clear-stale-sessions.py:17: [SLURM] run aborts, because "squeue did not answer" must never be read as "the job is
+scripts/clear-stale-sessions.py:18: [hint_c] gone".  Dry-run unless --apply, which first writes a timestamped tar backup.
+scripts/clear-stale-sessions.py:43: [slurm_ident] if isinstance(t, dict) and t.get("gateway") and t.get("slurm")
+scripts/clear-stale-sessions.py:49: [SLURM] """Every job id squeue reports, across all scheduler gateways."""
+scripts/clear-stale-sessions.py:59: [SLURM] cmd = ["ssh", "-S", str(sock), gw, "squeue --me --noheader -o %i"]
+scripts/clear-stale-sessions.py:63: [SLURM] f"abort: squeue failed on {gw} (exit {proc.returncode}): "
+scripts/clear-stale-sessions.py:96: [slurm_ident] job = data.get("slurm_job_id") if isinstance(data, dict) else None
+scripts/clear-stale-sessions.py:106: [slurm_ident] print(f"  {path.name.ljust(width)}  job {job}  -> slurm_job_id/compute_node = null")
+scripts/clear-stale-sessions.py:110: [hint_c] print("\nDry run. Re-run with --apply to write.")
+scripts/clear-stale-sessions.py:121: [slurm_ident] data["slurm_job_id"] = None
+scripts/clear-stale-sessions.py:124: [slurm_ident] # truncated session file loads as blank, which for a SLURM target
+scripts/generate_unified_skills_catalog.py:148: [hint_b] # Fall back to default candidate list when config parsing fails.
+scripts/generate_unified_skills_catalog.py:151: [hint_b] # Local development mirror path fallback (e.g., ../Skills/)
+scripts/setup-agent-user.sh:29: [hint_c] DRY_RUN=false
+scripts/setup-agent-user.sh:42: [hint_c] --dry-run         Show what would be done without making changes
+scripts/setup-agent-user.sh:55: [hint_c] --dry-run)    DRY_RUN=true;      shift   ;;
+scripts/setup-agent-user.sh:88: [hint_c] if [[ "$DRY_RUN" == false && $EUID -ne 0 ]]; then
+scripts/setup-agent-user.sh:89: [hint_c] echo "Error: This script must be run with sudo (or --dry-run to preview)." >&2
+scripts/setup-agent-user.sh:95: [hint_c] if [[ "$DRY_RUN" == true ]]; then
+scripts/setup-agent-user.sh:96: [hint_c] echo "  [dry-run] $*"
+sucoder/agent_mode.py:24: [hint_c] "-p", "--profile", "-s", "--sandbox", "-a", "--ask-for-approval",
+sucoder/agent_mode.py:49: [slurm_ident] SuCoder already supervises the process through tmux/Slurm (ledger 4).
+sucoder/cli.py:56: [slurm_ident] from .slurm_timer import TIME_LEFT_TO_MINS_SH, build_timer_script, timer_identity
+sucoder/cli.py:148: [hint_b] whether to exit or fall back.
+sucoder/cli.py:166: [hint_b] fallback -- in which case we drop to ``getpass.getuser()`` rather than
+sucoder/cli.py:214: [hint_c] if not typer.confirm(f"Gateway cert: {msg}. Mint a fresh one now?", default=True):
+sucoder/cli.py:249: [slurm_ident] * a just-allocated SLURM compute node refuses SSH while ``sshd`` /
+sucoder/cli.py:250: [slurm_ident] ``pam_slurm_adopt`` register the job, and
+sucoder/cli.py:381: [slurm_ident] """Adopt the warm tunnel session's login node into a SLURM mirror session.
+sucoder/cli.py:390: [slurm_ident] For a SLURM-backed session the login node is only a routing hop -- the
+sucoder/cli.py:393: [slurm_ident] non-SLURM session, where the agent tmux lives ON the login node and the
+sucoder/cli.py:396: [slurm_ident] if remote.slurm is None or not target_name:
+sucoder/cli.py:438: [slurm_ident] session.slurm_job_id = None
+sucoder/cli.py:447: [hint_c] dry_run: bool,
+sucoder/cli.py:475: [hint_b] # explicit ``cli_ctx``; fall back to ``click.get_current_context``
+sucoder/cli.py:478: [hint_b] # fallback raises RuntimeError in normal CLI invocations and we
+sucoder/cli.py:499: [hint_c] agent_group=config.human_user, logger=logger, dry_run=dry_run,
+sucoder/cli.py:509: [slurm_ident] #    the tunnel infra (no-op for non-SLURM targets).
+sucoder/cli.py:537: [slurm_ident] if remote.slurm is None and previous:
+sucoder/cli.py:538: [slurm_ident] # For a SLURM target the login node is only a routing hop --
+sucoder/cli.py:609: [slurm_ident] # SLURM targets, where the login node is just a routing hop.
+sucoder/cli.py:612: [slurm_ident] if remote.slurm is not None else ""
+sucoder/cli.py:655: [hint_b] # DTN is optional — fall back to the login node if
+sucoder/cli.py:663: [slurm_ident] # 4. If SLURM is configured, allocate a compute node and
+sucoder/cli.py:668: [SLURM] #    single ``sbatch`` submitted later (its batch body runs in the
+sucoder/cli.py:670: [SLURM] #    salloc and return a *login-node* executor; the confined
+sucoder/cli.py:672: [slurm_ident] confined = remote.slurm is not None and remote.slurm.confined
+sucoder/cli.py:686: [slurm_ident] cfg_local_disk = remote.slurm.local_disk if remote.slurm else None
+sucoder/cli.py:687: [slurm_ident] if remote.slurm is not None:
+sucoder/cli.py:688: [slurm_ident] # Root precedence: --local-disk-root > slurm.local_disk > /local.
+sucoder/cli.py:709: [slurm_ident] if remote.slurm is not None and not confined:
+sucoder/cli.py:710: [slurm_ident] target_node, target_control = _ensure_slurm_node(
+sucoder/cli.py:737: [hint_b] # that _build_ssh_command can include a ProxyCommand fallback
+sucoder/cli.py:744: [hint_c] dry_run=dry_run,
+sucoder/cli.py:752: [slurm_ident] is_compute_node=(remote.slurm is not None and not confined),
+sucoder/cli.py:753: [slurm_ident] slurm_job_id=session.slurm_job_id,
+sucoder/cli.py:764: [hint_b] # (or login node as fallback): the shared mirror is reachable from
+sucoder/cli.py:769: [hint_b] # for the SSH ProxyCommand fallback to the login node.  A confined
+sucoder/cli.py:771: [hint_b] # compute-node socket to fall back from.
+sucoder/cli.py:772: [slurm_ident] if remote.slurm is not None and not confined:
+sucoder/cli.py:788: [hint_c] dry_run=dry_run,
+sucoder/cli.py:797: [slurm_ident] """Resolve the node of an already-recorded SLURM *job_id*.
+sucoder/cli.py:809: [SLURM] :func:`_ensure_slurm_node`: ``salloc`` bills from the moment it grants,
+sucoder/cli.py:811: [SLURM] An interrupt or a squeue failure in that window leaves ``slurm_job_id``
+sucoder/cli.py:814: [SLURM] salloc alike, straight into ``SshControl(gateway=None)``).
+sucoder/cli.py:822: [SLURM] the executor for confined sbatch jobs; here we only have an ssh hop.)
+sucoder/cli.py:829: [hint_b] "ssh", *ln_control.ssh_options(with_fallback=True), login_node,
+sucoder/cli.py:830: [SLURM] f"squeue --job {int(job_id)} --noheader -o '%T %N'",
+sucoder/cli.py:838: [SLURM] return None, None  # squeue is certain: the job is gone.
+sucoder/cli.py:839: [SLURM] # An ssh/squeue failure is NOT evidence the job is dead.  Say
+sucoder/cli.py:848: [SLURM] # Empty output from a successful squeue == the job left the
+sucoder/cli.py:855: [SLURM] # salloc has already granted, so placement lands in seconds.
+sucoder/cli.py:866: [slurm_ident] """Find a live SLURM job the current user already holds on *node*.
+sucoder/cli.py:873: [SLURM] exclusive, so a fresh ``salloc --nodelist`` on it would just time out
+sucoder/cli.py:874: [hint_b] and fall back to a different node.  Adopting the existing job id means
+sucoder/cli.py:882: [SLURM] f"squeue --me --nodelist={shlex.quote(node)} "
+sucoder/cli.py:886: [hint_b] "ssh", *ln_control.ssh_options(with_fallback=True), login_node, probe,
+sucoder/cli.py:900: [SLURM] # salloc --no-shell jobs have plain-integer ids; skip array
+sucoder/cli.py:910: [SLURM] # launch path in mirror.py can build the sbatch argv without importing cli.
+sucoder/cli.py:913: [slurm_ident] def _ensure_slurm_node(
+sucoder/cli.py:923: [slurm_ident] """Allocate a SLURM compute node and establish SSH through the login node.
+sucoder/cli.py:926: [slurm_ident] SLURM job.  Returns ``(compute_node, SshControl)`` for the compute
+sucoder/cli.py:932: [slurm_ident] slurm = remote.slurm
+sucoder/cli.py:935: [SLURM] # below (salloc grants -> id saved -> squeue resolves the node): an
+sucoder/cli.py:940: [SLURM] # adopt and salloc both want NO job id) and the fall-through handed
+sucoder/cli.py:945: [SLURM] # one, clear the id only when squeue positively says the job is gone,
+sucoder/cli.py:948: [slurm_ident] if session.slurm_job_id and not session.compute_node:
+sucoder/cli.py:950: [slurm_ident] session.slurm_job_id, ln_control, session.login_node, logger,
+sucoder/cli.py:956: [slurm_ident] f"Recovered compute node {node} for recorded SLURM job "
+sucoder/cli.py:957: [slurm_ident] f"{session.slurm_job_id}."
+sucoder/cli.py:961: [slurm_ident] node, session.slurm_job_id,
+sucoder/cli.py:965: [slurm_ident] "Recorded SLURM job %s has left the queue; allocating fresh",
+sucoder/cli.py:966: [slurm_ident] session.slurm_job_id,
+sucoder/cli.py:968: [slurm_ident] session.slurm_job_id = None
+sucoder/cli.py:975: [slurm_ident] f"SLURM job {session.slurm_job_id} is recorded for this "
+sucoder/cli.py:984: [slurm_ident] if session.slurm_job_id and session.compute_node:
+sucoder/cli.py:986: [hint_b] "ssh", *ln_control.ssh_options(with_fallback=True), session.login_node,
+sucoder/cli.py:987: [SLURM] f"squeue --job {session.slurm_job_id} --noheader -o %T",
+sucoder/cli.py:993: [slurm_ident] "Reusing SLURM job %d on %s (state: %s)",
+sucoder/cli.py:994: [slurm_ident] session.slurm_job_id, session.compute_node, state,
+sucoder/cli.py:998: [slurm_ident] "Previous SLURM job %d is %s; allocating a new node",
+sucoder/cli.py:999: [slurm_ident] session.slurm_job_id, state or "gone",
+sucoder/cli.py:1001: [slurm_ident] session.slurm_job_id = None
+sucoder/cli.py:1011: [slurm_ident] if not session.slurm_job_id:
+sucoder/cli.py:1019: [slurm_ident] session.slurm_job_id = job_id
+sucoder/cli.py:1023: [slurm_ident] f"Adopting existing SLURM job {job_id} on {node_name} "
+sucoder/cli.py:1027: [slurm_ident] "Adopted SLURM job %d on %s for mirror %s",
+sucoder/cli.py:1032: [slurm_ident] if not session.slurm_job_id:
+sucoder/cli.py:1035: [SLURM] # adopts by node -- but it is what makes an salloc job findable at
+sucoder/cli.py:1041: [SLURM] "salloc", "--no-shell",
+sucoder/cli.py:1043: [slurm_ident] f"--partition={slurm.partition}",
+sucoder/cli.py:1044: [slurm_ident] f"--account={slurm.account}",
+sucoder/cli.py:1045: [slurm_ident] f"--time={slurm.time}",
+sucoder/cli.py:1047: [slurm_ident] if slurm.qos:
+sucoder/cli.py:1048: [slurm_ident] salloc_parts.append(f"--qos={slurm.qos}")
+sucoder/cli.py:1049: [slurm_ident] if slurm.cpus_per_task:
+sucoder/cli.py:1050: [slurm_ident] salloc_parts.append(f"--cpus-per-task={slurm.cpus_per_task}")
+sucoder/cli.py:1051: [slurm_ident] if slurm.mem:
+sucoder/cli.py:1052: [slurm_ident] salloc_parts.append(f"--mem={slurm.mem}")
+sucoder/cli.py:1059: [hint_b] "Requesting node %s (30s timeout before fallback)",
+sucoder/cli.py:1065: [hint_b] "ssh", *ln_control.ssh_options(with_fallback=True), session.login_node,
+sucoder/cli.py:1068: [SLURM] logger.debug("salloc command: %s", ssh_cmd)
+sucoder/cli.py:1070: [slurm_ident] with _spinner(f"Requesting SLURM allocation ({slurm.partition}, {slurm.time})"):
+sucoder/cli.py:1081: [hint_b] fallback_parts = [
+sucoder/cli.py:1086: [hint_b] fallback_cmd = [
+sucoder/cli.py:1087: [hint_b] "ssh", *ln_control.ssh_options(with_fallback=True),
+sucoder/cli.py:1089: [hint_b] " ".join(fallback_parts),
+sucoder/cli.py:1093: [hint_b] fallback_cmd, capture_output=True, text=True, check=True,
+sucoder/cli.py:1097: [slurm_ident] f"Failed to allocate SLURM node: {exc2.stderr.strip()}",
+sucoder/cli.py:1103: [slurm_ident] f"Failed to allocate SLURM node: {exc.stderr.strip()}",
+sucoder/cli.py:1108: [SLURM] # Parse job ID from salloc output.  Typical output:
+sucoder/cli.py:1109: [SLURM] #   "salloc: Granted job allocation 12345678"
+sucoder/cli.py:1123: [SLURM] f"Could not parse SLURM job ID from salloc output:\n{combined}",
+sucoder/cli.py:1128: [SLURM] # Persist the job id NOW, before the node-query below.  salloc has
+sucoder/cli.py:1130: [SLURM] # anything downstream fails -- the squeue node-query, the SSH to
+sucoder/cli.py:1132: [SLURM] # `sucoder release` / `scancel` can reclaim it.  Recording it only
+sucoder/cli.py:1136: [slurm_ident] session.slurm_job_id = job_id
+sucoder/cli.py:1138: [slurm_ident] logger.info("Recorded SLURM job %d (node pending)", job_id)
+sucoder/cli.py:1140: [SLURM] # Query squeue for the node name.
+sucoder/cli.py:1142: [hint_b] "ssh", *ln_control.ssh_options(with_fallback=True), session.login_node,
+sucoder/cli.py:1143: [SLURM] f"squeue --job {job_id} --noheader -o %N",
+sucoder/cli.py:1156: [SLURM] typer.echo(f"squeue returned empty node name for job {job_id}.", err=True)
+sucoder/cli.py:1163: [slurm_ident] logger.info("SLURM job %d allocated node %s", job_id, compute_node)
+sucoder/cli.py:1185: [slurm_ident] # allocation (sshd / pam_slurm_adopt still registering the job).
+sucoder/cli.py:1195: [slurm_ident] # get warnings before the SLURM allocation expires.
+sucoder/cli.py:1196: [slurm_ident] _start_slurm_timer(
+sucoder/cli.py:1204: [slurm_ident] # ``left_to_mins`` now lives in ``slurm_timer`` (shared by the confined
+sucoder/cli.py:1207: [slurm_ident] _SLURM_TIME_LEFT_TO_MINS_SH = TIME_LEFT_TO_MINS_SH
+sucoder/cli.py:1210: [slurm_ident] def _start_slurm_timer(
+sucoder/cli.py:1219: [slurm_ident] the SLURM allocation expires.
+sucoder/cli.py:1221: [slurm_ident] Writes warnings to ``$HOME/.cache/sucoder/slurm-deadline.warn`` (for
+sucoder/cli.py:1232: [SLURM] ``scancel`` the job -- the user owns the SLURM lifecycle (see
+sucoder/cli.py:1237: [slurm_ident] (module constant ``_SLURM_TIME_LEFT_TO_MINS_SH``) so the
+sucoder/cli.py:1243: [slurm_ident] job_id = session.slurm_job_id
+sucoder/cli.py:1249: [SLURM] # The script is shared with the confined (sbatch) launch path; see
+sucoder/cli.py:1250: [slurm_ident] # ``slurm_timer.build_timer_script``.  It writes its warnings under
+sucoder/cli.py:1272: [slurm_ident] script_name = f"slurm-timer-{digest}.sh"
+sucoder/cli.py:1279: [hint_b] ssh_opts = cn_control.ssh_options(with_fallback=True)
+sucoder/cli.py:1300: [slurm_ident] logger.warning("Failed to write SLURM timer on %s for job %s (exit %s): %s. "
+sucoder/cli.py:1316: [slurm_ident] logger.info("SLURM deadline timer ready on %s for job %d: %s",
+sucoder/cli.py:1319: [slurm_ident] logger.warning("Failed to start SLURM timer on %s for job %s (exit %s): %s. "
+sucoder/cli.py:1326: [hint_c] """Confirm *message*, defaulting to yes.
+sucoder/cli.py:1329: [slurm_ident] SLURM allocation, so bare Enter must not do it; the opt-in convenience
+sucoder/cli.py:1333: [hint_c] ``typer.confirm`` renders it from ``default``, and the two disagreed.
+sucoder/cli.py:1335: [hint_c] return typer.confirm(message, default=default)
+sucoder/cli.py:1388: [SLURM] rather than declined), and the speculative ``srun --x11`` relay on
+sucoder/cli.py:1390: [slurm_ident] cannot break ``attach`` on clusters without Slurm X11 support.
+sucoder/cli.py:1414: [hint_c] config: Config, logger, dry_run: bool, mirror_name: str,
+sucoder/cli.py:1426: [hint_b] The fallback to ``click.get_current_context`` exists only for
+sucoder/cli.py:1448: [hint_c] config, logger, dry_run, mirror_settings=settings, cli_ctx=cli_ctx,
+sucoder/cli.py:1453: [hint_c] config: Config, logger, dry_run: bool, *, mirror_settings: Optional[MirrorSettings] = None,
+sucoder/cli.py:1465: [hint_c] dry_run=dry_run,
+sucoder/cli.py:1474: [hint_b] # bare obj lookup, NOT the gateway-split fallback), so the confined launch
+sucoder/cli.py:1703: [slurm_ident] "the slurm.local_disk config setting.",
+sucoder/cli.py:1710: [slurm_ident] "slurm.local_disk path, else /local).  Implies --local-disk.",
+sucoder/cli.py:1819: [hint_c] dry_run: bool = typer.Option(False, "--dry-run", help="Print commands without executing."),
+sucoder/cli.py:1836: [hint_c] manager = _build_manager_for_mirror(config, logger, dry_run, mirror, cli_ctx=ctx)
+sucoder/cli.py:1856: [hint_c] dry_run: bool = typer.Option(False, "--dry-run", help="Print commands without executing."),
+sucoder/cli.py:1872: [hint_c] manager = _build_manager(config, logger, dry_run=dry_run, cli_ctx=ctx)
+sucoder/cli.py:1888: [hint_c] dry_run: bool,
+sucoder/cli.py:1895: [hint_c] manager = _build_manager_for_mirror(config, logger, dry_run, mirror, cli_ctx=ctx)
+sucoder/cli.py:1911: [hint_c] dry_run: bool = typer.Option(False, "--dry-run", help="Print commands without executing."),
+sucoder/cli.py:1929: [hint_c] _push_to_mirror(ctx, mirror, verbose, dry_run, allow_unverified_mirror)
+sucoder/cli.py:1937: [hint_c] dry_run: bool = typer.Option(False, "--dry-run", help="Print commands without executing."),
+sucoder/cli.py:1946: [hint_c] _push_to_mirror(ctx, mirror, verbose, dry_run, allow_unverified_mirror)
+sucoder/cli.py:1968: [slurm_ident] and remote mirrors (over SSH, possibly via a SLURM allocation).
+sucoder/cli.py:1969: [slurm_ident] For remote mirrors, reconnects to the active SLURM allocation
+sucoder/cli.py:1971: [slurm_ident] fetches from the mirror's filesystem path — no SLURM/SSH needed.
+sucoder/cli.py:2000: [slurm_ident] # filesystem path. No SLURM/SSH plumbing needed.
+sucoder/cli.py:2021: [slurm_ident] session.slurm_job_id = None
+sucoder/cli.py:2026: [slurm_ident] if settings.remote and settings.remote.slurm and not session.slurm_job_id and not node:
+sucoder/cli.py:2028: [slurm_ident] "No active SLURM allocation in the session.  "
+sucoder/cli.py:2074: [hint_c] dry_run: bool = typer.Option(False, "--dry-run", help="Print commands without executing."),
+sucoder/cli.py:2080: [hint_c] manager = _build_manager(config, logger, dry_run=dry_run, cli_ctx=ctx)
+sucoder/cli.py:2189: [hint_c] dry_run: bool = typer.Option(False, "--dry-run", help="Print commands without executing."),
+sucoder/cli.py:2243: [hint_c] manager = _build_manager_for_mirror(config, logger, dry_run, mirror, cli_ctx=ctx)
+sucoder/cli.py:2288: [hint_c] dry_run: bool = typer.Option(False, "--dry-run", help="Print commands without executing."),
+sucoder/cli.py:2362: [slurm_ident] # _ensure_slurm_node uses --nodelist to request that node.
+sucoder/cli.py:2382: [slurm_ident] # Clear the old job so _ensure_slurm_node allocates a new one,
+sucoder/cli.py:2384: [slurm_ident] _session.slurm_job_id = None
+sucoder/cli.py:2389: [hint_c] manager = _build_manager_for_mirror(config, logger, dry_run, mirror, cli_ctx=ctx)
+sucoder/cli.py:2444: [hint_c] approve: bool = typer.Option(
+sucoder/cli.py:2446: [hint_c] "--approve",
+sucoder/cli.py:2526: [hint_c] if approve and skills_report is not None:
+sucoder/cli.py:2547: [hint_c] if approve and code_report is not None:
+sucoder/cli.py:2573: [slurm_ident] Refuses a non-confined SLURM target rather than quietly running
+sucoder/cli.py:2574: [SLURM] ``salloc``: a diagnostic must not bill a compute allocation.  Use it
+sucoder/cli.py:2583: [slurm_ident] # carrying its own non-confined `slurm` block would otherwise walk past
+sucoder/cli.py:2584: [slurm_ident] # this guard straight into `_ensure_slurm_node`.
+sucoder/cli.py:2587: [slurm_ident] if remote is not None and remote.slurm is not None and not remote.slurm.confined:
+sucoder/cli.py:2635: [SLURM] "--via-srun",
+sucoder/cli.py:2637: [SLURM] "Reconnect by running 'srun --jobid=<JOB> --overlap --pty' on "
+sucoder/cli.py:2642: [slurm_ident] "for diagnostics.  SLURM targets only."
+sucoder/cli.py:2665: [SLURM] # Refuse incoherent --via-srun usage early, before any SSH / squeue
+sucoder/cli.py:2666: [SLURM] # round-trips.  --via-srun is only meaningful for SLURM allocations
+sucoder/cli.py:2667: [SLURM] # (it joins the job via srun --overlap), and it ignores --node
+sucoder/cli.py:2668: [SLURM] # because srun routes via the jobid, not a hostname — passing both
+sucoder/cli.py:2671: [slurm_ident] if via_srun and settings.remote.slurm is None:
+sucoder/cli.py:2673: [SLURM] "--via-srun requires a SLURM target.",
+sucoder/cli.py:2679: [SLURM] "--via-srun ignores --node (srun routes via the jobid). "
+sucoder/cli.py:2710: [hint_c] executor = _build_executor(config, logger, dry_run=False, mirror_settings=settings,
+sucoder/cli.py:2719: [slurm_ident] # Ride the warm tunnel node rather than a stale mirror pin (SLURM only).
+sucoder/cli.py:2736: [slurm_ident] # For SLURM targets, attach to the compute node (via login node).
+sucoder/cli.py:2737: [SLURM] # --node overrides the session's compute_node.  --via-srun stays
+sucoder/cli.py:2738: [SLURM] # on the login node and steps into the allocation with `srun
+sucoder/cli.py:2740: [SLURM] # (srun finds the node from the jobid).
+sucoder/cli.py:2743: [slurm_ident] confined = remote.slurm is not None and remote.slurm.confined
+sucoder/cli.py:2747: [SLURM] # exists to prevent).  So always join via `srun --overlap`, even
+sucoder/cli.py:2752: [SLURM] # --via-srun), so say so rather than silently dropping it.
+sucoder/cli.py:2755: [SLURM] "(attach joins the job by id via srun --overlap).",
+sucoder/cli.py:2759: [slurm_ident] if remote.slurm is not None:
+sucoder/cli.py:2760: [slurm_ident] # SLURM target: NEVER silently fall through to a login-node shell.
+sucoder/cli.py:2765: [slurm_ident] if not session.slurm_job_id:
+sucoder/cli.py:2769: [slurm_ident] "No SLURM job recorded for this session — nothing to "
+sucoder/cli.py:2776: [SLURM] # the caller didn't ask to join via srun.  Refuse rather than
+sucoder/cli.py:2779: [slurm_ident] f"SLURM job {session.slurm_job_id} is recorded but its "
+sucoder/cli.py:2780: [SLURM] "compute node is unknown.  Re-run with `--via-srun` to "
+sucoder/cli.py:2786: [slurm_ident] # Verify the SLURM allocation is still ours before routing to
+sucoder/cli.py:2792: [SLURM] f"squeue --job {shlex.quote(str(session.slurm_job_id))} "
+sucoder/cli.py:2805: [SLURM] # Land on the login node; `srun --overlap` joins the
+sucoder/cli.py:2813: [SLURM] # node; srun's native --x11 relays that DISPLAY into the
+sucoder/cli.py:2815: [slurm_ident] # --x11 needs the cluster's Slurm X11 support, and the
+sucoder/cli.py:2820: [SLURM] f"srun --jobid={shlex.quote(str(session.slurm_job_id))} "
+sucoder/cli.py:2827: [slurm_ident] where = compute or f"jobid {session.slurm_job_id}"
+sucoder/cli.py:2829: [slurm_ident] f"SLURM job {session.slurm_job_id} on {where} is "
+sucoder/cli.py:2837: [slurm_ident] # Genuine non-SLURM remote: attach on the login node.
+sucoder/cli.py:2843: [hint_b] # and NO `|| tmux new-session` fallback (which would spawn an
+sucoder/cli.py:2845: [SLURM] # already carries its own `srun --jobid --overlap --pty` prefix, so
+sucoder/cli.py:2850: [slurm_ident] session.slurm_job_id, session_name, socket,
+sucoder/cli.py:2851: [SLURM] # srun --x11 only on explicit request (see srun_x11 above).
+sucoder/cli.py:2858: [hint_b] # so the fallback `tmux new-session` also runs inside the
+sucoder/cli.py:2889: [hint_c] help="Skip the confirmation prompt.",
+sucoder/cli.py:2898: [slurm_ident] """Cancel the SLURM allocation for this mirror and clear session state.
+sucoder/cli.py:2900: [slurm_ident] Use after ``sucoder collaborate`` on a SLURM-backed target when
+sucoder/cli.py:2929: [slurm_ident] if settings.remote.slurm is None:
+sucoder/cli.py:2931: [slurm_ident] f"Target for mirror {mirror} has no SLURM config; "
+sucoder/cli.py:2942: [slurm_ident] if not session.slurm_job_id:
+sucoder/cli.py:2944: [slurm_ident] f"No SLURM allocation recorded for mirror {mirror}"
+sucoder/cli.py:2950: [slurm_ident] job_id = session.slurm_job_id
+sucoder/cli.py:2953: [SLURM] # Releasing must not scancel the allocation out from under them.
+sucoder/cli.py:2960: [slurm_ident] f"SLURM job {job_id} on {compute_node} is shared with "
+sucoder/cli.py:2966: [slurm_ident] f"Cancel SLURM job {job_id} on {compute_node} for mirror "
+sucoder/cli.py:2982: [SLURM] # Reuse / re-establish the gateway ControlMaster so scancel reaches the
+sucoder/cli.py:2984: [SLURM] # is all a cluster-wide scancel needs.
+sucoder/cli.py:2992: [hint_b] except Exception as exc:  # noqa: BLE001  -- want broad fallback here
+sucoder/cli.py:2996: [SLURM] # `scancel` is cluster-wide, so releasing does NOT need the mirror's
+sucoder/cli.py:3004: [slurm_ident] # Clear the SLURM-specific session fields so future commands don't
+sucoder/cli.py:3007: [slurm_ident] session.slurm_job_id = None
+sucoder/cli.py:3015: [slurm_ident] # the SLURM job running for the co-resident sessions.
+sucoder/cli.py:3018: [hint_b] # but fall back to the gateway (itself a login node) if that pin
+sucoder/cli.py:3050: [SLURM] # confined target (each sbatch is its own job, so `siblings` is
+sucoder/cli.py:3051: [SLURM] # always empty and the scancel branch runs instead).  But if it
+sucoder/cli.py:3056: [slurm_ident] if remote.slurm is not None and remote.slurm.confined:
+sucoder/cli.py:3066: [hint_b] "ssh", *cn_control.ssh_options(with_fallback=True),
+sucoder/cli.py:3074: [slurm_ident] f"Detached mirror {mirror} from SLURM job {job_id}; the "
+sucoder/cli.py:3079: [SLURM] # No siblings: cancel the job.  Run `scancel` over the gateway
+sucoder/cli.py:3082: [SLURM] # `nodes` command, which runs `sinfo` on the gateway the same way;
+sucoder/cli.py:3100: [SLURM] # scancel exits 0 even for a nonexistent job (just warns to stderr),
+sucoder/cli.py:3104: [SLURM] f"scancel returned {result.returncode}: {result.stderr.strip()}",
+sucoder/cli.py:3110: [slurm_ident] typer.echo(f"Released SLURM job {job_id} on {compute_node}.")
+sucoder/cli.py:3132: [SLURM] runs, so the ref delete rides in the same session as ``scancel``.  It
+sucoder/cli.py:3133: [SLURM] runs only if ``scancel`` succeeded -- a job that could not be cancelled
+sucoder/cli.py:3135: [SLURM] exit status, which stays ``scancel``'s: the release did its job even if
+sucoder/cli.py:3139: [SLURM] cancel = f"scancel {shlex.quote(str(job_id))}"
+sucoder/cli.py:3196: [hint_b] # with_fallback: when the mux refuses a new session, ssh opens a fresh
+sucoder/cli.py:3199: [hint_b] # name only resolves inside the gateway.  Routing the fallback through
+sucoder/cli.py:3204: [hint_b] *control.ssh_options(with_fallback=True),
+sucoder/cli.py:3244: [hint_b] # A command that EXITED ZERO already ran: `with_fallback=True` means
+sucoder/cli.py:3248: [SLURM] # 2026-09-21 against a contended master, one `squeue` became three
+sucoder/cli.py:3279: [SLURM] exec'd (measured 2026-09-19: ``true``, ``echo``, ``squeue`` and ``tmux
+sucoder/cli.py:3295: [hint_b] because the fallback goes through ``_ensure_ssh_visible`` as before.
+sucoder/cli.py:3340: [hint_c] def _relaunch_session(mirror, config, ctx, logger, dry_run):
+sucoder/cli.py:3341: [slurm_ident] """Re-allocate a fresh SLURM node and relaunch the agent detached.
+sucoder/cli.py:3370: [slurm_ident] # Force a fresh allocation: clear job AND node so _ensure_slurm_node
+sucoder/cli.py:3372: [slurm_ident] session.slurm_job_id = None
+sucoder/cli.py:3377: [hint_c] config, logger, dry_run, mirror, cli_ctx=ctx,
+sucoder/cli.py:3388: [slurm_ident] return RemoteSession.load(mirror, target_name=_tgt).slurm_job_id
+sucoder/cli.py:3404: [slurm_ident] help="Seconds between SLURM job-state probes.",
+sucoder/cli.py:3416: [hint_c] dry_run: bool = typer.Option(False, "--dry-run", help="Print commands without executing."),
+sucoder/cli.py:3418: [slurm_ident] """Keep a persistent SLURM session alive across allocation turnover.
+sucoder/cli.py:3426: [slurm_ident] Requires an existing ``sucoder collaborate`` session on a SLURM
+sucoder/cli.py:3438: [slurm_ident] if not settings or not settings.remote or settings.remote.slurm is None:
+sucoder/cli.py:3439: [slurm_ident] typer.echo("renew requires a SLURM-backed remote target.", err=True)
+sucoder/cli.py:3450: [slurm_ident] if not session.slurm_job_id or not session.login_node:
+sucoder/cli.py:3452: [slurm_ident] f"No live SLURM session for mirror {mirror}. "
+sucoder/cli.py:3459: [slurm_ident] confined = remote.slurm is not None and remote.slurm.confined
+sucoder/cli.py:3467: [SLURM] # probe/scancel multiplex through them for the life of the loop.
+sucoder/cli.py:3485: [SLURM] cmd = f"squeue --job {shlex.quote(str(job_id))} -h -o '%T|%L'"
+sucoder/cli.py:3505: [SLURM] f"TMPDIR=/tmp srun --jobid={job_id} --overlap --quiet --chdir=/tmp "
+sucoder/cli.py:3523: [slurm_ident] if cur.slurm_job_id != job_id:
+sucoder/cli.py:3545: [SLURM] def scancel(job_id):
+sucoder/cli.py:3547: [SLURM] ln_control, login_node, f"scancel {shlex.quote(str(job_id))}", debug=debug_ssh,
+sucoder/cli.py:3593: [slurm_ident] f"Renewing mirror {mirror}: watching job {session.slurm_job_id} on "
+sucoder/cli.py:3599: [slurm_ident] session.slurm_job_id, rs,
+sucoder/cli.py:3601: [hint_c] relaunch=lambda: _relaunch_session(mirror, config, ctx, logger, dry_run),
+sucoder/cli.py:3602: [SLURM] scancel=scancel,
+sucoder/cli.py:3614: [slurm_ident] # SLURM partition names are alphanumeric plus `_`, `-`, `.`; a comma lets
+sucoder/cli.py:3615: [SLURM] # `sinfo -p` take a list (e.g. `savio3,savio4_htc`).  Restricting to this
+sucoder/cli.py:3617: [SLURM] # stops a value being mistaken for an `sinfo` option.
+sucoder/cli.py:3639: [SLURM] Enumerated from ``squeue``, not from the session files.  Those hold one
+sucoder/cli.py:3645: [SLURM] only ``scancel`` can touch them.  They are flagged ``no session record``.
+sucoder/cli.py:3708: [hint_c] dry_run: bool = typer.Option(
+sucoder/cli.py:3709: [hint_c] False, "--dry-run", help="Show who would get it and stop.",
+sucoder/cli.py:3718: [SLURM] the session's pane -- through ``srun --overlap`` for a job, where the
+sucoder/cli.py:3788: [hint_c] typer.echo(f"  {'would send' if dry_run else 'sending'} to {r.label}")
+sucoder/cli.py:3789: [hint_c] if dry_run:
+sucoder/cli.py:3874: [SLURM] how that screen is read -- through ``srun --overlap`` for a job, as the
+sucoder/cli.py:3952: [slurm_ident] if getattr(getattr(remote, "slurm", None), "confined", False)
+sucoder/cli.py:4023: [SLURM] # depends on squeue -- it was only ever sequenced after the cluster
+sucoder/cli.py:4040: [SLURM] squeue = f'squeue --me --noheader -o {shlex.quote(SQUEUE_FORMAT)}'
+sucoder/cli.py:4045: [SLURM] fuse_scripts(squeue, LOGIN_SESSION_PANES_SH) if fused else squeue,
+sucoder/cli.py:4073: [SLURM] remote.gateway, squeue,
+sucoder/cli.py:4082: [SLURM] errors.append(f"{cluster}: squeue failed (exit {result.returncode}): {detail}")
+sucoder/cli.py:4086: [SLURM] errors.append(f"{cluster}: could not parse squeue row: {line}")
+sucoder/cli.py:4135: [SLURM] A snapshot goes by *when its job ended* (``sacct``), never by the age of
+sucoder/cli.py:4138: [slurm_ident] used against the cluster's longest ``slurm.time`` plus the window, and
+sucoder/cli.py:4169: [hint_b] # The fallback threshold: the longest allocation any of this
+sucoder/cli.py:4171: [hint_b] # --time is not finite leaves no safe bound, and the fallback is
+sucoder/cli.py:4173: [hint_b] fallback_seconds: Optional[int] = None
+sucoder/cli.py:4174: [hint_b] fallback_reason = ""
+sucoder/cli.py:4177: [slurm_ident] slurm = getattr(config.targets[name], "slurm", None)
+sucoder/cli.py:4178: [slurm_ident] parsed = parse_time_left(getattr(slurm, "time", None)) if slurm else None
+sucoder/cli.py:4180: [hint_b] fallback_reason = (
+sucoder/cli.py:4181: [slurm_ident] f"target {name} has no finite slurm.time, so ref age has no safe bound"
+sucoder/cli.py:4187: [hint_b] fallback_seconds = max(minutes) * 60 + int(recovery_window * 86400)
+sucoder/cli.py:4224: [SLURM] "sacct is not on this cluster's PATH: job end times are unknown, "
+sucoder/cli.py:4229: [SLURM] f"sacct failed (exit {listing.sacct_rc}): job end times are unknown, "
+sucoder/cli.py:4234: [hint_b] fallback_seconds=fallback_seconds, fallback_reason=fallback_reason,
+sucoder/cli.py:4236: [hint_b] if fallback_seconds is None and any(
+sucoder/cli.py:4240: [hint_b] summary.notes.append(fallback_reason)
+sucoder/cli.py:4295: [SLURM] ``squeue`` identically -- one Slurm, one ``$HOME`` -- but a session
+sucoder/cli.py:4400: [SLURM] * *Against the scheduler query.*  Nothing here reads ``squeue``: a
+sucoder/cli.py:4593: [SLURM] A schedulerless target holds no allocation, so ``squeue`` says nothing
+sucoder/cli.py:4648: [slurm_ident] remote is not None and remote.slurm is not None and remote.slurm.confined
+sucoder/cli.py:4677: [SLURM] # exist on another node, so srun into a sibling allocation fails
+sucoder/cli.py:4681: [SLURM] f'TMPDIR=/tmp srun --jobid={job} --overlap --quiet --chdir=/tmp '
+sucoder/cli.py:4735: [slurm_ident] help="SLURM partition to query (defaults to the target's slurm.partition).",
+sucoder/cli.py:4741: [slurm_ident] """Show compute-node availability for a SLURM partition (read-only).
+sucoder/cli.py:4745: [SLURM] OTP-prompting connection otherwise).  Runs ``sinfo`` on the login
+sucoder/cli.py:4750: [slurm_ident] The partition defaults to the target's ``slurm.partition``; an
+sucoder/cli.py:4755: [SLURM] Caveat: ``sinfo`` reports SLURM state, not Lustre health.  A node can
+sucoder/cli.py:4770: [slurm_ident] part = partition or (remote.slurm.partition if remote.slurm else None)
+sucoder/cli.py:4773: [slurm_ident] "No partition given and the target has no `slurm.partition`. "
+sucoder/cli.py:4794: [slurm_ident] # <gateway> hostname`), where the SLURM client commands live, so we
+sucoder/cli.py:4795: [SLURM] # can run sinfo directly over this socket without pinning a node.
+sucoder/cli.py:4811: [SLURM] f'sinfo -p {q} -N -o "%N %6t %.15C %.6O"',
+sucoder/cli.py:4817: [SLURM] f"`sinfo -p {part}` failed on {remote.gateway} "
+sucoder/cli.py:4824: [SLURM] gw_control, remote.gateway, f"sinfo -p {q} -R", debug=debug_ssh
+sucoder/cli.py:4836: [SLURM] typer.echo(f"  sinfo -R failed: {detail}", err=True)
+sucoder/cli.py:4838: [SLURM] # `sinfo -R` prints a header row even when nothing is drained, so
+sucoder/cli.py:4847: [SLURM] "\nNote: sinfo reports SLURM state, not Lustre health --- a node can "
+sucoder/cli.py:5060: [hint_b] # here with the human_user fallback so the written ssh_config block still
+sucoder/cli.py:5379: [SLURM] f"{target_name} — pass --node (e.g. from `squeue --me`).",
+sucoder/cli.py:5393: [hint_d] ..., min=1, max=65535,
+sucoder/cli.py:5402: [hint_d] None, "--local-port", min=1, max=65535,
+sucoder/cli.py:5644: [hint_c] capabilities.approval,
+sucoder/cli.py:5651: [hint_c] "Subagents", "Providers", "Approval", "Configured for",
+sucoder/cli.py:5738: [hint_c] dry_run=False,
+sucoder/cli.py:5875: [hint_c] dry_run=False,
+sucoder/cli.py:5962: [hint_c] dry_run=False,
+sucoder/cli.py:6006: [hint_c] entries = _collect_directory_preview(path, executor)
+sucoder/cli.py:6062: [hint_c] def _collect_directory_preview(path: Path, executor: CommandExecutor, limit: int = 6) -> List[str]:
+sucoder/cli.py:6097: [MCP] from .config import McpServerConfig
+sucoder/cli.py:6112: [MCP] existing: Dict[str, McpServerConfig] = dict(mirror_ctx.settings.mcp_servers)
+sucoder/cli.py:6117: [MCP] for name in repo_data.get("mcpServers", {}):
+sucoder/cli.py:6118: [MCP] existing[name] = McpServerConfig(command="")
+sucoder/codex_context.py:63: [slurm_ident] The override is local to the actual working clone, including a Slurm job's
+sucoder/config.py:45: [slurm_ident] class SlurmConfig:
+sucoder/config.py:46: [slurm_ident] """SLURM job parameters for compute-node targets.
+sucoder/config.py:49: [SLURM] compute node via ``salloc --no-shell`` and tunnels through the
+sucoder/config.py:64: [SLURM] # via `sbatch` so it runs inside the
+sucoder/config.py:96: [slurm_ident] slurm: Optional[SlurmConfig] = None             # Compute-node allocation params
+sucoder/config.py:183: [MCP] class McpServerConfig:
+sucoder/config.py:254: [hint_c] approval: str
+sucoder/config.py:261: [hint_b] # Fallback for unrecognized CLIs - user should configure explicitly
+sucoder/config.py:279: [hint_c] yolo="--sandbox danger-full-access --ask-for-approval never",
+sucoder/config.py:395: [MCP] mcp_servers: Dict[str, McpServerConfig] = field(default_factory=dict)
+sucoder/config.py:464: [MCP] mcp_servers: Dict[str, McpServerConfig] = field(default_factory=dict)
+sucoder/config.py:511: [slurm_ident] # Keys accepted inside a ``slurm:`` block.  Anything else is ignored
+sucoder/config.py:513: [slurm_ident] # mistakenly nested under ``slurm:`` (e.g. ``system_prompt_extra``),
+sucoder/config.py:515: [slurm_ident] _VALID_SLURM_KEYS = frozenset({
+sucoder/config.py:519: [slurm_ident] # Target-level options commonly misplaced under ``slurm:``; warned about
+sucoder/config.py:705: [MCP] global_mcp_servers = _parse_mcp_servers(data.get("mcp_servers"))
+sucoder/config.py:719: [MCP] global_mcp_servers=global_mcp_servers, path=path,
+sucoder/config.py:732: [MCP] mcp_servers=global_mcp_servers,
+sucoder/config.py:975: [MCP] global_mcp_servers: Dict[str, McpServerConfig],
+sucoder/config.py:1015: [MCP] mcp_raw_present = "mcp_servers" in value
+sucoder/config.py:1016: [MCP] mcp_servers = (
+sucoder/config.py:1017: [MCP] _parse_mcp_servers(value.get("mcp_servers"))
+sucoder/config.py:1019: [MCP] else dict(global_mcp_servers)
+sucoder/config.py:1037: [MCP] mcp_servers=mcp_servers,
+sucoder/config.py:1225: [slurm_ident] conflicts = {"gateway", "transfer_host", "slurm", "cert_file"}.intersection(raw)
+sucoder/config.py:1262: [slurm_ident] slurm = _parse_slurm_config(raw.get("slurm"))
+sucoder/config.py:1289: [slurm_ident] slurm=slurm,
+sucoder/config.py:1295: [slurm_ident] def _parse_slurm_config(raw: Any) -> Optional[SlurmConfig]:
+sucoder/config.py:1296: [slurm_ident] """Parse an optional ``slurm:`` block inside a target/remote config."""
+sucoder/config.py:1300: [slurm_ident] raise ConfigError("`slurm` must be a mapping when provided.")
+sucoder/config.py:1304: [slurm_ident] raise ConfigError("`slurm.partition` must be a non-empty string.")
+sucoder/config.py:1308: [slurm_ident] raise ConfigError("`slurm.account` must be a non-empty string.")
+sucoder/config.py:1312: [slurm_ident] raise ConfigError("`slurm.time` must be a string (e.g. '02:00:00').")
+sucoder/config.py:1316: [slurm_ident] raise ConfigError("`slurm.qos` must be a string when provided.")
+sucoder/config.py:1324: [slurm_ident] "`slurm.cpus_per_task` must be a positive integer when provided."
+sucoder/config.py:1328: [slurm_ident] "`slurm.cpus_per_task` must be a positive integer when provided."
+sucoder/config.py:1334: [slurm_ident] "`slurm.mem` must be a non-empty string (e.g. '16G', '4000M') when provided."
+sucoder/config.py:1344: [slurm_ident] "`slurm.local_disk` must be a path (e.g. '/local'), `true` (= /local), "
+sucoder/config.py:1350: [slurm_ident] raise ConfigError("`slurm.confined` must be a boolean when provided.")
+sucoder/config.py:1359: [slurm_ident] "`slurm.wip_snapshot_minutes` must be a non-negative integer "
+sucoder/config.py:1365: [slurm_ident] # level too deep, under ``slurm:`` instead of beside it -- which
+sucoder/config.py:1368: [slurm_ident] for key in sorted(set(raw) - _VALID_SLURM_KEYS):
+sucoder/config.py:1371: [slurm_ident] f"`{key}` is nested under `slurm:` but is a target-level "
+sucoder/config.py:1373: [slurm_ident] f"sibling of `slurm:`.",
+sucoder/config.py:1379: [slurm_ident] f"Unknown key `{key}` under `slurm:` is ignored "
+sucoder/config.py:1380: [slurm_ident] f"(valid keys: {', '.join(sorted(_VALID_SLURM_KEYS))}).",
+sucoder/config.py:1385: [slurm_ident] return SlurmConfig(
+sucoder/config.py:1417: [MCP] def _parse_mcp_servers(raw: Any) -> Dict[str, McpServerConfig]:
+sucoder/config.py:1421: [MCP] raise ConfigError("`mcp_servers` must be a mapping of server names to configurations.")
+sucoder/config.py:1423: [MCP] servers: Dict[str, McpServerConfig] = {}
+sucoder/config.py:1426: [MCP] raise ConfigError("`mcp_servers` keys must be strings.")
+sucoder/config.py:1428: [MCP] raise ConfigError(f"`mcp_servers.{name}` must be a mapping.")
+sucoder/config.py:1432: [MCP] raise ConfigError(f"`mcp_servers.{name}.command` must be a non-empty string.")
+sucoder/config.py:1436: [MCP] raise ConfigError(f"`mcp_servers.{name}.args` must be a list of strings.")
+sucoder/config.py:1442: [MCP] raise ConfigError(f"`mcp_servers.{name}.env` must be a mapping of strings to strings.")
+sucoder/config.py:1444: [MCP] servers[name] = McpServerConfig(command=command, args=list(args), env=dict(env))
+sucoder/executor.py:53: [hint_c] dry_run: bool = False
+sucoder/executor.py:131: [hint_c] if self.dry_run:
+sucoder/executor.py:132: [hint_c] self.logger.info("DRY-RUN: %s", _format_display(requested_args))
+sucoder/executor.py:294: [slurm_ident] is_compute_node: bool = False                 # Target is a SLURM compute node
+sucoder/executor.py:295: [slurm_ident] slurm_job_id: Optional[int] = None          # Active SLURM allocation, if any
+sucoder/executor.py:308: [SLURM] # the speculative srun --x11
+sucoder/executor.py:410: [slurm_ident] "verify the SLURM allocation is still RUNNING "
+sucoder/executor.py:411: [slurm_ident] f"(job {self.slurm_job_id})."
+sucoder/executor.py:426: [hint_b] _DTN_FALLBACK_RETURNCODES = frozenset({
+sucoder/executor.py:486: [hint_b] # unreachable, not a problem with the command.  Fall back
+sucoder/executor.py:488: [hint_b] if exc.result.returncode in self._DTN_FALLBACK_RETURNCODES:
+sucoder/executor.py:524: [hint_b] # ProxyCommand fallback through gateway in case the socket
+sucoder/executor.py:612: [hint_b] # Include a ProxyCommand fallback so that a stale socket doesn't
+sucoder/local_tier.py:9: [slurm_ident] (``slurm_timer``) snapshots the dirty tree to
+sucoder/local_tier.py:10: [slurm_ident] ``refs/sucoder/wip-job/<token>/<job>`` there.  Slurm's epilog wipes
+sucoder/local_tier.py:22: [SLURM] The job id is a runtime ``${SLURM_JOB_ID}`` for confined (sbatch)
+sucoder/local_tier.py:39: [slurm_ident] known, otherwise ``<root>/job"${SLURM_JOB_ID}"`` for the batch body."""
+sucoder/local_tier.py:43: [slurm_ident] return f'{shlex.quote(root)}/job"${{SLURM_JOB_ID}}"'
+sucoder/local_tier.py:63: [slurm_ident] ``${SLURM_JOB_ID}`` literal.  Tool *installs* (``UV_TOOL_DIR``, the npm
+sucoder/local_tier.py:126: [slurm_ident] # ${SLURM_JOB_ID}; this documents the shape and refuses anything else.
+sucoder/local_tier.py:191: [slurm_ident] # Mirrors the launcher's scheduler convention (cli.py, _slurm_job_node):
+sucoder/local_tier.py:202: [SLURM] out=$(squeue --job "$1" --noheader -o '%T' 2>&1); rc=$?
+sucoder/local_tier.py:215: [SLURM] command -v squeue >/dev/null 2>&1 && wip_have_squeue=1
+sucoder/local_tier.py:256: [SLURM] note=" [squeue unavailable: could not check whether job $wip_pick_job is still running]"
+sucoder/local_tier.py:282: [hint_b] # The newest ended job's snapshot is kept as a fallback: this job has not
+sucoder/local_tier.py:302: [hint_b] wip_kept="$ref"                                  # newest ended job: fallback
+sucoder/local_tier.py:318: [SLURM] echo "SUCODER: squeue is not on PATH in this job's environment, so no WIP" \
+sucoder/local_tier.py:357: [slurm_ident] ``job_id`` ``None`` means "read ``$SLURM_JOB_ID`` at run time", as in
+sucoder/local_tier.py:358: [slurm_ident] :func:`slurm_timer.build_timer_script`.  The restore gate needs it to
+sucoder/local_tier.py:368: [slurm_ident] .replace("@JOB_REF@", '"${SLURM_JOB_ID:-}"' if job_id is None else shlex.quote(str(job_id)))
+sucoder/logging_utils.py:128: [SLURM] tell `squeue` from `tmux list-sessions` without wrapping a narrow
+sucoder/mcp_discovery.py:10: [MCP] from .config import McpServerConfig
+sucoder/mcp_discovery.py:19: [MCP] server: McpServerConfig
+sucoder/mcp_discovery.py:30: [MCP] server=McpServerConfig(
+sucoder/mcp_discovery.py:32: [MCP] args=["-y", "@modelcontextprotocol/server-github"],
+sucoder/mcp_discovery.py:41: [MCP] server=McpServerConfig(
+sucoder/mcp_discovery.py:43: [MCP] args=["-y", "@modelcontextprotocol/server-postgres"],
+sucoder/mcp_discovery.py:52: [MCP] server=McpServerConfig(
+sucoder/mcp_discovery.py:61: [MCP] server=McpServerConfig(
+sucoder/mcp_discovery.py:63: [MCP] args=["-y", "@modelcontextprotocol/server-memory"],
+sucoder/mcp_discovery.py:77: [MCP] def _read_repo_mcp_server_names(mirror_path: Path) -> set[str]:
+sucoder/mcp_discovery.py:84: [MCP] return set(data.get("mcpServers", {}).keys())
+sucoder/mcp_discovery.py:91: [MCP] existing_servers: Dict[str, McpServerConfig],
+sucoder/mcp_discovery.py:96: [MCP] (``mcp_servers``) and any other source the caller wants to deduplicate against.
+sucoder/mcp_discovery.py:99: [MCP] skip_names = set(existing_servers.keys()) | _read_repo_mcp_server_names(mirror_path)
+sucoder/messaging.py:9: [SLURM] into the session's pane -- through ``srun --overlap`` for a job, since the
+sucoder/messaging.py:83: [SLURM] f"TMPDIR=/tmp srun --jobid={recipient.job_id} --overlap --quiet --chdir=/tmp "
+sucoder/messaging.py:129: [SLURM] job_id: Optional[int] = None   # reached through srun --overlap when set
+sucoder/messaging.py:139: [SLURM] a key name.  For a job the whole thing runs under ``srun --overlap`` in
+sucoder/messaging.py:154: [SLURM] f"TMPDIR=/tmp srun --jobid={recipient.job_id} --overlap --quiet --chdir=/tmp "
+sucoder/mirror.py:44: [hint_b] """Fallback label for a skill file with no usable ``name``.
+sucoder/mirror.py:84: [slurm_ident] from .slurm_timer import build_timer_script, timer_identity
+sucoder/mirror.py:177: [slurm_ident] """Whether this target launches the agent inside its SLURM job
+sucoder/mirror.py:178: [SLURM] cgroup via ``sbatch`` (shared partitions) instead of ``salloc`` +
+sucoder/mirror.py:181: [slurm_ident] False for local targets and for unconfined SLURM targets.  A
+sucoder/mirror.py:182: [SLURM] confined target fuses allocation and launch into one ``sbatch``
+sucoder/mirror.py:187: [slurm_ident] slurm = remote.slurm if remote is not None else None
+sucoder/mirror.py:188: [slurm_ident] return bool(slurm is not None and slurm.confined)
+sucoder/mirror.py:200: [SLURM] # Confined (sbatch) launch helpers — shared by the manager's launch path and
+sucoder/mirror.py:232: [SLURM] ``srun --jobid=J --overlap --pty tmux -L <socket> attach-session -t
+sucoder/mirror.py:238: [SLURM] ``x11`` adds srun's native ``--x11`` flag: a confined attach reaches
+sucoder/mirror.py:240: [SLURM] and srun relays that DISPLAY into the job step on the compute node.
+sucoder/mirror.py:241: [slurm_ident] Requires the cluster's Slurm X11 support; opt-in only.
+sucoder/mirror.py:243: [hint_b] Deliberately OMITS the ``|| tmux new-session`` fallback the unconfined
+sucoder/mirror.py:249: [SLURM] "srun", f"--jobid={job_id}", *srun_flags,
+sucoder/mirror.py:266: [slurm_ident] def _build_sbatch_command(slurm, *, job_name, log_path, script_path, nodelist=None):
+sucoder/mirror.py:267: [SLURM] """Build the ``sbatch`` argv for a ``confined`` launch.
+sucoder/mirror.py:270: [SLURM] reserving a node to SSH into.  ``--parsable`` makes sbatch print just
+sucoder/mirror.py:281: [SLURM] "sbatch", "--parsable", "--no-requeue",
+sucoder/mirror.py:284: [slurm_ident] f"--partition={slurm.partition}",
+sucoder/mirror.py:285: [slurm_ident] f"--account={slurm.account}",
+sucoder/mirror.py:286: [slurm_ident] f"--time={slurm.time}",
+sucoder/mirror.py:288: [slurm_ident] if slurm.qos:
+sucoder/mirror.py:289: [slurm_ident] parts.append(f"--qos={slurm.qos}")
+sucoder/mirror.py:290: [slurm_ident] if slurm.cpus_per_task:
+sucoder/mirror.py:291: [slurm_ident] parts.append(f"--cpus-per-task={slurm.cpus_per_task}")
+sucoder/mirror.py:292: [slurm_ident] if slurm.mem:
+sucoder/mirror.py:293: [slurm_ident] parts.append(f"--mem={slurm.mem}")
+sucoder/mirror.py:445: [hint_c] return ["sudo"] + cmd if use_sudo and not self.executor.dry_run else cmd
+sucoder/mirror.py:470: [hint_c] if not use_sudo and not self.executor.dry_run:
+sucoder/mirror.py:475: [hint_c] preview = ", ".join(str(p) for p in skipped[:5])
+sucoder/mirror.py:483: [hint_c] preview,
+sucoder/mirror.py:719: [hint_c] # A dry run executes nothing, so ``echo $HOME`` comes back
+sucoder/mirror.py:727: [hint_c] # absolute home, whereas a dry run has nothing to launch.
+sucoder/mirror.py:748: [hint_b] the failover path when the DTN's ControlMaster refuses a session
+sucoder/mirror.py:768: [hint_b] # credential-less fallback fail fast instead of hanging on a
+sucoder/mirror.py:823: [hint_b] # Fallback: use the target node directly.
+sucoder/mirror.py:877: [hint_b] as a *secondary* fallback: transfer nodes have fat pipes but
+sucoder/mirror.py:887: [slurm_ident] Note: for a SLURM compute-node target the "primary" is the
+sucoder/mirror.py:906: [hint_b] # primary (no distinct fallback).
+sucoder/mirror.py:1008: [hint_b] probe existed the fallback was a hardcoded ``main``, which broke
+sucoder/mirror.py:1062: [slurm_ident] "  * the mirror host or SLURM allocation is unreachable — "
+sucoder/mirror.py:1096: [hint_c] so the probe obeys dry-run and lands in the command log like every
+sucoder/mirror.py:1120: [slurm_ident] ``~/Projects/<repo>``). No SLURM/SSH plumbing is involved — we
+sucoder/mirror.py:1169: [hint_b] failover) and ``_pull_from_local`` (a single filesystem path).
+sucoder/mirror.py:1207: [hint_b] # failover; only a broken connection rolls to the next transport.
+sucoder/mirror.py:1410: [hint_b] fallback = self._prompt_choice(
+sucoder/mirror.py:1420: [hint_b] if fallback == "d":
+sucoder/mirror.py:1645: [hint_b] fallback should the login-node transport break.  A genuine git
+sucoder/mirror.py:1666: [hint_b] # Only fail over when the connection itself broke; a real
+sucoder/mirror.py:1793: [hint_c] if not self.executor.dry_run and (
+sucoder/mirror.py:2221: [slurm_ident] Writing through the executor works for local, SSH, and SLURM-backed
+sucoder/mirror.py:2314: [hint_c] "<redacted-dry-run>"
+sucoder/mirror.py:2315: [hint_c] if self.executor.dry_run
+sucoder/mirror.py:2392: [SLURM] """sbatch script body for a ``confined`` launch (shared partitions).
+sucoder/mirror.py:2403: [SLURM] to the window command because ``sbatch`` does not carry
+sucoder/mirror.py:2406: [SLURM] ``srun --overlap --pty tmux -L <socket> attach``.
+sucoder/mirror.py:2426: [slurm_ident] ``timer_path`` (a staged ``slurm_timer.build_timer_script`` output)
+sucoder/mirror.py:2427: [hint_c] is started/reused through its ``--ensure`` handshake after the session is confirmed and
+sucoder/mirror.py:2430: [SLURM] at all: ``cli._start_slurm_timer`` only runs on the salloc path.
+sucoder/mirror.py:2435: [slurm_ident] mirror under ``<root>/job$SLURM_JOB_ID/mirrors/<token>``), exports
+sucoder/mirror.py:2506: [SLURM] We deliberately do NOT append ``; scancel $JOB``.  Any agent exit
+sucoder/mirror.py:2508: [slurm_ident] would otherwise cancel the SLURM allocation and tear down the whole
+sucoder/mirror.py:2510: [slurm_ident] catastrophic session teardown.  SLURM lifecycle is the user's
+sucoder/mirror.py:2518: [SLURM] Extracted from :meth:`launch_agent` so the confined (sbatch) flow
+sucoder/mirror.py:2541: [slurm_ident] the compute node for an unconfined SLURM target).  Returns the
+sucoder/mirror.py:2546: [slurm_ident] job_id = getattr(self.executor, "slurm_job_id", None)
+sucoder/mirror.py:2549: [slurm_ident] "Local-disk tiering needs a SLURM job id on the executor; "
+sucoder/mirror.py:2587: [SLURM] # Confined (sbatch) launch.  A confined target fuses allocate+launch:
+sucoder/mirror.py:2588: [SLURM] # ``sbatch`` a script whose body runs IN the job cgroup and starts the
+sucoder/mirror.py:2596: [SLURM] sbatch does NOT expand ``~``/``$HOME`` in ``--output`` and the
+sucoder/mirror.py:2618: [SLURM] """Parse the job id from ``sbatch --parsable`` output, defensively.
+sucoder/mirror.py:2624: [SLURM] raise with the raw output + a scancel hint rather than swallowing it
+sucoder/mirror.py:2637: [SLURM] "sbatch was submitted but its job id could not be parsed "

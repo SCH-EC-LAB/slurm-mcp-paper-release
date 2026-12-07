@@ -1,0 +1,115 @@
+lumi_agent_sandbox/agentconfig.py:36: [hint_c] # adding a control, and trains them to approve on reflex.
+lumi_agent_sandbox/audit.py:34: [slurm_ident] "backend": str(site.get("backend", "slurm")),
+lumi_agent_sandbox/audit.py:43: [MCP] "mcp_servers": sorted(agentconfig.opencode_config(site)["mcp"]),  # type: ignore[arg-type]
+lumi_agent_sandbox/broker.py:13: [slurm_ident] from . import firecrest, slurm
+lumi_agent_sandbox/broker.py:16: [slurm_ident] from .slurm import (
+lumi_agent_sandbox/broker.py:30: [slurm_ident] BACKENDS = {"slurm": slurm, "firecrest": firecrest}
+lumi_agent_sandbox/broker.py:41: [slurm_ident] name = str(site.get("backend", "slurm"))
+lumi_agent_sandbox/broker.py:51: [slurm_ident] _log(sandbox, f"broker watching {requests} via {site.get('backend', 'slurm')}")
+lumi_agent_sandbox/broker.py:68: [hint_c] dry_run: bool = False,
+lumi_agent_sandbox/broker.py:96: [hint_c] job_id = backend_for(site).submit(site, sandbox, options, wrapper, dry_run)
+lumi_agent_sandbox/broker.py:97: [hint_c] if not dry_run:
+lumi_agent_sandbox/cli.py:38: [slurm_ident] submit = subparsers.add_parser("submit", help="validate and submit a Slurm script")
+lumi_agent_sandbox/cli.py:45: [hint_c] submit.add_argument("--dry-run", action="store_true")
+lumi_agent_sandbox/cli.py:97: [hint_c] print(broker.submit(sandbox, site, request, dry_run=args.dry_run))
+lumi_agent_sandbox/firecrest.py:3: [slurm_ident] Mirrors the slurm module's submit/status/cancel so broker.backend_for can pick
+lumi_agent_sandbox/firecrest.py:9: [slurm_ident] returns the real Slurm job id, with none of the v1 task-polling indirection.
+lumi_agent_sandbox/firecrest.py:39: [hint_d] TOKEN_MARGIN = 30
+lumi_agent_sandbox/firecrest.py:60: [hint_c] dry_run: bool = False,
+lumi_agent_sandbox/firecrest.py:70: [SLURM] # wrapper's #SBATCH block. FirecREST's job model has no fields for them,
+lumi_agent_sandbox/firecrest.py:74: [hint_c] if dry_run:
+lumi_agent_sandbox/firecrest.py:114: [slurm_ident] """Slurm's state, which newer versions report as a list rather than a string."""
+lumi_agent_sandbox/policy.py:80: [slurm_ident] allocation["time"] = slurm_time(allocation["time"])
+lumi_agent_sandbox/policy.py:91: [slurm_ident] return int(allocation["nodes"]) * parse_slurm_time(str(allocation["time"])) / 3600  # type: ignore[arg-type]
+lumi_agent_sandbox/policy.py:149: [slurm_ident] limits["max_time"] = slurm_time(limits["max_time"])
+lumi_agent_sandbox/policy.py:153: [slurm_ident] def slurm_time(value: object) -> str:
+lumi_agent_sandbox/policy.py:154: [slurm_ident] """A Slurm walltime, which YAML requires to be quoted.
+lumi_agent_sandbox/policy.py:170: [hint_b] tampering must fall back to the site limit instead of raising an error the
+lumi_agent_sandbox/policy.py:184: [slurm_ident] defaults["time"] = slurm_time(defaults["time"])
+lumi_agent_sandbox/policy.py:188: [slurm_ident] def parse_slurm_time(value: str) -> int:
+lumi_agent_sandbox/policy.py:210: [slurm_ident] raise PolicyError(f"invalid Slurm time: {original!r}")
+lumi_agent_sandbox/policy.py:220: [slurm_ident] return min([str(site_value), slurm_time(sandbox_value)], key=parse_slurm_time)
+lumi_agent_sandbox/report.py:29: [slurm_ident] from .slurm import job_wrapper, merge_options
+lumi_agent_sandbox/report.py:40: [SLURM] sbatch --version >/dev/null 2>&1 && echo sbatch=works || echo sbatch=blocked
+lumi_agent_sandbox/report.py:62: [SLURM] "sbatch": "blocked",
+lumi_agent_sandbox/report.py:133: [slurm_ident] "an enforced one. Against a user with their own LUMI shell only Slurm account QoS binds."
+lumi_agent_sandbox/report.py:295: [hint_c] broker.submit(sandbox, site, request, request_id=".verify", dry_run=True)
+lumi_agent_sandbox/report.py:310: [slurm_ident] name = str(site.get("backend", "slurm"))
+lumi_agent_sandbox/report.py:312: [SLURM] return "local sbatch"
+lumi_agent_sandbox/report.py:327: [slurm_ident] if str(site.get("backend", "slurm")) != "firecrest":
+lumi_agent_sandbox/report.py:328: [SLURM] return "none needed for local sbatch"
+lumi_agent_sandbox/sandbox.py:279: [slurm_ident] echo "Direct Slurm commands are not available in the sandbox." >&2
+lumi_agent_sandbox/sandbox.py:283: [SLURM] for name in ("sbatch", "srun", "salloc"):
+lumi_agent_sandbox/sandbox.py:289: [slurm_ident] """Run the agent inside a Slurm allocation rather than on the login node.
+lumi_agent_sandbox/sandbox.py:292: [SLURM] reads a small file and shells out to sbatch, which is exactly what login
+lumi_agent_sandbox/sandbox.py:299: [SLURM] "srun",
+lumi_agent_sandbox/sandbox.py:326: [slurm_ident] # Ask the host-side broker to act on a Slurm job. No credentials live here:
+lumi_agent_sandbox/slurm.py:8: [slurm_ident] from .policy import PolicyError, container_command, gpu_flag, parse_slurm_time
+lumi_agent_sandbox/slurm.py:16: [SLURM] if not stripped.startswith("#SBATCH"):
+lumi_agent_sandbox/slurm.py:18: [SLURM] parts = shlex.split(stripped[len("#SBATCH") :].strip(), comments=True)
+lumi_agent_sandbox/slurm.py:39: [SLURM] """Explicit request flags beat #SBATCH directives, which beat policy defaults."""
+lumi_agent_sandbox/slurm.py:64: [slurm_ident] if parse_slurm_time(str(options["time"])) > parse_slurm_time(str(limits["max_time"])):
+lumi_agent_sandbox/slurm.py:81: [slurm_ident] return int(options["nodes"]) * parse_slurm_time(str(options["time"])) / 3600  # type: ignore[arg-type]
+lumi_agent_sandbox/slurm.py:96: [slurm_ident] container sees no SLURM_* variables, which is the cost of that isolation.
+lumi_agent_sandbox/slurm.py:110: [SLURM] body = f"exec srun {shlex.join(args)}"
+lumi_agent_sandbox/slurm.py:119: [SLURM] f"#SBATCH --account={sandbox.account}",
+lumi_agent_sandbox/slurm.py:120: [SLURM] f"#SBATCH --job-name={sandbox.task}",
+lumi_agent_sandbox/slurm.py:121: [SLURM] f"#SBATCH --partition={options['partition']}",
+lumi_agent_sandbox/slurm.py:122: [SLURM] f"#SBATCH --time={options['time']}",
+lumi_agent_sandbox/slurm.py:123: [SLURM] f"#SBATCH --nodes={options['nodes']}",
+lumi_agent_sandbox/slurm.py:124: [SLURM] f"#SBATCH --output={logs}/%x-%j.out",
+lumi_agent_sandbox/slurm.py:125: [SLURM] f"#SBATCH --error={logs}/%x-%j.err",
+lumi_agent_sandbox/slurm.py:128: [SLURM] lines.append(f"#SBATCH --gpus-per-node={options['gpus_per_node']}")
+lumi_agent_sandbox/slurm.py:133: [SLURM] """Drop the agent's own #SBATCH lines and shebang.
+lumi_agent_sandbox/slurm.py:138: [SLURM] lines = [line for line in text.splitlines() if not line.strip().startswith("#SBATCH")]
+lumi_agent_sandbox/slurm.py:149: [hint_c] dry_run: bool = False,
+lumi_agent_sandbox/slurm.py:153: [hint_c] if dry_run:
+lumi_agent_sandbox/slurm.py:159: [SLURM] """sbatch prints 'Submitted batch job 12345'."""
+lumi_agent_sandbox/slurm.py:164: [SLURM] queued = _run(["squeue", "-h", "-j", job_id, "-o", "%T"])
+lumi_agent_sandbox/slurm.py:167: [SLURM] # squeue forgets a job once it leaves the queue; sacct still remembers.
+lumi_agent_sandbox/slurm.py:168: [SLURM] finished = _run(["sacct", "-n", "-X", "-j", job_id, "-o", "State"])
+lumi_agent_sandbox/slurm.py:173: [SLURM] result = subprocess.run(["scancel", job_id], text=True, capture_output=True, check=False)
+lumi_agent_sandbox/slurm.py:175: [SLURM] raise RuntimeError(result.stderr.strip() or "scancel failed")
+lumi_agent_sandbox/slurm.py:190: [SLURM] "sbatch",
+lumi_agent_sandbox/slurm.py:207: [SLURM] raise RuntimeError(result.stderr.strip() or result.stdout.strip() or "sbatch failed")
+tests/test_sandbox.py:17: [slurm_ident] parse_slurm_time,
+tests/test_sandbox.py:32: [slurm_ident] from lumi_agent_sandbox.slurm import job_wrapper, merge_options
+tests/test_sandbox.py:47: [SLURM] JOB = "#!/bin/sh\n#SBATCH --partition=dev-g\nhostname\n"
+tests/test_sandbox.py:85: [SLURM] for wrapper in ("sbatch", "srun", "salloc", "lumi-job"):
+tests/test_sandbox.py:101: [SLURM] self.assertIn("srun --account=project_123", enter)
+tests/test_sandbox.py:110: [SLURM] self.assertNotIn("srun", (sandbox.path / "enter.sh").read_text(encoding="utf-8"))
+tests/test_sandbox.py:122: [SLURM] write_job(sandbox, "ok.sh", "#!/bin/sh\n#SBATCH --partition=dev-g\n#SBATCH --time=00:30:00\nhostname\n")
+tests/test_sandbox.py:128: [hint_c] broker.submit(sandbox, site, {"script": "jobs/ok.sh"}, dry_run=True)
+tests/test_sandbox.py:139: [hint_c] command = broker.submit(sandbox, site, {"script": "jobs/bare.sh"}, dry_run=True)
+tests/test_sandbox.py:156: [hint_b] # A tampered value the agent could write must fall back, not raise.
+tests/test_sandbox.py:167: [SLURM] write_job(sandbox, "big.sh", "#!/bin/sh\n#SBATCH --partition=dev-g\n#SBATCH --nodes=4\nhostname\n")
+tests/test_sandbox.py:170: [hint_c] broker.submit(sandbox, SITE, {"script": "jobs/big.sh"}, dry_run=True)
+tests/test_sandbox.py:177: [hint_c] command = broker.submit(sandbox, SITE, {"script": "jobs/ok.sh"}, dry_run=True)
+tests/test_sandbox.py:181: [SLURM] write_job(sandbox, "long.sh", "#!/bin/sh\n#SBATCH --partition=dev-g\n#SBATCH --time=0-01:00\nhostname\n")
+tests/test_sandbox.py:183: [hint_c] broker.submit(sandbox, SITE, {"script": "jobs/long.sh"}, dry_run=True)
+tests/test_sandbox.py:185: [SLURM] write_job(sandbox, "array.sh", "#!/bin/sh\n#SBATCH --partition=dev-g\n#SBATCH --array=1-2\nhostname\n")
+tests/test_sandbox.py:187: [hint_c] broker.submit(sandbox, SITE, {"script": "jobs/array.sh"}, dry_run=True)
+tests/test_sandbox.py:189: [SLURM] write_job(sandbox, "gres.sh", "#!/bin/sh\n#SBATCH --partition=dev-g\n#SBATCH --gres=gpu:mi250:4\nhostname\n")
+tests/test_sandbox.py:191: [hint_c] broker.submit(sandbox, SITE, {"script": "jobs/gres.sh"}, dry_run=True)
+tests/test_sandbox.py:194: [hint_c] broker.submit(sandbox, SITE, {"script": "jobs/ok.sh", "partition": "standard-g"}, dry_run=True)
+tests/test_sandbox.py:198: [hint_c] broker.submit(sandbox, SITE, {"script": "../work/bad.sh"}, dry_run=True)
+tests/test_sandbox.py:218: [hint_c] broker.submit(sandbox, SITE, {"script": "jobs/ok.sh"}, request_id="r1", dry_run=True)
+tests/test_sandbox.py:249: [SLURM] # agent's own #SBATCH lines are stripped: FirecREST reads limits from
+tests/test_sandbox.py:252: [SLURM] self.assertIn("#SBATCH --nodes=1", host)
+tests/test_sandbox.py:253: [SLURM] self.assertIn("#SBATCH --time=00:05:00", host)
+tests/test_sandbox.py:254: [SLURM] self.assertNotIn("#SBATCH --partition=dev-g\n#SBATCH", host.split("set -eu")[1] if "set -eu" in host else "")
+tests/test_sandbox.py:255: [SLURM] self.assertEqual(host.count("#SBATCH --partition"), 1)
+tests/test_sandbox.py:261: [SLURM] write_job(sandbox, "ok.sh", "#!/bin/sh\n#SBATCH --partition=dev-g\n#SBATCH --time=00:30:00\nhostname\n")
+tests/test_sandbox.py:299: [slurm_ident] def test_slurm_day_prefixed_time_parsing(self) -> None:
+tests/test_sandbox.py:300: [slurm_ident] self.assertEqual(parse_slurm_time("0-01:00"), 3600)
+tests/test_sandbox.py:301: [slurm_ident] self.assertEqual(parse_slurm_time("0-00:45"), 2700)
+tests/test_sandbox.py:302: [slurm_ident] self.assertEqual(parse_slurm_time("1-00"), 86400)
+tests/test_sandbox.py:304: [hint_c] def test_destroy_requires_confirmation_and_stays_inside_root(self) -> None:
+tests/test_sandbox.py:325: [hint_c] code = main(["--root", tmp, "--account", "project_123", "submit", "demo", "jobs/ok.sh", "--dry-run"])
+tests/test_sandbox.py:394: [SLURM] self.assertIn("#SBATCH --nodes=1", job["script"])
+tests/test_sandbox.py:395: [SLURM] self.assertIn("#SBATCH --time=00:15:00", job["script"])
+tests/test_sandbox.py:403: [slurm_ident] # Newer Slurm reports state as a list.
+tests/test_sandbox.py:486: [hint_c] def test_dry_run_makes_no_http_call(self) -> None:
+tests/test_sandbox.py:491: [hint_c] described = broker.submit(sandbox, FIRECREST_SITE, {"script": "jobs/ok.sh"}, dry_run=True)
+tests/test_sandbox.py:500: [slurm_ident] self.assertIs(broker.backend_for({}), broker.slurm)
+tests/test_sandbox.py:668: [MCP] self.assertEqual(manifest["mcp_servers"], ["lumi-docs"])

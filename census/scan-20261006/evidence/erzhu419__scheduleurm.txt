@@ -1,0 +1,600 @@
+install.sh:142: [hint_c] echo "  2. Confirm SSH passwordless to remote nodes (ssh -o BatchMode=yes <node> true)"
+skill/env_deploy.py:23: [hint_b] - else → fall back to `none` (caller's cmd must use absolute python path)
+skill/env_deploy.py:196: [slurm_ident] (e.g. `device=$CUDA_VISIBLE_DEVICES` for slurm pin-passthrough). shlex.quote
+skill/env_deploy.py:218: [slurm_ident] 2. **Runtime pin (SlurmBackend, Phase 2.6)**: gpu_runtime_env="CUDA_VISIBLE_DEVICES".
+skill/env_deploy.py:220: [slurm_ident] whatever GPU slurm's gres allocator chose at job runtime. Without this,
+skill/env_deploy.py:222: [slurm_ident] inside the container even though slurm allocated one) or a stale
+skill/env_deploy.py:223: [slurm_ident] scheduleurm-picked value that doesn't match slurm's actual allocation.
+skill/env_deploy.py:248: [slurm_ident] # Slurm path: docker pins to whatever GPU slurm has set in this env var at runtime.
+skill/env_deploy.py:251: [slurm_ident] # those bytes were spaces (paranoia — slurm uses comma, not space).
+skill/eta_tracker.py:16: [hint_b] Output: parse_eta(tail_text, elapsed_s, fallback_ewma_s) → int seconds.
+skill/eta_tracker.py:19: [hint_b] recent progress line). Tolerant to missing patterns (returns fallback) and to
+skill/eta_tracker.py:155: [hint_b] Tier 2 fallback (when cmd is provided): some training scripts log only
+skill/eta_tracker.py:159: [hint_b] tail. Without this fallback ETAs would be 0 for any framework that doesn't
+skill/eta_tracker.py:164: [hint_b] # signal means no rate, so still None. The caller's EWMA fallback owns
+skill/eta_tracker.py:249: [hint_b] are already covered by tier-1 patterns. The current-only fallback is for
+skill/eta_tracker.py:272: [hint_b] fallback_ewma_s: float = 0,
+skill/eta_tracker.py:284: [hint_b] 2. Else: fallback to (fallback_ewma_s - elapsed_s) clamped at 0. This is
+skill/eta_tracker.py:317: [hint_b] # Fallback: EWMA-based projection
+skill/eta_tracker.py:318: [hint_b] if fallback_ewma_s > 0:
+skill/eta_tracker.py:319: [hint_b] return int(max(0, fallback_ewma_s - elapsed))
+skill/integrations/scheduler_mcp.py:29: [MCP] from mcp.server.fastmcp import FastMCP
+skill/integrations/scheduler_mcp.py:39: [MCP] mcp = FastMCP("scheduler")
+skill/integrations/scheduler_mcp.py:61: [MCP] @mcp.tool()
+skill/integrations/scheduler_mcp.py:136: [hint_b] param to enable the docker fallback path.
+skill/integrations/scheduler_mcp.py:184: [MCP] @mcp.tool()
+skill/integrations/scheduler_mcp.py:194: [MCP] @mcp.tool()
+skill/integrations/scheduler_mcp.py:204: [MCP] @mcp.tool()
+skill/integrations/scheduler_mcp.py:224: [MCP] @mcp.tool()
+skill/integrations/scheduler_mcp.py:233: [MCP] @mcp.tool()
+skill/integrations/scheduler_mcp.py:238: [hint_c] For a running task: pass force=True to send SIGKILL. **Confirm with user first** —
+skill/integrations/scheduler_mcp.py:242: [hint_c] user approval. The user has memorialized this as a hard constraint.
+skill/integrations/scheduler_mcp.py:249: [MCP] @mcp.tool()
+skill/integrations/scheduler_mcp.py:261: [MCP] @mcp.tool()
+skill/integrations/scheduler_mcp.py:279: [MCP] @mcp.tool()
+skill/scheduler.py:19: [hint_c] clear-queue   Cancel ALL queued tasks (running tasks untouched). Requires --confirm.
+skill/scheduler.py:85: [slurm_ident] # Slurm may be installed on this small node, but the default policy is still
+skill/scheduler.py:87: [slurm_ident] # Explicit task Slurm fields or per-node slurm_*_backend="slurm" still opt in.
+skill/scheduler.py:149: [slurm_ident] # Phase 2.16: cap on OUR slurm-managed tasks in PENDING state per node before scheduleurm
+skill/scheduler.py:150: [slurm_ident] # holds the rest in its own queue. GPU default stays 1 — slurm gets at most one lookahead
+skill/scheduler.py:157: [slurm_ident] #   2. Set env SCHEDULEURM_SLURM_MAX_PENDING_GPU_PER_NODE=N / ...CPU...=N
+skill/scheduler.py:158: [slurm_ident] #      (legacy SCHEDULEURM_SLURM_MAX_PENDING_PER_NODE still controls the GPU default)
+skill/scheduler.py:159: [slurm_ident] #   3. Per-node: NODES["nodename"]["max_slurm_pending_gpu"] = N or
+skill/scheduler.py:160: [slurm_ident] #      ["max_slurm_pending_cpu"] = N. Legacy ["max_slurm_pending"] applies to both.
+skill/scheduler.py:162: [slurm_ident] # Picking 0 means "never let scheduleurm have a pending task on any slurm node" — strict
+skill/scheduler.py:163: [slurm_ident] # pull-on-demand. Risks GPU idle gaps during slurm's transitions but maximizes spread.
+skill/scheduler.py:164: [slurm_ident] SLURM_MAX_PENDING_PER_NODE = int(os.environ.get("SCHEDULEURM_SLURM_MAX_PENDING_PER_NODE", "1"))
+skill/scheduler.py:165: [slurm_ident] SLURM_MAX_PENDING_GPU_PER_NODE = int(os.environ.get(
+skill/scheduler.py:166: [slurm_ident] "SCHEDULEURM_SLURM_MAX_PENDING_GPU_PER_NODE",
+skill/scheduler.py:167: [slurm_ident] str(SLURM_MAX_PENDING_PER_NODE),
+skill/scheduler.py:169: [slurm_ident] SLURM_MAX_PENDING_CPU_PER_NODE = int(os.environ.get(
+skill/scheduler.py:170: [slurm_ident] "SCHEDULEURM_SLURM_MAX_PENDING_CPU_PER_NODE",
+skill/scheduler.py:174: [slurm_ident] # Hardware-aware Slurm auto policy. Slurm remains a capability, not the default
+skill/scheduler.py:177: [slurm_ident] SLURM_AUTO_MIN_CPU_CORES = int(os.environ.get("SCHEDULEURM_SLURM_AUTO_MIN_CPU_CORES", "128"))
+skill/scheduler.py:178: [slurm_ident] SLURM_AUTO_MIN_GPUS = int(os.environ.get("SCHEDULEURM_SLURM_AUTO_MIN_GPUS", "8"))
+skill/scheduler.py:179: [slurm_ident] SLURM_AUTO_LARGE_TASK_MIN_GPUS = int(os.environ.get("SCHEDULEURM_SLURM_AUTO_LARGE_TASK_MIN_GPUS", "2"))
+skill/scheduler.py:180: [slurm_ident] SLURM_AUTO_LARGE_TASK_VRAM_MB = int(os.environ.get("SCHEDULEURM_SLURM_AUTO_LARGE_TASK_VRAM_MB", "20000"))
+skill/scheduler.py:181: [slurm_ident] SLURM_AUTO_LARGE_TASK_CPU_CORES = int(os.environ.get("SCHEDULEURM_SLURM_AUTO_LARGE_TASK_CPU_CORES", "32"))
+skill/scheduler.py:276: [slurm_ident] # from racing on the same non-slurm node and over-committing CPU/RAM/VRAM. Slurm
+skill/scheduler.py:277: [slurm_ident] # solves this with its central daemon; without slurm, schedulers had no shared
+skill/scheduler.py:453: [hint_a] used while nvidia-smi reported 10MB; 2 stale claims for tasks that had
+skill/scheduler.py:572: [hint_a] nvidia-smi on the target node. Failure means "no extra external usage"
+skill/scheduler.py:596: [hint_a] "nvidia-smi --query-gpu=index,memory.used --format=csv,noheader,nounits 2>/dev/null",
+skill/scheduler.py:1008: [hint_b] # Last-resort fallback; better than nothing if uuid is missing.
+skill/scheduler.py:1709: [hint_b] 4. ANY sibling under same project with peak_vram_mb > 100 (project-level fallback —
+skill/scheduler.py:1826: [hint_b] This is intentionally narrower than _effective_est_ram's full project fallback. It is used
+skill/scheduler.py:2143: [hint_a] by .wslconfig — typically 30GB on a 64GB host) and only NVML's
+skill/scheduler.py:2158: [hint_b] error) returns an empty dict so callers can fall back gracefully.
+skill/scheduler.py:2318: [hint_a] # nvidia-smi's `utilization.gpu` is a single-instant "any-kernel-active%" reading that
+skill/scheduler.py:2323: [hint_a] # On `local` (WSL2), the WSL nvidia-smi sees only CUDA contexts opened FROM WSL — Windows
+skill/scheduler.py:2325: [hint_a] # when Task Manager / `nvidia-smi.exe` show ~50%. We use the Windows-side `nvidia-smi.exe`
+skill/scheduler.py:2327: [hint_a,hint_b] # not just WSL-side usage. Fall back to plain `nvidia-smi` if the .exe isn't present.
+skill/scheduler.py:2328: [hint_a] nvsmi = "nvidia-smi"
+skill/scheduler.py:2330: [hint_a] win_nvsmi = "/mnt/c/WINDOWS/system32/nvidia-smi.exe"
+skill/scheduler.py:2427: [hint_a] # update_pid, A's process isn't visible to nvidia-smi / ps — so a
+skill/scheduler.py:2434: [hint_a] # visible to ps/nvidia-smi, double-counting would be wrong.
+skill/scheduler.py:2441: [hint_a] Pending claims (pid=null) are not visible to ps/nvidia-smi yet, so they
+skill/scheduler.py:2988: [slurm_ident] which artifact to consult (PIDs for LocalBackend, slurm_job_id for SlurmBackend).
+skill/scheduler.py:2991: [slurm_ident] return. That bypassed the backend entirely, so slurm tasks (which SlurmBackend.launch
+skill/scheduler.py:2992: [slurm_ident] sets remote_pids=[] for, tracking via slurm_job_id instead) were always reported
+skill/scheduler.py:2993: [SLURM] dead even when squeue would say RUNNING. The check_running helper's semantics were
+skill/scheduler.py:2998: [slurm_ident] lacking its tracking artifact: LocalBackend skips on `not pids`, SlurmBackend
+skill/scheduler.py:3024: [slurm_ident] Unknown is deliberately not terminal: remote SSH/Slurm outages must not
+skill/scheduler.py:3083: [hint_b] "runtime_history_fallback",
+skill/scheduler.py:3084: [hint_b] "duration_ewma_fallback",
+skill/scheduler.py:3159: [hint_b] if base in ("runtime_history", "runtime_history_fallback"):
+skill/scheduler.py:3161: [hint_b] if base in ("duration_ewma", "duration_ewma_fallback"):
+skill/scheduler.py:3337: [slurm_ident] """Phase 3.0.30 P2: lightweight crash-pattern scan for slurm COMPLETED.
+skill/scheduler.py:3339: [slurm_ident] Pre-fix the slurm terminal_ok=True path trusted slurm's exit code
+skill/scheduler.py:3342: [slurm_ident] side traceback'd — without `set -o pipefail`, slurm sees COMPLETED.
+skill/scheduler.py:3345: [slurm_ident] those are reserved for the no-slurm-signal path. Reviewer's request:
+skill/scheduler.py:3358: [slurm_ident] f"slurm reported COMPLETED but log tail contains crash "
+skill/scheduler.py:3780: [hint_b] # indicator (same conda env / sumo build); project is a fallback when cwd metadata is
+skill/scheduler.py:3820: [hint_d] # ablations, but a true duplicate retry should not double-launch.
+skill/scheduler.py:3865: [slurm_ident] # Slurm task carrying its old slurm_job_id would be routed back to
+skill/scheduler.py:3866: [slurm_ident] # SlurmBackend even after dispatch picks a local node, and docker container
+skill/scheduler.py:3868: [slurm_ident] "slurm_job_id": None,
+skill/scheduler.py:3869: [slurm_ident] "slurm_state": None,
+skill/scheduler.py:3873: [slurm_ident] # SlurmBackend.batch_probe assigned a slurm_job_id again, corrupting
+skill/scheduler.py:3875: [slurm_ident] # slurm yet, so this must be None.
+skill/scheduler.py:3943: [slurm_ident] # Slurm reports terminal states directly. Trust COMPLETED as a clean exit and
+skill/scheduler.py:3944: [slurm_ident] # treat explicit Slurm failure states as crashes instead of trying to infer
+skill/scheduler.py:3945: [slurm_ident] # everything from logs (logs can be missing/rotated while Slurm still knows
+skill/scheduler.py:3946: [SLURM,hint_b] # the job outcome). For LocalBackend / absent-from-squeue cases, fall back
+skill/scheduler.py:3951: [slurm_ident] f"slurm terminal state {backend_state}" if backend_state else ""
+skill/scheduler.py:3954: [slurm_ident] # Slurm CANCELLED means somebody explicitly cancelled/scancelled
+skill/scheduler.py:3959: [slurm_ident] terminal_reason or "slurm terminal state CANCELLED; treated as user/admin cancel",
+skill/scheduler.py:3963: [slurm_ident] "reason": terminal_reason or "slurm terminal state CANCELLED",
+skill/scheduler.py:3964: [slurm_ident] "tail": "(slurm reported CANCELLED; not auto-requeued)",
+skill/scheduler.py:3968: [slurm_ident] "success_marker": "SLURM_CANCELLED",
+skill/scheduler.py:3971: [slurm_ident] # Phase 3.0.30 P2 fix: trust-but-verify. A slurm COMPLETED can
+skill/scheduler.py:3973: [slurm_ident] # without `set -o pipefail` — tee returns 0, slurm sees rc=0.
+skill/scheduler.py:3975: [slurm_ident] # lifetime / marker heuristics; those are for the no-slurm-
+skill/scheduler.py:3991: [slurm_ident] "reason": terminal_reason or "slurm terminal state COMPLETED",
+skill/scheduler.py:3992: [slurm_ident] "tail": "(slurm reported COMPLETED; log not required for success)",
+skill/scheduler.py:3996: [slurm_ident] "success_marker": f"SLURM_{backend_state or 'COMPLETED'}",
+skill/scheduler.py:4004: [slurm_ident] reason = terminal_reason or "slurm terminal state indicates failure"
+skill/scheduler.py:4125: [slurm_ident] since launch returned. Critical for slurm tasks that may PEND for hours before
+skill/scheduler.py:4126: [slurm_ident] slurm allocates resources.
+skill/scheduler.py:4131: [SLURM] SlurmBackend tasks: started_at is sbatch return time, which may be hours
+skill/scheduler.py:4132: [slurm_ident] before slurm actually starts running the job. Use actual_started_at, set
+skill/scheduler.py:4133: [slurm_ident] once by batch_probe when slurm_state first transitions to RUNNING. Until
+skill/scheduler.py:4137: [slurm_ident,hint_b] Without this, _refresh_eta_from_logs's EWMA fallback decays a slurm-PENDING
+skill/scheduler.py:4138: [slurm_ident] task's eta_seconds to 0 just from sitting in slurm's queue — corrupts
+skill/scheduler.py:4145: [slurm_ident,hint_b] # Slurm task: prefer actual_started_at; fall back to "still pending → elapsed=0"
+skill/scheduler.py:4146: [slurm_ident] if task.get("slurm_job_id"):
+skill/scheduler.py:4153: [slurm_ident] # LocalBackend / non-slurm task: started_at == compute start
+skill/scheduler.py:4168: [hint_b] fallback or 0. Never raises out of this function.
+skill/scheduler.py:4188: [hint_b] pure_ewma = []  # tasks without log_path; just compute fallback
+skill/scheduler.py:4198: [hint_b] # No-log tasks: just use EWMA fallback
+skill/scheduler.py:4207: [hint_b] "", elapsed_s=elapsed, fallback_ewma_s=ewma, cmd=t.get("cmd"),
+skill/scheduler.py:4211: [hint_b] t["eta_detail"] = "no scheduler log_path; ETA from runtime history fallback" if runtime_total else "no scheduler log_path; ETA from duration EWMA fallback"
+skill/scheduler.py:4214: [hint_b] t["eta_source"] = "runtime_history_fallback" if runtime_total else "duration_ewma_fallback"
+skill/scheduler.py:4258: [hint_b] # ssh failed — leave eta_seconds untouched (or fallback if missing)
+skill/scheduler.py:4260: [hint_b] t["eta_probe_error"] = "log tail probe failed; kept previous ETA or used fallback"
+skill/scheduler.py:4269: [hint_b] "", elapsed_s=elapsed, fallback_ewma_s=ewma, cmd=t.get("cmd"),
+skill/scheduler.py:4272: [hint_b] t["eta_source"] = "runtime_history_fallback" if runtime_total else "duration_ewma_fallback"
+skill/scheduler.py:4291: [hint_b] tail_text, elapsed_s=elapsed, fallback_ewma_s=ewma, cmd=t.get("cmd"),
+skill/scheduler.py:4308: [hint_b] t["eta_source"] = "runtime_history_fallback" if runtime_total else "duration_ewma_fallback"
+skill/scheduler.py:4310: [hint_b] t["eta_detail"] = "no progress marker in log tail; ETA from runtime history fallback" if runtime_total else "no progress marker in log tail; ETA from duration EWMA fallback"
+skill/scheduler.py:4312: [hint_b] t["eta_detail"] = "no parseable progress marker and no runtime history fallback"
+skill/scheduler.py:4726: [hint_b] preferred_node is a SOFT preference: try it first; if it can't fit, fall back to any other node
+skill/scheduler.py:4743: [hint_b] # fallback path could land the task on a third node where staging never ran
+skill/scheduler.py:4759: [slurm_ident] # Phase 2.3 P1 fix: slurm-managed nodes defer to slurm's own queue — no local
+skill/scheduler.py:4762: [SLURM] # never reaching sbatch. Score uses 9999 in primary key so any local-fitting
+skill/scheduler.py:4763: [slurm_ident] # candidate (whose primary keys are 0 or 1) ranks ahead — slurm only wins if no
+skill/scheduler.py:4764: [slurm_ident] # local node fits OR the task explicitly requires/prefers a slurm node.
+skill/scheduler.py:4765: [slurm_ident] # Phase 2.16/3.4.13: throttle when this slurm node's matching bucket
+skill/scheduler.py:4767: [slurm_ident] # the rest in scheduleurm's queue lets tasks spread to whichever slurm
+skill/scheduler.py:4771: [slurm_ident] # CPU-only and GPU-using tasks request different slurm gres
+skill/scheduler.py:4773: [slurm_ident] # slurm's scheduler. Pre-fix's single combined count meant a
+skill/scheduler.py:4775: [slurm_ident] # from joining the queue, even though slurm could trivially
+skill/scheduler.py:4777: [slurm_ident] split = n.get("slurm_pending_split") or {"cpu": 0, "gpu": 0}
+skill/scheduler.py:4778: [slurm_ident] bucket = _slurm_pending_bucket_for_task(task)
+skill/scheduler.py:4780: [slurm_ident] cap = _slurm_max_pending_for_node(n["name"], bucket)
+skill/scheduler.py:4784: [slurm_ident] if _task_requests_slurm(task):
+skill/scheduler.py:4785: [slurm_ident] # The user supplied Slurm-only fields, so do not silently discard
+skill/scheduler.py:4786: [slurm_ident] # them by launching through LocalBackend on a non-Slurm/default-local
+skill/scheduler.py:4787: [slurm_ident] # node. If no Slurm-capable/Slurm-routed node exists, the task stays queued
+skill/scheduler.py:4828: [hint_b] return None  # required node not ready — wait, do not fall back
+skill/scheduler.py:4854: [hint_b] # preferred is alive but full — fall through to fallback search
+skill/scheduler.py:4856: [hint_b] # 3) Fallback: scan all nodes (excluding nodes already tried above).
+skill/scheduler.py:5219: [hint_b] on docker absence (graceful fallback to host env).
+skill/scheduler.py:5225: [hint_b] caught the silent host-fallback footgun.
+skill/scheduler.py:5228: [hint_b] else fall back to 'none' silently (graceful per design).
+skill/scheduler.py:5296: [hint_b] return (inner, None)  # auto without image → graceful fallback
+skill/scheduler.py:5300: [hint_b] return (inner, None)  # auto → graceful fallback
+skill/scheduler.py:5303: [hint_b] # bypassed both the explicit fail-fast (3.0.21) and the auto fallback
+skill/scheduler.py:5308: [hint_b] # same fail-fast / fallback policy applies regardless of node locality.
+skill/scheduler.py:5324: [hint_b] # verified — fall back to bare cmd (kind=none equivalent).
+skill/scheduler.py:5347: [hint_b] return (inner, None)  # auto → graceful fallback (no docker wrap)
+skill/scheduler.py:5359: [slurm_ident] # Phase 2.6: SlurmBackend passes "CUDA_VISIBLE_DEVICES" so docker pins to
+skill/scheduler.py:5360: [slurm_ident] # whatever GPU slurm allocated at runtime (rather than scheduleurm's
+skill/scheduler.py:5361: [slurm_ident] # gpu_idx, which is None for slurm-routed tasks per Phase 2.3).
+skill/scheduler.py:5370: [SLURM] # Phase 1 (LocalBackend = ssh + nohup). Phase 2 will add SlurmBackend (sbatch/squeue
+skill/scheduler.py:5371: [SLURM] # /scancel) and Phase 3 will add MultiUserLocalBackend (cooperative shared state).
+skill/scheduler.py:5390: [slurm_ident] - SlurmBackend → False: slurm has its own queue. The login node may have no
+skill/scheduler.py:5391: [slurm_ident] GPU at all (gpus=[] from probe), or all GPUs may be busy with other slurm
+skill/scheduler.py:5392: [slurm_ident] users — neither of which prevents slurm from accepting and queueing the
+skill/scheduler.py:5393: [slurm_ident] job. Scheduler must NOT gate slurm submissions on instant local capacity,
+skill/scheduler.py:5394: [SLURM] or jobs would get stuck queued in scheduleurm forever, never reaching sbatch.
+skill/scheduler.py:5405: [slurm_ident] container_main_pid for Local; slurm_job_id for Slurm).
+skill/scheduler.py:5492: [hint_b] subprocess. Shell-shaped commands fall back to `cmd /c` after path
+skill/scheduler.py:5541: [hint_d] THREAD_SET_INFORMATION = 0x0020
+skill/scheduler.py:5742: [hint_a] LocalBackend assumptions (/proc, bash, setsid, nvidia-smi, rsync). This
+skill/scheduler.py:6021: [hint_b] # silent host fallback was unsafe).
+skill/scheduler.py:6152: [hint_a] # process. nvidia-smi compute-apps already returns container-proc PIDs as host PIDs
+skill/scheduler.py:6234: [hint_a] for liveness (zombie-aware), `nvidia-smi --query-compute-apps` for VRAM, and `ps -eo
+skill/scheduler.py:6263: [hint_a] f"nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader,nounits 2>/dev/null; "
+skill/scheduler.py:6345: [slurm_ident] class SlurmBackend(Backend):
+skill/scheduler.py:6346: [SLURM] """Submit via `sbatch` and let slurm own placement, queueing, and resource isolation.
+skill/scheduler.py:6348: [slurm_ident] Use case: target node is part of a real slurm cluster (or has slurm installed and
+skill/scheduler.py:6349: [slurm_ident] pointed at localhost). Slurm handles cross-user contention, fairness, GPU pinning
+skill/scheduler.py:6352: [slurm_ident] What scheduleurm STILL owns (not deferred to slurm): signature dedup, p80 history
+skill/scheduler.py:6355: [slurm_ident] What slurm owns: actual queueing across users, cgroup-based memory/CPU limits,
+skill/scheduler.py:6356: [SLURM] GPU enumeration via gres, walltime enforcement, scancel signaling.
+skill/scheduler.py:6358: [slurm_ident] Peak metrics tracking: NOT implemented in v1 — slurm enforces declared limits via
+skill/scheduler.py:6360: [slurm_ident] finer-grained tracking, but that requires the slurm accounting plugin to be on,
+skill/scheduler.py:6363: [slurm_ident] name = "slurm"
+skill/scheduler.py:6367: [slurm_ident] """Slurm has its own queue — scheduler must not gate on local capacity here.
+skill/scheduler.py:6371: [slurm_ident] # Walltime defaults: slurm needs --time, and "no limit" is partition-default which
+skill/scheduler.py:6387: [hint_b] 3. unknown fallback 24h
+skill/scheduler.py:6391: [slurm_ident] return max(RUNTIME_MIN_WALLTIME_S, min(SlurmBackend.MAX_WALLTIME_S, runtime_wall))
+skill/scheduler.py:6396: [slurm_ident] t = int(ewma * SlurmBackend.EWMA_WALLTIME_MULT)
+skill/scheduler.py:6398: [slurm_ident] t = SlurmBackend.DEFAULT_WALLTIME_S
+skill/scheduler.py:6399: [slurm_ident] return max(SlurmBackend.MIN_WALLTIME_S, min(SlurmBackend.MAX_WALLTIME_S, t))
+skill/scheduler.py:6403: [slurm_ident] """Format seconds as slurm's HH:MM:SS or D-HH:MM:SS."""
+skill/scheduler.py:6412: [SLURM] """Build the sbatch script as a string. Streamed via stdin to `sbatch /dev/stdin`."""
+skill/scheduler.py:6414: [SLURM] lines.append(f"#SBATCH --job-name=scheduleurm-{task['id']}")
+skill/scheduler.py:6415: [SLURM] lines.append(f"#SBATCH --output={log_path}")
+skill/scheduler.py:6416: [SLURM] lines.append(f"#SBATCH --error={log_path}")
+skill/scheduler.py:6419: [SLURM] lines.append(f"#SBATCH --cpus-per-task={cpu}")
+skill/scheduler.py:6422: [SLURM] lines.append(f"#SBATCH --mem={ram}M")
+skill/scheduler.py:6425: [slurm_ident] # Request 1 GPU; slurm's gres pinning sets CUDA_VISIBLE_DEVICES for us. We don't
+skill/scheduler.py:6428: [SLURM] lines.append("#SBATCH --gres=gpu:1")
+skill/scheduler.py:6429: [SLURM] lines.append(f"#SBATCH --time={self._format_walltime(self._walltime_for(task))}")
+skill/scheduler.py:6430: [slurm_ident] # Optional slurm-specific fields if user set them on the task
+skill/scheduler.py:6431: [slurm_ident] for slurm_field, sbatch_flag in (
+skill/scheduler.py:6432: [slurm_ident] ("slurm_partition", "--partition"),
+skill/scheduler.py:6433: [slurm_ident] ("slurm_account",   "--account"),
+skill/scheduler.py:6434: [slurm_ident] ("slurm_qos",       "--qos"),
+skill/scheduler.py:6436: [slurm_ident] v = task.get(slurm_field)
+skill/scheduler.py:6438: [SLURM] lines.append(f"#SBATCH {sbatch_flag}={v}")
+skill/scheduler.py:6440: [slurm_ident] # Note: slurm does its OWN CUDA_VISIBLE_DEVICES via gres binding, so we don't export
+skill/scheduler.py:6445: [slurm_ident] # would override slurm's gres-bound CUDA_VISIBLE_DEVICES) can't break
+skill/scheduler.py:6446: [SLURM] # the sbatch script. submit-time validation is the primary gate.
+skill/scheduler.py:6467: [slurm_ident] # Phase 2.4 P1 fix: slurm-managed jobs run on a compute node (slurm-chosen),
+skill/scheduler.py:6473: [slurm_ident] # shared FS (otherwise slurm couldn't run their code from there). The pre-flight
+skill/scheduler.py:6474: [SLURM] # `test -d cwd` already passes; we add `mkdir -p .scheduleurm` to it so sbatch's
+skill/scheduler.py:6488: [SLURM] # bash at sbatch runtime) rather than `device=N` with a stale scheduleurm-picked
+skill/scheduler.py:6489: [slurm_ident] # gpu_idx. Slurm's gres allocator decides the GPU at job start; the env var it
+skill/scheduler.py:6493: [slurm_ident] #   - `--gpus device=0` while slurm allocated GPU 1 → wrong card, contention,
+skill/scheduler.py:6494: [slurm_ident] #     potential hard fail if slurm's cgroup blocks GPU 0 access.
+skill/scheduler.py:6495: [slurm_ident] # CPU-only slurm tasks (est_vram_mb=0): leave gpu_runtime_env=None so wrapper
+skill/scheduler.py:6505: [SLURM] # also be visible from the compute node when sbatch's --output= writes to it.
+skill/scheduler.py:6506: [SLURM] # Without `mkdir -p`, sbatch's first write would fail because the parent dir
+skill/scheduler.py:6507: [slurm_ident] # doesn't exist yet (slurm doesn't autocreate output parent dirs).
+skill/scheduler.py:6521: [SLURM] # Pipe script via stdin to `sbatch /dev/stdin`. Phase 2.10 P1 fix: empirically
+skill/scheduler.py:6522: [SLURM] # `sbatch -` (the "argv shorthand for stdin" form) is rejected on Ubuntu 24.04 /
+skill/scheduler.py:6523: [slurm_ident] # slurm 23.11.4 with "Unable to open file -" — the package's argv parser doesn't
+skill/scheduler.py:6525: [slurm_ident] # works universally across slurm versions because slurm just opens it as a path.
+skill/scheduler.py:6531: [SLURM] ["sbatch", "/dev/stdin"], input=script,
+skill/scheduler.py:6537: [SLURM] host, "sbatch /dev/stdin"],
+skill/scheduler.py:6541: [SLURM] return False, f"sbatch rc={proc.returncode}: {proc.stderr.strip()[:200]}"
+skill/scheduler.py:6542: [SLURM] # sbatch stdout: "Submitted batch job 12345"
+skill/scheduler.py:6549: [SLURM] return False, f"could not parse job id from sbatch output: {proc.stdout[:200]}"
+skill/scheduler.py:6550: [slurm_ident] task["slurm_job_id"] = job_id
+skill/scheduler.py:6557: [slurm_ident] # slurm_state=RUNNING. Pre-fix it could survive into a relaunched
+skill/scheduler.py:6565: [slurm_ident] # Empty for slurm tasks — there's no host-visible PID for scheduleurm to track.
+skill/scheduler.py:6566: [SLURM] # Liveness goes via squeue. _task_pids returns [] which is fine — kill/probe paths
+skill/scheduler.py:6567: [slurm_ident] # use slurm_job_id directly.
+skill/scheduler.py:6569: [slurm_ident] return True, f"slurm_job_id={job_id}"
+skill/scheduler.py:6571: [SLURM] return False, "sbatch timeout"
+skill/scheduler.py:6573: [SLURM] return False, f"sbatch exception: {e}"
+skill/scheduler.py:6576: [slurm_ident] job_id = task.get("slurm_job_id")
+skill/scheduler.py:6578: [slurm_ident] return False, "no slurm_job_id"
+skill/scheduler.py:6579: [SLURM] # `scancel <id>` is async (returns immediately, signals slurmctld). KillWait grace
+skill/scheduler.py:6580: [slurm_ident] # period is set in slurm.conf (default 30s SIGTERM → SIGKILL). We don't escalate
+skill/scheduler.py:6581: [slurm_ident] # ourselves — slurm handles it.
+skill/scheduler.py:6583: [SLURM] run_on(task["node"], f"scancel {int(job_id)}", timeout=timeout, check=False)
+skill/scheduler.py:6584: [SLURM] return True, f"scancel {job_id}"
+skill/scheduler.py:6590: [slurm_ident] """Parse slurm-formatted memory string ('512000K' / '1G' / '800M' / '2T' / bare digits)
+skill/scheduler.py:6593: [slurm_ident] Slurm reports memory with K/M/G/T suffix. Bare numbers (no suffix) are KiB by sstat
+skill/scheduler.py:6615: [slurm_ident] """Query `sstat` for MaxRSS of running slurm jobs on `node`. Returns
+skill/scheduler.py:6621: [SLURM] Why sstat (not sacct): sstat reports LIVE peaks for running jobs and is cheaper.
+skill/scheduler.py:6622: [SLURM] sacct is for completed jobs and lives in the accounting DB; v2.1 doesn't pull
+skill/scheduler.py:6630: [slurm_ident] # lives in <jid>.batch. Verified empirically on slurm 23.11.4 / Ubuntu 24.04 — bare
+skill/scheduler.py:6660: [SLURM] """One squeue per node for liveness, then a best-effort sstat for live RAM peaks
+skill/scheduler.py:6661: [slurm_ident] (Phase 2.1). VRAM/CPU still not tracked: VRAM lacks a portable slurm field across
+skill/scheduler.py:6662: [slurm_ident] versions; CPU is enforced by slurm cgroup so tracking adds little value. Liveness
+skill/scheduler.py:6669: [slurm_ident] jid = t.get("slurm_job_id")
+skill/scheduler.py:6684: [slurm_ident] ids_list = [t["slurm_job_id"] for t in by_node[node]]
+skill/scheduler.py:6686: [SLURM] # squeue: liveness. `-h` no header, `-j` filter, `-t all` include finished
+skill/scheduler.py:6687: [SLURM] # (squeue's default hides COMPLETED). `-o "%i %T"` minimal columns.
+skill/scheduler.py:6688: [SLURM] cmd = f"squeue -h -j {ids} -t all -o '%i %T' 2>/dev/null"
+skill/scheduler.py:6706: [SLURM] # ssh / squeue failed: emit 'unknown' so policy leaves state alone (don't
+skill/scheduler.py:6711: [SLURM] "error": "slurm squeue probe failed"}
+skill/scheduler.py:6721: [slurm_ident] jid = t["slurm_job_id"]
+skill/scheduler.py:6722: [slurm_ident] slurm_state = seen.get(jid)
+skill/scheduler.py:6724: [slurm_ident] if slurm_state is None:
+skill/scheduler.py:6725: [SLURM] # squeue doesn't know this job. Either it ran + got purged from accounting
+skill/scheduler.py:6726: [slurm_ident] # (slurm.conf MinJobAge), OR our job_id is stale. Treat as dead — the
+skill/scheduler.py:6730: [SLURM] terminal_reason = "slurm job absent from squeue; falling back to log diagnosis"
+skill/scheduler.py:6731: [slurm_ident] elif slurm_state in ALIVE_STATES:
+skill/scheduler.py:6735: [slurm_ident] t["slurm_state"] = slurm_state
+skill/scheduler.py:6738: [slurm_ident] # returns 0 for slurm tasks so ETA / load stay at "full ewma" while
+skill/scheduler.py:6739: [slurm_ident] # PENDING. Without this, a job pending in slurm's queue for an hour
+skill/scheduler.py:6741: [slurm_ident] if slurm_state == "RUNNING" and not t.get("actual_started_at"):
+skill/scheduler.py:6743: [slurm_ident] elif slurm_state in SUCCESS_STATES:
+skill/scheduler.py:6747: [slurm_ident] terminal_reason = f"slurm terminal state {slurm_state}"
+skill/scheduler.py:6748: [slurm_ident] t["slurm_state"] = slurm_state
+skill/scheduler.py:6749: [slurm_ident] elif slurm_state == "CANCELLED":
+skill/scheduler.py:6753: [slurm_ident] terminal_reason = "slurm terminal state CANCELLED; treated as user/admin cancel"
+skill/scheduler.py:6754: [slurm_ident] t["slurm_state"] = slurm_state
+skill/scheduler.py:6757: [slurm_ident] # if Slurm did not say the job is alive or COMPLETED, scheduleurm should
+skill/scheduler.py:6762: [slurm_ident] known = slurm_state in FAILURE_STATES
+skill/scheduler.py:6763: [slurm_ident] label = slurm_state if known else f"UNRECOGNIZED:{slurm_state}"
+skill/scheduler.py:6764: [slurm_ident] terminal_reason = f"slurm terminal state {label}"
+skill/scheduler.py:6765: [slurm_ident] t["slurm_state"] = slurm_state
+skill/scheduler.py:6769: [SLURM] # already-finished jobs anyway (that's sacct's domain).
+skill/scheduler.py:6773: [slurm_ident] "backend_state": slurm_state,
+skill/scheduler.py:6780: [slurm_ident] def _task_requests_slurm(task: Optional[dict]) -> bool:
+skill/scheduler.py:6781: [slurm_ident] """True when the user supplied Slurm-only task options.
+skill/scheduler.py:6784: [slurm_ident] become launchable on nodes that are configured or probed as Slurm-capable.
+skill/scheduler.py:6788: [slurm_ident] return bool(task.get("slurm_partition") or task.get("slurm_account") or task.get("slurm_qos"))
+skill/scheduler.py:6791: [slurm_ident] def _slurm_mode_enabled(value) -> bool:
+skill/scheduler.py:6792: [slurm_ident] return str(value or "").strip().lower() in ("slurm", "true", "1", "yes", "on")
+skill/scheduler.py:6795: [slurm_ident] def _slurm_mode_auto(value) -> bool:
+skill/scheduler.py:6799: [slurm_ident] def _slurm_mode_disabled(value) -> bool:
+skill/scheduler.py:6830: [slurm_ident] """Best-effort GPU count for Slurm auto policy.
+skill/scheduler.py:6833: [slurm_ident] common case for directly reachable GPU boxes. Slurm login/controller nodes
+skill/scheduler.py:6840: [slurm_ident] for key in ("slurm_auto_gpu_count", "gpu_count", "num_gpus", "total_gpus", "ngpus"):
+skill/scheduler.py:6853: [slurm_ident] def _node_is_large_slurm_candidate(node: str, node_state: Optional[dict] = None) -> bool:
+skill/scheduler.py:6854: [slurm_ident] """Whether this node looks like a shared/cluster-class Slurm target."""
+skill/scheduler.py:6856: [slurm_ident] override = info.get("slurm_auto_large")
+skill/scheduler.py:6859: [slurm_ident] cpu_threshold = int(info.get("slurm_auto_min_cpu_cores") or SLURM_AUTO_MIN_CPU_CORES)
+skill/scheduler.py:6860: [slurm_ident] gpu_threshold = int(info.get("slurm_auto_min_gpus") or SLURM_AUTO_MIN_GPUS)
+skill/scheduler.py:6861: [slurm_ident] cpu_cores = _as_int_or_none(info.get("slurm_auto_cpu_cores"))
+skill/scheduler.py:6874: [slurm_ident] "slurm_gpus", "nproc_per_node", "num_processes"):
+skill/scheduler.py:6930: [slurm_ident] def _task_prefers_slurm_auto(task: Optional[dict]) -> bool:
+skill/scheduler.py:6931: [slurm_ident] """Large task heuristic for hardware-aware Slurm auto routing.
+skill/scheduler.py:6938: [slurm_ident] if _task_requested_gpu_count(task) >= SLURM_AUTO_LARGE_TASK_MIN_GPUS:
+skill/scheduler.py:6942: [slurm_ident] if int((task or {}).get("est_vram_mb") or 0) >= SLURM_AUTO_LARGE_TASK_VRAM_MB:
+skill/scheduler.py:6944: [slurm_ident] if int((task or {}).get("cpu_cores") or 0) >= SLURM_AUTO_LARGE_TASK_CPU_CORES:
+skill/scheduler.py:6950: [slurm_ident] """Per-node routing: default LocalBackend; SlurmBackend is opt-in/auto.
+skill/scheduler.py:6952: [slurm_ident] Slurm detection is still a capability probe, not a blanket policy. Small
+skill/scheduler.py:6953: [slurm_ident] personal nodes with Slurm installed keep scheduleurm's VRAM/RAM/CPU packing;
+skill/scheduler.py:6954: [slurm_ident] large/shared nodes can auto-route LLM/multi-GPU/heavy jobs to Slurm.
+skill/scheduler.py:6960: [slurm_ident] self._slurm = SlurmBackend()
+skill/scheduler.py:6962: [slurm_ident] self._cache: dict = {}  # node_name -> 'slurm' | 'local'
+skill/scheduler.py:6964: [slurm_ident] def _node_wants_slurm(self, node: str, task: Optional[dict] = None,
+skill/scheduler.py:6966: [slurm_ident] """Policy decision: should this future launch use SlurmBackend?
+skill/scheduler.py:6968: [slurm_ident] Defaults are deliberately local for small jobs. Operators can force Slurm
+skill/scheduler.py:6969: [slurm_ident] globally per node (`slurm_backend="slurm"`), per resource bucket
+skill/scheduler.py:6970: [slurm_ident] (`slurm_gpu_backend="slurm"` / `slurm_cpu_backend="slurm"`), force local
+skill/scheduler.py:6971: [slurm_ident] with `local`/`false`, or use explicit task Slurm fields. `auto` and the
+skill/scheduler.py:6972: [slurm_ident] default hardware-aware path only choose Slurm for large/shared nodes plus
+skill/scheduler.py:6973: [slurm_ident] jobs that look large enough for Slurm to be the right owner.
+skill/scheduler.py:6978: [slurm_ident] slurm_backend = info.get("slurm_backend")
+skill/scheduler.py:6979: [slurm_ident] if _slurm_mode_disabled(slurm_backend):
+skill/scheduler.py:6981: [slurm_ident] if _slurm_mode_enabled(info.get("slurm_backend")):
+skill/scheduler.py:6985: [slurm_ident] bucket_key = "slurm_gpu_backend" if is_gpu_task else "slurm_cpu_backend"
+skill/scheduler.py:6987: [slurm_ident] if _slurm_mode_disabled(bucket_backend):
+skill/scheduler.py:6989: [slurm_ident] if _slurm_mode_enabled(bucket_backend):
+skill/scheduler.py:6992: [slurm_ident] # Explicit task Slurm knobs mean "send me to a Slurm-capable node", but
+skill/scheduler.py:6993: [slurm_ident] # keep non-Slurm local nodes out of the candidate set in pick_placement.
+skill/scheduler.py:6994: [slurm_ident] if _task_requests_slurm(task):
+skill/scheduler.py:6995: [slurm_ident] return self._kind_for(node) == "slurm"
+skill/scheduler.py:6997: [slurm_ident] auto_candidate = _node_is_large_slurm_candidate(node, node_state=node_state)
+skill/scheduler.py:6998: [slurm_ident] heavy_task = _task_prefers_slurm_auto(task)
+skill/scheduler.py:7000: [slurm_ident] # "Slurm installed => always Slurm" behavior.
+skill/scheduler.py:7002: [slurm_ident] return self._kind_for(node) == "slurm"
+skill/scheduler.py:7007: [slurm_ident] """True for scheduleurm-managed placement; False for Slurm-routed nodes."""
+skill/scheduler.py:7008: [slurm_ident] return not self._node_wants_slurm(node, task, node_state=node_state)
+skill/scheduler.py:7011: [slurm_ident] """Return 'slurm' or 'local' for this node, cached after the FIRST DEFINITIVE
+skill/scheduler.py:7013: [slurm_ident] AND we got either HAS_SLURM or NO_SLURM marker). Any failure mode (ssh
+skill/scheduler.py:7019: [slurm_ident] the launch path will surface an error if slurm IS expected). One cycle of
+skill/scheduler.py:7020: [hint_b] fallback is the worst case; next dispatch cycle re-probes and self-heals.
+skill/scheduler.py:7025: [slurm_ident] # - NO_SLURM: tools absent, definitively local-capable.
+skill/scheduler.py:7026: [SLURM] # - HAS_SLURM: tools exist AND the controller answers a cheap squeue probe.
+skill/scheduler.py:7027: [slurm_ident] # - SLURM_UNUSABLE: tools exist but controller/account/path is broken right now.
+skill/scheduler.py:7029: [slurm_ident] # The last case deliberately reports "slurm" for this capability check but is
+skill/scheduler.py:7030: [slurm_ident] # not cached. Policy still has to opt in via _node_wants_slurm before any launch
+skill/scheduler.py:7031: [slurm_ident] # uses SlurmBackend.
+skill/scheduler.py:7032: [SLURM] cmd = ("if command -v sbatch >/dev/null 2>&1 && "
+skill/scheduler.py:7033: [SLURM] "command -v squeue >/dev/null 2>&1; then "
+skill/scheduler.py:7034: [SLURM] "if squeue -h >/dev/null 2>&1; then echo HAS_SLURM; "
+skill/scheduler.py:7035: [slurm_ident] "else echo SLURM_UNUSABLE; fi; "
+skill/scheduler.py:7036: [slurm_ident] "else echo NO_SLURM; fi")
+skill/scheduler.py:7043: [slurm_ident] if "HAS_SLURM" in out:
+skill/scheduler.py:7044: [slurm_ident] self._cache[node] = "slurm"
+skill/scheduler.py:7045: [slurm_ident] return "slurm"
+skill/scheduler.py:7046: [slurm_ident] if "NO_SLURM" in out:
+skill/scheduler.py:7049: [slurm_ident] if "SLURM_UNUSABLE" in out:
+skill/scheduler.py:7050: [slurm_ident] return "slurm"  # tools present; don't cache because controller/account may recover
+skill/scheduler.py:7058: [slurm_ident] return self._slurm if self._node_wants_slurm(node, task, node_state=node_state) else self._local
+skill/scheduler.py:7063: [slurm_ident] Phase 2.8 P1 fix: previously, a node's cache flipping from 'local' → 'slurm'
+skill/scheduler.py:7064: [slurm_ident] (e.g. Phase 2.7's re-probe finding slurm after a transient blip) caused
+skill/scheduler.py:7065: [slurm_ident] already-running LocalBackend tasks (those have remote_pids, no slurm_job_id)
+skill/scheduler.py:7066: [slurm_ident] to be re-routed to SlurmBackend.batch_probe, which skips them on
+skill/scheduler.py:7068: [slurm_ident] never transitioned to terminal). Same hazard for kill — SlurmBackend.kill
+skill/scheduler.py:7069: [slurm_ident] returns "no slurm_job_id" without doing anything.
+skill/scheduler.py:7072: [slurm_ident] - slurm_job_id present → SlurmBackend (it launched the task)
+skill/scheduler.py:7074: [slurm_ident] - neither → queued, use current Slurm routing policy for the upcoming launch
+skill/scheduler.py:7079: [slurm_ident] if task.get("slurm_job_id"):
+skill/scheduler.py:7080: [slurm_ident] return self._slurm
+skill/scheduler.py:7095: [slurm_ident] in the worst case (one local probe + one slurm probe), but each backend's batch_probe
+skill/scheduler.py:7098: [slurm_ident] local_tasks, slurm_tasks, windows_tasks = [], [], []
+skill/scheduler.py:7103: [slurm_ident] if backend is self._slurm:
+skill/scheduler.py:7104: [slurm_ident] slurm_tasks.append(t)
+skill/scheduler.py:7112: [slurm_ident] if slurm_tasks:
+skill/scheduler.py:7113: [slurm_ident] merged.update(self._slurm.batch_probe({"tasks": slurm_tasks}))
+skill/scheduler.py:7120: [slurm_ident] # SlurmBackend is used for explicit task Slurm fields, forced config, or
+skill/scheduler.py:7121: [slurm_ident] # hardware-aware large-task auto routing on large Slurm-capable nodes.
+skill/scheduler.py:7555: [hint_d] Broad signatures are allowed: many independent BAPR/ablation jobs may share
+skill/scheduler.py:7580: [slurm_ident] task.get("slurm_partition") or "",
+skill/scheduler.py:7581: [slurm_ident] task.get("slurm_account") or "",
+skill/scheduler.py:7582: [slurm_ident] task.get("slurm_qos") or "",
+skill/scheduler.py:7647: [slurm_ident] if task.get("slurm_job_id"):
+skill/scheduler.py:7648: [slurm_ident] artifacts.append("slurm_job_id")
+skill/scheduler.py:7679: [slurm_ident] if node and (_task_pids(task) or task.get("slurm_job_id")):
+skill/scheduler.py:7973: [hint_b] This is the deterministic fallback for the "AI should choose closest task"
+skill/scheduler.py:8064: [slurm_ident] that Slurm walltime already uses. It only fills unknown ETA; live running
+skill/scheduler.py:8093: [slurm_ident] """Return progress/duration-derived Slurm walltime, or 0 if no runtime history.
+skill/scheduler.py:8096: [hint_b] keyed by exact cmd/cwd/env parameters first, then by signature fallback. The
+skill/scheduler.py:8100: [slurm_ident] 24h jobs and block Slurm backfill.
+skill/scheduler.py:8135: [hint_b] signature/project/description labels) and a signature fallback. Exact wins
+skill/scheduler.py:8849: [hint_d] MIN_JUSTIFICATION_LEN = 30
+skill/scheduler.py:8958: [slurm_ident] "slurm_partition": getattr(args, "slurm_partition", None) or "",
+skill/scheduler.py:8959: [slurm_ident] "slurm_account": getattr(args, "slurm_account", None) or "",
+skill/scheduler.py:8960: [slurm_ident] "slurm_qos": getattr(args, "slurm_qos", None) or "",
+skill/scheduler.py:9140: [slurm_ident] "slurm_partition": getattr(args, "slurm_partition", None) or "",
+skill/scheduler.py:9141: [slurm_ident] "slurm_account": getattr(args, "slurm_account", None) or "",
+skill/scheduler.py:9142: [slurm_ident] "slurm_qos": getattr(args, "slurm_qos", None) or "",
+skill/scheduler.py:9247: [hint_c] if args.json or args.dry_run:
+skill/scheduler.py:9265: [hint_c] if args.dry_run:
+skill/scheduler.py:9335: [slurm_ident] slurm_partition="",
+skill/scheduler.py:9336: [slurm_ident] slurm_account="",
+skill/scheduler.py:9337: [slurm_ident] slurm_qos="",
+skill/scheduler.py:9379: [slurm_ident] # (LocalBackend / SlurmBackend) to honor scheduling decisions like GPU pinning.
+skill/scheduler.py:9456: [slurm_ident] def _slurm_max_pending_for_node(node_name: str, bucket: str = None) -> int:
+skill/scheduler.py:9460: [slurm_ident] NODES[name]["max_slurm_pending"] applies to both buckets, and the
+skill/scheduler.py:9465: [slurm_ident] specific = info.get(f"max_slurm_pending_{bucket}")
+skill/scheduler.py:9468: [slurm_ident] legacy = info.get("max_slurm_pending")
+skill/scheduler.py:9472: [slurm_ident] return SLURM_MAX_PENDING_CPU_PER_NODE
+skill/scheduler.py:9474: [slurm_ident] return SLURM_MAX_PENDING_GPU_PER_NODE
+skill/scheduler.py:9475: [slurm_ident] return SLURM_MAX_PENDING_PER_NODE
+skill/scheduler.py:9478: [slurm_ident] # Slurm states that count as "still pending in slurm's queue" for throttle accounting.
+skill/scheduler.py:9480: [slurm_ident] # empty string means "just-submitted, watcher hasn't probed slurm_state yet" — treat as
+skill/scheduler.py:9482: [slurm_ident] _SLURM_PENDING_LIKE = frozenset({None, "", "PENDING", "CONFIGURING", "REQUEUED", "SUSPENDED"})
+skill/scheduler.py:9485: [slurm_ident] def _count_slurm_pending_per_node(state: dict) -> dict:
+skill/scheduler.py:9486: [slurm_ident] """Phase 2.16 + Phase 3.4.13: count OUR slurm-managed tasks that are
+skill/scheduler.py:9487: [slurm_ident] PENDING (or just-submitted with no slurm_state probed yet) per node,
+skill/scheduler.py:9490: [slurm_ident] shouldn't be blocked by a pending GPU training job, since slurm itself
+skill/scheduler.py:9497: [SLURM] The 'just-submitted' case (slurm_state=None right after sbatch) is
+skill/scheduler.py:9505: [slurm_ident] if not _is_slurm_managed(t):
+skill/scheduler.py:9510: [slurm_ident] if t.get("slurm_state") not in _SLURM_PENDING_LIKE:
+skill/scheduler.py:9512: [slurm_ident] bucket = _slurm_pending_bucket_for_task(t)
+skill/scheduler.py:9518: [slurm_ident] def _slurm_pending_bucket_for_task(task: dict) -> str:
+skill/scheduler.py:9520: [slurm_ident] belongs to. Mirrors the bucket logic in _count_slurm_pending_per_node
+skill/scheduler.py:9585: [slurm_ident] - status=running on N (regardless of slurm_state — PENDING in slurm queue
+skill/scheduler.py:10409: [hint_b] # So preferred → stage to ALL non-local nodes (preferred + fallbacks).
+skill/scheduler.py:10766: [hint_c] confirm staging completed before committing the preferred_node rewrite.
+skill/scheduler.py:10851: [hint_b] # at dispatch time and fall back to another node — possibly one where the
+skill/scheduler.py:11074: [hint_a] # Phase 3.0.18 P2 fix: probe_all() does ssh + nvidia-smi to every node and
+skill/scheduler.py:11243: [hint_b] # this, pick_placement's preferred_node-with-fallback would happily land
+skill/scheduler.py:11258: [slurm_ident] def _is_slurm_managed(task: dict) -> bool:
+skill/scheduler.py:11259: [slurm_ident] """True iff this task's placement is owned by slurm (NOT scheduleurm).
+skill/scheduler.py:11262: [slurm_ident] inflight-vram-reservation must skip slurm-routed tasks because slurm has
+skill/scheduler.py:11264: [SLURM] sbatch returned. Without an explicit guard, the only reason these paths
+skill/scheduler.py:11265: [slurm_ident] didn't touch slurm tasks today is the implicit `gpu_idx == g["idx"]`
+skill/scheduler.py:11266: [slurm_ident] filter (slurm tasks have gpu_idx=None) — fragile under refactor: the
+skill/scheduler.py:11267: [slurm_ident] moment any path sets gpu_idx for a slurm task (e.g. for cosmetic display),
+skill/scheduler.py:11268: [SLURM] eviction would start scancel'ing slurm-managed work.
+skill/scheduler.py:11270: [slurm_ident] Source of truth: slurm_job_id presence. SlurmBackend.launch sets it; nothing
+skill/scheduler.py:11271: [slurm_ident] else does. A task with slurm_job_id is in slurm's queue regardless of
+skill/scheduler.py:11274: [slurm_ident] return bool(task.get("slurm_job_id"))
+skill/scheduler.py:11280: [slurm_ident] Slurm PENDING/CONFIGURING jobs are already accounted by the slurm pending
+skill/scheduler.py:11282: [slurm_ident] artificially blocks LocalBackend CPU-only work on small local-slurm setups.
+skill/scheduler.py:11283: [slurm_ident] Slurm RUNNING/COMPLETING jobs still count because they have an allocation.
+skill/scheduler.py:11289: [slurm_ident] if _is_slurm_managed(task) and task.get("slurm_state") in _SLURM_PENDING_LIKE:
+skill/scheduler.py:11297: [hint_a] phase before model upload, while letting nvidia-smi's real `used_mb` drive packing
+skill/scheduler.py:11302: [hint_a] showed peak ~334MB, blocking the 1/3 packing rule on local even when nvidia-smi reported the
+skill/scheduler.py:11308: [hint_a] progress proves the task has passed startup, nvidia-smi's aggregate card usage takes over."""
+skill/scheduler.py:11313: [slurm_ident] if _is_slurm_managed(t):
+skill/scheduler.py:11314: [slurm_ident] continue  # Phase 2.12: slurm allocates its own VRAM via cgroup; we don't reserve here
+skill/scheduler.py:11322: [hint_a] # Real usage detected — already in nvidia-smi's used_mb, no extra reservation needed.
+skill/scheduler.py:11433: [slurm_ident] and not _is_slurm_managed(t)
+skill/scheduler.py:11508: [hint_d] PREEMPT_QUEUE_WAIT_MIN = 5      # high-prio waits > N min before we consider preempting
+skill/scheduler.py:11509: [hint_d] PREEMPT_VICTIM_MIN_AGE_MIN = 10 # don't evict a task younger than this (let it settle)
+skill/scheduler.py:11510: [hint_d] PREEMPT_VICTIM_MAX_AGE_MIN = 240 # don't evict a task that's been stable too long (probably load-bearing)
+skill/scheduler.py:11621: [slurm_ident] and not _is_slurm_managed(t)  # Phase 2.12: slurm owns these; don't preempt
+skill/scheduler.py:11709: [slurm_ident] # Phase 2.16/3.4.13: count OUR slurm-pending tasks per node and split by
+skill/scheduler.py:11712: [slurm_ident] slurm_pending_per_node = _count_slurm_pending_per_node(state)
+skill/scheduler.py:11716: [slurm_ident] # pick_placement to consult. Keep the legacy `slurm_pending_count`
+skill/scheduler.py:11719: [slurm_ident] split = slurm_pending_per_node.get(n["name"]) or {"cpu": 0, "gpu": 0}
+skill/scheduler.py:11720: [slurm_ident] n["slurm_pending_split"] = split
+skill/scheduler.py:11721: [slurm_ident] n["slurm_pending_count"] = int(split.get("cpu", 0)) + int(split.get("gpu", 0))
+skill/scheduler.py:11788: [hint_d] # may cover many BAPR ablations across local + micro-servers; only identical
+skill/scheduler.py:11895: [slurm_ident] # Phase 2.3 P1: slurm nodes don't go through local capacity gate, so showing
+skill/scheduler.py:11896: [slurm_ident] # "GPU0=1/3 mem locked" is misleading (we never probed slurm-side capacity).
+skill/scheduler.py:11897: [slurm_ident] # If a slurm node is alive + not blocklisted but pick_placement still returned
+skill/scheduler.py:11901: [slurm_ident] # have used, so the user sees `slurm(cpu 0/1 pending,
+skill/scheduler.py:11904: [slurm_ident] split = n.get("slurm_pending_split") or {"cpu": 0, "gpu": 0}
+skill/scheduler.py:11905: [slurm_ident] bucket = _slurm_pending_bucket_for_task(t)
+skill/scheduler.py:11906: [slurm_ident] cap = _slurm_max_pending_for_node(n["name"], bucket)
+skill/scheduler.py:11907: [slurm_ident] cpu_cap = _slurm_max_pending_for_node(n["name"], "cpu")
+skill/scheduler.py:11908: [slurm_ident] gpu_cap = _slurm_max_pending_for_node(n["name"], "gpu")
+skill/scheduler.py:11912: [slurm_ident] f"{n['name']}=slurm("
+skill/scheduler.py:11917: [slurm_ident] reasons.append(f"{n['name']}=slurm(require!={require})")
+skill/scheduler.py:11919: [slurm_ident] reasons.append(f"{n['name']}=slurm(deferred but require/prefer mismatch)")
+skill/scheduler.py:11921: [slurm_ident] if _task_requests_slurm(t):
+skill/scheduler.py:11922: [slurm_ident] reasons.append(f"{n['name']}=not-slurm-route")
+skill/scheduler.py:12172: [hint_b] # fallback node) are node-specific and recoverable on a different node. After
+skill/scheduler.py:12230: [slurm_ident] # Phase 2.16 + 3.4.13: bump slurm pending count too so pick_placement
+skill/scheduler.py:12233: [SLURM] # (cpu/gpu) so a CPU-only sbatch doesn't fake-out the GPU pool's
+skill/scheduler.py:12235: [slurm_ident] if _is_slurm_managed(t):
+skill/scheduler.py:12236: [slurm_ident] bucket = _slurm_pending_bucket_for_task(t)
+skill/scheduler.py:12237: [slurm_ident] split = n.setdefault("slurm_pending_split", {"cpu": 0, "gpu": 0})
+skill/scheduler.py:12239: [slurm_ident] n["slurm_pending_count"] = (
+skill/scheduler.py:12289: [slurm_ident] if task.get("slurm_job_id"):
+skill/scheduler.py:12290: [slurm_ident] kind = "SLURM-GPU" if _slurm_pending_bucket_for_task(task) == "gpu" else "SLURM-CPU"
+skill/scheduler.py:12291: [slurm_ident] state = task.get("slurm_state")
+skill/scheduler.py:12293: [slurm_ident] return f"{task['node']}:{kind}#{task['slurm_job_id']}{state_part}"
+skill/scheduler.py:12368: [slurm_ident] _SLURM_ALIVE_STATES = {"PENDING", "CONFIGURING", "RUNNING", "COMPLETING",
+skill/scheduler.py:12372: [slurm_ident] def _try_recover_orphan_slurm_job(task: dict, node: str, state: Optional[dict] = None) -> bool:
+skill/scheduler.py:12373: [slurm_ident] """Phase 2.15 P2: look for an orphan slurm job named `scheduleurm-<task_id>`
+skill/scheduler.py:12375: [slurm_ident] slurm_job_id, transition to running) so we don't double-submit when the
+skill/scheduler.py:12378: [slurm_ident] The orphan window: SlurmBackend.launch persists status='launching' BEFORE
+skill/scheduler.py:12379: [SLURM] sbatch (WAL). If sbatch returns success but the scheduler process dies
+skill/scheduler.py:12380: [slurm_ident] before status='running' + slurm_job_id can be flushed, slurm has the job
+skill/scheduler.py:12383: [slurm_ident] a fresh queued task and sbatches AGAIN — slurm now has two copies running
+skill/scheduler.py:12391: [SLURM] # squeue -h: no header. -n NAME: filter by name. -t all: include finished.
+skill/scheduler.py:12393: [SLURM] cmd = f"squeue -h -n {shlex.quote(job_name)} -t all -o '%i %T' 2>/dev/null"
+skill/scheduler.py:12406: [slurm_ident] slurm_state = bits[1].upper()
+skill/scheduler.py:12407: [slurm_ident] if slurm_state not in _SLURM_ALIVE_STATES:
+skill/scheduler.py:12408: [slurm_ident] # Phase 3.0.33 P1 fix: terminal slurm orphan was previously skipped
+skill/scheduler.py:12410: [slurm_ident] # to queued → next dispatch sbatches AGAIN. The slurm job already
+skill/scheduler.py:12415: [slurm_ident] # the same way SlurmBackend.launch did so _scan_completed_log_for_
+skill/scheduler.py:12417: [slurm_ident] task["slurm_job_id"] = jid
+skill/scheduler.py:12418: [slurm_ident] task["slurm_state"] = slurm_state
+skill/scheduler.py:12438: [slurm_ident] if slurm_state == "COMPLETED":
+skill/scheduler.py:12443: [slurm_ident] f"WAL recovery: orphan slurm job {jid} on {node} "
+skill/scheduler.py:12464: [slurm_ident] f"WAL recovery: orphan slurm job {jid} on {node} "
+skill/scheduler.py:12467: [slurm_ident] elif slurm_state == "CANCELLED":
+skill/scheduler.py:12470: [slurm_ident] f"WAL recovery: orphan slurm job {jid} on {node} "
+skill/scheduler.py:12475: [slurm_ident] "reason": "slurm terminal state CANCELLED",
+skill/scheduler.py:12476: [slurm_ident] "tail": "(slurm reported CANCELLED; not auto-requeued)",
+skill/scheduler.py:12480: [slurm_ident] "success_marker": "SLURM_CANCELLED",
+skill/scheduler.py:12485: [slurm_ident] f"WAL recovery: orphan slurm job {jid} on {node} "
+skill/scheduler.py:12486: [slurm_ident] f"terminal in state {slurm_state}; avoids re-submit"
+skill/scheduler.py:12488: [slurm_ident] # 3.0.35: surface the slurm terminal state in `reason` so
+skill/scheduler.py:12492: [slurm_ident] reason = f"slurm terminal state {slurm_state}"
+skill/scheduler.py:12493: [slurm_ident] if slurm_state == "OUT_OF_MEMORY":
+skill/scheduler.py:12514: [slurm_ident] task["slurm_job_id"] = jid
+skill/scheduler.py:12516: [slurm_ident] task["remote_pids"] = []  # slurm-managed: no host PIDs to track
+skill/scheduler.py:12524: [slurm_ident] f"WAL recovery: adopted orphan slurm job {jid} on {node} "
+skill/scheduler.py:12525: [slurm_ident] f"(state={slurm_state}); avoids double-submit"
+skill/scheduler.py:12532: [slurm_ident] """Phase 3.0.28 P1 fix: LocalBackend counterpart to _try_recover_orphan_slurm_job.
+skill/scheduler.py:12584: [hint_b] # Prefer the session leader (the setsid'd root bash); fall back to lowest
+skill/scheduler.py:12676: [slurm_ident] Calls _diagnose_terminal for the no-slurm-signal classification (full
+skill/scheduler.py:12735: [hint_b] # evidence the task ever ran. Fall back to revert path.
+skill/scheduler.py:12794: [slurm_ident] Phase 2.15 P2: for slurm-routed launching tasks, BEFORE reverting we check
+skill/scheduler.py:12795: [SLURM] whether sbatch actually succeeded (orphan slurm job named scheduleurm-<id>
+skill/scheduler.py:12796: [SLURM] present in squeue). If yes, adopt the orphan onto the task — prevents
+skill/scheduler.py:12813: [SLURM] # Per-task: slurm nodes use squeue+name (alive AND terminal); local
+skill/scheduler.py:12821: [slurm_ident] if _try_recover_orphan_slurm_job(t, node, state):
+skill/scheduler.py:12914: [hint_c] # Periodic progress line every ~5 minutes (no spam, but enough to confirm the wait is alive).
+skill/scheduler.py:13178: [slurm_ident] handle = f"slurm_job_id={t['slurm_job_id']}" if t.get("slurm_job_id") else \
+skill/scheduler.py:13212: [hint_b] f"({payload.get('attempt','?')}/{MAX_LAUNCH_RETRY}); will retry/fallback: "
+skill/scheduler.py:13252: [slurm_ident] "require_node", "node", "gpu_idx", "remote_pids", "slurm_job_id",
+skill/scheduler.py:13253: [slurm_ident] "slurm_state", "log_path", "submitted_at", "started_at", "finished_at",
+skill/scheduler.py:13310: [slurm_ident] # Slurm-detection (Phase 2.2): grep /proc/<pid>/environ for SLURM_JOB_ID (modern) or
+skill/scheduler.py:13311: [slurm_ident] # SLURM_JOBID (legacy). PIDs that are slurm-managed get sl=1 and the caller skips them
+skill/scheduler.py:13312: [slurm_ident] # to prevent double-tracking — when scheduleurm submits via SlurmBackend, the task is
+skill/scheduler.py:13313: [slurm_ident] # already tracked by slurm_job_id; auto-adopt would duplicate the same workload.
+skill/scheduler.py:13314: [slurm_ident] # Reading environ requires owning the process; slurm jobs run as the submitting user.
+skill/scheduler.py:13316: [hint_a] "nvidia-smi --query-compute-apps=gpu_bus_id,pid,used_memory --format=csv,noheader,nounits 2>/dev/null; "
+skill/scheduler.py:13318: [hint_a] "nvidia-smi --query-gpu=index,gpu_bus_id --format=csv,noheader,nounits 2>/dev/null; "
+skill/scheduler.py:13320: [hint_a] "for p in $(nvidia-smi --query-compute-apps=pid --format=csv,noheader,nounits 2>/dev/null); do "
+skill/scheduler.py:13326: [slurm_ident] "  sl=0; grep -aqE 'SLURM_JOB_ID=|SLURM_JOBID=' /proc/$p/environ 2>/dev/null && sl=1; "
+skill/scheduler.py:13351: [slurm_ident] # Phase 2.2: extra `sl` field between pgid and cmdline indicates slurm-managed PID.
+skill/scheduler.py:13366: [slurm_ident] is_slurm = (len(bits) >= 7 and bits[6].strip() == "1")
+skill/scheduler.py:13368: [slurm_ident] try: pid_meta[int(bits[0])] = (owner, cwd, rss_kb, pcpu, pgid, is_slurm, cmdline)
+skill/scheduler.py:13379: [slurm_ident] owner, cwd, rss_kb, pcpu, pgid, is_slurm, cmdline = pid_meta.get(
+skill/scheduler.py:13385: [slurm_ident] "is_slurm": is_slurm})
+skill/scheduler.py:13451: [hint_a] """Find user-owned CPU-burning python processes NOT in nvidia-smi compute-apps. Catches CPU-only
+skill/scheduler.py:13459: [slurm_ident] # Phase 2.2: emit `sl` flag (1 = slurm-managed) so caller skips slurm-owned procs.
+skill/scheduler.py:13468: [slurm_ident] f"  sl=0; grep -aqE 'SLURM_JOB_ID=|SLURM_JOBID=' /proc/$p/environ 2>/dev/null && sl=1; "
+skill/scheduler.py:13481: [slurm_ident] # Phase 2.2: extra `sl` field after cwd indicates slurm-managed PID.
+skill/scheduler.py:13492: [slurm_ident] is_slurm = (len(bits) >= 6 and bits[5].strip() == "1")
+skill/scheduler.py:13497: [slurm_ident] "is_slurm": is_slurm})
+skill/scheduler.py:13520: [hint_d] seen = 0
+skill/scheduler.py:13607: [slurm_ident] # Phase 2.2: also reject slurm-managed PIDs (SLURM_JOB_ID set in /proc/<pid>/environ).
+skill/scheduler.py:13608: [slurm_ident] # Reason: when scheduleurm submits via SlurmBackend, the actual user proc is launched by
+skill/scheduler.py:13609: [slurm_ident,hint_a] # slurmstepd not by scheduleurm — nvidia-smi sees its PID. Without this filter, the same
+skill/scheduler.py:13610: [slurm_ident] # workload would be tracked twice (once via slurm_job_id, once as auto-adopted). Even
+skill/scheduler.py:13611: [slurm_ident] # if user submits to slurm OUTSIDE scheduleurm, we still skip — they can submit through
+skill/scheduler.py:13617: [slurm_ident] if p.get("is_slurm"): continue  # Phase 2.2: don't shadow slurm-managed work
+skill/scheduler.py:13661: [hint_b] # not the GPU-default fallback (which would mis-classify the task on display).
+skill/scheduler.py:14314: [slurm_ident] # No-op for tasks where remote_pids is empty (slurm-
+skill/scheduler.py:14675: [hint_c] if not args.confirm:
+skill/scheduler.py:14677: [hint_c] print("running tasks would NOT be touched. Re-run with --confirm to apply.")
+skill/scheduler.py:14692: [slurm_ident] """Pull all currently-pending slurm tasks back into scheduleurm's queue so they
+skill/scheduler.py:14694: [slurm_ident] slurm pending caps).
+skill/scheduler.py:14696: [slurm_ident] Acts only on tasks with status='running' AND slurm_job_id set AND slurm_state in
+skill/scheduler.py:14699: [slurm_ident] tasks (no slurm_job_id) are also untouched.
+skill/scheduler.py:14701: [SLURM] For each candidate: `scancel <jid>` on the task's node (best-effort — orphan
+skill/scheduler.py:14702: [slurm_ident] cleanup if it fails; orphan job times out at slurm walltime), then clear slurm
+skill/scheduler.py:14704: [slurm_ident] current throttle, spreading pending across slurm nodes that have free cap.
+skill/scheduler.py:14706: [slurm_ident] Use case: after editing SLURM_MAX_PENDING_*_PER_NODE /
+skill/scheduler.py:14707: [slurm_ident] NODES[name].max_slurm_pending_* / NODES[name].max_slurm_pending
+skill/scheduler.py:14711: [SLURM] Phase 3.0.13 P3 fix: split into 3 phases so the slow scancel+squeue ssh round-trip
+skill/scheduler.py:14715: [SLURM] Phase 2 (NO LOCK)    — pre-check slurm state, scancel, post-verify per candidate.
+skill/scheduler.py:14716: [slurm_ident] Phase 3 (short lock) — re-load state, defensive recheck (status/jid/slurm_state
+skill/scheduler.py:14729: [slurm_ident] if not _is_slurm_managed(t):
+skill/scheduler.py:14731: [slurm_ident] if t.get("slurm_state") not in _SLURM_PENDING_LIKE:
+skill/scheduler.py:14735: [slurm_ident] "jid": int(t["slurm_job_id"]),
+skill/scheduler.py:14738: [slurm_ident] "slurm_state": t.get("slurm_state"),
+skill/scheduler.py:14743: [slurm_ident] print(f"no slurm-pending tasks{suffix} to rebalance")
+skill/scheduler.py:14747: [SLURM] print(f"would rebalance {len(candidates_snapshot)} task(s) (scancel + revert to queued):")

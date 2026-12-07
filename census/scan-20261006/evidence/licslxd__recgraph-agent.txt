@@ -1,0 +1,61 @@
+scripts/run_all.sh:18: [slurm_ident] USE_SLURM_GPU="${USE_SLURM_GPU:-auto}"
+scripts/run_all.sh:19: [slurm_ident] if [ "$USE_SLURM_GPU" != "0" ] \
+scripts/run_all.sh:20: [slurm_ident] && [ "${RUN_ALL_INSIDE_SLURM:-0}" != "1" ] \
+scripts/run_all.sh:21: [slurm_ident] && [ -z "${SLURM_JOB_ID:-}" ] \
+scripts/run_all.sh:22: [SLURM] && command -v srun >/dev/null 2>&1; then
+scripts/run_all.sh:28: [slurm_ident] echo "CUDA is not visible in the current shell; retrying through Slurm GPU allocation..."
+scripts/run_all.sh:29: [SLURM] exec srun \
+scripts/run_all.sh:30: [slurm_ident] -p "${RECSYS_SLURM_PARTITION:-batch}" \
+scripts/run_all.sh:31: [slurm_ident] --gres="${RECSYS_SLURM_GRES:-gpu:1}" \
+scripts/run_all.sh:33: [slurm_ident] -c "${RECSYS_SLURM_CPUS:-4}" \
+scripts/run_all.sh:34: [slurm_ident] --mem="${RECSYS_SLURM_MEM:-24G}" \
+scripts/run_all.sh:35: [slurm_ident] --time="${RECSYS_SLURM_TIME:-01:00:00}" \
+scripts/run_all.sh:36: [slurm_ident] bash -lc "cd '$ROOT_DIR' && RUN_ALL_INSIDE_SLURM=1 VENV_DIR='$VENV_DIR' CONFIG='$CONFIG' bash scripts/run_all.sh"
+src/agent/parser.py:41: [hint_b] This is intentionally a narrow fallback for local demos, not a general NLU
+src/agent/runtime.py:230: [hint_b] retained only for the no-LangGraph fallback path.
+src/agent/workflow.py:53: [hint_b] """Pure node implementation shared by LangGraph and the local fallback."""
+src/agent/workflow.py:207: [hint_b] # distinguish a failed grounded answer from a deterministic fallback.
+src/evaluate/__init__.py:1: [hint_d] """Evaluation utilities."""
+src/evaluate/badcase_analysis.py:98: [hint_b] if stats.get("source_mode") == "fallback_real_data"
+src/evaluate/badcase_analysis.py:141: [hint_b] - Implemented GPU-aware PyTorch training with CPU fallback and FAISS optional vector retrieval with numpy fallback.
+src/evaluate/badcase_analysis.py:142: [hint_d] - Added final Top-K rerank evaluation on the union recall candidate set.
+src/evaluate/badcase_analysis.py:143: [hint_d] - Used time-based leave-last evaluation to avoid random-split leakage.
+src/generate_study_notes.py:90: [hint_b] FAISS 擅长做大规模近邻检索，所以 Two-Tower 结构天然适合“先训练向量，再建索引，再 Top-K 检索”。本项目如果检测到 `faiss` 可用就使用 FAISS，否则用 numpy 矩阵乘法做小规模 fallback。
+src/mcp_server/__init__.py:3: [MCP] from src.mcp_server.adapter import RecommendationMCPAdapter
+src/mcp_server/__main__.py:1: [MCP] from src.mcp_server.server import main
+src/mcp_server/adapter.py:33: [MCP] """Dispatch by MCP-visible tool name; useful for non-FastMCP hosts."""
+src/mcp_server/server.py:14: [MCP] from src.mcp_server.adapter import RecommendationMCPAdapter
+src/mcp_server/server.py:18: [MCP] def create_mcp_server(adapter: RecommendationMCPAdapter, name: str = "ecommerce-recommendation") -> Any:
+src/mcp_server/server.py:19: [MCP] """Create a FastMCP server while keeping the dependency optional."""
+src/mcp_server/server.py:22: [MCP] from mcp.server.fastmcp import FastMCP
+src/mcp_server/server.py:26: [MCP] server = FastMCP(name)
+src/mcp_server/server.py:28: [MCP] @server.tool(name="recommend")
+src/mcp_server/server.py:34: [MCP] @server.tool(name="continue")
+src/mcp_server/server.py:40: [MCP] @server.tool(name="trace")
+src/mcp_server/server.py:46: [MCP] @server.tool(name="evidence")
+src/mcp_server/server.py:126: [MCP] create_mcp_server(RecommendationMCPAdapter(runtime)).run(transport="stdio")
+src/mcp_server/server.py:137: [MCP] create_mcp_server(RecommendationMCPAdapter(runtime)).run(transport="stdio")
+src/preprocess.py:129: [hint_b] if data_cfg.get("fallback_to_first_dataset", True) and raw_dir.exists():
+src/preprocess.py:135: [hint_b] return candidate, candidate_meta, name, "fallback_real_data"
+src/preprocess.py:556: [hint_b] raise FileNotFoundError("No configured or fallback Amazon Reviews files found.")
+src/rank/train_ranker.py:198: [hint_d] print("Artifact-only mode: skipped sampled evaluation and candidate reranking")
+src/rank/train_ranker.py:251: [hint_d] help="train and save the DIN serving bundle without offline rerank evaluation",
+src/recall/faiss_index.py:38: [hint_b] """A loadable inner-product index with a NumPy fallback.
+src/recall/faiss_index.py:111: [hint_b] fallback_vectors: np.ndarray | None = None,
+src/recall/faiss_index.py:120: [hint_b] if fallback_vectors is None:
+src/recall/faiss_index.py:122: [hint_b] normalized = l2_normalize(np.asarray(fallback_vectors, dtype="float32"))
+src/serving/artifacts.py:14: [hint_d] ARTIFACT_SCHEMA_VERSION = 1
+src/serving/model_artifacts.py:32: [hint_c] preview = invalid[:5]
+src/serving/model_artifacts.py:33: [hint_c] raise ValueError(f"{field} contains IDs outside [1, {upper_bound}]: {preview}")
+src/serving/model_artifacts.py:337: [hint_b] fallback_vectors=item_vectors,
+src/serving/recommendation.py:366: [hint_b] for fallback_rank, candidate in enumerate(route, start=1):
+src/serving/recommendation.py:368: [hint_b] rank = int(candidate.get("rank", fallback_rank))
+tests/test_llm_factory.py:38: [hint_b] def test_config_aliases_openai_fallback_and_safe_secret(self) -> None:
+tests/test_llm_factory.py:46: [hint_b] # remain a valid compatibility fallback.
+tests/test_llm_factory.py:106: [hint_b] environ={"OPENAI_API_KEY": "fallback-must-not-win"},
+tests/test_mcp_adapter.py:12: [MCP] from src.mcp_server.adapter import RecommendationMCPAdapter
+tests/test_mcp_adapter.py:13: [MCP] from src.mcp_server.server import _response_generator_from_config, build_parser
+tests/test_mcp_adapter.py:63: [MCP] with mock.patch("src.mcp_server.server.resolve_llm_settings") as resolve:
+tests/test_mcp_adapter.py:87: [MCP] "src.mcp_server.server.resolve_llm_settings",
+tests/test_mcp_adapter.py:90: [MCP] "src.mcp_server.server.build_chat_model",
+tests/test_preprocess_catalog.py:87: [hint_b] "fallback_to_first_dataset": False,

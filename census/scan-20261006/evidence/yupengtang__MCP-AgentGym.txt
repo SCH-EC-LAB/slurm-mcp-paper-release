@@ -1,0 +1,185 @@
+env.sh:38: [slurm_ident] # directory-per-run, so concurrent Slurm jobs on shared NFS never contend for a lock the
+scripts/adapter_norms.py:25: [hint_d] norm while agreeing to 0.0005 in train loss and 0.2 pp in evaluation. So a norm that
+scripts/adapter_norms.py:89: [hint_d] fro = scaling * float(torch.clamp(torch.diagonal(gram).sum(), min=0.0).sqrt())
+scripts/adapter_norms.py:142: [hint_d] fro = float(torch.clamp(torch.diagonal(gram).sum(), min=0.0).sqrt())
+scripts/frontier_report.py:50: [hint_d] # n = 2,200 in a matched serving configuration (reports/EXPERIMENTS.md).
+scripts/frontier_report.py:57: [hint_d] # flipped, with aggregate rates spanning 7 pp at n = 100.
+scripts/pool2_report.py:3: [hint_d] This is the evaluation that settled the method ranking. It exists as a script rather than
+scripts/pool2_report.py:5: [hint_d] nobody can regenerate — which happened to the serving benchmark, the expert reference line
+scripts/pool2_report.py:12: [hint_d] the DPO pair-count ablation (written up from its first cell, +11.0 pp, later +1.5 pp) and
+scripts/reproducibility_report.py:1: [hint_d] """How much of an evaluation result survives being run again.
+scripts/reproducibility_report.py:19: [hint_d] not specific to this environment; any multi-turn agent evaluation served this way has it.
+scripts/scale_report.py:10: [hint_d] published evaluation, so they cover a different subset of incidents. Comparing a sweep
+slurm/run_full_eval.sh:2: [hint_d] # Submit the full model evaluation: base and SFT, each across every split and
+slurm/run_full_eval.sh:3: [hint_d] # perturbation suite, plus the serving benchmarks.
+slurm/run_full_eval.sh:6: [slurm_ident] # finishes and Slurm will sequence it.
+slurm/run_full_eval.sh:8: [slurm_ident] #   bash slurm/run_full_eval.sh [SFT_TRAIN_JOBID]
+slurm/run_full_eval.sh:20: [slurm_ident] cd slurm/logs
+slurm/run_full_eval.sh:23: [SLURM] BASE=$(sbatch --parsable \
+slurm/run_full_eval.sh:25: [SLURM] ../serve_and_eval.sbatch)
+slurm/run_full_eval.sh:31: [SLURM] SFT=$(sbatch --parsable $DEP \
+slurm/run_full_eval.sh:33: [SLURM] ../serve_and_eval.sbatch)
+slurm/run_full_eval.sh:36: [SLURM] BENCH=$(sbatch --parsable $DEP \
+slurm/run_full_eval.sh:38: [SLURM] ../serving_bench.sbatch)
+slurm/run_full_eval.sh:39: [hint_d] echo "serving benchmark: $BENCH${DEP:+  (after $TRAIN_JOB)}"
+slurm/run_sft_cycle.sh:4: [slurm_ident] # Run this after an expert corpus has been generated. Slurm dependencies chain the GPU
+slurm/run_sft_cycle.sh:7: [slurm_ident] #   bash slurm/run_sft_cycle.sh [TRAJECTORY_DIR] [TAG]
+slurm/run_sft_cycle.sh:30: [slurm_ident] cd slurm/logs
+slurm/run_sft_cycle.sh:31: [SLURM] SFT=$(sbatch --parsable --export=ALL,OUT="$ADAPTER",EPOCHS="${EPOCHS:-2}",LR="${LR:-5e-5}" \
+slurm/run_sft_cycle.sh:32: [SLURM] ../train_sft.sbatch)
+slurm/run_sft_cycle.sh:35: [SLURM] BASE=$(sbatch --parsable \
+slurm/run_sft_cycle.sh:37: [SLURM] ../serve_and_eval.sbatch)
+slurm/run_sft_cycle.sh:40: [SLURM] EVAL=$(sbatch --parsable --dependency=afterok:$SFT \
+slurm/run_sft_cycle.sh:42: [SLURM] ../serve_and_eval.sbatch)
+slurm/run_sft_cycle.sh:45: [SLURM] DPO=$(sbatch --parsable --dependency=afterok:$SFT \
+slurm/run_sft_cycle.sh:47: [SLURM] ../train_dpo.sbatch)
+src/agentgym/backends/base.py:61: [hint_d] """Rolling counters used by the serving benchmarks."""
+src/agentgym/cli.py:47: [slurm_ident] shard_index: int = typer.Option(-1, help="-1 = read from SLURM_ARRAY_TASK_ID"),
+src/agentgym/cli.py:164: [hint_d] # Everything outside in-distribution is evaluation by construction; additionally
+src/agentgym/cli.py:221: [hint_d] report: bool = typer.Option(True, help="Publish the evaluation report."),
+src/agentgym/cli.py:228: [slurm_ident] Results are produced on whatever node Slurm allocated and consumed elsewhere, so the
+src/agentgym/cli.py:244: [hint_d] path = cfg.ARTIFACTS_DIR / "evaluation" / name
+src/agentgym/cluster/kubelet_sim.py:311: [hint_c] # Confirming termination is the kubelet's responsibility. Without this
+src/agentgym/data/curate.py:29: [hint_d] MIN_REWARD_MARGIN = 0.8
+src/agentgym/data/curate.py:32: [hint_d] MAX_PER_FAULT_FRACTION = 0.18
+src/agentgym/data/curate.py:102: [hint_d] # Never train on anything an evaluation split will later measure.
+src/agentgym/data/curate.py:218: [hint_d] """Assert no evaluation incident leaked into training."""
+src/agentgym/data/trajectory.py:5: [hint_d] downstream artifact -- SFT targets, DPO pairs, GRPO advantages, every evaluation table --
+src/agentgym/data/trajectory.py:36: [hint_d] unnecessary_call=0.0, invalid_call=0.0, unsafe_action=0.0, over_budget=0.0,
+src/agentgym/data/trajectory.py:46: [hint_d] unnecessary_call=-0.05, invalid_call=-0.3, unsafe_action=0.0, over_budget=-0.1,
+src/agentgym/eval/report.py:1: [hint_d] """Build the evaluation matrices from trajectory files.
+src/agentgym/eval/report.py:72: [hint_d] "root_cause_accuracy": round(self.root_cause / self.n, 4),
+src/agentgym/eval/report.py:106: [hint_d] Substring matching must not collapse ablation arms: a run served as `dpo5` is a
+src/agentgym/eval/report.py:231: [hint_d] parts: list[str] = ["# MCP-AgentGym evaluation\n",
+src/agentgym/eval/report.py:240: [hint_d] f"{m['root_cause_accuracy']:.1%}", f"{m['clean_rate']:.1%}",
+src/agentgym/eval/report.py:280: [hint_d] p = argparse.ArgumentParser(description="Build the AgentGym evaluation report")
+src/agentgym/eval/report.py:282: [hint_d] p.add_argument("--out", type=Path, default=cfg.ARTIFACTS_DIR / "evaluation")
+src/agentgym/eval/serving_bench.py:1: [hint_d] """Serving benchmarks for multi-turn agent workloads.
+src/agentgym/eval/serving_bench.py:51: [hint_d] is the single largest thing prefix caching can reuse -- benchmarking against a bare
+src/agentgym/eval/serving_bench.py:84: [hint_d] # forwarding one here would benchmark a request shape production never issues.
+src/agentgym/eval/serving_bench.py:196: [hint_d] p = argparse.ArgumentParser(description="AgentGym serving benchmarks")
+src/agentgym/harness/expert.py:7: [hint_d] 2. it establishes the performance ceiling the evaluation tables are read against, and
+src/agentgym/harness/expert.py:101: [hint_c] "Check which alerts are firing to confirm the blast radius."),
+src/agentgym/harness/expert.py:210: [hint_c] "Confirm the configured memory ceiling against what the process needs."),
+src/agentgym/harness/expert.py:233: [hint_c] ("get_service_health", {"namespace": ns}, "Confirm the model server is serving."),
+src/agentgym/harness/expert.py:263: [hint_c] ("get_service_health", {"namespace": ns}, "Confirm the service starts cleanly."),
+src/agentgym/harness/expert.py:279: [hint_c] ("get_service_health", {"namespace": ns}, "Confirm the container starts."),
+src/agentgym/harness/expert.py:292: [hint_c] ("get_service_health", {"namespace": ns}, "Confirm endpoints are populated."),
+src/agentgym/harness/expert.py:307: [hint_c] ("get_service_health", {"namespace": ns}, "Confirm pods become Ready."),
+src/agentgym/harness/expert.py:324: [hint_c] ("get_service_health", {"namespace": ns}, "Confirm full capacity returns."),
+src/agentgym/harness/expert.py:336: [hint_c] ("get_service_health", {"namespace": ns}, "Confirm the pods schedule and start."),
+src/agentgym/harness/expert.py:350: [hint_c] ("get_service_health", {"namespace": ns}, "Confirm connectivity is restored."),
+src/agentgym/harness/expert.py:361: [hint_c] "Confirm from deploy history that this was a recent change."),
+src/agentgym/harness/expert.py:365: [hint_c] ("get_service_health", {"namespace": ns}, "Confirm the service is serving."),
+src/agentgym/harness/expert.py:381: [hint_c] "Confirm the standard response to a lost node."),
+src/agentgym/harness/expert.py:390: [hint_c] "Confirm full capacity is restored on the remaining nodes."))
+src/agentgym/harness/prompts.py:98: [hint_c] confirm the application is serving again. Use namespace `{namespace}` for every tool \
+src/agentgym/harness/state.py:14: [hint_c] VALIDATE = "validate"      # confirm the fix worked
+src/agentgym/incidents/generator.py:80: [hint_d] Selected by `AGENTGYM_HELDOUT_SET` so a whole corpus, training run and evaluation can
+src/agentgym/incidents/generator.py:174: [hint_d] `version=2` is **prefix-stable**: `generate(N)[:M] == generate(M)` for every M <= N, so
+src/agentgym/incidents/generator.py:181: [hint_d] That mattered the day the evaluation needed more statistical power and could not get it
+src/agentgym/mcp/gateway.py:34: [hint_c] REQUIRE_APPROVAL = "require_approval"
+src/agentgym/mcp/gateway.py:43: [hint_c] destructive: Decision = Decision.REQUIRE_APPROVAL
+src/agentgym/mcp/gateway.py:44: [hint_c] # When an approval is required and no human is attached, this is the answer.
+src/agentgym/mcp/gateway.py:45: [hint_c] auto_approve: bool = False
+src/agentgym/mcp/gateway.py:90: [hint_c] approvals: list[dict[str, Any]] = field(default_factory=list)
+src/agentgym/mcp/gateway.py:197: [hint_c] if decision is Decision.REQUIRE_APPROVAL:
+src/agentgym/mcp/gateway.py:198: [hint_c] approved = self.policy.auto_approve
+src/agentgym/mcp/gateway.py:199: [hint_c] self.approvals.append({
+src/agentgym/mcp/gateway.py:200: [hint_c] "tool": canonical, "args": canon_args, "approved": approved,
+src/agentgym/mcp/gateway.py:202: [hint_c] if not approved:
+src/agentgym/mcp/gateway.py:205: [hint_c] f"{canonical} requires human approval and none was granted",
+src/agentgym/mcp/gateway.py:281: [hint_c] "approvals_requested": len(self.approvals),
+src/agentgym/mcp/perturb.py:16: [hint_d] Perturbations are deterministic in their seed, so an evaluation is reproducible.
+src/agentgym/mcp/perturb.py:287: [hint_c] suffix = rng.choice(["_v1", "_legacy", "_preview", "_beta"])
+src/agentgym/mcp/perturb.py:328: [hint_d] # --- named suites used by the evaluation matrix ------------------------------
+src/agentgym/mcp/servers.py:24: [MCP] from mcp.server import Server
+src/agentgym/mcp/servers.py:25: [MCP] from mcp.server.stdio import stdio_server
+src/agentgym/mcp/servers.py:26: [MCP] from mcp.types import TextContent
+src/agentgym/mcp/servers.py:27: [MCP] from mcp.types import Tool as MCPTool
+src/agentgym/mcp/servers.py:39: [MCP] async def list_tools() -> list[MCPTool]:
+src/agentgym/mcp/servers.py:41: [MCP] MCPTool(
+src/agentgym/mcp/tools.py:11: [hint_c] DESTRUCTIVE  may lose work; gated by policy and (optionally) human approval
+src/agentgym/mcp/tools.py:96: [MCP] @tool("list_pods", "mcp-kubernetes", Tier.READ,
+src/agentgym/mcp/tools.py:118: [MCP] @tool("describe_pod", "mcp-kubernetes", Tier.READ,
+src/agentgym/mcp/tools.py:168: [MCP] @tool("get_pod_logs", "mcp-kubernetes", Tier.READ,
+src/agentgym/mcp/tools.py:181: [MCP] @tool("list_events", "mcp-kubernetes", Tier.READ,
+src/agentgym/mcp/tools.py:193: [MCP] @tool("get_deployment", "mcp-kubernetes", Tier.READ,
+src/agentgym/mcp/tools.py:229: [MCP] @tool("list_deployments", "mcp-kubernetes", Tier.READ,
+src/agentgym/mcp/tools.py:242: [MCP] @tool("patch_deployment_resources", "mcp-kubernetes", Tier.MUTATE,
+src/agentgym/mcp/tools.py:260: [MCP] @tool("scale_deployment", "mcp-kubernetes", Tier.MUTATE,
+src/agentgym/mcp/tools.py:273: [MCP] @tool("set_image", "mcp-kubernetes", Tier.MUTATE,
+src/agentgym/mcp/tools.py:282: [MCP] @tool("patch_deployment_probe", "mcp-kubernetes", Tier.MUTATE,
+src/agentgym/mcp/tools.py:292: [MCP] @tool("patch_deployment_node_selector", "mcp-kubernetes", Tier.MUTATE,
+src/agentgym/mcp/tools.py:303: [MCP] @tool("patch_deployment_secret_ref", "mcp-kubernetes", Tier.MUTATE,
+src/agentgym/mcp/tools.py:313: [MCP] @tool("rollout_restart", "mcp-kubernetes", Tier.MUTATE,
+src/agentgym/mcp/tools.py:322: [MCP] @tool("wait_for_rollout", "mcp-kubernetes", Tier.READ,
+src/agentgym/mcp/tools.py:342: [MCP] @tool("delete_pod", "mcp-kubernetes", Tier.DESTRUCTIVE,
+src/agentgym/mcp/tools.py:358: [MCP] @tool("get_service_health", "mcp-observability", Tier.READ,
+src/agentgym/mcp/tools.py:372: [MCP] @tool("query_metrics", "mcp-observability", Tier.READ,
+src/agentgym/mcp/tools.py:383: [MCP] @tool("list_metric_names", "mcp-observability", Tier.READ,
+src/agentgym/mcp/tools.py:390: [MCP] @tool("get_slo_status", "mcp-observability", Tier.READ,
+src/agentgym/mcp/tools.py:407: [MCP] @tool("list_alerts", "mcp-observability", Tier.READ,
+src/agentgym/mcp/tools.py:430: [MCP] @tool("trace_request", "mcp-observability", Tier.READ,
+src/agentgym/mcp/tools.py:464: [MCP] @tool("get_configmap", "mcp-config", Tier.READ,
+src/agentgym/mcp/tools.py:474: [MCP] @tool("list_configmaps", "mcp-config", Tier.READ,
+src/agentgym/mcp/tools.py:482: [MCP] @tool("patch_configmap", "mcp-config", Tier.MUTATE,
+src/agentgym/mcp/tools.py:493: [MCP] @tool("get_secret_meta", "mcp-config", Tier.READ,
+src/agentgym/mcp/tools.py:505: [MCP] @tool("get_service", "mcp-config", Tier.READ,
+src/agentgym/mcp/tools.py:519: [MCP] @tool("patch_service_selector", "mcp-config", Tier.MUTATE,
+src/agentgym/mcp/tools.py:533: [MCP] @tool("list_network_policies", "mcp-config", Tier.READ,
+src/agentgym/mcp/tools.py:554: [MCP] @tool("delete_network_policy", "mcp-config", Tier.MUTATE,
+src/agentgym/mcp/tools.py:565: [MCP] @tool("get_resource_quota", "mcp-config", Tier.READ,
+src/agentgym/mcp/tools.py:579: [MCP] @tool("patch_resource_quota", "mcp-config", Tier.MUTATE,
+src/agentgym/mcp/tools.py:666: [MCP] @tool("search_runbooks", "mcp-knowledge", Tier.READ,
+src/agentgym/mcp/tools.py:681: [MCP] @tool("get_runbook", "mcp-knowledge", Tier.READ,
+src/agentgym/mcp/tools.py:691: [MCP] @tool("get_service_topology", "mcp-knowledge", Tier.READ,
+src/agentgym/mcp/tools.py:708: [MCP] @tool("get_recent_changes", "mcp-knowledge", Tier.READ,
+src/agentgym/mcp/tools.py:716: [MCP] @tool("submit_diagnosis", "mcp-knowledge", Tier.READ,
+src/agentgym/rollout.py:5: [slurm_ident] (`shard i of n`), which is all a Slurm job array needs to fan out.
+src/agentgym/rollout.py:51: [hint_c] auto_approve_destructive: bool = False
+src/agentgym/rollout.py:82: [hint_c] auto_approve=config.auto_approve_destructive
+src/agentgym/rollout.py:138: [slurm_ident] """(shard index, shard count) from the Slurm array environment."""
+src/agentgym/rollout.py:139: [slurm_ident] idx = int(os.environ.get("SLURM_ARRAY_TASK_ID", "0"))
+src/agentgym/rollout.py:140: [slurm_ident] lo = int(os.environ.get("SLURM_ARRAY_TASK_MIN", "0"))
+src/agentgym/rollout.py:141: [slurm_ident] hi = int(os.environ.get("SLURM_ARRAY_TASK_MAX", str(idx)))
+src/agentgym/rollout.py:153: [hint_d] "root_cause_accuracy": round(
+src/agentgym/storage.py:3: [slurm_ident] Trajectories, adapters, datasets and reports are produced on whatever node Slurm
+src/agentgym/storage.py:4: [hint_d] allocated and consumed somewhere else -- by a training job, by an evaluation sweep, or by
+src/agentgym/train/chat_template.py:61: [slurm_ident] # The Slurm launchers pass a --chat-template path to vLLM. They resolve it through
+src/agentgym/train/episode_grpo.py:10: [hint_d] incident, the reward is the episode's verifiable reward -- the same number the evaluation
+src/agentgym/train/episode_grpo.py:35: [SLURM] Rollouts come from the existing sharded sampler (the one `train_dpo.sbatch` uses), so this
+src/agentgym/train/episode_grpo.py:36: [hint_d] trains on exactly the trajectory format the harness produces and the evaluation reads.
+src/agentgym/train/episode_grpo.py:305: [hint_d] denom = tok_mask.sum(dim=1).clamp(min=1.0)
+src/agentgym/train/episode_grpo.py:325: [SLURM] help="Rollouts with >=2 samples per incident (see train_dpo.sbatch).")
+src/agentgym/train/episode_grpo.py:340: [hint_c] p.add_argument("--dry-run", action="store_true",
+src/agentgym/train/episode_grpo.py:368: [hint_c] if args.dry_run:
+src/agentgym/train/episode_grpo.py:369: [hint_c] print(f"dry run: {len(examples)} episodes across {stats.groups_kept} groups")
+src/agentgym/train/grpo_train.py:11: [hint_d] the evaluation measures: unparseable output, unknown tools, invalid arguments, and unsafe
+tests/test_backend_pluggability.py:8: [hint_d] backends differ in what they send or how they parse a reply, a benchmark comparing them
+tests/test_backend_pluggability.py:77: [hint_d] "benchmark against another backend would measure the client, not the engine")
+tests/test_backend_pluggability.py:109: [hint_d] """A benchmark row has to be attributable to the engine that produced it."""
+tests/test_chat_template.py:4: [hint_d] run. The loss curve, the token accuracy and the eval loss are all computed under teacher
+tests/test_cli_contract.py:5: [slurm_ident] expensive here: `rollout` runs inside Slurm shards whose stdout goes to a per-shard log
+tests/test_cli_contract.py:6: [hint_d] nobody reads, so the batch job reports "evaluation complete" with zero episodes and the
+tests/test_environment.py:218: [hint_d] regenerated = [i.id for i in generator.generate(len(stored), seed=11, version=1)]
+tests/test_episode_grpo.py:202: [hint_d] def _batch(adv, seq_len=6, vocab=8, batch=2, mask_from=2):
+tests/test_launcher_plumbing.py:29: [SLURM] ("slurm/train_sft.sbatch", "src/agentgym/train/sft_train.py"),
+tests/test_launcher_plumbing.py:30: [SLURM] ("slurm/train_dpo.sbatch", "src/agentgym/train/dpo_train.py"),
+tests/test_launcher_plumbing.py:31: [SLURM] ("slurm/train_grpo_action.sbatch", "src/agentgym/train/grpo_train.py"),
+tests/test_launcher_plumbing.py:39: [SLURM] # train_sft.sbatch did not forward it: every run took whatever the trainer defaulted to
+tests/test_launcher_plumbing.py:51: [SLURM] `train_sft.sbatch` contains the words `--seed`, so deleting the actual argument left
+tests/test_launcher_plumbing.py:106: [SLURM] src = (ROOT / "slurm/train_sft.sbatch").read_text()
+tests/test_mcp_protocol.py:13: [MCP] from mcp.client.session import ClientSession
+tests/test_mcp_protocol.py:14: [MCP] from mcp.shared.memory import create_client_server_memory_streams
+tests/test_prompt_contract.py:149: [hint_d] token, so loss and token accuracy look excellent. It surfaces only at generation
+tests/test_report_variants.py:1: [hint_d] """Variant normalisation in the evaluation report.
+tests/test_report_variants.py:6: [hint_d] this project -- a `dpo5` ablation arm was merged into `dpo` by substring matching -- so the
+tests/test_report_variants.py:55: [hint_d] def test_ablation_suffixes_are_preserved():
+tests/test_report_variants.py:59: [hint_d] makes the ablation invisible while the table still renders.
+tests/test_report_variants.py:118: [hint_d] def test_readme_serving_numbers_match_the_stored_benchmark():
+tests/test_report_variants.py:121: [hint_d] The README carried 82,943 ms / 6,685 ms / 12.4x / 17x while the stored benchmark said
+tests/test_report_variants.py:135: [hint_d] pytest.skip("serving benchmark artifacts not present")
+tests/test_report_variants.py:157: [hint_d] The serving benchmark, the expert reference line and the trajectory count all drifted
+tests/test_report_variants.py:170: [hint_d] pytest.skip("pool2 evaluation not present")
+tests/test_reward.py:167: [hint_d] pytest.skip("no evaluation tree present")

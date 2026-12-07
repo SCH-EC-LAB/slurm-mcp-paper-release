@@ -1,0 +1,160 @@
+cluster_job_monitor/__init__.py:1: [slurm_ident] """Read-only multi-cluster SLURM dashboard + agent capacity overview.
+cluster_job_monitor/__init__.py:3: [slurm_ident] This package collects SLURM/GPU job and capacity data over SSH and exposes it
+cluster_job_monitor/cli.py:2: [slurm_ident] """Entry point for the cross-cluster SLURM job dashboard (read-only).
+cluster_job_monitor/collector.py:3: [SLURM] Read-only by design: the only remote commands ever run are ``squeue`` and
+cluster_job_monitor/collector.py:4: [SLURM,hint_a] ``sinfo`` (SLURM hosts) and ``nvidia-smi`` + ``ps`` (non-SLURM GPU hosts). There
+cluster_job_monitor/collector.py:27: [SLURM] # squeue output format. Pipe-delimited so it is trivial to parse and stable
+cluster_job_monitor/collector.py:28: [slurm_ident] # across SLURM versions. Field order MUST match _FIELDS below.
+cluster_job_monitor/collector.py:46: [SLURM] # Second --me pass for GPU counts. squeue's -o "%b" only carries TRES-per-node
+cluster_job_monitor/collector.py:56: [SLURM] # sinfo output for the agent capacity overview. One line per node *per
+cluster_job_monitor/collector.py:62: [hint_a] #   GresUsed   allocated GPUs
+cluster_job_monitor/collector.py:63: [hint_a] SINFO_FORMAT = "NodeHost:30,Partition:30,StateLong:20,CPUsState:25,Gres:50,GresUsed:50"
+cluster_job_monitor/collector.py:64: [SLURM] SINFO_SENTINEL = "@@SINFO"
+cluster_job_monitor/collector.py:71: [SLURM] # Both take a `format=...` argument (not -o, which is a squeue/sinfo flag) and
+cluster_job_monitor/collector.py:106: [slurm_ident] # Set only for non-SLURM GPU hosts (process view): GPU memory used + owner.
+cluster_job_monitor/collector.py:109: [slurm_ident] # SLURM estimated start time (%S) — a real timestamp for PENDING jobs once
+cluster_job_monitor/collector.py:129: [slurm_ident] """Capacity / availability for one SLURM partition on one cluster.
+cluster_job_monitor/collector.py:131: [SLURM] ``cpus_free`` is the idle-CPU count straight from sinfo's CPUsState, so it
+cluster_job_monitor/collector.py:134: [SLURM] user's jobs in the partition (folded in from ``squeue --me``).
+cluster_job_monitor/collector.py:153: [SLURM] # True if this is the cluster's default partition (sinfo marks it with '*').
+cluster_job_monitor/collector.py:223: [slurm_ident] - ``source="sacctmgr"``: native SLURM (``GrpTRESMins`` cap + ``sreport``
+cluster_job_monitor/collector.py:261: [slurm_ident] kind: str = "slurm"  # "slurm" | "gpu"
+cluster_job_monitor/collector.py:370: [slurm_ident] def parse_slurm_time(value: str) -> Optional[int]:
+cluster_job_monitor/collector.py:371: [slurm_ident] """Parse a SLURM duration ([D-]HH:MM:SS / MM:SS / SS) into seconds."""
+cluster_job_monitor/collector.py:425: [SLURM] """Parse one pipe-delimited squeue line into a Job (None if malformed)."""
+cluster_job_monitor/collector.py:431: [slurm_ident] elapsed_s = parse_slurm_time(raw["elapsed"])
+cluster_job_monitor/collector.py:432: [slurm_ident] limit_s = parse_slurm_time(raw["time_limit"])
+cluster_job_monitor/collector.py:470: [hint_b] fallback. Values are whitespace-free, so a plain ``split()`` is safe even
+cluster_job_monitor/collector.py:491: [SLURM] """Collapse a sinfo node state into idle/mixed/allocated/other.
+cluster_job_monitor/collector.py:493: [SLURM] sinfo may append flag characters (``*~#$@+``) to the state; strip them.
+cluster_job_monitor/collector.py:506: [SLURM] """Parse ``sinfo -N -O SINFO_FORMAT`` into per-partition capacity.
+cluster_job_monitor/collector.py:518: [hint_a] node, pname, raw_state, cpustate, gres, gres_used = toks[:6]
+cluster_job_monitor/collector.py:519: [SLURM] # sinfo flags the default partition with a trailing '*'; squeue does
+cluster_job_monitor/collector.py:531: [hint_a] gpu_used = parse_gpus(gres_used)
+cluster_job_monitor/collector.py:549: [hint_a] node_used_by_type = parse_gpus_by_type(gres_used)
+cluster_job_monitor/collector.py:588: [SLURM] each. Partitions named by a job but absent from sinfo are appended with
+cluster_job_monitor/collector.py:608: [SLURM] """Parse cluster-wide ``squeue -a -o 'QUEUE_FORMAT'`` into per-partition stats.
+cluster_job_monitor/collector.py:634: [slurm_ident] rem = parse_slurm_time(time_left)
+cluster_job_monitor/collector.py:644: [SLURM] Queue partitions with no capacity counterpart in sinfo are skipped (a wait
+cluster_job_monitor/collector.py:692: [hint_b] if unset we fall back to ``GrpTRESRunMins`` (a live decrementing counter
+cluster_job_monitor/collector.py:761: [hint_c] The real output format could not be confirmed, so this is intentionally
+cluster_job_monitor/collector.py:798: [slurm_ident,hint_a] # Non-SLURM GPU hosts (nvidia-smi + ps)
+cluster_job_monitor/collector.py:804: [hint_a] 'nvidia-smi --query-gpu=uuid,index,name,utilization.gpu,memory.used,memory.total '
+cluster_job_monitor/collector.py:807: [hint_a] 'nvidia-smi --query-compute-apps=pid,gpu_uuid,used_memory '
+cluster_job_monitor/collector.py:845: [hint_b] # 3) fall back to the executable basename, skipping the interpreter
+cluster_job_monitor/collector.py:995: [SLURM] # (@@TRES) for GPU counts (see SQUEUE_TRES_FORMAT); the overview adds sinfo
+cluster_job_monitor/collector.py:997: [SLURM] # add budget probes. ``exit $rc`` propagates the primary --me squeue status
+cluster_job_monitor/collector.py:998: [SLURM] # so a real squeue failure is still surfaced, while a missing/failing tres,
+cluster_job_monitor/collector.py:999: [SLURM] # sinfo, queue, or accounting probe only loses that extra data.
+cluster_job_monitor/collector.py:1000: [SLURM] squeue = f"squeue --me --noheader -o '{SQUEUE_FORMAT}'"
+cluster_job_monitor/collector.py:1001: [SLURM] tres = f"squeue --me -h -O '{SQUEUE_TRES_FORMAT}'"
+cluster_job_monitor/collector.py:1002: [SLURM] parts = [f"{squeue}; rc=$?;",
+cluster_job_monitor/collector.py:1005: [SLURM] sinfo = f"sinfo -h -N -O '{SINFO_FORMAT}'"
+cluster_job_monitor/collector.py:1006: [SLURM] queue = f"squeue -a -h -o '{QUEUE_FORMAT}'"
+cluster_job_monitor/collector.py:1007: [SLURM] parts.append(f"echo '{SINFO_SENTINEL}'; {sinfo} 2>/dev/null || true;")
+cluster_job_monitor/collector.py:1017: [slurm_ident] scheduler = spec.get("scheduler", "slurm").lower()
+cluster_job_monitor/collector.py:1018: [slurm_ident] host = Host(name=name, kind="gpu" if scheduler in ("gpu", "nvidia") else "slurm")
+cluster_job_monitor/collector.py:1019: [SLURM] # Budget/accounting is a SLURM-only, overview-only probe (mirrors sinfo).
+cluster_job_monitor/collector.py:1021: [slurm_ident] if host.kind == "slurm" and with_partitions else "")
+cluster_job_monitor/collector.py:1067: [hint_a] host.error = "nvidia-smi returned no GPUs (driver/tool missing?)"
+cluster_job_monitor/collector.py:1082: [SLURM] # Sections are delimited by sentinels in a fixed order (squeue, @@TRES,
+cluster_job_monitor/collector.py:1083: [SLURM] # then optionally @@SINFO/@@QUEUE, then optional accounting probes).
+cluster_job_monitor/collector.py:1126: [SLURM] Set ``with_partitions`` to also query ``sinfo`` for per-partition capacity
+cluster_job_monitor/collector.py:1153: [slurm_ident] # SLURM's estimated start (None until backfill computes it).
+cluster_job_monitor/mcp_server.py:5: [SLURM] touch the clusters, it just surfaces the same read-only ``squeue``/``sinfo``
+cluster_job_monitor/mcp_server.py:10: [MCP] python mcp_server.py        # via the root shim
+cluster_job_monitor/mcp_server.py:11: [MCP] python -m cluster_job_monitor.mcp_server
+cluster_job_monitor/mcp_server.py:16: [MCP] claude mcp add cluster-monitor -- python /abs/path/to/mcp_server.py
+cluster_job_monitor/mcp_server.py:32: [MCP] from mcp.server.fastmcp import FastMCP
+cluster_job_monitor/mcp_server.py:34: [MCP] FastMCP = None
+cluster_job_monitor/mcp_server.py:59: [slurm_ident] Budget ``source`` is either ``"sacctmgr"`` (native SLURM accounting;
+cluster_job_monitor/mcp_server.py:65: [SLURM] Read-only: it runs only ``squeue --me``, ``sinfo``, and (when configured)
+cluster_job_monitor/mcp_server.py:79: [SLURM] Lighter than cluster_overview — skips the ``sinfo`` call. Returns one entry
+cluster_job_monitor/mcp_server.py:91: [MCP] def build_server() -> "FastMCP":
+cluster_job_monitor/mcp_server.py:92: [MCP] """Construct the FastMCP server with both tools registered."""
+cluster_job_monitor/mcp_server.py:93: [MCP] if FastMCP is None:
+cluster_job_monitor/mcp_server.py:98: [MCP] server = FastMCP("cluster-monitor")
+cluster_job_monitor/mcp_server.py:99: [MCP] server.tool()(cluster_overview)
+cluster_job_monitor/mcp_server.py:100: [MCP] server.tool()(my_jobs)
+cluster_job_monitor/mcp_server.py:105: [MCP] if FastMCP is None:
+cluster_job_monitor/tui/app.py:1: [slurm_ident] """Textual terminal dashboard for cross-cluster SLURM jobs (read-only)."""
+cluster_job_monitor/tui/render.py:82: [slurm_ident] # GPU-process view (non-SLURM hosts): show GPU count + memory used.
+cluster_job_monitor/tui/render.py:340: [slurm_ident] """One line listing your pending jobs and SLURM's estimated start, if any."""
+cluster_job_monitor/tui/render.py:387: [SLURM] body = Text("no partition data (sinfo unavailable?)", style="dim italic")
+cluster_job_monitor/tui/sample.py:42: [hint_d] _job("8123457", "ablation-lr3e4", "RUNNING", "gpu_h100",
+mcp_server.py:2: [MCP] """Back-compat shim: ``python mcp_server.py`` still works after packaging.
+mcp_server.py:4: [MCP] The real MCP server now lives in ``cluster_job_monitor.mcp_server``. This file
+mcp_server.py:6: [MCP] /abs/path/mcp_server.py`` registration) keep working unchanged.
+mcp_server.py:17: [MCP] from cluster_job_monitor.mcp_server import main  # noqa: E402
+tests/test_budget.py:4: [slurm_ident] - native SLURM ``sacctmgr`` (granted cap) + ``sreport`` (used hours), and
+tests/test_budget.py:82: [hint_b] # "(null)" has no cpu= pair, so treated as unset -> fall back.
+tests/test_budget.py:237: [SLURM] # sinfo, then queue, then accounting, then exit.
+tests/test_budget.py:253: [SLURM] # squeue + sinfo OK, accounting tools missing -> overall success, jobs kept.
+tests/test_budget.py:256: [SLURM] "squeue() { echo JOBLINE; return 0; }; sinfo() { echo SINFODATA; }; "
+tests/test_budget.py:302: [SLURM] assert h.jobs[0].jobid == "1"                 # squeue still parsed
+tests/test_collector.py:14: [slurm_ident] parse_gpus, parse_gpu_output, parse_job_line, parse_slurm_time,
+tests/test_collector.py:33: [slurm_ident] def test_parse_slurm_time(value, expected):
+tests/test_collector.py:34: [slurm_ident] assert parse_slurm_time(value) == expected
+tests/test_collector.py:48: [hint_b] def test_to_int_fallback():
+tests/test_collector.py:55: [SLURM] # squeue line parsing
+tests/test_collector.py:58: [hint_d] line = "8123457|ablation|RUNNING|gpu|18:00:00|1-00:00:00|1|18|gres/gpu:4|None|2026-06-17T09:00:00"
+tests/test_collector.py:90: [slurm_ident] # GPU (non-SLURM) parsing
+tests/test_collector.py:94: [hint_d] ("python3 train.py --run_name=ablation_lr3", "ablation_lr3"),
+tests/test_collector.py:159: [slurm_ident] assert d["kind"] == "slurm" and d["summary"]["running"] == 1
+tests/test_collector.py:201: [hint_a] out = _GPU if "nvidia-smi" in joined else _SQUEUE
+tests/test_collector.py:206: [slurm_ident] def test_collect_parses_slurm_and_gpu(monkeypatch):
+tests/test_collector.py:214: [slurm_ident] assert snap.hosts[0].kind == "slurm" and snap.hosts[0].jobs[0].gpus == 2
+tests/test_gpu_tres.py:1: [hint_b] """Tests for the tres-per-job GPU fallback.
+tests/test_gpu_tres.py:3: [SLURM] squeue's ``-o "%b"`` only carries TRES-per-node, so jobs that request GPUs with
+tests/test_gpu_tres.py:52: [SLURM] assert "sinfo" not in plain                     # no capacity probe requested
+tests/test_gpu_tres.py:65: [SLURM] # Primary squeue OK; the -O tres pass failing must not change the exit code.
+tests/test_gpu_tres.py:67: [SLURM] "squeue() { case \"$*\" in *tres-per-job*) return 1;; *) echo JOBLINE; "
+tests/test_gpu_tres.py:126: [hint_b] assert by_id["203321"].gpus == 2                 # fallback still applied
+tests/test_gpu_tres.py:127: [SLURM] assert "gpu" in {p.name for p in h.partitions}   # sinfo still parsed
+tests/test_mcp.py:13: [MCP] from cluster_job_monitor import mcp_server
+tests/test_mcp.py:19: [MCP] out = mcp_server.cluster_overview()
+tests/test_mcp.py:25: [MCP] out = mcp_server.my_jobs()
+tests/test_mcp.py:35: [MCP] monkeypatch.setattr(mcp_server, "_load", lambda: {"hosts": []})
+tests/test_mcp.py:37: [MCP] out = mcp_server.cluster_overview()
+tests/test_mcp.py:49: [MCP] monkeypatch.setattr(mcp_server, "_load", lambda: {"hosts": []})
+tests/test_mcp.py:51: [MCP] out = mcp_server.cluster_overview()
+tests/test_mcp.py:59: [MCP] monkeypatch.setattr(mcp_server, "_load", lambda: {"hosts": []})
+tests/test_mcp.py:60: [MCP] monkeypatch.setattr(mcp_server, "collect", lambda *a, **k: snap)
+tests/test_mcp.py:61: [MCP] out = mcp_server.my_jobs()
+tests/test_mcp.py:69: [MCP] assert "invalid config" in mcp_server.cluster_overview()["error"]
+tests/test_mcp.py:70: [MCP] assert "invalid config" in mcp_server.my_jobs()["error"]
+tests/test_mcp.py:75: [MCP] assert mcp_server._config_path() == "/custom/path.json"
+tests/test_mcp.py:80: [MCP] server = mcp_server.build_server()
+tests/test_mcp.py:83: [hint_b] # is the stable sync accessor); fall back to a smoke test if the internal
+tests/test_mcp.py:84: [MCP] # layout differs across FastMCP versions.
+tests/test_overview.py:1: [SLURM] """Tests for the capacity overview: sinfo parsing, folding, build_overview."""
+tests/test_overview.py:41: [SLURM] # sinfo parsing
+tests/test_overview.py:44: [hint_a] # cols: node partition state cpus(A/I/O/T) gres gresused
+tests/test_overview.py:132: [SLURM] # Pending job lists two partitions; "gpu" isn't in sinfo and must be added.
+tests/test_overview.py:194: [SLURM] _COMBINED = _SQUEUE_LINE + "@@SINFO\n" + _SINFO
+tests/test_overview.py:206: [SLURM] assert h.jobs[0].jobid == "1"               # squeue half still parsed
+tests/test_overview.py:211: [SLURM] assert p.my_running == 1                     # folded from squeue --me
+tests/test_overview.py:215: [SLURM] # Even if sinfo data is present in stdout, without the flag we don't split.
+tests/test_overview.py:236: [SLURM] assert "squeue" in plain and "sinfo" not in plain
+tests/test_overview.py:238: [SLURM] assert "squeue" in full and "sinfo" in full
+tests/test_overview.py:243: [SLURM] # Run the generated command through a real POSIX shell with squeue/sinfo
+tests/test_overview.py:244: [SLURM] # stubbed: a squeue failure must surface even though sinfo succeeds.
+tests/test_overview.py:246: [SLURM] "squeue() { return 7; }; sinfo() { echo SINFODATA; }; "
+tests/test_overview.py:250: [SLURM] assert proc.returncode == 7                 # squeue's status, not sinfo's
+tests/test_overview.py:251: [SLURM] assert "SINFODATA" in proc.stdout            # sinfo still ran
+tests/test_overview.py:256: [SLURM] # squeue OK, sinfo missing/failing -> overall success, jobs preserved.
+tests/test_overview.py:258: [SLURM] "squeue() { echo JOBLINE; return 0; }; sinfo() { return 127; }; "
+tests/test_queue_and_types.py:24: [hint_a] ("gpu:a100:2(IDX:0-1)", {"a100": 2}),        # GresUsed form
+tests/test_queue_and_types.py:46: [SLURM] # sinfo: by-type breakdown + single-node free pocket
+tests/test_queue_and_types.py:88: [SLURM] # sinfo marks the default partition with '*'; the name must be cleaned so
+tests/test_queue_and_types.py:89: [SLURM] # squeue-derived my-jobs and queue stats fold onto it.
+tests/test_queue_and_types.py:131: [SLURM] # squeue %S (estimated start) parsing — old and new field counts
+tests/test_queue_and_types.py:164: [SLURM] _COMBINED = _SQUEUE + "@@SINFO\n" + _SINFO + "@@QUEUE\n" + _QUEUE
+tests/test_queue_and_types.py:194: [SLURM] out = _SQUEUE + "@@SINFO\n" + _SINFO
+tests/test_render.py:40: [hint_d] assert Filters(search="abl").match(_job(name="ablation"))
+tests/test_render.py:41: [hint_d] assert not Filters(search="zzz").match(_job(name="ablation"))
+tests/test_render.py:64: [slurm_ident] def test_resources_gpu_vs_slurm():
+tests/test_render.py:65: [slurm_ident] assert "8c" in _plain(render._resources(_job()))               # slurm view
+tests/test_render.py:97: [slurm_ident] slurm_empty = render._host_panel(Host(name="S"), [], 1)
+tests/test_render.py:98: [slurm_ident] assert "no jobs queued" in _plain(slurm_empty)
+tests/test_run.py:48: [SLURM] # squeue is absent -> the run must still complete and print the dashboard.

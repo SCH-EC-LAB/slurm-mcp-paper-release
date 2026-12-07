@@ -1,0 +1,150 @@
+agent/cluster_agent.py:1: [slurm_ident] """HPC cluster agent — Gemma 4 + LangGraph + Slurm MCP server.
+agent/cluster_agent.py:11: [slurm_ident] SYSTEM_PROMPT = f"""You are an HPC cluster operations assistant for the MCS04 Slurm cluster (cluster name: fyp_cluster).
+agent/cluster_agent.py:14: [slurm_ident] - Slurm uses logical names: 'master', 'worker1', 'worker2'
+agent/cluster_agent.py:18: [slurm_ident] - master <-> datascience-32 (118.139.133.91), runs slurmctld + compute, 4 CPUs
+agent/cluster_agent.py:23: [slurm_ident] GPU resources (RTX A5000) exist on the underlying hosts but are not declared as Slurm Gres - Slurm does not manage GPU allocation. CPU model and RAM are also not exposed through Slurm (RealMemory=1 is a placeholder).
+agent/cluster_agent.py:25: [slurm_ident] CRITICAL TOOL RULE: When calling Slurm tools that take a node name (e.g. get_node_details, drain_node, resume_node), you MUST use the Slurm logical name (master, worker1, worker2), NEVER the physical hostname.
+agent/cluster_agent.py:28: [slurm_ident] - get_cluster_status, get_job_queue, get_job_history, get_node_details: query Slurm state
+agent/cluster_agent.py:29: [hint_a] - get_node_hardware: SSH to a node and run lscpu/free/nvidia-smi. Use for CPU model, RAM, GPU questions.
+agent/cluster_agent.py:40: [hint_c] - approval: write tools queue actions for human approval (stored to pending.jsonl)
+agent/cluster_agent.py:41: [hint_c] - autonomous: a small whitelist (drain_dead_node, requeue_failed_job, send_alert)   fires immediately; everything else still queues for approval
+agent/cluster_agent.py:45: [SLURM] JOB SUBMISSION: Although a submit_job tool exists, I am intentionally configured NOT to submit jobs directly. If a user asks me to submit a job, explain that job submission is handled by the cluster's dashboard backend (
+agent/cluster_agent.py:60: [slurm_ident] server_path = os.path.join(project_root, "mcp-servers/slurm/server.py")
+agent/cluster_agent.py:65: [slurm_ident] "slurm": {
+agent/cluster_agent.py:67: [slurm_ident] "args": [os.path.join(project_root, "mcp-servers/slurm/server.py")],
+agent/cluster_agent.py:69: [slurm_ident] "env": {**os.environ, "SLURM_MCP_MODE": os.getenv("SLURM_MCP_MODE", "stub")},
+agent/cluster_agent.py:79: [MCP] print(f"Loaded {len(tools)} tool(s) from MCP servers:")
+agent/cluster_agent.py:128: [slurm_ident] print(f"Mode: {os.getenv('SLURM_MCP_MODE', 'stub')}")
+agent/hello_gemma.py:1: [hint_c] """Smoke test: confirm LangGraph + Ollama + Gemma 4 work together.
+agent/hello_gemma.py:20: [slurm_ident] "have tools to query Slurm and observe cluster state. For now, "
+agent/hello_gemma.py:24: [slurm_ident] "In two sentences, explain what a Slurm submit host is and how it "
+agent/monitor.py:6: [slurm_ident] node:    Slurm node name (if applicable, else "")
+agent/monitor.py:29: [slurm_ident] """Slurm reports a node as DOWN, DRAINED, or NOT_RESPONDING.
+agent/monitor.py:32: [SLURM] out = _run(["sinfo", "-h", "-N", "--format=%N|%t"])
+agent/monitor.py:59: [SLURM] out = _run(["squeue", "-h", "--format=%i|%T|%M|%r"])
+agent/monitor.py:69: [slurm_ident] minutes = _slurm_time_to_minutes(time_str)
+agent/monitor.py:93: [SLURM] out = _run(["squeue", "-h", "-t", "R", "--format=%i|%N|%M|%u|%j"])
+agent/monitor.py:107: [slurm_ident] runtime_min = _slurm_time_to_minutes(time_str)
+agent/monitor.py:122: [hint_a] "nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits"],
+agent/monitor.py:158: [SLURM] "sacct", "-n", "-P", "-X",
+agent/monitor.py:190: [SLURM] out = _run(["sinfo", "-h", "-N", "--format=%N|%t"])
+agent/monitor.py:198: [SLURM] details = _run(["scontrol", "show", "node", node])
+agent/monitor.py:216: [slurm_ident] def _slurm_time_to_minutes(time_str):
+agent/monitor.py:217: [slurm_ident] """Parse Slurm time format (D-HH:MM:SS, HH:MM:SS, MM:SS) to minutes."""
+dashboard-bridge/server.py:7: [hint_c] POST /actions/{id}/approve            execute a pending action, mark approved
+dashboard-bridge/server.py:33: [hint_c] # We need the approval helpers AND the queue_for_approval / send_alert glue.
+dashboard-bridge/server.py:41: [hint_c] # Set MODE=approval so queue_for_approval is the natural path
+dashboard-bridge/server.py:42: [hint_c] os.environ.setdefault("CLUSTER_OPS_MODE", "approval")
+dashboard-bridge/server.py:97: [hint_c] record = cluster_ops.queue_for_approval(
+dashboard-bridge/server.py:136: [hint_c] """List pending.jsonl records. status can be: pending, approved, rejected, failed, all."""
+dashboard-bridge/server.py:143: [hint_c] @app.post("/actions/{action_id}/approve")
+dashboard-bridge/server.py:144: [hint_c] def approve_action(action_id: str):
+dashboard-bridge/server.py:146: [hint_c] result = cluster_ops.approve_pending_action(action_id)
+dashboard-bridge/server.py:182: [hint_c] # inside this process and the cluster_ops MODE is set to "approval" globally.
+dashboard-bridge/server.py:250: [hint_c] rec = cluster_ops.queue_for_approval(
+demo/submit_wasted_gpu_job.sh:12: [SLURM] #SBATCH --job-name=ml_training_demo
+demo/submit_wasted_gpu_job.sh:13: [SLURM] #SBATCH --partition=compute
+demo/submit_wasted_gpu_job.sh:14: [SLURM] #SBATCH --gres=gpu:1
+demo/submit_wasted_gpu_job.sh:15: [SLURM] #SBATCH --time=00:30:00
+demo/submit_wasted_gpu_job.sh:16: [SLURM] #SBATCH --output=/mnt/beegfs/fyp_shared/wasted_gpu_demo.out
+demo/submit_wasted_gpu_job.sh:26: [SLURM] ssh -t student@datascience-32 "sudo docker exec master su mpi -c 'sbatch $SHARED_SCRIPT'"
+demo/submit_wasted_gpu_job.sh:32: [SLURM] sinfo
+demo/submit_wasted_gpu_job.sh:34: [SLURM] squeue
+mcp-servers/cluster-ops/audit.py:4: [hint_c] Approval-mode actions also append to pending.jsonl awaiting human decision.
+mcp-servers/cluster-ops/audit.py:29: [hint_c] def queue_for_approval(tool: str, args: dict, reasoning: str = "") -> dict:
+mcp-servers/cluster-ops/audit.py:64: [hint_c] audit({"event": "queued_for_approval", "action_id": record["id"], "tool": tool, "args": args})
+mcp-servers/cluster-ops/server.py:1: [slurm_ident] """Cluster-ops MCP server — write actions for Slurm.
+mcp-servers/cluster-ops/server.py:5: [hint_c] approval   - tools queue the action; human approves via dashboard/CLI
+mcp-servers/cluster-ops/server.py:10: [slurm_ident] Slurm node-name rule: tools take Slurm logical names (master, worker1, worker2),
+mcp-servers/cluster-ops/server.py:20: [hint_c] from audit import audit, queue_for_approval  # noqa: E402
+mcp-servers/cluster-ops/server.py:22: [MCP] from mcp.server.fastmcp import FastMCP  # noqa: E402
+mcp-servers/cluster-ops/server.py:24: [MCP] mcp = FastMCP("cluster-ops")
+mcp-servers/cluster-ops/server.py:27: [hint_c] VALID_MODES = {"advisory", "approval", "autonomous"}
+mcp-servers/cluster-ops/server.py:33: [hint_c] # Everything else falls back to approval-style behavior even in autonomous mode.
+mcp-servers/cluster-ops/server.py:35: [slurm_ident] "drain_dead_node",   # drain a node that Slurm has already marked DOWN
+mcp-servers/cluster-ops/server.py:53: [hint_c] f"Switch to approval mode if you want me to queue this for human review."
+mcp-servers/cluster-ops/server.py:58: [hint_c] def _queue_approval(tool: str, args: dict, reasoning: str) -> dict:
+mcp-servers/cluster-ops/server.py:59: [hint_c] record = queue_for_approval(tool, args, reasoning)
+mcp-servers/cluster-ops/server.py:62: [hint_c] "mode": "approval",
+mcp-servers/cluster-ops/server.py:63: [hint_c] "message": f"Action queued as {record['id']}. Awaiting human approval.",
+mcp-servers/cluster-ops/server.py:70: [slurm_ident] def _run_via_master(slurm_cmd):
+mcp-servers/cluster-ops/server.py:71: [slurm_ident] """Run a slurm command inside the master container so it has full privileges."""
+mcp-servers/cluster-ops/server.py:72: [slurm_ident] inner = " ".join(slurm_cmd)
+mcp-servers/cluster-ops/server.py:92: [hint_c] if MODE == "approval":
+mcp-servers/cluster-ops/server.py:93: [hint_c] return _queue_approval(tool, args, reasoning)
+mcp-servers/cluster-ops/server.py:105: [hint_c] # Not on whitelist - even in autonomous mode, defer to approval
+mcp-servers/cluster-ops/server.py:106: [hint_c] return _queue_approval(tool, args, reasoning + " (not in autonomous whitelist)")
+mcp-servers/cluster-ops/server.py:125: [slurm_ident] SLURM_TO_PHYSICAL = {
+mcp-servers/cluster-ops/server.py:136: [MCP] @mcp.tool()
+mcp-servers/cluster-ops/server.py:141: [SLURM] the dashboard or run sbatch on the controller directly. This tool only exists for
+mcp-servers/cluster-ops/server.py:148: [SLURM] out = _run(["sbatch", "-J", name, "-p", partition, "-t", time_limit, script_path])
+mcp-servers/cluster-ops/server.py:154: [MCP] @mcp.tool()
+mcp-servers/cluster-ops/server.py:156: [SLURM] """Cancel a Slurm job via scancel."""
+mcp-servers/cluster-ops/server.py:161: [SLURM] out = _run(["scancel", str(job_id)])
+mcp-servers/cluster-ops/server.py:167: [MCP] @mcp.tool()
+mcp-servers/cluster-ops/server.py:169: [slurm_ident] """Hold a Slurm job so it will not start. Use release_job to reverse."""
+mcp-servers/cluster-ops/server.py:174: [SLURM] out = _run(["scontrol", "hold", str(job_id)])
+mcp-servers/cluster-ops/server.py:180: [MCP] @mcp.tool()
+mcp-servers/cluster-ops/server.py:182: [slurm_ident] """Release a held Slurm job so it can be scheduled."""
+mcp-servers/cluster-ops/server.py:187: [SLURM] out = _run(["scontrol", "release", str(job_id)])
+mcp-servers/cluster-ops/server.py:193: [MCP] @mcp.tool()
+mcp-servers/cluster-ops/server.py:195: [slurm_ident] """Drain a Slurm node so no new jobs are scheduled to it. Use the Slurm logical name (master/worker1/worker2)."""
+mcp-servers/cluster-ops/server.py:200: [SLURM] out = _run(["scontrol", "update", f"NodeName={node_name}", "State=DRAIN", f"Reason={reason}"])
+mcp-servers/cluster-ops/server.py:206: [MCP] @mcp.tool()
+mcp-servers/cluster-ops/server.py:208: [slurm_ident] """Drain a node that Slurm has already marked DOWN/DRAINED. Safe enough for autonomous mode.
+mcp-servers/cluster-ops/server.py:217: [SLURM] check = _run(["sinfo", "-h", "-n", node_name, "--format=%t"])
+mcp-servers/cluster-ops/server.py:221: [SLURM] out = _run(["scontrol", "update", f"NodeName={node_name}", "State=DRAIN", f"Reason={reason}"])
+mcp-servers/cluster-ops/server.py:227: [MCP] @mcp.tool()
+mcp-servers/cluster-ops/server.py:234: [SLURM] out = _run(["scontrol", "update", f"NodeName={node_name}", "State=RESUME"])
+mcp-servers/cluster-ops/server.py:240: [MCP] @mcp.tool()
+mcp-servers/cluster-ops/server.py:247: [SLURM] out = _run(["scontrol", "requeue", str(job_id)])
+mcp-servers/cluster-ops/server.py:253: [MCP] @mcp.tool()
+mcp-servers/cluster-ops/server.py:258: [slurm_ident] node: optional - Slurm node the alert refers to (e.g. 'worker2')
+mcp-servers/cluster-ops/server.py:309: [slurm_ident] # Read tool: host hardware via SSH (since Slurm doesn't track CPU model / GPU)
+mcp-servers/cluster-ops/server.py:312: [MCP] @mcp.tool()
+mcp-servers/cluster-ops/server.py:314: [hint_a] """Get real hardware info for a node by SSHing and running lscpu, free, nvidia-smi.
+mcp-servers/cluster-ops/server.py:316: [slurm_ident] Use this when the user asks about CPU model, RAM, or GPUs - things Slurm
+mcp-servers/cluster-ops/server.py:317: [slurm_ident] does not expose. Accepts either Slurm logical name (worker1) or physical
+mcp-servers/cluster-ops/server.py:320: [slurm_ident] physical = SLURM_TO_PHYSICAL.get(node_name, node_name)
+mcp-servers/cluster-ops/server.py:322: [hint_a] ssh_cmd = "lscpu | head -25; echo ---FREE---; free -h; echo ---GPU---; nvidia-smi -L 2>/dev/null || echo 'no nvidia-smi'"
+mcp-servers/cluster-ops/server.py:324: [slurm_ident] return {"node_slurm": node_name, "node_physical": physical, "raw_output": out}
+mcp-servers/cluster-ops/server.py:331: [MCP] @mcp.tool()
+mcp-servers/cluster-ops/server.py:333: [hint_c] """Return the current cluster-ops mode (advisory / approval / autonomous) and whitelist."""
+mcp-servers/cluster-ops/server.py:340: [hint_c] # Approval executor — used by the FastAPI bridge to dispatch human-approved actions.
+mcp-servers/cluster-ops/server.py:371: [hint_c] def approve_pending_action(action_id: str) -> dict:
+mcp-servers/cluster-ops/server.py:372: [hint_c] """Execute a pending action that a human just approved via the dashboard.
+mcp-servers/cluster-ops/server.py:374: [hint_c] Bypasses the mode machinery because human approval IS the approval.
+mcp-servers/cluster-ops/server.py:387: [hint_c] audit({"event": "approve_via_dashboard", "action_id": action_id, "tool": tool, "args": args})
+mcp-servers/cluster-ops/server.py:390: [MCP] # call the actual shell command here rather than re-entering the @mcp.tool wrappers
+mcp-servers/cluster-ops/server.py:394: [SLURM] result = _run_via_master(["scancel", str(args["job_id"])])
+mcp-servers/cluster-ops/server.py:396: [SLURM] result = _run_via_master(["scontrol", "hold", str(args["job_id"])])
+mcp-servers/cluster-ops/server.py:398: [SLURM] result = _run_via_master(["scontrol", "release", str(args["job_id"])])
+mcp-servers/cluster-ops/server.py:400: [SLURM] result = _run_via_master(["scontrol", "update", f"NodeName={args['node_name']}",
+mcp-servers/cluster-ops/server.py:401: [hint_c] "State=DRAIN", f"Reason={args.get('reason', 'dashboard_approved')}"])
+mcp-servers/cluster-ops/server.py:403: [SLURM] result = _run_via_master(["scontrol", "update", f"NodeName={args['node_name']}",
+mcp-servers/cluster-ops/server.py:404: [hint_c] "State=DRAIN", f"Reason={args.get('reason', 'dashboard_approved')}"])
+mcp-servers/cluster-ops/server.py:406: [SLURM] result = _run_via_master(["scontrol", "update", f"NodeName={args['node_name']}", "State=RESUME"])
+mcp-servers/cluster-ops/server.py:408: [SLURM] result = _run_via_master(["scontrol", "requeue", str(args["job_id"])])
+mcp-servers/cluster-ops/server.py:412: [hint_c] # Alerts shouldn't be in approval queue (whitelisted to autonomous), but handle defensively
+mcp-servers/cluster-ops/server.py:420: [hint_c] audit({"event": "approve_failed", "action_id": action_id, "error": str(e)})
+mcp-servers/cluster-ops/server.py:429: [hint_c] audit({"event": "approval_execution_failed", "action_id": action_id, "tool": tool, "stderr": result.get("stderr", "")})
+mcp-servers/cluster-ops/server.py:432: [hint_c] target["status"] = "approved"
+mcp-servers/cluster-ops/server.py:437: [hint_c] audit({"event": "executed_via_approval", "action_id": action_id, "tool": tool, "args": args})
+mcp-servers/cluster-ops/server.py:463: [hint_c] status_filter: 'pending', 'approved', 'rejected', 'failed', or 'all'."""
+mcp-servers/slurm/server.py:1: [slurm_ident] """Slurm MCP server — read-only cluster queries.
+mcp-servers/slurm/server.py:5: [SLURM] - live: shells out to slurm client tools (sinfo, squeue, sacct, scontrol)
+mcp-servers/slurm/server.py:7: [slurm_ident] Mode is controlled by the SLURM_MCP_MODE environment variable.
+mcp-servers/slurm/server.py:8: [slurm_ident] Default is 'stub' — flip to 'live' once munge key and slurm.conf are deployed.
+mcp-servers/slurm/server.py:13: [MCP] from mcp.server.fastmcp import FastMCP
+mcp-servers/slurm/server.py:15: [MCP,slurm_ident] mcp = FastMCP("slurm-readonly")
+mcp-servers/slurm/server.py:17: [slurm_ident] MODE = os.getenv("SLURM_MCP_MODE", "stub")
+mcp-servers/slurm/server.py:58: [hint_d] "name": "benchmark_hpl",
+mcp-servers/slurm/server.py:125: [slurm_ident] """Execute a Slurm client command and return stdout."""
+mcp-servers/slurm/server.py:136: [MCP] @mcp.tool()
+mcp-servers/slurm/server.py:146: [SLURM] out = run_cmd(["sinfo", "-h", "--format=%P|%a|%l|%D|%t|%N"])
+mcp-servers/slurm/server.py:162: [MCP] @mcp.tool()
+mcp-servers/slurm/server.py:172: [SLURM] out = run_cmd(["squeue", "-h", "--format=%i|%P|%j|%u|%T|%M|%l|%D|%R"])
+mcp-servers/slurm/server.py:191: [MCP] @mcp.tool()
+mcp-servers/slurm/server.py:202: [SLURM] "sacct", "-n", "-P",
+mcp-servers/slurm/server.py:222: [MCP] @mcp.tool()
+mcp-servers/slurm/server.py:235: [SLURM] out = run_cmd(["scontrol", "show", "node", node_name])

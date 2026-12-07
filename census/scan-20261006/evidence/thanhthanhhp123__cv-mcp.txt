@@ -1,0 +1,33 @@
+scripts/download_models.py:1: [hint_b] """Download the COCO fallback detector weights into ``models/``.
+scripts/download_models.py:8: [hint_b] python scripts/download_models.py            # yolov8n.pt (the fallback)
+scripts/hpc/prepare_sku110k.py:59: [SLURM] print(">> prepare done. Next: run.sh push && run.sh submit train_sku110k.sbatch")
+scripts/hpc/run.sh:5: [SLURM] #   - GPU work goes through sbatch --partition=main-gpu
+scripts/hpc/run.sh:21: [SLURM] squeue -u "$USER" -o "%.10i %.12P %.22j %.2t %.10M %.6D %R" || true
+scripts/hpc/run.sh:23: [SLURM] sinfo -p main-gpu -o "%.14N %.6t %.28G" -h | head -20
+scripts/hpc/run.sh:49: [SLURM] scp -o BatchMode=yes "$HERE"/*.sbatch "$HERE"/*.py "$HOST:$ROOT/jobs/"
+scripts/hpc/run.sh:50: [SLURM] remote "cd \$HOME/$ROOT/jobs && sed -i 's/\r\$//' *.sbatch *.py"
+scripts/hpc/run.sh:56: [SLURM] [ -n "$job" ] || die "usage: run.sh submit <file.sbatch> [args]"
+scripts/hpc/run.sh:57: [SLURM] remote "cd \$HOME/$ROOT/jobs && sbatch $job $*"
+scripts/hpc/run.sh:65: [SLURM] line=\$(squeue -j $jid -h -o "%T %M %R" 2>/dev/null || true)
+scripts/hpc/run.sh:69: [SLURM] echo "=== sacct ==="
+scripts/hpc/run.sh:70: [SLURM] sacct -j $jid --format=JobID,JobName%18,State,Elapsed,MaxRSS -n 2>/dev/null | head -4
+scripts/hpc/run.sh:72: [slurm_ident] tail -50 "\$HOME/$ROOT/logs/slurm-$jid.out" 2>/dev/null || echo "(no log)"
+scripts/hpc/run.sh:78: [slurm_ident] remote "cat \$HOME/$ROOT/logs/slurm-$jid.out"
+scripts/hpc/run.sh:83: [SLURM] if [ -n "$jid" ]; then remote "scancel $jid && echo cancelled $jid"
+scripts/hpc/run.sh:84: [SLURM] else remote 'scancel -u $USER; sleep 2; squeue -u $USER'; fi
+scripts/hpc/run.sh:104: [SLURM] push                      upload scripts/hpc/*.sbatch|*.py -> ~/shelf/jobs/
+scripts/hpc/run.sh:105: [SLURM] submit <file.sbatch>      sbatch, print JOBID
+scripts/hpc/run.sh:106: [SLURM] watch  <jobid>            poll squeue until done, then tail the log
+scripts/hpc/setup_env.sh:24: [hint_d] [ -x "$ENV_DIR/bin/python" ] || "$CONDA" create -y -p "$ENV_DIR" python=3.10
+src/vision_mcp/backends/detector.py:49: [hint_b] # fetched, fall back to a COCO checkpoint ultralytics can download.
+src/vision_mcp/backends/detector.py:54: [hint_d] "Fine-tune with scripts/hpc/ for real shelf accuracy."
+src/vision_mcp/server.py:1: [MCP] """FastMCP server: registers the shelf-auditor tools, resources, and prompts.
+src/vision_mcp/server.py:11: [MCP] from mcp.server.fastmcp import FastMCP
+src/vision_mcp/server.py:33: [MCP] mcp = FastMCP("shelf-auditor")
+src/vision_mcp/server.py:44: [MCP] @mcp.tool()
+src/vision_mcp/server.py:51: [MCP] @mcp.tool()
+src/vision_mcp/server.py:58: [MCP] @mcp.tool()
+src/vision_mcp/server.py:66: [MCP] @mcp.tool()
+src/vision_mcp/server.py:74: [MCP] @mcp.tool()
+src/vision_mcp/server.py:81: [MCP] @mcp.tool()
+src/vision_mcp/server.py:90: [MCP] @mcp.tool()

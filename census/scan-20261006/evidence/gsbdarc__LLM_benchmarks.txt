@@ -1,0 +1,538 @@
+agent_eval/__init__.py:2: [hint_d] eval — agentic metric-evaluation package.
+agent_eval/__init__.py:5: [slurm_ident] batched over a SLURM array, and instrumented consistently. The notebook is now a
+agent_eval/__init__.py:13: [hint_d] scorers        weave.Evaluation scorers
+agent_eval/__main__.py:10: [hint_d] --benchmarks 5 --limit 1
+agent_eval/__main__.py:12: [hint_d] # parallel batch over several benchmarks
+agent_eval/__main__.py:14: [hint_d] --benchmarks 5,6,7,10,11 --limit 5 --concurrency 4
+agent_eval/__main__.py:35: [hint_d] p = argparse.ArgumentParser(prog="eval", description="Agentic metric evaluation")
+agent_eval/__main__.py:44: [hint_d] p.add_argument("--benchmarks", default="5", help="comma-separated benchmark ids, e.g. 5,6,7")
+agent_eval/__main__.py:45: [hint_d] p.add_argument("--limit", type=int, default=5, help="max outputs per benchmark")
+agent_eval/__main__.py:56: [slurm_ident] # SLURM-array worker mode: evaluate exactly the one output named by a row of an
+agent_eval/__main__.py:61: [slurm_ident] help="0-based row index into --eval-mapping (e.g. $SLURM_ARRAY_TASK_ID)")
+agent_eval/__main__.py:77: [hint_d] "benchmark_id": row["benchmark_id"],
+agent_eval/__main__.py:160: [hint_d] f"task {rows[0]['task_id']} run {rows[0]['run_id']} benchmark {rows[0]['benchmark_id']}")
+agent_eval/__main__.py:165: [hint_d] benchmark_ids = [b.strip() for b in args.benchmarks.split(",") if b.strip()]
+agent_eval/__main__.py:166: [hint_d] rows = await discover_rows(args.mcp_url, benchmark_ids, args.limit)
+agent_eval/__main__.py:167: [hint_d] print(f"Discovered {len(rows)} outputs across benchmarks {benchmark_ids}")
+agent_eval/config.py:165: [slurm_ident] vLLM server whose host:port isn't known until the Slurm job lands. Raises if a
+agent_eval/config.py:182: [hint_c] /v1/metrics (confirmed in nim-server-*.out).
+agent_eval/config.py:244: [hint_a] nvidia-smi here — the value is propagated explicitly: an explicit arg (the
+agent_eval/config.py:246: [slurm_ident] run_nim_server.slurm), else None (e.g. hosted/playground backends).
+agent_eval/registry/create_date_fix_mapping.py:5: [hint_d] with judge configs to grade metric routing, this selects benchmark-3 (tv_guide_date)
+agent_eval/registry/create_date_fix_mapping.py:18: [hint_c] * control — already correct. The agent should CONFIRM them, and any change here is
+agent_eval/registry/create_date_fix_mapping.py:42: [hint_d] DATE_FIX_BENCHMARK = "3"
+agent_eval/registry/create_date_fix_mapping.py:48: [hint_d] """Bucket benchmark-3 outputs into wrong / control / range.
+agent_eval/registry/create_date_fix_mapping.py:64: [hint_d] from agent_eval.tools import get_db, parse_date, compute_guide_date, DATE_FIX_BENCHMARKS
+agent_eval/registry/create_date_fix_mapping.py:69: [hint_d] # The model's own answers for all three related benchmarks, keyed by identity.
+agent_eval/registry/create_date_fix_mapping.py:72: [hint_d] {"benchmark_id": {"$in": list(DATE_FIX_BENCHMARKS)}, "status": "processed"},
+agent_eval/registry/create_date_fix_mapping.py:73: [hint_d] {"task_id": 1, "run_id": 1, "benchmark_id": 1, "model_id": 1,
+agent_eval/registry/create_date_fix_mapping.py:77: [hint_d] answers.setdefault(key, {})[DATE_FIX_BENCHMARKS[d["benchmark_id"]]] = d
+agent_eval/registry/create_date_fix_mapping.py:112: [hint_d] "benchmark_id": DATE_FIX_BENCHMARK,
+agent_eval/registry/create_date_fix_mapping.py:168: [hint_d] "benchmark_id": r["benchmark_id"],
+agent_eval/registry/create_eval_mapping.py:5: [hint_d] (benchmark × model × image → an output), this maps EVALUATION jobs: each existing
+agent_eval/registry/create_eval_mapping.py:9: [hint_d] (1) pull processed llm_outputs (labeled benchmarks) from Mongo
+agent_eval/registry/create_eval_mapping.py:13: [slurm_ident] SLURM array indexes by $SLURM_ARRAY_TASK_ID
+agent_eval/registry/create_eval_mapping.py:15: [hint_d] Only benchmarks with a gold field_type in agent_eval/gold_metrics.csv are useful (routing
+agent_eval/registry/create_eval_mapping.py:16: [hint_d] accuracy is null otherwise), so the default set is {5,6,7,10,11}.
+agent_eval/registry/create_eval_mapping.py:39: [hint_d] # Benchmarks with gold field_type labels in agent_eval/gold_metrics.csv.
+agent_eval/registry/create_eval_mapping.py:40: [hint_d] DEFAULT_BENCHMARKS = ["5", "6", "7", "10", "11"]
+agent_eval/registry/create_eval_mapping.py:47: [hint_d] benchmark_ids: list[str], limit_per_benchmark: int
+agent_eval/registry/create_eval_mapping.py:49: [hint_d] """Pull processed outputs per benchmark via the same query the MCP tool uses."""
+agent_eval/registry/create_eval_mapping.py:53: [hint_d] for bid in benchmark_ids:
+agent_eval/registry/create_eval_mapping.py:54: [hint_d] res = list_pending_outputs(benchmark_id=bid, limit=limit_per_benchmark)
+agent_eval/registry/create_eval_mapping.py:57: [hint_d] print(f"  benchmark {bid}: {len(got)} processed outputs")
+agent_eval/registry/create_eval_mapping.py:102: [hint_d] p.add_argument("--benchmarks", default=",".join(DEFAULT_BENCHMARKS),
+agent_eval/registry/create_eval_mapping.py:103: [hint_d] help="comma-separated benchmark ids (default: the labeled ones)")
+agent_eval/registry/create_eval_mapping.py:104: [hint_d] p.add_argument("--limit-per-benchmark", type=int, default=100000,
+agent_eval/registry/create_eval_mapping.py:105: [hint_d] help="cap on outputs pulled per benchmark")
+agent_eval/registry/create_eval_mapping.py:124: [hint_d] benchmark_ids = [b.strip() for b in args.benchmarks.split(",") if b.strip()]
+agent_eval/registry/create_eval_mapping.py:125: [hint_d] outputs = fetch_outputs(benchmark_ids, args.limit_per_benchmark)
+agent_eval/registry/generate_gold_metrics.py:3: [hint_d] Generate gold_metrics.csv from benchmarks.json.
+agent_eval/registry/generate_gold_metrics.py:5: [hint_d] Reads the ground_truth block for each specified benchmark and writes one row per
+agent_eval/registry/generate_gold_metrics.py:6: [hint_d] (benchmark, field) with the primary metric (first in the metrics list) as gold_metric.
+agent_eval/registry/generate_gold_metrics.py:7: [hint_d] The agent is scored against this primary metric in selection_accuracy_scorer.
+agent_eval/registry/generate_gold_metrics.py:12: [hint_d] Re-run only if benchmarks.json changes or you add new benchmark IDs.
+agent_eval/registry/generate_gold_metrics.py:21: [hint_d] BENCHMARK_IDS = ["5", "6", "7", "10", "11"]
+agent_eval/registry/generate_gold_metrics.py:23: [hint_d] BENCHMARKS_FILE = Path(__file__).resolve().parents[2] / "inputs" / "benchmarks.json"
+agent_eval/registry/generate_gold_metrics.py:25: [hint_d] FIELDNAMES = ["benchmark_id", "benchmark_name", "field_name", "field_type", "gold_metric", "all_metrics"]
+agent_eval/registry/generate_gold_metrics.py:29: [hint_d] """Read benchmarks.json and write one gold_metrics.csv row per (benchmark, field)."""
+agent_eval/registry/generate_gold_metrics.py:30: [hint_d] with open(BENCHMARKS_FILE) as f:
+agent_eval/registry/generate_gold_metrics.py:31: [hint_d] benchmarks = json.load(f)
+agent_eval/registry/generate_gold_metrics.py:34: [hint_d] for bid in BENCHMARK_IDS:
+agent_eval/registry/generate_gold_metrics.py:35: [hint_d] bm = benchmarks.get(bid)
+agent_eval/registry/generate_gold_metrics.py:37: [hint_d] print(f"Warning: benchmark {bid} not found in {BENCHMARKS_FILE}")
+agent_eval/registry/generate_gold_metrics.py:41: [hint_d] print(f"Warning: benchmark {bid} ({bm.get('task_name')}) has no ground_truth block — skipping")
+agent_eval/registry/generate_gold_metrics.py:46: [hint_d] "benchmark_id": bid,
+agent_eval/registry/generate_gold_metrics.py:47: [hint_d] "benchmark_name": bm.get("task_name", ""),
+agent_eval/registry/generate_gold_metrics.py:60: [hint_d] print(f"{'benchmark_id':<14} {'benchmark_name':<20} {'field_name':<28} {'gold_metric'}")
+agent_eval/registry/generate_gold_metrics.py:63: [hint_d] print(f"{r['benchmark_id']:<14} {r['benchmark_name']:<20} {r['field_name']:<28} {r['gold_metric']}")
+agent_eval/registry/mapping.py:5: [hint_d] One row = one evaluation job = one existing llm_output judged by one agent/judge
+agent_eval/registry/mapping.py:26: [hint_d] "eval_id", "task_id", "run_id", "benchmark_id", "model_id",
+agent_eval/registry/mapping.py:31: [hint_d] "task_id", "run_id", "benchmark_id", "model_id",
+agent_eval/registry/mapping.py:41: [hint_d] `outputs`: dicts with task_id/run_id/benchmark_id/model_id (as from
+agent_eval/registry/mapping.py:51: [hint_d] "benchmark_id": str(o["benchmark_id"]),
+agent_eval/registry/mapping.py:85: [hint_d] key: str = "benchmark_id",
+agent_eval/registry/mapping.py:106: [hint_d] OUTPUT_FIELDS = ["task_id", "run_id", "benchmark_id", "model_id"]
+agent_eval/registry/mapping.py:130: [hint_d] strat_key: str = "benchmark_id",
+agent_eval/registry/mapping.py:137: [hint_d] of outputs, balanced across benchmarks. Returns all rows if k_outputs is None
+agent_eval/reporting/integrity.py:25: [hint_d] # evaluation, the date-fix task saves a correction. A run uses exactly one of them,
+agent_eval/reporting/integrity.py:27: [hint_d] SAVE_TOOLS = frozenset({"save_evaluation", "save_correction"})
+agent_eval/reporting/integrity.py:30: [hint_d] def extract_saved_evaluation(
+agent_eval/reporting/integrity.py:74: [hint_d] _, attempts = extract_saved_evaluation(messages, tool_name)
+agent_eval/reporting/integrity.py:92: [hint_d] saves, _ = extract_saved_evaluation(messages)
+agent_eval/reporting/integrity.py:94: [hint_d] return {"consistent": None, "missing": [], "note": "no save_evaluation found"}
+agent_eval/reporting/integrity.py:97: [hint_d] for fe in saves[0].get("field_evaluations", []):
+agent_eval/reporting/integrity.py:144: [hint_d] # Success = the evaluation was saved (>=1 successful save) and the run answered.
+agent_eval/reporting/observability.py:9: [hint_a] cache + request-queue signals. GPU SM% and RAM come from the nvidia-smi
+agent_eval/reporting/observability.py:10: [slurm_ident] sidecar in the SLURM job, joined later by timestamp — they cannot be read
+agent_eval/reporting/observability.py:77: [hint_c] def preview_text(text: Any, max_chars: int = 1200) -> str:
+agent_eval/reporting/observability.py:308: [hint_a] """RSS of THIS (client) process in MB. NOT GPU RAM — that comes from nvidia-smi."""
+agent_eval/reporting/observability.py:374: [hint_d] metrics endpoint can't break an evaluation run.
+agent_eval/reporting/scorers.py:2: [hint_d] scorers.py — weave.Evaluation scorers (notebook cell a0bad0e1, unchanged logic).
+agent_eval/reporting/scorers.py:17: [hint_d] from .integrity import METRIC_TOOLS, check_score_consistency, extract_saved_evaluation, save_outcome
+agent_eval/reporting/scorers.py:24: [hint_d] """Load the gold field_type keyed by (benchmark_id, field_name). {} if missing.
+agent_eval/reporting/scorers.py:26: [hint_d] With the composite consolidation, routing accuracy is graded against the
+agent_eval/reporting/scorers.py:37: [hint_b] # Fall back to gold_metric only if an older CSV lacks field_type.
+agent_eval/reporting/scorers.py:38: [hint_d] gold[(row["benchmark_id"], row["field_name"])] = (
+agent_eval/reporting/scorers.py:46: [hint_d] """Score whether the run saved an evaluation and answered (save success/count/failed)."""
+agent_eval/reporting/scorers.py:70: [hint_d] # new derived signals also surfaced per-row in the evaluation view
+agent_eval/reporting/scorers.py:91: [hint_d] def selection_accuracy_scorer(
+agent_eval/reporting/scorers.py:93: [hint_d] benchmark_id: Optional[Any] = None,
+agent_eval/reporting/scorers.py:105: [hint_d] if not gold or benchmark_id is None:
+agent_eval/reporting/scorers.py:108: [hint_d] saves, _ = extract_saved_evaluation(output.get("messages", []))
+agent_eval/reporting/scorers.py:112: [hint_d] field_evals = saves[0].get("field_evaluations", [])
+agent_eval/reporting/scorers.py:113: [hint_d] scoreable = [fe for fe in field_evals if (str(benchmark_id), fe.get("field")) in gold]
+agent_eval/reporting/scorers.py:119: [hint_d] if _chosen_field_type(fe) == gold[(str(benchmark_id), fe.get("field"))]
+agent_eval/reporting/scorers.py:122: [hint_d] "selection_accuracy": correct / len(scoreable),
+agent_eval/reporting/scorers.py:152: [hint_d] gold: dict[tuple[str, str], Any], benchmark_id: Any
+agent_eval/reporting/scorers.py:154: [hint_d] """The multiset of correct type-tools for a benchmark: evaluate_{field_type} per field."""
+agent_eval/reporting/scorers.py:158: [hint_d] if bid == str(benchmark_id)
+agent_eval/reporting/scorers.py:165: [hint_d] benchmark_id: Optional[Any] = None,
+agent_eval/reporting/scorers.py:172: [hint_d] order), and exactly one successful save_evaluation. Returns None until gold exists / the
+agent_eval/reporting/scorers.py:173: [hint_d] benchmark is graded. Complements selection_accuracy_scorer (declared field_type vs gold).
+agent_eval/reporting/scorers.py:177: [hint_d] if not gold or benchmark_id is None:
+agent_eval/reporting/scorers.py:179: [hint_d] expected = _expected_metric_multiset(gold, benchmark_id)
+agent_eval/reporting/scorers.py:181: [hint_d] return None  # benchmark has no gold fields
+agent_eval/reporting/scorers.py:188: [hint_d] n_save_ok = sum(1 for name, ok in outcomes if name == "save_evaluation" and ok)
+agent_eval/reporting/scorers.py:197: [hint_d] reasons.append(f"successful save_evaluation x{n_save_ok} (expected 1)")
+agent_eval/reporting/scorers.py:222: [hint_c] `fix_outcome` splits confirmations by whether they were actually right:
+agent_eval/reporting/scorers.py:223: [hint_c] "confirmed" is a recordable success, so an agent that blesses everything would
+agent_eval/reporting/scorers.py:231: [hint_d] saves, _ = extract_saved_evaluation(output.get("messages", []), tool_name="save_correction")
+agent_eval/reporting/scorers.py:247: [hint_c] elif action == "confirmed":
+agent_eval/reporting/scorers.py:248: [hint_c] outcome = "confirmed_correct" if matches else "confirmed_wrong"
+agent_eval/reporting/scorers.py:257: [hint_c] # The agent's own uncertainty flag: a row it answered but wants a human to confirm.
+agent_eval/reporting/sink.py:41: [hint_d] task_id, run_id, benchmark_id, model_id, weave_trace_url, ...). integrity is the
+agent_eval/reporting/sink.py:42: [hint_d] run_integrity_report dict; scores may carry e.g. selection_accuracy.
+agent_eval/reporting/sink.py:78: [hint_d] "benchmark_id": meta.get("benchmark_id"),
+agent_eval/reporting/sink.py:132: [hint_d] "selection_accuracy": (scores.get("selection_accuracy") or {}).get("selection_accuracy")
+agent_eval/reporting/sink.py:133: [hint_d] if isinstance(scores.get("selection_accuracy"), dict) else scores.get("selection_accuracy"),
+agent_eval/runtime/__init__.py:2: [hint_d] batch orchestrator that runs many evaluations with bounded concurrency (`runner`)."""
+agent_eval/runtime/agent.py:31: [MCP] from mcp import ClientSession
+agent_eval/runtime/agent.py:32: [MCP] from mcp.client.streamable_http import streamablehttp_client
+agent_eval/runtime/agent.py:98: [hint_d] base = wait_exponential(multiplier=0.5, min=0.5, max=30)(retry_state)
+agent_eval/runtime/agent.py:151: [hint_d] "get_task_output", "save_evaluation",
+agent_eval/runtime/agent.py:221: [hint_c] f"chars={len(text)}\n{obs.preview_text(text)}",
+agent_eval/runtime/agent.py:329: [hint_d] given, is stamped onto the agent's save_evaluation call so the verdict is keyed
+agent_eval/runtime/agent.py:346: [hint_d] steps_run = 0
+agent_eval/runtime/agent.py:426: [hint_c] obs.log(f"REASONING (<think>) step {step}", obs.preview_text(thinking_nim, 2000))
+agent_eval/runtime/agent.py:428: [hint_c] obs.log(f"REASONING (api) step {step}", obs.preview_text(str(thinking_api), 2000))
+agent_eval/runtime/agent.py:431: [hint_c] f"finish={choice.finish_reason}  elapsed={dt:.2f}s\n{obs.preview_text(visible)}",
+agent_eval/runtime/agent.py:447: [hint_b] # Do NOT fall back to args={} and call the tool anyway — that produced a
+agent_eval/runtime/runner.py:33: [hint_d] selection_accuracy_scorer,
+agent_eval/runtime/runner.py:93: [hint_d] async def discover_rows(mcp_url: str, benchmark_ids: list[str], limit: int) -> list[dict[str, Any]]:
+agent_eval/runtime/runner.py:97: [hint_d] for bid in benchmark_ids:
+agent_eval/runtime/runner.py:98: [hint_d] text = await call_mcp_tool("list_outputs", {"benchmark_id": bid, "limit": limit}, verbose=False)
+agent_eval/runtime/runner.py:104: [hint_d] "benchmark_id": it.get("benchmark_id", bid),
+agent_eval/runtime/runner.py:107: [hint_d] print(f"  benchmark {bid}: {len(listing.get('outputs', []))} outputs")
+agent_eval/runtime/runner.py:139: [hint_d] "benchmark_id": row["benchmark_id"], "model_id": row.get("model_id"),
+agent_eval/runtime/runner.py:180: [hint_d] sel = selection_accuracy_scorer(result, benchmark_id=row["benchmark_id"], gold=gold)
+agent_eval/runtime/runner.py:181: [hint_d] path = routing_path_scorer(result, benchmark_id=row["benchmark_id"], gold=gold)
+agent_eval/runtime/runner.py:208: [hint_d] {"selection_accuracy": sel, "routing_path": path, "date_fix": fix})
+agent_eval/server.py:2: [MCP,hint_d] server.py — FastMCP server exposing metric-evaluation tools over HTTP.
+agent_eval/server.py:12: [hint_d] benchmark's declared type — that would defeat the point. Each composite runs the
+agent_eval/server.py:23: [MCP] from mcp.server.fastmcp import FastMCP
+agent_eval/server.py:28: [hint_d] save_agentic_evaluation,
+agent_eval/server.py:46: [MCP] mcp = FastMCP(
+agent_eval/server.py:78: [MCP] @mcp.tool()
+agent_eval/server.py:79: [hint_d] def list_outputs(benchmark_id: str | None = None, limit: int = 20) -> dict:
+agent_eval/server.py:84: [hint_d] benchmarks. A single task_id has multiple runs (run_id), so always carry both
+agent_eval/server.py:85: [hint_d] forward. Optionally filter to one benchmark_id. Use this first to discover
+agent_eval/server.py:89: [hint_d] return list_pending_outputs(benchmark_id=benchmark_id, limit=limit)
+agent_eval/server.py:95: [MCP] @mcp.tool()
+agent_eval/server.py:122: [MCP] @mcp.tool()
+agent_eval/server.py:123: [hint_d] def save_evaluation(
+agent_eval/server.py:125: [hint_d] benchmark_id: str,
+agent_eval/server.py:129: [hint_d] field_evaluations: list,
+agent_eval/server.py:134: [hint_d] Persist your evaluation of one model output to the agentic_evaluations
+agent_eval/server.py:142: [hint_d] in field_evaluations records one field's verdict, e.g.:
+agent_eval/server.py:152: [hint_d] return save_agentic_evaluation(
+agent_eval/server.py:154: [hint_d] benchmark_id=benchmark_id,
+agent_eval/server.py:158: [hint_d] field_evaluations=field_evaluations,
+agent_eval/server.py:163: [hint_d] logging.exception("save_evaluation failed")
+agent_eval/server.py:168: [hint_d] #  Date-fix tools — a SEPARATE task from metric evaluation: repair tv_guide_date
+agent_eval/server.py:173: [MCP] @mcp.tool()
+agent_eval/server.py:179: [hint_d] benchmarks: `newspaper_date` (when the paper was published), `day_of_week`
+agent_eval/server.py:193: [MCP] @mcp.tool()
+agent_eval/server.py:216: [MCP] @mcp.tool()
+agent_eval/server.py:238: [hint_c] - "confirmed" — the date already followed from the other two values; repeat it
+agent_eval/server.py:251: [hint_c] This is independent of `action`: a corrected or confirmed row can still need review.
+agent_eval/server.py:276: [MCP] @mcp.tool()
+agent_eval/server.py:290: [MCP] @mcp.tool()
+agent_eval/server.py:305: [MCP] @mcp.tool()
+agent_eval/tests/test_agent.py:138: [hint_d] self.n = 0
+agent_eval/tests/test_agent.py:156: [hint_d] self.n = 0
+agent_eval/tests/test_agent.py:219: [hint_d] async def test_run_agent_stamps_eval_id_and_git_commit_on_save_evaluation(monkeypatch):
+agent_eval/tests/test_agent.py:221: [hint_d] session = FakeSession({"save_evaluation": '{"saved": true}'})
+agent_eval/tests/test_agent.py:235: [hint_d] _msg(tool_calls=[_tool_call("c1", "save_evaluation",
+agent_eval/tests/test_agent.py:236: [hint_d] '{"task_id": "2450", "field_evaluations": [{"f": 1}]}')]),
+agent_eval/tests/test_agent.py:250: [hint_d] assert name == "save_evaluation"
+agent_eval/tests/test_agent.py:347: [hint_d] "list_outputs", "get_task_output", "save_evaluation",
+agent_eval/tests/test_agent.py:390: [hint_d] assert names == {"get_task_output", "save_evaluation", "evaluate_raw_string",
+agent_eval/tests/test_build_dashboard.py:19: [hint_d] scores={"selection_accuracy": {"selection_accuracy": 1.0}}),
+agent_eval/tests/test_build_dashboard.py:24: [hint_d] scores={"selection_accuracy": {"selection_accuracy": 0.5}}),
+agent_eval/tests/test_build_dashboard.py:94: [hint_c] # extract the JSON between the data-script tags and confirm it parses back
+agent_eval/tests/test_build_dashboard.py:128: [hint_d] def _write_pathful_runs(base_dir, n=3):
+agent_eval/tests/test_build_dashboard.py:132: [hint_d] {"step": 3, "tool_calls": ["save_evaluation"]},
+agent_eval/tests/test_build_dashboard.py:146: [hint_d] sig = "get_task_output → evaluate_list → save_evaluation"
+agent_eval/tests/test_check_setup.py:134: [slurm_ident] def test_batch_mode_requires_slurm(tmp_path):
+agent_eval/tests/test_check_setup.py:147: [SLURM] assert any(check.name == "command sbatch" and not check.ok for check in checks)
+agent_eval/tests/test_cli.py:28: [hint_d] def test_benchmarks_and_flags():
+agent_eval/tests/test_cli.py:31: [hint_d] "--benchmarks", "5,6,7", "--concurrency", "4", "--no-weave", "--no-sink",
+agent_eval/tests/test_cli.py:34: [hint_d] assert args.benchmarks == "5,6,7"
+agent_eval/tests/test_cli.py:59: [hint_d] [{"task_id": "2450", "run_id": 0, "benchmark_id": "5", "model_id": "1"},
+agent_eval/tests/test_cli.py:60: [hint_d] {"task_id": "2451", "run_id": None, "benchmark_id": "7", "model_id": "1"}],
+agent_eval/tests/test_cli.py:73: [hint_d] assert work[0]["benchmark_id"] == "7"
+agent_eval/tests/test_dashboard_review_feedback.py:43: [hint_d] "type-tool", "field_type", "save_evaluation", "prompt_name", "max_steps",
+agent_eval/tests/test_date_fix.py:156: [hint_c] def test_confirmed_right_and_confirmed_wrong_are_distinguished():
+agent_eval/tests/test_date_fix.py:157: [hint_c] """A blanket 'confirmed' must not look like success — otherwise an agent that
+agent_eval/tests/test_date_fix.py:159: [hint_c] ok = scorers.date_fix_scorer(correction_run("confirmed", "April 29, 2010"),
+agent_eval/tests/test_date_fix.py:161: [hint_c] assert ok["fix_outcome"] == "confirmed_correct"
+agent_eval/tests/test_date_fix.py:162: [hint_c] rubber_stamp = scorers.date_fix_scorer(correction_run("confirmed", "April 25, 2010"),
+agent_eval/tests/test_date_fix.py:164: [hint_c] assert rubber_stamp["fix_outcome"] == "confirmed_wrong"
+agent_eval/tests/test_date_fix.py:198: [hint_d] def test_save_evaluation_calls_do_not_count_as_corrections():
+agent_eval/tests/test_date_fix.py:199: [hint_d] run = correction_run("corrected", "2010-04-29", tool="save_evaluation")
+agent_eval/tests/test_date_fix.py:230: [hint_d] "1": {"task_id": "n1", "run_id": 0, "benchmark_id": "1", "model_id": "16",
+agent_eval/tests/test_date_fix.py:232: [hint_d] "2": {"task_id": "n2", "run_id": 0, "benchmark_id": "2", "model_id": "16",
+agent_eval/tests/test_date_fix.py:234: [hint_d] "3": {"task_id": "n3", "run_id": 0, "benchmark_id": "3", "model_id": "16",
+agent_eval/tests/test_date_fix.py:257: [hint_d] "1": {"task_id": "n1", "run_id": 0, "benchmark_id": "1", "model_id": "16",
+agent_eval/tests/test_date_fix.py:259: [hint_d] "3": {"task_id": "n3", "run_id": 0, "benchmark_id": "3", "model_id": "16",
+agent_eval/tests/test_integrity.py:22: [hint_d] return json.dumps({"field_evaluations": [{"field": field, "metric": metric, "scores": scores}]})
+agent_eval/tests/test_integrity.py:25: [hint_d] def test_extract_saved_evaluation_counts():
+agent_eval/tests/test_integrity.py:28: [hint_d] assistant(("c2", "save_evaluation", save_args("f", "evaluate_raw_string", {"composite_score": 1.0}))),
+agent_eval/tests/test_integrity.py:30: [hint_d] saves, count = integrity.extract_saved_evaluation(msgs)
+agent_eval/tests/test_integrity.py:32: [hint_d] assert saves[0]["field_evaluations"][0]["metric"] == "evaluate_raw_string"
+agent_eval/tests/test_integrity.py:38: [hint_d] tool_result("evaluate_extracted_string", '{"composite_score": 1.0, "null_accuracy": 1.0}', "c1"),
+agent_eval/tests/test_integrity.py:39: [hint_d] assistant(("c2", "save_evaluation", save_args("f", "evaluate_extracted_string", {"composite_score": 1.0}))),
+agent_eval/tests/test_integrity.py:51: [hint_d] assistant(("c2", "save_evaluation", save_args("f", "evaluate_extracted_string", {"composite_score": 0.99}))),
+agent_eval/tests/test_integrity.py:84: [hint_d] tool_result("evaluate_extracted_string", '{"composite_score": 1.0, "null_accuracy": 1.0}', "c1"),
+agent_eval/tests/test_integrity.py:85: [hint_d] assistant(("c2", "save_evaluation", save_args("f", "evaluate_extracted_string", {"composite_score": 1.0}))),
+agent_eval/tests/test_integrity.py:99: [hint_d] assistant(("c1", "save_evaluation", save_args("f", "evaluate_raw_string", {"composite_score": 1.0}))),
+agent_eval/tests/test_integrity.py:100: [hint_d] tool_result("save_evaluation", '{"error": "db down", "saved": false}', "c1"),
+agent_eval/tests/test_integrity.py:101: [hint_d] assistant(("c2", "save_evaluation", save_args("f", "evaluate_raw_string", {"composite_score": 1.0}))),
+agent_eval/tests/test_integrity.py:102: [hint_d] tool_result("save_evaluation", '{"saved": true, "n_fields": 1}', "c2"),
+agent_eval/tests/test_integrity.py:112: [hint_d] assistant(("c1", "save_evaluation", save_args("f", "evaluate_raw_string", {"composite_score": 1.0}))),
+agent_eval/tests/test_integrity.py:113: [hint_d] tool_result("save_evaluation", '{"saved": true}', "c1"),
+agent_eval/tests/test_integrity.py:114: [hint_d] assistant(("c2", "save_evaluation", save_args("f", "evaluate_raw_string", {"composite_score": 1.0}))),
+agent_eval/tests/test_integrity.py:115: [hint_d] tool_result("save_evaluation", '{"saved": true}', "c2"),
+agent_eval/tests/test_integrity.py:124: [hint_d] assistant(("c1", "save_evaluation", save_args("f", "evaluate_raw_string", {"composite_score": 1.0}))),
+agent_eval/tests/test_integrity.py:125: [hint_d] tool_result("save_evaluation", '{"error": "db down", "saved": false}', "c1"),
+agent_eval/tests/test_mapping.py:7: [hint_d] {"task_id": "2450", "run_id": 0, "benchmark_id": "5", "model_id": "1"},
+agent_eval/tests/test_mapping.py:8: [hint_d] {"task_id": "2451", "run_id": None, "benchmark_id": "7", "model_id": "1"},
+agent_eval/tests/test_mapping.py:26: [hint_d] # 6 outputs across 2 benchmarks, each crossed with 3 judges = 18 rows.
+agent_eval/tests/test_mapping.py:28: [hint_d] "benchmark_id": ("5" if i % 2 else "7"), "model_id": "1"} for i in range(6)]
+agent_eval/tests/test_mapping.py:75: [hint_d] outs = [{"task_id": str(i), "run_id": 0, "benchmark_id": "5", "model_id": "1"} for i in range(5)]
+agent_eval/tests/test_mapping.py:109: [hint_d] [{"task_id": "2452", "run_id": 0, "benchmark_id": "11", "model_id": "1"}], JUDGE)
+agent_eval/tests/test_mapping.py:116: [hint_d] [{"task_id": str(i), "run_id": 0, "benchmark_id": ("5" if i % 2 else "7"), "model_id": "1"}
+agent_eval/tests/test_mapping.py:122: [hint_d] assert {r["benchmark_id"] for r in s1} == {"5", "7"}             # both strata present
+agent_eval/tests/test_mapping.py:137: [hint_d] [{"task_id": "2452", "run_id": 5, "benchmark_id": "11", "model_id": "1"}], JUDGE))
+agent_eval/tests/test_observability.py:75: [hint_d] {"tool_calls": ["null_accuracy", "levenshtein"]},
+agent_eval/tests/test_observability.py:76: [hint_d] {"tool_calls": ["save_evaluation"]},
+agent_eval/tests/test_observability.py:80: [hint_d] "get_task_output", "null_accuracy", "levenshtein", "save_evaluation",
+agent_eval/tests/test_observability.py:93: [hint_d] {"step": 2, "thinking_nim": None, "thinking_api": None, "tool_calls": ["save_evaluation"]},
+agent_eval/tests/test_queries.py:14: [hint_d] scores={"selection_accuracy": {"selection_accuracy": 1.0}}),
+agent_eval/tests/test_queries.py:17: [hint_d] scores={"selection_accuracy": {"selection_accuracy": 0.5}}),
+agent_eval/tests/test_queries.py:20: [hint_d] scores={"selection_accuracy": {"selection_accuracy": 1.0}}),
+agent_eval/tests/test_runner.py:15: [hint_d] "5": '{"outputs": [{"task_id": "2450", "run_id": 0, "benchmark_id": "5", "model_id": "1"}]}',
+agent_eval/tests/test_runner.py:16: [hint_d] "6": '{"outputs": [{"task_id": "3780", "run_id": null, "benchmark_id": "6", "model_id": "1"}]}',
+agent_eval/tests/test_runner.py:20: [hint_d] return listings[arguments["benchmark_id"]]
+agent_eval/tests/test_runner.py:28: [hint_d] assert rows[1]["run_id"] is None  # benchmark 6 has no run_id
+agent_eval/tests/test_runner.py:48: [hint_d] rows = [{"task_id": str(i), "run_id": 0, "benchmark_id": "5"} for i in range(6)]
+agent_eval/tests/test_scorers.py:1: [hint_d] """Tests for eval.scorers — the four weave.Evaluation scorers."""
+agent_eval/tests/test_scorers.py:17: [hint_d] return json.dumps({"field_evaluations": [{"field": field, "metric": metric, "scores": scores}]})
+agent_eval/tests/test_scorers.py:21: [hint_d] msgs = [assistant(("c2", "save_evaluation", save_args(field, metric, {metric: 1.0})))]
+agent_eval/tests/test_scorers.py:50: [hint_d] def test_selection_accuracy_correct_routing_from_tool_name():
+agent_eval/tests/test_scorers.py:54: [hint_d] res = scorers.selection_accuracy_scorer(out, benchmark_id="5", gold=gold)
+agent_eval/tests/test_scorers.py:55: [hint_d] assert res["selection_accuracy"] == 1.0
+agent_eval/tests/test_scorers.py:59: [hint_d] def test_selection_accuracy_wrong_routing():
+agent_eval/tests/test_scorers.py:62: [hint_d] res = scorers.selection_accuracy_scorer(out, benchmark_id="5", gold=gold)
+agent_eval/tests/test_scorers.py:63: [hint_d] assert res["selection_accuracy"] == 0.0
+agent_eval/tests/test_scorers.py:66: [hint_d] def test_selection_accuracy_uses_explicit_field_type():
+agent_eval/tests/test_scorers.py:67: [hint_d] # An explicit field_type on the field_evaluation wins over the tool name.
+agent_eval/tests/test_scorers.py:69: [hint_d] args = json.dumps({"field_evaluations": [
+agent_eval/tests/test_scorers.py:73: [hint_d] out = {"messages": [assistant(("c2", "save_evaluation", args))], "stopped_reason": "answered"}
+agent_eval/tests/test_scorers.py:74: [hint_d] res = scorers.selection_accuracy_scorer(out, benchmark_id="7", gold=gold)
+agent_eval/tests/test_scorers.py:75: [hint_d] assert res["selection_accuracy"] == 1.0
+agent_eval/tests/test_scorers.py:78: [hint_d] def test_selection_accuracy_none_without_gold():
+agent_eval/tests/test_scorers.py:80: [hint_d] assert scorers.selection_accuracy_scorer(out, benchmark_id="5", gold={}) is None
+agent_eval/tests/test_scorers.py:90: [hint_d] "benchmark_id,benchmark_name,field_name,field_type,gold_metric,all_metrics\n"
+agent_eval/tests/test_scorers.py:120: [hint_d] ("c3", "save_evaluation", _OK))
+agent_eval/tests/test_scorers.py:121: [hint_d] assert scorers.routing_path_scorer(out, benchmark_id="5", gold=GOLD5)["routing_path_correct"] is True
+agent_eval/tests/test_scorers.py:127: [hint_d] ("c5", "save_evaluation", _OK))
+agent_eval/tests/test_scorers.py:128: [hint_d] assert scorers.routing_path_scorer(out, benchmark_id="7", gold=GOLD7)["routing_path_correct"] is True
+agent_eval/tests/test_scorers.py:133: [hint_d] ("c3", "evaluate_list", _OK), ("c4", "save_evaluation", _OK))
+agent_eval/tests/test_scorers.py:134: [hint_d] res = scorers.routing_path_scorer(out, benchmark_id="5", gold=GOLD5)
+agent_eval/tests/test_scorers.py:140: [hint_d] ("c3", "evaluate_extracted_string", _OK), ("c4", "save_evaluation", _OK))
+agent_eval/tests/test_scorers.py:141: [hint_d] assert scorers.routing_path_scorer(out, benchmark_id="7", gold=GOLD7)["routing_path_correct"] is False
+agent_eval/tests/test_scorers.py:146: [hint_d] ("c2", "evaluate_raw_string", _OK), ("c3", "save_evaluation", _OK))
+agent_eval/tests/test_scorers.py:147: [hint_d] res = scorers.routing_path_scorer(out, benchmark_id="5", gold=GOLD5)
+agent_eval/tests/test_scorers.py:154: [hint_d] ("c3", "evaluate_raw_string", _OK), ("c4", "save_evaluation", _OK))
+agent_eval/tests/test_scorers.py:155: [hint_d] assert scorers.routing_path_scorer(out, benchmark_id="5", gold=GOLD5)["routing_path_correct"] is True
+agent_eval/tests/test_scorers.py:160: [hint_d] assert scorers.routing_path_scorer(out, benchmark_id="5", gold={}) is None
+agent_eval/tests/test_sink.py:17: [hint_d] "tool_calls_by_name": {"get_task_output": 1, "evaluate_raw_string": 2, "save_evaluation": 1},
+agent_eval/tests/test_sink.py:34: [hint_d] "task_id": "2450", "run_id": 0, "benchmark_id": "5", "model_id": "1",
+agent_eval/tests/test_sink.py:51: [hint_d] scores={"selection_accuracy": {"selection_accuracy": 1.0}},
+agent_eval/tests/test_sink.py:61: [hint_d] assert row["selection_accuracy"] == 1.0
+agent_eval/tests/test_sink.py:72: [hint_d] {"step": 2, "thinking_nim": None, "tool_calls": ["save_evaluation"]},
+agent_eval/tests/test_sink.py:96: [hint_d] {"tool_calls": ["save_evaluation"]},
+agent_eval/tests/test_sink.py:100: [hint_d] assert json.loads(row["tool_sequence_json"]) == ["get_task_output", "evaluate_raw_string", "save_evaluation"]
+agent_eval/tests/test_sink.py:118: [hint_d] def test_flatten_run_selection_accuracy_scalar_or_dict():
+agent_eval/tests/test_sink.py:119: [hint_d] row_scalar = sink.flatten_run(sample_result(), sample_meta(), scores={"selection_accuracy": 0.5})
+agent_eval/tests/test_sink.py:120: [hint_d] assert row_scalar["selection_accuracy"] == 0.5
+agent_eval/tests/test_tools.py:61: [hint_d] "benchmark_id": "5", "model_id": "1", "backend": "playground",
+agent_eval/tests/test_tools.py:62: [hint_d] "agent_model_key": 1, "prompt_key": 1, "selection_accuracy": 1.0}
+agent_eval/tests/test_tools.py:72: [hint_d] row = {"git_commit": "abc123", "task_id": "2450", "run_id": 3, "benchmark_id": "5",
+agent_eval/tests/test_tools.py:79: [hint_d] def test_save_agentic_evaluation_keys_on_eval_id_and_version(monkeypatch):
+agent_eval/tests/test_tools.py:82: [hint_d] tools.save_agentic_evaluation(task_id="2450", benchmark_id="5", model_id="1", run_id=3,
+agent_eval/tests/test_tools.py:83: [hint_d] image_id=None, field_evaluations=fe, eval_id=42, git_commit="abc123")
+agent_eval/tests/test_tools.py:90: [hint_d] def test_save_agentic_evaluation_falls_back_without_eval_id(monkeypatch):
+agent_eval/tests/test_tools.py:93: [hint_d] tools.save_agentic_evaluation(task_id="2450", benchmark_id="5", model_id="1", run_id=3,
+agent_eval/tests/test_tools.py:94: [hint_d] image_id=None, field_evaluations=fe, git_commit="abc123")
+agent_eval/tests/test_tools.py:96: [hint_d] assert filter_key == {"task_id": "2450", "benchmark_id": "5", "model_id": "1",
+agent_eval/tests/test_tools.py:104: [hint_d] "benchmark_id": "5", "model_id": "1", "backend": "playground",
+agent_eval/tests/test_tools.py:116: [hint_d] "benchmark_id": "5", "model_id": "1", "backend": "playground",
+agent_eval/tests/test_tools.py:126: [hint_d] base = {"eval_id": 42, "task_id": "2450", "run_id": 3, "benchmark_id": "5", "model_id": "1",
+agent_eval/tests/test_tools.py:128: [hint_d] tools.save_run_row({**base, "git_commit": "v1", "selection_accuracy": 0.0})
+agent_eval/tests/test_tools.py:129: [hint_d] tools.save_run_row({**base, "git_commit": "v2", "selection_accuracy": 1.0})
+agent_eval/tools.py:2: [hint_d] tools.py — Business-logic layer for the agentic metric-evaluation MCP server.
+agent_eval/tools.py:5: [MCP] access, input validation, and the metric calculators. The FastMCP server
+agent_eval/tools.py:11: [hint_d] * fetch_evaluable_output deliberately strips the benchmark spec's declared
+agent_eval/tools.py:15: [hint_d] * Output shapes seen in llm_outputs: a single-field benchmark stores a bare
+agent_eval/tools.py:16: [hint_d] value (e.g. "News 8 Austin"); a multi-field/structured benchmark stores a
+agent_eval/tools.py:45: [hint_d] null_accuracy,
+agent_eval/tools.py:73: [hint_d] "null_accuracy": null_accuracy,
+agent_eval/tools.py:102: [hint_d] BENCHMARKS_COLL = "benchmarks"
+agent_eval/tools.py:104: [hint_d] AGENTIC_EVAL_COLL = "agentic_evaluations"
+agent_eval/tools.py:107: [hint_d] # collections (llm_outputs / unified_evaluations) are never modified.
+agent_eval/tools.py:110: [hint_d] # Identity of one run row = one output (task/run/benchmark/model_under_test) judged
+agent_eval/tools.py:114: [hint_d] "task_id", "run_id", "benchmark_id", "model_id",
+agent_eval/tools.py:118: [hint_d] # Only benchmarks 4–12 carry a `ground_truth` block, so only those are evaluable.
+agent_eval/tools.py:119: [hint_d] EVALUABLE_BENCHMARK_IDS = [str(i) for i in range(4, 13)]
+agent_eval/tools.py:135: [hint_d] Idempotent indexes on the agentic_evaluations collection.
+agent_eval/tools.py:140: [hint_d] (task_id, benchmark_id, model_id, run_id) forced one doc per output and collapsed
+agent_eval/tools.py:152: [hint_d] for name in ("task_id_1_benchmark_id_1_model_id_1_run_id_1", "eval_id_1"):
+agent_eval/tools.py:159: [hint_d] coll.create_index([("task_id", 1), ("benchmark_id", 1), ("model_id", 1), ("run_id", 1)])
+agent_eval/tools.py:167: [hint_d] def list_pending_outputs(benchmark_id: str | None = None, limit: int = 20) -> dict:
+agent_eval/tools.py:170: [hint_d] evaluable benchmark). This is the discovery tool the agent/notebook iterates
+agent_eval/tools.py:180: [hint_d] if benchmark_id is not None:
+agent_eval/tools.py:181: [hint_d] bid = str(benchmark_id)
+agent_eval/tools.py:182: [hint_d] if bid not in EVALUABLE_BENCHMARK_IDS:
+agent_eval/tools.py:184: [hint_d] "error": f"benchmark_id {bid} is not evaluable (no ground_truth). "
+agent_eval/tools.py:185: [hint_d] f"Evaluable: {EVALUABLE_BENCHMARK_IDS}",
+agent_eval/tools.py:191: [hint_d] bench_filter = {"$in": EVALUABLE_BENCHMARK_IDS}
+agent_eval/tools.py:194: [hint_d] query = {"benchmark_id": bench_filter, "status": "processed"}
+agent_eval/tools.py:197: [hint_d] {"task_id": 1, "run_id": 1, "benchmark_id": 1, "model_id": 1,
+agent_eval/tools.py:205: [hint_d] "benchmark_id": doc.get("benchmark_id"),
+agent_eval/tools.py:223: [hint_d] The benchmark spec's declared `type` and `metrics` are intentionally NOT
+agent_eval/tools.py:238: [hint_d] benchmark_id = str(doc.get("benchmark_id"))
+agent_eval/tools.py:241: [hint_d] benchmark_spec = db[BENCHMARKS_COLL].find_one({"_id": benchmark_id})
+agent_eval/tools.py:242: [hint_d] if benchmark_spec is None:
+agent_eval/tools.py:243: [hint_d] return {"error": f"benchmark {benchmark_id} not found", "fields": []}
+agent_eval/tools.py:245: [hint_d] gt_spec = benchmark_spec.get("ground_truth")
+agent_eval/tools.py:248: [hint_d] "error": f"benchmark {benchmark_id} has no ground_truth block "
+agent_eval/tools.py:249: [hint_d] f"(not an evaluable benchmark)",
+agent_eval/tools.py:257: [hint_d] # Output is either a dict (multi-field/structured benchmark) or a bare
+agent_eval/tools.py:258: [hint_d] # value (single-field benchmark). Field values are always str or list.
+agent_eval/tools.py:270: [hint_d] predicted = None  # multi-field benchmark but output isn't structured
+agent_eval/tools.py:275: [hint_d] # keep [] — a genuine empty collection.) `type` is the benchmark's own declared
+agent_eval/tools.py:290: [hint_d] "benchmark_id": benchmark_id,
+agent_eval/tools.py:291: [hint_d] "benchmark_name": benchmark_spec.get("task_name"),
+agent_eval/tools.py:301: [hint_d] #  record a correction. A separate task from metric evaluation above — it repairs
+agent_eval/tools.py:302: [hint_d] #  benchmark-3 (tv_guide_date) outputs, which are DERIVED from benchmarks 1 and 2
+agent_eval/tools.py:306: [hint_d] # benchmark_id -> the field this task calls it. Fixed by the task, not configurable.
+agent_eval/tools.py:307: [hint_d] DATE_FIX_BENCHMARKS = {"1": "newspaper_date", "2": "day_of_week", "3": "tv_guide_date"}
+agent_eval/tools.py:421: [hint_d] the three related benchmarks.
+agent_eval/tools.py:442: [hint_d] # The three benchmarks are separate outputs by the same model for the same image/run.
+agent_eval/tools.py:447: [hint_d] "benchmark_id": {"$in": list(DATE_FIX_BENCHMARKS)},
+agent_eval/tools.py:449: [hint_d] answers = {DATE_FIX_BENCHMARKS[d["benchmark_id"]]: d.get("output") for d in siblings
+agent_eval/tools.py:450: [hint_d] if d.get("benchmark_id") in DATE_FIX_BENCHMARKS}
+agent_eval/tools.py:452: [hint_d] missing = [f for f in DATE_FIX_BENCHMARKS.values() if f not in answers]
+agent_eval/tools.py:506: [hint_c] - "confirmed"  — tv_guide_date was already right; final_value repeats it
+agent_eval/tools.py:512: [hint_d] llm_outputs or unified_evaluations is ever modified.
+agent_eval/tools.py:516: [hint_c] "needs_review", or when the values were odd enough that a person should confirm.
+agent_eval/tools.py:517: [hint_c] This is separate from `action`: a corrected OR confirmed row can still want review.
+agent_eval/tools.py:521: [hint_c] valid = ("corrected", "confirmed", "abstained")
+agent_eval/tools.py:561: [hint_d] def save_agentic_evaluation(
+agent_eval/tools.py:563: [hint_d] benchmark_id: str,
+agent_eval/tools.py:567: [hint_d] field_evaluations: list,
+agent_eval/tools.py:572: [hint_d] Upsert one agentic evaluation into the agentic_evaluations collection.
+agent_eval/tools.py:578: [hint_d] eval_id (discovery/dev) it falls back to (task_id, benchmark_id, model_id, run_id,
+agent_eval/tools.py:581: [hint_d] `field_evaluations` is the agent's record of the type-tool it routed to, e.g.
+agent_eval/tools.py:589: [hint_d] if not isinstance(field_evaluations, list) or not field_evaluations:
+agent_eval/tools.py:590: [hint_d] return {"error": "field_evaluations must be a non-empty list", "saved": False}
+agent_eval/tools.py:598: [hint_d] else {"task_id": task_id, "benchmark_id": str(benchmark_id),
+agent_eval/tools.py:605: [hint_d] "benchmark_id": str(benchmark_id),
+agent_eval/tools.py:609: [hint_d] "field_evaluations": field_evaluations,
+agent_eval/tools.py:619: [hint_d] "n_fields": len(field_evaluations),
+agent_eval/tools.py:627: [hint_d] (perf, tokens, save_success, selection_accuracy, weave_trace_url, ...). Keyed on
+agent_eval/tools.py:629: [hint_d] agentic_evaluations plus the code_version — else the RUN_KEY_FIELDS composite +
+analysis/build_dashboard.py:48: [hint_d] "eval_id", "task_id", "run_id", "benchmark_id", "model_id",
+analysis/build_dashboard.py:59: [hint_d] "save_success", "save_count", "save_failed", "score_consistent", "selection_accuracy",
+analysis/build_dashboard.py:73: [hint_d] {"id": "metric-identified", "term": "Metric identified — selection_accuracy", "def": "Whether the agent said it chose the right way to check each answer."},
+analysis/build_dashboard.py:74: [hint_c] {"id": "misrouted", "term": "Misrouted (paths table)", "def": "Runs where the agent chose the wrong way to check an answer. These are confirmed mistakes, not missing results."},
+analysis/build_dashboard.py:146: [hint_d] "You explain, in ONE concise sentence, why an evaluation agent took a "
+analysis/build_date_fix_demo.py:41: [hint_c] {"key": "confirmed_correct", "label": "Confirmed", "icon": "=",
+analysis/build_date_fix_demo.py:66: [hint_c] if outcome in ("fixed_wrong", "confirmed_wrong", "no_action"):
+analysis/build_date_fix_demo.py:124: [hint_d] for doc in db["llm_outputs"].find({"benchmark_id": "3"},
+analysis/build_date_fix_demo.py:186: [hint_c] "confirmed": per_group_total(per_group, "confirmed_correct"),
+analysis/build_date_fix_demo.py:192: [hint_c] and r["display_outcome"] in ("fixed_correct", "confirmed_correct")),
+analysis/build_date_fix_demo.py:218: [hint_d] # What it cost to PRODUCE these answers originally, averaged over the whole benchmark
+analysis/build_date_fix_demo.py:220: [hint_d] agg = list(db["unified_evaluations"].aggregate([
+analysis/build_date_fix_demo.py:221: [hint_d] {"$match": {"benchmark_id": "3"}},
+analysis/export_runs.py:4: [slurm_ident] The "living" dashboard's cache step (tokenviz pattern): the self-rescheduling Slurm
+analysis/export_runs.py:5: [slurm_ident] refresh (agent_eval/scripts/refresh_dashboard.slurm) dumps the team-central
+analysis/queries.py:64: [hint_d] avg(selection_accuracy)          AS avg_selection_accuracy,
+analysis/sweep.py:12: [hint_d] --benchmarks 5,6,7 --limit 5 --concurrency 1,2,4
+analysis/sweep.py:54: [hint_d] p.add_argument("--benchmarks", default="5,6,7")
+analysis/sweep.py:72: [hint_d] benchmark_ids = [b.strip() for b in args.benchmarks.split(",") if b.strip()]
+analysis/sweep.py:74: [hint_d] rows = await discover_rows(args.mcp_url, benchmark_ids, args.limit)
+scripts/3_create_mapping.py:3: [hint_d] (1) finds all unique combinations of benchmarks, models, and images
+scripts/3_create_mapping.py:19: [hint_d] # Load JSON mapping files for images, benchmarks, and models
+scripts/3_create_mapping.py:29: [hint_d] benchmark_path = os.path.join(BASE_DIR, "inputs", "benchmarks.json")
+scripts/3_create_mapping.py:31: [hint_d] with open(benchmark_path, "r") as f:
+scripts/3_create_mapping.py:32: [hint_d] benchmarks = json.load(f)
+scripts/3_create_mapping.py:42: [hint_d] # Generate all combinations of benchmarks, models, and images
+scripts/3_create_mapping.py:46: [hint_d] for benchmark_id in benchmarks.keys():
+scripts/3_create_mapping.py:49: [hint_d] benchmark_name = benchmarks[benchmark_id]["task_name"]
+scripts/3_create_mapping.py:53: [hint_d] benchmark_id,
+scripts/3_create_mapping.py:54: [hint_d] benchmark_name,
+scripts/3_create_mapping.py:68: [hint_d] "benchmark_id",
+scripts/3_create_mapping.py:69: [hint_d] "benchmark_name",
+scripts/5_main.py:5: [hint_d] # - Load inputs (benchmark, model, and image) based on mapping
+scripts/5_main.py:59: [slurm_ident] help="task_id from inputs/mapping.csv (normally SLURM_ARRAY_TASK_ID)",
+scripts/5_main.py:81: [hint_d] benchmark_id: str) -> tuple[dict, list, str, str]:
+scripts/5_main.py:83: [hint_d] Builds pydantic and other prompt related model inputs based off of benchmark_id.
+scripts/5_main.py:92: [hint_d] benchmark_path = os.path.join(BASE_DIR, "inputs", "benchmarks.json")
+scripts/5_main.py:93: [hint_d] with open(benchmark_path, "r") as f:
+scripts/5_main.py:94: [hint_d] benchmarks = json.load(f)
+scripts/5_main.py:96: [hint_d] benchmark_name = benchmarks[benchmark_id]['task_name']
+scripts/5_main.py:97: [hint_d] SYSTEM_PROMPT = benchmarks[benchmark_id]['system_prompt']
+scripts/5_main.py:98: [hint_d] USER_PROMPT = benchmarks[benchmark_id]['user_prompt']
+scripts/5_main.py:99: [hint_d] properties = benchmarks[benchmark_id]['schema']['fields']
+scripts/5_main.py:114: [hint_d] benchmark_name: str, benchmark_id: str, model_id: str,
+scripts/5_main.py:215: [hint_d] output_dict["benchmark_name"] = benchmark_name
+scripts/5_main.py:216: [hint_d] output_dict["benchmark_id"] = benchmark_id
+scripts/5_main.py:270: [slurm_ident] run_number = 1  # future iteration: add this as a slurm script variable, have a default
+scripts/5_main.py:301: [hint_d] benchmark_id = str(selected_task['benchmark_id'].iloc[0])
+scripts/5_main.py:302: [hint_d] benchmark_name = str(selected_task['benchmark_name'].iloc[0])
+scripts/5_main.py:313: [hint_d] benchmark_id)
+scripts/5_main.py:321: [hint_d] benchmark_name, benchmark_id, model_id,
+scripts/6b_mongo_eval.py:2: [hint_d] pipeline.py — MongoDB evaluation pipeline with backfill + change stream.
+scripts/6b_mongo_eval.py:4: [hint_d] Connects the evaluator to MongoDB: reads task_results, joins with benchmarks
+scripts/6b_mongo_eval.py:5: [hint_d] and ground_truths, computes metrics, and writes to an evaluations collection.
+scripts/6b_mongo_eval.py:19: [hint_d] MONGO_DB   — Database name (default: tv_guide_benchmarks)
+scripts/6b_mongo_eval.py:63: [hint_d] BENCHMARKS_COLL = "benchmarks"
+scripts/6b_mongo_eval.py:65: [hint_d] EVALUATIONS_COLL = "evaluations"
+scripts/6b_mongo_eval.py:67: [hint_d] # Which benchmark IDs to evaluate
+scripts/6b_mongo_eval.py:68: [hint_d] BENCHMARK_IDS = [str(i) for i in range(4, 13)]
+scripts/6b_mongo_eval.py:89: [hint_d] db[TASK_RESULTS_COLL].create_index([("benchmark_id", 1), ("status", 1)])
+scripts/6b_mongo_eval.py:91: [hint_d] db[EVALUATIONS_COLL].create_index(
+scripts/6b_mongo_eval.py:92: [hint_d] [("task_id", 1), ("benchmark_id", 1), ("model_id", 1)],
+scripts/6b_mongo_eval.py:95: [hint_d] db[EVALUATIONS_COLL].create_index([("model_id", 1), ("benchmark_id", 1)])
+scripts/6b_mongo_eval.py:103: [hint_d] def seed_benchmarks(db, filepath: str = str(os.path.join(BASE_DIR, "inputs", "benchmarks.json"))):
+scripts/6b_mongo_eval.py:104: [hint_d] """Load enriched benchmarks into MongoDB."""
+scripts/6b_mongo_eval.py:106: [hint_d] benchmarks = json.load(f)
+scripts/6b_mongo_eval.py:109: [hint_d] for bid, spec in benchmarks.items():
+scripts/6b_mongo_eval.py:114: [hint_d] db[BENCHMARKS_COLL].delete_many({})  # drop existing records
+scripts/6b_mongo_eval.py:115: [hint_d] result = db[BENCHMARKS_COLL].bulk_write(ops)
+scripts/6b_mongo_eval.py:118: [hint_d] f"updated benchmarks."
+scripts/6b_mongo_eval.py:141: [hint_d] #  Core evaluation logic
+scripts/6b_mongo_eval.py:146: [hint_d] benchmarks_cache: dict,
+scripts/6b_mongo_eval.py:152: [hint_d] Returns an evaluation document ready for upsert, or None if data is missing.
+scripts/6b_mongo_eval.py:154: [hint_d] benchmark_id = task_result.get("benchmark_id")
+scripts/6b_mongo_eval.py:157: [hint_d] # Validate benchmark first (needed for output parsing below)
+scripts/6b_mongo_eval.py:158: [hint_d] if benchmark_id not in BENCHMARK_IDS:
+scripts/6b_mongo_eval.py:161: [hint_d] benchmark_spec = benchmarks_cache.get(benchmark_id)
+scripts/6b_mongo_eval.py:162: [hint_d] if benchmark_spec is None:
+scripts/6b_mongo_eval.py:163: [hint_d] logger.warning(f"Benchmark {benchmark_id} not found in cache. Skipping.")
+scripts/6b_mongo_eval.py:178: [hint_d] schema_fields = benchmark_spec.get("schema", {}).get("fields", {})
+scripts/6b_mongo_eval.py:188: [hint_d] f"benchmark expects {len(schema_fields)} fields, skipping."
+scripts/6b_mongo_eval.py:198: [hint_d] # Run evaluation
+scripts/6b_mongo_eval.py:199: [hint_d] eval_result = evaluate_task(model_output, gt_doc, benchmark_spec)
+scripts/6b_mongo_eval.py:201: [hint_d] # Build evaluation document
+scripts/6b_mongo_eval.py:205: [hint_d] "benchmark_id": benchmark_id,
+scripts/6b_mongo_eval.py:206: [hint_d] "benchmark_name": benchmark_spec.get("task_name"),
+scripts/6b_mongo_eval.py:225: [hint_d] """Evaluate all processed task_results for benchmark IDs 4–12."""
+scripts/6b_mongo_eval.py:229: [hint_d] benchmarks_cache = {
+scripts/6b_mongo_eval.py:230: [hint_d] doc["_id"]: doc for doc in db[BENCHMARKS_COLL].find()
+scripts/6b_mongo_eval.py:237: [hint_d] f"Loaded {len(benchmarks_cache)} benchmarks, "
+scripts/6b_mongo_eval.py:241: [hint_d] # Query all processed results for our benchmark range
+scripts/6b_mongo_eval.py:243: [hint_d] "benchmark_id": {"$in": BENCHMARK_IDS},
+scripts/6b_mongo_eval.py:254: [hint_d] task_result, benchmarks_cache, ground_truths_cache
+scripts/6b_mongo_eval.py:260: [hint_d] # Upsert keyed on (task_id, benchmark_id, model_id) to be idempotent
+scripts/6b_mongo_eval.py:263: [hint_d] "benchmark_id": eval_doc["benchmark_id"],
+scripts/6b_mongo_eval.py:271: [hint_d] db[EVALUATIONS_COLL].bulk_write(ops)
+scripts/6b_mongo_eval.py:273: [hint_d] logger.info(f"  ... flushed {evaluated} evaluations so far")
+scripts/6b_mongo_eval.py:277: [hint_d] db[EVALUATIONS_COLL].bulk_write(ops)
+scripts/6b_mongo_eval.py:294: [hint_d] benchmarks_cache = {
+scripts/6b_mongo_eval.py:295: [hint_d] doc["_id"]: doc for doc in db[BENCHMARKS_COLL].find()
+scripts/6b_mongo_eval.py:301: [hint_d] # Only watch for inserts and updates to relevant benchmarks
+scripts/6b_mongo_eval.py:310: [hint_d] "fullDocument.benchmark_id": {"$in": BENCHMARK_IDS},
+scripts/6b_mongo_eval.py:333: [hint_d] task_result, benchmarks_cache, ground_truths_cache
+scripts/6b_mongo_eval.py:341: [hint_d] "benchmark_id": eval_doc["benchmark_id"],
+scripts/6b_mongo_eval.py:344: [hint_d] db[EVALUATIONS_COLL].replace_one(
+scripts/6b_mongo_eval.py:349: [hint_d] f"(benchmark={eval_doc['benchmark_name']}, "
+scripts/6b_mongo_eval.py:364: [hint_d] description="OCR Benchmark Evaluation Pipeline"
+scripts/6b_mongo_eval.py:376: [hint_d] help="Seed benchmarks and ground_truths into MongoDB.",
+scripts/6b_mongo_eval.py:379: [hint_d] "--benchmarks-file", default=str(os.path.join(BASE_DIR, "inputs", "benchmarks.json")),
+scripts/6b_mongo_eval.py:380: [hint_d] help="Path to benchmarks JSON.",
+scripts/6b_mongo_eval.py:396: [hint_d] seed_benchmarks(db, args.benchmarks_file)
+scripts/7_compute_metrics.py:3: [hint_d] - Load ground_truth.csv and join based on image_id and benchmark_name
+scripts/7_compute_metrics.py:37: [hint_d] benchmarks: str) -> pd.DataFrame:
+scripts/7_compute_metrics.py:41: [hint_d] with open(benchmarks, "r") as f:
+scripts/7_compute_metrics.py:87: [hint_d] Returns new DataFrame that has original results_df data and a new ground_truth column on benchmark_name and image_id.
+scripts/7_compute_metrics.py:97: [hint_d] row['benchmark_name']),
+scripts/7_compute_metrics.py:98: [hint_d] axis=1)  # which column ground_truth comes from depends on benchmark_name
+scripts/7_compute_metrics.py:134: [hint_d] def compute_accuracy(row: pd.Series, benchmark_comparisons: dict) -> int:
+scripts/7_compute_metrics.py:136: [hint_d] Uses benchmark_comparison dictionary to calculate accuarcy based on benchmark_name.
+scripts/7_compute_metrics.py:138: [hint_d] benchmark = row['benchmark_name']  # identify benchmark of row
+scripts/7_compute_metrics.py:140: [hint_d] compare_fn = benchmark_comparisons.get(benchmark)
+scripts/7_compute_metrics.py:179: [hint_d] # use dictionary to define how each benchmark metric should be computed
+scripts/7_compute_metrics.py:181: [hint_d] benchmark_comparisons = {
+scripts/7_compute_metrics.py:190: [hint_d] # compute accuracy
+scripts/7_compute_metrics.py:192: [hint_d] merged_df['accuracy'] = merged_df.apply(
+scripts/7_compute_metrics.py:193: [hint_d] lambda row: compute_accuracy(row, benchmark_comparisons), axis=1
+scripts/check_setup.py:274: [SLURM] sbatch = command_path("sbatch")
+scripts/check_setup.py:277: [SLURM] "command sbatch",
+scripts/check_setup.py:278: [SLURM] sbatch is not None,
+scripts/check_setup.py:279: [SLURM] "available" if sbatch else "missing; batch mode requires a SLURM client",
+scripts/check_setup.py:337: [SLURM] help="also require the sbatch command used by SLURM launchers",
+scripts/evaluator.py:2: [hint_d] evaluator.py — Data-driven evaluation engine for OCR benchmark pipeline.
+scripts/evaluator.py:4: [hint_d] Metric functions are registered by type. The benchmark spec declares which
+scripts/evaluator.py:13: [hint_d] benchmark_spec=benchmarks["7"]
+scripts/evaluator.py:81: [hint_d] #  EXTRACTED STRING metrics  (null accuracy, Levenshtein, char-level F1)
+scripts/evaluator.py:84: [hint_d] def null_accuracy(predicted: Any, expected: Any) -> dict:
+scripts/evaluator.py:104: [hint_d] "null_accuracy": round(f1, 4),
+scripts/evaluator.py:315: [hint_d] "null_accuracy": null_accuracy,
+scripts/evaluator.py:352: [hint_d] """extracted_string composite: null_accuracy gates the content score.
+scripts/evaluator.py:358: [hint_d] components.update(null_accuracy(predicted, expected))
+scripts/evaluator.py:361: [hint_d] null_score = components.get("null_accuracy", 0.0)
+scripts/evaluator.py:402: [hint_b] fallback_metrics: list | None = None,
+scripts/evaluator.py:415: [hint_b] if fallback_metrics:
+scripts/evaluator.py:416: [hint_b] primary = fallback_metrics[0]
+scripts/evaluator.py:451: [hint_d] #  Main evaluation entry point
+scripts/evaluator.py:457: [hint_d] benchmark_spec: dict,
+scripts/evaluator.py:460: [hint_d] Evaluate a single task result against ground truth using the benchmark spec.
+scripts/evaluator.py:465: [hint_d] benchmark_spec:    The enriched benchmark spec (with typed ground_truth).
+scripts/evaluator.py:480: [hint_d] gt_spec = benchmark_spec.get("ground_truth", {})
+scripts/evaluator.py:530: [hint_d] # Override the score to be the max if we are evaluating the all_times_1 benchmark
+scripts/evaluator.py:531: [hint_d] task_name = benchmark_spec.get("task_name")

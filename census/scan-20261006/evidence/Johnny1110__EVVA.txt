@@ -1,0 +1,600 @@
+cmd/evva/main.go:119: [hint_b] // the persona from cfg.DefaultProfile (evva fallback), builds the persona
+cmd/evva/main.go:122: [hint_c] // owns the approval + question brokers. Skills/memory/registry load
+cmd/evva/main.go:156: [hint_c] // With a sink installed the agent emits KindApprovalNeeded /
+cmd/evva/main.go:216: [hint_c] // CLI mode has no interactive surface. The agent emits approval /
+cmd/evva/main.go:285: [hint_b] // the fallback event.Sink for `-no-tui` mode — a stable, scriptable text
+cmd/evva/main.go:289: [hint_c] // interactive surface, the sink resolves the agent's approval / question
+cmd/evva/main.go:341: [hint_c] case event.KindApprovalNeeded:
+cmd/evva/main.go:342: [hint_c] if e.ApprovalNeeded != nil && s.ctrl != nil {
+cmd/evva/main.go:343: [hint_c] fmt.Fprintf(os.Stderr, "evva: -no-tui denied %s — pass -permission-mode=bypass or add a rule to permissions.json\n", e.ApprovalNeeded.ToolName)
+cmd/evva/main.go:344: [hint_c] _ = s.ctrl.RespondPermission(e.ApprovalNeeded.RequestID, ui.PermissionDecision{
+cmd/evva/main.go:346: [hint_c] Reason:   "no interactive approval surface in -no-tui mode",
+cmd/evva/main.go:389: [hint_b] // styles instead; this is the plain-text fallback for `-no-tui`.
+cmd/evva/mcpserve.go:12: [MCP] mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
+cmd/evva/mcpserve.go:73: [MCP] Provider: mcpToolProvider(cfg),
+cmd/evva/mcpserve.go:106: [MCP] // mcpToolProvider builds one exposed tool by name from evva's own registry.
+cmd/evva/mcpserve.go:116: [MCP] func mcpToolProvider(cfg *config.Config) mcp.ToolProvider {
+cmd/evva/mcpserve_http.go:15: [MCP] mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
+cmd/evva/mcpserve_http.go:132: [hint_b] // Unlike the swarm webapi's bearer(), a ?token= query fallback is deliberately
+cmd/evva/mcpserve_http_test.go:14: [MCP] mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
+cmd/evva/mcpserve_test.go:16: [MCP] mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
+cmd/evva/mcpserve_test.go:140: [MCP] func TestMCPServeRefusesBadConfig(t *testing.T) {
+cmd/evva/mcpserve_test.go:186: [MCP] func TestMCPServeRejectsUnknownTransport(t *testing.T) {
+cmd/evva/service.go:53: [hint_d] // The backgrounded child re-enters this same path with EVVA_SERVICE_DAEMON=1 and
+cmd/evva/swarm.go:42: [hint_c] days, dryRun, args := extractVacuumFlags(args)
+cmd/evva/swarm.go:95: [hint_c] exitf(2, "usage: evva swarm vacuum <ref> [--days N] [--dry-run]")
+cmd/evva/swarm.go:97: [hint_c] err = swarmVacuum(os.Stdout, args[1], days, dryRun)
+cmd/evva/swarm.go:155: [hint_c] approval/question gates, composer, lifecycle keys. [member]
+cmd/evva/swarm.go:165: [hint_c] --dry-run          with 'vacuum', only report what would be cleared
+cmd/evva/swarm.go:179: [hint_c] // extractVacuumFlags pulls `--days <n>` (or `--days=n`) and `--dry-run` out of
+cmd/evva/swarm.go:182: [hint_c] func extractVacuumFlags(args []string) (days int, dryRun bool, rest []string) {
+cmd/evva/swarm.go:199: [hint_c] case a == "--dry-run":
+cmd/evva/swarm.go:200: [hint_c] dryRun = true
+cmd/evva/swarm.go:205: [hint_c] return days, dryRun, rest
+cmd/evva/swarm.go:401: [hint_c] func swarmVacuum(out io.Writer, ref string, days int, dryRun bool) error {
+cmd/evva/swarm.go:403: [hint_c] body := map[string]any{"days": days, "dry_run": dryRun}
+cmd/evva/swarm.go:408: [hint_c] if stats.DryRun {
+cmd/evva/swarm.go:416: [hint_c] if stats.DryRun && stats.Messages+stats.Tasks > 0 {
+cmd/evva/swarm.go:417: [hint_c] fmt.Fprintln(out, "run again without --dry-run to apply")
+cmd/evva/swarm_service_test.go:205: [hint_c] // TestSwarmVacuumClient (RP-16): the vacuum client POSTs {days, dry_run} with
+cmd/evva/swarm_service_test.go:223: [hint_c] DryRun bool `json:"dry_run"`
+cmd/evva/swarm_service_test.go:225: [hint_c] if err := json.NewDecoder(r.Body).Decode(&body); err != nil || body.Days != 7 || !body.DryRun {
+cmd/evva/swarm_service_test.go:230: [hint_c] _, _ = w.Write([]byte(`{"messages":3,"tasks":1,"days":7,"dryRun":true,"files":null}`))
+cmd/evva/swarm_service_test.go:248: [hint_c] !strings.Contains(out, "without --dry-run to apply") {
+cmd/evva/swarm_service_test.go:249: [hint_c] t.Fatalf("vacuum output = %q, want dry-run wording with the stub's counts", out)
+cmd/evva/swarm_service_test.go:252: [hint_c] days, dry, rest := extractVacuumFlags([]string{"vacuum", "--days=7", "team", "--dry-run"})
+examples/full-host/main.go:42: [hint_b] // 2. One call wires everything: persona resolution (evva fallback),
+examples/full-host/main.go:43: [hint_c] //    memory + skills, the permission store/mode, and the approval +
+examples/full-host/main.go:44: [hint_c] //    question brokers — all from config. WithSink routes approval /
+internal/agent/agent.go:137: [hint_b] // when EnableRepoMap is set, or its glob fallback) — main agent only, ""
+internal/agent/agent.go:211: [hint_c] // approval back-channel between the gate and the TUI. Both are
+internal/agent/agent.go:451: [hint_b] // nil — which makes resolveMainProfileWithExtra fall back to the cfg-GLOBAL catalog
+internal/agent/agent.go:519: [hint_b] // cfg-global fallback), so re-render now with the injected refs (RP-10-2). When
+internal/agent/agent.go:742: [hint_d] n = 1
+internal/agent/agent.go:988: [hint_b] // Fallbacks (the snapshot may have been written under a persona or
+internal/agent/agent.go:1015: [hint_b] "want", snap.Provider, "fallback", a.cfg.DefaultProvider.Name)
+internal/agent/agent.go:1020: [hint_b] fallback := provider.Models[0]
+internal/agent/agent.go:1022: [hint_b] "want", string(model), "provider", provider.Name, "fallback", string(fallback))
+internal/agent/agent.go:1023: [hint_b] model = fallback
+internal/agent/agent.go:1032: [hint_b] return fmt.Errorf("agent: resume fallback to evva failed: %w", err)
+internal/agent/agent.go:1439: [hint_c] // PermissionBroker exposes the shared approval back-channel.
+internal/agent/agent.go:1661: [hint_c] // RespondPermission forwards the user's approval choice from the TUI to
+internal/agent/agent.go:1715: [hint_c] r.Annotations[k] = question.Annotation{Notes: v.Notes, Preview: v.Preview}
+internal/agent/approval.go:22: [hint_c] //     hand-wiring buildApprovalEvent / SetOnRequest.
+internal/agent/approval.go:24: [hint_c] //     headless default for programmatic hosts with no approval surface).
+internal/agent/approval.go:40: [hint_c] permission.SetOnRequest(b, func(req permission.ApprovalRequest) {
+internal/agent/approval.go:41: [hint_c] a.sink.Emit(buildApprovalEvent(req))
+internal/agent/approval.go:45: [hint_c] permission.SetOnRequest(b, func(req permission.ApprovalRequest) {
+internal/agent/approval.go:48: [hint_c] Reason:   "no approval surface installed; pass a sink or agent.WithPermissionBroker",
+internal/agent/approval.go:70: [hint_c] // buildApprovalEvent converts a permission.ApprovalRequest into the
+internal/agent/approval.go:71: [hint_c] // KindApprovalNeeded event the UI subscribes to. AgentID is carried from the
+internal/agent/approval.go:74: [hint_c] func buildApprovalEvent(req permission.ApprovalRequest) event.Event {
+internal/agent/approval.go:85: [hint_c] Kind:    event.KindApprovalNeeded,
+internal/agent/approval.go:87: [hint_c] ApprovalNeeded: &event.ApprovalNeededPayload{
+internal/agent/approval.go:108: [hint_c] opts[j] = event.QuestionOption{Label: o.Label, Description: o.Description, Preview: o.Preview}
+internal/agent/attachments/attachments.go:16: [hint_d] // FULL_REMINDER_EVERY_N=5.
+internal/agent/attachments/attachments.go:53: [hint_d] FullReminderEveryN = 5
+internal/agent/attachments/attachments.go:207: [hint_c] Your plan is ready when you've addressed all ambiguities and it covers: what to change, which files to modify, what existing code to reuse (with file paths), and how to verify the changes. Call `+"`exit_plan_mode`"+` whe
+internal/agent/attachments/attachments.go:213: [hint_c] - Calling `+"`exit_plan_mode`"+` when the plan is ready for approval.
+internal/agent/attachments/attachments.go:215: [hint_c] **Important:** Use `+"`exit_plan_mode`"+` to request plan approval. Do NOT ask about plan approval via text or `+"`ask_user_question`"+`.`, planFileInfo(planFilePath, planExists))
+internal/agent/attachments/attachments.go:292: [hint_c] **Important:** Use `+"`ask_user_question`"+` ONLY to clarify requirements or choose between approaches. Use `+"`exit_plan_mode`"+` to request plan approval. Do NOT ask about plan approval in any other way — no text quest
+internal/agent/attachments/attachments.go:300: [hint_c] return fmt.Sprintf("Plan mode still active (see full instructions earlier in conversation). Read-only except plan file (%s). End turns with `ask_user_question` (for clarifications) or `exit_plan_mode` (for plan approval)
+internal/agent/compact_test.go:367: [hint_c] //     visually confirms the bar drop. Pre-compact totals are not preserved
+internal/agent/custom_tool_test.go:80: [hint_c] // after an approval timeout + reload, task_assign/send_message/etc. all returned
+internal/agent/dream.go:174: [hint_c] // autoDenyBroker denies every approval request without prompting. Installed
+internal/agent/dream.go:182: [hint_c] func (autoDenyBroker) Request(context.Context, permission.ApprovalRequest) (permission.Decision, error) {
+internal/agent/dream_test.go:13: [hint_c] // The dream agent's broker auto-denies any approval that reaches it — i.e. an
+internal/agent/dream_test.go:17: [hint_c] d, err := autoDenyBroker{}.Request(context.Background(), permission.ApprovalRequest{})
+internal/agent/mcp_wiring.go:51: [MCP] // MCPServers returns a UI-facing snapshot of every configured MCP server and
+internal/agent/mcp_wiring.go:54: [MCP] // into the public ui.MCPServerInfo so the ui package never sees pkg/mcp.
+internal/agent/mcp_wiring.go:56: [MCP] func (a *Agent) MCPServers() []ui.MCPServerInfo {
+internal/agent/mcp_wiring.go:65: [MCP] out := make([]ui.MCPServerInfo, 0, len(states))
+internal/agent/mcp_wiring.go:71: [MCP] out = append(out, ui.MCPServerInfo{
+internal/agent/memory_recall_test.go:71: [hint_b] // Same override, but no Anthropic key → fall back to the active provider's
+internal/agent/memory_recall_test.go:83: [hint_b] t.Errorf("uncredentialed override should fall back to active provider default; got (%s, %s)", p.Name, m)
+internal/agent/options.go:147: [hint_c] // WithPermissionBroker installs the approval back-channel. Same pattern
+internal/agent/output_style_profile_test.go:62: [hint_b] t.Error("unknown style name must fall back to the default (no overlay)")
+internal/agent/output_style_profile_test.go:65: [hint_b] t.Error("fallback prompt lost the doing-tasks doctrine")
+internal/agent/persist.go:66: [hint_c] FirstUserPrompt: session.FirstUserPromptPreview(a.session.GetMessages()),
+internal/agent/plan_mode_attachment_test.go:147: [hint_c] // reported: status bar stays on "plan" after exit_plan_mode approval).
+internal/agent/profiles.go:268: [hint_b] // error so callers (bootstrap fallback, the /profile picker) can surface
+internal/agent/repomap_wiring.go:20: [hint_b] // manager, or the glob fallback when no server is configured (A5), and cached
+internal/agent/repomap_wiring.go:38: [hint_b] lgr.Debug("repomap: LSP build failed, using fallback", "err", err)
+internal/agent/repomap_wiring.go:43: [hint_b] if m, err := repomap.BuildFallback(ctx, a.workdir, budget); err == nil {
+internal/agent/repomap_wiring.go:46: [hint_b] lgr.Debug("repomap: fallback build failed", "err", err)
+internal/agent/rewind.go:27: [hint_c] PromptPreview: r.PromptPreview,
+internal/agent/rewind.go:107: [hint_d] cutLen = 0
+internal/agent/skills.go:16: [hint_b] // Used both by Main() (when its skills arg is nil — sysprompt fallback)
+internal/agent/skills.go:17: [hint_b] // and by agent.New (when no registry was injected — SKILL tool fallback).
+internal/agent/skills_inject_test.go:108: [hint_b] t.Fatalf("precondition: pre-injection prompt should fall back to global; got:\n%s", prof.SystemPrompt)
+internal/agent/skills_inject_test.go:157: [hint_b] t.Error("empty injected registry must coerce skillRefs to a non-nil empty slice (suppresses global fallback)")
+internal/agent/state_machine.go:518: [hint_c] Content: "permission required but no approval broker is installed",
+internal/agent/state_machine.go:523: [hint_c] req := permission.ApprovalRequest{
+internal/agent/structured.go:13: [hint_b] // contract treat this as a soft failure and may retry or fall back.
+internal/agent/sysprompt/disk_tools_guide.go:81: [hint_c] tools.WF_TASK_VERIFY: "Judge a worker's recorded result: approve to complete the task and unblock dependents, reject to re-queue it for a fresh worker.",
+internal/agent/sysprompt/disk_tools_guide.go:86: [hint_c] tools.ENTER_PLAN_MODE: "Flip the session into a read-only planning stance before non-trivial implementation work; the user approves your plan before you write code.",
+internal/agent/sysprompt/disk_tools_guide.go:87: [hint_c] tools.EXIT_PLAN_MODE:  "Present the finished plan and ask the user to approve leaving the read-only planning stance.",
+internal/agent/sysprompt/fragments.go:118: [hint_c] - Tools are executed in a user-selected permission mode. When you attempt to call a tool that is not automatically allowed by the user's permission mode or permission settings, the user will be prompted so that they can 
+internal/agent/sysprompt/fragments.go:141: [hint_b] " - Don't add error handling, fallbacks, or validation for scenarios that can't happen. Trust internal code and framework guarantees. Only validate at system boundaries (user input, external APIs). Don't use feature flag
+internal/agent/sysprompt/fragments.go:143: [hint_c] " - Treat answering questions and performing actions as separate steps. When the user asks a question, describes a problem, or thinks out loud, the deliverable is your assessment — report findings and recommendations, an
+internal/agent/sysprompt/fragments.go:152: [hint_c] // " - Report outcomes faithfully: if tests fail, say so with the relevant output; if you did not run a verification step, say that rather than implying it succeeded. Never claim \"all tests pass\" when output shows fail
+internal/agent/sysprompt/fragments.go:161: [hint_c] // lift: tells the model to confirm destructive / shared-state actions and
+internal/agent/sysprompt/fragments.go:166: [hint_c] Carefully consider the reversibility and blast radius of actions. Generally you can freely take local, reversible actions like editing files or running tests. But for actions that are hard to reverse, affect shared syste
+internal/agent/sysprompt/fragments.go:168: [hint_c] Examples of the kind of risky actions that warrant user confirmation:
+internal/agent/sysprompt/fragments.go:404: [hint_b] func defaultIfBlank(s, fallback string) string {
+internal/agent/sysprompt/fragments.go:406: [hint_b] return fallback
+internal/agent/sysprompt/main_agent.go:139: [hint_c] "- For non-trivial implementation work (new features, architectural decisions, multi-file refactors, anything with multiple reasonable approaches), call `" + nameEnterPlanMode + "` BEFORE writing code. It flips the sessi
+internal/agent/sysprompt/main_agent.go:155: [hint_b] "Use `" + nameDaemonList + "` to enumerate active daemons (optional `kind` filter), `" + nameDaemonOutput + "` to read captured stdout/stderr or recent monitor events, and `" + nameDaemonStop + "` to terminate one by id.
+internal/agent/sysprompt/main_agent.go:177: [hint_c] "`" + nameRepl + "` executes arbitrary code, so it is NOT auto-approved — every call goes through the permission gate like a non-trivial `" + nameBash + "` command. It is synchronous (timeout defaults to 2 min, max 10 mi
+internal/agent/sysprompt/main_agent.go:270: [hint_c] "    <when_to_save>Any time the user corrects your approach (\"no not that\", \"don't\", \"stop doing X\") OR confirms a non-obvious approach worked (\"yes exactly\", \"perfect, keep doing that\", accepting an unusual ch
+internal/agent/sysprompt/main_agent.go:281: [hint_c] "    assistant: [saves feedback memory: for refactors in this area, user prefers one bundled PR over many small ones. Confirmed after I chose this approach — a validated judgment call, not a correction]",
+internal/agent/sysprompt/main_agent_test.go:89: [hint_b] func TestMainAgent_IdentityFallbackOnBlankName(t *testing.T) {
+internal/agent/sysprompt/main_agent_test.go:94: [hint_b] t.Errorf("expected fallback name 'evva' on blank AgentName; got prompt without it")
+internal/agent/sysprompt/main_agent_test.go:295: [hint_b] func TestMainAgent_SkillsSection_EmptyDescriptionFallback(t *testing.T) {
+internal/agent/sysprompt/sysprompt.go:95: [hint_b] // internal/repomap from the LSP layer, or its glob fallback). "" → the
+internal/agent/workdir_prompt_test.go:32: [hint_b] // Empty WorkDir keeps the historical fallback (process cwd).
+internal/agent/workdir_prompt_test.go:37: [hint_b] t.Errorf("empty cfg.WorkDir must fall back to process cwd %q; got %q", wd, got)
+internal/checkpoint/checkpoint.go:41: [hint_d] const Version = 1
+internal/checkpoint/checkpoint.go:43: [hint_c] // PreviewMaxBytes caps the persisted first-user-prompt preview shown in the
+internal/checkpoint/checkpoint.go:44: [hint_c] // /rewind picker. Matches session.PreviewMaxBytes intent.
+internal/checkpoint/checkpoint.go:45: [hint_c] const PreviewMaxBytes = 200
+internal/checkpoint/checkpoint.go:85: [hint_c] PromptPreview    string    `json:"prompt_preview"`
+internal/checkpoint/checkpoint_test.go:27: [hint_c] if r.PromptPreview != "do the thing" {
+internal/checkpoint/checkpoint_test.go:28: [hint_c] t.Fatalf("preview = %q, want flattened+trimmed", r.PromptPreview)
+internal/checkpoint/checkpoint_test.go:194: [hint_c] if len(recs) != 1 || recs[0].PromptPreview != "new" {
+internal/checkpoint/manager.go:110: [hint_c] PromptPreview:    previewOf(prompt),
+internal/checkpoint/manager.go:264: [hint_c] // previewOf flattens a prompt to a single-line, length-capped preview for the
+internal/checkpoint/manager.go:266: [hint_c] func previewOf(prompt string) string {
+internal/checkpoint/manager.go:271: [hint_c] if len(s) > PreviewMaxBytes {
+internal/checkpoint/manager.go:272: [hint_c] s = s[:PreviewMaxBytes]
+internal/memdir/dream/prompt.go:20: [hint_c] // the dream inside the memory dir — promotion to EVVA.md stays the user-approved
+internal/memdir/dream/prompt.go:70: [hint_c] "Do NOT promote anything into EVVA.md or any project file — consolidation stays inside the memory directory; promoting a memory to project instructions is the separate, user-approved `/remember` step.",
+internal/outputstyle/outputstyle_test.go:85: [hint_b] func TestLoadFile_FallbacksAndKeepFlag(t *testing.T) {
+internal/outputstyle/outputstyle_test.go:102: [hint_b] t.Errorf("filename/description fallback broken: %+v", bare)
+internal/outputstyle/outputstyle_test.go:138: [hint_b] t.Errorf("unknown style must fall back to default, got %q", st.Name)
+internal/outputstyle/outputstyle_test.go:141: [hint_b] t.Errorf("fallback warning should name the missing style, got %q", warn)
+internal/question/broker.go:20: [hint_c] Preview     string // optional; only meaningful for single-select questions
+internal/question/broker.go:31: [hint_c] // Annotation carries extra metadata about the user's answer — the preview
+internal/question/broker.go:35: [hint_c] Preview string
+internal/question/broker.go:57: [hint_c] // only present when the user's selection had an associated preview or notes.
+internal/repomap/build.go:2: [hint_b] // codebase's symbols from the LSP layer (pkg/tools/lsp), with a glob fallback
+internal/repomap/build.go:34: [hint_b] // caller (the agent) degrades to BuildFallback rather than injecting an empty
+internal/repomap/build_test.go:139: [hint_b] func TestBuildFallback(t *testing.T) {
+internal/repomap/build_test.go:146: [hint_b] out, err := BuildFallback(context.Background(), root, 4000)
+internal/repomap/build_test.go:148: [hint_b] t.Fatalf("BuildFallback: %v", err)
+internal/repomap/build_test.go:151: [hint_b] t.Errorf("fallback must say it's a coarse outline:\n%s", out)
+internal/repomap/build_test.go:155: [hint_b] t.Errorf("missing %q in fallback:\n%s", want, out)
+internal/repomap/fallback.go:15: [hint_b] // codeExts are the source extensions the fallback scans. Kept small and
+internal/repomap/fallback.go:16: [hint_b] // common; the fallback is a coarse orientation aid, not a parser.
+internal/repomap/fallback.go:24: [hint_b] // build output. Keeps the fallback fast and the outline about the user's code.
+internal/repomap/fallback.go:43: [hint_b] fallbackMaxFiles    = 4000 // cap the walk on very large trees
+internal/repomap/fallback.go:44: [hint_b] fallbackMaxScanByte = 256 * 1024
+internal/repomap/fallback.go:47: [hint_b] // BuildFallback derives a coarse outline with no language server: it walks the
+internal/repomap/fallback.go:52: [hint_b] func BuildFallback(ctx context.Context, root string, budget int) (string, error) {
+internal/repomap/fallback.go:72: [hint_b] if files >= fallbackMaxFiles {
+internal/repomap/fallback.go:145: [hint_b] // fallbackMaxScanByte; only lines starting in column 0 are considered (a cheap
+internal/repomap/fallback.go:161: [hint_b] if read > fallbackMaxScanByte {
+internal/repomap/tool.go:20: [hint_b] // (with a glob fallback when no server is configured). Read-only and
+internal/repomap/tool.go:94: [hint_b] logger.Debug("repo_map: LSP zoom failed, using glob fallback", "err", err)
+internal/repomap/tool.go:99: [hint_b] // requested subtree: BuildFallback walks from the resolved path as its root.
+internal/repomap/tool.go:104: [hint_b] out, err := BuildFallback(ctx, target, budget)
+internal/repomap/tool_test.go:48: [hint_b] t.Errorf("missing %q in fallback zoom:\n%s", want, res.Content)
+internal/session/session.go:125: [hint_c] // as "fresh context after compact" so the user can visually confirm
+internal/session/snapshot.go:14: [hint_d] const SnapshotVersion = 1
+internal/session/snapshot.go:16: [hint_c] // PreviewMaxBytes caps the persisted first-user-prompt preview. The
+internal/session/snapshot.go:19: [hint_c] const PreviewMaxBytes = 200
+internal/session/snapshot.go:84: [hint_c] // FirstUserPromptPreview returns up to PreviewMaxBytes from the first
+internal/session/snapshot.go:86: [hint_c] // inside the body are flattened to single spaces so the preview always
+internal/session/snapshot.go:92: [hint_c] func FirstUserPromptPreview(msgs []llm.Message) string {
+internal/session/snapshot.go:105: [hint_c] if len(body) > PreviewMaxBytes {
+internal/session/snapshot.go:106: [hint_c] body = body[:PreviewMaxBytes]
+internal/session/snapshot_test.go:59: [hint_c] func TestFirstUserPromptPreviewTrimsAndCaps(t *testing.T) {
+internal/session/snapshot_test.go:64: [hint_c] got := FirstUserPromptPreview(msgs)
+internal/session/snapshot_test.go:66: [hint_c] t.Errorf("preview: got %q want %q", got, "Hello world")
+internal/session/snapshot_test.go:69: [hint_c] long := make([]byte, PreviewMaxBytes+50)
+internal/session/snapshot_test.go:73: [hint_c] got = FirstUserPromptPreview([]llm.Message{
+internal/session/snapshot_test.go:76: [hint_c] if len(got) != PreviewMaxBytes {
+internal/session/snapshot_test.go:77: [hint_c] t.Errorf("preview length: got %d want %d", len(got), PreviewMaxBytes)
+internal/session/snapshot_test.go:81: [hint_c] func TestFirstUserPromptPreviewSkipsNonUser(t *testing.T) {
+internal/session/snapshot_test.go:82: [hint_c] got := FirstUserPromptPreview([]llm.Message{
+internal/session/snapshot_test.go:86: [hint_c] t.Errorf("expected empty preview for no-user transcript; got %q", got)
+internal/skills/bundled/bundled_test.go:201: [hint_c] // memory-type taxonomy, the auto-memory gate + no-apply-without-approval rules
+internal/skills/bundled/bundled_test.go:216: [hint_c] "without explicit approval", // propose-don't-apply rule
+internal/swarm/agentdef/manifest.go:208: [hint_c] // Notify event groups: gates = approval_needed + question_needed; errors =
+internal/swarm/agentdef/schedule.go:22: [hint_b] Prompt string        // custom wake text injected at fire time (RP-7); "" → standing-duty fallback
+internal/swarm/checks.go:318: [hint_b] // Raced a leader ruling (or the evidence gate refused): fall back
+internal/swarm/checks.go:358: [hint_c] body += "\n\nThe machine evidence is green. Inspect the result and settle it with task_verify {approve: true|false} — the check informs your judgment, it does not replace it."
+internal/swarm/checks.go:364: [hint_c] body += "\n\nThe task stays in verifying — the engine only auto-completes green runs. Inspect, then task_verify {approve: false} with rework instructions (the tail above is your first draft), or approve to overrule a fla
+internal/swarm/phase.go:10: [hint_c] // swarm-only blocked phases (WAITING_APPROVAL / WAITING_INPUT) that make a stuck
+internal/swarm/phase.go:49: [hint_c] case event.KindApprovalNeeded:
+internal/swarm/phase.go:54: [hint_c] if e.ApprovalNeeded != nil {
+internal/swarm/phase.go:55: [hint_c] tool = e.ApprovalNeeded.ToolName
+internal/swarm/phase.go:57: [hint_c] d.set(PhaseWaitingApproval, tool)
+internal/swarm/phase_test.go:29: [hint_c] {"approval", event.Event{Kind: event.KindApprovalNeeded, ApprovalNeeded: &event.ApprovalNeededPayload{ToolName: "bash"}}, PhaseWaitingApproval, "bash"},
+internal/swarm/phase_test.go:71: [hint_c] {RunBusy, PhaseWaitingApproval, "bash", "waiting-approval:bash"},
+internal/swarm/phase_test.go:109: [hint_c] sink.Emit(event.Event{Kind: event.KindApprovalNeeded, ApprovalNeeded: &event.ApprovalNeededPayload{ToolName: "bash"}})
+internal/swarm/phase_test.go:110: [hint_c] if p, _ := phaseOf(); p != PhaseWaitingApproval {
+internal/swarm/phase_test.go:111: [hint_c] t.Fatalf("after approval: %s, want waiting-approval", p)
+internal/swarm/roster.go:37: [hint_c] // swarm-critical WAITING_APPROVAL / WAITING_INPUT, so an operator can tell a long
+internal/swarm/roster.go:38: [hint_c] // tool call from a hang from a blocked approval instead of seeing a flat "busy".
+internal/swarm/roster.go:51: [hint_c] PhaseWaitingApproval RunPhase = "waiting-approval" // blocked in the permission broker (Tool names it)
+internal/swarm/roster.go:68: [hint_c] tool        string    // tool name for executing / waiting-approval phases
+internal/swarm/roster.go:97: [hint_c] // autonomous, "default" queues approvals for a human.
+internal/swarm/roster.go:109: [hint_c] // appended for the executing / waiting-approval phases ("executing:bash"). An
+internal/swarm/roster.go:203: [hint_c] // web approval/question reply path carries the event's AgentID instead, so it
+internal/swarm/roster.go:354: [hint_c] // executing / waiting-approval). Called by a member's sink as events flow; it
+internal/swarm/scheduler.go:384: [hint_c] // approval or input, or paused at the iteration limit — are exempt: that wait
+internal/swarm/scheduler.go:412: [hint_c] case PhaseWaitingApproval, PhaseWaitingInput, PhasePaused:
+internal/swarm/scheduler_prompt_test.go:32: [hint_b] t.Errorf("blank prompt should fall back to the standing-duty text: %q", p)
+internal/swarm/service/e2e_test.go:76: [hint_c] return call(n, "task_verify", fmt.Sprintf(`{"task_id":%d,"approve":true}`, firstTaskID(text))), nil
+internal/swarm/service/e2e_test.go:249: [hint_c] // kill + rebuild the host from disk, and confirm (a) the ledger survived the
+internal/swarm/service/event_test.go:155: [hint_c] // space's setting > the default), reports dry-run and real counts identically,
+internal/swarm/service/event_test.go:178: [hint_c] if dry.Messages != 1 || dry.Days != agentdef.DefaultRetentionDays || !dry.DryRun {
+internal/swarm/service/example_swarm_test.go:45: [hint_b] // agent.New's fallback chain guarantees it is never empty on a real space.
+internal/swarm/service/gate_tracker_test.go:15: [hint_c] g.observe(event.Event{Kind: event.KindApprovalNeeded, AgentID: "a1",
+internal/swarm/service/gate_tracker_test.go:16: [hint_c] ApprovalNeeded: &event.ApprovalNeededPayload{RequestID: "r1", ToolName: "bash"}})
+internal/swarm/service/gate_tracker_test.go:30: [hint_c] // suspended mid-approval leaves a dead gate nobody will answer).
+internal/swarm/service/gate_tracker_test.go:37: [hint_c] g.observe(event.Event{Kind: event.KindApprovalNeeded, AgentID: "a3", ApprovalNeeded: &event.ApprovalNeededPayload{}})
+internal/swarm/service/notifier.go:182: [hint_d] n.suppressedRun = 0
+internal/swarm/service/notifier.go:204: [hint_c] case event.KindApprovalNeeded:
+internal/swarm/service/notifier.go:205: [hint_c] p := e.ApprovalNeeded
+internal/swarm/service/notifier.go:221: [hint_c] title: fmt.Sprintf("%s is waiting for approval", e.AgentID), body: capBody(body)}, true
+internal/swarm/service/notifier_test.go:85: [hint_c] func approvalEvent(agent, reqID string) event.Event {
+internal/swarm/service/notifier_test.go:86: [hint_c] return event.Event{Kind: event.KindApprovalNeeded, AgentID: agent,
+internal/swarm/service/notifier_test.go:87: [hint_c] ApprovalNeeded: &event.ApprovalNeededPayload{RequestID: reqID, ToolName: "bash", InputDescription: "rm -rf dist/"}}
+internal/swarm/service/notifier_test.go:102: [hint_c] // TestNotifierDeliversJSON: an approval gate becomes one POST with the
+internal/swarm/service/notifier_test.go:108: [hint_c] n.consider(approvalEvent("qa", "req-1"))
+internal/swarm/service/notifier_test.go:115: [hint_c] if p.Space != "web-team" || p.SpaceID != "sp-1" || p.Agent != "qa" || p.Kind != "approval_needed" {
+internal/swarm/service/notifier_test.go:118: [hint_c] if !strings.Contains(p.Title, "qa is waiting for approval") || !strings.Contains(p.Body, "rm -rf dist/") {
+internal/swarm/service/notifier_test.go:159: [hint_c] n.consider(approvalEvent("a", "r1"))
+internal/swarm/service/notifier_test.go:161: [hint_c] n.consider(approvalEvent("a", "r2"))
+internal/swarm/service/notifier_test.go:174: [hint_c] n.consider(approvalEvent("qa", "req-1"))
+internal/swarm/service/notifier_test.go:175: [hint_c] n.consider(approvalEvent("qa", "req-1")) // reconnect re-send
+internal/swarm/service/notifier_test.go:176: [hint_c] n.consider(approvalEvent("qa", "req-1")) // re-broadcast
+internal/swarm/service/notifier_test.go:185: [hint_c] n.consider(approvalEvent("qa", "req-1"))
+internal/swarm/service/notifier_test.go:195: [hint_c] n.consider(approvalEvent("qa", "r1"))
+internal/swarm/service/notifier_test.go:219: [hint_c] n.consider(approvalEvent("qa", fmt.Sprintf("req-%d", i)))
+internal/swarm/service/notifier_test.go:229: [hint_c] n.consider(approvalEvent("qa", "req-fresh"))
+internal/swarm/service/notifier_test.go:234: [hint_c] if !strings.Contains(k.body(6), "req-fresh") && !strings.Contains(k.body(6), "waiting for approval") {
+internal/swarm/service/notifier_test.go:246: [hint_c] n.consider(approvalEvent("qa", "r1"))
+internal/swarm/service/notifier_test.go:256: [hint_c] if p.Kind != "approval_needed" || p.Agent != "qa" {
+internal/swarm/service/notifier_test.go:263: [hint_c] hung.consider(approvalEvent("qa", "r2"))
+internal/swarm/service/notifier_test.go:278: [hint_c] n.consider(approvalEvent("qa", fmt.Sprintf("r%d", i)))
+internal/swarm/service/service.go:136: [hint_c] pending  *gateTracker       // outstanding approval/question gates, for reconnect replay
+internal/swarm/service/service.go:144: [hint_c] // gateTracker remembers a space's outstanding approval/question gates so a
+internal/swarm/service/service.go:152: [hint_c] gates map[string]event.Event // requestID -> the approval_needed / question_needed event
+internal/swarm/service/service.go:159: [hint_c] // suspended mid-approval leaves a dead gate nobody will answer).
+internal/swarm/service/service.go:162: [hint_c] case event.KindApprovalNeeded:
+internal/swarm/service/service.go:163: [hint_c] if e.ApprovalNeeded != nil {
+internal/swarm/service/service.go:164: [hint_c] g.put(e.ApprovalNeeded.RequestID, e)
+internal/swarm/service/service.go:1130: [hint_c] // boardCompletedPreview is how many of the newest completed tasks the board
+internal/swarm/service/service.go:1133: [hint_c] const boardCompletedPreview = 5
+internal/swarm/service/service.go:1185: [hint_c] recent, err := st.ListTasks(store.TaskFilter{Status: store.StatusCompleted, Limit: boardCompletedPreview, Newest: true})
+internal/swarm/service/service.go:1270: [hint_c] // PendingGates returns the space's outstanding approval/question gate events in
+internal/swarm/service/service.go:2054: [hint_c] // retention — an explicit operator request overrides "off". dryRun reports the
+internal/swarm/service/service.go:2056: [hint_c] func (s *Service) Vacuum(ref string, days int, dryRun bool) (webapi.VacuumStats, error) {
+internal/swarm/service/service.go:2067: [hint_c] st, err := ent.space.Store.Vacuum(time.Now().AddDate(0, 0, -days), dryRun)
+internal/swarm/service/service.go:2071: [hint_c] return webapi.VacuumStats{Messages: st.Messages, Tasks: st.Tasks, Files: st.Files, Days: days, DryRun: dryRun}, nil
+internal/swarm/service/service.go:2086: [hint_c] // approval/question reply path echoes back the event's AgentID), so it resolves
+internal/swarm/service/service_integration_test.go:215: [hint_c] // UUID), not the member name, when answering an approval. Before the fix the
+internal/swarm/service/service_integration_test.go:217: [hint_c] // every web-driven approval reply was silently dropped — the blocked tool hung
+internal/swarm/service/service_integration_test.go:218: [hint_c] // forever. This proves an approval addressed by AgentID now reaches the
+internal/swarm/service/service_integration_test.go:249: [hint_c] t.Fatalf("approval addressed by AgentID failed to route (routing miss): %v", err)
+internal/swarm/space.go:553: [hint_b] // agent.New finishes the fallback chain (member > settings > app config >
+internal/swarm/stall_test.go:53: [hint_c] // RP-14 AC#2: a member blocked on a human (waiting-approval) is exempt — the
+internal/swarm/stall_test.go:65: [hint_c] sp.Roster.setPhase("w", PhaseWaitingApproval, "bash")
+internal/swarm/store/retention.go:30: [hint_c] // VacuumStats reports one retention pass. A dry run fills the counts and
+internal/swarm/store/retention.go:54: [hint_c] // an append-only log, duplicates are harmless. dryRun computes the identical
+internal/swarm/store/retention.go:60: [hint_c] func (s *Store) Vacuum(cutoff time.Time, dryRun bool) (VacuumStats, error) {
+internal/swarm/store/retention.go:79: [hint_c] if dryRun || len(msgs)+len(tasks)+len(props) == 0 {
+internal/swarm/store/retention_test.go:87: [hint_c] // RP-16 DoD#1: dry-run counts match the real run; live data (unread, claimed,
+internal/swarm/store/retention_test.go:90: [hint_c] func TestVacuumDryRunThenReal(t *testing.T) {
+internal/swarm/store/retention_test.go:103: [hint_c] t.Fatalf("dry run touched archive files: %v", dry.Files)
+internal/swarm/store/retention_test.go:106: [hint_c] t.Fatal("dry run mutated the ledger")
+internal/swarm/teamprompt.go:106: [hint_c] "`task_verify {approve: true}` — record why in the note."
+internal/swarm/teamprompt.go:139: [hint_c] "- **Nothing to integrate** means the worker never committed. Do not approve — bounce the task back " +
+internal/swarm/teamprompt.go:282: [hint_c] 3. **Verify.** Inspect the result, then ` + "`task_verify { task_id, approve: true }`" + `
+internal/swarm/teamprompt.go:283: [hint_c] to complete it — or ` + "`approve: false`" + ` with a note to send it back to
+internal/swarm/teamprompt.go:301: [hint_c] isn't confirmed"). A teammate who can't see whether their input landed can't
+internal/swarm/tools/alarm.go:29: [hint_c] "the confirmation echoes the parsed instant with its UTC twin, so check it when your intent was a UTC time.",
+internal/swarm/tools/messaging.go:96: [hint_c] // "executing:bash", "waiting-approval:bash") so a teammate can see
+internal/swarm/tools/messaging.go:103: [hint_c] // fire-and-forgotten, default ones park in the approval queue
+internal/swarm/tools/proposals_test.go:23: [hint_c] t.Errorf("result should confirm filing + leader notify: %s", res.Content)
+internal/swarm/tools/set.go:49: [hint_c] // (store.ErrNotLeader), so routing them through a human approval bought no real
+internal/swarm/tools/set.go:57: [hint_c] // approval-shaped: the tool_use event self-audits (RP-17), the web lists and
+internal/swarm/tools/set.go:59: [hint_c] // name blocks it outright in any mode. Gating it on human approval would stall
+internal/swarm/tools/set.go:85: [hint_c] // brief on human approval would defeat its zero-wake economics.
+internal/swarm/tools/skills_test.go:39: [hint_c] t.Errorf("result should confirm the publish + when it lands: %s", res.Content)
+internal/swarm/tools/skills_test.go:59: [hint_c] t.Errorf("overwrite republish = %+v, want Republished confirmation", r)
+internal/swarm/tools/task_graph_tools_test.go:110: [hint_c] res := exec(t, verify, `{"task_id":1,"approve":true}`)
+internal/swarm/tools/tasks.go:331: [hint_c] // newTaskVerify approves (verifying→completed) or rejects (verifying→running) a
+internal/swarm/tools/tasks.go:336: [hint_c] desc: "Verify a task that is in 'verifying': approve to complete it, or reject to send it back to " +
+internal/swarm/tools/tasks.go:341: [hint_c] `"approve":{"type":"boolean","description":"true to complete, false to reject for rework."},` +
+internal/swarm/tools/tasks.go:343: [hint_c] `},"required":["task_id","approve"]}`,
+internal/swarm/tools/tasks.go:347: [hint_c] Approve bool   `json:"approve"`
+internal/swarm/tools/tasks.go:354: [hint_c] if in.Approve {
+internal/swarm/tools/tasks.go:360: [hint_c] if in.Approve {
+internal/swarm/tools/tasks.go:551: [hint_c] Body: fmt.Sprintf("Task #%d %q is done and in verifying.\n\nResult: %s\n\nInspect and task_verify {approve:true|false}.",
+internal/swarm/tools/tools_test.go:60: [hint_c] // loop without a human approval on every dispatch. The leader-only guard is the
+internal/swarm/tools/tools_test.go:300: [hint_c] func TestTaskVerifyApproveAndReject(t *testing.T) {
+internal/swarm/tools/tools_test.go:311: [hint_c] approve := toVerifying()
+internal/swarm/tools/tools_test.go:312: [hint_c] if res := exec(t, newTaskVerify(leaderMC(sp)), fmt.Sprintf(`{"task_id":%d,"approve":true}`, approve)); res.IsError {
+internal/swarm/tools/tools_test.go:313: [hint_c] t.Fatalf("approve: %s", res.Content)
+internal/swarm/tools/tools_test.go:315: [hint_c] if tk, _ := sp.Store.GetTask(approve); tk.Status != store.StatusCompleted {
+internal/swarm/tools/tools_test.go:316: [hint_c] t.Fatalf("approved task status = %s, want completed", tk.Status)
+internal/swarm/tools/tools_test.go:320: [hint_c] if res := exec(t, newTaskVerify(leaderMC(sp)), fmt.Sprintf(`{"task_id":%d,"approve":false,"note":"fix tests"}`, reject)); res.IsError {
+internal/swarm/tools/worktree.go:37: [hint_c] "task back to running with task_verify {approve:false} and a note listing the conflicted paths, " +
+internal/swarm/tools/worktree.go:70: [hint_c] "committed its work — bounce the task back with task_verify {approve:false} telling it to commit.",
+internal/swarm/tools/worktree.go:75: [hint_c] "Reject the task: task_verify {approve:false, note:\"<these paths> — merge %s into your branch, "+
+internal/swarm/tools/worktree_e2e_test.go:64: [hint_c] if res := exec(t, verify, fmt.Sprintf(`{"task_id":%d,"approve":true,"note":"merged clean"}`, taskA)); res.IsError {
+internal/swarm/tools/worktree_e2e_test.go:80: [hint_c] if res := exec(t, verify, fmt.Sprintf(`{"task_id":%d,"approve":false,"note":"conflict in shared.txt — merge main into your branch, resolve, recommit"}`, taskB)); res.IsError {
+internal/swarm/tools/worktree_e2e_test.go:107: [hint_c] if res := exec(t, verify, fmt.Sprintf(`{"task_id":%d,"approve":true,"note":"merged after resolve"}`, taskB)); res.IsError {
+internal/swarm/tools/worktree_test.go:134: [hint_c] for _, want := range []string{"MERGE CONFLICT", "README", "task_verify", "approve:false", "resolve in your own worktree"} {
+internal/swarm/tui/app/app.go:71: [hint_c] confirmHalt   bool
+internal/swarm/tui/app/app.go:282: [hint_c] case event.KindApprovalNeeded, event.KindQuestionNeeded:
+internal/swarm/tui/app/app.go:313: [hint_c] if ev.ApprovalNeeded != nil {
+internal/swarm/tui/app/app.go:314: [hint_c] return ev.ApprovalNeeded.RequestID
+internal/swarm/tui/app/app_test.go:153: [hint_c] // TUI-4: an approval gate auto-opens, approve sends the WS command with the
+internal/swarm/tui/app/app_test.go:155: [hint_c] func TestApprovalGateFlow(t *testing.T) {
+internal/swarm/tui/app/app_test.go:157: [hint_c] m = feed(m, ev(t, `{"Kind":"approval_needed","AgentID":"ag-qa","ApprovalNeeded":{"RequestID":"req-1","ToolName":"bash","InputDescription":"rm -rf ./dist"}}`))
+internal/swarm/tui/app/app_test.go:161: [hint_c] if v := m.View(); !strings.Contains(v, "approval — qa wants bash") || !strings.Contains(v, "rm -rf ./dist") {
+internal/swarm/tui/app/app_test.go:165: [hint_c] m, _ = key(m, "enter") // approve (cursor 0)
+internal/swarm/tui/app/app_test.go:169: [hint_c] t.Fatalf("approve sent %+v", cmd)
+internal/swarm/tui/app/app_test.go:172: [hint_c] t.Fatal("approve never reached the socket")
+internal/swarm/tui/app/app_test.go:181: [hint_c] func TestApprovalVariants(t *testing.T) {
+internal/swarm/tui/app/app_test.go:183: [hint_c] gate := `{"Kind":"approval_needed","AgentID":"ag-qa","ApprovalNeeded":{"RequestID":"req-2","ToolName":"bash"}}`
+internal/swarm/tui/app/app_test.go:275: [hint_c] ev(t, `{"Kind":"approval_needed","AgentID":"ag-qa","ApprovalNeeded":{"RequestID":"req-9","ToolName":"bash"}}`),
+internal/swarm/tui/app/app_test.go:292: [hint_c] m = feed(m, ev(t, `{"Kind":"approval_needed","AgentID":"ag-qa","ApprovalNeeded":{"RequestID":"req-1","ToolName":"bash"}}`))
+internal/swarm/tui/app/app_test.go:301: [hint_c] // outcome; halt requires the confirm.
+internal/swarm/tui/app/app_test.go:314: [hint_c] if !m.confirmHalt || cmd != nil {
+internal/swarm/tui/app/app_test.go:315: [hint_c] t.Fatal("H should only arm the confirm")
+internal/swarm/tui/app/app_test.go:318: [hint_c] if m.confirmHalt || cmd != nil {
+internal/swarm/tui/app/gates.go:9: [hint_c] // gateOverlay is the answerable overlay for one approval or question gate —
+internal/swarm/tui/app/gates.go:16: [hint_c] // Approval state: cursor over the action list.
+internal/swarm/tui/app/gates.go:28: [hint_c] // approvalActions is the fixed action list: approve once, always-allow the
+internal/swarm/tui/app/gates.go:30: [hint_c] var approvalActions = []string{"approve", "always allow", "deny…"}
+internal/swarm/tui/app/gates.go:63: [hint_c] return m.approvalKey(msg)
+internal/swarm/tui/app/gates.go:66: [hint_c] func (m Model) approvalKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+internal/swarm/tui/app/gates.go:72: [hint_c] o.cursor = min(o.cursor+1, len(approvalActions)-1)
+internal/swarm/tui/app/gates.go:74: [hint_c] p := o.ev.ApprovalNeeded
+internal/swarm/tui/app/keys.go:11: [hint_c] // onKey routes one key press by mode: composer > halt confirm > gate overlay
+internal/swarm/tui/app/keys.go:17: [hint_c] if m.confirmHalt {
+internal/swarm/tui/app/keys.go:20: [hint_c] m.confirmHalt = false
+internal/swarm/tui/app/keys.go:23: [hint_c] m.confirmHalt = false
+internal/swarm/tui/app/keys.go:95: [hint_c] m.confirmHalt = true
+internal/swarm/tui/app/view.go:144: [hint_c] case "waiting-approval", "waiting-input":
+internal/swarm/tui/app/view.go:302: [hint_c] if m.confirmHalt {
+internal/swarm/tui/app/view.go:304: [hint_c] m.th.InputBorder.Render(m.th.ErrorBanner.Render("halt ALL in-flight runs?")+"\n\npress y to confirm — any other key cancels"))
+internal/swarm/tui/app/view.go:364: [hint_c] p := o.ev.ApprovalNeeded
+internal/swarm/tui/app/view.go:365: [hint_c] b.WriteString(m.th.Compacting.Render("✋ approval — "+o.member+" wants "+p.ToolName) + "\n\n")
+internal/swarm/tui/app/view.go:376: [hint_c] for i, a := range approvalActions {
+internal/swarm/tui/client/client.go:132: [hint_c] // Pending reads the outstanding approval/question gates (raw event shape) so
+internal/swarm/tui/client/client_test.go:64: [hint_c] json.RawMessage(`{"Kind":"approval_needed","AgentID":"ag-qa","ApprovalNeeded":{"RequestID":"req-1","ToolName":"bash"}}`),
+internal/swarm/tui/client/client_test.go:119: [hint_c] if err != nil || len(pend) != 1 || pend[0].ApprovalNeeded.RequestID != "req-1" {
+internal/swarm/tui/client/client_test.go:198: [hint_c] `{"spaceId":"sp-1","event":{"Kind":"approval_needed","AgentID":"ag-qa","ApprovalNeeded":{"RequestID":"req-9","ToolName":"bash"}}}`,
+internal/swarm/tui/client/client_test.go:228: [hint_c] if strings.Join(kinds, ",") != "text_chunk,approval_needed" {
+internal/swarm/tui/reduce/phase.go:42: [hint_c] case event.KindApprovalNeeded:
+internal/swarm/tui/reduce/phase.go:43: [hint_c] if p := ev.ApprovalNeeded; p != nil {
+internal/swarm/tui/reduce/phase.go:46: [hint_c] return "waiting-approval", tool, true
+internal/swarm/tui/reduce/phase.go:130: [hint_c] case "waiting-approval", "waiting-input":
+internal/swarm/tui/reduce/reduce_test.go:220: [hint_c] {Name: "gate-new", Phase: "waiting-approval", Tool: "bash", PhaseSince: at(30 * time.Second)},
+internal/swarm/tui/reduce/reduce_test.go:247: [hint_c] {Name: "gate", Run: "busy", Phase: "waiting-approval"},
+internal/swarm/webapi/api.go:77: [hint_c] // PendingGates returns the space's outstanding approval/question gates as raw
+internal/swarm/webapi/api.go:93: [hint_c] // RespondPermission delivers an approval reply. A non-empty ruleTool means
+internal/swarm/webapi/api.go:187: [hint_c] // the space's configured window (or the default); dryRun only counts.
+internal/swarm/webapi/api.go:188: [hint_c] Vacuum(ref string, days int, dryRun bool) (VacuumStats, error)
+internal/swarm/webapi/api.go:225: [hint_c] Tool        string `json:"tool,omitempty"`       // tool name for executing / waiting-approval
+internal/swarm/webapi/api.go:232: [hint_c] // members queue approvals in the web inbox.
+internal/swarm/webapi/api.go:374: [hint_c] // board snapshot, Total is the completed count (Tasks holds active + a preview).
+internal/swarm/webapi/api.go:409: [hint_c] // rows one retention pass archived + deleted (or, on a dry run, would have),
+internal/swarm/webapi/api.go:416: [hint_c] DryRun   bool     `json:"dryRun"`
+internal/swarm/webapi/api.go:925: [hint_c] // the space's configured window for real; {days, dry_run} override.
+internal/swarm/webapi/api.go:929: [hint_c] DryRun bool `json:"dry_run"`
+internal/swarm/webapi/api.go:934: [hint_c] stats, err := b.Vacuum(r.PathValue("id"), body.Days, body.DryRun)
+internal/swarm/webapi/api.go:947: [hint_b] // SPA fallback: anything not matched above is served from the embedded tree.
+internal/swarm/webapi/api.go:1025: [hint_c] // A command that failed to route (e.g. an approval reply that hit no
+internal/swarm/webapi/api.go:1036: [hint_c] // approval replies; lifecycle commands go through the REST endpoints.
+internal/swarm/webapi/api_test.go:353: [hint_c] func (f *fakeBackend) Vacuum(ref string, days int, dryRun bool) (VacuumStats, error) {
+internal/swarm/webapi/api_test.go:360: [hint_c] return VacuumStats{Messages: 2, Tasks: 1, Days: days, DryRun: dryRun}, nil
+internal/swarm/webapi/api_test.go:628: [hint_c] // AC#5 path: an approval reply sent over the WS reaches RespondPermission with
+internal/swarm/webapi/api_test.go:971: [hint_c] // RP-16: the vacuum route is guarded, takes an optional {days, dry_run} body
+internal/swarm/webapi/api_test.go:983: [hint_c] bytes.NewBufferString(`{"days":7,"dry_run":true}`))
+internal/swarm/webapi/api_test.go:993: [hint_c] if resp.StatusCode != http.StatusOK || stats.Days != 7 || !stats.DryRun || stats.Messages != 2 {
+internal/swarm/webapi/api_test.go:994: [hint_c] t.Fatalf("vacuum = %d %+v, want 200 with echoed days/dry-run", resp.StatusCode, stats)
+internal/swarm/webapi/hub.go:14: [hint_c] // approval events needed to unblock it). On timeout the write errors, Publish
+internal/swarm/workflow_watch.go:101: [hint_c] action = "Suggested action: review the reported result and task_verify {approve: true} to complete it, " +
+internal/swarm/workflow_watch.go:102: [hint_c] "or {approve: false} with a note to send it back for rework."
+internal/tools/config/settings.go:208: [hint_b] // model can't persist a typo; the profile build would fall back to
+internal/tools/meta/agent_test.go:38: [hint_b] t.Errorf("fallback enum: want [explore plan general-purpose], got %v", got)
+internal/tools/meta/agent_test.go:75: [hint_b] t.Errorf("empty dynamic enum should fall back to 3 builtins, got %d", len(enum))
+internal/tools/meta/fuzzy.go:16: [hint_b] scoreFullNameFallback  = 3  // joined name contains token (only when nothing else hit)
+internal/tools/meta/fuzzy.go:25: [hint_b] full  string   // space-joined parts; useful for the full-name fallback hit
+internal/tools/meta/fuzzy.go:97: [hint_b] // matching as a fallback signal — tags add to a tool's score on top of the
+internal/tools/meta/toolsearch.go:315: [hint_b] // Full-name fallback: only when no part-match landed (matches ref's
+internal/tools/meta/toolsearch.go:318: [hint_b] score += scoreFullNameFallback
+internal/tools/meta/toolsearch_test.go:110: [hint_d] // "noteboook" (extra 'o') has levenshtein=1 from tag "notebook" -> +2.
+internal/tools/meta/toolsearch_test.go:221: [hint_b] func TestSearch_FullNameFallback(t *testing.T) {
+internal/tools/meta/toolsearch_test.go:224: [hint_b] // Test the fallback: query "webfetch" (no part match, no desc match)
+internal/tools/meta/toolsearch_test.go:226: [hint_b] // "webfetch" matches neither part. The full-name fallback ("web fetch"
+internal/tools/meta/toolsearch_test.go:227: [hint_c] // contains "webfetch"?) is false too. So no match. Confirm no false
+internal/tools/mode/controller.go:14: [hint_c] // path), the approval broker (for ExitPlanMode's user-approval gate),
+internal/tools/mode/controller.go:15: [hint_c] // and the AgentID that the broker uses to route the approval event.
+internal/tools/mode/mode.go:48: [hint_c] const enterPlanModeDescription = `Use this tool proactively when you're about to start a non-trivial implementation task. Getting user sign-off on your approach before writing code prevents wasted effort and ensures alig
+internal/tools/mode/mode.go:113: [hint_c] - Seems simple but involves: where to place it, confirmation dialog, API call, error handling, state updates
+internal/tools/mode/mode.go:116: [hint_c] - Affects multiple files, user should approve the approach
+internal/tools/mode/mode.go:228: [hint_c] const exitPlanModeDescription = `Use this tool when you are in plan mode and have finished writing your plan to the plan file and are ready for user approval.
+internal/tools/mode/mode.go:233: [hint_c] - This tool simply signals that you're done planning and ready for the user to review and approve
+internal/tools/mode/mode.go:242: [hint_c] - Once your plan is finalized, use THIS tool to request approval
+internal/tools/mode/mode.go:244: [hint_c] **Important:** Do NOT use ask_user_question to ask "Is this plan okay?" or "Should I proceed?" - that's exactly what THIS tool does. ExitPlanMode inherently requests user approval of your plan.
+internal/tools/mode/mode.go:279: [hint_c] // ExitPlanModeTool reads the plan file, asks the user to approve, and
+internal/tools/mode/mode.go:280: [hint_c] // restores the pre-plan permission mode on approval. Rejection leaves
+internal/tools/mode/mode.go:342: [hint_c] // captured here is the source of truth for either branch (approved
+internal/tools/mode/mode.go:343: [hint_b] // or no-broker fallback).
+internal/tools/mode/mode.go:357: [hint_c] Content: "Plan auto-accepted (no approval broker). Restored permission mode to " + string(restore) + ".",
+internal/tools/mode/mode.go:361: [hint_c] req := permission.ApprovalRequest{
+internal/tools/mode/mode.go:366: [hint_c] Reason:      "Plan approval — review and approve to exit plan mode",
+internal/tools/mode/mode.go:376: [hint_c] logger.Info("exit_plan_mode: approved", "restored_mode", string(restore))
+internal/tools/mode/mode.go:378: [hint_c] Content: "Plan approved. Restored permission mode to " + string(restore) + ". Proceed with implementation.",
+internal/tools/mode/mode_test.go:85: [hint_c] // Useful for ExitPlanMode tests where we want to drive the approve/reject
+internal/tools/mode/mode_test.go:89: [hint_c] got      chan permission.ApprovalRequest
+internal/tools/mode/mode_test.go:93: [hint_c] return &scriptedBroker{decision: d, got: make(chan permission.ApprovalRequest, 1)}
+internal/tools/mode/mode_test.go:96: [hint_c] func (b *scriptedBroker) Request(_ context.Context, req permission.ApprovalRequest) (permission.Decision, error) {
+internal/tools/mode/mode_test.go:195: [hint_c] func TestExitPlanMode_ApprovalRestoresMode(t *testing.T) {
+internal/tools/mode/worktree.go:25: [hint_d] const maxSlugLen = 64
+internal/tools/mode/worktree.go:196: [hint_c] - ` + "`discard_changes`" + ` (optional, default false): only meaningful with ` + "`action: \"remove\"`" + `. If the worktree has uncommitted files or commits not on the original branch, the tool will REFUSE to remove it
+internal/tools/mode/worktree.go:292: [hint_c] "exit_worktree: worktree has uncommitted changes — refusing to remove without explicit confirmation.\n%s\n\nConfirm with the user, then re-invoke with discard_changes=true.",
+internal/tools/mode/worktree_controller.go:55: [hint_c] // for logging and the tool's confirmation message.
+internal/tools/ux/ask_question.go:56: [hint_c] Preview     string `json:"preview,omitempty"`
+internal/tools/ux/ask_question.go:71: [hint_c] Preview string `json:"preview,omitempty"`
+internal/tools/ux/ask_question.go:93: [hint_c] opts[i] = question.Option{Label: o.Label, Description: o.Description, Preview: o.Preview}
+internal/tools/ux/ask_question.go:115: [hint_c] out.Annotations[k] = annotationItem{Notes: v.Notes, Preview: v.Preview}
+internal/tools/ux/ask_question.go:170: [hint_c] Plan mode note: In plan mode, use this tool to clarify requirements or choose between approaches BEFORE finalizing your plan. Do NOT use this tool to ask "Is my plan ready?" or "Should I proceed?" - use exit_plan_mode fo
+internal/tools/ux/ask_question.go:172: [hint_c] Preview feature:
+internal/tools/ux/ask_question.go:173: [hint_c] Use the optional ` + "`" + `preview` + "`" + ` field on options when presenting concrete artifacts that users need to visually compare:
+internal/tools/ux/ask_question.go:179: [hint_c] Preview content is rendered as markdown in a monospace box. Multi-line text with newlines is supported. When any option has a preview, the UI switches to a side-by-side layout with a vertical option list on the left and 
+internal/tools/ux/ask_question.go:211: [hint_c] "preview": {"type": "string", "description": "Optional preview content rendered when this option is focused. Use for mockups, code snippets, or visual comparisons that help users compare options. See the tool description
+internal/tools/ux/ask_question.go:225: [hint_c] "description": "Optional per-question annotations from the user (e.g., notes on preview selections). Keyed by question text.",
+internal/tools/ux/ask_question.go:231: [hint_c] "preview": {"type": "string", "description": "The preview content of the selected option, if the question used previews."}
+internal/toolset/toolset.go:617: [hint_b] // Unknown names return an error — there is no silent fallback.
+pkg/agent/agent.go:49: [hint_c] // AppConfig.PermissionMode, then "default". Headless hosts with no approval
+pkg/agent/agent.go:77: [hint_b] // to hand-wire — persona resolution (with an evva fallback), EVVA.md /
+pkg/agent/agent.go:79: [hint_c] // the approval / question brokers — driven entirely by Config plus Options.
+pkg/agent/agent.go:82: [hint_c] // approval the model requests, so a request never parks a goroutine). Pass
+pkg/agent/agent.go:83: [hint_c] // WithSink to surface approval + question events to an interactive UI (resolve
+pkg/agent/agent.go:332: [hint_c] out[k] = ui.QuestionAnnotation{Notes: v.Notes, Preview: v.Preview}
+pkg/agent/converged_downstream_test.go:154: [hint_b] t.Errorf("ProfileName = %q, want evva (fallback)", got)
+pkg/agent/downstream_test.go:153: [hint_c] // Step 6 — confirm the agent reports the right model + persona.
+pkg/agent/example_test.go:85: [hint_c] // downstream apps that don't render an approval UI, otherwise every
+pkg/agent/example_test.go:86: [hint_c] // tool call needing approval would be auto-denied.
+pkg/agent/mcpserve.go:75: [hint_c] // asks approval for. Under the default permission mode that leaves the
+pkg/agent/mcpserve_test.go:40: [hint_b] // "evva" is the built-in fallback persona; if it is not main-tier the
+pkg/agent/mcpserve_test.go:50: [hint_b] // way agent.New's own fallback does.
+pkg/agent/new_with_profile.go:15: [hint_c] // Approval / question handling follows the agent's defaults. Pass
+pkg/agent/new_with_profile.go:16: [hint_c] // agent.WithSink to surface approval + question events to an interactive UI
+pkg/agent/options.go:168: [hint_c] // WithPermissionBroker installs a custom approval back-channel — the seam for
+pkg/agent/options.go:171: [hint_c] // permission.ApprovalRequest and calls Broker.Respond with a Decision.
+pkg/agent/options.go:174: [hint_c] // (WithSink) it emits an approval event for an interactive UI to resolve via
+pkg/agent/permission_mode.go:37: [hint_c] // no approval UI surface — see WithHeadlessBypass.
+pkg/agent/permission_mode.go:73: [hint_c] // run an agent without an interactive approval surface (no TUI overlay,
+pkg/agent/permission_mode.go:87: [hint_c] // your UI's approval flow through agent.RespondPermission.
+pkg/agent/profile.go:21: [hint_b] // ProfileOptions tunes NewProfile. Zero-value fields fall back to
+pkg/agent/types.go:112: [hint_c] // RespondPermission delivers the user's approval/denial back to
+pkg/agent/types.go:173: [hint_c] // QuestionAnnotation captures the preview content (if any) of the option the
+pkg/agent/types.go:177: [hint_c] Preview string
+pkg/config/config.go:29: [hint_b] // When empty (dev builds, go run), DefaultAppVersion is used as the fallback.
+pkg/config/config.go:205: [hint_b] // fallback when no language server is configured). RepoMapTokenBudget bounds
+pkg/config/config.go:234: [hint_b] // overlay). Resolution + fallback live in internal/outputstyle; this is
+pkg/config/config.go:725: [hint_b] // providers with a sane default (DeepSeek, Anthropic) fall back to it.
+pkg/config/config.go:829: [hint_b] // Empty string is accepted — bootstrap interprets "" as "fall back to evva".
+pkg/config/env.go:9: [hint_b] // getEnvDefault returns the env var value, or fallback if unset/empty.
+pkg/config/env.go:13: [hint_b] func getEnvDefault(key, fallback string) string {
+pkg/config/env.go:16: [hint_b] return fallback
+pkg/config/env.go:21: [hint_b] func getEnvDefaultLowerCase(key, fallback string) string {
+pkg/config/env.go:22: [hint_b] return strings.ToLower(getEnvDefault(key, fallback))
+pkg/config/file_config.go:60: [hint_b] // key for. Unknown values are ignored (fall back to the default resolution).
+pkg/config/file_config.go:80: [hint_b] // switch off ("high-entropy" disables the entropy fallback). Both are
+pkg/config/file_config.go:187: [hint_b] //   - Missing keys in an existing file fall back to defaultFileConfig
+pkg/config/from_home.go:18: [hint_b] // config into LLMProviderConfig. Providers with an empty api_url fall back to
+pkg/config/from_home.go:25: [hint_b] // persist" and made the client fall back to the default endpoint.
+pkg/config/load.go:13: [hint_b] // LoadOptions tunes Load. Zero-value fields fall back to LoadDefault
+pkg/config/load_test.go:308: [hint_c] // Re-read the YAML on disk to confirm the stamp actually landed
+pkg/constant/llm.go:163: [hint_d] const perToken = 1.0 / 1_000_000.0
+pkg/constant/llm.go:206: [hint_d] // ~$0.08, recorded below for accuracy).
+pkg/constant/llm_test.go:27: [hint_d] // in=1M of which 200k cache-read + 100k cache-write ⇒ 700k uncached.
+pkg/event/event.go:85: [hint_c] // KindApprovalNeeded is emitted when the permission gate decides a tool
+pkg/event/event.go:86: [hint_c] // call must be approved by the user. The TUI subscribes, opens an
+pkg/event/event.go:87: [hint_c] // approval overlay, and calls Broker.Respond with the user's decision.
+pkg/event/event.go:90: [hint_c] KindApprovalNeeded Kind = "approval_needed"
+pkg/event/event.go:180: [hint_c] ApprovalNeeded *ApprovalNeededPayload `json:",omitempty"`
+pkg/event/event.go:298: [hint_c] // ApprovalNeededPayload is the wire shape of a pending permission prompt.
+pkg/event/event.go:306: [hint_c] // plan body so the approval overlay can render it inline.
+pkg/event/event.go:307: [hint_c] type ApprovalNeededPayload struct {
+pkg/event/event.go:328: [hint_c] // markdown plan body so the approval overlay can render it inline.
+pkg/event/event.go:367: [hint_c] // Preview is the optional code/diagram block shown in side-by-side mode.
+pkg/event/event.go:368: [hint_c] Preview string
+pkg/event/event.go:555: [hint_c] case KindApprovalNeeded:
+pkg/event/event.go:556: [hint_c] return e.ApprovalNeeded
+pkg/hooks/decision.go:46: [hint_c] //   - Decision="approve" maps to permissionDecision="allow"
+pkg/hooks/decision.go:62: [hint_c] if strings.EqualFold(d.Decision, "approve") {
+pkg/hooks/decision_test.go:20: [hint_c] {"decision approve", `{"decision":"approve"}`, Decision{Decision: "approve"}},
+pkg/hooks/decision_test.go:53: [hint_c] t.Run("decision approve maps to allow", func(t *testing.T) {
+pkg/hooks/decision_test.go:55: [hint_c] stop := applyPreToolUse(acc, Decision{Decision: "approve"})
+pkg/hooks/decision_test.go:63: [hint_c] applyPreToolUse(acc, Decision{Decision: "approve", HookSpecificOutput: map[string]any{"permissionDecision": "deny"}})
+pkg/hooks/payload.go:66: [hint_c] // internal errors, approval-needed. NType is a short tag so hooks can
+pkg/hooks/payload.go:67: [hint_c] // route on it (e.g. only Slack-ping on approval_needed).
+pkg/hooks/runner.go:143: [hint_b] // hook. Stderr wins; if stderr is empty fall back to a stdout snippet
+pkg/hooks/runner.go:145: [hint_b] func extractReason(res commandResult, fallback string) string {
+pkg/hooks/runner.go:152: [hint_b] if fallback != "" {
+pkg/hooks/runner.go:153: [hint_b] return fallback
+pkg/hooks/runner_test.go:56: [hint_b] reason := extractReason(res, "fallback")
+pkg/hooks/types.go:84: [hint_c] Decision           string                 // "" | "approve" | "block"
+pkg/llm/claude/client.go:395: [hint_b] // only text, so fall back to the plain string for errors.
+pkg/llm/claude/client_test.go:123: [hint_b] // Error with ContentBlocks: should fall back to the plain string.
+pkg/llm/client.go:30: [hint_b] // A provider that has no native streaming endpoint MAY fall back to a
+pkg/llm/glm/client.go:359: [hint_b] // tool_results must contain only text, so fall back to the
+pkg/llm/glm/client_test.go:16: [hint_c] // x-api-key header native Anthropic uses. It also confirms the request hits
+pkg/llm/params.go:7: [hint_b] // omit them and fall back to the upstream API's default.
+pkg/llm/registry.go:65: [hint_b] // error for unregistered names — there is no silent fallback.
+pkg/llm/tool_test.go:40: [hint_b] t.Errorf("ToolSchema fallback: got %q", got)
+pkg/llm/tool_test.go:51: [hint_b] func TestToolSchema_FallbackIsValidJSON(t *testing.T) {
+pkg/llm/tool_test.go:52: [hint_b] // The fallback string is hand-typed; lock down that it parses as
+pkg/llm/tool_test.go:57: [hint_b] t.Fatalf("fallback not valid JSON: %v", err)
+pkg/llm/tool_test.go:60: [hint_b] t.Errorf("fallback type: got %v, want \"object\"", v["type"])
+pkg/mcp/client.go:13: [MCP] mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
+pkg/mcp/client.go:180: [hint_b] // robust to message-format drift. The 404/-32001 substring fallback
+pkg/mcp/client.go:222: [MCP] // newMcpTool builds a tools.Tool whose identity and schema come from the
+pkg/mcp/client.go:224: [MCP] func newMcpTool(c *Client, sdkTool *mcpsdk.Tool) tools.Tool {
+pkg/mcp/client.go:231: [MCP] return &mcpToolImpl{
+pkg/mcp/client.go:240: [MCP] type mcpToolImpl struct {
+pkg/mcp/client.go:248: [MCP] func (t *mcpToolImpl) Name() string            { return t.name }
+pkg/mcp/client.go:249: [MCP] func (t *mcpToolImpl) Description() string     { return t.desc }
+pkg/mcp/client.go:250: [MCP] func (t *mcpToolImpl) Schema() json.RawMessage { return t.schema }
+pkg/mcp/client.go:252: [MCP] func (t *mcpToolImpl) Execute(ctx context.Context, _ *slog.Logger, in json.RawMessage) (tools.Result, error) {
+pkg/mcp/config.go:32: [MCP] // fileShape is the JSON shape under the "mcpServers" key. Each map
+pkg/mcp/config.go:35: [MCP] //	{ "mcpServers": { "fs": { "command": "...", "args": [...] } } }
+pkg/mcp/config.go:39: [MCP] //	{ "mcpServers": { "fs": { "type": "stdio", "command": "...", ... } } }
+pkg/mcp/config.go:41: [MCP] McpServers map[string]rawServer `json:"mcpServers"`
+pkg/mcp/config.go:56: [MCP] // (user), merges the mcpServers blocks (project wins on name collision),
+pkg/mcp/config.go:97: [MCP] for name, rs := range shape.McpServers {
+pkg/mcp/config.go:134: [MCP] warns = append(warns, Warning{Path: path, Err: fmt.Errorf("mcpServers.%s: stdio requires command", name)})
+pkg/mcp/config.go:142: [MCP] warns = append(warns, Warning{Path: path, Err: fmt.Errorf("mcpServers.%s.env.%s: missing %v", name, k, missing)})
+pkg/mcp/config.go:164: [MCP] warns = append(warns, Warning{Path: path, Err: fmt.Errorf("mcpServers.%s: %q runs a container without --rm — each evva launch leaves an exited container behind; add \"--rm\" to args", name, cfg.Command)})
+pkg/mcp/config.go:168: [MCP] warns = append(warns, Warning{Path: path, Err: fmt.Errorf("mcpServers.%s: http requires url", name)})
+pkg/mcp/config.go:174: [MCP] warns = append(warns, Warning{Path: path, Err: fmt.Errorf("mcpServers.%s: unknown type %q (want \"stdio\" or \"http\")", name, rs.Type)})
+pkg/mcp/config.go:180: [MCP] warns = append(warns, Warning{Path: path, Err: fmt.Errorf("mcpServers.%s: timeout %d out of range [1,600]", name, rs.Timeout)})
+pkg/mcp/config_test.go:54: [MCP] "mcpServers": {
+pkg/mcp/config_test.go:79: [MCP] "mcpServers": {
+pkg/mcp/config_test.go:97: [MCP] "mcpServers": {
+pkg/mcp/config_test.go:116: [MCP] writeSettings(t, home, `{"mcpServers":{"fs":{"command":"x","timeout":9999}}}`)
+pkg/mcp/config_test.go:124: [hint_b] t.Fatalf("bad-timeout entry should fall back to 30s default: %+v", fs)
+pkg/mcp/config_test.go:130: [MCP] writeSettings(t, home, `{"mcpServers":{"bad":{"type":"stdio"}}}`)
+pkg/mcp/config_test.go:143: [MCP] writeSettings(t, home, `{"mcpServers":{"shared":{"command":"user-cmd"}}}`)
+pkg/mcp/config_test.go:144: [MCP] writeSettings(t, filepath.Join(work, ".evva"), `{"mcpServers":{"shared":{"command":"project-cmd"}}}`)
+pkg/mcp/config_test.go:157: [MCP] writeSettings(t, home, `{"mcpServers":{"off":{"command":"x","disabled":true}}}`)
+pkg/mcp/config_test.go:167: [MCP] writeSettings(t, home, `{"mcpServers":{"github":{"command":"docker","args":["run","-i","github-mcp-server:latest"]}}}`)
+pkg/mcp/config_test.go:183: [MCP] writeSettings(t, home, `{"mcpServers":{"github":{"command":"docker","args":["run","-i","--rm","github-mcp-server:latest"]}}}`)
+pkg/mcp/doc.go:3: [MCP] // configured server via the official modelcontextprotocol/go-sdk, and
+pkg/mcp/doc.go:14: [MCP] //     mcpServers block, then mcp.Open(ctx, cfg, opts) to build a *Manager.
+pkg/mcp/envexpand_test.go:19: [hint_b] got, missing := ExpandEnv("${EVVA_MCP_NOT_SET:-fallback}")
+pkg/mcp/envexpand_test.go:20: [hint_b] if got != "fallback" || len(missing) != 0 {
+pkg/mcp/envexpand_test.go:36: [hint_b] got, _ := ExpandEnv("${EVVA_MCP_TEST_VAR:-fallback}")
+pkg/mcp/errormatch_test.go:12: [MCP] mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
+pkg/mcp/errormatch_test.go:30: [hint_b] t.Run("session expired via 404/-32001 substring fallback", func(t *testing.T) {
+pkg/mcp/errormatch_test.go:32: [hint_b] t.Fatalf("isSessionExpired must match the 404/-32001 fallback shape")
+pkg/mcp/http_integration_test.go:12: [MCP] mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
+pkg/mcp/manager.go:10: [MCP] mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
+pkg/mcp/manager.go:243: [MCP] return newMcpTool(c, t), nil
+pkg/mcp/oauth.go:12: [MCP] "github.com/modelcontextprotocol/go-sdk/auth"
+pkg/mcp/oauth.go:13: [MCP] "github.com/modelcontextprotocol/go-sdk/oauthex"
+pkg/mcp/oauth.go:52: [hint_c] // prompt sink the host chose) can confirm completion. A local HTTP
+pkg/mcp/oauth.go:61: [hint_c] // redirect after the user confirms completion. Default 2m.
+pkg/mcp/oauth.go:128: [hint_c] // by the time the user confirms completion. Wait briefly for it.
+pkg/mcp/result.go:13: [MCP] mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
+pkg/mcp/result.go:18: [MCP] const maxResultChars = 100_000 // mirrors ref MCPTool.maxResultSizeChars
+pkg/mcp/result_test.go:10: [MCP] mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
+pkg/mcp/serve.go:14: [MCP] mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
+pkg/mcp/serve.go:56: [MCP] // inverse of mcpServers (config.go:40). A list rather than a map, because
+pkg/mcp/serve.go:69: [MCP] // Unlike mcpServers, which merges per-server-name, an mcpServe block REPLACES
+pkg/mcp/serve_adapter.go:9: [MCP] mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
+pkg/mcp/serve_adapter.go:14: [MCP] // serve_adapter.go is the outbound mirror of client.go's newMcpTool /
+pkg/mcp/serve_adapter.go:15: [MCP] // mcpToolImpl pair (MCP-1). That one wraps a remote MCP tool so evva's agent

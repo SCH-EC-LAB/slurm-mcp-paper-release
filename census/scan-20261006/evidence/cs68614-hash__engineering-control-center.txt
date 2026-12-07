@@ -1,0 +1,44 @@
+server/src/domain.test.ts:6: [hint_c] test("previews a bounded thickness change without mutating the model", () => {
+server/src/domain.test.ts:8: [hint_c] const result = domain.previewThicknessChange({
+server/src/domain.test.ts:18: [hint_c] assert.equal(result.plan.confirmationPhrase, "APPLY plan-001");
+server/src/domain.test.ts:21: [hint_c] test("requires exact confirmation before applying a plan", () => {
+server/src/domain.test.ts:23: [hint_c] const { plan } = domain.previewThicknessChange({
+server/src/domain.test.ts:32: [hint_c] (error) => error instanceof DomainError && error.code === "CONFIRMATION_REQUIRED",
+server/src/domain.test.ts:35: [hint_c] const { state, job } = domain.applyPlan(plan.id, plan.confirmationPhrase);
+server/src/domain.test.ts:43: [hint_c] const { plan } = domain.previewThicknessChange({
+server/src/domain.test.ts:50: [hint_c] const first = domain.applyPlan(plan.id, plan.confirmationPhrase);
+server/src/domain.test.ts:51: [hint_c] const retry = domain.applyPlan(plan.id, plan.confirmationPhrase);
+server/src/domain.ts:2: [hint_c] export type PlanStatus = "preview" | "applied" | "cancelled";
+server/src/domain.ts:34: [hint_c] requiresConfirmation: true;
+server/src/domain.ts:35: [hint_c] confirmationPhrase: string;
+server/src/domain.ts:127: [slurm_ident] capabilities: ["Slurm", "container", "solver"],
+server/src/domain.ts:160: [hint_c] previewThicknessChange(input: {
+server/src/domain.ts:190: [hint_c] status: "preview",
+server/src/domain.ts:191: [hint_c] requiresConfirmation: true,
+server/src/domain.ts:192: [hint_c] confirmationPhrase: `APPLY ${id}`,
+server/src/domain.ts:197: [hint_c] this.record("warning", `Prepared ${id}: ${plan.before} → ${plan.after} mm. Awaiting explicit confirmation.`);
+server/src/domain.ts:201: [hint_c] applyPlan(planId: string, confirmation: string): { state: ControlCenterState; job: EngineeringJob } {
+server/src/domain.ts:209: [hint_c] if (confirmation.trim() !== plan.confirmationPhrase) {
+server/src/domain.ts:210: [hint_c] throw new DomainError(`Confirmation must exactly match: ${plan.confirmationPhrase}`, "CONFIRMATION_REQUIRED");
+server/src/server.ts:10: [MCP] } from "@modelcontextprotocol/ext-apps/server";
+server/src/server.ts:11: [MCP] import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+server/src/server.ts:12: [MCP] import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+server/src/server.ts:48: [MCP] export function createAppServer(): McpServer {
+server/src/server.ts:49: [MCP] const server = new McpServer({ name: "engineering-control-center", version: "0.2.0" });
+server/src/server.ts:63: [hint_c] "A persistent engineering control center showing workstation health, CAx applications, parameter-change previews, confirmations, jobs, and audit events.",
+server/src/server.ts:215: [hint_c] "preview_parameter_change",
+server/src/server.ts:217: [hint_c] title: "Preview engineering parameter change",
+server/src/server.ts:219: [hint_c] "Create a non-executing, auditable preview for a tray-thickness change. Call this before any apply operation.",
+server/src/server.ts:233: [hint_c] _meta: invocationMeta("Preparing change preview", "Change preview ready"),
+server/src/server.ts:237: [hint_c] const result = domain.previewThicknessChange({ nodeId, application, document, newValue });
+server/src/server.ts:242: [hint_c] text: `Prepared ${result.plan.id}. No workstation command has run. Confirmation phrase: ${result.plan.confirmationPhrase}`,
+server/src/server.ts:245: [hint_c] structuredContent: { kind: "change-preview", ...result },
+server/src/server.ts:257: [hint_c] title: "Apply confirmed engineering change",
+server/src/server.ts:259: [hint_c] "Apply a previously previewed parameter plan only after the user explicitly supplies its exact confirmation phrase. In this MVP the adapter is mock-only.",
+server/src/server.ts:262: [hint_c] confirmation: z.string().min(1).describe("Exact phrase returned by preview_parameter_change, for example APPLY plan-001."),
+server/src/server.ts:270: [hint_c] _meta: invocationMeta("Applying confirmed change", "Confirmed change started"),
+server/src/server.ts:272: [hint_c] async ({ planId, confirmation }) => {
+server/src/server.ts:274: [hint_c] const result = domain.applyPlan(planId, confirmation);
+server/src/server.ts:357: [hint_c] return void res.end(JSON.stringify({ name: "engineering-control-center", version: "0.2.0", mode: "mock-only", mcp: "/mcp", preview: "/preview" }));
+server/src/server.ts:359: [hint_c] if (req.method === "GET" && url.pathname === "/preview") {
+server/src/server.ts:376: [hint_c] console.log(`Standalone UI preview: http://localhost:${port}/preview`);

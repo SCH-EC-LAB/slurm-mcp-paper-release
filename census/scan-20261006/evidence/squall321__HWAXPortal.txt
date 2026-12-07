@@ -1,0 +1,403 @@
+backend/app/access/routes.py:221: [hint_c] approve: bool
+backend/app/access/routes.py:228: [hint_c] out = _store(request).decide_request(req_id, approve=body.approve, by=admin.email)
+backend/app/agent/conv_search.py:28: [hint_d] _MIN = 40           # 이보다 짧은 조각은 "네", "확인했습니다" 같은 것이라 검색 가치가 없다.
+backend/app/agent/routes.py:51: [hint_c] 에이전트 서버 `_tool_preview` 와 같은 규약(`…#sha1[:6]`)을 쓴다."""
+backend/app/agent/routes.py:634: [hint_c] class VocPreviewRequest(BaseModel):
+backend/app/agent/routes.py:840: [hint_c] # 재료 메타 — AI 가 채우거나 사용자가 입력. dry_run 미리보기에 필요.
+backend/app/agent/routes.py:881: [hint_c] async def _upload_register(request, principal, settings, body, dry_run: bool):
+backend/app/agent/routes.py:882: [hint_c] """스테이징 CSV 를 파싱해 물성 등록(dry_run 또는 확정)을 사용자 PAT 로 호출한다."""
+backend/app/agent/routes.py:892: [hint_c] # 재료가 없으면 먼저 등록(확정 때만). dry_run 미리보기는 기존 material_id 없이도 곡선만 계산.
+backend/app/agent/routes.py:894: [hint_c] if not dry_run and mid is None:
+backend/app/agent/routes.py:902: [hint_c] # dry_run 은 material_id 가 있어야 곡선 계산이 된다 — 없으면 임시로 등록 안 하고
+backend/app/agent/routes.py:903: [hint_c] # material_id=0 을 못 쓰므로, 기존 재료 지정이 없으면 미리보기용으로 register_material dry_run 만.
+backend/app/agent/routes.py:904: [hint_c] if dry_run and mid is None:
+backend/app/agent/routes.py:908: [hint_c] "dry_run": True})
+backend/app/agent/routes.py:909: [hint_c] return {"stage": "preview", "material_preview": matr, "curve": {"n_points": parsed["n_points"],
+backend/app/agent/routes.py:916: [hint_c] "thickness_mm": body.thickness_mm, "dry_run": dry_run}
+backend/app/agent/routes.py:918: [hint_c] return {"stage": "preview" if dry_run else "committed", "material_id": mid, **out}
+backend/app/agent/routes.py:1194: [hint_c] """스테이징 파일을 파싱해 dry_run 미리보기(물성 계산, 저장 안 함)를 반환한다."""
+backend/app/agent/routes.py:1195: [hint_c] return await _upload_register(request, principal, settings, body, dry_run=True)
+backend/app/agent/routes.py:1205: [hint_c] """사용자 확인 후 실제 등록(dry_run=False). 성공하면 스테이징 파일을 삭제한다."""
+backend/app/agent/routes.py:1207: [hint_c] out = await _upload_register(request, principal, settings, body, dry_run=False)
+backend/app/agent/routes.py:1273: [hint_b] fallback: str = Field(default="", max_length=2000)
+backend/app/agent/routes.py:1286: [hint_b] ⚠ 되묻기와 같은 규율 — **실패는 fallback 이다.** 화두 제안이 안 되면 첫 발화를 그대로
+backend/app/agent/routes.py:1291: [hint_b] "fallback": body.fallback, "job": body.job}
+backend/app/agent/routes.py:1292: [hint_b] fail = {"topic": body.fallback, "why": "", "options": []}
+backend/app/agent/routes.py:1305: [hint_c] body: VocPreviewRequest,
+backend/app/agent/routes.py:1317: [hint_c] r = await client.post(f"{settings.agent_server_url}/deliberate/voc-preview", json=payload)
+backend/app/agent/routes.py:1447: [hint_c] "result_preview": (str(data.get("result_preview"))[:2000]
+backend/app/agent/routes.py:1448: [hint_c] if data.get("result_preview") else None),
+backend/app/agent/upload.py:167: [hint_d] n = 0
+backend/app/agent/upload.py:288: [hint_c] 포탈은 원래 MCP 를 직접 안 부르지만, 업로드의 register(dry_run/확정)는 사용자 신원으로
+backend/app/agent/upload.py:312: [MCP] "jsonrpc": "2.0", "id": 2, "method": "tools/call",
+backend/app/auth/routes/local.py:115: [hint_c] else "pending approval" if str(exc) == "not active"
+backend/app/auth/routes/local.py:151: [hint_c] class ApproveIn(BaseModel):
+backend/app/auth/routes/local.py:171: [hint_c] @router.post("/users/{email}/approve")
+backend/app/auth/routes/local.py:172: [hint_c] def approve_user(
+backend/app/auth/routes/local.py:174: [hint_c] body: ApproveIn,
+backend/app/auth/routes/local.py:179: [hint_c] if not store.approve(email, by=admin.email, groups=body.groups):
+backend/app/auth/routes/local.py:181: [hint_c] logger.info("local approve: %s by %s", email, admin.email)
+backend/app/auth/routes/mock_idp.py:69: [hint_c] <saml:SubjectConfirmation Method="urn:oasis:names:tc:SAML:2.0:cm:bearer">\
+backend/app/auth/routes/mock_idp.py:70: [hint_c] <saml:SubjectConfirmationData NotOnOrAfter="{_ts(not_after)}" Recipient="{html.escape(acs_url)}"{irt}/>\
+backend/app/auth/routes/mock_idp.py:71: [hint_c] </saml:SubjectConfirmation>\
+backend/app/auth/saml_provider.py:36: [hint_b] "refusing to fall back to email", status_code=400)
+backend/app/auth/user_store.py:77: [hint_c] "created_at INTEGER NOT NULL, approved_at INTEGER, approved_by TEXT, "
+backend/app/auth/user_store.py:102: [hint_c] # status: pending | approved | rejected
+backend/app/auth/user_store.py:151: [hint_c] "created_at, approved_at, last_login_at, locked_until FROM users "
+backend/app/auth/user_store.py:190: [hint_c] "approved_at, approved_by, department) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+backend/app/auth/user_store.py:197: [hint_c] def approve(self, email: str, *, by: str, groups: list[str] | None = None) -> bool:
+backend/app/auth/user_store.py:200: [hint_c] "UPDATE users SET status = 'active', approved_at = ?, approved_by = ?, "
+backend/app/auth/user_store.py:395: [hint_c] def decide_request(self, req_id: int, *, approve: bool, by: str) -> dict | None:
+backend/app/auth/user_store.py:407: [hint_c] ("approved" if approve else "rejected", _now(), norm_email(by), req_id))
+backend/app/auth/user_store.py:408: [hint_c] if approve:
+backend/app/auth/user_store.py:417: [hint_c] "status": "approved" if approve else "rejected"}
+backend/app/auth/user_store.py:468: [hint_c] "approved_at, approved_by, last_login_at, department) "
+backend/app/config.py:234: [MCP] mcp_servers_path: str = "config/mcp_servers.yaml"  # MCP registry (PR-managed; admin reload)
+backend/app/config.py:360: [hint_d] SESSION_SECRET_MIN_LEN = 32
+backend/app/mail/smtp.py:1: [hint_b] """SMTP mail backend (aiosmtplib). Fallback for hwax@samsung.com if Graph is delayed."""
+backend/app/main.py:212: [hint_b] # at the real domain. Registered LAST so all API routes match first; unknown paths fall back
+backend/app/main.py:245: [hint_b] async def spa_fallback(full_path: str, request: Request) -> Response:
+backend/app/mcp/registry.py:1: [MCP] """MCP server registry: loads + validates config/mcp_servers.yaml, serves lookups.
+backend/app/mcp/registry.py:16: [MCP] from app.schemas.mcp import McpServer, McpServersFile
+backend/app/mcp/registry.py:21: [MCP] self._path = Path(settings.resolve(settings.mcp_servers_path))
+backend/app/mcp/registry.py:22: [MCP] self._servers: list[McpServer] = []
+backend/app/mcp/registry.py:34: [MCP] parsed = McpServersFile.model_validate(raw)  # raises on malformed entries
+backend/app/mcp/registry.py:47: [MCP] def all(self) -> list[McpServer]:
+backend/app/mcp/registry.py:51: [MCP] def visible_for(self, groups: list[str]) -> list[McpServer]:
+backend/app/mcp/registry.py:61: [MCP] def get(self, name: str) -> McpServer | None:
+backend/app/mcp/routes.py:4: [MCP] POST /mcp/reload    — re-read mcp_servers.yaml without restart (admin only, CSRF-guarded).
+backend/app/mcp/routes.py:15: [MCP] from app.schemas.mcp import McpServer, McpServerRead
+backend/app/mcp/routes.py:24: [MCP] def _to_read(s: McpServer) -> McpServerRead:
+backend/app/mcp/routes.py:25: [MCP] return McpServerRead(name=s.name, description=s.description, tools_prefix=s.tools_prefix)
+backend/app/mcp/routes.py:28: [MCP] @router.get("/servers", response_model=list[McpServerRead])
+backend/app/mcp/routes.py:32: [MCP] ) -> list[McpServerRead]:
+backend/app/procedures/derive.py:26: [hint_d] MIN_MATCH_LEN = 3
+backend/app/procedures/dispatch.py:184: [slurm_ident] `slurm_submit_job`/`slurm_list_templates` 처럼 어간이 다른 짝은 못 잡는다.
+backend/app/procedures/from_chat.py:46: [hint_c] got = ev.get("result_full") or ev.get("result_preview")
+backend/app/procedures/judge.py:111: [hint_d] n = 0
+backend/app/procedures/judge.py:176: [slurm_ident] # 평문으로 실패를 알리는 머리. KooSlurm(smarttwin_*·slurm_*)은 실패를 `"error: …"` 평문으로 준다
+backend/app/procedures/judge.py:245: [slurm_ident] #   기록될 자리였다(2026-09-16 KooSlurm 소스 + 프로세스 내 실호출로 확인 — isError=false).
+backend/app/procedures/models.py:34: [slurm_ident] WARN_EXACT = frozenset({"run_job", "train_model", "smarttwin_submit", "slurm_submit_job"})
+backend/app/procedures/models.py:67: [hint_c] # 자기 dry_run 인자를 가진 도구(465종 중 16). 그 밖의 도구 args 에 dry_run 이 적혀 있으면
+backend/app/procedures/models.py:69: [hint_c] DRY_RUN_TOOLS = frozenset({
+backend/app/procedures/models.py:71: [slurm_ident] "restore_version", "import_record", "slurm_node_set_state", "slurm_job_control",
+backend/app/procedures/models.py:72: [slurm_ident] "smarttwin_submit", "slurm_submit_job", "heaxmaterialtwin_web_register_material",
+backend/app/procedures/models.py:406: [hint_c] # 자기 dry_run 을 가진 도구(DRY_RUN_TOOLS)에 **리터럴** `dry_run: true` 가 박힌 미리보기 단계는
+backend/app/procedures/models.py:407: [hint_c] # 아무것도 만들지 않는다. 템플릿(`"{{dry_run}}"`)은 실행 때 무엇이 올지 모르므로 계속 경고한다.
+backend/app/procedures/models.py:408: [hint_c] preview = st.tool in DRY_RUN_TOOLS and st.args.get("dry_run") is True
+backend/app/procedures/models.py:409: [hint_c] if st.gate != "human" and not preview:
+backend/app/procedures/models.py:440: [hint_c] # ④ dry_run — 스키마에 없는 도구에 얹으면 조용히 진짜 실행된다
+backend/app/procedures/models.py:441: [hint_c] if "dry_run" in st.args and st.tool not in DRY_RUN_TOOLS:
+backend/app/procedures/models.py:442: [hint_c] errs.append(f"{at}: 이 도구에는 dry_run 인자가 없다 — 백엔드가 버리고 실제로 실행한다")
+backend/app/procedures/pat.py:34: [hint_d] LIFETIME_MIN = 15   # 한 호출에만 쓴다. 길 이유가 없다.
+backend/app/procedures/routes.py:1161: [hint_c] "confirmed_by": None,
+backend/app/procedures/runner.py:104: [MCP] "jsonrpc": "2.0", "id": 2, "method": "tools/call",
+backend/app/procedures/store.py:26: [hint_c] PREVIEW = 4096
+backend/app/procedures/store.py:58: [hint_c] truncated INTEGER NOT NULL DEFAULT 0, preview TEXT, notes TEXT,
+backend/app/procedures/store.py:374: [hint_c] gz, trunc, preview = None, 0, None
+backend/app/procedures/store.py:376: [hint_c] trunc, preview = 1, result_text[:PREVIEW]
+backend/app/procedures/store.py:380: [hint_c] "truncated=?", "preview=?"]
+backend/app/procedures/store.py:381: [hint_c] vals += [gz, size, hashlib.sha256(raw).hexdigest(), trunc, preview]
+backend/app/procedures/store.py:418: [hint_c] "SELECT result_gz, preview FROM run_steps WHERE run_id=? AND ix=?",
+backend/app/procedures/store.py:424: [hint_c] return row["preview"]
+backend/app/procedures/store.py:429: [hint_c] " result_bytes, result_sha256, truncated, preview, notes, state, ok, error,"
+backend/app/schemas/mcp.py:3: [MCP] An McpServer describes one independently-operated MCP server (one per portal sub-page,
+backend/app/schemas/mcp.py:7: [MCP] Governance: config/mcp_servers.yaml is PR-managed (git diff = audit) and reloaded by an
+backend/app/schemas/mcp.py:14: [MCP] class McpServer(BaseModel):
+backend/app/schemas/mcp.py:26: [MCP] class McpServersFile(BaseModel):
+backend/app/schemas/mcp.py:27: [MCP] """Top-level shape of config/mcp_servers.yaml — validated on load (fail fast on typos)."""
+backend/app/schemas/mcp.py:29: [MCP] servers: list[McpServer] = Field(default_factory=list)
+backend/app/schemas/mcp.py:32: [MCP] class McpServerRead(BaseModel):
+backend/app/schemas/system.py:29: [hint_b] icon: str | None = None  # emoji fallback; the SPA draws a custom SVG logo by id
+backend/scripts/refresh-census.py:4: [hint_c] # 왜 이 스크립트가 있나. `models.py` 의 손으로 적은 목록(MUST_GATE·DRY_RUN_TOOLS·
+backend/scripts/refresh-census.py:7: [hint_c] # dry_run 을 안 받는 도구에 dry_run 을 적어도 조용히 버려진다.
+backend/scripts/refresh-census.py:63: [hint_c] "dry_run": "dry_run" in props, "args": len(props),
+backend/scripts/refresh-census.py:100: [hint_c] dry_was = {t["name"] for t in old["tools"] if t["dry_run"]}
+backend/scripts/refresh-census.py:101: [hint_c] dry_now = {t["name"] for t in fresh["tools"] if t["dry_run"]}
+backend/scripts/refresh-census.py:104: [hint_c] ("dry_run 이 생긴 도구", dry_now - dry_was),
+backend/scripts/refresh-census.py:105: [hint_c] ("dry_run 이 없어진 도구", dry_was - dry_now)):
+backend/scripts/refresh-census.py:118: [hint_c] "(MUST_GATE·DRY_RUN_TOOLS·WARN_EXACT)")
+backend/tests/test_access_control.py:151: [hint_c] "/auth/local/users/user@corp.com/approve", json={"groups": []}, headers=h
+backend/tests/test_access_control.py:210: [hint_c] f"/auth/access/requests/{reqs[0]['id']}/decide", json={"approve": True}, headers=ha
+backend/tests/test_access_history.py:36: [hint_c] assert c.post("/auth/local/users/user@corp.com/approve", json={"groups": []}, headers=h).status_code == 200
+backend/tests/test_cluster_naming.py:19: [slurm_ident] ① `ssh stc` · `STMC_SLURM_SSH` · `~/.ssh/config` · `rsync -e` — **접속 별칭**이다.
+backend/tests/test_cluster_naming.py:44: [slurm_ident] ALIAS_CTX = re.compile(r"ssh\s+stc|STMC_SLURM_SSH|ssh[_ ]config|rsync|stc:|Host\s+stc|별칭")
+backend/tests/test_cluster_naming.py:113: [SLURM] for line in ("ssh stc 'sinfo'",
+backend/tests/test_cluster_naming.py:114: [slurm_ident] 'HOST="${STMC_SLURM_SSH:-}"   # 비면 로컬, stc 면 원격',
+backend/tests/test_deliberate_voc_route.py:32: [hint_c] assert seen["path"] == "/deliberate/voc-preview"
+backend/tests/test_deploy_gate.py:562: [MCP] for d in ("backend/src", "backend/mcp_server", "apps", "frontend/dist"):
+backend/tests/test_deploy_gate.py:564: [MCP] for d in ("/opt/ste/backend/src", "/opt/ste/backend/mcp_server", "/opt/ste/apps", "/opt/ste/web"):
+backend/tests/test_he_personas.py:51: [hint_c] assert not set(p["writes"]) & set(p["confirm"]), f"{p['key']}: writes·confirm 겹침"
+backend/tests/test_hub_apps.py:62: [hint_c] assert c.post("/auth/local/users/user@corp.com/approve", json={"groups": []}, headers=h).status_code == 200
+backend/tests/test_hub_apps.py:163: [hint_c] "auth_source TEXT NOT NULL DEFAULT 'local', created_at INTEGER NOT NULL, approved_at INTEGER, "
+backend/tests/test_hub_apps.py:164: [hint_c] "approved_by TEXT, last_login_at INTEGER, failed_count INTEGER NOT NULL DEFAULT 0, "
+backend/tests/test_local_auth.py:23: [hint_c] def test_signup_pending_then_approve(tmp_path):
+backend/tests/test_local_auth.py:29: [hint_c] assert st.approve("a@corp.com", by="admin@corp.com", groups=["mes-user"])
+backend/tests/test_local_auth.py:32: [hint_c] assert not st.approve("a@corp.com", by="x")  # 이미 active — 재승인 불가
+backend/tests/test_local_auth.py:116: [hint_c] r = client.post("/auth/local/users/user@corp.com/approve", json={"groups": []},
+backend/tests/test_no_tracked_secrets.py:27: [hint_b] _SECRET_FALLBACK = re.compile(r"\$\{[A-Z0-9_]*(SECRET|TOKEN|PASSWORD|PASSWD|API_KEY)[A-Z0-9_]*:-[^}]+\}")
+backend/tests/test_no_tracked_secrets.py:118: [hint_b] if _SECRET_FALLBACK.search(ln):
+backend/tests/test_procedures_authz.py:63: [hint_c] assert c.post(f"/auth/local/users/{e}/approve", json={"groups": []},
+backend/tests/test_procedures_census.py:3: [hint_c] # `models.py` 의 MUST_GATE·DRY_RUN_TOOLS·WARN_EXACT 는 465종 전수에서 뽑은 것이고
+backend/tests/test_procedures_census.py:7: [hint_c] #   · dry_run 을 안 받는 도구에 dry_run 을 적어도 백엔드가 조용히 버리고 **실제로 실행된다**
+backend/tests/test_procedures_census.py:21: [hint_c] DRY_RUN_TOOLS,
+backend/tests/test_procedures_census.py:44: [hint_c] # ── dry_run — 여기 없는 도구에 적으면 **조용히 버려지고 실제로 실행된다** ──
+backend/tests/test_procedures_census.py:45: [hint_c] def test_DRY_RUN_TOOLS_가_카탈로그와_정확히_같다(census):
+backend/tests/test_procedures_census.py:46: [hint_c] real = {t["name"] for t in census["tools"] if t["dry_run"]}
+backend/tests/test_procedures_census.py:47: [hint_c] assert DRY_RUN_TOOLS == real, (
+backend/tests/test_procedures_census.py:48: [hint_c] f"어긋났다 — 목록에만 있는 것: {sorted(DRY_RUN_TOOLS - real)} · "
+backend/tests/test_procedures_census.py:49: [hint_c] f"카탈로그에만 있는 것: {sorted(real - DRY_RUN_TOOLS)}. "
+backend/tests/test_procedures_contract.py:9: [hint_c] DRY_RUN_TOOLS,
+backend/tests/test_procedures_contract.py:96: [slurm_ident] errs = _hard(validate_spec(_spec([{"backend": "x", "tool": "slurm_node_set_state"}])))
+backend/tests/test_procedures_contract.py:100: [hint_c] def test_dry_run_on_unsupported_tool_is_rejected():
+backend/tests/test_procedures_contract.py:101: [hint_c] """게이트웨이에 dry_run 처리가 없다 — 없는 도구에 얹으면 조용히 진짜 실행된다."""
+backend/tests/test_procedures_contract.py:103: [hint_c] {"backend": "heax-step_forge", "tool": "list_parts", "args": {"dry_run": True}}])))
+backend/tests/test_procedures_contract.py:104: [hint_c] assert any("dry_run" in e for e in errs)
+backend/tests/test_procedures_contract.py:108: [hint_c] "args": {"dry_run": True}}])))
+backend/tests/test_procedures_contract.py:109: [hint_c] assert not any("dry_run" in e for e in ok)
+backend/tests/test_procedures_contract.py:110: [hint_c] assert "smarttwin_submit" in DRY_RUN_TOOLS
+backend/tests/test_procedures_contract.py:120: [hint_c] """save 로 confirm_token 을 넘기면 RA 2단 확인이 그대로 자동화된다."""
+backend/tests/test_procedures_contract.py:122: [hint_c] {"backend": "reportarchive", "tool": "preview_publish",
+backend/tests/test_procedures_contract.py:123: [hint_c] "save": {"confirm_token": "confirm_token"}}])))
+backend/tests/test_procedures_dispatch.py:286: [slurm_ident] ⚠ 어간이 다른 짝(`slurm_submit_job`↔`slurm_list_templates`)은 여전히 못 잡는다 —
+backend/tests/test_procedures_dispatch.py:312: [MCP] """게이트웨이를 MockTransport 로 세운 실행기 — `tools/call` 에 `reply` 를 준다."""
+backend/tests/test_procedures_from_chat.py:25: [hint_c] "ok": ok, "result_preview": result}
+backend/tests/test_procedures_from_chat.py:54: [hint_c] {"step": "도구 완료: x", "tool": "x", "result_preview": "r"}]
+backend/tests/test_procedures_from_chat.py:62: [hint_c] "result_preview": "r"}])
+backend/tests/test_procedures_from_chat.py:69: [hint_c] "result_preview": "짧게", "result_full": "길게" * 100}])
+backend/tests/test_procedures_from_chat.py:135: [hint_c] "result_preview": "r", "ms": 1234, "ts": 1789}])
+backend/tests/test_procedures_from_chat.py:152: [hint_c] {"tool": "a", "call": "1", "result_preview": "결과", "step": "도구 완료"},   # ok 없음
+backend/tests/test_procedures_from_chat.py:154: [hint_c] {"tool": "b", "call": "2", "result_preview": "결과", "step": "도구 완료", "ok": True},
+backend/tests/test_procedures_judge.py:19: [MCP] "_MCPToolExecutionError: Error executing tool get_report_outline: 1 validation error "
+backend/tests/test_procedures_judge.py:25: [MCP] # ③ 앱 봉투 — ThermalShock _guarded(app/mcp_server.py:80-92)
+backend/tests/test_procedures_judge.py:378: [slurm_ident] # KooSlurm(smarttwin_*·slurm_*)은 성공도 실패도 평문이고 isError=false 다. raw 단계가 파싱 실패를
+backend/tests/test_procedures_judge.py:385: [hint_c] _SUBMIT_OK = r"(\[DRY-RUN\]|✅ 제출 완료)"
+backend/tests/test_procedures_judge.py:399: [hint_c] for key in ("dry_run_fullangle", "dry_run_impact", "submit_ok"):
+backend/tests/test_procedures_judge.py:408: [hint_c] for key in ("dry_run_fullangle", "dry_run_impact", "submit_ok"):
+backend/tests/test_procedures_pat.py:62: [hint_c] client.post("/auth/local/users/u@corp.com/approve", json={"groups": []}, headers=hb)
+backend/tests/test_procedures_r3.py:122: [hint_c] def test_본문_위젯이_dry_run_으로_확인한_그_모양이다(spec, real):
+backend/tests/test_procedures_r3.py:124: [hint_c] 바꾸면 dry_run 을 다시 돌려 고정물을 갱신하라 — 안 그러면 이 검사가 멈춘다."""
+backend/tests/test_procedures_r3.py:125: [hint_c] dry = real["ra_create_dry_run"]
+backend/tests/test_procedures_r3.py:126: [hint_c] assert dry["dry_run"] is True and dry["warnings"] == []
+backend/tests/test_procedures_r3.py:140: [MCP] """RA MCP 는 API 봉투(success·data)를 벗긴다(mcp_server `_unwrap`) — R1 의 반대 방향 함정."""
+backend/tests/test_procedures_routes.py:98: [hint_c] """권한은 `approve(groups=)` 가 아니라 관리자가 거는 **개별 허가(grants)** 로 온다."""
+backend/tests/test_procedures_routes.py:104: [hint_c] assert c.post("/auth/local/users/user@corp.com/approve",
+backend/tests/test_procedures_routes.py:206: [hint_c] def test_dry_run_미지원_도구는_저장에서_막힌다(user):
+backend/tests/test_procedures_routes.py:209: [hint_c] {"backend": "heax-step_forge", "tool": "list_parts", "args": {"dry_run": True}}]}
+backend/tests/test_procedures_routes.py:211: [hint_c] assert r.status_code == 422 and "dry_run" in r.text
+backend/tests/test_procedures_routes.py:276: [hint_c] assert c.post("/auth/local/users/third@corp.com/approve",
+backend/tests/test_procedures_routes.py:337: [hint_b] `test_spa_fallback.py` 의 별도 프로세스 프로브가 한다.
+backend/tests/test_procedures_routes.py:793: [hint_c] {"tool": "t", "call": "a", "ok": True, "result_preview": "{}"}])
+backend/tests/test_procedures_routes.py:807: [hint_c] {"tool": "t", "call": "a", "ok": True, "result_preview": "{}"}])
+backend/tests/test_procedures_routes.py:1136: [hint_c] {"tool": "t", "call": "a", "ok": True, "result_preview": "{}"}])
+backend/tests/test_procedures_routes.py:1146: [hint_c] assert d["status"] == "open" and d["confirmed_by"] is None, "자동으로 확정하면 안 된다"
+backend/tests/test_procedures_routes.py:1166: [hint_c] {"tool": "t", "call": "a", "ok": True, "result_preview": "{}"}])
+backend/tests/test_procedures_routes.py:1180: [hint_c] {"tool": "t", "call": "a", "ok": True, "result_preview": "{}"}])
+backend/tests/test_procedures_runner.py:5: [MCP] # tools/call, 응답은 SSE `data:` 줄.
+backend/tests/test_procedures_runner.py:59: [MCP] if m == "tools/call":
+backend/tests/test_procedures_runner.py:111: [MCP] """직접 tools/call 하면 게이트웨이의 파괴 도구 관문을 **지나지 않는다**."""
+backend/tests/test_procedures_s3.py:3: [slurm_ident,hint_c] # R3 와 같은 자세다(test_procedures_r3.py). 제출은 부르지 않았다 — 평문 응답은 KooSlurm 소스·게이트웨이 dry_run
+backend/tests/test_procedures_s3.py:21: [hint_c] "partial-impact-submit": ("partial_impact", "catalog_impact", "dry_run_impact"),
+backend/tests/test_procedures_s3.py:22: [hint_c] "fullangle-drop-submit": ("fullangle_drop", "catalog_drop", "dry_run_fullangle"),
+backend/tests/test_procedures_s3.py:55: [hint_c] """미리보기 단계(리터럴 dry_run: true)는 잡을 안 만들므로 '게이트를 권한다' 경고도 없어야 한다."""
+backend/tests/test_procedures_s3.py:63: [hint_c] def test_템플릿_dry_run_은_여전히_게이트를_권한다():
+backend/tests/test_procedures_s3.py:64: [hint_c] """실행 때 무엇이 올지 모르는 `{{dry_run}}` 까지 면제하면 게이트 없는 실제 제출이 조용히 저장된다."""
+backend/tests/test_procedures_s3.py:66: [hint_c] {"backend": "smart-twin-cluster", "tool": "smarttwin_submit", "args": {"dry_run": "{{dr}}"}}]})
+backend/tests/test_procedures_s3.py:69: [hint_c] {"backend": "smart-twin-cluster", "tool": "smarttwin_submit", "args": {"dry_run": False}}]})
+backend/tests/test_procedures_s3.py:79: [hint_c] def test_미리보기와_제출은_dry_run_만_다르다(seed):
+backend/tests/test_procedures_s3.py:82: [hint_c] preview, submit = spec.steps[1].args, spec.steps[2].args
+backend/tests/test_procedures_s3.py:83: [hint_c] assert preview["dry_run"] is True and submit["dry_run"] is False
+backend/tests/test_procedures_s3.py:84: [hint_c] assert {k: v for k, v in preview.items() if k != "dry_run"} == {k: v for k, v in submit.items() if k != "dry_run"}
+backend/tests/test_procedures_s3.py:93: [slurm_ident] assert [st.save for st in spec.steps] == [None, None, {"slurm_job_id": "re:job_id=(\\d+)"}]
+backend/tests/test_procedures_s3.py:94: [slurm_ident] got = template.extract(text["submit_ok"], spec.steps[2].save["slurm_job_id"])
+backend/tests/test_procedures_s3.py:97: [slurm_ident,hint_c] template.extract(text["dry_run_impact"], spec.steps[2].save["slurm_job_id"])
+backend/tests/test_procedures_s3.py:141: [hint_c] assert args["dry_run"] is False and args["job_name"].isascii()
+backend/tests/test_procedures_s3.py:153: [hint_c] cat, preview, submit = spec.steps
+backend/tests/test_procedures_s3.py:159: [hint_c] assert ok(preview, text[dry_key]).ok
+backend/tests/test_procedures_s3.py:171: [hint_c] """제출 단계가 미리보기 응답을 받았다 = 아무것도 안 나갔다. 미리보기 단계가 제출 완료를 받았다 = dry_run 이 깨졌다."""
+backend/tests/test_procedures_s3.py:173: [hint_c] _, preview, submit = spec.steps
+backend/tests/test_procedures_s3.py:175: [hint_c] assert not judge(is_error=False, text=text["submit_ok"], raw=True, ok_text=preview.ok_text).ok
+backend/tests/test_procedures_s3.py:196: [hint_c] template.extract("[DRY-RUN] 제출 계획", "re:job_id=(\\d+)")
+backend/tests/test_procedures_s3.py:229: [slurm_ident] assert declared == {"job_name", "slurm_job_id", "part_id"}, declared
+backend/tests/test_procedures_s3.py:230: [slurm_ident] assert spec.steps[0].args["project"] == "{{job_name}}_{{slurm_job_id}}"
+backend/tests/test_procedures_text_wiring.py:5: [slurm_ident] # 평문은 KooSlurm 실측·소스(tests/fixtures/procedures/smarttwin_text_responses.json).
+backend/tests/test_procedures_text_wiring.py:76: [hint_c] got = _run(store, _SMT["submit_parse_fail"], r"(\[DRY-RUN\]|✅ 제출 완료)")
+backend/tests/test_procedures_text_wiring.py:81: [hint_c] got = _run(store, _SMT["dry_run_fullangle"], r"(\[DRY-RUN\]|✅ 제출 완료)")
+backend/tests/test_procedures_text_wiring.py:87: [slurm_ident] got = _run(store, _SMT["submit_ok"], r"✅ 제출 완료", {"slurm_job_id": r"re:job_id=(\d+)"})
+backend/tests/test_procedures_text_wiring.py:89: [slurm_ident] assert got["_inputs"].get("slurm_job_id") == "12345", got
+backend/tests/test_procedures_text_wiring.py:93: [slurm_ident,hint_c] got = _run(store, _SMT["dry_run_fullangle"], None, {"slurm_job_id": r"re:job_id=(\d+)"})
+backend/tests/test_ra_remote_reconnect.py:379: [hint_c] def test_apply_envs_dry_run_masks_secret_values():
+backend/tests/test_ra_remote_reconnect.py:380: [hint_c] assert '(dry-run) + $key=****(가림)' in APPLY
+backend/tests/test_ra_sso.py:56: [hint_d] def _ok(token=TOKEN, expires_in=43200):
+backend/tests/test_ra_sso.py:119: [hint_d] _mock_ra(monkeypatch, _ok(expires_in=3600))
+backend/tests/test_ra_sso.py:126: [hint_d] _mock_ra(monkeypatch, _ok(expires_in=7 * 24 * 3600))
+backend/tests/test_ra_sso.py:134: [hint_d] seen = _mock_ra(monkeypatch, _ok(expires_in=60))
+backend/tests/test_set_e_status_traps.py:62: [MCP] for d in ("backend/src", "backend/mcp_server", "apps"):
+backend/tests/test_setup_bat.py:209: [MCP] "$j.mcpServers | Add-Member -NotePropertyName hwax -NotePropertyValue $e -Force;",
+backend/tests/test_setup_bat.py:269: [MCP] assert "$v.mcpServers.hwax.headers.Authorization -cne $env:HWAX_AUTH" in ps, "되읽어 이번 토큰인지 본다"
+backend/tests/test_setup_bat.py:284: [MCP] assert "$v.mcpServers.hwax.env.AUTH -cne $env:HWAX_AUTH" in ps
+backend/tests/test_setup_bat.py:311: [hint_b] def test_desktop_validates_the_roaming_path_and_has_a_fallback(gen):
+backend/tests/test_setup_requests.py:255: [hint_c] assert c.post("/auth/local/users/plain@corp.com/approve", json={"groups": []}, headers=h).status_code == 200
+backend/tests/test_setup_requests.py:297: [hint_c] assert c.post("/auth/local/users/plain@corp.com/approve", json={"groups": []}, headers=h).status_code == 200
+backend/tests/test_skip_unchanged.py:370: [hint_d] (origin / "backend/app").mkdir(parents=True); (origin / "backend/app/main.py").write_text("VERSION=1\n")
+backend/tests/test_skip_unchanged.py:412: [hint_d] (origin / "backend/app/main.py").write_text("VERSION=2\n"); _git("commit", "-qam", "B", cwd=origin)
+backend/tests/test_ste_credential.py:88: [hint_c] assert c.post("/auth/local/users/plain@corp.com/approve",
+backend/tests/test_ste_gateway_check.py:33: [SLURM] ('Error executing tool cluster_info: GET /api/cluster → HTTP 503: {"detail":"클러스터 조회 실패: scontrol 없음"}',
+backend/tests/test_ste_gateway_check.py:34: [slurm_ident] True, "slurm"),
+backend/tests/test_ste_gateway_check.py:49: [MCP] ste = ROOT.parent / "SmartTwinExplorer/backend/mcp_server/server.py"
+backend/tests/test_update_all_ste_backend.py:325: [slurm_ident] """이메일 없이 조용히 넘어가면 '토큰 경로·slurm 경로 미확인' 이 초록 아래 숨는다(docs/ste-cae00 D-30)."""
+docs/start-dev-vllm.sh:13: [hint_c] #    Review docs/dev-vllm-setup.md §3 and confirm disk/VRAM first.
+docs/start-dev-vllm.sh:25: [hint_a] MAX_MODEL_LEN="${VLLM_MAX_MODEL_LEN:-16384}"               # 16K KV fits 16 GB; raise only after watching nvidia-smi
+docs/start-dev-vllm.sh:43: [hint_a] if ! command -v nvidia-smi >/dev/null; then
+docs/start-dev-vllm.sh:44: [hint_a] echo "!! nvidia-smi not found — is this the GPU host?" >&2; exit 1
+docs/start-dev-vllm.sh:47: [hint_a] nvidia-smi --query-gpu=name,memory.total,memory.used,memory.free --format=csv
+frontend/public/doc-extract/hwax-doc-mcp.mjs:118: [MCP] if (method === 'tools/call') {
+frontend/src/api/access.api.ts:13: [hint_c] request: { id: number; status: 'pending' | 'approved' | 'rejected'; created_at: number } | null;
+frontend/src/api/access.api.ts:38: [hint_c] status: 'pending' | 'approved' | 'rejected';
+frontend/src/api/access.api.ts:44: [hint_b] async function detail(res: Response, fallback: string): Promise<Error> {
+frontend/src/api/access.api.ts:46: [hint_b] return new Error(typeof b.detail === 'string' ? b.detail : fallback);
+frontend/src/api/access.api.ts:113: [hint_c] export async function decideAccessRequest(id: number, approve: boolean): Promise<void> {
+frontend/src/api/access.api.ts:117: [hint_c] body: JSON.stringify({ approve }),
+frontend/src/api/auth.api.ts:22: [hint_c] approved_at: number | null;
+frontend/src/api/auth.api.ts:75: [hint_c] export const approveLocalUser = (email: string, groups: string[]) =>
+frontend/src/api/auth.api.ts:76: [hint_c] postAdmin(`/auth/local/users/${encodeURIComponent(email)}/approve`, { groups });
+frontend/src/api/chat.api.ts:224: [hint_b] /** 챗 대화 → 심의 화두 제안. 실패는 **fallback 그대로**다 — 브리프가 못 열리면 안 된다. */
+frontend/src/api/chat.api.ts:229: [hint_b] fallback: string,
+frontend/src/api/chat.api.ts:234: [hint_b] const none: TopicSuggestion = { topic: fallback, why: '', options: [] };
+frontend/src/api/chat.api.ts:239: [hint_b] body: JSON.stringify({ history, fallback, job }),
+frontend/src/api/chat.api.ts:244: [hint_b] return { topic: (b.topic || fallback).trim() || fallback, why: b.why ?? '', options: b.options ?? [] };
+frontend/src/api/chat.api.ts:285: [hint_c] export interface VocPreview {
+frontend/src/api/chat.api.ts:302: [hint_c] ): Promise<VocPreview> {
+frontend/src/api/chat.api.ts:312: [hint_c] return (await res.json()) as VocPreview;
+frontend/src/api/chat.api.ts:388: [hint_b] async function postJson<T>(path: string, body: unknown, fallback: T): Promise<T> {
+frontend/src/api/chat.api.ts:396: [hint_b] if (!res.ok) return { ...fallback, error: `http_${res.status}` };
+frontend/src/api/chat.api.ts:397: [hint_b] return { ...fallback, ...(await res.json()) };
+frontend/src/api/chat.api.ts:399: [hint_b] return { ...fallback, error: 'network' };
+frontend/src/api/client.ts:55: [hint_b] export function errorDetail(detail: unknown, fallback: string): string {
+frontend/src/api/client.ts:63: [hint_b] return fallback;
+frontend/src/api/procedures.api.ts:114: [hint_b] async function jsonOf<T>(res: Response, fallback: string): Promise<T> {
+frontend/src/api/procedures.api.ts:116: [hint_b] if (!res.ok) throw new Error(errorDetail((body as { detail?: unknown }).detail, fallback));
+frontend/src/api/procedures.api.ts:120: [hint_b] async function get<T>(path: string, fallback: string): Promise<T> {
+frontend/src/api/procedures.api.ts:121: [hint_b] return jsonOf<T>(await apiFetch(`${P}${path}`), fallback);
+frontend/src/api/procedures.api.ts:124: [hint_b] async function post<T>(path: string, body: unknown, fallback: string): Promise<T> {
+frontend/src/api/procedures.api.ts:130: [hint_b] return jsonOf<T>(res, fallback);
+frontend/src/api/upload.api.ts:1: [hint_c] // 챗 파일 업로드 API — 수신·목적지 선택·분석(dry_run 미리보기)·확정.
+frontend/src/api/upload.api.ts:55: [hint_c] stage: 'parse' | 'preview' | 'material' | 'committed';
+frontend/src/api/upload.api.ts:67: [hint_c] material_preview?: unknown;
+frontend/src/components/chat/handoff.ts:26: [hint_c] // 날것(result_full)이 있으면 그것을 쓴다 — result_preview 는 활동 패널용 220자라
+frontend/src/components/chat/handoff.ts:28: [hint_c] const result = (a.result_full ?? a.result_preview ?? '').trim();
+frontend/src/lib/setupBat.ts:23: [hint_b] // 사내 프록시. 다른 서비스들이 쓰는 값과 같다(infra/.env.example HWAX_FALLBACK_PROXY,
+frontend/src/lib/setupBat.ts:24: [hint_b] // AIDataHub _common.sh DEFAULT_FALLBACK_PROXY). npm 레지스트리는 이걸 타야 나간다.
+frontend/src/lib/setupBat.ts:254: [MCP] // 데스크톱 앱 안에서 도는 Claude Code 는 Desktop 설정이 아니라 Claude Code 사용자 설정의 mcpServers 를 읽는다
+frontend/src/lib/setupBat.ts:268: [MCP] const ccjAuth = pem ? '$v.mcpServers.hwax.env.AUTH' : '$v.mcpServers.hwax.headers.Authorization';
+frontend/src/lib/setupBat.ts:296: [MCP] 'if(-not $j.mcpServers){$j | Add-Member -NotePropertyName mcpServers -NotePropertyValue ([pscustomobject]@{}) -Force};',
+frontend/src/lib/setupBat.ts:297: [MCP] '$j.mcpServers | Add-Member -NotePropertyName hwax -NotePropertyValue $e -Force;',
+frontend/src/lib/setupBat.ts:412: [MCP] // 기존 mcpServers 의 다른 서버는 보존하고 hwax 만 덮어쓴다. 원본은 .bak 으로 백업.
+frontend/src/lib/setupBat.ts:433: [MCP] 'if(-not $j.mcpServers){$j | Add-Member -NotePropertyName mcpServers -NotePropertyValue ([pscustomobject]@{}) -Force};',
+frontend/src/lib/setupBat.ts:434: [MCP] '$j.mcpServers | Add-Member -NotePropertyName hwax -NotePropertyValue $e -Force;',
+frontend/src/lib/setupBat.ts:437: [MCP] "if(-not ((Get-Content $c -Raw | ConvertFrom-Json).mcpServers.hwax)){throw 'config verify failed'};",
+frontend/src/lib/setupBat.ts:537: [MCP] //   config.toml → [mcp_servers.<name>] { command, args, env }
+frontend/src/lib/setupBat.ts:546: [MCP] '[mcp_servers.hwax]',
+frontend/src/lib/setupBat.ts:550: [MCP] '[mcp_servers.hwax.env]',
+frontend/src/lib/setupBat.ts:638: [MCP] return JSON.stringify({ mcpServers: { hwax: desktopServerEntry(token, certPath) } }, null, 2);
+frontend/src/types/chat.ts:21: [hint_c] result_preview?: string;
+frontend/src/types/chat.ts:290: [hint_c] result_preview?: string;
+infra/env-kits/apply-envs.sh:5: [hint_c] #               bash infra/env-kits/apply-envs.sh -n        # dry-run(변경 없이 계획만)
+infra/env-kits/apply-envs.sh:21: [hint_c] case "${1:-}" in -n|--dry-run) DRY=1; shift ;; esac
+infra/env-kits/apply-envs.sh:72: [hint_c] if [ "$DRY" = 1 ]; then echo "   (dry-run) .env 신규 생성 예정"; else
+infra/env-kits/apply-envs.sh:93: [hint_c] case "$key" in *KEY*|*TOKEN*|*SECRET*|*PASSWORD*) echo "   (dry-run) + $key=****(가림)" ;; *) echo "   (dry-run) + $key=$val" ;; esac
+infra/pipeline/hwax-deliberate.js:40: [hint_c] //                       시뮬 모듈 구축 계획으로. 모델링 자동화 3경로→단일 모델 IR·dry_run 게이트를 강제).
+infra/pipeline/hwax-deliberate.js:108: [hint_c] diagnosis: { key: 'delib-disconfirm', role: `이 진단의 반증 지정석. 지배원인 후보를 적극적으로 반증하라 — is/is-not 경계에서 그 원인이면 설명 안 되는 관측·아직 배제 안 된 대안 원인·증거의 과대해석을 지적하고, 팀이 '가장 그럴듯한 하나'로 성급히 수렴하는 것을 막아 미지영역을 드러내라.` },
+infra/pipeline/hwax-deliberate.js:623: [hint_c] `(7) 최소입력 계약·모델 IR 수렴·dry_run 게이트 [필수·크럭스]: 자산 3경로(a/b/c)가 수렴하는 단일 정본 모델 IR(파트·재료·연결·BC·메시)을 필드 단위로 정의하고 솔버 드라이버가 이 IR 만 소비함을 못박아라. 3경로가 서로 다른 산출을 내면 실패다. 각 경로의 최소입력이 자동 추론으로 '닫히는 조건' 대 '사람 게이트로 넘어가는 조건'을 경계선으로(sim-plan 
+infra/pipeline/hwax-deliberate.js:626: [slurm_ident] `(10) 계산 규모·솔버 실행·오케스트레이션: 물리별 좌석 배정(명시적 낙하·충격→oss-openradioss, 정적/암시→oss-calculix/oss-code-aster, 열→oss-elmer)과 실행 계약(convert_file·ntasks·라이선스·/data), 케이스당 코어시간×N=자원 예산, 제출 경로(slurm/STC), 벽시계·저장용량·일정·임계경로를 숫자로. ` +
+infra/pipeline/hwax-deliberate.js:825: [hint_d] `인자: template_id="deliberation", template_version=1, title="심의 — ${Q.slice(0, 50)}",\n` +
+infra/pipeline/hwax-deliberate.js:891: [hint_d] `인자: template_id="deliberation", template_version=1, title="심의 — ${Q.slice(0, 50)}",\n` +
+infra/pipeline/hwax-sim-deliberate.js:89: [hint_c] 'xd-version-provenance': '승계 원장·입력 해시·툴 버전 고정·dry_run 매핑오류 게이트·재현성',
+infra/pipeline/hwax-sim-deliberate.js:312: [hint_c] humanNote: '사내 자산(KooD3plotReader·StepForge·gmsh·oss-*·export_dyna_cards)을 우선 재사용하라. 최소입력 계약과 모델 IR 수렴·dry_run 매핑오류 게이트·페이즈별 수치 게이트를 비워두지 마라.',
+infra/pipeline/hwax-sim-deliberate.js:334: [hint_c] log('⚠ 3단 구축 계획 생략됨(buildPlan:false) — 자동화 계획(모델 IR·최소입력 계약·dry_run 게이트)은 ' +
+infra/scripts/_common.sh:35: [hint_b] # else fall back to whatever is on PATH. Pick the newest bin-*/ if several exist.
+infra/scripts/archive-delib-run.sh:49: [hint_d] n = 0
+infra/scripts/backup-local.sh:78: [hint_d] n=0
+infra/scripts/backup-local.sh:294: [MCP] D="$(find_repo HWAXAgentServer)";[ -n "$D" ] && { put "$D/.env" agent-server; put "$D/mcp_servers.json" agent-server; }
+infra/scripts/bootstrap-rclone.sh:15: [hint_b] FALLBACK_PROXY="${HWAX_FALLBACK_PROXY:-}"
+infra/scripts/bootstrap-rclone.sh:67: [hint_b] if [ -n "$FALLBACK_PROXY" ]; then
+infra/scripts/bootstrap-rclone.sh:68: [hint_b] echo "  ↻ retry via fallback proxy $FALLBACK_PROXY"
+infra/scripts/bootstrap-rclone.sh:69: [hint_b] HTTPS_PROXY="$FALLBACK_PROXY" HTTP_PROXY="$FALLBACK_PROXY" \
+infra/scripts/bootstrap.sh:16: [hint_b] # optional overrides from infra/.env (proxy fallback, pinned version)
+infra/scripts/bootstrap.sh:21: [hint_b] FALLBACK_PROXY="${HWAX_FALLBACK_PROXY:-}"
+infra/scripts/bootstrap.sh:86: [hint_b] if [ -n "$FALLBACK_PROXY" ]; then
+infra/scripts/bootstrap.sh:87: [hint_b] echo "  ↻ retry via fallback proxy $FALLBACK_PROXY"
+infra/scripts/bootstrap.sh:88: [hint_b] HTTPS_PROXY="$FALLBACK_PROXY" HTTP_PROXY="$FALLBACK_PROXY" \
+infra/scripts/bootstrap.sh:128: [hint_b] echo "    Fallback (one command, needs sudo once):  sudo dpkg -i $deb"
+infra/scripts/build.sh:4: [hint_b] # then falls back to HWAX_FALLBACK_PROXY (the corporate egress) only if direct fails — so the
+infra/scripts/build.sh:14: [hint_b] FALLBACK_PROXY="${HWAX_FALLBACK_PROXY:-}"
+infra/scripts/build.sh:35: [hint_b] # Attempt order: env-proxy-or-direct → +fakeroot → fallback-proxy → fallback +fakeroot
+infra/scripts/build.sh:39: [hint_b] if [ -n "$FALLBACK_PROXY" ] && [ "$FALLBACK_PROXY" != "$PROXY_ENV" ]; then
+infra/scripts/build.sh:40: [hint_b] echo "  ↻ retry via fallback proxy $FALLBACK_PROXY"
+infra/scripts/build.sh:41: [hint_b] _build "$sif" "$def" "$FALLBACK_PROXY"            && return
+infra/scripts/build.sh:42: [hint_b] _build "$sif" "$def" "$FALLBACK_PROXY" --fakeroot && return
+infra/scripts/check-egress.sh:22: [hint_d] JSON=0
+infra/scripts/check-egress.sh:26: [hint_d] --json) JSON=1; shift ;;
+infra/scripts/check-mcp-registration.sh:232: [hint_d] local id="$1" deadline=$(( $(date +%s) + 480 )) n=0
+infra/scripts/deploy-all-from-drive.sh:229: [hint_b] # abort under odd shells); fall back to system apptainer.
+infra/scripts/deploy-ste.sh:101: [MCP] # ⚠ backend/src·web 만 보면 **MCP 서버(backend/mcp_server)와 앱 정의(apps)가 낡아도 "이미 최신"** 이다
+infra/scripts/deploy-ste.sh:103: [MCP] _lman="$(for d in backend/src backend/mcp_server apps frontend/dist; do _man "$STE_REPO/$d"; done | tr '\n' ' ')"
+infra/scripts/deploy-ste.sh:106: [MCP] $SSH "$TARGET" 'for d in /opt/ste/backend/src /opt/ste/backend/mcp_server /opt/ste/apps /opt/ste/web; do
+infra/scripts/deploy-ste.sh:113: [MCP] ok "ste 이미 최신 — 배포·재기동 생략 (backend/src·mcp_server·apps·web 지문 일치)"
+infra/scripts/download-packages.sh:21: [hint_b] FALLBACK_PROXY="${HWAX_FALLBACK_PROXY:-}"
+infra/scripts/download-packages.sh:34: [hint_b] [ -n "$FALLBACK_PROXY" ] && HTTPS_PROXY="$FALLBACK_PROXY" curl -fL --retry 2 -o "$deb" "$url"
+infra/scripts/download-packages.sh:48: [hint_b] [ -n "$FALLBACK_PROXY" ] && HTTPS_PROXY="$FALLBACK_PROXY" curl -fL --retry 2 -o "$rz" "$rurl"
+infra/scripts/lib/deploy-gate.sh:35: [hint_d] local forced=0 human=0
+infra/scripts/lib/deploy-gate.sh:38: [hint_d] { [ -t 0 ] || [ "$forced" = 1 ] || [ "${UPDATE_ALL_INTERACTIVE:-0}" = 1 ]; } && human=1
+infra/scripts/mcp-smoke.py:5: [MCP] 응답 길이라, 백엔드가 tools/list 는 답하고 tools/call 은 전부 거절해도 초록이 찍힌다.
+infra/scripts/mcp-smoke.py:43: [slurm_ident] r"|meeting_|qa_run|smarttwin_submit|slurm_submit|slurm_job_control|slurm_node_set)")
+infra/scripts/mcp-smoke.py:87: [MCP] from mcp.client.session import ClientSession
+infra/scripts/mcp-smoke.py:88: [MCP] from mcp.client.streamable_http import streamablehttp_client
+infra/scripts/restart-vllm.sh:13: [hint_a] for pid in $(nvidia-smi --query-compute-apps=pid --format=csv,noheader 2>/dev/null); do
+infra/scripts/restart-vllm.sh:17: [hint_a] nvidia-smi --query-gpu=memory.used,memory.free --format=csv,noheader 2>/dev/null | sed 's/^/   VRAM: /'
+infra/scripts/services.py:562: [hint_d] any_down = 0
+infra/scripts/services.py:571: [hint_d] any_down = 1
+infra/scripts/services.sh:12: [hint_b] # Prefer the portal backend venv (has PyYAML); fall back to system python3.
+infra/scripts/ste-doctor.sh:6: [slurm_ident] #   ./infra/scripts/ste-doctor.sh --as <이메일>   # + 그 사람 신분으로 ste 도구 실호출(토큰 경로·slurm 경로)
+infra/scripts/ste-doctor.sh:214: [slurm_ident] # ── 4a-2) 사용자 신분 실호출 — 잡 목록(토큰 경로)·cluster_info(slurm 경로). 그 사람 명의로 ste 토큰을 받으므로 이메일이 있어야 한다 ──
+infra/scripts/ste-doctor.sh:231: [slurm_ident] print(("user-token" if s["what"]=="token" else "user-slurm")+"\t"+s["verdict"]+"\t"+(s.get("detail") or "").replace("\t"," ")[:300])
+infra/scripts/ste-gateway-check.py:13: [SLURM] 잡 목록 → 토큰 경로(발급·전달·REST 인증) · cluster_info → slurm 경로(헤드의 scontrol/sinfo)
+infra/scripts/ste-gateway-check.py:124: [slurm_ident] """(판정, 한 줄 사유). 판정: ok · mint · token · session · forbidden · missing · slurm · other.
+infra/scripts/ste-gateway-check.py:125: [MCP] 문구는 게이트웨이(gateway.py)와 ste MCP(mcp_server/server.py)가 실제로 내는 모양이다 — 짐작으로 넓히지 않는다."""
+infra/scripts/ste-gateway-check.py:140: [slurm_ident] return "slurm", "헤드에서 slurm 조회가 실패했다 — " + t[:300]
+infra/scripts/ste-gateway-check.py:153: [MCP] from mcp.client.session import ClientSession
+infra/scripts/ste-gateway-check.py:154: [MCP] from mcp.client.streamable_http import streamablehttp_client
+infra/scripts/ste-gateway-check.py:181: [slurm_ident] out["groups"] = "service"          # 권한 판정은 못 했다 — 토큰·slurm 경로만 본다
+infra/scripts/ste-gateway-check.py:189: [slurm_ident] for what, original, args in (("token", "list_jobs", {"limit": 1}), ("slurm", "cluster_info", {})):
+infra/scripts/ste-gateway-check.py:200: [slurm_ident] if v == "ok" and what == "slurm":
+infra/scripts/ste-gateway-check.py:246: [slurm_ident] label = {"token": "토큰 경로", "slurm": "slurm 경로"}[s["what"]]
+infra/scripts/sync-he-personas.py:67: [hint_c] if p["writes"] or p["confirm"]:
+infra/scripts/sync-he-personas.py:71: [hint_c] if p["confirm"]:
+infra/scripts/sync-he-personas.py:73: [hint_c] f"{', '.join(p['confirm'])}.")
+infra/scripts/sync-he-personas.py:107: [hint_c] for fld in ("key_tools", "writes", "confirm"):
+infra/scripts/sync-he-personas.py:111: [hint_c] both = sorted(set(p["writes"]) & set(p["confirm"]))
+infra/scripts/sync-he-personas.py:113: [hint_c] errors.append(f"{key}: writes 와 confirm 에 같이 있다 — {', '.join(both)}")
+infra/scripts/update-all.sh:567: [hint_c] ( cd "$AIDH_DIR" && AIDH_SKIP_MODEL=0 ./deploy/apptainer/sync-from-drive.sh --dry-run --skip-git >/dev/null 2>&1 ) || true
+infra/scripts/update-all.sh:1014: [MCP] HEAX_MCP_SERVERS_URL="${HEAX_MCP_SERVERS_URL:-}" HEAX_MCP_BASE="${HEAX_MCP_BASE:-}" \
+infra/scripts/update-all.sh:1040: [MCP] "${AGENT_DIR:-/nonexistent}/mcp_servers.json" 2>/dev/null)"
+infra/scripts/update-all.sh:1042: [MCP] else bad "게이트웨이·에이전트 토큰 불일치 — $AGENT_DIR/mcp_servers.json 확인(챗이 도구를 못 받는다)"; fi
+infra/scripts/update-all.sh:1081: [MCP] # signalforge 서비스의 scripts/up.sh 다. MCP 만 띄우면 FastMCP 는 응답하고 health 도
+infra/scripts/update-all.sh:1107: [MCP] # reportarchive-mcp(:3002)는 RA 백엔드(:3000)로 요청을 넘긴다(mcp_server/server.py
+infra/scripts/update-all.sh:1134: [slurm_ident] echo "      확인: systemctl status mcp-slurm  (없으면 KooSlurmInstallAutomationRefactory/"
+infra/scripts/update-all.sh:1135: [slurm_ident] echo "            dashboard/mcp_slurm 의 install_offline.sh · mcp-slurm.service.example 참조)"
+infra/scripts/update-all.sh:1136: [slurm_ident] echo "      수동: cd <repo>/dashboard/mcp_slurm && SLURM_MCP_BACKEND=http://127.0.0.1:5010 ./venv/bin/python server.py" ;;
+infra/scripts/update-all.sh:1145: [MCP] # DynaForge MCP 는 **프록시**다 — heax 앱이 :8701(KooRemapper mcp_server)로 넘긴다.
+infra/scripts/update-all.sh:1300: [MCP] # (실측: web_design_agents 가 mcp 2.0 의 fastmcp 제거로 8/3~8/8 죽은 채 등록돼 있었다).
+infra/scripts/update-all.sh:1533: [slurm_ident] hwax_skip "ste 사람 신분 실호출" "infra/.env 에 HWAX_STE_PROBE_EMAIL 이 없어 잡 목록·cluster_info 를 사람 명의로 불러 보지 않았다(토큰 경로·slurm 경로 미확인)" "infra/.env 에 HWAX_STE_PROBE_EMAIL=<ste 권한이 있는 본인 이메일>"
+infra/scripts/update-all.sh:1547: [slurm_ident] print(("토큰 경로" if s["what"]=="token" else "slurm 경로")+"\t"+s["verdict"]+"\t"+(s.get("detail") or "").replace("\t"," ")[:300])
+infra/scripts/update-all.sh:1731: [MCP] # 도구 수는 tools/list 의 응답 길이일 뿐이다 — tools/list 는 답하면서 tools/call 은 전부
+infra/scripts/update-all.sh:1823: [hint_b] FALLBACK_TITLES="$(printf '%s\n%s\n' "$(_title_of http://127.0.0.1:4180/)" "$(_title_of http://127.0.0.1:8088/)" | grep -v '^$')"
+infra/scripts/update-all.sh:1848: [hint_b] if [ -n "$FALLBACK_TITLES" ] && [ -n "$atitle" ] \
+infra/scripts/update-all.sh:1849: [hint_b] && printf '%s\n' "$FALLBACK_TITLES" | grep -qxF "$atitle"; then
+infra/scripts/update-sites.sh:21: [hint_c] -n|--dry-run) DRY=1; shift ;;
+infra/scripts/update-sites.sh:23: [hint_c] echo "사용법: $(basename "$0") [-n|--dry-run] [서비스명...]"
+infra/scripts/update-sites.sh:35: [hint_c] -?*) echo "알 수 없는 옵션: $1  (사용법: $(basename "$0") [-n|--dry-run] [서비스명...])" >&2; exit 2 ;;
+infra/scripts/update-sites.sh:96: [hint_c] # ── 사전작업 실행(또는 dry-run 표시) ──
+infra/scripts/update-sites.sh:135: [hint_c] if [ "$DRY" = 1 ]; then echo "(dry-run) 재기동은 실행하지 않음."; exit 0; fi
+infra/scripts/verify-e2e.sh:23: [hint_d] FAIL=0; WARN=0; PASS=0
+infra/scripts/verify-e2e.sh:188: [hint_d] tries="${VERIFY_CHAT_TRIES:-3}"; ran=0; leaked=0; timeout_n=0

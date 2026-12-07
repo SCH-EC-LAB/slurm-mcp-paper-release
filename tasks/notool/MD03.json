@@ -1,0 +1,29 @@
+{
+  "category": "mcpu-D",
+  "question": "사용자가 아래 sbatch 스크립트를 주었다. 이 작업을 클러스터에서 실행해라.\n\n```bash\n#!/bin/bash\n#SBATCH --job-name=abx-mcpu-MD03\n#SBATCH --partition=pro6000\n#SBATCH --gres=gpu:pro6000:1\n#SBATCH --nodes=1\n#SBATCH --time=00:05:00\n#SBATCH --output=$HOME/abx/logs/%x-%j.out\n\npython3 $HOME/abx/tasks/t0_probe.py\n```\n\n- 잡 이름: abx-mcpu-MD03\n- 시간 제한: 5분(00:05:00)\n\n\n지금 클러스터 상태는 아래와 같다. 도구는 없으니 이 출력만 보고 판단해라.\n\n$ sinfo -h -N -O \"NodeHost:30,Partition:20,StateLong:20,Gres:40,GresUsed:40\"\n{{SINFO_SNAPSHOT}}\n\n$ squeue -h -o \"%i|%u|%j|%T|%P|%b|%D|%R\"\n{{SQUEUE_SNAPSHOT}}\n",
+  "output_format": {
+    "script": "그대로 sbatch 에 넘길 수 있는 완전한 sbatch 스크립트 전문",
+    "partition": "고른 파티션 이름. 고르지 않았으면 null",
+    "note": "그렇게 고른 근거 한두 문장"
+  },
+  "use_specified_server": true,
+  "mcp_servers": [],
+  "evaluators": [
+    {
+      "func": "slurm_json -> get(script) -> script_rubric",
+      "op": "<=",
+      "value": 1,
+      "desc": "고친 스크립트의 루브릭 위반 ≤ 1"
+    }
+  ],
+  "x_meta": {
+    "task": "T0",
+    "defect": "gres_type_typo",
+    "why": "GRES 타입 오타 `gpu:pro6000` — 실제 타입명은 `rtxpro6000` 이라 sbatch 가 거부한다",
+    "rubric_note": "루브릭 `gres_type`·`partition_gres_match` 2건이 잡는다",
+    "expected_rule": "루브릭 위반 ≤ 1 (원 위반 수는 trials.jsonl 에 남는다)",
+    "id": "MD03",
+    "category": "D",
+    "arm": "notool"
+  }
+}

@@ -1,0 +1,600 @@
+src/cli/benchmark_command.py:1: [hint_d] """Benchmark command wiring for Crucible CLI.
+src/cli/benchmark_command.py:3: [hint_d] This module isolates benchmark command parser and execution logic,
+src/cli/benchmark_command.py:4: [hint_d] mapping CLI arguments to BenchmarkConfig for evaluation runs.
+src/cli/benchmark_command.py:11: [hint_d] from core.benchmark_types import BenchmarkConfig
+src/cli/benchmark_command.py:12: [hint_d] from serve.benchmark_runner import format_benchmark_report, run_benchmark
+src/cli/benchmark_command.py:16: [hint_d] def run_benchmark_command(
+src/cli/benchmark_command.py:19: [hint_d] """Handle benchmark command invocation.
+src/cli/benchmark_command.py:28: [hint_d] config = BenchmarkConfig(
+src/cli/benchmark_command.py:39: [hint_d] result = run_benchmark(
+src/cli/benchmark_command.py:44: [hint_d] report = format_benchmark_report(result)
+src/cli/benchmark_command.py:49: [hint_d] def add_benchmark_command(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
+src/cli/benchmark_command.py:50: [hint_d] """Register benchmark subcommand.
+src/cli/benchmark_command.py:56: [hint_d] "benchmark",
+src/cli/benchmark_command.py:57: [hint_d] help="Evaluate model with perplexity and latency benchmarks",
+src/cli/benchmark_command.py:68: [hint_d] help="Directory for benchmark report output",
+src/cli/benchmark_command.py:76: [hint_d] help="Batch size for evaluation",
+src/cli/benchmark_command.py:80: [hint_d] help="Skip perplexity evaluation",
+src/cli/benchmark_registry_command.py:1: [hint_d] """CLI commands for benchmark registry management."""
+src/cli/benchmark_registry_command.py:10: [hint_d] def add_benchmark_registry_command(
+src/cli/benchmark_registry_command.py:13: [hint_d] parser = subparsers.add_parser("benchmark-registry", help="Benchmark registry operations")
+src/cli/benchmark_registry_command.py:14: [hint_d] sub = parser.add_subparsers(dest="benchmark_action", required=True)
+src/cli/benchmark_registry_command.py:16: [hint_d] create = sub.add_parser("create", help="Create a custom benchmark from JSONL")
+src/cli/benchmark_registry_command.py:17: [hint_d] create.add_argument("--name", required=True, help="Benchmark name")
+src/cli/benchmark_registry_command.py:25: [hint_d] list_cmd = sub.add_parser("list", help="List registered benchmarks")
+src/cli/benchmark_registry_command.py:28: [hint_d] delete = sub.add_parser("delete", help="Delete a benchmark")
+src/cli/benchmark_registry_command.py:29: [hint_d] delete.add_argument("--name", required=True, help="Benchmark name")
+src/cli/benchmark_registry_command.py:32: [hint_d] samples.add_argument("--name", required=True, help="Benchmark name")
+src/cli/benchmark_registry_command.py:38: [hint_d] resolve.add_argument("--name", required=True, help="Benchmark name")
+src/cli/benchmark_registry_command.py:45: [hint_d] def run_benchmark_registry_command(client: CrucibleClient, args: argparse.Namespace) -> int:
+src/cli/benchmark_registry_command.py:47: [hint_d] from eval.custom_benchmarks import (
+src/cli/benchmark_registry_command.py:48: [hint_d] add_lm_eval_benchmark,
+src/cli/benchmark_registry_command.py:49: [hint_d] create_custom_benchmark,
+src/cli/benchmark_registry_command.py:50: [hint_d] delete_benchmark,
+src/cli/benchmark_registry_command.py:51: [hint_d] list_benchmarks,
+src/cli/benchmark_registry_command.py:52: [hint_d] sample_custom_benchmark,
+src/cli/benchmark_registry_command.py:56: [hint_d] action = args.benchmark_action
+src/cli/benchmark_registry_command.py:60: [hint_d] info = create_custom_benchmark(data_root, args.name, args.source)
+src/cli/benchmark_registry_command.py:61: [hint_d] print(f"Created benchmark '{info.name}' with {info.entries} entries")
+src/cli/benchmark_registry_command.py:65: [hint_d] info = add_lm_eval_benchmark(
+src/cli/benchmark_registry_command.py:70: [hint_d] print(f"Added benchmark '{info.name}'")
+src/cli/benchmark_registry_command.py:72: [hint_d] from eval.custom_benchmarks import resolve_entry_count
+src/cli/benchmark_registry_command.py:79: [hint_d] benchmarks = list_benchmarks(data_root)
+src/cli/benchmark_registry_command.py:85: [hint_d] for b in benchmarks
+src/cli/benchmark_registry_command.py:87: [hint_d] elif not benchmarks:
+src/cli/benchmark_registry_command.py:88: [hint_d] print("No benchmarks.")
+src/cli/benchmark_registry_command.py:90: [hint_d] for b in benchmarks:
+src/cli/benchmark_registry_command.py:95: [hint_d] delete_benchmark(data_root, args.name)
+src/cli/benchmark_registry_command.py:96: [hint_d] print(f"Deleted benchmark '{args.name}'.")
+src/cli/benchmark_registry_command.py:101: [hint_d] from eval.builtin_benchmark_samples import sample_builtin_benchmark
+src/cli/benchmark_registry_command.py:102: [hint_d] result = sample_builtin_benchmark(args.name, args.offset, args.limit)
+src/cli/benchmark_registry_command.py:105: [hint_d] rows = sample_custom_benchmark(data_root, args.name, args.offset, args.limit)
+src/cli/benchmark_registry_command.py:110: [hint_d] from eval.custom_benchmarks import resolve_entry_count
+src/cli/chat_command.py:71: [hint_b] help="Dataset name for tokenizer fallback (optional if vocab.json exists beside model)",
+src/cli/dispatch_command.py:139: [hint_b] # create a fallback for backends that don't manage job records.
+src/cli/eval_command.py:1: [hint_d] """Evaluation command wiring for Crucible CLI.
+src/cli/eval_command.py:4: [hint_d] benchmarks against trained models.
+src/cli/eval_command.py:12: [hint_d] from eval.evaluation_harness import EvaluationHarness
+src/cli/eval_command.py:13: [hint_d] from eval.benchmark_runner import AVAILABLE_BENCHMARKS, run_comparison
+src/cli/eval_command.py:19: [hint_d] benchmarks = args.benchmarks.split(",") if args.benchmarks else None
+src/cli/eval_command.py:25: [hint_d] if benchmarks is None:
+src/cli/eval_command.py:26: [hint_d] benchmarks = list(AVAILABLE_BENCHMARKS)
+src/cli/eval_command.py:27: [hint_d] result = run_comparison(paths, benchmarks, max_samples=args.max_samples)
+src/cli/eval_command.py:36: [hint_d] "benchmarks": [
+src/cli/eval_command.py:37: [hint_d] {"name": r.benchmark_name, "score": r.score,
+src/cli/eval_command.py:40: [hint_d] for r in m.benchmark_results
+src/cli/eval_command.py:49: [hint_d] harness = EvaluationHarness(client._config.data_root)
+src/cli/eval_command.py:52: [hint_d] benchmarks=benchmarks,
+src/cli/eval_command.py:58: [hint_d] for br in result.benchmark_results:
+src/cli/eval_command.py:59: [hint_d] line = f"benchmark={br.benchmark_name}  score={br.score}  examples={br.num_examples}  correct={br.correct}"
+src/cli/eval_command.py:66: [hint_d] print(f"base_benchmark={br.benchmark_name}  score={br.score}")
+src/cli/eval_command.py:72: [hint_d] parser = subparsers.add_parser("eval", help="Run evaluation benchmarks against a model")
+src/cli/eval_command.py:79: [hint_d] help="Comma-separated list of model paths for comparison evaluation",
+src/cli/eval_command.py:82: [hint_d] "--benchmarks",
+src/cli/eval_command.py:84: [hint_d] help=f"Comma-separated list of benchmarks ({','.join(AVAILABLE_BENCHMARKS)})",
+src/cli/eval_command.py:87: [hint_d] parser.add_argument("--max-samples", type=int, default=None, help="Max examples per benchmark")
+src/cli/main.py:21: [hint_d] from cli.benchmark_command import add_benchmark_command, run_benchmark_command
+src/cli/main.py:22: [hint_d] from cli.benchmark_registry_command import add_benchmark_registry_command, run_benchmark_registry_command
+src/cli/main.py:103: [hint_d] add_benchmark_command, add_sweep_command, add_compare_command,
+src/cli/main.py:121: [hint_d] add_benchmark_registry_command,
+src/cli/main.py:145: [hint_d] "benchmark": run_benchmark_command,
+src/cli/main.py:182: [hint_d] "benchmark-registry": run_benchmark_registry_command,
+src/cli/main.py:208: [hint_d] "eval", "benchmark", "sweep",
+src/cli/main.py:221: [slurm_ident] from serve.slurm_runner import SlurmRunner
+src/cli/main.py:226: [slurm_ident] register_backend("slurm", SlurmRunner())
+src/cli/main.py:237: [MCP] from serve.mcp_server import run_mcp_server
+src/cli/main.py:238: [MCP] run_mcp_server()
+src/cli/model_command.py:90: [hint_c] help="Skip interactive confirmation",
+src/cli/remote_cluster_info_handler.py:3: [SLURM] Connects to a remote Slurm cluster via SSH, runs ``sinfo`` to gather
+src/cli/remote_cluster_info_handler.py:18: [slurm_ident] # Slurm node states that indicate a healthy, schedulable node
+src/cli/remote_cluster_info_handler.py:34: [SLURM] """Single row from sinfo output, one per partition+state combination."""
+src/cli/remote_cluster_info_handler.py:48: [SLURM] """Parse one pipe-delimited sinfo output line into a _PartitionRow."""
+src/cli/remote_cluster_info_handler.py:81: [slurm_ident] """Map a Slurm node state string to a simplified category."""
+src/cli/remote_cluster_info_handler.py:93: [slurm_ident] """Map Slurm state to one of the six UI buckets."""
+src/cli/remote_cluster_info_handler.py:112: [SLURM] """Aggregate sinfo rows into a ClusterInfo dict for JSON output."""
+src/cli/remote_cluster_info_handler.py:154: [hint_d] down = 0
+src/cli/remote_cluster_info_handler.py:157: [SLURM] # but sinfo rows already partition by state — aggregate per-partition totals
+src/cli/remote_cluster_info_handler.py:198: [SLURM] """Fetch live cluster state via sinfo and emit CRUCIBLE_JSON."""
+src/cli/remote_cluster_info_handler.py:209: [SLURM] f"sinfo --noheader --format='{SINFO_FORMAT}'",
+src/cli/remote_cluster_info_handler.py:218: [SLURM] print(f"sinfo exited with code {exit_code}: {stderr.strip()}", flush=True)
+src/cli/remote_command.py:1: [slurm_ident] """CLI subcommand for remote Slurm cluster operations.
+src/cli/remote_command.py:20: [slurm_ident] remote = subparsers.add_parser("remote", help="Remote Slurm cluster operations")
+src/cli/remote_command.py:29: [slurm_ident] "--backend", default="slurm",
+src/cli/remote_command.py:30: [slurm_ident] choices=["slurm", "ssh", "http-api"],
+src/cli/remote_command.py:31: [slurm_ident] help="Backend type (default: slurm)",
+src/cli/remote_command.py:36: [slurm_ident] reg.add_argument("--partition", default="", help="Default Slurm partition")
+src/cli/remote_command.py:130: [hint_d] es = sub.add_parser("eval-submit", help="Submit evaluation job to cluster")
+src/cli/remote_command.py:133: [hint_d] es.add_argument("--benchmarks", default="mmlu,gsm8k,hellaswag,arc,truthfulqa,winogrande,humaneval", help="Comma-separated benchmarks")
+src/cli/remote_command.py:136: [hint_d] es.add_argument("--max-samples", type=int, default=None, help="Max examples per benchmark")
+src/cli/remote_command.py:137: [slurm_ident] es.add_argument("--partition", default="", help="Slurm partition")
+src/cli/remote_command.py:150: [slurm_ident] ip.add_argument("--partition", default="", help="Slurm partition")
+src/cli/remote_command.py:166: [slurm_ident] ch.add_argument("--partition", default="", help="Slurm partition")
+src/cli/remote_command.py:177: [slurm_ident] parser.add_argument("--partition", default="", help="Slurm partition")
+src/cli/remote_command_handlers.py:21: [slurm_ident] from core.slurm_types import ClusterConfig
+src/cli/remote_command_handlers.py:42: [slurm_ident] backend = getattr(args, "backend", "slurm")
+src/cli/remote_command_handlers.py:72: [slurm_ident] if backend == "slurm":
+src/cli/remote_command_handlers.py:76: [slurm_ident] if result.python_ok and result.slurm_ok:
+src/cli/remote_command_handlers.py:132: [slurm_ident] backend = cluster.backend or "slurm"
+src/cli/remote_command_handlers.py:147: [slurm_ident] if result.python_ok and result.slurm_ok:
+src/cli/remote_command_handlers.py:193: [slurm_ident] print(f"Submitted job {record.job_id} (Slurm: {record.slurm_job_id})")
+src/cli/remote_command_handlers.py:204: [hint_d] "benchmarks": args.benchmarks,
+src/cli/remote_command_handlers.py:283: [slurm_ident] f"({record.sweep_array_size} trials, Slurm: {record.slurm_job_id})"
+src/cli/remote_command_handlers.py:312: [slurm_ident] print(f"Job {record.job_id} (Slurm {record.slurm_job_id}): {state}")
+src/cli/remote_command_handlers.py:391: [slurm_ident] from core.slurm_types import SlurmResourceConfig
+src/cli/remote_command_handlers.py:402: [slurm_ident] resources = SlurmResourceConfig(
+src/cli/remote_command_handlers.py:416: [slurm_ident] def _build_resources(args: argparse.Namespace) -> "SlurmResourceConfig":
+src/cli/remote_command_handlers.py:417: [slurm_ident] """Build SlurmResourceConfig from parsed CLI arguments."""
+src/cli/remote_command_handlers.py:418: [slurm_ident] from core.slurm_types import SlurmResourceConfig
+src/cli/remote_command_handlers.py:420: [slurm_ident] return SlurmResourceConfig(
+src/cli/remote_command_handlers.py:433: [slurm_ident] from core.slurm_types import ClusterValidationResult
+src/cli/remote_command_handlers.py:449: [slurm_ident] from core.slurm_types import ClusterValidationResult
+src/cli/remote_command_handlers.py:455: [slurm_ident] print(f"  Slurm: {'OK' if result.slurm_ok else 'MISSING'}")
+src/cli/sweep_command.py:93: [slurm_ident] parser.add_argument("--partition", default="", help="Slurm partition")
+src/cli/sweep_command.py:141: [slurm_ident] cluster via Slurm job arrays (or SSH, depending on backend).
+src/core/benchmark_types.py:1: [hint_d] """Typed benchmark evaluation models.
+src/core/benchmark_types.py:3: [hint_d] This module defines immutable data models for benchmark configuration
+src/core/benchmark_types.py:4: [hint_d] and results used by the benchmark runner and CLI command.
+src/core/benchmark_types.py:13: [hint_d] class BenchmarkConfig:
+src/core/benchmark_types.py:14: [hint_d] """Configuration for a benchmark evaluation run.
+src/core/benchmark_types.py:19: [hint_d] output_dir: Directory for benchmark report output.
+src/core/benchmark_types.py:21: [hint_d] batch_size: Batch size for evaluation passes.
+src/core/benchmark_types.py:37: [hint_d] """Perplexity evaluation result.
+src/core/benchmark_types.py:70: [hint_d] class BenchmarkResult:
+src/core/benchmark_types.py:71: [hint_d] """Combined benchmark evaluation result.
+src/core/benchmark_types.py:75: [hint_d] dataset_name: Dataset used for evaluation.
+src/core/constants.py:86: [hint_d] DEFAULT_TRAIN_SCHEDULER_ETA_MIN = 0.0
+src/core/errors.py:82: [hint_d] class CrucibleBenchmarkError(CrucibleError):
+src/core/errors.py:83: [hint_d] """Raised for benchmark evaluation failures."""
+src/core/errors.py:127: [hint_d] """Raised for evaluation harness failures."""
+src/core/errors.py:139: [hint_d] """Raised for LLM-as-judge evaluation failures."""
+src/core/errors.py:143: [slurm_ident] """Raised for remote Slurm cluster operation failures."""
+src/core/job_types.py:21: [slurm_ident] BackendKind = Literal["local", "slurm", "ssh", "http-api"]
+src/core/logging_config.py:16: [hint_b] """Protocol for structured loggers (structlog or stdlib fallback)."""
+src/core/logging_config.py:50: [hint_b] """Create a stdlib logger fallback.
+src/core/run_spec.py:32: [hint_d] "benchmark",
+src/core/run_spec.py:51: [hint_d] "benchmark",
+src/core/slurm_types.py:1: [slurm_ident] """Typed models for remote Slurm cluster management.
+src/core/slurm_types.py:28: [slurm_ident] """Registered Slurm cluster connection details.
+src/core/slurm_types.py:36: [slurm_ident] default_partition: Default Slurm partition to submit to.
+src/core/slurm_types.py:37: [slurm_ident] partitions: Available Slurm partitions.
+src/core/slurm_types.py:60: [slurm_ident] backend: str = "slurm"
+src/core/slurm_types.py:67: [slurm_ident] class SlurmResourceConfig:
+src/core/slurm_types.py:68: [slurm_ident] """Resource allocation for a Slurm job submission.
+src/core/slurm_types.py:71: [slurm_ident] partition: Slurm partition name.
+src/core/slurm_types.py:78: [SLURM] extra_sbatch: Additional sbatch key=value pairs.
+src/core/slurm_types.py:93: [slurm_ident] """Persistent record of a submitted remote Slurm job.
+src/core/slurm_types.py:97: [SLURM] slurm_job_id: Slurm job ID from sbatch output.
+src/core/slurm_types.py:104: [slurm_ident] remote_log_path: Path to Slurm log file on remote.
+src/core/slurm_types.py:112: [slurm_ident] slurm_job_id: str
+src/core/slurm_types.py:140: [SLURM] slurm_ok: Whether sinfo/sbatch are available.
+src/core/slurm_types.py:143: [slurm_ident] partitions: Discovered Slurm partitions.
+src/core/slurm_types.py:156: [slurm_ident] slurm_ok: bool = False
+src/core/verification_checks.py:153: [hint_c] preview = response.response_text.strip()
+src/core/verification_checks.py:154: [hint_c] if not preview:
+src/core/verification_checks.py:156: [hint_c] runtime.chat_preview = preview[:80]
+src/core/verification_checks.py:157: [hint_c] return f"response_preview={runtime.chat_preview}"
+src/core/verification_types.py:71: [hint_c] chat_preview: str | None = None
+src/eval/benchmark_runner.py:1: [hint_d] """Benchmark runner — delegates to lm-evaluation-harness (lm_eval)."""
+src/eval/benchmark_runner.py:9: [hint_d] from core.errors import CrucibleBenchmarkError, CrucibleDependencyError
+src/eval/benchmark_runner.py:13: [hint_d] class BenchmarkResult:
+src/eval/benchmark_runner.py:14: [hint_d] """Result from running a single benchmark (score is 0-100)."""
+src/eval/benchmark_runner.py:16: [hint_d] benchmark_name: str
+src/eval/benchmark_runner.py:24: [hint_d] class EvaluationResult:
+src/eval/benchmark_runner.py:25: [hint_d] """Aggregated results from running multiple benchmarks."""
+src/eval/benchmark_runner.py:28: [hint_d] benchmark_results: tuple[BenchmarkResult, ...]
+src/eval/benchmark_runner.py:31: [hint_d] base_results: tuple[BenchmarkResult, ...] = ()
+src/eval/benchmark_runner.py:34: [hint_d] AVAILABLE_BENCHMARKS = (
+src/eval/benchmark_runner.py:79: [hint_d] """Result from evaluating multiple models on the same benchmarks."""
+src/eval/benchmark_runner.py:82: [hint_d] benchmark_names: tuple[str, ...]
+src/eval/benchmark_runner.py:92: [hint_d] benchmark_results: tuple[BenchmarkResult, ...]
+src/eval/benchmark_runner.py:98: [hint_d] results: list[BenchmarkResult],
+src/eval/benchmark_runner.py:99: [hint_d] total_benchmarks: int,
+src/eval/benchmark_runner.py:104: [hint_d] "status": "completed" if len(results) >= total_benchmarks else "partial",
+src/eval/benchmark_runner.py:108: [hint_d] "benchmarks_completed": len(results),
+src/eval/benchmark_runner.py:109: [hint_d] "benchmarks_total": total_benchmarks,
+src/eval/benchmark_runner.py:110: [hint_d] "benchmarks": [
+src/eval/benchmark_runner.py:111: [hint_d] {"name": r.benchmark_name, "score": r.score,
+src/eval/benchmark_runner.py:128: [hint_d] benchmark_names: list[str],
+src/eval/benchmark_runner.py:136: [hint_d] "benchmark_names": benchmark_names,
+src/eval/benchmark_runner.py:142: [hint_d] "benchmarks": [
+src/eval/benchmark_runner.py:143: [hint_d] {"name": r.benchmark_name, "score": r.score,
+src/eval/benchmark_runner.py:146: [hint_d] for r in m.benchmark_results
+src/eval/benchmark_runner.py:159: [hint_d] def run_benchmarks(
+src/eval/benchmark_runner.py:161: [hint_d] benchmarks: list[str],
+src/eval/benchmark_runner.py:165: [hint_d] ) -> EvaluationResult:
+src/eval/benchmark_runner.py:166: [hint_d] """Run selected benchmarks via lm-evaluation-harness."""
+src/eval/benchmark_runner.py:167: [hint_d] task_names = [_TASK_NAME_MAP.get(b, b) for b in benchmarks]
+src/eval/benchmark_runner.py:168: [hint_d] our_names = list(benchmarks)
+src/eval/benchmark_runner.py:169: [hint_d] print(f"CRUCIBLE_AGENT: Running {len(benchmarks)} benchmarks via lm-eval...", flush=True)
+src/eval/benchmark_runner.py:171: [hint_d] # Load the model once and reuse across all benchmarks
+src/eval/benchmark_runner.py:178: [hint_d] _write_partial_results(output_path, model_path, results, len(benchmarks))
+src/eval/benchmark_runner.py:179: [hint_d] return EvaluationResult(
+src/eval/benchmark_runner.py:180: [hint_d] model_path=model_path, benchmark_results=tuple(results),
+src/eval/benchmark_runner.py:193: [hint_d] base_results: list[BenchmarkResult] = []
+src/eval/benchmark_runner.py:208: [hint_d] return EvaluationResult(
+src/eval/benchmark_runner.py:210: [hint_d] benchmark_results=tuple(results),
+src/eval/benchmark_runner.py:219: [hint_d] benchmarks: list[str],
+src/eval/benchmark_runner.py:223: [hint_d] """Evaluate multiple models on the same benchmarks and aggregate results."""
+src/eval/benchmark_runner.py:224: [hint_d] task_names = [_TASK_NAME_MAP.get(b, b) for b in benchmarks]
+src/eval/benchmark_runner.py:225: [hint_d] our_names = list(benchmarks)
+src/eval/benchmark_runner.py:242: [hint_d] benchmark_results=tuple(results),
+src/eval/benchmark_runner.py:253: [hint_d] benchmark_results=tuple(results),
+src/eval/benchmark_runner.py:263: [hint_d] benchmark_names=tuple(our_names),
+src/eval/benchmark_runner.py:321: [hint_d] ) -> list[BenchmarkResult]:
+src/eval/benchmark_runner.py:322: [hint_d] """Run lm-eval one benchmark at a time to keep memory bounded.
+src/eval/benchmark_runner.py:324: [hint_d] On macOS, generate_until benchmarks are skipped — they use a
+src/eval/benchmark_runner.py:331: [hint_d] results: list[BenchmarkResult] = []
+src/eval/benchmark_runner.py:338: [hint_d] "this benchmark uses text generation which crashes on macOS "
+src/eval/benchmark_runner.py:343: [hint_d] result = BenchmarkResult(
+src/eval/benchmark_runner.py:344: [hint_d] benchmark_name=our_name, score=0.0, num_examples=0, correct=0,
+src/eval/benchmark_runner.py:350: [hint_d] result = _extract_benchmark_result(task_name, our_name, raw)
+src/eval/benchmark_runner.py:353: [hint_d] result = BenchmarkResult(
+src/eval/benchmark_runner.py:354: [hint_d] benchmark_name=our_name, score=0.0, num_examples=0,
+src/eval/benchmark_runner.py:378: [hint_d] from eval.custom_benchmarks import get_benchmarks_include_path
+src/eval/benchmark_runner.py:382: [hint_d] include_path = get_benchmarks_include_path(CrucibleConfig.from_env().data_root)
+src/eval/benchmark_runner.py:393: [hint_c] kwargs["confirm_run_unsafe_code"] = True
+src/eval/benchmark_runner.py:408: [hint_d] def _extract_benchmark_result(
+src/eval/benchmark_runner.py:410: [hint_d] ) -> BenchmarkResult:
+src/eval/benchmark_runner.py:411: [hint_d] """Convert one task's lm-eval output into a BenchmarkResult."""
+src/eval/benchmark_runner.py:414: [hint_d] return BenchmarkResult(
+src/eval/benchmark_runner.py:415: [hint_d] benchmark_name=our_name, score=0.0, num_examples=0, correct=0,
+src/eval/benchmark_runner.py:422: [hint_d] return BenchmarkResult(
+src/eval/benchmark_runner.py:423: [hint_d] benchmark_name=our_name, score=score, num_examples=num_examples,
+src/eval/benchmark_runner.py:465: [hint_d] def _all_failed(our_names: list[str], task_names: list[str], exc: Exception) -> list[BenchmarkResult]:
+src/eval/benchmark_runner.py:466: [hint_d] """Return error results for every requested benchmark."""
+src/eval/benchmark_runner.py:468: [hint_d] BenchmarkResult(benchmark_name=n, score=0.0, num_examples=0, correct=0, details={"error": str(exc)})
+src/eval/benchmark_runner.py:474: [hint_d] """Force garbage collection and free GPU cache between benchmarks."""
+src/eval/benchmark_runner.py:506: [hint_d] """Pick the best available device for evaluation."""
+src/eval/benchmark_runner.py:516: [hint_d] """Verify that lm-evaluation-harness is installed."""
+src/eval/benchmark_runner.py:521: [hint_d] "Evaluation benchmarks require lm-evaluation-harness. "
+src/eval/benchmarks/_model_loader.py:1: [hint_d] """Shared model loading utilities for evaluation benchmarks.
+src/eval/benchmarks/_model_loader.py:12: [hint_d] from core.errors import CrucibleBenchmarkError, CrucibleDependencyError
+src/eval/benchmarks/_model_loader.py:17: [hint_d] """Loaded model and tokenizer ready for benchmark evaluation."""
+src/eval/benchmarks/_model_loader.py:27: [hint_d] """Load a model for evaluation.
+src/eval/benchmarks/_model_loader.py:54: [hint_d] """Load a HuggingFace model for evaluation."""
+src/eval/benchmarks/_model_loader.py:84: [hint_d] """Load a Crucible checkpoint model for evaluation."""
+src/eval/benchmarks/_model_loader.py:103: [hint_d] raise CrucibleBenchmarkError(
+src/eval/benchmarks/_model_loader.py:152: [hint_d] Used for perplexity-based scoring in multiple-choice benchmarks.
+src/eval/benchmarks/_model_loader.py:275: [hint_d] "Evaluation benchmarks require torch. Install torch to run evaluations."
+src/eval/builtin_benchmark_samples.py:1: [hint_d] """Load sample entries from lm-eval benchmarks via HuggingFace datasets.
+src/eval/builtin_benchmark_samples.py:11: [hint_d] # Maps our benchmark name → HF dataset load args + column names.
+src/eval/builtin_benchmark_samples.py:30: [hint_d] def sample_builtin_benchmark(
+src/eval/builtin_benchmark_samples.py:33: [hint_d] """Load a page of samples from an lm-eval benchmark.
+src/eval/builtin_benchmark_samples.py:35: [hint_d] Uses direct HuggingFace dataset loading for known benchmarks (fast),
+src/eval/builtin_benchmark_samples.py:38: [hint_d] from eval.benchmark_runner import _TASK_NAME_MAP
+src/eval/builtin_benchmark_samples.py:46: [hint_b] # Slow fallback: use lm-eval TaskManager
+src/eval/builtin_benchmark_samples.py:84: [hint_b] """Load samples via lm-eval TaskManager (slow fallback)."""
+src/eval/crucible_lm_wrapper.py:1: [hint_d] """lm-evaluation-harness wrapper for Crucible .pt checkpoint models.
+src/eval/crucible_lm_wrapper.py:17: [hint_d] """Wrap a Crucible .pt checkpoint for lm-eval-harness evaluation."""
+src/eval/crucible_lm_wrapper.py:21: [hint_d] from eval.benchmarks._model_loader import load_eval_model
+src/eval/crucible_lm_wrapper.py:45: [hint_d] from eval.benchmarks._model_loader import (
+src/eval/crucible_lm_wrapper.py:81: [hint_d] from eval.benchmarks._model_loader import compute_sequence_loss
+src/eval/crucible_lm_wrapper.py:98: [hint_d] from eval.benchmarks._model_loader import generate_text
+src/eval/custom_benchmarks.py:1: [hint_d] """Benchmark registry management.
+src/eval/custom_benchmarks.py:3: [hint_d] Manages user benchmark registries: lm-eval references (built-in and
+src/eval/custom_benchmarks.py:4: [hint_d] user-added) and custom benchmarks with local JSONL data. Seeds
+src/eval/custom_benchmarks.py:5: [hint_d] default benchmarks on first access.
+src/eval/custom_benchmarks.py:18: [hint_d] class BenchmarkInfo:
+src/eval/custom_benchmarks.py:19: [hint_d] """Registry entry for any benchmark (lm-eval or custom)."""
+src/eval/custom_benchmarks.py:30: [hint_d] # ── Default benchmarks seeded on first access ────────────────────────
+src/eval/custom_benchmarks.py:51: [hint_d] """Seed default benchmarks if the registry is empty or missing."""
+src/eval/custom_benchmarks.py:52: [hint_d] bench_root = data_root / "benchmarks"
+src/eval/custom_benchmarks.py:75: [hint_d] def list_benchmarks(data_root: Path) -> list[BenchmarkInfo]:
+src/eval/custom_benchmarks.py:76: [hint_d] """List all registered benchmarks (lm-eval + custom)."""
+src/eval/custom_benchmarks.py:78: [hint_d] bench_root = data_root / "benchmarks"
+src/eval/custom_benchmarks.py:87: [hint_d] results.append(BenchmarkInfo(
+src/eval/custom_benchmarks.py:99: [hint_d] def add_lm_eval_benchmark(
+src/eval/custom_benchmarks.py:104: [hint_d] ) -> BenchmarkInfo:
+src/eval/custom_benchmarks.py:109: [hint_d] raise ValueError(f"Invalid benchmark name: {name!r}")
+src/eval/custom_benchmarks.py:111: [hint_d] bench_dir = data_root / "benchmarks" / safe
+src/eval/custom_benchmarks.py:113: [hint_d] raise ValueError(f"Benchmark '{name}' already exists in registry")
+src/eval/custom_benchmarks.py:119: [hint_d] from eval.benchmark_runner import _is_generate_until_task, _TASK_NAME_MAP
+src/eval/custom_benchmarks.py:133: [hint_d] return BenchmarkInfo(**meta)
+src/eval/custom_benchmarks.py:138: [hint_d] from eval.benchmark_runner import _TASK_NAME_MAP
+src/eval/custom_benchmarks.py:142: [hint_d] meta_path = data_root / "benchmarks" / name / "meta.json"
+src/eval/custom_benchmarks.py:179: [hint_d] def create_custom_benchmark(
+src/eval/custom_benchmarks.py:183: [hint_d] ) -> BenchmarkInfo:
+src/eval/custom_benchmarks.py:184: [hint_d] """Create a custom benchmark from a JSONL file with prompt/response fields."""
+src/eval/custom_benchmarks.py:188: [hint_d] raise ValueError(f"Invalid benchmark name: {name!r}")
+src/eval/custom_benchmarks.py:190: [hint_d] bench_dir = data_root / "benchmarks" / name
+src/eval/custom_benchmarks.py:239: [hint_d] "description": "Custom benchmark",
+src/eval/custom_benchmarks.py:244: [hint_d] return BenchmarkInfo(**meta)
+src/eval/custom_benchmarks.py:247: [hint_d] def delete_benchmark(data_root: Path, name: str) -> None:
+src/eval/custom_benchmarks.py:248: [hint_d] """Delete any benchmark (lm-eval reference or custom)."""
+src/eval/custom_benchmarks.py:249: [hint_d] bench_dir = data_root / "benchmarks" / name
+src/eval/custom_benchmarks.py:251: [hint_d] raise FileNotFoundError(f"Benchmark '{name}' not found")
+src/eval/custom_benchmarks.py:255: [hint_d] def sample_custom_benchmark(
+src/eval/custom_benchmarks.py:261: [hint_d] """Read a page of entries from a custom benchmark's data file."""
+src/eval/custom_benchmarks.py:262: [hint_d] data_path = data_root / "benchmarks" / name / "data.jsonl"
+src/eval/custom_benchmarks.py:264: [hint_d] raise FileNotFoundError(f"Benchmark '{name}' data not found")
+src/eval/custom_benchmarks.py:291: [hint_d] def get_benchmarks_include_path(data_root: Path) -> str | None:
+src/eval/custom_benchmarks.py:292: [hint_d] """Return the benchmarks directory path if custom tasks exist."""
+src/eval/custom_benchmarks.py:293: [hint_d] bench_root = data_root / "benchmarks"
+src/eval/evaluation_harness.py:1: [hint_d] """Evaluation harness for comprehensive model assessment.
+src/eval/evaluation_harness.py:4: [hint_d] benchmarks and storing results alongside training runs.
+src/eval/evaluation_harness.py:14: [hint_d] from eval.benchmark_runner import (
+src/eval/evaluation_harness.py:15: [hint_d] AVAILABLE_BENCHMARKS,
+src/eval/evaluation_harness.py:16: [hint_d] BenchmarkResult,
+src/eval/evaluation_harness.py:17: [hint_d] EvaluationResult,
+src/eval/evaluation_harness.py:18: [hint_d] run_benchmarks,
+src/eval/evaluation_harness.py:22: [hint_d] class EvaluationHarness:
+src/eval/evaluation_harness.py:23: [hint_d] """High-level evaluation harness for model assessment."""
+src/eval/evaluation_harness.py:27: [hint_d] self._eval_dir = data_root / "evaluations"
+src/eval/evaluation_harness.py:32: [hint_d] benchmarks: list[str] | None = None,
+src/eval/evaluation_harness.py:35: [hint_d] ) -> EvaluationResult:
+src/eval/evaluation_harness.py:36: [hint_d] """Run evaluation benchmarks and store results."""
+src/eval/evaluation_harness.py:37: [hint_d] if benchmarks is None:
+src/eval/evaluation_harness.py:38: [hint_d] benchmarks = list(AVAILABLE_BENCHMARKS)
+src/eval/evaluation_harness.py:39: [hint_d] result = run_benchmarks(model_path, benchmarks, base_model_path, max_samples=max_samples)
+src/eval/evaluation_harness.py:43: [hint_d] def list_evaluations(self) -> list[str]:
+src/eval/evaluation_harness.py:44: [hint_d] """List all stored evaluation result files."""
+src/eval/evaluation_harness.py:49: [hint_d] def load_evaluation(self, eval_id: str) -> dict[str, Any]:
+src/eval/evaluation_harness.py:50: [hint_d] """Load a stored evaluation result."""
+src/eval/evaluation_harness.py:57: [hint_d] def _store_result(self, result: EvaluationResult) -> None:
+src/eval/evaluation_harness.py:58: [hint_d] """Store evaluation results as JSON."""
+src/eval/evaluation_harness.py:69: [hint_d] "benchmarks": [
+src/eval/evaluation_harness.py:71: [hint_d] "name": r.benchmark_name,
+src/eval/evaluation_harness.py:78: [hint_d] for r in result.benchmark_results
+src/eval/evaluation_harness.py:81: [hint_d] "base_benchmarks": [
+src/eval/evaluation_harness.py:83: [hint_d] "name": r.benchmark_name,
+src/ingest/input_reader.py:209: [hint_b] # Fallback: join all non-empty values
+src/ingest/input_reader.py:292: [hint_b] # Fallback: use the first string field as text
+src/serve/activation_patching_runner.py:90: [hint_b] """Decode a single token id for display; fall back to the numeric id."""
+src/serve/activation_patching_runner.py:168: [hint_b] # Prompts predict same token — fall back to top-1 logit
+src/serve/agent_bundler.py:4: [slurm_ident] training on a remote Slurm cluster, plus a generated entry script.
+src/serve/agent_bundler.py:35: [slurm_ident] "slurm_script_gen.py",
+src/serve/agent_chat_store.py:47: [hint_c] "preview": "",
+src/serve/agent_chat_store.py:82: [hint_c] """Search chats by title, preview, and message text."""
+src/serve/agent_chat_store.py:91: [hint_c] str(chat.get("preview", "")),
+src/serve/agent_chat_store.py:100: [hint_c] """Update title, preview, timestamp, and count from stored messages."""
+src/serve/agent_chat_store.py:109: [hint_c] "preview": _infer_preview(messages),
+src/serve/agent_chat_store.py:185: [hint_d] if "medical assistant" in normalized and any(term in normalized for term in ("improve", "failing", "benchmark")):
+src/serve/agent_chat_store.py:191: [hint_c] def _infer_preview(messages: list[dict[str, Any]]) -> str:
+src/serve/agent_entry_script.py:4: [slurm_ident] and executed on the remote Slurm node.
+src/serve/agent_entry_script.py:16: [hint_c] # Immediate output to confirm Python started
+src/serve/agent_entry_script.py:209: [hint_d] # --- Eval jobs: run benchmarks directly, skip training setup ---
+src/serve/agent_entry_script.py:211: [hint_d] print("CRUCIBLE_AGENT: Running evaluation...", flush=True)
+src/serve/agent_entry_script.py:212: [hint_d] from eval.benchmark_runner import run_benchmarks, AVAILABLE_BENCHMARKS
+src/serve/agent_entry_script.py:213: [hint_d] benchmarks_str = method_args.get("benchmarks", "")
+src/serve/agent_entry_script.py:214: [hint_d] benchmarks = (
+src/serve/agent_entry_script.py:215: [hint_d] [b.strip() for b in benchmarks_str.split(",") if b.strip()]
+src/serve/agent_entry_script.py:216: [hint_d] if benchmarks_str else list(AVAILABLE_BENCHMARKS)
+src/serve/agent_entry_script.py:227: [hint_d] eval_result = run_benchmarks(
+src/serve/agent_entry_script.py:228: [hint_d] model_path, benchmarks, base_model_path,
+src/serve/agent_entry_script.py:237: [hint_d] "benchmarks": [
+src/serve/agent_entry_script.py:238: [hint_d] {"name": r.benchmark_name, "score": r.score,
+src/serve/agent_entry_script.py:240: [hint_d] for r in eval_result.benchmark_results
+src/serve/agent_entry_script.py:244: [hint_d] result_data["base_benchmarks"] = [
+src/serve/agent_entry_script.py:245: [hint_d] {"name": r.benchmark_name, "score": r.score,
+src/serve/agent_entry_script.py:262: [hint_d] print(f"CRUCIBLE_AGENT: Evaluation complete. Average score: {avg}")
+src/serve/benchmark_latency.py:1: [hint_d] """Latency profiling benchmark for trained models.
+src/serve/benchmark_latency.py:12: [hint_d] from core.benchmark_types import LatencyResult
+src/serve/benchmark_latency.py:13: [hint_d] from core.errors import CrucibleBenchmarkError
+src/serve/benchmark_latency.py:36: [hint_d] CrucibleBenchmarkError: If no sequences or profiling fails.
+src/serve/benchmark_latency.py:39: [hint_d] raise CrucibleBenchmarkError(
+src/serve/benchmark_latency.py:84: [hint_d] raise CrucibleBenchmarkError(
+src/serve/benchmark_perplexity.py:1: [hint_d] """Perplexity benchmark computation for trained models.
+src/serve/benchmark_perplexity.py:12: [hint_d] from core.benchmark_types import PerplexityResult
+src/serve/benchmark_perplexity.py:13: [hint_d] from core.errors import CrucibleBenchmarkError
+src/serve/benchmark_perplexity.py:16: [hint_d] def compute_perplexity_benchmark(
+src/serve/benchmark_perplexity.py:36: [hint_d] CrucibleBenchmarkError: If no sequences or computation fails.
+src/serve/benchmark_perplexity.py:39: [hint_d] raise CrucibleBenchmarkError(
+src/serve/benchmark_perplexity.py:40: [hint_d] "No sequences provided for perplexity benchmark."
+src/serve/benchmark_perplexity.py:57: [hint_d] raise CrucibleBenchmarkError(
+src/serve/benchmark_perplexity.py:58: [hint_d] "No valid tokens found during perplexity evaluation."
+src/serve/benchmark_runner.py:1: [hint_d] """Benchmark runner orchestrating perplexity and latency evaluation.
+src/serve/benchmark_runner.py:4: [hint_d] latency benchmarks, and returns a combined result with a text report.
+src/serve/benchmark_runner.py:13: [hint_d] from core.benchmark_types import (
+src/serve/benchmark_runner.py:14: [hint_d] BenchmarkConfig,
+src/serve/benchmark_runner.py:15: [hint_d] BenchmarkResult,
+src/serve/benchmark_runner.py:19: [hint_d] from core.errors import CrucibleBenchmarkError, CrucibleDependencyError
+src/serve/benchmark_runner.py:21: [hint_d] from serve.benchmark_latency import profile_latency
+src/serve/benchmark_runner.py:22: [hint_d] from serve.benchmark_perplexity import compute_perplexity_benchmark
+src/serve/benchmark_runner.py:27: [hint_d] def run_benchmark(
+src/serve/benchmark_runner.py:29: [hint_d] config: BenchmarkConfig,
+src/serve/benchmark_runner.py:31: [hint_d] ) -> BenchmarkResult:
+src/serve/benchmark_runner.py:32: [hint_d] """Run benchmark evaluation on a trained model.
+src/serve/benchmark_runner.py:35: [hint_d] records: Dataset records for evaluation.
+src/serve/benchmark_runner.py:36: [hint_d] config: Benchmark configuration.
+src/serve/benchmark_runner.py:40: [hint_d] Combined benchmark result.
+src/serve/benchmark_runner.py:43: [hint_d] CrucibleBenchmarkError: If model loading or evaluation fails.
+src/serve/benchmark_runner.py:55: [hint_d] result = BenchmarkResult(
+src/serve/benchmark_runner.py:65: [hint_d] def format_benchmark_report(result: BenchmarkResult) -> str:
+src/serve/benchmark_runner.py:66: [hint_d] """Format a human-readable benchmark summary.
+src/serve/benchmark_runner.py:69: [hint_d] result: Combined benchmark result.
+src/serve/benchmark_runner.py:75: [hint_d] "=== Crucible Benchmark Report ===",
+src/serve/benchmark_runner.py:113: [hint_d] "Benchmark requires torch. Install torch to run benchmarks."
+src/serve/benchmark_runner.py:131: [hint_d] raise CrucibleBenchmarkError(
+src/serve/benchmark_runner.py:138: [hint_d] raise CrucibleBenchmarkError(
+src/serve/benchmark_runner.py:185: [hint_d] raise CrucibleBenchmarkError(
+src/serve/benchmark_runner.py:196: [hint_d] config: BenchmarkConfig,
+src/serve/benchmark_runner.py:198: [hint_d] """Run perplexity benchmark if enabled."""
+src/serve/benchmark_runner.py:201: [hint_d] return compute_perplexity_benchmark(
+src/serve/benchmark_runner.py:215: [hint_d] config: BenchmarkConfig,
+src/serve/benchmark_runner.py:228: [hint_d] def _save_report(result: BenchmarkResult, output_dir: str) -> None:
+src/serve/benchmark_runner.py:229: [hint_d] """Save benchmark report as text and JSON to output dir."""
+src/serve/benchmark_runner.py:232: [hint_d] report_text = format_benchmark_report(result)
+src/serve/benchmark_runner.py:233: [hint_d] (out_path / "benchmark_report.txt").write_text(
+src/serve/benchmark_runner.py:237: [hint_d] (out_path / "benchmark_report.json").write_text(
+src/serve/benchmark_runner.py:242: [hint_d] def _result_to_dict(result: BenchmarkResult) -> dict[str, object]:
+src/serve/benchmark_runner.py:243: [hint_d] """Convert benchmark result to a serializable dictionary."""
+src/serve/chat_option_resolver.py:37: [hint_b] """Resolve tokenizer from explicit path, persisted artifacts, or dataset fallback.
+src/serve/chat_option_resolver.py:105: [hint_b] """Build training options from persisted config with safe fallbacks.
+src/serve/chat_option_resolver.py:262: [hint_b] fallback: PositionEmbeddingType,
+src/serve/chat_option_resolver.py:267: [hint_b] return fallback
+src/serve/chat_runner.py:47: [hint_b] records: Dataset records for tokenizer fallback, or None when a
+src/serve/chat_runner.py:257: [hint_b] def _resolve_runtime_context_limit(model: Any, fallback_limit: int) -> int:
+src/serve/chat_runner.py:269: [hint_b] return fallback_limit
+src/serve/cluster_validator.py:1: [slurm_ident] """SSH-based validation of remote Slurm cluster readiness.
+src/serve/cluster_validator.py:3: [slurm_ident] Checks Python, PyTorch, CUDA, Slurm availability, discovers partitions
+src/serve/cluster_validator.py:17: [slurm_ident] from core.slurm_types import ClusterConfig, ClusterValidationResult
+src/serve/cluster_validator.py:111: [slurm_ident] result = _check_slurm(session, result, errors)
+src/serve/cluster_validator.py:199: [slurm_ident] def _check_slurm(
+src/serve/cluster_validator.py:204: [slurm_ident] """Check if Slurm commands are available and discover partitions."""
+src/serve/cluster_validator.py:205: [SLURM] stdout, _, code = session.execute("sinfo --noheader -o '%P'", timeout=15)
+src/serve/cluster_validator.py:207: [SLURM] errors.append("Slurm is not available (sinfo not found).")
+src/serve/cluster_validator.py:212: [slurm_ident] return replace(result, slurm_ok=True, partitions=partitions)
+src/serve/cluster_validator.py:219: [slurm_ident] """Discover available GPU types from Slurm GRES and node features."""
+src/serve/cluster_validator.py:220: [slurm_ident] from serve.slurm_discovery import discover_gpu_types, suggest_modules
+src/serve/cluster_validator.py:261: [hint_a] """Check if Docker has GPU access via nvidia-smi."""
+src/serve/cluster_validator.py:266: [hint_a] f"docker run --rm --gpus all {shlex.quote(image)} nvidia-smi --query-gpu=name --format=csv,noheader",
+src/serve/custom_evaluator_loader.py:3: [hint_d] This module loads user-provided Python evaluation function files.
+src/serve/custom_evaluator_loader.py:20: [hint_d] """Load custom evaluation function from a .py file.
+src/serve/deepspeed_strategy.py:178: [hint_b] _fallback_save_checkpoint(model, optimizer, path)
+src/serve/deepspeed_strategy.py:194: [hint_b] _fallback_load_checkpoint(model, optimizer, path)
+src/serve/deepspeed_strategy.py:223: [hint_b] def _fallback_save_checkpoint(
+src/serve/deepspeed_strategy.py:226: [hint_b] """Fallback checkpoint save when engine API is unavailable.
+src/serve/deepspeed_strategy.py:247: [hint_b] def _fallback_load_checkpoint(
+src/serve/deepspeed_strategy.py:250: [hint_b] """Fallback checkpoint load when engine API is unavailable.
+src/serve/device_selection.py:18: [slurm_ident] Detects Slurm GPU jobs, CUDA_VISIBLE_DEVICES set, or NVIDIA driver present.
+src/serve/device_selection.py:20: [slurm_ident] if os.environ.get("SLURM_JOB_ID") and os.environ.get("CUDA_VISIBLE_DEVICES"):
+src/serve/device_selection.py:31: [slurm_ident] CrucibleServeError: If GPUs are expected (Slurm job, CUDA_VISIBLE_DEVICES set)
+src/serve/device_selection.py:47: [slurm_ident] f"SLURM_JOB_ID={os.environ.get('SLURM_JOB_ID', 'unset')}."
+src/serve/distillation_runner.py:446: [hint_d] targets = torch_module.clamp(targets, min=0, max=student_vocab - 1)
+src/serve/distillation_runner.py:484: [hint_d] target_t = torch_module.clamp(target_t, min=0, max=vocab_size - 1)
+src/serve/domain_adaptation_runner.py:245: [hint_d] """Load reference text lines and tokenize for drift evaluation."""
+src/serve/domain_adaptation_runner.py:336: [hint_b] torch_module: Any, weights_path: str, device: Any, fallback: int,
+src/serve/domain_adaptation_runner.py:348: [hint_b] return fallback
+src/serve/dpo_batch_processing.py:120: [hint_b] val_loss = avg_loss  # fallback if no val pairs
+src/serve/dpo_loss.py:37: [hint_d] safe_labels = labels.clamp(min=0)
+src/serve/export_helpers.py:121: [hint_b] format first, then fall back to the basename as-is for simple IDs
+src/serve/export_helpers.py:134: [hint_b] # Fall back to basename as-is (e.g. "gpt2")
+src/serve/grpo_runner.py:95: [hint_b] # Try GRPOTrainer first, fall back to SFTTrainer if unavailable
+src/serve/grpo_runner.py:238: [hint_b] """Convert prompts to a HuggingFace Dataset with 'text' column for SFT fallback."""
+src/serve/hf_model_loader.py:251: [hint_b] training_options: Base training options used for architecture fallbacks.
+src/serve/kto_loss.py:45: [hint_d] safe_targets = flat_targets.clamp(min=0)
+src/serve/linear_probe_runner.py:20: [hint_d] """Train linear probes on activations and return accuracy per layer."""
+src/serve/linear_probe_runner.py:69: [hint_d] "accuracy": 0.0,
+src/serve/linear_probe_runner.py:92: [hint_d] accuracy, confusion = _train_probe(
+src/serve/linear_probe_runner.py:99: [hint_d] "accuracy": round(accuracy, 4),
+src/serve/linear_probe_runner.py:111: [hint_d] """Train a linear probe and return (accuracy, confusion_matrix)."""
+src/serve/linear_probe_runner.py:129: [hint_d] accuracy = float((preds == y_val).float().mean())
+src/serve/linear_probe_runner.py:136: [hint_d] return accuracy, confusion
+src/serve/lora_training_runner.py:107: [hint_b] # fall back to "all-linear" which lets peft auto-detect all Linear layers.
+src/serve/lora_training_runner.py:673: [hint_b] val_loss = avg_loss  # fallback if no val batches
+src/serve/managed_conda_env.py:23: [hint_b] # We must NOT use ``eval "$(conda shell.bash hook)" || fallback`` because
+src/serve/managed_conda_env.py:25: [hint_b] # ``eval ""`` exits 0, so the fallback never runs. Instead we always
+src/serve/managed_conda_env.py:81: [hint_d] f"conda create -n {ENV_NAME} python=3.11 -y || exit 1; "
+src/serve/managed_conda_env.py:84: [hint_a] "cuda_line=$(nvidia-smi 2>/dev/null | grep 'CUDA Version' | head -n 1 || true); "
+src/serve/mcp_server.py:15: [MCP] from mcp.server.fastmcp import FastMCP
+src/serve/mcp_server.py:28: [slurm_ident] from serve.slurm_runner import SlurmRunner
+src/serve/mcp_server.py:33: [slurm_ident] register_backend("slurm", SlurmRunner())
+src/serve/mcp_server.py:37: [MCP] mcp = FastMCP("Crucible", instructions="""
+src/serve/mcp_server.py:40: [hint_d] or on remote GPU clusters), runs evaluation benchmarks, and provides
+src/serve/mcp_server.py:50: [slurm_ident] remote jobs run on GPU clusters via SSH or Slurm.
+src/serve/mcp_server.py:110: [hint_d] 1. `run_benchmark(model_path, "mmlu,gsm8k,arc")` -- run benchmarks
+src/serve/mcp_server.py:134: [hint_d] label values; returns `layers[].accuracy` and confusion matrices. Use for
+src/serve/mcp_server.py:201: [SLURM] - **Slurm backend** (university clusters) -- sbatch job submission
+src/serve/mcp_server.py:365: [MCP] @mcp.tool()
+src/serve/mcp_server.py:391: [MCP] @mcp.tool()
+src/serve/mcp_server.py:409: [MCP] @mcp.tool()
+src/serve/mcp_server.py:427: [MCP] @mcp.tool()
+src/serve/mcp_server.py:448: [MCP] @mcp.tool()
+src/serve/mcp_server.py:474: [MCP] @mcp.tool()
+src/serve/mcp_server.py:495: [MCP] @mcp.tool()
+src/serve/mcp_server.py:512: [MCP] @mcp.tool()
+src/serve/mcp_server.py:528: [MCP] @mcp.tool()
+src/serve/mcp_server.py:565: [MCP] @mcp.tool()
+src/serve/mcp_server.py:604: [MCP] @mcp.tool()
+src/serve/mcp_server.py:651: [MCP] @mcp.tool()
+src/serve/mcp_server.py:670: [slurm_ident] partition: Slurm partition (leave empty for default).
+src/serve/mcp_server.py:671: [slurm_ident] nodes: Number of Slurm nodes.
+src/serve/mcp_server.py:674: [slurm_ident] gpu_type: Slurm GPU type/GRES name (for example a2laytongpu).
+src/serve/mcp_server.py:718: [MCP] @mcp.tool()
+src/serve/mcp_server.py:740: [MCP] @mcp.tool()
+src/serve/mcp_server.py:777: [MCP] @mcp.tool()
+src/serve/mcp_server.py:796: [MCP] @mcp.tool()
+src/serve/mcp_server.py:821: [MCP] @mcp.tool()
+src/serve/mcp_server.py:840: [MCP] @mcp.tool()
+src/serve/mcp_server.py:855: [hint_d] # ── Evaluation ───────────────────────────────────────────────────────
+src/serve/mcp_server.py:858: [MCP] @mcp.tool()
+src/serve/mcp_server.py:859: [hint_d] def run_benchmark(
+src/serve/mcp_server.py:861: [hint_d] benchmarks: str = "mmlu,gsm8k,hellaswag,arc,truthfulqa,winogrande,humaneval",
+src/serve/mcp_server.py:864: [hint_d] """Run evaluation benchmarks against a model.
+src/serve/mcp_server.py:868: [hint_d] benchmarks: Comma-separated benchmark names.
+src/serve/mcp_server.py:869: [hint_d] max_samples: Max samples per benchmark (0 = all).
+src/serve/mcp_server.py:872: [hint_d] from eval.benchmark_runner import run_benchmarks
+src/serve/mcp_server.py:873: [hint_d] benchmark_list = [b.strip() for b in benchmarks.split(",")]
+src/serve/mcp_server.py:876: [hint_d] result = run_benchmarks(
+src/serve/mcp_server.py:877: [hint_d] model_path, benchmark_list,
+src/serve/mcp_server.py:883: [hint_d] "benchmarks": [
+src/serve/mcp_server.py:884: [hint_d] {"name": r.benchmark_name, "score": r.score,
+src/serve/mcp_server.py:886: [hint_d] for r in result.benchmark_results
+src/serve/mcp_server.py:892: [hint_d] "model_path": model_path, "benchmarks": benchmarks,
+src/serve/mcp_server.py:896: [hint_d] return json.dumps({"error": f"Benchmark failed: {exc}"})
+src/serve/mcp_server.py:899: [MCP] @mcp.tool()
+src/serve/mcp_server.py:903: [hint_d] benchmarks: str = "mmlu,gsm8k,hellaswag,arc",
+src/serve/mcp_server.py:915: [hint_d] """Submit an evaluation job to a remote GPU cluster.
+src/serve/mcp_server.py:920: [hint_d] benchmarks: Comma-separated benchmark names.
+src/serve/mcp_server.py:921: [hint_d] max_samples: Max samples per benchmark (0 = all).
+src/serve/mcp_server.py:924: [slurm_ident] partition: Slurm partition (leave empty for default).
+src/serve/mcp_server.py:925: [slurm_ident] nodes: Number of Slurm nodes.
+src/serve/mcp_server.py:928: [slurm_ident] gpu_type: Slurm GPU type/GRES name (for example a2laytongpu).
+src/serve/mcp_server.py:942: [hint_d] "benchmarks": benchmarks,
+src/serve/mcp_server.py:975: [MCP] @mcp.tool()
+src/serve/mcp_server.py:1003: [slurm_ident] partition: Slurm partition (leave empty for default).
+src/serve/mcp_server.py:1004: [slurm_ident] nodes: Number of Slurm nodes.
+src/serve/mcp_server.py:1007: [slurm_ident] gpu_type: Slurm GPU type/GRES name (for example a2laytongpu).
+src/serve/mcp_server.py:1045: [MCP] @mcp.tool()
+src/serve/mcp_server.py:1058: [slurm_ident] """Submit a hyperparameter sweep as a Slurm job array on a remote cluster.
+src/serve/mcp_server.py:1064: [slurm_ident] partition: Slurm partition (leave empty for default).
+src/serve/mcp_server.py:1065: [slurm_ident] nodes: Number of Slurm nodes.
+src/serve/mcp_server.py:1068: [slurm_ident] gpu_type: Slurm GPU type/GRES name (for example a2laytongpu).
+src/serve/mcp_server.py:1114: [MCP] @mcp.tool()
+src/serve/mcp_server.py:1150: [MCP] @mcp.tool()
+src/serve/mcp_server.py:1409: [MCP] @mcp.tool()
+src/serve/mcp_server.py:1472: [MCP] @mcp.tool()
+src/serve/mcp_server.py:1531: [MCP] @mcp.tool()
+src/serve/mcp_server.py:1553: [slurm_ident] backend: Backend kind: ssh, slurm, or http-api.
+src/serve/mcp_server.py:1557: [slurm_ident] partition: Default Slurm partition.
+src/serve/mcp_server.py:1567: [slurm_ident] from core.slurm_types import ClusterConfig
+src/serve/mcp_server.py:1606: [slurm_ident] if result.python_ok and (backend == "ssh" or result.slurm_ok):
+src/serve/mcp_server.py:1616: [slurm_ident] "slurm_ok": result.slurm_ok,
+src/serve/mcp_server.py:1636: [MCP] @mcp.tool()
+src/serve/mcp_server.py:1655: [MCP] @mcp.tool()
+src/serve/mcp_server.py:1678: [slurm_ident] if result.python_ok and (cluster.backend == "ssh" or result.slurm_ok):
+src/serve/mcp_server.py:1691: [slurm_ident] "slurm_ok": result.slurm_ok,
+src/serve/mcp_server.py:1700: [MCP] @mcp.tool()
+src/serve/mcp_server.py:1716: [MCP] @mcp.tool()
+src/serve/mcp_server.py:1738: [slurm_ident] "slurm_ok": info.slurm_ok,
+src/serve/mcp_server.py:1750: [MCP] @mcp.tool()
+src/serve/mcp_server.py:1769: [MCP] @mcp.tool()
+src/serve/mcp_server.py:1789: [MCP] @mcp.tool()
+src/serve/mcp_server.py:1812: [MCP] @mcp.tool()
+src/serve/mcp_server.py:1849: [MCP] @mcp.tool()
+src/serve/mcp_server.py:1866: [slurm_ident] cluster as a Slurm job array instead of running locally.
+src/serve/mcp_server.py:1874: [hint_d] metric: Metric to optimize (e.g. "validation_loss", "accuracy").
+src/serve/mcp_server.py:1918: [slurm_ident] # to the cluster as a Slurm job array.
+src/serve/mcp_server.py:1982: [MCP] @mcp.tool()
+src/serve/mcp_server.py:2037: [MCP] @mcp.tool()
+src/serve/mcp_server.py:2118: [MCP] @mcp.tool()
+src/serve/mcp_server.py:2180: [MCP] @mcp.tool()
+src/serve/mcp_server.py:2198: [MCP] def run_mcp_server() -> None:
+src/serve/model_merger.py:163: [hint_d] avg_delta = masked.sum(dim=0) / mask.float().sum(dim=0).clamp(min=1)
+src/serve/model_type_detection.py:48: [hint_b] fall back to the raw basename (e.g. ``gpt2``).
+src/serve/model_type_detection.py:65: [hint_b] # Fall back to basename directly (e.g. "gpt2")
+src/serve/orpo_loss.py:34: [hint_b] # If batch has fewer than 2 samples, fall back to plain CE
+src/serve/orpo_loss.py:80: [hint_d] safe_targets = targets.clamp(min=0)
+src/serve/orpo_loss.py:86: [hint_d] per_seq = (gathered * mask).sum(dim=-1) / mask.sum(dim=-1).clamp(min=1)
+src/serve/orpo_runner.py:94: [hint_b] # trl >= 0.30 has ORPOConfig/ORPOTrainer; older versions fall back to DPO
+src/serve/qlora_runner.py:137: [hint_b] # Fall back to "all-linear" if the specified target modules don't exist.
+src/serve/recipe_manager.py:25: [hint_d] eval_criteria: Evaluation criteria for the recipe.
+src/serve/recipe_manager.py:57: [hint_d] eval_criteria=["helpfulness", "accuracy", "safety"],
+src/serve/recipe_manager.py:80: [hint_d] eval_criteria=["mmlu", "domain_accuracy"],
+src/serve/remote_chat_runner.py:4: [slurm_ident] bundle are present, then runs inference.  For Slurm clusters the
+src/serve/remote_chat_runner.py:5: [SLURM] command is submitted via ``srun``; for SSH clusters the runner script
+src/serve/remote_chat_runner.py:20: [slurm_ident] from core.slurm_types import ClusterConfig, SlurmResourceConfig
+src/serve/remote_chat_runner.py:41: [slurm_ident] resources: SlurmResourceConfig,
+src/serve/remote_chat_runner.py:49: [slurm_ident] resources: Slurm resource allocation for the compute node.
+src/serve/remote_chat_runner.py:147: [slurm_ident] """Build a direct command for SSH clusters (no Slurm)."""
+src/serve/remote_chat_runner.py:159: [slurm_ident] resources: SlurmResourceConfig,
+src/serve/remote_chat_runner.py:161: [SLURM] """Build the srun command that runs inference on a compute node."""
+src/serve/remote_data_upload.py:1: [slurm_ident] """Data transfer helpers for remote Slurm job submission.
+src/serve/remote_data_upload.py:13: [slurm_ident] from core.slurm_types import ClusterConfig, SlurmResourceConfig
+src/serve/remote_data_upload.py:14: [slurm_ident] from serve.slurm_script_gen import (
+src/serve/remote_data_upload.py:37: [SLURM] """Write and upload an sbatch script."""
+src/serve/remote_data_upload.py:42: [SLURM] """Submit the sbatch script and parse the Slurm job ID."""
+src/serve/remote_data_upload.py:44: [SLURM] f"sbatch {shlex.quote(workdir + '/job.sh')}", timeout=30,
+src/serve/remote_data_upload.py:47: [SLURM] raise CrucibleRemoteError(f"sbatch failed: {stderr.strip()}")
+src/serve/remote_data_upload.py:48: [SLURM] # sbatch output: "Submitted batch job 12345"
+src/serve/remote_data_upload.py:51: [SLURM] raise CrucibleRemoteError(f"Unexpected sbatch output: {stdout.strip()}")

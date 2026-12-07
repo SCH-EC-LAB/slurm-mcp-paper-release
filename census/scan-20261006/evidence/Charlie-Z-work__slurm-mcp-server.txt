@@ -1,0 +1,600 @@
+index.mjs:3: [slurm_ident] * SLURM MCP Server — Direct SSH/SLURM/tmux for Claude Code CLI
+index.mjs:6: [MCP] import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+index.mjs:7: [MCP] import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+index.mjs:25: [slurm_ident] process.stderr.write(`[slurm-mcp-server] ERROR: Missing required env var ${name}\n`);
+index.mjs:31: [slurm_ident] // Why: HPC_HOST / HPC_USER / SLURM_ACCOUNT are interpolated into remote
+index.mjs:32: [SLURM] // commands (`sacct -u USER`), #SBATCH headers and local ssh argv. A typo like
+index.mjs:42: [slurm_ident] // SLURM_ACCOUNT
+index.mjs:51: [slurm_ident] process.stderr.write(`[slurm-mcp-server] ERROR: ${name} contains an invalid entry ${JSON.stringify(bad[0])} (allowed: ${allowed}, no leading "-"; comma-separated for multiple clusters)\n`);
+index.mjs:73: [slurm_ident] process.stderr.write(`[slurm-mcp-server] ERROR: ${msg}\n`);
+index.mjs:90: [slurm_ident] // Site defaults for slurm_submit. Not every cluster has a "batch" partition or
+index.mjs:91: [slurm_ident] // GPUs: SLURM_DEFAULT_GPUS=0 omits --gres entirely. Both accept a
+index.mjs:92: [slurm_ident] // comma-separated list in HPC_HOST order (like SLURM_ACCOUNT); a single value
+index.mjs:95: [slurm_ident] // Same whitelist as the slurm_submit `partition` parameter (e.g. "gpu.a100").
+index.mjs:97: [slurm_ident] const DEFAULT_PARTITIONS = String(process.env.SLURM_DEFAULT_PARTITION || '').split(',').map(s => s.trim() || 'batch');
+index.mjs:99: [slurm_ident] if (!RE_PARTITION.test(p)) envError(`SLURM_DEFAULT_PARTITION ${JSON.stringify(p)} must match [A-Za-z0-9_.-]+ (no leading "-"; comma-separated per cluster)`);
+index.mjs:105: [hint_b] // be resolved safely, fall back to plain BatchMode instead of refusing the
+index.mjs:113: [slurm_ident] const DEFAULT_GPUS_LIST = parseDefaultGpus(process.env.SLURM_DEFAULT_GPUS);
+index.mjs:114: [slurm_ident] if (!DEFAULT_GPUS_LIST) envError(`SLURM_DEFAULT_GPUS ${JSON.stringify(process.env.SLURM_DEFAULT_GPUS)} must be a non-negative integer or a comma-separated list of them (0 = do not request GPUs)`);
+index.mjs:134: [slurm_ident] const WATCHES_FILE = join(homedir(), '.claude', 'slurm-watches.json');
+index.mjs:169: [slurm_ident] process.stderr.write(`[slurm-mcp-server ${new Date().toISOString()}] ${msg}\n`);
+index.mjs:174: [slurm_ident] // ~/.claude/slurm-*.json. A plain writeFileSync can be observed half-written by
+index.mjs:225: [hint_b] // liveness here; fall back to the owner's age.
+index.mjs:304: [hint_b] function readJsonOrQuarantine(path, fallback, validate = () => true) {
+index.mjs:308: [hint_b] return fallback;
+index.mjs:318: [hint_b] return fallback;
+index.mjs:322: [slurm_ident] // --- SLURM Watch ---
+index.mjs:324: [slurm_ident] // Polling state (exposed via slurm_watches for diagnostics)
+index.mjs:330: [slurm_ident] const NOTIF_FILE = join(homedir(), '.claude', 'slurm-notifications.json');
+index.mjs:335: [SLURM] // (e.g. a queued sbatch) into an error.
+index.mjs:357: [SLURM] // sacct query of its cluster for a long time. `unseenSince` is set on the
+index.mjs:360: [SLURM] // dead (or sacct fails) nothing is known about the job, and a long outage
+index.mjs:377: [SLURM] // to throw inside registerWatch (after sbatch had succeeded → "Submit failed"
+index.mjs:514: [SLURM,hint_b] // sbatch --output pattern (slurm_logs fallback, see OUTPUTS_FILE)
+index.mjs:529: [SLURM] // Why: once a job has left slurmctld, sacct is the only source of its log path,
+index.mjs:530: [slurm_ident] // and many sites (SMU SuperPOD) do not store StdOut in accounting. slurm_logs
+index.mjs:534: [slurm_ident] const OUTPUTS_FILE = join(homedir(), '.claude', 'slurm-outputs.json');
+index.mjs:540: [SLURM] // Best effort: runs after sbatch succeeded, so it must never throw.
+index.mjs:559: [slurm_ident] // Pattern for a job id as passed to slurm_logs ("123", "123_4", "123+1"):
+index.mjs:570: [SLURM] // --output / --job-name / --chdir from a batch script's #SBATCH header.
+index.mjs:571: [SLURM] // sbatch stops reading #SBATCH lines at the first command line, so parsing
+index.mjs:579: [SLURM] if (!line || (line.startsWith('#') && !line.startsWith('#SBATCH'))) continue;
+index.mjs:580: [SLURM] if (!line.startsWith('#SBATCH')) break;
+index.mjs:581: [SLURM] const m = line.match(/^#SBATCH\s+(?:(--output|--job-name|--chdir)(?:=|\s+)|(-[oJD])\s*)(\S+)/);
+index.mjs:600: [SLURM] // registerWatch runs AFTER sbatch succeeded: it must never turn a queued job
+index.mjs:613: [SLURM] // Strict parser for every --time format sbatch accepts. Returns seconds, or
+index.mjs:614: [slurm_ident] // null when the string is not a valid SLURM time (used as an input whitelist,
+index.mjs:615: [SLURM] // so anything unparsable is rejected before it reaches the #SBATCH header).
+index.mjs:616: [slurm_ident] function parseSlurmTime(str) {
+index.mjs:635: [SLURM] // Why: sacct reports user cancellations as "CANCELLED by <uid>", which never
+index.mjs:644: [SLURM] // sacct JobID → { baseId, taskKey }. Array jobs have no bare "12345" row, only
+index.mjs:689: [hint_d] let n = 0;
+index.mjs:716: [SLURM] // the pending meta record, one sacct snapshot holds BOTH the range row
+index.mjs:728: [hint_d] let n = 0;
+index.mjs:735: [SLURM] // Collapse all sacct rows of one job (plain or array) into a single verdict.
+index.mjs:769: [slurm_ident] ? `${emoji} SLURM array job ${watch.jobId} (${watch.jobName}) finished: ${summary}`
+index.mjs:770: [slurm_ident] : `${emoji} SLURM job ${watch.jobId} (${watch.jobName}) ${state}`;
+index.mjs:813: [SLURM] // Why execFileSync: msg contains job names/states from remote sacct; going
+index.mjs:818: [slurm_ident] execFileSync('osascript', ['-e', `display notification "${asMsg}" with title "SLURM" sound name "Glass"`],
+index.mjs:821: [slurm_ident] execFileSync('notify-send', ['SLURM', msg], { timeout: 5000, stdio: 'ignore' });
+index.mjs:841: [MCP] // Requires capabilities.logging (declared on the McpServer); without it the
+index.mjs:847: [slurm_ident] logger: 'slurm-watch',
+index.mjs:883: [slurm_ident] return `\n--- SLURM Notifications ---\n${msgs}\n---\n\n`;
+index.mjs:886: [slurm_ident] // One watch as a status line (shared by guide and slurm_watches).
+index.mjs:908: [slurm_ident] // Sites without Slurm accounting (no slurmdbd / AccountingStorageType=none):
+index.mjs:909: [SLURM] // sacct always fails, so a watch can never complete. Detected from sacct's own
+index.mjs:910: [slurm_ident] // error text (poller or resource history); slurm_submit then registers no
+index.mjs:912: [slurm_ident] // slurmdbd outage does not disable watches for the rest of the session; any
+index.mjs:913: [SLURM] // successful sacct of the host clears it.
+index.mjs:915: [slurm_ident] // A transient slurmdbd outage ("failed to open persistent connection",
+index.mjs:935: [SLURM] const SACCT_UNAVAILABLE_NOTE = '⚠️ sacct unavailable on this cluster — job watches cannot complete; use slurm_status';
+index.mjs:938: [slurm_ident] if (!watches.length) return 'No active SLURM watches.';
+index.mjs:940: [slurm_ident] return `Active SLURM Watches:\n${watches.map(w => formatWatchLine(w, now)).join('\n')}`;
+index.mjs:944: [slurm_ident] // SLURM_MCP_POLL_MS: test hook to shorten the cycle (default unchanged: 30s).
+index.mjs:945: [slurm_ident] const POLL_INTERVAL = Number(process.env.SLURM_MCP_POLL_MS) > 0 ? Number(process.env.SLURM_MCP_POLL_MS) : 30_000;
+index.mjs:1068: [SLURM] // Group by cluster; one batched sacct per host. Never generate network
+index.mjs:1079: [SLURM] const queriedHosts = new Set(); // hosts whose sacct succeeded this cycle
+index.mjs:1091: [SLURM] const escaped = `sacct -j ${jobIds} --format=JobID%-20,State -P -n`.replace(/'/g, "'\"'\"'");
+index.mjs:1104: [SLURM] logDebug(`sacct unavailable on ${host}: ${sacctUnavailable.get(host).reason}`);
+index.mjs:1106: [SLURM] const why = describeExecError(err, SACCT_MAX_BUFFER, `${hostWatches.length} watched job(s) in one sacct query`);
+index.mjs:1107: [SLURM] noteHostFailure(host, `batch sacct (${host}): ${why}`);
+index.mjs:1118: [SLURM] // Host not queried (dead master, sacct failed, backing off): nothing is
+index.mjs:1121: [SLURM] // `lastQueriedAt`: last successful sacct of this watch's cluster (updated
+index.mjs:1130: [SLURM] // sacct answered but does not report the job (sacct lag right after
+index.mjs:1138: [SLURM] logDebug(`Watch ${w.jobId} on ${watchHost(w)} expired: not reported by sacct since ${w.unseenSince}`);
+index.mjs:1238: [SLURM] // "#SBATCH --account" line; an empty entry in a list means "none" for that
+index.mjs:1240: [slurm_ident] const SLURM_ACCOUNTS = process.env.SLURM_ACCOUNT
+index.mjs:1241: [slurm_ident] ? parseEnvList('SLURM_ACCOUNT', process.env.SLURM_ACCOUNT, /^((?!-)[\w.-]+)?$/, 'letters, digits, _ . -')
+index.mjs:1247: [slurm_ident] let SLURM_ACCOUNT = SLURM_ACCOUNTS[0] || null;
+index.mjs:1259: [slurm_ident] SLURM_ACCOUNT = SLURM_ACCOUNTS[Math.min(idx, SLURM_ACCOUNTS.length - 1)] || null;
+index.mjs:1265: [SLURM] // sacct output of big array jobs (every task × .batch/.extern rows) can pass
+index.mjs:1280: [hint_b] // spawned by this server could fall back to an interactive/keyboard auth
+index.mjs:1303: [hint_b] // fallback; under HPC_REQUIRE_MASTER=1 there is never a fallback.
+index.mjs:1389: [slurm_ident] // Use login shell so /etc/profile.d/ (SLURM PATH etc.) is sourced
+index.mjs:1416: [SLURM] // whose own stderr may well say "Connection refused" (e.g. sacct → slurmdbd).
+index.mjs:1432: [MCP] const server = new McpServer({
+index.mjs:1433: [slurm_ident] name: 'slurm-mcp-server',
+index.mjs:1437: [slurm_ident] instructions: 'SLURM HPC tools via SSH. 26 tools for job management, file sync, monitoring, and interactive sessions. Supports multi-cluster setups.',
+index.mjs:1440: [slurm_ident] // --- Auto-prepend SLURM notifications to all tool results (piggyback) ---
+index.mjs:1441: [MCP] // IMPORTANT: All server.tool() calls MUST be after this monkey-patch
+index.mjs:1442: [slurm_ident] const SKIP_DRAIN_TOOLS = new Set(['slurm_watches']);
+index.mjs:1452: [SLURM] // result (e.g. a queued sbatch) into an error.
+index.mjs:1472: [MCP] server.tool('ssh_status', 'Check if SSH connection to HPC is active', {}, async () => {
+index.mjs:1540: [MCP] server.tool('ssh_exec', 'Execute a command on HPC via SSH', {
+index.mjs:1562: [MCP] server.tool('ssh_write_file', 'Write content to a file on HPC. Use this instead of ssh_exec with cat/heredoc.', {
+index.mjs:1602: [MCP] server.tool('ssh_read_file', 'Read a file from HPC. Use this instead of ssh_exec with cat.', {
+index.mjs:1620: [MCP,slurm_ident] server.tool('workdir_set', 'Set HPC working directory for this window (used by slurm_submit guard)', {
+index.mjs:1628: [SLURM] // "%" is rejected too: the workdir becomes part of #SBATCH --output, where
+index.mjs:1629: [SLURM] // sbatch expands %j/%A/..., while mkdir creates the literal name.
+index.mjs:1631: [SLURM] (args.path.includes('%') ? 'path must not contain "%" (sbatch expands it in --output, mkdir does not)' : null);
+index.mjs:1637: [MCP] server.tool('workdir_get', 'Get HPC working directory for this window', {}, async () => {
+index.mjs:1646: [slurm_ident] const TEMPLATES_FILE = join(homedir(), '.claude', 'slurm-templates.json');
+index.mjs:1655: [MCP,slurm_ident] server.tool('template_save', 'Save a reusable SLURM job template', {
+index.mjs:1675: [MCP,slurm_ident] server.tool('template_list', 'List saved SLURM job templates', {}, async () => {
+index.mjs:1683: [slurm_ident] // --- SLURM ---
+index.mjs:1685: [slurm_ident] // Validate SLURM job ID: plain "12345", a heterogeneous job component
+index.mjs:1687: [SLURM] // task range "12345_[1-5]" / "12345_[1,3,5-7]" (scancel/squeue/sacct accept all).
+index.mjs:1695: [MCP,SLURM] server.tool('slurm_status', 'Check SLURM job status (squeue + sacct). For array jobs pass the base id "12345" to see all tasks, or "12345_3" for one task.', {
+index.mjs:1701: [SLURM] // Why independent: squeue errors out for jobs that already left the
+index.mjs:1702: [SLURM] // queue ("Invalid job id specified"), which used to hide the sacct
+index.mjs:1707: [slurm_ident] // the one useful line ("slurm_load_jobs error: Invalid job id specified").
+index.mjs:1711: [SLURM] const squeue = run(`squeue -j '${jid}'`);
+index.mjs:1712: [SLURM] const sacct = run(`sacct -j '${jid}'`);
+index.mjs:1713: [SLURM] const squeueFailure = /invalid job id/i.test(squeue.text)
+index.mjs:1714: [SLURM] ? `(squeue: ${squeue.text} — job left the queue; sacct below)`
+index.mjs:1715: [SLURM] : `(squeue failed: ${squeue.text})`;
+index.mjs:1717: [SLURM] '=== squeue ===',
+index.mjs:1718: [SLURM] squeue.ok ? (squeue.text || '(no output)') : squeueFailure,
+index.mjs:1720: [SLURM] '=== sacct ===',
+index.mjs:1721: [SLURM] sacct.ok ? (sacct.text || '(no output)') : `(sacct failed: ${sacct.text})`,
+index.mjs:1723: [SLURM] if (!squeue.ok && !sacct.ok) return { content: [{ type: 'text', text: `Error: ${text}` }], isError: true };
+index.mjs:1726: [SLURM] const out = sshExec(`squeue -u ${shq(SSH_USER)}`, 15000);
+index.mjs:1733: [SLURM] // --- Resource Check (MUST call before any sbatch) ---
+index.mjs:1761: [SLURM] // here, not with a remote `| grep`, so a failing sacct is an error, not "no data".
+index.mjs:1762: [SLURM] // sacct -S start date "YYYY-MM-DD", `days` before `now` (local calendar).
+index.mjs:1777: [SLURM] `sacct -u ${shq(SSH_USER)} -X -S ${sacctSinceDate(7)} -o JobID,JobName%-64,State -P -n`,
+index.mjs:1792: [SLURM] const text = sshExec(`sacct -j ${ids.join(',')} -o JobID%-20,JobName%-20,Elapsed,MaxRSS,ReqMem,State -P -n`, 15000, { maxBuffer: SACCT_MAX_BUFFER });
+index.mjs:1799: [slurm_ident] /** Parse SLURM elapsed time: D-HH:MM:SS, HH:MM:SS, or MM:SS → seconds */
+index.mjs:1813: [SLURM] * `bareUnit` is the unit of a suffix-less number. For sacct values (MaxRSS,
+index.mjs:1814: [SLURM] * the default) it is KB: sacct reports memory in KB-based units and normally
+index.mjs:1829: [SLURM] * sacct rows "JobID|JobName|Elapsed|MaxRSS|ReqMem|State" → per-job peaks.
+index.mjs:1873: [SLURM] `  Actual peak: memory: no measurement available (no MaxRSS in sacct), ${timeText}\n` +
+index.mjs:1885: [slurm_ident] // Why parseSlurmTime: "1-00:00:00" or "90" used to produce NaN here.
+index.mjs:1886: [slurm_ident] const reqTimeSec = parseSlurmTime(requestedTime) ?? 0;
+index.mjs:1910: [MCP,SLURM] server.tool('resource_check', 'Check actual resource usage of past jobs (MUST call before sbatch)', {
+index.mjs:1916: [SLURM] // Source 1: sacct (SLURM accounting)
+index.mjs:1917: [SLURM] const sacct = queryResourceHistory(args.job_name);
+index.mjs:1918: [SLURM] const hist = sacct.status === 'ok' ? parseResourceHistory(sacct.text) : null;
+index.mjs:1923: [hint_d] // "Run a benchmark" only when both sources answered and found nothing —
+index.mjs:1924: [SLURM] // an ssh/sacct failure is reported as such, not as missing history.
+index.mjs:1925: [SLURM] if (sacct.status === 'empty' && (log.status === 'empty' || log.status === 'disabled')) {
+index.mjs:1926: [hint_d] return { content: [{ type: 'text', text: `No resource data for "${args.job_name}". Run a 1-seed benchmark first.` }] };
+index.mjs:1929: [SLURM] if (sacct.status === 'ok') sections.push(`=== SLURM sacct (last 7 days) ===\n${sacct.text}`);
+index.mjs:1930: [SLURM] else if (sacct.status === 'error') sections.push(`⚠️ resource history unavailable: ${sacct.reason}`);
+index.mjs:1945: [SLURM] // cannot know this from `sinfo`, so we surface the caps as submit-time hints.
+index.mjs:1964: [SLURM] // `scontrol show partition -o` lines → partition records (limits filled in
+index.mjs:1965: [slurm_ident] // later). The QoS key is matched case-insensitively: some Slurm versions
+index.mjs:1977: [slurm_ident] maxTimeSec: parseSlurmTime(maxTime), // UNLIMITED → null
+index.mjs:1986: [SLURM] const found = parsePartitionLines(sshExec('scontrol show partition -o', 15000));
+index.mjs:1988: [slurm_ident] // Why a separate try: sacctmgr can fail (slurmdbd down, restricted to
+index.mjs:1989: [SLURM] // admins) while scontrol worked — keep the partition MaxTime we already have.
+index.mjs:2012: [slurm_ident] const wallSec = parseSlurmTime(r.wall);
+index.mjs:2045: [SLURM] busy = parseInt(sshExec(`squeue -u ${shq(SSH_USER)} -p ${args.partition} -h | wc -l`, 10000), 10) > 0;
+index.mjs:2067: [SLURM] // Input whitelists for slurm_submit. Every value lands in an #SBATCH header or
+index.mjs:2071: [slurm_ident] // RE_PARTITION is defined next to SLURM_DEFAULT_PARTITION (same whitelist).
+index.mjs:2073: [SLURM] // Ranges may carry a step ("1-10:2"), as sbatch accepts.
+index.mjs:2085: [SLURM] // be exactly the one written into #SBATCH --time.
+index.mjs:2086: [slurm_ident] if (typeof args.time !== 'string' || args.time !== args.time.trim() || parseSlurmTime(args.time) == null) errs.push(`time "${args.time}" is not a SLURM time (M, M:S, H:M:S, D-H, D-H:M, D-H:M:S)`);
+index.mjs:2093: [SLURM] // Why: sbatch expands %j/%A/%x/... in --output, but mkdir -p creates the
+index.mjs:2095: [SLURM] if (!odErr && String(args.output_dir).includes('%')) errs.push(`output_dir "${args.output_dir}" must not contain "%" (sbatch would expand the placeholder in --output, but mkdir creates the literal directory, so the log d
+index.mjs:2099: [SLURM] // sbatch rejected the GPU request: the default gpus=1 (SLURM_DEFAULT_GPUS)
+index.mjs:2100: [SLURM] // writes "--gres=gpu:1", which CPU-only sites refuse. Only sbatch's own stderr
+index.mjs:2106: [slurm_ident] ? '\n💡 This site may not offer GPUs: set SLURM_DEFAULT_GPUS=0 or pass gpus:0.'
+index.mjs:2110: [MCP,slurm_ident] server.tool('slurm_submit',
+index.mjs:2111: [slurm_ident] 'Submit a SLURM batch job built from a command string. Auto-registers a completion watch: when the job (or, for arrays, EVERY task) finishes, a notification with an ok/failed tally is prepended to your next tool result —
+index.mjs:2112: [slurm_ident] 'For many independent chunks use `array` (e.g. "1-20" or "1-100%10"; each task reads $SLURM_ARRAY_TASK_ID; logs go to slurm_<jobid>_<task>.out). ' +
+index.mjs:2115: [slurm_ident] job_name: z.string().optional().describe('Job name, [A-Za-z0-9_.-]{1,64} (default: slurm-job)'),
+index.mjs:2122: [slurm_ident] array: z.string().optional().describe('SLURM array spec: "1-10", "1,3,5-7", "1-100%5" (%N = max concurrent tasks). Each task gets $SLURM_ARRAY_TASK_ID.'),
+index.mjs:2123: [slurm_ident] dependency: z.string().optional().describe('SLURM dependency, e.g. "afterok:12345", "afterany:12345_2", "singleton"'),
+index.mjs:2128: [slurm_ident] const DEFAULTS = { job_name: 'slurm-job', partition: defaultPartition(), gpus: defaultGpus(), mem: '4G', time: '00:15:00', output_dir: 'results/logs' };
+index.mjs:2155: [slurm_ident] const timeSec = parseSlurmTime(args.time);
+index.mjs:2162: [SLURM] if (rh.status === 'ok' || rh.status === 'empty') sacctUnavailable.delete(SSH_HOST); // sacct answered → accounting is working (empty history is still an answer)
+index.mjs:2201: [SLURM] // Why absolute: sbatch resolves a relative --output against the submit
+index.mjs:2212: [SLURM] // sbatch would expand it in --output while mkdir creates the literal path.
+index.mjs:2214: [SLURM] return { content: [{ type: 'text', text: `Submit rejected: log directory "${outputDir}" contains "%" (sbatch would expand it in --output, but mkdir creates the literal directory) — fix output_dir or reset the workdir wit
+index.mjs:2217: [slurm_ident] const outputPattern = `${outputDir}/${args.array ? 'slurm_%A_%a.out' : 'slurm_%j.out'}`;
+index.mjs:2220: [SLURM] ...(SLURM_ACCOUNT ? [`#SBATCH --account=${SLURM_ACCOUNT}`] : []),
+index.mjs:2221: [SLURM] `#SBATCH --partition=${args.partition}`,
+index.mjs:2222: [SLURM] `#SBATCH --job-name=${args.job_name}`,
+index.mjs:2223: [SLURM] `#SBATCH --time=${args.time}`,
+index.mjs:2224: [SLURM] `#SBATCH --mem=${args.mem}`,
+index.mjs:2226: [SLURM] `#SBATCH --output=${outputPattern}`,
+index.mjs:2228: [SLURM] if (args.gpus != null && args.gpus > 0) lines.push(`#SBATCH --gres=gpu:${args.gpus}`);
+index.mjs:2229: [SLURM] if (args.cpus_per_task) lines.push(`#SBATCH --cpus-per-task=${args.cpus_per_task}`);
+index.mjs:2230: [SLURM] if (args.array) lines.push(`#SBATCH --array=${args.array}`);
+index.mjs:2231: [SLURM] if (args.dependency) lines.push(`#SBATCH --dependency=${args.dependency}`);
+index.mjs:2242: [SLURM] const sbatch = lines.join('\n');
+index.mjs:2243: [slurm_ident] // Why a random delimiter: a fixed SLURM_EOF line inside the user's script
+index.mjs:2245: [slurm_ident] const eof = `SLURM_EOF_${randomBytes(6).toString('hex')}`;
+index.mjs:2246: [SLURM] if (sbatch.includes(eof)) {
+index.mjs:2249: [SLURM] const mkdirTarget = outputDir; // same path as #SBATCH --output (see above)
+index.mjs:2250: [SLURM] // Computed before sbatch so the "other jobs in this partition" count does
+index.mjs:2256: [SLURM] const out = sshExec(`mkdir -p '${mkdirTarget}' && cat <<'${eof}' | sbatch\n${sbatch}\n${eof}`, 60000);
+index.mjs:2258: [slurm_ident] // Register SLURM watch for automatic monitoring
+index.mjs:2263: [SLURM] rememberOutputPattern(jobId, outputPattern); // slurm_logs after sacct/scontrol forget it
+index.mjs:2276: [slurm_ident] ? `\n⚠️ The job IS queued (do not resubmit), but watch registration failed: ${watchErr} — check it with slurm_status ${jobId}.`
+index.mjs:2277: [slurm_ident] : `\n👁️ Watch registered: job ${jobId}${arrayNote}, est. ${estMin}min — completion auto-notifies on the next tool call (or check slurm_watches). Do NOT poll with ssh loops.`;
+index.mjs:2286: [MCP,slurm_ident] server.tool('slurm_cancel', 'Cancel a SLURM job, a single array task, or a range of array tasks', {
+index.mjs:2291: [SLURM] const out = sshExec(`scancel '${jid}' && echo "Job ${jid} cancelled"`);
+index.mjs:2302: [SLURM] // A StdOut value from sacct/scontrol is a concrete log path only when it has
+index.mjs:2303: [slurm_ident] // no unexpanded %j/%A/%a placeholder and is not one of Slurm's "no file"
+index.mjs:2305: [SLURM,hint_b] // stop the fallback chain (scontrol → pattern → workdir) early.
+index.mjs:2312: [MCP,SLURM] server.tool('slurm_logs', 'Read SLURM job output log. For array jobs pass one task, e.g. "12345_3" (logs are slurm_<jobid>_<task>.out). Remembers the --output pattern of jobs submitted through slurm_submit/slurm_submit_f
+index.mjs:2320: [SLURM] // (OUTPUTS_FILE / watch) → sacct StdOut → scontrol → the stored workdir's
+index.mjs:2321: [SLURM] // log dirs. Why the remembered pattern comes before sacct: sacct StdOut is
+index.mjs:2323: [SLURM] // verified 2026-07-02) and scontrol forgets a job minutes after it ends,
+index.mjs:2325: [SLURM] // A path is usable only if it is concrete: sacct may return the raw
+index.mjs:2349: [SLURM] sacctPath = sshExec(`sacct -j '${jid}' --format=StdOut%-200 -P -n | head -1`, 10000).trim();
+index.mjs:2356: [SLURM] const p = parseScontrolStdOut(sshExec(`scontrol show job -o '${jid}' 2>/dev/null`, 10000))[0] || '';
+index.mjs:2357: [SLURM] if (usable(p)) stdoutPath = p; // scontrol expands the placeholders
+index.mjs:2358: [slurm_ident] } catch { /* job no longer known to slurmctld */ }
+index.mjs:2367: [slurm_ident] // Array task "123_4": slurm_submit writes slurm_%A_%a.out, which is
+index.mjs:2368: [slurm_ident] // exactly slurm_${jid}.out — no separate array candidates needed.
+index.mjs:2369: [slurm_ident] const names = [`slurm_${jid}.out`, `slurm-${jid}.out`];
+index.mjs:2378: [SLURM] return { content: [{ type: 'text', text: `No log file found for job ${jid}.${exp} Notes: this cluster's sacct does not store StdOut and scontrol only knows recent jobs — pass \`path\` (the log file, i.e. the --output you
+index.mjs:2381: [SLURM] return { content: [{ type: 'text', text: `Suspicious log path from sacct: ${stdoutPath}` }], isError: true };
+index.mjs:2392: [SLURM] // StdOut paths from `scontrol show job -o` (one record per line; an array
+index.mjs:2410: [SLURM] // Expand an sbatch --output pattern for a job id we know. Only placeholders
+index.mjs:2432: [MCP,slurm_ident] server.tool('slurm_submit_file', 'Submit an existing .slurm/.sh script file on HPC', {
+index.mjs:2433: [slurm_ident] path: z.string().describe('Absolute path to the .slurm/.sh file on HPC'),
+index.mjs:2443: [SLURM] const out = sshExec(`sbatch '${args.path.replace(/'/g, "'\\''")}'`, 60000);
+index.mjs:2450: [slurm_ident] // [\w.-]{1,64} shape slurm_submit enforces for job_name.
+index.mjs:2453: [SLURM] // The script's #SBATCH --output (if any), for slurm_logs. Best effort:
+index.mjs:2459: [SLURM] } catch (err) { logDebug(`submit_file: reading #SBATCH header of ${args.path} failed: ${err.message}`); }
+index.mjs:2466: [slurm_ident] ? `\n⚠️ The job IS queued (do not resubmit), but watch registration failed: ${watchErr} — check it with slurm_status ${jobId}.`
+index.mjs:2480: [MCP] server.tool('cluster_info', 'Get HPC cluster partitions, queue load, your jobs, and per-user partition limits (MaxTime / MaxJobsPU / MaxTRESPU) — check before choosing a partition for parallel work', {}, async () => {
+index.mjs:2483: [SLURM] const partitions = sshExec('sinfo -s', 15000);
+index.mjs:2484: [SLURM] const jobs = sshExec(`squeue -u ${shq(SSH_USER)}`, 15000);
+index.mjs:2499: [SLURM] const pending = sshExec(`squeue -t PENDING -h | wc -l`, 10000).trim();
+index.mjs:2500: [SLURM] const running = sshExec(`squeue -t RUNNING -h | wc -l`, 10000).trim();
+index.mjs:2506: [SLURM] // sinfo does not show them.
+index.mjs:2528: [MCP] server.tool('cluster_switch', 'Switch active HPC cluster (when multiple clusters configured)', {
+index.mjs:2554: [SLURM] // sacct rows "JobID|JobName|Partition|Elapsed|MaxRSS|ReqMem|ReqTRES|State"
+index.mjs:2587: [MCP] server.tool('resource_report', 'Summarize resource usage over a time period', {
+index.mjs:2593: [SLURM] `sacct -u ${shq(SSH_USER)} --format=JobID%-20,JobName%-30,Partition,Elapsed,MaxRSS,ReqMem,ReqTRES,State -P -S ${sacctSinceDate(args.days)} -n`,
+index.mjs:2655: [MCP] server.tool('sync_files', 'Sync files between local and HPC via rsync', {
+index.mjs:2740: [MCP] server.tool('terminal_start', 'Start a tmux session', {
+index.mjs:2758: [MCP] server.tool('terminal_read', 'Read tmux terminal content', {
+index.mjs:2770: [MCP] server.tool('terminal_send', 'Send keys to tmux session. No heredoc or multi-line scripts.', {
+index.mjs:2792: [MCP] server.tool('terminal_exec', 'Run an INTERACTIVE command in tmux and return output. Only for interactive/monitoring use (top, watch, conda activate). For batch commands, use ssh_exec instead.', {
+index.mjs:2810: [MCP] server.tool('terminal_stop', 'Kill a tmux session', {
+index.mjs:2822: [MCP,hint_c] server.tool('ssh_interactive', 'Start an interactive SSH session to HPC via tmux (for commands needing confirmation, 2FA, etc.)', {
+index.mjs:2858: [MCP,slurm_ident] server.tool('guide', 'Read the HPC guide (experiment workflow, data, SLURM templates, plus the site-specific guide if HPC_GUIDE_EXTRA is set)', {}, async () => {
+index.mjs:2879: [MCP,slurm_ident] server.tool('slurm_watches', 'List active SLURM job watches and pending notifications', {}, async () => {
+index.mjs:2887: [slurm_ident] parts.push(`Active SLURM Watches (tty=${windowTty}):`);
+index.mjs:2900: [SLURM] // Clusters whose sacct reports no accounting: their watches cannot complete.
+index.mjs:2933: [slurm_ident] // SLURM_MCP_NO_START=1: import for unit tests without starting the poller,
+index.mjs:2935: [slurm_ident] if (process.env.SLURM_MCP_NO_START !== '1') {
+index.mjs:2960: [slurm_ident] parseSlurmTime, parseElapsed, parseResourceHistory, formatRecommendation, checkResourceWaste,
+scripts/live-smoke.mjs:3: [slurm_ident] * Live smoke test against a REAL SLURM cluster. Manual only — never run in CI.
+scripts/live-smoke.mjs:14: [slurm_ident] *   HPC_HOST, HPC_USER    required (same as the server; SLURM_ACCOUNT optional)
+scripts/live-smoke.mjs:41: [slurm_ident] const HOME = process.env.LIVE_SMOKE_HOME || mkdtempSync(join(tmpdir(), 'slurm-mcp-live-'));
+scripts/live-smoke.mjs:44: [slurm_ident] delete env.SLURM_MCP_NO_START;
+scripts/live-smoke.mjs:45: [slurm_ident] delete env.SLURM_MCP_POLL_MS;
+scripts/live-smoke.mjs:69: [MCP] const r = await rpc('tools/call', { name, arguments: args });
+scripts/live-smoke.mjs:97: [slurm_ident] r = await call('slurm_submit', { script: 'echo hi', job_name: "bad'name" });
+scripts/live-smoke.mjs:98: [slurm_ident] check('slurm_submit bad job_name → isError', r.isError, r.text);
+scripts/live-smoke.mjs:99: [slurm_ident] r = await call('slurm_submit', { script: 'echo hi', job_name: 'ok', array: '1-3;rm' });
+scripts/live-smoke.mjs:100: [slurm_ident] check('slurm_submit bad array → isError', r.isError, r.text);
+scripts/live-smoke.mjs:107: [slurm_ident] r = await call('slurm_submit', {
+scripts/live-smoke.mjs:110: [slurm_ident] script: 'echo task $SLURM_ARRAY_TASK_ID on $(hostname); sleep 5',
+scripts/live-smoke.mjs:113: [slurm_ident] check('slurm_submit array → Submitted', !r.isError && !!jobId, r.text);
+scripts/live-smoke.mjs:119: [slurm_ident] r = await call('slurm_watches');
+scripts/live-smoke.mjs:128: [slurm_ident] check(`logs slurm_${jobId}_1.out & _2.out`, r.text.includes(`slurm_${jobId}_1.out`) && r.text.includes(`slurm_${jobId}_2.out`), r.text);
+scripts/live-smoke.mjs:129: [slurm_ident] r = await call('slurm_logs', { job_id: `${jobId}_2` });
+scripts/live-smoke.mjs:130: [slurm_ident] console.log('    slurm_logs _2:', r.text.replace(/\n/g, ' | ').slice(0, 300));
+scripts/live-smoke.mjs:132: [slurm_ident] r = await call('slurm_cancel', { job_id: `${jobId}_1` });
+scripts/live-smoke.mjs:133: [slurm_ident] check('slurm_cancel <id>_1 passes id validation', !/Invalid job ID/.test(r.text), r.text);
+test/pack.test.mjs:2: [slurm_ident] // shebang, and the packed index.mjs imports cleanly (SLURM_MCP_NO_START=1).
+test/pack.test.mjs:15: [slurm_ident] const out = mkdtempSync(join(tmpdir(), 'slurm-mcp-pack-'));
+test/pack.test.mjs:30: [slurm_ident] assert.deepEqual(pkg.bin, { 'slurm-mcp-server': 'index.mjs' });
+test/pack.test.mjs:31: [slurm_ident] const bin = join(dir, pkg.bin['slurm-mcp-server']);
+test/pack.test.mjs:42: [slurm_ident] test('packed index.mjs imports with SLURM_MCP_NO_START=1 and exposes helpers', () => {
+test/pack.test.mjs:45: [slurm_ident] const home = mkdtempSync(join(tmpdir(), 'slurm-mcp-pack-home-'));
+test/pack.test.mjs:47: [slurm_ident] `const m = await import(${JSON.stringify('file://' + join(dir, 'index.mjs'))}); console.log(typeof m.parseSlurmTime, m.parseSlurmTime('90'));`], {
+test/pack.test.mjs:48: [slurm_ident] env: { ...process.env, SLURM_MCP_NO_START: '1', HOME: home, HPC_HOST: 'fake', HPC_USER: 'u', SLURM_ACCOUNT: 'acct' },
+test/protocol.test.mjs:2: [slurm_ident] // on PATH (fake ssh/rsync answer with real SLURM output, desktop notifiers are
+test/protocol.test.mjs:22: [slurm_ident] const dir = mkdtempSync(join(tmpdir(), `slurm-mcp-proto-${scenario}-`));
+test/protocol.test.mjs:31: [slurm_ident] HOME: home, HPC_HOST: 'fake', HPC_USER: 'u', SLURM_ACCOUNT: 'acct',
+test/protocol.test.mjs:33: [slurm_ident] FAKE_SCENARIO: scenario, FAKE_LOG: log, SLURM_MCP_POLL_MS: '250',
+test/protocol.test.mjs:35: [slurm_ident] for (const k of ['NOTIFY_WEBHOOK', 'HPC_RESOURCE_LOG', 'SLURM_MCP_NO_START', 'SLURM_DEFAULT_PARTITION', 'SLURM_DEFAULT_GPUS']) delete childEnv[k];
+test/protocol.test.mjs:64: [MCP] const r = await rpc('tools/call', { name, arguments: args });
+test/protocol.test.mjs:77: [slurm_ident] const tty = async () => (await call('slurm_watches')).text.match(/tty=([^)]+)\)/)[1];
+test/protocol.test.mjs:78: [slurm_ident] const watchesFile = join(home, '.claude', 'slurm-watches.json');
+test/protocol.test.mjs:87: [slurm_ident] HOME: mkdtempSync(join(tmpdir(), 'slurm-mcp-env-')), HPC_HOST: 'fake', HPC_USER: 'u', SLURM_ACCOUNT: 'acct', ...env };
+test/protocol.test.mjs:88: [slurm_ident] delete childEnv.SLURM_MCP_NO_START;
+test/protocol.test.mjs:118: [SLURM] const submitCmd = (s) => execs(s).map(e => e.cmd).find(c => /\| sbatch/.test(c));
+test/protocol.test.mjs:123: [slurm_ident] const s = await startServer({ env: { SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:127: [slurm_ident] assert.equal(s.init.result.serverInfo.name, 'slurm-mcp-server');
+test/protocol.test.mjs:131: [slurm_ident] assert.match(s.init.result.instructions, /SLURM HPC tools via SSH/);
+test/protocol.test.mjs:140: [slurm_ident] assert.match((await s.call('slurm_watches')).text, /Last poll: \(not yet polled\)/);
+test/protocol.test.mjs:145: [MCP] const r = await s.rpc('tools/call', { name: 'ssh_exec', arguments: { command: 'ls', timeout } });
+test/protocol.test.mjs:166: [slurm_ident] for (const n of ['slurm_submit', 'slurm_watches', 'ssh_exec', 'ssh_write_file', 'cluster_info', 'guide']) {
+test/protocol.test.mjs:178: [SLURM] test('cluster_info shows sinfo and Per-user limits from scontrol + sacctmgr', async () => {
+test/protocol.test.mjs:194: [slurm_ident] test('slurm_submit rejects invalid parameters without touching ssh', async () => {
+test/protocol.test.mjs:197: [slurm_ident] const r = await s.call('slurm_submit', { script: 'echo hi', ...args });
+test/protocol.test.mjs:203: [slurm_ident] test('slurm_submit unknown template is an error', async () => {
+test/protocol.test.mjs:204: [slurm_ident] const r = await s.call('slurm_submit', { script: 'echo hi', template: 'nope' });
+test/protocol.test.mjs:211: [slurm_ident] test('slurm_submit (plain) builds the expected script and registers a watch', async () => {
+test/protocol.test.mjs:213: [slurm_ident] const r = await s.call('slurm_submit', { script: "echo 'hi there'", job_name: 'train', partition: 'batch', dependency: 'afterok:541000' });
+test/protocol.test.mjs:218: [SLURM] assert.ok(cmd, 'sbatch command logged');
+test/protocol.test.mjs:219: [SLURM] const eof = cmd.match(/cat <<'(SLURM_EOF_[0-9a-f]{12})' \| sbatch\n/);
+test/protocol.test.mjs:223: [SLURM] for (const line of ['#!/bin/bash', '#SBATCH --account=acct', '#SBATCH --partition=batch', '#SBATCH --job-name=train',
+test/protocol.test.mjs:224: [SLURM] '#SBATCH --time=00:15:00', '#SBATCH --mem=4G', '#SBATCH --output=/home/u/proj/results/logs/slurm_%j.out',
+test/protocol.test.mjs:225: [SLURM] '#SBATCH --gres=gpu:1', '#SBATCH --dependency=afterok:541000', 'module load x', "cd -- '/home/u/proj' || exit 1", "echo 'hi there'"]) {
+test/protocol.test.mjs:232: [slurm_ident] const w = await s.call('slurm_watches');
+test/protocol.test.mjs:235: [slurm_ident] test('slurm_submit array: --array, slurm_%A_%a.out, cap hint on short', async () => {
+test/protocol.test.mjs:236: [slurm_ident] const r = await s.call('slurm_submit', { script: 'echo $SLURM_ARRAY_TASK_ID', job_name: 'arr', partition: 'short', array: '1-2', preamble: false, time: '00:03:00' });
+test/protocol.test.mjs:240: [SLURM] const cmd = execs(s).map(e => e.cmd).filter(c => /\| sbatch/.test(c)).at(-1);
+test/protocol.test.mjs:241: [SLURM] assert.ok(cmd.includes('\n#SBATCH --array=1-2\n'));
+test/protocol.test.mjs:242: [SLURM] assert.ok(cmd.includes('\n#SBATCH --output=/home/u/proj/results/logs/slurm_%A_%a.out\n'));
+test/protocol.test.mjs:245: [slurm_ident] test('slurm_submit cap hints for gpus/mem/time over the short QoS', async () => {
+test/protocol.test.mjs:246: [slurm_ident] const r = await s.call('slurm_submit', { script: 'echo hi', job_name: 'big', partition: 'short', gpus: 4, mem: '512G', time: '05:00:00' });
+test/protocol.test.mjs:251: [slurm_ident] test('slurm_submit workdir conflict is blocked', async () => {
+test/protocol.test.mjs:252: [slurm_ident] const r = await s.call('slurm_submit', { script: 'cd /elsewhere && python x.py' });
+test/protocol.test.mjs:255: [SLURM] test('relative output_dir with a workdir: mkdir target and #SBATCH --output are the same absolute dir (BUG-1)', async () => {
+test/protocol.test.mjs:256: [slurm_ident] const r = await s.call('slurm_submit', { script: 'echo hi', job_name: 'rel', output_dir: 'logs' });
+test/protocol.test.mjs:258: [SLURM] const cmd = execs(s).map(e => e.cmd).filter(c => /\| sbatch/.test(c)).at(-1);
+test/protocol.test.mjs:260: [SLURM] assert.ok(cmd.includes('\n#SBATCH --output=/home/u/proj/logs/slurm_%j.out\n'), cmd.split('\n').find(l => l.includes('--output')));
+test/protocol.test.mjs:263: [slurm_ident] const r = await s.call('slurm_submit', { script: 'echo hi', job_name: 'trim', time: ' 00:05:00\n' });
+test/protocol.test.mjs:265: [SLURM] const cmd = execs(s).map(e => e.cmd).filter(c => /\| sbatch/.test(c)).at(-1);
+test/protocol.test.mjs:266: [SLURM] assert.ok(cmd.includes('\n#SBATCH --time=00:05:00\n'), cmd);
+test/protocol.test.mjs:268: [slurm_ident] test('slurm_submit accepts array steps and rejects id-less after* dependencies (BUG-9, BUG-10)', async () => {
+test/protocol.test.mjs:269: [slurm_ident] const bad = await s.call('slurm_submit', { script: 'echo hi', dependency: 'afterok' });
+test/protocol.test.mjs:271: [slurm_ident] const ok = await s.call('slurm_submit', { script: 'echo hi', job_name: 'step', array: '1-9:2%2' });
+test/protocol.test.mjs:273: [SLURM] assert.ok(execs(s).map(e => e.cmd).filter(c => /\| sbatch/.test(c)).at(-1).includes('\n#SBATCH --array=1-9:2%2\n'));
+test/protocol.test.mjs:275: [hint_d] test('resource_check with no history suggests a benchmark (B9)', async () => {
+test/protocol.test.mjs:277: [hint_d] assert.match(r.text, /No resource data for "train"\. Run a 1-seed benchmark first\./);
+test/protocol.test.mjs:279: [slurm_ident] test('slurm_submit_file registers a watch', async () => {
+test/protocol.test.mjs:280: [slurm_ident] const r = await s.call('slurm_submit_file', { path: '/home/u/proj/run.slurm' });
+test/protocol.test.mjs:283: [slurm_ident] assert.ok(s.readWatches().some(w => w.jobName === 'run.slurm'));
+test/protocol.test.mjs:285: [slurm_ident] test('slurm_cancel / slurm_status quote array ids; invalid ids rejected', async () => {
+test/protocol.test.mjs:286: [slurm_ident] assert.match((await s.call('slurm_cancel', { job_id: '541822_[1-2]' })).text, /Job 541822_\[1-2\] cancelled/);
+test/protocol.test.mjs:287: [SLURM] assert.ok(execs(s).some(e => e.cmd.startsWith("scancel '541822_[1-2]'")));
+test/protocol.test.mjs:288: [slurm_ident] assert.equal((await s.call('slurm_cancel', { job_id: '1;rm -rf ~' })).isError, true);
+test/protocol.test.mjs:289: [slurm_ident] const st = await s.call('slurm_status', { job_id: '541806_3' });
+test/protocol.test.mjs:290: [SLURM] assert.match(st.text, /=== sacct ===/);
+test/protocol.test.mjs:291: [SLURM] assert.ok(execs(s).some(e => e.cmd === "squeue -j '541806_3'"));
+test/protocol.test.mjs:293: [SLURM] test('slurm_logs reads the sacct StdOut path', async () => {
+test/protocol.test.mjs:294: [slurm_ident] const r = await s.call('slurm_logs', { job_id: '541806', lines: 5 });
+test/protocol.test.mjs:296: [slurm_ident] assert.ok(execs(s).some(e => e.cmd === "tail -n 5 '/home/u/proj/results/logs/slurm_541806.out'"));
+test/protocol.test.mjs:339: [slurm_ident] const r0 = await s.call('slurm_submit', { script: 'echo hi', job_name: 'train' });
+test/protocol.test.mjs:342: [slurm_ident] const w = await s.call('slurm_watches'); // does not drain
+test/protocol.test.mjs:343: [slurm_ident] return { ok: /SLURM job 541806 \(train\) COMPLETED/.test(w.text), text: w.text };
+test/protocol.test.mjs:349: [slurm_ident] assert.match(a.text, /--- SLURM Notifications ---\n✅ SLURM job 541806 \(train\) COMPLETED/);
+test/protocol.test.mjs:351: [slurm_ident] assert.doesNotMatch(b.text, /SLURM Notifications/);
+test/protocol.test.mjs:360: [slurm_ident] assert.equal(n.m.params.logger, 'slurm-watch');
+test/protocol.test.mjs:361: [slurm_ident] assert.match(n.m.params.data, /✅ SLURM job 541806 \(train\) COMPLETED/);
+test/protocol.test.mjs:362: [slurm_ident] const sent = await waitFor(async () => ({ ok: /MCP logging notification sent: ✅ SLURM job 541806/.test(s.stderr()) }));
+test/protocol.test.mjs:378: [slurm_ident] const w = await s.call('slurm_watches');
+test/protocol.test.mjs:379: [slurm_ident] return { ok: /SLURM job 541806 \(on-fake\) COMPLETED/.test(w.text), text: w.text };
+test/protocol.test.mjs:387: [slurm_ident] test('slurm_cancel removes only the active cluster\'s watch', async () => {
+test/protocol.test.mjs:388: [slurm_ident] const s = await startServer({ env: { HPC_HOST: 'fake,other', SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:396: [slurm_ident] const r = await s.call('slurm_cancel', { job_id: '541806' });
+test/protocol.test.mjs:400: [slurm_ident] await s.call('slurm_cancel', { job_id: '541807' });
+test/protocol.test.mjs:419: [slurm_ident] const w = await s.call('slurm_watches');
+test/protocol.test.mjs:420: [slurm_ident] return { ok: /SLURM job 541806 \(numeric-id\) COMPLETED/.test(w.text), text: w.text };
+test/protocol.test.mjs:429: [slurm_ident] const s = await startServer({ env: { SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:437: [slurm_ident] const home = mkdtempSync(join(tmpdir(), 'slurm-mcp-home-'));
+test/protocol.test.mjs:440: [slurm_ident] const notifPath = join(home, '.claude', 'slurm-notifications.json');
+test/protocol.test.mjs:444: [slurm_ident] const r0 = await s.call('slurm_submit', { script: 'echo hi', job_name: 'keep' });
+test/protocol.test.mjs:449: [slurm_ident] assert.match((await s.call('slurm_watches')).text, /541806 \(keep\)/, 'watch kept while the notification cannot be stored');
+test/protocol.test.mjs:452: [slurm_ident] const w = await s.call('slurm_watches');
+test/protocol.test.mjs:453: [slurm_ident] return { ok: /✅ SLURM job 541806 \(keep\) COMPLETED/.test(w.text), text: w.text };
+test/protocol.test.mjs:466: [slurm_ident] [{ SLURM_ACCOUNT: "acct'x" }, /SLURM_ACCOUNT contains an invalid entry/],
+test/protocol.test.mjs:469: [slurm_ident] [{ SLURM_DEFAULT_GPUS: '-1' }, /SLURM_DEFAULT_GPUS "-1" must be a non-negative integer/],
+test/protocol.test.mjs:470: [slurm_ident] [{ SLURM_DEFAULT_PARTITION: 'a;b' }, /SLURM_DEFAULT_PARTITION "a;b" must match/],
+test/protocol.test.mjs:482: [slurm_ident] test('SLURM_DEFAULT_PARTITION / SLURM_DEFAULT_GPUS=0: no --gres line', async () => {
+test/protocol.test.mjs:483: [slurm_ident] const s = await startServer({ env: { SLURM_DEFAULT_PARTITION: 'cpu-only', SLURM_DEFAULT_GPUS: '0', SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:486: [slurm_ident] const props = tools.find(t => t.name === 'slurm_submit').inputSchema.properties;
+test/protocol.test.mjs:489: [slurm_ident] const r = await s.call('slurm_submit', { script: 'echo hi', job_name: 'cpu' });
+test/protocol.test.mjs:492: [SLURM] assert.ok(cmd.includes('\n#SBATCH --partition=cpu-only\n'), cmd);
+test/protocol.test.mjs:493: [slurm_ident] assert.ok(!/--gres/.test(cmd), 'no --gres with SLURM_DEFAULT_GPUS=0');
+test/protocol.test.mjs:496: [slurm_ident] test('SLURM_DEFAULT_GPUS=2 → --gres=gpu:2; explicit gpus still wins', async () => {
+test/protocol.test.mjs:497: [slurm_ident] const s = await startServer({ env: { SLURM_DEFAULT_GPUS: '2', SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:499: [slurm_ident] await s.call('slurm_submit', { script: 'echo hi', job_name: 'g2' });
+test/protocol.test.mjs:500: [SLURM] assert.ok(submitCmd(s).includes('\n#SBATCH --gres=gpu:2\n'));
+test/protocol.test.mjs:501: [slurm_ident] await s.call('slurm_submit', { script: 'echo hi', job_name: 'g1', gpus: 1 });
+test/protocol.test.mjs:502: [SLURM] assert.ok(execs(s).map(e => e.cmd).filter(c => /\| sbatch/.test(c)).at(-1).includes('\n#SBATCH --gres=gpu:1\n'));
+test/protocol.test.mjs:508: [SLURM] test('two-step sacct: MaxRSS from step rows, distinct job count, pattern match', async () => {
+test/protocol.test.mjs:509: [slurm_ident] const s = await startServer({ env: { FAKE_RESOURCE_HISTORY: 'rows', SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:513: [SLURM] assert.match(r.text, /=== SLURM sacct \(last 7 days\) ===/);
+test/protocol.test.mjs:519: [SLURM] assert.ok(cmds.includes('sacct -j 541806,541807,541809_1,541810+0 -o JobID%-20,JobName%-20,Elapsed,MaxRSS,ReqMem,State -P -n'), cmds.join('\n'));
+test/protocol.test.mjs:521: [SLURM] const step1 = cmds.find(c => c.startsWith('sacct -u '));
+test/protocol.test.mjs:522: [SLURM] assert.match(step1, /^sacct -u 'u' -X -S \d{4}-\d{2}-\d{2} -o /);
+test/protocol.test.mjs:524: [slurm_ident] const sub = await s.call('slurm_submit', { script: 'echo hi', job_name: 'train', mem: '200G' });
+test/protocol.test.mjs:529: [SLURM,hint_d] test('sacct failure is reported as unavailable, not as "run a benchmark"', async () => {
+test/protocol.test.mjs:530: [slurm_ident] const s = await startServer({ env: { FAKE_RESOURCE_HISTORY: 'fail', SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:534: [hint_d] assert.doesNotMatch(r.text, /benchmark/);
+test/protocol.test.mjs:535: [slurm_ident] const sub = await s.call('slurm_submit', { script: 'echo hi', job_name: 'train' });
+test/protocol.test.mjs:541: [slurm_ident] const s = await startServer({ env: { HPC_RESOURCE_LOG: '/data/runs.tsv', SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:546: [slurm_ident] const m = await startServer({ env: { HPC_RESOURCE_LOG: '/data/missing.tsv', SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:550: [hint_d] assert.doesNotMatch(r.text, /benchmark/);
+test/protocol.test.mjs:555: [slurm_ident,hint_b] describe('slurm_logs fallbacks (B10)', () => {
+test/protocol.test.mjs:556: [SLURM] test('sacct StdOut with an unexpanded %j falls back to scontrol', async () => {
+test/protocol.test.mjs:557: [slurm_ident] const s = await startServer({ env: { FAKE_STDOUT: 'placeholder', FAKE_SCONTROL_STDOUT: '/scratch/u/from-scontrol_541806.out', SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:559: [slurm_ident] const r = await s.call('slurm_logs', { job_id: '541806', lines: 5 });
+test/protocol.test.mjs:565: [SLURM] test('no scontrol: the %j pattern is expanded for a plain job id', async () => {
+test/protocol.test.mjs:566: [slurm_ident] const s = await startServer({ env: { FAKE_STDOUT: 'placeholder', FAKE_LS_EXISTS: '/home/u/proj/results/logs/slurm_541806.out', SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:568: [slurm_ident] const r = await s.call('slurm_logs', { job_id: '541806', lines: 5 });
+test/protocol.test.mjs:570: [slurm_ident] assert.ok(execs(s).some(e => e.cmd === "tail -n 5 '/home/u/proj/results/logs/slurm_541806.out'"));
+test/protocol.test.mjs:573: [slurm_ident,hint_b] test('array task "541822_4": workdir fallback finds slurm_<A>_<a>.out', async () => {
+test/protocol.test.mjs:574: [slurm_ident] const s = await startServer({ env: { FAKE_STDOUT: 'empty', FAKE_LS_EXISTS: '/home/u/proj/results/logs/slurm_541822_4.out', SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:577: [slurm_ident] const r = await s.call('slurm_logs', { job_id: '541822_4', lines: 5 });
+test/protocol.test.mjs:579: [slurm_ident] assert.ok(execs(s).some(e => e.cmd === "tail -n 5 '/home/u/proj/results/logs/slurm_541822_4.out'"));
+test/protocol.test.mjs:585: [SLURM] test('slurm_status: squeue failing (job left the queue) still shows sacct history', async () => {
+test/protocol.test.mjs:586: [slurm_ident] const s = await startServer({ env: { FAKE_SQUEUE_FAIL: '1', SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:588: [slurm_ident] const r = await s.call('slurm_status', { job_id: '541806' });
+test/protocol.test.mjs:590: [SLURM] assert.match(r.text, /=== squeue ===\n\(squeue: slurm_load_jobs error: Invalid job id specified — job left the queue; sacct below\)\n/);
+test/protocol.test.mjs:593: [SLURM] assert.match(r.text, /=== sacct ===\n[\s\S]*541806\s+train\s+batch/);
+test/protocol.test.mjs:597: [slurm_ident] const s = await startServer({ env: { FAKE_SACCTMGR_FAIL: '1', SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:605: [slurm_ident] const sub = await s.call('slurm_submit', { script: 'echo hi', job_name: 't', partition: 'short', time: '05:00:00' });
+test/protocol.test.mjs:612: [slurm_ident] const s0 = mkdtempSync(join(tmpdir(), 'slurm-mcp-gate-'));
+test/protocol.test.mjs:618: [slurm_ident] const r = await s.call('slurm_submit', { script: 'echo $SLURM_ARRAY_TASK_ID', job_name: 'arr', array: '1-2' });
+test/protocol.test.mjs:621: [slurm_ident] const w = await s.call('slurm_watches');
+test/protocol.test.mjs:625: [SLURM] // sacct sees the job → no expiry clock (R4)
+test/protocol.test.mjs:630: [slurm_ident] const still = await s.call('slurm_watches');
+test/protocol.test.mjs:635: [slurm_ident] const w = await s.call('slurm_watches');
+test/protocol.test.mjs:636: [slurm_ident] return { ok: /✅ SLURM array job 541822 \(arr\) finished: 2 ok \/ 0 failed/.test(w.text), text: w.text };
+test/protocol.test.mjs:647: [slurm_ident] const r = await s.call('slurm_submit', { script: 'sleep 100', job_name: 'cx' });
+test/protocol.test.mjs:650: [slurm_ident] const w = await s.call('slurm_watches');
+test/protocol.test.mjs:651: [slurm_ident] return { ok: /❌ SLURM job 541900 \(cx\) CANCELLED by 12345/.test(w.text), text: w.text };
+test/protocol.test.mjs:673: [slurm_ident] writeFileSync(join(home, '.claude', 'slurm-watches.json'), '[]');
+test/protocol.test.mjs:674: [slurm_ident] // Seed a watch for this window via slurm_watches' tty label.
+test/protocol.test.mjs:675: [slurm_ident] const tty = (await s.call('slurm_watches')).text.match(/tty=([^)]+)\)/)[1];
+test/protocol.test.mjs:676: [slurm_ident] writeFileSync(join(home, '.claude', 'slurm-watches.json'), JSON.stringify([{
+test/protocol.test.mjs:680: [slurm_ident] const w = await s.call('slurm_watches');
+test/protocol.test.mjs:693: [slurm_ident] const r = await s.call('slurm_submit', { script: 'echo hi', job_name: 'f' });
+test/protocol.test.mjs:696: [slurm_ident] assert.match((await s.call('slurm_watches')).text, /\(no watches for this window\)/);
+test/protocol.test.mjs:701: [slurm_ident] test('corrupt slurm-watches.json is quarantined, submit still works', async () => {
+test/protocol.test.mjs:702: [slurm_ident] const home = mkdtempSync(join(tmpdir(), 'slurm-mcp-home-'));
+test/protocol.test.mjs:704: [slurm_ident] writeFileSync(join(home, '.claude', 'slurm-watches.json'), '[{"jobId":');
+test/protocol.test.mjs:707: [slurm_ident] const r = await s.call('slurm_submit', { script: 'echo hi', job_name: 'q' });
+test/protocol.test.mjs:709: [slurm_ident] assert.ok(readFileSync(join(home, '.claude', 'slurm-watches.json'), 'utf8').includes('541806'));
+test/protocol.test.mjs:712: [slurm_ident] test('malformed entries in slurm-watches.json are skipped; submit, watches and guide work (BUG-5)', async () => {
+test/protocol.test.mjs:713: [slurm_ident] const home = mkdtempSync(join(tmpdir(), 'slurm-mcp-home-'));
+test/protocol.test.mjs:715: [slurm_ident] writeFileSync(join(home, '.claude', 'slurm-watches.json'), '[null, 7, {"jobId": 5}, {"jobName": "no-id"}]');
+test/protocol.test.mjs:718: [slurm_ident] const r = await s.call('slurm_submit', { script: 'echo hi', job_name: 'n' });
+test/protocol.test.mjs:719: [SLURM] assert.ok(submitCmd(s), 'sbatch did run');
+test/protocol.test.mjs:722: [slurm_ident] assert.equal((await s.call('slurm_watches')).isError, false);
+test/protocol.test.mjs:724: [slurm_ident] const f = await s.call('slurm_submit_file', { path: '/home/u/run.sh' });
+test/protocol.test.mjs:728: [SLURM] test('watch registration failure after a successful sbatch is a warning, never isError (BUG-5)', async () => {
+test/protocol.test.mjs:729: [slurm_ident] const home = mkdtempSync(join(tmpdir(), 'slurm-mcp-home-'));
+test/protocol.test.mjs:731: [slurm_ident] mkdirSync(join(home, '.claude', 'slurm-watches.json', 'blocker'), { recursive: true });
+test/protocol.test.mjs:732: [slurm_ident] const s = await startServer({ home, env: { SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:734: [slurm_ident] const r = await s.call('slurm_submit', { script: 'echo hi', job_name: 'w' });
+test/protocol.test.mjs:737: [slurm_ident] const f = await s.call('slurm_submit_file', { path: '/home/u/run.sh' });
+test/protocol.test.mjs:756: [slurm_ident] test('HPC_HOST=user@host, HPC_USER with @, SLURM_DEFAULT_PARTITION=gpu.a100', async () => {
+test/protocol.test.mjs:757: [slurm_ident] const s = await startServer({ env: { HPC_HOST: 'u@fake', HPC_USER: 'u@ad.example.edu', SLURM_DEFAULT_PARTITION: 'gpu.a100', SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:761: [slurm_ident] assert.equal((await s.call('slurm_status')).isError, false);
+test/protocol.test.mjs:762: [SLURM] assert.ok(execs(s).some(e => e.cmd === "squeue -u 'u@ad.example.edu'"), 'user single-quoted');
+test/protocol.test.mjs:763: [slurm_ident] const r = await s.call('slurm_submit', { script: 'echo hi', job_name: 'p' });
+test/protocol.test.mjs:765: [SLURM] assert.ok(submitCmd(s).includes('\n#SBATCH --partition=gpu.a100\n'));
+test/protocol.test.mjs:770: [slurm_ident] const s = await startServer({ env: { HPC_USER: 'DOMAIN\\u', SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:772: [slurm_ident] assert.equal((await s.call('slurm_status')).isError, false);
+test/protocol.test.mjs:773: [SLURM] assert.ok(execs(s).some(e => e.cmd === "squeue -u 'DOMAIN\\u'"), JSON.stringify(execs(s).map(e => e.cmd)));
+test/protocol.test.mjs:782: [slurm_ident] [{ SLURM_DEFAULT_PARTITION: '-p' }, /SLURM_DEFAULT_PARTITION "-p" must match/],
+test/protocol.test.mjs:783: [slurm_ident] [{ SLURM_ACCOUNT: '-A' }, /SLURM_ACCOUNT contains an invalid entry/],
+test/protocol.test.mjs:809: [slurm_ident] const r0 = await s.call('slurm_submit', { script: 'echo hi', job_name: 'nocm' });
+test/protocol.test.mjs:812: [slurm_ident] const w = await s.call('slurm_watches');
+test/protocol.test.mjs:813: [slurm_ident] return { ok: /SLURM job 541806 \(nocm\) COMPLETED/.test(w.text), text: w.text };
+test/protocol.test.mjs:820: [slurm_ident] const s = await startServer({ scenario: 'master_unconfigured', env: { HPC_REQUIRE_MASTER: '1', SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:839: [slurm_ident] const w = await s.call('slurm_watches');
+test/protocol.test.mjs:847: [SLURM] test('sacct answers without the job: unseenSince is set once; seen again → cleared', async () => {
+test/protocol.test.mjs:848: [slurm_ident] const s0 = mkdtempSync(join(tmpdir(), 'slurm-mcp-miss-'));
+test/protocol.test.mjs:875: [slurm_ident] const w = await s.call('slurm_watches');
+test/protocol.test.mjs:884: [slurm_ident] const w = await s.call('slurm_watches');
+test/protocol.test.mjs:885: [slurm_ident] return { ok: /SLURM job 541806 \(on-healthy\) COMPLETED/.test(w.text), text: w.text };
+test/protocol.test.mjs:898: [slurm_ident] describe('slurm_logs array ids (R7)', () => {
+test/protocol.test.mjs:899: [SLURM] test('multi-line scontrol StdOut (array base id) uses the first path, not "Suspicious"', async () => {
+test/protocol.test.mjs:900: [slurm_ident] const s = await startServer({ env: { FAKE_STDOUT: 'empty', FAKE_SCONTROL_STDOUT: '/w/logs/slurm_541822_1.out\n/w/logs/slurm_541822_2.out', SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:902: [slurm_ident] const r = await s.call('slurm_logs', { job_id: '541822', lines: 5 });
+test/protocol.test.mjs:905: [slurm_ident] assert.ok(execs(s).some(e => e.cmd === "tail -n 5 '/w/logs/slurm_541822_1.out'"));
+test/protocol.test.mjs:910: [slurm_ident] describe('SLURM_ACCOUNT optional (R9)', () => {
+test/protocol.test.mjs:911: [SLURM] test('unset: server starts, no #SBATCH --account line', async () => {
+test/protocol.test.mjs:912: [slurm_ident] const s = await startServer({ env: { SLURM_ACCOUNT: '', SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:914: [slurm_ident] const r = await s.call('slurm_submit', { script: 'echo hi', job_name: 'noacct' });
+test/protocol.test.mjs:920: [slurm_ident] const s = await startServer({ env: { HPC_HOST: 'fake,other', SLURM_ACCOUNT: 'acct,', SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:922: [slurm_ident] await s.call('slurm_submit', { script: 'echo hi', job_name: 'a1' });
+test/protocol.test.mjs:923: [SLURM] assert.ok(submitCmd(s).includes('\n#SBATCH --account=acct\n'));
+test/protocol.test.mjs:925: [slurm_ident] await s.call('slurm_submit', { script: 'echo hi', job_name: 'a2' });
+test/protocol.test.mjs:926: [SLURM] const last = execs(s).map(e => e.cmd).filter(c => /\| sbatch/.test(c)).at(-1);
+test/protocol.test.mjs:934: [slurm_ident] const s = await startServer({ env: { SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:937: [SLURM] const cmd = execs(s).map(e => e.cmd).find(c => c.startsWith('sacct -u '));
+test/protocol.test.mjs:938: [SLURM] assert.match(cmd, /^sacct -u 'u' --format=\S+ -P -S \d{4}-\d{2}-\d{2} -n$/);
+test/protocol.test.mjs:944: [slurm_ident] const s = await startServer({ env: { SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:960: [SLURM] describe('sbatch GPU rejection hint (R13)', () => {
+test/protocol.test.mjs:961: [slurm_ident] test('gres error → hint to set SLURM_DEFAULT_GPUS=0 / gpus:0', async () => {
+test/protocol.test.mjs:962: [slurm_ident] const s = await startServer({ scenario: 'sbatch_fail', env: { FAKE_SBATCH_ERR: 'gres', SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:964: [slurm_ident] const r = await s.call('slurm_submit', { script: 'echo hi', job_name: 'g' });
+test/protocol.test.mjs:967: [slurm_ident] assert.match(r.text, /this site may not offer GPUs: set SLURM_DEFAULT_GPUS=0 or pass gpus:0/i);
+test/protocol.test.mjs:970: [SLURM] test('an unrelated sbatch error (script contains --gres) gets no GPU hint', async () => {
+test/protocol.test.mjs:971: [slurm_ident] const s = await startServer({ scenario: 'sbatch_fail', env: { SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:973: [slurm_ident] const r = await s.call('slurm_submit', { script: 'echo hi', job_name: 'a' });
+test/protocol.test.mjs:991: [slurm_ident] await s.call('slurm_submit', { script: 'echo hi', job_name: 'pc' });
+test/protocol.test.mjs:992: [SLURM] const done = await waitFor(async () => ({ ok: execs(s).some(e => /^sacct -j [\d,]+ --format=JobID/.test(e.cmd)) }));
+test/protocol.test.mjs:993: [SLURM] assert.ok(done.ok, 'poller ran a batched sacct');
+test/protocol.test.mjs:1003: [slurm_ident] const s = await startServer({ env: { FAKE_CONTROLPATH: 'none', HPC_ALLOW_UNSAFE_REUSE: '1', SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:1017: [slurm_ident] await s.call('slurm_submit', { script: 'echo hi', job_name: 'pc' });
+test/protocol.test.mjs:1018: [SLURM] const done = await waitFor(async () => ({ ok: execs(s).some(e => /^sacct -j [\d,]+ --format=JobID/.test(e.cmd)) }));
+test/protocol.test.mjs:1019: [SLURM] assert.ok(done.ok, 'poller ran a batched sacct');
+test/protocol.test.mjs:1033: [slurm_ident] const s = await startServer({ env: { FAKE_DELAY_MS: '1500', SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:1056: [slurm_ident] test('[null] in slurm-notifications.json: slurm_submit still reports Submitted', async () => {
+test/protocol.test.mjs:1057: [slurm_ident] const home = mkdtempSync(join(tmpdir(), 'slurm-mcp-home-'));
+test/protocol.test.mjs:1059: [slurm_ident] writeFileSync(join(home, '.claude', 'slurm-notifications.json'), '[null, 7, "x"]');
+test/protocol.test.mjs:1060: [slurm_ident] const s = await startServer({ home, env: { SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:1062: [slurm_ident] const r = await s.call('slurm_submit', { script: 'echo hi', job_name: 'nn' });
+test/protocol.test.mjs:1072: [slurm_ident] const s = await startServer({ env: { HPC_HOST: 'fake,other', SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:1081: [slurm_ident] await s.call('slurm_submit', { script: 'echo hi', job_name: 'o' });
+test/protocol.test.mjs:1088: [slurm_ident] const s = await startServer({ env: { HPC_HOST: 'fake,other', SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:1104: [slurm_ident] const s = await startServer({ env: { FAKE_STDOUT: 'empty', FAKE_SCONTROL_STDOUT: '/scratch/a=b/my log.out', SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:1106: [SLURM] test('slurm_logs: scontrol StdOut with "=" and a space is read whole (C8)', async () => {
+test/protocol.test.mjs:1107: [slurm_ident] const r = await s.call('slurm_logs', { job_id: '541806', lines: 5 });
+test/protocol.test.mjs:1109: [SLURM] assert.ok(execs(s).some(e => e.cmd === "scontrol show job -o '541806' 2>/dev/null"));
+test/protocol.test.mjs:1112: [slurm_ident] test('slurm_submit rejects output_dir with "%" (C9)', async () => {
+test/protocol.test.mjs:1113: [slurm_ident] const r = await s.call('slurm_submit', { script: 'echo hi', output_dir: 'logs/%j' });
+test/protocol.test.mjs:1125: [slurm_ident] test('slurm_status / slurm_cancel accept a hetjob component id (C12)', async () => {
+test/protocol.test.mjs:1126: [slurm_ident] const st = await s.call('slurm_status', { job_id: '541806+1' });
+test/protocol.test.mjs:1128: [SLURM] assert.ok(execs(s).some(e => e.cmd === "squeue -j '541806+1'"));
+test/protocol.test.mjs:1129: [slurm_ident] const c = await s.call('slurm_cancel', { job_id: '541806+1' });
+test/protocol.test.mjs:1131: [SLURM] assert.ok(execs(s).some(e => e.cmd.startsWith("scancel '541806+1'")));
+test/protocol.test.mjs:1151: [slurm_ident] ['sync_files', { direction: 'upload', local_path: '/tmp/x', remote_path: '~/x' }], ['slurm_submit', { script: 'echo hi', job_name: 'cp' }]]) {
+test/protocol.test.mjs:1158: [slurm_ident] const w = await s.call('slurm_watches');
+test/protocol.test.mjs:1168: [slurm_ident] const s = await startServer({ env: { FAKE_CONTROLPATH: '/tmp/fake cm/x', SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:1178: [slurm_ident] const s = await startServer({ env: { FAKE_CONTROLPATH: '/tmp/fake-cm/%C', HPC_ALLOW_UNSAFE_REUSE: '1', SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:1185: [slurm_ident] const s = await startServer({ env: { FAKE_SSH_G_FAIL: '1', HPC_ALLOW_UNSAFE_REUSE: '1', HPC_REQUIRE_MASTER: '1', SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:1198: [slurm_ident] const dir = mkdtempSync(join(tmpdir(), 'slurm-mcp-f2-'));
+test/protocol.test.mjs:1206: [slurm_ident] const w = await s.call('slurm_watches');
+test/protocol.test.mjs:1220: [slurm_ident] const w = await s.call('slurm_watches');
+test/protocol.test.mjs:1221: [slurm_ident] return { ok: /SLURM job 541806 \(outage\) COMPLETED/.test(w.text), text: w.text };
+test/protocol.test.mjs:1243: [slurm_ident] const dir = mkdtempSync(join(tmpdir(), 'slurm-mcp-f2b-'));
+test/protocol.test.mjs:1251: [slurm_ident] const w = await s.call('slurm_watches');
+test/protocol.test.mjs:1260: [SLURM] assert.match(s.stderr(), /Watch 541806 on fake expired: not reported by sacct since/);
+test/protocol.test.mjs:1266: [SLURM] test('workdir_set rejects "%"; a stored legacy workdir with "%" blocks submit before sbatch', async () => {
+test/protocol.test.mjs:1267: [slurm_ident] const s = await startServer({ env: { SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:1275: [slurm_ident] const r = await s.call('slurm_submit', { script: 'echo hi', job_name: 'pct' });
+test/protocol.test.mjs:1278: [SLURM] assert.equal(submitCmd(s), undefined, 'no sbatch');
+test/protocol.test.mjs:1285: [slurm_ident] const s = await startServer({ env: { SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:1307: [slurm_ident] const s = await startServer({ env: { FAKE_RSYNC_NO_S: '1', SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:1317: [slurm_ident] describe('sites without Slurm accounting (F6)', () => {
+test/protocol.test.mjs:1318: [slurm_ident] test('submit warns and registers no watch; slurm_watches shows the reason', async () => {
+test/protocol.test.mjs:1321: [slurm_ident] const r = await s.call('slurm_submit', { script: 'echo hi', job_name: 'noacct' });
+test/protocol.test.mjs:1324: [SLURM] assert.match(r.text, /⚠️ sacct unavailable on this cluster — job watches cannot complete; use slurm_status 541806/);
+test/protocol.test.mjs:1327: [slurm_ident] const w = await s.call('slurm_watches');
+test/protocol.test.mjs:1328: [SLURM] assert.match(w.text, /sacct unavailable on this cluster.*\(fake: sacct: error: Slurm accounting storage is disabled\)/);
+test/protocol.test.mjs:1337: [slurm_ident] const w = await s.call('slurm_watches');
+test/protocol.test.mjs:1338: [SLURM] return { ok: /sacct unavailable on this cluster — job watches cannot complete; use slurm_status \(fake: /.test(w.text), text: w.text };
+test/protocol.test.mjs:1341: [slurm_ident] const f = await s.call('slurm_submit_file', { path: '/home/u/job.sh' });
+test/protocol.test.mjs:1342: [SLURM] assert.match(f.text, /sacct unavailable on this cluster/);
+test/protocol.test.mjs:1364: [slurm_ident] test('never polled, probed or adopted; slurm_watches says "not configured"', async () => {
+test/protocol.test.mjs:1374: [slurm_ident] const w = await s.call('slurm_watches');
+test/protocol.test.mjs:1388: [slurm_ident] const s = await startServer({ env: { SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:1391: [slurm_ident] const w = await s.call('slurm_watches');
+test/protocol.test.mjs:1400: [slurm_ident] const s = await startServer({ env: { SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:1405: [slurm_ident] const r = await s.call('slurm_submit', { script: 'echo hi', job_name: 'leg' });
+test/protocol.test.mjs:1409: [SLURM] assert.ok(cmd.includes('#SBATCH --output=/home/u/legacy-proj/results/logs/slurm_%j.out'), cmd);
+test/protocol.test.mjs:1416: [SLURM] describe('slurm_logs: "(null)" StdOut falls through to scontrol (G1)', () => {
+test/protocol.test.mjs:1417: [SLURM] test('sacct "(null)" is not read as a path', async () => {
+test/protocol.test.mjs:1418: [slurm_ident] const s = await startServer({ env: { FAKE_STDOUT: 'null', FAKE_SCONTROL_STDOUT: '/w/logs/slurm_541806.out', SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:1420: [slurm_ident] const r = await s.call('slurm_logs', { job_id: '541806', lines: 5 });
+test/protocol.test.mjs:1422: [slurm_ident] assert.ok(execs(s).some(e => e.cmd === "tail -n 5 '/w/logs/slurm_541806.out'"), JSON.stringify(execs(s).map(e => e.cmd)));
+test/protocol.test.mjs:1430: [slurm_ident] const s = await startServer({ env: { SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:1445: [SLURM] describe('large sacct output in the poller (G4)', () => {
+test/protocol.test.mjs:1446: [SLURM] test('6 MB of sacct rows: the watch still completes', async () => {
+test/protocol.test.mjs:1452: [slurm_ident] const w = await s.call('slurm_watches');
+test/protocol.test.mjs:1453: [slurm_ident] return { ok: /SLURM job 541806 \(big\) COMPLETED/.test(w.text), text: w.text };
+test/protocol.test.mjs:1464: [slurm_ident] const w = await s.call('slurm_watches');
+test/protocol.test.mjs:1465: [SLURM] return { ok: /Last poll error: batch sacct \(fake\): output exceeded 32 MB \(1 watched job\(s\) in one sacct query\)/.test(w.text), text: w.text };
+test/protocol.test.mjs:1474: [slurm_ident] test('SLURM_DEFAULT_PARTITION / SLURM_DEFAULT_GPUS lists follow HPC_HOST order', async () => {
+test/protocol.test.mjs:1475: [slurm_ident] const s = await startServer({ env: { HPC_HOST: 'fake,other', SLURM_DEFAULT_PARTITION: 'batch,standard-s', SLURM_DEFAULT_GPUS: '1,0', SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:1477: [slurm_ident] await s.call('slurm_submit', { script: 'echo hi', job_name: 'p1' });
+test/protocol.test.mjs:1479: [SLURM] assert.ok(cmd.includes('\n#SBATCH --partition=batch\n') && cmd.includes('\n#SBATCH --gres=gpu:1\n'), cmd);
+test/protocol.test.mjs:1481: [slurm_ident] await s.call('slurm_submit', { script: 'echo hi', job_name: 'p2' });
+test/protocol.test.mjs:1482: [SLURM] cmd = execs(s).map(e => e.cmd).filter(c => /\| sbatch/.test(c)).at(-1);
+test/protocol.test.mjs:1483: [SLURM] assert.ok(cmd.includes('\n#SBATCH --partition=standard-s\n'), cmd);
+test/protocol.test.mjs:1488: [slurm_ident] const s = await startServer({ env: { HPC_HOST: 'fake,other', SLURM_DEFAULT_PARTITION: 'gpu.a100', SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:1491: [slurm_ident] await s.call('slurm_submit', { script: 'echo hi', job_name: 'p3' });
+test/protocol.test.mjs:1492: [SLURM] assert.ok(submitCmd(s).includes('\n#SBATCH --partition=gpu.a100\n'));
+test/protocol.test.mjs:1503: [slurm_ident] const w = await s.call('slurm_watches');
+test/protocol.test.mjs:1510: [slurm_ident] const dir = mkdtempSync(join(tmpdir(), 'slurm-mcp-g7-'));
+test/protocol.test.mjs:1522: [slurm_ident] const w = await s.call('slurm_watches');
+test/protocol.test.mjs:1523: [slurm_ident] return { ok: new RegExp(`SLURM job ${jobId} \\(via-${tool}\\) COMPLETED`).test(w.text), text: w.text };
+test/protocol.test.mjs:1534: [slurm_ident] describe('slurm_logs remembers --output patterns (D1)', () => {
+test/protocol.test.mjs:1536: [SLURM] test('custom absolute output_dir: found after sacct/scontrol forgot the job', async () => {
+test/protocol.test.mjs:1537: [slurm_ident] const s = await startServer({ env: { FAKE_STDOUT: 'empty', FAKE_LS_EXISTS: `${LOGDIR}/slurm_541806.out`, SLURM_MCP_POLL_MS: '600000' } });
+test/protocol.test.mjs:1539: [slurm_ident] const sub = await s.call('slurm_submit', { script: 'echo hi', output_dir: LOGDIR });
+test/protocol.test.mjs:1541: [slurm_ident] const map = JSON.parse(readFileSync(join(s.home, '.claude', 'slurm-outputs.json'), 'utf8'));
+test/protocol.test.mjs:1542: [slurm_ident] assert.equal(map['fake|541806'].pattern, `${LOGDIR}/slurm_%j.out`);
+test/protocol.test.mjs:1543: [slurm_ident] assert.equal(s.readWatches().find(w => w.jobId === '541806').outputPattern, `${LOGDIR}/slurm_%j.out`);
+test/protocol.test.mjs:1544: [slurm_ident] const r = await s.call('slurm_logs', { job_id: '541806', lines: 0 });
+test/protocol.test.mjs:1547: [slurm_ident] assert.ok(execs(s).some(e => e.cmd === `cat '${LOGDIR}/slurm_541806.out'`), JSON.stringify(execs(s).map(e => e.cmd)));

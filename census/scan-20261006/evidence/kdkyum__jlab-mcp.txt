@@ -1,0 +1,353 @@
+src/jlab_mcp/__main__.py:70: [MCP] from jlab_mcp.server import mcp
+src/jlab_mcp/__main__.py:125: [slurm_ident] """Start JupyterLab — dispatches to SLURM or local mode.
+src/jlab_mcp/__main__.py:136: [slurm_ident] _cmd_start_slurm(time_limit=time_limit, debug=debug)
+src/jlab_mcp/__main__.py:141: [slurm_ident] from jlab_mcp.slurm import cancel_job
+src/jlab_mcp/__main__.py:149: [slurm_ident] def _cmd_start_slurm(time_limit: str | None = None, debug: bool = False):
+src/jlab_mcp/__main__.py:150: [slurm_ident] """Submit SLURM job and wait until JupyterLab is ready."""
+src/jlab_mcp/__main__.py:152: [slurm_ident] from jlab_mcp.slurm import (
+src/jlab_mcp/__main__.py:161: [slurm_ident] config.SLURM_TIME = time_limit
+src/jlab_mcp/__main__.py:201: [slurm_ident] _wait_for_slurm_server(job_id, conn_file, int(port), token, debug)
+src/jlab_mcp/__main__.py:212: [slurm_ident] "Submitting SLURM job: partition=%s gpu=%s time=%s",
+src/jlab_mcp/__main__.py:213: [slurm_ident] config.SLURM_PARTITION, config.SLURM_GRES, config.SLURM_TIME,
+src/jlab_mcp/__main__.py:218: [slurm_ident] print(f"SLURM job {job_id} submitted, waiting in queue...", flush=True)
+src/jlab_mcp/__main__.py:222: [slurm_ident] _wait_for_slurm_server(job_id, conn_file, port, token, debug)
+src/jlab_mcp/__main__.py:228: [slurm_ident] from jlab_mcp.slurm import cleanup_connection_file
+src/jlab_mcp/__main__.py:230: [slurm_ident] print(f"Cancelling SLURM job {job_id}: {message}", file=sys.stderr)
+src/jlab_mcp/__main__.py:238: [slurm_ident] def _wait_for_slurm_server(
+src/jlab_mcp/__main__.py:242: [slurm_ident] """Wait for a SLURM job to become a ready JupyterLab server.
+src/jlab_mcp/__main__.py:244: [slurm_ident] Handles Ctrl+C gracefully — the SLURM job stays alive and
+src/jlab_mcp/__main__.py:248: [slurm_ident] from jlab_mcp.slurm import (
+src/jlab_mcp/__main__.py:259: [slurm_ident] print("\nInterrupted. SLURM job stays in the queue.", flush=True)
+src/jlab_mcp/__main__.py:320: [slurm_ident] print(f"SLURM job {job_id} is no longer running.", file=sys.stderr)
+src/jlab_mcp/__main__.py:452: [slurm_ident] """Stop JupyterLab (SLURM or local)."""
+src/jlab_mcp/__main__.py:459: [slurm_ident] mode = info.get("MODE", "slurm")
+src/jlab_mcp/__main__.py:478: [slurm_ident] from jlab_mcp.slurm import cancel_job, cleanup_connection_file
+src/jlab_mcp/__main__.py:497: [slurm_ident] print(f"SLURM job {job_id} cancelled.")
+src/jlab_mcp/__main__.py:547: [slurm_ident] mode = info.get("MODE", "slurm")
+src/jlab_mcp/__main__.py:575: [slurm_ident] from jlab_mcp.slurm import is_job_running
+src/jlab_mcp/__main__.py:617: [hint_a] """Query GPU status by running nvidia-smi on a temporary kernel."""
+src/jlab_mcp/__main__.py:621: [hint_a] "    ['nvidia-smi', '--query-gpu=index,name,memory.used,memory.total,utilization.gpu',\n"
+src/jlab_mcp/__main__.py:646: [hint_a] print(f"\nGPU:      (no output from nvidia-smi)")
+src/jlab_mcp/autostart.py:7: [slurm_ident] * remember the user's run-mode choice (local vs slurm) per project,
+src/jlab_mcp/autostart.py:24: [slurm_ident] from jlab_mcp import config, slurm
+src/jlab_mcp/autostart.py:29: [slurm_ident] VALID_MODES = ("local", "slurm")
+src/jlab_mcp/autostart.py:31: [slurm_ident] SLURM_OPTS_FILE = config.STATUS_DIR / "slurm-options"
+src/jlab_mcp/autostart.py:35: [slurm_ident] # SLURM walltime shapes: "30", "4:00:00", "1-00:00:00", ...
+src/jlab_mcp/autostart.py:39: [SLURM] # `jlab-mcp start` (config.py reads them). Values land in sbatch
+src/jlab_mcp/autostart.py:41: [slurm_ident] _SLURM_OPT_SPECS = {
+src/jlab_mcp/autostart.py:42: [slurm_ident] "time": (_TIME_LIMIT_RE, "JLAB_MCP_SLURM_TIME"),
+src/jlab_mcp/autostart.py:43: [slurm_ident] "partition": (re.compile(r"[A-Za-z0-9_.,-]{1,64}"), "JLAB_MCP_SLURM_PARTITION"),
+src/jlab_mcp/autostart.py:44: [slurm_ident] "gres": (re.compile(r"[A-Za-z0-9:_,/.-]{1,64}"), "JLAB_MCP_SLURM_GRES"),
+src/jlab_mcp/autostart.py:45: [slurm_ident] "cpus": (re.compile(r"[0-9]{1,4}"), "JLAB_MCP_SLURM_CPUS"),
+src/jlab_mcp/autostart.py:46: [slurm_ident] "mem_mb": (re.compile(r"[0-9]{1,9}"), "JLAB_MCP_SLURM_MEM"),
+src/jlab_mcp/autostart.py:56: [slurm_ident] # The project .venv is what runs on the compute node (SLURM template) or
+src/jlab_mcp/autostart.py:72: [hint_b] || echo "[jlab-mcp] uv add failed; continuing (may fall back to the tool environment)"
+src/jlab_mcp/autostart.py:96: [slurm_ident] raise ValueError(f"Invalid run mode: {mode!r} (expected 'local' or 'slurm')")
+src/jlab_mcp/autostart.py:116: [slurm_ident] def validate_slurm_options(opts: dict) -> dict:
+src/jlab_mcp/autostart.py:117: [slurm_ident] """Validate/normalize SLURM options ({time, partition, gres, cpus, mem_mb}).
+src/jlab_mcp/autostart.py:119: [SLURM] Values end up in sbatch parameters, so anything not matching the
+src/jlab_mcp/autostart.py:125: [slurm_ident] if key not in _SLURM_OPT_SPECS:
+src/jlab_mcp/autostart.py:126: [slurm_ident] raise ValueError(f"Unknown SLURM option: {key!r}")
+src/jlab_mcp/autostart.py:129: [slurm_ident] pattern, _ = _SLURM_OPT_SPECS[key]
+src/jlab_mcp/autostart.py:132: [slurm_ident] raise ValueError(f"Invalid SLURM {key}: {value!r}")
+src/jlab_mcp/autostart.py:137: [slurm_ident] def survey_slurm_partitions() -> list[dict]:
+src/jlab_mcp/autostart.py:138: [SLURM] """Live partition survey via sinfo, so the agent can propose concrete
+src/jlab_mcp/autostart.py:140: [SLURM] guessing. Best effort: returns [] when sinfo is missing or fails.
+src/jlab_mcp/autostart.py:145: [SLURM] if not shutil.which("sinfo"):
+src/jlab_mcp/autostart.py:149: [SLURM] ["sinfo", "-h", "-o", "%P|%a|%l|%D|%c|%m|%G"],
+src/jlab_mcp/autostart.py:190: [slurm_ident] def read_slurm_options() -> dict:
+src/jlab_mcp/autostart.py:191: [slurm_ident] """SLURM options saved for this project (empty dict if none)."""
+src/jlab_mcp/autostart.py:193: [slurm_ident] text = SLURM_OPTS_FILE.read_text()
+src/jlab_mcp/autostart.py:202: [slurm_ident] return validate_slurm_options(opts)
+src/jlab_mcp/autostart.py:207: [slurm_ident] def save_slurm_options(opts: dict) -> None:
+src/jlab_mcp/autostart.py:208: [slurm_ident] opts = validate_slurm_options(opts)
+src/jlab_mcp/autostart.py:210: [slurm_ident] SLURM_OPTS_FILE.write_text("\n".join(lines) + "\n" if lines else "")
+src/jlab_mcp/autostart.py:272: [slurm_ident] def spawn_start(mode: str, slurm_opts: dict | None = None) -> None:
+src/jlab_mcp/autostart.py:281: [slurm_ident] slurm_opts ({time, partition, gres, cpus, mem_mb}) are forwarded to
+src/jlab_mcp/autostart.py:282: [slurm_ident] the child via JLAB_MCP_SLURM_* env vars, overriding the MCP server's
+src/jlab_mcp/autostart.py:293: [slurm_ident] for key, value in validate_slurm_options(slurm_opts or {}).items():
+src/jlab_mcp/autostart.py:294: [slurm_ident] env[_SLURM_OPT_SPECS[key][1]] = value
+src/jlab_mcp/autostart.py:327: [slurm_ident] CLI gave up its queue wait (QUEUE_TIMEOUT) while the SLURM job is
+src/jlab_mcp/autostart.py:345: [slurm_ident] "mode": info.get("MODE", "slurm"),
+src/jlab_mcp/autostart.py:356: [SLURM] if shutil.which("squeue"):
+src/jlab_mcp/autostart.py:357: [slurm_ident] walltime = slurm.walltime_info(info["JOB_ID"])
+src/jlab_mcp/autostart.py:379: [slurm_ident] spawn_start("slurm", read_slurm_options())
+src/jlab_mcp/autostart.py:392: [slurm_ident] f"SLURM job {info.get('JOB_ID', '?')} is still waiting in the "
+src/jlab_mcp/config.py:36: [MCP] SERVER_ROOT_DIR = _get_path("JLAB_MCP_SERVER_ROOT_DIR", str(Path.cwd()))
+src/jlab_mcp/config.py:38: [slurm_ident] # SLURM job logs (Jupyter prints tokenized URLs into its logs — keep private)
+src/jlab_mcp/config.py:46: [slurm_ident] # SLURM defaults (all overridable via JLAB_MCP_* env vars)
+src/jlab_mcp/config.py:47: [slurm_ident] SLURM_PARTITION = _get_str("JLAB_MCP_SLURM_PARTITION", "gpu")
+src/jlab_mcp/config.py:48: [slurm_ident] SLURM_GRES = _get_str("JLAB_MCP_SLURM_GRES", "gpu:1")
+src/jlab_mcp/config.py:49: [slurm_ident] SLURM_CPUS = _get_int("JLAB_MCP_SLURM_CPUS", 4)
+src/jlab_mcp/config.py:50: [slurm_ident] SLURM_MEM = _get_int("JLAB_MCP_SLURM_MEM", 32000)
+src/jlab_mcp/config.py:51: [slurm_ident] SLURM_TIME = _get_str("JLAB_MCP_SLURM_TIME", "4:00:00")
+src/jlab_mcp/config.py:56: [slurm_ident] # the node `$(hostname)` in SLURM mode, loopback in local mode.
+src/jlab_mcp/config.py:64: [slurm_ident] SLURM_BIND_IP = _get_str("JLAB_MCP_SLURM_BIND_IP", "0.0.0.0")
+src/jlab_mcp/config.py:74: [slurm_ident] # Remaining SLURM walltime below which ping/start_server results include a
+src/jlab_mcp/config.py:78: [slurm_ident] # Modules to load in SLURM job (space-separated, e.g. "cuda/12.6 anaconda3")
+src/jlab_mcp/config.py:80: [slurm_ident] SLURM_MODULES = _get_str("JLAB_MCP_SLURM_MODULES", "")
+src/jlab_mcp/config.py:102: [slurm_ident] """Detect whether to use SLURM or local mode.
+src/jlab_mcp/config.py:105: [SLURM] auto-detection based on whether sbatch is available on PATH.
+src/jlab_mcp/config.py:108: [slurm_ident] if env_mode in ("local", "slurm"):
+src/jlab_mcp/config.py:110: [SLURM] return "slurm" if shutil.which("sbatch") else "local"
+src/jlab_mcp/config.py:123: [slurm_ident] """Read the bundled SLURM template from package data."""
+src/jlab_mcp/config.py:124: [slurm_ident] return importlib.resources.read_text("jlab_mcp", "jupyter_slurm.sh.template")
+src/jlab_mcp/jupyter_client.py:374: [hint_c] """Confirm the kernel actually answers on a fresh channels WebSocket.
+src/jlab_mcp/jupyter_client.py:581: [hint_c] "evalue": "Interrupt requested; execution completion is unconfirmed."})
+src/jlab_mcp/local.py:1: [slurm_ident] """Local mode: spawn JupyterLab as a subprocess instead of via SLURM."""
+src/jlab_mcp/local.py:11: [slurm_ident] from jlab_mcp.slurm import generate_token, random_port
+src/jlab_mcp/local.py:98: [hint_b] available (e.g. macOS), fall back to trusting the PID.
+src/jlab_mcp/notebook.py:431: [hint_d] nb = nbformat.reads(json.dumps(nb), as_version=4)
+src/jlab_mcp/output.py:1: [hint_c] """Output selection and preview rendering shared by notebooks and run history."""
+src/jlab_mcp/output.py:8: [MCP] from mcp.server.mcpserver import Image
+src/jlab_mcp/output.py:24: [hint_c] image_resolution: str = "preview",
+src/jlab_mcp/output.py:27: [hint_c] if image_resolution not in ("preview", "original"):
+src/jlab_mcp/output.py:28: [hint_c] raise ValueError("image_resolution must be preview or original")
+src/jlab_mcp/output.py:107: [hint_c] if image_resolution == "preview":
+src/jlab_mcp/runs.py:478: [hint_c] error_kind = "cancellation_unconfirmed"
+src/jlab_mcp/server.py:14: [MCP] from mcp.server.mcpserver import Context, Image, MCPServer
+src/jlab_mcp/server.py:16: [slurm_ident] from jlab_mcp import autostart, config, slurm
+src/jlab_mcp/server.py:25: [MCP] mcp = MCPServer("jlab-mcp")
+src/jlab_mcp/server.py:36: [slurm_ident] """A JupyterLab instance running on a SLURM compute node or local subprocess."""
+src/jlab_mcp/server.py:150: [slurm_ident] # Cleanup (kernels only — SLURM job is managed by user)
+src/jlab_mcp/server.py:154: [slurm_ident] """Shutdown all kernels. Does NOT cancel the SLURM job."""
+src/jlab_mcp/server.py:407: [slurm_ident] def _slurm_walltime_info(info: dict) -> dict | None:
+src/jlab_mcp/server.py:408: [slurm_ident] """slurm.walltime_info for the job in a status-file dict, or None when
+src/jlab_mcp/server.py:409: [SLURM] not applicable (local mode, no job, squeue unavailable)."""
+src/jlab_mcp/server.py:411: [slurm_ident] if not job_id or info.get("MODE", "slurm") != "slurm":
+src/jlab_mcp/server.py:413: [SLURM] if not shutil.which("squeue"):
+src/jlab_mcp/server.py:415: [slurm_ident] return slurm.walltime_info(job_id)
+src/jlab_mcp/server.py:422: [MCP] @mcp.tool()
+src/jlab_mcp/server.py:431: [slurm_ident] """Start the JupyterLab server in the background (SLURM job or local process).
+src/jlab_mcp/server.py:439: [slurm_ident] run — "slurm" (submits a job to a SLURM compute node; GPUs, may wait
+src/jlab_mcp/server.py:441: [slurm_ident] "slurm", ALSO ask in the same question set how long the job should
+src/jlab_mcp/server.py:443: [slurm_ident] memory), presenting the returned slurm_defaults as the recommended
+src/jlab_mcp/server.py:456: [slurm_ident] mode: "slurm" or "local". Optional once a mode is saved.
+src/jlab_mcp/server.py:457: [slurm_ident] time_limit: SLURM walltime, e.g. "4:00:00" or "1-00:00:00".
+src/jlab_mcp/server.py:458: [slurm_ident] partition: SLURM partition, e.g. "gpu1".
+src/jlab_mcp/server.py:459: [slurm_ident] gres: SLURM GPU spec, e.g. "gpu:a100:1" (or "" for none).
+src/jlab_mcp/server.py:476: [slurm_ident] "mode": info.get("MODE", "slurm"),
+src/jlab_mcp/server.py:480: [slurm_ident] walltime = _slurm_walltime_info(info)
+src/jlab_mcp/server.py:486: [slurm_ident] # Explicit args override and update the project's saved SLURM options
+src/jlab_mcp/server.py:487: [slurm_ident] requested = autostart.validate_slurm_options({
+src/jlab_mcp/server.py:494: [slurm_ident] slurm_opts = {**autostart.read_slurm_options(), **requested}
+src/jlab_mcp/server.py:498: [slurm_ident] partitions = autostart.survey_slurm_partitions()
+src/jlab_mcp/server.py:504: [slurm_ident] "- 'slurm': submit a job to a SLURM compute node "
+src/jlab_mcp/server.py:507: [slurm_ident] "If they pick 'slurm', also ask (in the same question set) "
+src/jlab_mcp/server.py:508: [slurm_ident] "for the job walltime and resources. Use slurm_partitions — "
+src/jlab_mcp/server.py:509: [SLURM] "a live sinfo survey of THIS cluster — to propose concrete "
+src/jlab_mcp/server.py:511: [slurm_ident] "node, walltime within max_time), with slurm_defaults as "
+src/jlab_mcp/server.py:515: [slurm_ident] "slurm_defaults": {
+src/jlab_mcp/server.py:516: [slurm_ident] "time_limit": slurm_opts.get("time", config.SLURM_TIME),
+src/jlab_mcp/server.py:517: [slurm_ident] "partition": slurm_opts.get("partition", config.SLURM_PARTITION),
+src/jlab_mcp/server.py:518: [slurm_ident] "gres": slurm_opts.get("gres", config.SLURM_GRES),
+src/jlab_mcp/server.py:519: [slurm_ident] "cpus": int(slurm_opts.get("cpus", config.SLURM_CPUS)),
+src/jlab_mcp/server.py:520: [slurm_ident] "mem_mb": int(slurm_opts.get("mem_mb", config.SLURM_MEM)),
+src/jlab_mcp/server.py:524: [slurm_ident] result["slurm_partitions"] = partitions
+src/jlab_mcp/server.py:527: [SLURM] "\n(No sinfo survey available — investigate the cluster "
+src/jlab_mcp/server.py:528: [SLURM] "yourself, e.g. `sinfo`, before proposing resources, or "
+src/jlab_mcp/server.py:529: [slurm_ident,hint_b] "fall back to slurm_defaults.)"
+src/jlab_mcp/server.py:534: [slurm_ident] autostart.save_slurm_options(slurm_opts)
+src/jlab_mcp/server.py:548: [slurm_ident] " Note: the new SLURM settings were saved but do not "
+src/jlab_mcp/server.py:553: [slurm_ident] autostart.spawn_start(resolved, slurm_opts if resolved == "slurm" else None)
+src/jlab_mcp/server.py:561: [slurm_ident] " (SLURM job submitted or resumed; it may wait in the queue)"
+src/jlab_mcp/server.py:562: [slurm_ident] if resolved == "slurm"
+src/jlab_mcp/server.py:571: [MCP] @mcp.tool()
+src/jlab_mcp/server.py:576: [slurm_ident] through environment bootstrap, SLURM queue wait, and JupyterLab
+src/jlab_mcp/server.py:582: [slurm_ident] a still-queued SLURM job, inform the user and call wait_for_server
+src/jlab_mcp/server.py:613: [MCP] @mcp.tool()
+src/jlab_mcp/server.py:625: [MCP] @mcp.tool()
+src/jlab_mcp/server.py:642: [MCP] @mcp.tool()
+src/jlab_mcp/server.py:654: [MCP] @mcp.tool()
+src/jlab_mcp/server.py:699: [MCP] @mcp.tool()
+src/jlab_mcp/server.py:718: [MCP] @mcp.tool()
+src/jlab_mcp/server.py:728: [MCP] @mcp.tool()
+src/jlab_mcp/server.py:742: [MCP] @mcp.tool()
+src/jlab_mcp/server.py:767: [MCP] @mcp.tool()
+src/jlab_mcp/server.py:786: [MCP] @mcp.tool()
+src/jlab_mcp/server.py:795: [MCP] @mcp.tool()
+src/jlab_mcp/server.py:813: [MCP] @mcp.tool()
+src/jlab_mcp/server.py:852: [MCP] @mcp.tool(structured_output=True)
+src/jlab_mcp/server.py:888: [MCP] @mcp.tool(structured_output=True)
+src/jlab_mcp/server.py:900: [MCP] @mcp.tool(structured_output=True)
+src/jlab_mcp/server.py:905: [hint_c] final outputs. Returns cancelling until idle confirms completion. For an
+src/jlab_mcp/server.py:907: [hint_c] when it is confirmed idle or gone. An unconfirmed interrupt stays unknown.
+src/jlab_mcp/server.py:916: [hint_c] logger.warning("Could not confirm cancellation of %s: %s", run_id, exc)
+src/jlab_mcp/server.py:921: [MCP] @mcp.tool(structured_output=False)
+src/jlab_mcp/server.py:925: [hint_c] metadata_only: bool = False, image_resolution: str = "preview", max_image_dimension: int = 2576,
+src/jlab_mcp/server.py:933: [hint_c] image_resolution=original returns the saved original; preview uses the optional
+src/jlab_mcp/server.py:961: [MCP] @mcp.tool(structured_output=False)
+src/jlab_mcp/server.py:966: [hint_c] metadata_only: bool = False, image_resolution: str = "preview", max_image_dimension: int = 2576,
+src/jlab_mcp/server.py:973: [hint_c] image_resolution accepts preview or original. max_image_dimension controls
+src/jlab_mcp/server.py:974: [hint_c] previews without changing saved originals. max_chars keeps the text tail.
+src/jlab_mcp/server.py:1009: [MCP] @mcp.tool(structured_output=False)
+src/jlab_mcp/server.py:1038: [MCP] @mcp.tool(structured_output=False)
+src/jlab_mcp/server.py:1059: [MCP] @mcp.tool()
+src/jlab_mcp/server.py:1080: [hint_c] "output_preview": cell["latest_output"]})
+src/jlab_mcp/server.py:1088: [MCP] @mcp.tool()
+src/jlab_mcp/server.py:1090: [slurm_ident] """Shutdown session: stop kernel. The SLURM job stays alive for other sessions.
+src/jlab_mcp/server.py:1100: [hint_c] Confirmation message.
+src/jlab_mcp/server.py:1116: [MCP] @mcp.tool()
+src/jlab_mcp/server.py:1127: [hint_c] Confirmation message.
+src/jlab_mcp/server.py:1134: [MCP] @mcp.tool()
+src/jlab_mcp/server.py:1139: [slurm_ident] the connection before starting a session. In SLURM mode the result
+src/jlab_mcp/server.py:1175: [SLURM] # the squeue walltime lookup are independent — run them concurrently
+src/jlab_mcp/server.py:1176: [slurm_ident] # so a slow slurmctld doesn't stack on top of the HTTP timeout.
+src/jlab_mcp/server.py:1179: [slurm_ident] asyncio.to_thread(_slurm_walltime_info, info),
+src/jlab_mcp/server.py:1200: [slurm_ident] if not healthy and info.get("MODE", "slurm") == "slurm" and info.get("JOB_ID"):
+src/jlab_mcp/server.py:1205: [slurm_ident] slurm.get_job_state, info["JOB_ID"]
+src/jlab_mcp/server.py:1208: [SLURM] job_state = None  # squeue unavailable — genuinely unknown
+src/jlab_mcp/server.py:1212: [slurm_ident] f"SLURM job {info['JOB_ID']} is no longer in the queue — it "
+src/jlab_mcp/server.py:1243: [MCP] @mcp.tool()
+src/jlab_mcp/server.py:1294: [hint_a] ["nvidia-smi",
+src/jlab_mcp/server.py:1313: [hint_a] result["gpu"] = {"error": "nvidia-smi not found (no GPU)"}
+src/jlab_mcp/server.py:1341: [MCP] @mcp.tool(structured_output=False)
+src/jlab_mcp/server.py:1375: [slurm_ident] """Get server status: shared SLURM job, active sessions."""
+src/jlab_mcp/slurm.py:16: [slurm_ident] class SlurmCommandError(RuntimeError):
+src/jlab_mcp/slurm.py:17: [SLURM] """A SLURM command (squeue/scancel) itself failed — job state unknown."""
+src/jlab_mcp/slurm.py:52: [slurm_ident] def render_slurm_script(
+src/jlab_mcp/slurm.py:61: [slurm_ident] bind_ip = config.SLURM_BIND_IP
+src/jlab_mcp/slurm.py:69: [slurm_ident] partition=config.SLURM_PARTITION,
+src/jlab_mcp/slurm.py:70: [slurm_ident] gres=config.SLURM_GRES,
+src/jlab_mcp/slurm.py:71: [slurm_ident] cpus=config.SLURM_CPUS,
+src/jlab_mcp/slurm.py:72: [slurm_ident] mem=config.SLURM_MEM,
+src/jlab_mcp/slurm.py:73: [slurm_ident] time=config.SLURM_TIME,
+src/jlab_mcp/slurm.py:74: [slurm_ident] module_commands=_build_module_commands(config.SLURM_MODULES),
+src/jlab_mcp/slurm.py:81: [SLURM] """Parse job ID from sbatch stdout like 'Submitted batch job 12345'.
+src/jlab_mcp/slurm.py:83: [slurm_ident] Multi-cluster SLURM prints 'Submitted batch job 12345 on cluster x',
+src/jlab_mcp/slurm.py:89: [SLURM] raise ValueError(f"Cannot parse sbatch output: {stdout!r}")
+src/jlab_mcp/slurm.py:93: [SLURM] """Parse state and nodelist from squeue output like 'RUNNING ravg1001'."""
+src/jlab_mcp/slurm.py:117: [slurm_ident] """Submit a SLURM job for JupyterLab.
+src/jlab_mcp/slurm.py:131: [slurm_ident] script_content = render_slurm_script(
+src/jlab_mcp/slurm.py:147: [SLURM] ["sbatch", script_path],
+src/jlab_mcp/slurm.py:160: [slurm_ident] """Wait until SLURM job is RUNNING. Returns the hostname."""
+src/jlab_mcp/slurm.py:164: [SLURM] ["squeue", "-j", job_id, "-h", "-o", "%T %N"],
+src/jlab_mcp/slurm.py:174: [SLURM] # squeue itself failed (e.g. controller timeout) — state is
+src/jlab_mcp/slurm.py:176: [SLURM] logger.warning("squeue failed while waiting for job %s: %s", job_id, stderr)
+src/jlab_mcp/slurm.py:202: [slurm_ident] f"SLURM job {job_id} is no longer running"
+src/jlab_mcp/slurm.py:213: [SLURM] """Cancel a SLURM job. Raises SlurmCommandError if scancel fails."""
+src/jlab_mcp/slurm.py:214: [SLURM] result = subprocess.run(["scancel", job_id], capture_output=True, text=True)
+src/jlab_mcp/slurm.py:219: [slurm_ident] raise SlurmCommandError(
+src/jlab_mcp/slurm.py:220: [SLURM] f"scancel {job_id} failed (rc={result.returncode}): {stderr}"
+src/jlab_mcp/slurm.py:225: [slurm_ident] """Get current state of a SLURM job ('' if the job is not in the queue).
+src/jlab_mcp/slurm.py:227: [SLURM] A nonzero squeue exit code means the answer is UNKNOWN (e.g. transient
+src/jlab_mcp/slurm.py:228: [slurm_ident] slurmctld timeout), not that the job is gone — retry briefly, then
+src/jlab_mcp/slurm.py:229: [slurm_ident] raise SlurmCommandError so callers don't mistake a controller hiccup
+src/jlab_mcp/slurm.py:235: [SLURM] ["squeue", "-j", job_id, "-h", "-o", "%T"],
+src/jlab_mcp/slurm.py:243: [SLURM] return ""  # squeue rejects unknown/expired job IDs with rc=1
+src/jlab_mcp/slurm.py:246: [slurm_ident] raise SlurmCommandError(
+src/jlab_mcp/slurm.py:247: [SLURM] f"squeue failed for job {job_id} after {retries} attempts: {last_err}"
+src/jlab_mcp/slurm.py:254: [SLURM] On squeue failure the state is unknown — report True (assume still
+src/jlab_mcp/slurm.py:260: [slurm_ident] except SlurmCommandError as e:
+src/jlab_mcp/slurm.py:261: [SLURM] logger.warning("squeue unavailable, assuming job %s still running: %s", job_id, e)
+src/jlab_mcp/slurm.py:265: [slurm_ident] def parse_slurm_duration(value: str) -> int | None:
+src/jlab_mcp/slurm.py:266: [slurm_ident] """Parse a SLURM duration ('D-HH:MM:SS', 'HH:MM:SS', 'MM:SS', 'MM')
+src/jlab_mcp/slurm.py:293: [SLURM] """(time_remaining, time_limit) squeue strings for a job, or None if the
+src/jlab_mcp/slurm.py:294: [SLURM] job is not in the queue or squeue failed. Best effort — never raises."""
+src/jlab_mcp/slurm.py:297: [SLURM] ["squeue", "-h", "-j", job_id, "-o", "%L|%l"],
+src/jlab_mcp/slurm.py:326: [slurm_ident] remaining_s = parse_slurm_duration(remaining)
+src/jlab_mcp/slurm.py:331: [slurm_ident] f"SLURM job {job_id} has only {remaining} of walltime left. "
+src/jlab_mcp/slurm.py:341: [slurm_ident] """Check if job is in any active SLURM state (PENDING, RUNNING, etc.).
+src/jlab_mcp/slurm.py:343: [SLURM] On squeue failure the state is unknown — report True (assume alive)
+src/jlab_mcp/slurm.py:348: [slurm_ident] except SlurmCommandError as e:
+src/jlab_mcp/slurm.py:349: [SLURM] logger.warning("squeue unavailable, assuming job %s alive: %s", job_id, e)
+tests/test_autostart.py:2: [slurm_ident] no JupyterLab, SLURM, or uv needed."""
+tests/test_autostart.py:16: [slurm_ident] monkeypatch.setattr(autostart, "SLURM_OPTS_FILE", tmp_path / "slurm-options")
+tests/test_autostart.py:36: [slurm_ident] autostart.save_mode("slurm")
+tests/test_autostart.py:37: [slurm_ident] assert autostart.read_saved_mode() == "slurm"
+tests/test_autostart.py:56: [slurm_ident] monkeypatch.setenv("JLAB_MCP_RUN_MODE", "slurm")
+tests/test_autostart.py:66: [slurm_ident] monkeypatch.setenv("JLAB_MCP_RUN_MODE", "slurm")
+tests/test_autostart.py:67: [slurm_ident] assert autostart.resolve_mode() == "slurm"
+tests/test_autostart.py:70: [slurm_ident] autostart.save_mode("slurm")
+tests/test_autostart.py:71: [slurm_ident] assert autostart.resolve_mode() == "slurm"
+tests/test_autostart.py:81: [slurm_ident] autostart.spawn_start("slurm", {"time": "4:00:00; rm -rf /"})
+tests/test_autostart.py:88: [slurm_ident] class TestSlurmOptions:
+tests/test_autostart.py:90: [slurm_ident] opts = autostart.validate_slurm_options(
+tests/test_autostart.py:102: [slurm_ident] autostart.validate_slurm_options({key: value})
+tests/test_autostart.py:106: [slurm_ident] autostart.validate_slurm_options({"nodes": "2"})
+tests/test_autostart.py:109: [slurm_ident] autostart.save_slurm_options(
+tests/test_autostart.py:112: [slurm_ident] assert autostart.read_slurm_options() == {
+tests/test_autostart.py:119: [slurm_ident] assert autostart.read_slurm_options() == {}
+tests/test_autostart.py:122: [slurm_ident] autostart.SLURM_OPTS_FILE.write_text("partition=gpu1; rm -rf /\n")
+tests/test_autostart.py:123: [slurm_ident] assert autostart.read_slurm_options() == {}
+tests/test_autostart.py:136: [slurm_ident] "slurm", {"time": "8:00:00", "cpus": 18, "mem_mb": 64000}
+tests/test_autostart.py:138: [slurm_ident] assert captured["JLAB_MCP_RUN_MODE"] == "slurm"
+tests/test_autostart.py:139: [slurm_ident] assert captured["JLAB_MCP_SLURM_TIME"] == "8:00:00"
+tests/test_autostart.py:140: [slurm_ident] assert captured["JLAB_MCP_SLURM_CPUS"] == "18"
+tests/test_autostart.py:141: [slurm_ident] assert captured["JLAB_MCP_SLURM_MEM"] == "64000"
+tests/test_autostart.py:153: [slurm_ident] class TestSurveySlurmPartitions:
+tests/test_autostart.py:155: [SLURM] monkeypatch.setattr(autostart.shutil, "which", lambda _: "/usr/bin/sinfo")
+tests/test_autostart.py:160: [slurm_ident] rows = autostart.survey_slurm_partitions()
+tests/test_autostart.py:174: [slurm_ident] assert autostart.survey_slurm_partitions() == []
+tests/test_autostart.py:177: [SLURM] monkeypatch.setattr(autostart.shutil, "which", lambda _: "/usr/bin/sinfo")
+tests/test_autostart.py:182: [slurm_ident] assert autostart.survey_slurm_partitions() == []
+tests/test_autostart.py:219: [SLURM] _write_status(sandbox, "error", message="sbatch exploded")
+tests/test_autostart.py:223: [SLURM] assert result["message"] == "sbatch exploded"
+tests/test_autostart.py:249: [slurm_ident] def fake_spawn(mode, slurm_opts=None):
+tests/test_autostart.py:250: [slurm_ident] spawned.append((mode, slurm_opts))
+tests/test_autostart.py:254: [slurm_ident] autostart.save_slurm_options({"time": "8:00:00"})
+tests/test_autostart.py:256: [slurm_ident] assert spawned == [("slurm", {"time": "8:00:00"})]
+tests/test_local.py:1: [slurm_ident] """Unit tests for local mode — no JupyterLab or SLURM needed."""
+tests/test_local.py:131: [slurm_ident] def test_env_var_slurm(self):
+tests/test_local.py:132: [slurm_ident] with patch.dict(os.environ, {"JLAB_MCP_RUN_MODE": "slurm"}):
+tests/test_local.py:134: [slurm_ident] assert _detect_run_mode() == "slurm"
+tests/test_local.py:139: [SLURM] with patch("jlab_mcp.config.shutil.which", return_value="/usr/bin/sbatch"):
+tests/test_local.py:141: [slurm_ident] assert _detect_run_mode() == "slurm"
+tests/test_notebook.py:1: [slurm_ident] """Unit tests for notebook.py — local only, no SLURM needed."""
+tests/test_notebook.py:25: [hint_d] nb = nbformat.read(str(nb_path), as_version=4)
+tests/test_notebook.py:30: [hint_d] nb = nbformat.read(str(nb_path), as_version=4)
+tests/test_runs.py:554: [MCP] from mcp.server.mcpserver import Image as MCPImage
+tests/test_runs.py:573: [hint_c] preview = server.get_cell_output(
+tests/test_runs.py:574: [hint_d] "s1", 0, include_images=True, output_index=4, max_image_dimension=500
+tests/test_runs.py:576: [hint_c] image = next(output for output in preview if isinstance(output, MCPImage))
+tests/test_slurm.py:1: [slurm_ident] """Unit tests for slurm.py — parsing and error handling, no SLURM needed."""
+tests/test_slurm.py:10: [slurm_ident] from jlab_mcp.slurm import (
+tests/test_slurm.py:11: [slurm_ident] SlurmCommandError,
+tests/test_slurm.py:20: [slurm_ident] parse_slurm_duration,
+tests/test_slurm.py:22: [slurm_ident] render_slurm_script,
+tests/test_slurm.py:43: [slurm_ident] """Federated SLURM appends 'on cluster <name>' — the job ID is not
+tests/test_slurm.py:61: [slurm_ident] with patch("jlab_mcp.slurm.subprocess.run",
+tests/test_slurm.py:66: [slurm_ident] with patch("jlab_mcp.slurm.subprocess.run",
+tests/test_slurm.py:71: [slurm_ident] with patch("jlab_mcp.slurm.subprocess.run",
+tests/test_slurm.py:72: [slurm_ident] return_value=_completed(1, "", "slurm_load_jobs error: Invalid job id specified")):
+tests/test_slurm.py:77: [slurm_ident] _completed(1, "", "slurm_load_jobs error: Socket timed out"),
+tests/test_slurm.py:80: [slurm_ident] with patch("jlab_mcp.slurm.subprocess.run",
+tests/test_slurm.py:82: [slurm_ident] patch("jlab_mcp.slurm.time.sleep"):
+tests/test_slurm.py:87: [slurm_ident] with patch("jlab_mcp.slurm.subprocess.run",
+tests/test_slurm.py:89: [slurm_ident] patch("jlab_mcp.slurm.time.sleep"):
+tests/test_slurm.py:90: [slurm_ident] with pytest.raises(SlurmCommandError):
+tests/test_slurm.py:96: [slurm_ident] with patch("jlab_mcp.slurm.get_job_state",
+tests/test_slurm.py:97: [SLURM] side_effect=SlurmCommandError("squeue down")):
+tests/test_slurm.py:101: [slurm_ident] with patch("jlab_mcp.slurm.get_job_state",
+tests/test_slurm.py:102: [SLURM] side_effect=SlurmCommandError("squeue down")):
+tests/test_slurm.py:106: [slurm_ident] with patch("jlab_mcp.slurm.get_job_state", return_value=""):
+tests/test_slurm.py:112: [slurm_ident] with patch("jlab_mcp.slurm.subprocess.run",
+tests/test_slurm.py:117: [slurm_ident] with patch("jlab_mcp.slurm.subprocess.run",
+tests/test_slurm.py:118: [SLURM] return_value=_completed(1, "", "scancel: error: Invalid job id 123")):
+tests/test_slurm.py:122: [SLURM] """scancel failing must surface — silently 'cancelling' leaves an
+tests/test_slurm.py:124: [slurm_ident] with patch("jlab_mcp.slurm.subprocess.run",
+tests/test_slurm.py:126: [slurm_ident] with pytest.raises(SlurmCommandError):
+tests/test_slurm.py:130: [slurm_ident] class TestParseSlurmDuration:
+tests/test_slurm.py:132: [slurm_ident] assert parse_slurm_duration("1-00:00:00") == 86400
+tests/test_slurm.py:133: [slurm_ident] assert parse_slurm_duration("4:00:00") == 14400
+tests/test_slurm.py:134: [slurm_ident] assert parse_slurm_duration("2-12:30:15") == 2 * 86400 + 12 * 3600 + 30 * 60 + 15
+tests/test_slurm.py:137: [slurm_ident] assert parse_slurm_duration("59:32") == 59 * 60 + 32  # MM:SS
+tests/test_slurm.py:138: [slurm_ident] assert parse_slurm_duration("30") == 30 * 60          # bare minutes
+tests/test_slurm.py:139: [slurm_ident] assert parse_slurm_duration("1-12") == 86400 + 12 * 3600  # D-H
+tests/test_slurm.py:142: [slurm_ident] assert parse_slurm_duration("UNLIMITED") is None
+tests/test_slurm.py:143: [slurm_ident] assert parse_slurm_duration("INVALID") is None
+tests/test_slurm.py:144: [slurm_ident] assert parse_slurm_duration("NOT_SET") is None
+tests/test_slurm.py:145: [slurm_ident] assert parse_slurm_duration("") is None
+tests/test_slurm.py:158: [slurm_ident] with patch("subprocess.run", return_value=_completed(1, "", "slurmctld down")):
+tests/test_slurm.py:234: [slurm_ident] class TestRenderSlurmScript:
+tests/test_slurm.py:236: [slurm_ident] with patch("jlab_mcp.config.SLURM_BIND_IP", bind_ip):
+tests/test_slurm.py:237: [slurm_ident] return render_slurm_script(
+tests/test_tools.py:4: [SLURM] SLURM: run `jlab-mcp start` first (needs sbatch + a GPU partition)
+tests/test_tools.py:10: [MCP] The execution tools are async and require a FastMCP Context — tests drive
+tests/test_tools.py:22: [MCP] # mcp 2.x @mcp.tool() registers the tool and returns the original function,
+tests/test_tools.py:125: [slurm_ident] reason="GPU only expected on SLURM compute nodes",
+tests/test_tools.py:140: [MCP] from mcp.server.mcpserver import Image
+tests/test_tools.py:388: [slurm_ident] (SLURM job / local process is managed by `jlab-mcp` CLI, not tools)."""
+tests/test_tools.py:393: [slurm_ident] if job_id:  # SLURM mode
+tests/test_tools.py:394: [slurm_ident] from jlab_mcp.slurm import get_job_state
+tests/test_tools.py:501: [MCP] from mcp.server.mcpserver import Image as McpImage

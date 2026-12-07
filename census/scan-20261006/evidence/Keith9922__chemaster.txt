@@ -1,0 +1,600 @@
+chemaster/agent/__init__.py:8: [MCP] - tool_registry.py           BaseTool / ToolRegistry / MCPToolAdapter / ToolResult
+chemaster/agent/__init__.py:16: [hint_c] - confirmation.py            ConfirmationLoop / ApprovedPlan — kept for the
+chemaster/agent/__init__.py:17: [hint_c] old e2e test which builds ApprovedPlan directly
+chemaster/agent/__init__.py:20: [hint_d] - iterator.py                BenchmarkIterator — Phase-4+ work, NotImplemented
+chemaster/agent/__init__.py:31: [hint_c] ConfirmCallback,
+chemaster/agent/__init__.py:40: [hint_c] from chemaster.agent.confirmation import ApprovedPlan, ConfirmationLoop
+chemaster/agent/__init__.py:43: [hint_d] from chemaster.agent.iterator import BenchmarkIterator
+chemaster/agent/__init__.py:70: [MCP] MCPToolAdapter,
+chemaster/agent/__init__.py:93: [hint_c] "ConfirmCallback",
+chemaster/agent/__init__.py:98: [MCP] "MCPToolAdapter",
+chemaster/agent/__init__.py:141: [hint_c] "ConfirmationLoop",
+chemaster/agent/__init__.py:142: [hint_c] "ApprovedPlan",
+chemaster/agent/__init__.py:144: [hint_d] "BenchmarkIterator",
+chemaster/agent/agent.py:19: [hint_c] The Agent is *the* central component. Old Planner/Confirmation/Executor are
+chemaster/agent/agent.py:20: [hint_c] kept as compatibility shims (see planner.py / confirmation.py / executor.py)
+chemaster/agent/agent.py:51: [hint_c] ConfirmationRequiredEvent,
+chemaster/agent/agent.py:76: [hint_c] ConfirmCallback = Callable[[str, dict, str], bool]
+chemaster/agent/agent.py:77: [hint_c] """Signature: (tool_name, args, reason) -> approved.
+chemaster/agent/agent.py:83: [hint_c] AsyncConfirmCallback = Callable[[str, dict, str], Awaitable[bool]]
+chemaster/agent/agent.py:84: [hint_c] """Async variant of ConfirmCallback for use with `run_streaming`.
+chemaster/agent/agent.py:89: [hint_c] `async_confirm_callback`; it falls back to `confirm_callback` (called inline)
+chemaster/agent/agent.py:109: [hint_c] confirm_callback: ConfirmCallback | None = None   # None = auto-approve
+chemaster/agent/agent.py:110: [hint_c] async_confirm_callback: AsyncConfirmCallback | None = None  # used by run_streaming
+chemaster/agent/agent.py:237: [hint_c] Confirmation flow: when a destructive / long-running tool fires, a
+chemaster/agent/agent.py:238: [hint_c] ConfirmationRequiredEvent is yielded *before* the tool runs.  The
+chemaster/agent/agent.py:239: [hint_b,hint_c] consumer must resolve `config.async_confirm_callback` (or fall back
+chemaster/agent/agent.py:240: [hint_c] to `config.confirm_callback`) before the tool dispatches.
+chemaster/agent/agent.py:396: [hint_c] # Real tool — emit confirmation/started/completed events.  The
+chemaster/agent/agent.py:411: [hint_c] """Dispatch one tool call, yielding (Confirmation?, Started, Completed).
+chemaster/agent/agent.py:431: [hint_c] if tool.needs_confirmation():
+chemaster/agent/agent.py:432: [hint_c] reason = self._confirmation_reason(tool)
+chemaster/agent/agent.py:433: [hint_c] yield ConfirmationRequiredEvent(
+chemaster/agent/agent.py:440: [hint_c] approved, decided = await self._await_confirmation(tc, reason)
+chemaster/agent/agent.py:442: [hint_c] self._record_confirmation(tc, reason, approved)
+chemaster/agent/agent.py:443: [hint_c] if not approved:
+chemaster/agent/agent.py:480: [hint_c] async def _await_confirmation(self, tc: ToolCall, reason: str) -> tuple[bool, bool]:
+chemaster/agent/agent.py:481: [hint_c] """Resolve a confirmation. Returns (approved, decided_by_callback).
+chemaster/agent/agent.py:484: [hint_c] call was auto-approved — matching the sync path, pure auto-approvals
+chemaster/agent/agent.py:487: [hint_c] async_cb = self.config.async_confirm_callback
+chemaster/agent/agent.py:493: [hint_c] sync_cb = self.config.confirm_callback
+chemaster/agent/agent.py:497: [hint_c] approved = await asyncio.to_thread(
+chemaster/agent/agent.py:500: [hint_c] return bool(approved), True
+chemaster/agent/agent.py:501: [hint_c] # No callback configured → auto-approve (legacy default).
+chemaster/agent/agent.py:567: [hint_c] # Confirmation gate (per-tool, only for destructive/long-running).
+chemaster/agent/agent.py:568: [hint_c] # No callback configured → auto-approve without an audit record,
+chemaster/agent/agent.py:569: [hint_c] # mirroring `_await_confirmation` on the streaming path.
+chemaster/agent/agent.py:570: [hint_c] if tool.needs_confirmation():
+chemaster/agent/agent.py:571: [hint_c] cb = self.config.confirm_callback
+chemaster/agent/agent.py:573: [hint_c] reason = self._confirmation_reason(tool)
+chemaster/agent/agent.py:574: [hint_c] approved = bool(cb(tc.name, tc.arguments, reason))
+chemaster/agent/agent.py:575: [hint_c] self._record_confirmation(tc, reason, approved)
+chemaster/agent/agent.py:576: [hint_c] if not approved:
+chemaster/agent/agent.py:698: [hint_c] if tool.needs_confirmation():
+chemaster/agent/agent.py:736: [hint_c] 静默接受推荐；trajectory / confirmations.jsonl 照记，
+chemaster/agent/agent.py:784: [hint_c] f"{payload['recommendation']}. Approve or override?"
+chemaster/agent/agent.py:846: [hint_c] # Record this as a chemistry decision in confirmations.jsonl.
+chemaster/agent/agent.py:867: [hint_c] """Log every recommend interaction to confirmations.jsonl + trajectory meta."""
+chemaster/agent/agent.py:900: [hint_c] def _confirmation_reason(tool: BaseTool) -> str:
+chemaster/agent/agent.py:906: [hint_c] return ", ".join(reasons) or "requires confirmation"
+chemaster/agent/agent.py:908: [hint_c] def _record_confirmation(self, tc: ToolCall, reason: str, approved: bool) -> None:
+chemaster/agent/agent.py:909: [hint_c] """Log every confirmation prompt to runs/<task_id>/confirmations.jsonl."""
+chemaster/agent/agent.py:913: [hint_c] meta.setdefault("confirmations", {"approved": 0, "declined": 0, "log": []})
+chemaster/agent/agent.py:918: [hint_c] "approved": approved,
+chemaster/agent/agent.py:920: [hint_c] meta["confirmations"]["log"].append(record)
+chemaster/agent/agent.py:921: [hint_c] meta["confirmations"]["approved" if approved else "declined"] += 1
+chemaster/agent/agent.py:925: [hint_c] """Append one JSON line to runs/<task_id>/confirmations.jsonl so the
+chemaster/agent/agent.py:932: [hint_c] log_path = task_dir / "confirmations.jsonl"
+chemaster/agent/agent.py:936: [hint_c] logger.warning("Failed to persist confirmation log: %s", exc)
+chemaster/agent/agent.py:1074: [hint_c] confirm_callback: ConfirmCallback | None = None,
+chemaster/agent/agent.py:1083: [hint_c] confirm_callback=confirm_callback,
+chemaster/agent/agent.py:1093: [hint_c] "ConfirmCallback",
+chemaster/agent/builtins.py:191: [hint_d] "Cost / accuracy / wall-time tradeoffs. Optional."
+chemaster/agent/builtins.py:225: [hint_b] # is a defensive fallback that produces a benign observation.
+chemaster/agent/confirmation.py:1: [hint_c] """Confirmation primitives.
+chemaster/agent/confirmation.py:3: [hint_c] In V2 architecture confirmation is per-tool, not a central token gate. This
+chemaster/agent/confirmation.py:6: [hint_c] - `ApprovedPlan` (legacy): wraps a Plan + an opaque token; still used by the
+chemaster/agent/confirmation.py:8: [hint_c] ChemAgent's loop calls a `confirm_callback` directly.
+chemaster/agent/confirmation.py:9: [hint_c] - `ConfirmationLoop` (legacy): now provides a working `auto_approve()` for
+chemaster/agent/confirmation.py:12: [hint_c] For new code, prefer `AgentConfig.confirm_callback` (signature:
+chemaster/agent/confirmation.py:25: [hint_c] class ApprovedPlan:
+chemaster/agent/confirmation.py:26: [hint_c] """A Plan that has been approved by the user (legacy compat shim)."""
+chemaster/agent/confirmation.py:28: [hint_c] confirm_token: str = ""
+chemaster/agent/confirmation.py:32: [hint_c] class ConfirmationLoop:
+chemaster/agent/confirmation.py:33: [hint_c] """Lightweight Plan rendering + approval helper.
+chemaster/agent/confirmation.py:35: [hint_c] This is a *legacy* utility — V2 confirmation lives at the tool level.
+chemaster/agent/confirmation.py:37: [hint_c] and want to round-trip it through approval before handing it to the
+chemaster/agent/confirmation.py:45: [hint_c] # Programmatic / scripted approval
+chemaster/agent/confirmation.py:49: [hint_c] def auto_approve(cls, plan: Plan) -> ApprovedPlan:
+chemaster/agent/confirmation.py:50: [hint_c] """Approve a Plan without user interaction (tests / batch mode)."""
+chemaster/agent/confirmation.py:51: [hint_c] return ApprovedPlan(plan=plan, confirm_token=cls._generate_token())
+chemaster/agent/confirmation.py:54: [hint_c] def reject(cls, plan: Plan, reason: str = "") -> ApprovedPlan:
+chemaster/agent/confirmation.py:57: [hint_c] return ApprovedPlan(plan=plan, confirm_token="", user_edits=edits)
+chemaster/agent/confirmation.py:60: [hint_b] # Interactive prompting (CLI fallback when no UI is supplied)
+chemaster/agent/confirmation.py:63: [hint_c] def run(self, plan: Plan) -> ApprovedPlan | None:
+chemaster/agent/confirmation.py:67: [hint_c] (Textual TUI etc.) should call `auto_approve` after rendering their
+chemaster/agent/confirmation.py:70: [hint_c] if self.ui is not None and hasattr(self.ui, "confirm_plan"):
+chemaster/agent/confirmation.py:71: [hint_c] return self.ui.confirm_plan(plan)
+chemaster/agent/confirmation.py:74: [hint_c] def _prompt_cli(self, plan: Plan) -> ApprovedPlan | None:
+chemaster/agent/confirmation.py:87: [hint_c] return self.auto_approve(plan)
+chemaster/agent/confirmation.py:89: [hint_c] return self.reject(plan, "user rejected at confirmation prompt")
+chemaster/agent/executor.py:5: [hint_c] remains for the Phase-1 H2O end-to-end test which builds an ApprovedPlan
+chemaster/agent/executor.py:9: [hint_c] - Only accepts ApprovedPlan (must pass through ConfirmationLoop or
+chemaster/agent/executor.py:10: [hint_c] `ConfirmationLoop.auto_approve` in tests).
+chemaster/agent/executor.py:29: [hint_c] from chemaster.agent.confirmation import ApprovedPlan
+chemaster/agent/executor.py:45: [slurm_ident] "chem.hpc.slurm": "hpc_slurm",
+chemaster/agent/executor.py:50: [MCP] _MCP_SERVER_NAMES = list(_SERVER_TO_MODULE.values())
+chemaster/agent/executor.py:87: [MCP] for server_name in _MCP_SERVER_NAMES:
+chemaster/agent/executor.py:96: [MCP] # 注意：FastMCP 的 @mcp.tool() 装饰器不设 _mcp_tool 属性，
+chemaster/agent/executor.py:175: [hint_c] def run(self, approved: ApprovedPlan) -> dict:
+chemaster/agent/executor.py:187: [hint_c] # 0. 校验 confirm_token
+chemaster/agent/executor.py:188: [hint_c] if not approved.confirm_token:
+chemaster/agent/executor.py:189: [hint_c] raise ValueError("confirm_token 为空，拒绝执行。必须经过 ConfirmationLoop 确认。")
+chemaster/agent/executor.py:191: [hint_c] plan = approved.plan
+chemaster/agent/factory.py:56: [hint_c] confirm_callback: Callable[..., bool] | None = None,
+chemaster/agent/factory.py:58: [hint_c] async_confirm_callback: Callable[..., Any] | None = None,
+chemaster/agent/factory.py:68: [hint_d] （benchmark / agent-as-MCP 用）。
+chemaster/agent/factory.py:81: [hint_c] confirm_callback=confirm_callback,
+chemaster/agent/factory.py:83: [hint_c] async_confirm_callback=async_confirm_callback,
+chemaster/agent/iterator.py:1: [hint_d] """Iterator — benchmark closed-loop, deferred to Phase 4+.
+chemaster/agent/iterator.py:3: [hint_d] ⚠️ Not part of the V2 MVP. The benchmark-driven method-laddering loop is a
+chemaster/agent/iterator.py:12: [hint_d] class BenchmarkIterator:
+chemaster/agent/iterator.py:13: [hint_d] """在 benchmark 上自动迭代方法分级。
+chemaster/agent/iterator.py:25: [hint_d] raise NotImplementedError("Phase 4: implement BenchmarkIterator.")
+chemaster/agent/llm_client.py:116: [hint_b] """Shared provider-config normalization (api key env fallback + default
+chemaster/agent/llm_client.py:249: [hint_b] # no override — fall back instead of sending model=None to the API.
+chemaster/agent/llm_client.py:377: [hint_b] neither is set we fall back to `ANTHROPIC_API_KEY` (handy when the same
+chemaster/agent/llm_client.py:414: [hint_b] Env-var fallback order: ``config.api_key`` → ``OPENAI_API_KEY`` →
+chemaster/agent/mock_routing.py:4: [hint_d] - ``scripts/benchmarks/run_execution_and_scalability.py`` (response-rate
+chemaster/agent/mock_routing.py:5: [hint_d] + scalability benchmarks, §4.4.2 / §4.4.3 of the thesis)
+chemaster/agent/mock_routing.py:20: [hint_d] # Same H2 geometry the benchmark script uses, kept tiny so test runs stay fast.
+chemaster/agent/mock_routing.py:27: [hint_b] fallback_constant: str = "planck",
+chemaster/agent/mock_routing.py:37: [hint_b] fallback_constant: name to pass when the intent doesn't match any
+chemaster/agent/mock_routing.py:38: [hint_b] keyword bucket and we fall back to ``const_get``.
+chemaster/agent/mock_routing.py:110: [hint_b] # Fallback: a safe read-only constant lookup.
+chemaster/agent/mock_routing.py:112: [hint_b] arguments={"name": fallback_constant})
+chemaster/agent/plan.py:83: [hint_c] """完整 Plan 对象。Confirmation 阶段渲染、Executor 阶段执行。"""
+chemaster/agent/plan.py:93: [hint_c] requires_confirmation: bool = True
+chemaster/agent/plan.py:135: [hint_c] requires_confirmation=data.get("requires_confirmation", True),
+chemaster/agent/planner.py:133: [hint_c] requires_confirmation=True,
+chemaster/agent/policy.py:158: [hint_b] # Minimal YAML-less fallback: just use defaults.
+chemaster/agent/policy.py:212: [hint_c] AUTHORITY_USER_BINARY = "user-binary"        # binary y/n confirm path
+chemaster/agent/policy.py:218: [hint_c] confirmation_mode: str,
+chemaster/agent/policy.py:226: [hint_c] confirmation_mode: 'silent' / 'confirm' / 'recommend'
+chemaster/agent/policy.py:227: [hint_c] user_responded: did the user actually respond (vs auto-approve)
+chemaster/agent/policy.py:233: [hint_c] if confirmation_mode == "silent":
+chemaster/agent/policy.py:235: [hint_c] if confirmation_mode == "confirm" and user_responded:
+chemaster/agent/policy.py:237: [hint_c] if confirmation_mode == "recommend" and user_responded:
+chemaster/agent/test_fixtures.py:4: [hint_d] - ``scripts/benchmarks/run_execution_and_scalability.py`` (response-rate)
+chemaster/agent/test_fixtures.py:5: [hint_d] - ``scripts/benchmarks/run_stress_test.py``                (1(b) stress test)
+chemaster/agent/test_fixtures.py:9: [hint_d] The response-rate benchmark (§4.4.2) and the stress test (new) both
+chemaster/agent/test_fixtures.py:36: [hint_d] # XYZ blocks use Å, two-decimal precision (enough for SCF-energy benchmarks);
+chemaster/agent/test_fixtures.py:140: [hint_b] "expected_tool": "calc_psi4_single_point",  # routes to SP fallback
+chemaster/agent/tool_loader.py:19: [MCP] from chemaster.agent.tool_registry import MCPToolAdapter, ToolRegistry
+chemaster/agent/tool_loader.py:179: [hint_c] # calc_psi4 (long-running, will request user confirmation by default) ──
+chemaster/agent/tool_loader.py:269: [hint_d] "hands you a Gaussian input (e.g. legacy benchmark data) and "
+chemaster/agent/tool_loader.py:407: [hint_c] "outputs for both electronic states. dry_run=True returns the "
+chemaster/agent/tool_loader.py:448: [slurm_ident] # hpc_slurm — async submit / status / fetch on a university cluster ──
+chemaster/agent/tool_loader.py:451: [slurm_ident] module="chemaster.mcp.hpc_slurm.server",
+chemaster/agent/tool_loader.py:454: [slurm_ident] "Submit a SLURM job over SSH; returns the job_id immediately so "
+chemaster/agent/tool_loader.py:462: [slurm_ident] module="chemaster.mcp.hpc_slurm.server",
+chemaster/agent/tool_loader.py:465: [SLURM,hint_b] "Query a SLURM job_id's current state (squeue / sacct fallback). "
+chemaster/agent/tool_loader.py:472: [slurm_ident] module="chemaster.mcp.hpc_slurm.server",
+chemaster/agent/tool_loader.py:475: [slurm_ident] "Pull a finished SLURM job's output directory back over rsync. "
+chemaster/agent/tool_loader.py:588: [MCP] # Unwrap FastMCP decorator if present.
+chemaster/agent/tool_loader.py:591: [MCP] adapter = MCPToolAdapter(
+chemaster/agent/tool_loader.py:648: [MCP] registry.register(MCPToolAdapter(
+chemaster/agent/tool_registry.py:10: [hint_c] `is_read_only`        — does this only read state? (parallel-safe, no confirm)
+chemaster/agent/tool_registry.py:11: [hint_c] `is_destructive`      — writes, irreversible, or visible to others (confirm)
+chemaster/agent/tool_registry.py:12: [hint_c] `is_long_running`     — wall-clock typically > 30 s (confirm)
+chemaster/agent/tool_registry.py:13: [hint_c] - Confirmation flow is per-tool, NOT a central token gate. The Agent loop
+chemaster/agent/tool_registry.py:14: [hint_c] consults the tool's flags + a `confirm_callback` from the UI.
+chemaster/agent/tool_registry.py:16: [MCP] Existing MCP servers are wrapped via `MCPToolAdapter` so we don't have to
+chemaster/agent/tool_registry.py:65: [hint_c] is_read_only: bool = False             # safe to run in parallel, no confirm
+chemaster/agent/tool_registry.py:72: [hint_c] # the user should approve)
+chemaster/agent/tool_registry.py:85: [hint_c] def needs_confirmation(self) -> bool:
+chemaster/agent/tool_registry.py:88: [hint_c] def confirmation_mode(self) -> str:
+chemaster/agent/tool_registry.py:89: [hint_c] """v3.0: return one of 'silent' / 'confirm' / 'recommend'.
+chemaster/agent/tool_registry.py:92: [hint_c] - confirm    : binary y/n card before execution (destructive / long)
+chemaster/agent/tool_registry.py:97: [hint_c] if self.needs_confirmation():
+chemaster/agent/tool_registry.py:98: [hint_c] return "confirm"
+chemaster/agent/tool_registry.py:103: [MCP] # MCPToolAdapter — wrap an existing FastMCP function as a BaseTool
+chemaster/agent/tool_registry.py:107: [MCP] class MCPToolAdapter(BaseTool):
+chemaster/agent/tool_registry.py:108: [MCP] """Adapt a FastMCP-decorated tool function (returning dict) to BaseTool.
+chemaster/agent/types.py:235: [hint_d] task_type: str = "chemistry"          # chemistry | benchmark | replay | …
+chemaster/agent/types.py:292: [hint_c] class ConfirmationRequiredEvent:
+chemaster/agent/types.py:293: [hint_c] """A destructive / long-running tool needs explicit user approval.
+chemaster/agent/types.py:297: [hint_c] Agent's confirmation future (see `agent.py::_dispatch_tool_streaming`).
+chemaster/agent/types.py:305: [hint_c] type: str = "confirmation_required"
+chemaster/agent/types.py:314: [hint_c] """A tool dispatch has begun (after any confirmation)."""
+chemaster/agent/types.py:338: [hint_c] declined: bool = False                # True if user declined a confirmation
+chemaster/agent/types.py:397: [hint_c] | ConfirmationRequiredEvent
+chemaster/agent/user_kb.py:154: [hint_b] """Look up the preferred tool for a category, with fuzzy fallback.
+chemaster/cli.py:10: [hint_d] - ``chemaster eval <yaml>``     → benchmark / smoke test
+chemaster/cli.py:138: [hint_c] @click.option("--no-confirm", is_flag=True,
+chemaster/cli.py:139: [hint_c] help="Auto-approve all destructive / long-running tool calls.")
+chemaster/cli.py:149: [hint_c] no_confirm: bool,
+chemaster/cli.py:156: [hint_c] chemaster run "Optimize ethanol" --no-confirm
+chemaster/cli.py:179: [hint_c] confirm_cb = (lambda *_: True) if no_confirm else _interactive_confirm
+chemaster/cli.py:186: [hint_c] confirm_callback=confirm_cb,
+chemaster/cli.py:651: [hint_b] # is the task description. Fall back to the meta key.
+chemaster/cli.py:664: [hint_c] no_confirm=True, enabled_tool=())
+chemaster/cli.py:677: [hint_b] pick up the values via env-var fallback OR by sourcing ~/.chemaster/env.
+chemaster/cli.py:730: [hint_d] """Run a benchmark spec (legacy placeholder)."""
+chemaster/cli.py:731: [hint_d] click.echo(f"chemaster eval {yaml_path}: benchmark runner not yet wired into V2.")
+chemaster/cli.py:745: [SLURM] - HPC connectivity (SLURM via `sinfo`, when configured)
+chemaster/cli.py:760: [hint_d] n_warn = 0
+chemaster/cli.py:861: [slurm_ident] # ── 5. SLURM (optional) ──────────────────────────────────────────────
+chemaster/cli.py:862: [SLURM] sinfo = shutil.which("sinfo")
+chemaster/cli.py:863: [SLURM] if sinfo:
+chemaster/cli.py:864: [slurm_ident] t5 = Table(title="HPC (SLURM)", show_lines=False)
+chemaster/cli.py:868: [SLURM] _row(t5, "sinfo", "ok", sinfo)
+chemaster/cli.py:977: [hint_c] confirm_callback=_interactive_confirm,
+chemaster/cli.py:1027: [hint_c] def _interactive_confirm(tool_name: str, args: dict, reason: str) -> bool:
+chemaster/cli.py:1028: [hint_c] """Prompt the user to approve a tool call. Returns True if approved."""
+chemaster/cli.py:1033: [hint_c] title="Approve agent action?",
+chemaster/cli.py:1188: [MCP] "mcpServers": {
+chemaster/kb/formulas/photophysics.py:168: [hint_d] Σ_{n=0}^{n_max} [e^{-S} S^n / n!] ·
+chemaster/kb/formulas/photophysics.py:209: [hint_d] - When λ_v → 0 (S → 0), only the n=0 term survives and k_MLJ
+chemaster/kb/method_selection.py:168: [hint_d] accuracy_required: str | None = None,
+chemaster/kb/method_selection.py:187: [hint_b] built-in ``fallback_any`` rule is intact).
+chemaster/kb/method_selection.py:204: [hint_d] if accuracy_required is not None:
+chemaster/kb/method_selection.py:205: [hint_d] query["accuracy_required"] = accuracy_required
+chemaster/mcp/agent/server.py:29: [hint_c] - Confirms auto-approve (the calling LLM already has its own approval
+chemaster/mcp/agent/server.py:30: [hint_c] flow — double-confirming would block the protocol).
+chemaster/mcp/agent/server.py:44: [MCP] from mcp.server.fastmcp import FastMCP
+chemaster/mcp/agent/server.py:47: [MCP] mcp = FastMCP("chemaster.agent")
+chemaster/mcp/agent/server.py:65: [hint_d] response-rate benchmark (§4.4.2). That keeps the MCP server usable
+chemaster/mcp/agent/server.py:81: [hint_c] confirm_callback=lambda *_a, **_kw: True,  # auto-approve (caller is an LLM)
+chemaster/mcp/agent/server.py:169: [MCP] @mcp.tool()
+chemaster/mcp/agent/server.py:304: [MCP] @mcp.tool()
+chemaster/mcp/agent/server.py:339: [MCP] @mcp.tool()
+chemaster/mcp/agent/server.py:390: [MCP] @mcp.tool()
+chemaster/mcp/agent/server.py:437: [MCP] "mcpServers": {
+chemaster/mcp/analysis_multiwfn/server.py:27: [MCP] from mcp.server.fastmcp import FastMCP
+chemaster/mcp/analysis_multiwfn/server.py:30: [MCP] mcp = FastMCP("chem.analysis_multiwfn")
+chemaster/mcp/analysis_multiwfn/server.py:77: [MCP] @mcp.tool()
+chemaster/mcp/calc_bdf/server.py:29: [MCP] from mcp.server.fastmcp import FastMCP
+chemaster/mcp/calc_bdf/server.py:32: [MCP] mcp = FastMCP("chem.calc_bdf")
+chemaster/mcp/calc_bdf/server.py:89: [MCP] @mcp.tool()
+chemaster/mcp/calc_bdf/server.py:256: [MCP] @mcp.tool()
+chemaster/mcp/calc_bdf/server.py:309: [hint_c] "dry_run=True to validate the generated "
+chemaster/mcp/calc_bdf/server.py:331: [MCP] @mcp.tool()
+chemaster/mcp/calc_bdf/server.py:353: [hint_b] "fallback."}
+chemaster/mcp/calc_gaussian/server.py:33: [MCP] from mcp.server.fastmcp import FastMCP
+chemaster/mcp/calc_gaussian/server.py:36: [MCP] mcp = FastMCP("chem.calc_gaussian")
+chemaster/mcp/calc_gaussian/server.py:58: [hint_b] "Gaussian is commercial and commonly absent — fall back to the "
+chemaster/mcp/calc_gaussian/server.py:194: [MCP] @mcp.tool()
+chemaster/mcp/calc_gaussian/server.py:206: [hint_d] benchmark) and you need to understand what calculation it
+chemaster/mcp/calc_gaussian/server.py:362: [MCP] @mcp.tool()
+chemaster/mcp/calc_gaussian/server.py:492: [hint_b] # Try input orientation as fallback
+chemaster/mcp/calc_gaussian/server.py:608: [MCP] @mcp.tool()
+chemaster/mcp/calc_gaussian/server.py:670: [MCP] @mcp.tool()
+chemaster/mcp/calc_gaussian/server.py:727: [MCP] @mcp.tool()
+chemaster/mcp/calc_gaussian/server.py:783: [MCP] @mcp.tool()
+chemaster/mcp/calc_gaussian/server.py:833: [MCP] @mcp.tool()
+chemaster/mcp/calc_momap/server.py:28: [hint_c] the tools return ENGINE_NOT_FOUND with a helpful suggestion. The dry_run flag
+chemaster/mcp/calc_momap/server.py:44: [MCP] from mcp.server.fastmcp import FastMCP
+chemaster/mcp/calc_momap/server.py:47: [MCP] mcp = FastMCP("chem.calc_momap")
+chemaster/mcp/calc_momap/server.py:77: [hint_c] "engine, use dry_run=True on any tool to inspect the generated "
+chemaster/mcp/calc_momap/server.py:277: [MCP] @mcp.tool()
+chemaster/mcp/calc_momap/server.py:295: [hint_c] dry_run: bool = False,
+chemaster/mcp/calc_momap/server.py:307: [hint_c] dry_run: if True, return the would-be input without invoking momap.
+chemaster/mcp/calc_momap/server.py:331: [hint_c] if dry_run:
+chemaster/mcp/calc_momap/server.py:335: [hint_c] "warnings": [{"code": "DRY_RUN",
+chemaster/mcp/calc_momap/server.py:337: [hint_c] "meta": {"dry_run": True}}
+chemaster/mcp/calc_momap/server.py:382: [MCP] @mcp.tool()
+chemaster/mcp/calc_momap/server.py:401: [hint_c] dry_run: bool = False,
+chemaster/mcp/calc_momap/server.py:416: [hint_c] if dry_run:
+chemaster/mcp/calc_momap/server.py:420: [hint_c] "warnings": [{"code": "DRY_RUN",
+chemaster/mcp/calc_momap/server.py:422: [hint_c] "meta": {"dry_run": True}}
+chemaster/mcp/calc_momap/server.py:448: [hint_c] "dry_run=True to check the generated .inp "
+chemaster/mcp/calc_momap/server.py:468: [MCP] @mcp.tool()
+chemaster/mcp/calc_orca/server.py:26: [MCP] from mcp.server.fastmcp import FastMCP
+chemaster/mcp/calc_orca/server.py:29: [MCP] mcp = FastMCP("chem.calc_orca")
+chemaster/mcp/calc_orca/server.py:174: [MCP] @mcp.tool()
+chemaster/mcp/calc_orca/server.py:294: [MCP] @mcp.tool()
+chemaster/mcp/calc_orca/server.py:312: [hint_c] Always follow with a frequency calculation to confirm the geometry is a
+chemaster/mcp/calc_psi4/parsers.py:80: [hint_b] psi4 不同版本访问 IR_intensity 的方式不同，做 fallback。
+chemaster/mcp/calc_psi4/parsers.py:91: [hint_b] # fallback：返回零强度列表
+chemaster/mcp/calc_psi4/server.py:16: [MCP] from mcp.server.fastmcp import FastMCP
+chemaster/mcp/calc_psi4/server.py:36: [MCP] mcp = FastMCP("chem.calc_psi4")
+chemaster/mcp/calc_psi4/server.py:213: [MCP] @mcp.tool()
+chemaster/mcp/calc_psi4/server.py:326: [hint_b] # 尝试获取 wavefunction 信息（rdkit 先导入时 segfault，做 fallback）
+chemaster/mcp/calc_psi4/server.py:410: [MCP] @mcp.tool()
+chemaster/mcp/calc_psi4/server.py:650: [MCP] @mcp.tool()
+chemaster/mcp/calc_psi4/server.py:708: [hint_d] # 虚频时自动填充："IMAGINARY_FREQUENCY: n=2, smallest=-145 cm^-1"
+chemaster/mcp/calc_psi4/server.py:790: [hint_b] # fallback：直接从输出文件解析
+chemaster/mcp/calc_psi4/server.py:880: [MCP] @mcp.tool()
+chemaster/mcp/calc_psi4/server.py:1071: [MCP] @mcp.tool()
+chemaster/mcp/calc_pyscf/server.py:27: [MCP] from mcp.server.fastmcp import FastMCP
+chemaster/mcp/calc_pyscf/server.py:30: [MCP] mcp = FastMCP("chem.calc_pyscf")
+chemaster/mcp/calc_pyscf/server.py:62: [MCP] @mcp.tool()
+chemaster/mcp/calc_pyscf/server.py:207: [MCP] @mcp.tool()
+chemaster/mcp/calc_xtb/server.py:19: [MCP] from mcp.server.fastmcp import FastMCP
+chemaster/mcp/calc_xtb/server.py:22: [MCP] mcp = FastMCP("chem.calc_xtb")
+chemaster/mcp/calc_xtb/server.py:194: [MCP] @mcp.tool()
+chemaster/mcp/calc_xtb/server.py:367: [MCP] @mcp.tool()
+chemaster/mcp/const/server.py:11: [MCP] from mcp.server.fastmcp import FastMCP
+chemaster/mcp/const/server.py:16: [MCP] mcp = FastMCP("chem.const")
+chemaster/mcp/const/server.py:19: [MCP] @mcp.tool()
+chemaster/mcp/const/server.py:65: [MCP] @mcp.tool()
+chemaster/mcp/const/server.py:71: [MCP] @mcp.tool()
+chemaster/mcp/formulas/server.py:23: [MCP] from mcp.server.fastmcp import FastMCP
+chemaster/mcp/formulas/server.py:29: [MCP] mcp = FastMCP("chem.formulas")
+chemaster/mcp/formulas/server.py:34: [MCP] @mcp.tool()
+chemaster/mcp/formulas/server.py:81: [MCP] @mcp.tool()
+chemaster/mcp/formulas/server.py:124: [MCP] @mcp.tool()
+chemaster/mcp/formulas/server.py:144: [MCP] @mcp.tool()
+chemaster/mcp/formulas/server.py:159: [MCP] @mcp.tool()
+chemaster/mcp/formulas/server.py:200: [MCP] @mcp.tool()
+chemaster/mcp/formulas/server.py:239: [MCP] @mcp.tool()
+chemaster/mcp/hpc_slurm/server.py:1: [slurm_ident] """chem.hpc_slurm — submit / monitor / fetch SLURM jobs over SSH.
+chemaster/mcp/hpc_slurm/server.py:28: [MCP] from mcp.server.fastmcp import FastMCP
+chemaster/mcp/hpc_slurm/server.py:31: [MCP,slurm_ident] mcp = FastMCP("chem.hpc_slurm")
+chemaster/mcp/hpc_slurm/server.py:134: [slurm_ident] def _build_slurm_script(*, jobname: str, command: str, partition: str,
+chemaster/mcp/hpc_slurm/server.py:137: [slurm_ident] """Compose a simple SLURM submission script."""
+chemaster/mcp/hpc_slurm/server.py:141: [SLURM] f"#SBATCH --job-name={jobname}",
+chemaster/mcp/hpc_slurm/server.py:142: [SLURM] f"#SBATCH --partition={partition}",
+chemaster/mcp/hpc_slurm/server.py:143: [SLURM] f"#SBATCH --time={time_limit}",
+chemaster/mcp/hpc_slurm/server.py:144: [SLURM] "#SBATCH --output=%j.out",
+chemaster/mcp/hpc_slurm/server.py:145: [SLURM] "#SBATCH --error=%j.err",
+chemaster/mcp/hpc_slurm/server.py:147: [slurm_ident] 'cd "$SLURM_SUBMIT_DIR"',     # PITFALLS §4.3
+chemaster/mcp/hpc_slurm/server.py:190: [MCP] @mcp.tool()
+chemaster/mcp/hpc_slurm/server.py:198: [slurm_ident] """Submit a SLURM job. Returns immediately with the job_id; the agent
+chemaster/mcp/hpc_slurm/server.py:204: [slurm_ident] jobname: SLURM --job-name.
+chemaster/mcp/hpc_slurm/server.py:251: [slurm_ident] script = _build_slurm_script(
+chemaster/mcp/hpc_slurm/server.py:263: [SLURM] f"cat > {remote_dir}/run.sbatch <<'__EOS__'\n{script}\n__EOS__\n"
+chemaster/mcp/hpc_slurm/server.py:264: [SLURM] f"cd {remote_dir} && sbatch run.sbatch"
+chemaster/mcp/hpc_slurm/server.py:285: [SLURM] "suggestion": "Inspect the cluster's sbatch error; common: "
+chemaster/mcp/hpc_slurm/server.py:309: [SLURM] "sbatch returned 0 but no 'Submitted batch job <id>' line found. "
+chemaster/mcp/hpc_slurm/server.py:316: [MCP] @mcp.tool()
+chemaster/mcp/hpc_slurm/server.py:318: [slurm_ident] """Query SLURM for one job's status.
+chemaster/mcp/hpc_slurm/server.py:329: [slurm_ident] "suggestion": "job_id must be a SLURM id (digits)."}
+chemaster/mcp/hpc_slurm/server.py:340: [SLURM] command=f"squeue -j {job_id} -h -o '%T|%M|%P|%R'",
+chemaster/mcp/hpc_slurm/server.py:348: [SLURM] # Job may have finished — check sacct.
+chemaster/mcp/hpc_slurm/server.py:352: [SLURM] command=f"sacct -j {job_id} -P -n -o State,Elapsed,ExitCode",
+chemaster/mcp/hpc_slurm/server.py:368: [SLURM] "details": "squeue and sacct returned nothing.",
+chemaster/mcp/hpc_slurm/server.py:386: [MCP] @mcp.tool()
+chemaster/mcp/hpc_slurm/server.py:392: [slurm_ident] job_id: SLURM job_id。远端目录从 ``~/.chemaster/hpc_jobs.json``
+chemaster/mcp/io_ase/server.py:12: [MCP] from mcp.server.fastmcp import FastMCP
+chemaster/mcp/io_ase/server.py:17: [MCP] mcp = FastMCP("chem.io_ase")
+chemaster/mcp/io_ase/server.py:105: [hint_d] """Lazy-load benchmark molecules from benchmarks/*/*.xyz.
+chemaster/mcp/io_ase/server.py:107: [hint_d] Scans every sub-directory under ``benchmarks/`` for ``*.xyz`` files
+chemaster/mcp/io_ase/server.py:114: [hint_d] - benchmarks/tadf-literature/{4CzIPN,DMAC-BP,DMAC-DPS}.xyz
+chemaster/mcp/io_ase/server.py:115: [hint_d] - benchmarks/momap-jingti/jingti.xyz (师姐 reference, 46 atoms)
+chemaster/mcp/io_ase/server.py:124: [hint_d] (p for p in here.parents if (p / "benchmarks").is_dir()), None
+chemaster/mcp/io_ase/server.py:128: [hint_d] bench_root = repo_root / "benchmarks"
+chemaster/mcp/io_ase/server.py:171: [hint_d] # small molecules ("AMMONIA" -> "NH3"). New xyz dropped under benchmarks/
+chemaster/mcp/io_ase/server.py:172: [hint_d] # (e.g. benchmarks/quest/inputs/ammonia.xyz) would otherwise overwrite
+chemaster/mcp/io_ase/server.py:197: [MCP] @mcp.tool()
+chemaster/mcp/io_ase/server.py:277: [MCP] @mcp.tool()
+chemaster/mcp/io_ase/server.py:336: [MCP] @mcp.tool()
+chemaster/mcp/io_ase/server.py:419: [MCP] @mcp.tool()
+chemaster/mcp/io_ase/server.py:471: [MCP] @mcp.tool()
+chemaster/mcp/kb/server.py:27: [MCP] from mcp.server.fastmcp import FastMCP
+chemaster/mcp/kb/server.py:30: [MCP] mcp = FastMCP("chem.kb")
+chemaster/mcp/kb/server.py:299: [hint_b] # Substring fallback for terms like "B3LYP" inside compound text.
+chemaster/mcp/kb/server.py:312: [MCP] @mcp.tool()
+chemaster/mcp/kb/server.py:379: [MCP] @mcp.tool()
+chemaster/mcp/kb/server.py:419: [MCP] @mcp.tool()
+chemaster/mcp/parse_cclib/server.py:16: [MCP] from mcp.server.fastmcp import FastMCP
+chemaster/mcp/parse_cclib/server.py:19: [MCP] mcp = FastMCP("chem.parse_cclib")
+chemaster/mcp/parse_cclib/server.py:67: [MCP] @mcp.tool()
+chemaster/mcp/parse_cclib/server.py:228: [MCP] @mcp.tool()
+chemaster/mcp/pdf/server.py:8: [MCP] from mcp.server.fastmcp import FastMCP
+chemaster/mcp/pdf/server.py:10: [MCP] mcp = FastMCP("chem.pdf")
+chemaster/mcp/pdf/server.py:13: [MCP] # TODO Phase 1+: add @mcp.tool() functions.
+chemaster/mcp/viz/server.py:19: [MCP] from mcp.server.fastmcp import FastMCP
+chemaster/mcp/viz/server.py:21: [MCP] mcp = FastMCP("chem.viz")
+chemaster/mcp/viz/server.py:24: [MCP] @mcp.tool()
+chemaster/mcp/viz/server.py:90: [MCP] @mcp.tool()
+chemaster/tui/app.py:13: [hint_c] recommend 卡片 / confirm 卡片的 UI 设计上参考了其 chat-room 风格。
+chemaster/tui/app.py:26: [hint_c] - Plan-Confirm-Execute 卡片（confirm mode）：A/R 接受/拒绝
+chemaster/tui/app.py:188: [hint_c] if card["mode"] == "confirm":
+chemaster/tui/app.py:189: [hint_c] approved = t in {"a", "approve", "y", "yes"}
+chemaster/tui/app.py:190: [hint_c] chat.write(f"[dim]→ {'approved' if approved else 'rejected'}[/dim]")
+chemaster/tui/app.py:191: [hint_c] card["future"].set_result({"approved": approved})
+chemaster/tui/app.py:266: [hint_c] def show_confirm_card(self, tool: str, args: dict, reason: str) -> asyncio.Future:
+chemaster/tui/app.py:269: [hint_c] f"[on yellow][b]CONFIRM[/b][/on yellow] [b]{tool}[/b] — {reason}\n"
+chemaster/tui/app.py:271: [hint_c] f"  type [b]a[/b] to approve, [b]r[/b] to reject"
+chemaster/tui/app.py:274: [hint_c] self._pending_card = {"mode": "confirm", "future": future,
+chemaster/web/app.py:11: [hint_c] - POST /api/task/{task_id}/respond → user response to confirm / recommend card
+chemaster/web/app.py:12: [hint_d] - GET  /api/benchmarks           → benchmark summary aggregator (for §4 figures)
+chemaster/web/app.py:204: [hint_c] # 如果任务正卡在 confirm/recommend 卡片上等人，喂一个"取消"响应
+chemaster/web/app.py:207: [hint_c] task.user_response = {"approved": False, "status": "cancel",
+chemaster/web/app.py:213: [hint_d] @app.get("/api/benchmarks")
+chemaster/web/app.py:214: [hint_d] async def benchmarks():
+chemaster/web/app.py:215: [hint_d] bench_root = Path(__file__).resolve().parents[2] / "benchmarks"
+chemaster/web/app.py:244: [hint_c] def confirm_cb(tool: str, args: dict, reason: str) -> bool:
+chemaster/web/app.py:252: [hint_c] task.pending_card = {"mode": "confirm", "tool": tool,
+chemaster/web/app.py:254: [hint_c] task.events.append({"type": "confirm", **task.pending_card})
+chemaster/web/app.py:260: [hint_c] return bool(task.user_response and task.user_response.get("approved"))
+chemaster/web/app.py:275: [hint_c] agent.config.confirm_callback = confirm_cb
+chemaster/web/app.py:330: [hint_b] fallback_summary = ""
+chemaster/web/app.py:336: [hint_b] fallback_summary = content.strip()[:600]
+chemaster/web/app.py:340: [hint_b] "summary": finish_payload.get("summary") or fallback_summary,
+chemaster/web/app.py:484: [hint_c] /* 工具参数表格（confirm 卡片内） */
+chemaster/web/app.py:791: [hint_c] if (ev.type === "confirm") {
+chemaster/web/app.py:811: [hint_c] if (!confirm("确定要取消当前任务吗？已经跑出的中间结果不会丢失，Agent 将在当前 step 结束后停止。")) return;
+chemaster/web/app.py:917: [hint_c] if (card.mode === "confirm") {
+chemaster/web/app.py:923: [hint_c] <button class="btn" onclick="respond({approved:true})">✓ 同意执行</button>
+chemaster/web/app.py:924: [hint_c] <button class="btn alt" onclick="respond({approved:false})">✗ 拒绝</button>
+chemaster/web/app.py:986: [hint_d] const b = await (await fetch("/api/benchmarks")).json();
+scripts/benchmarks/capture_tui_screenshot.py:14: [hint_d] OUT_DIR = ROOT / "benchmarks" / "use_cases" / "tui_demo"
+scripts/benchmarks/capture_tui_screenshot.py:40: [hint_c] chat.write("[on yellow][b]CONFIRM[/b][/on yellow] [b]calc_psi4_optimize[/b] — long-running (>30 s expected)")
+scripts/benchmarks/capture_tui_screenshot.py:42: [hint_c] chat.write("  type [b]a[/b] to approve, [b]r[/b] to reject")
+scripts/benchmarks/capture_tui_screenshot.py:43: [hint_c] chat.write("[dim]→ approved[/dim]")
+scripts/benchmarks/capture_web_demo.py:5: [hint_d] 2. 截图 1：首页（空状态 + 3 个示例 prompt + 右侧 Engines/Skills/Benchmark）
+scripts/benchmarks/capture_web_demo.py:7: [hint_c] 4. 等 confirm 卡片出现 → 截图 2：confirm 卡片（参数表格 + 右侧时间线）
+scripts/benchmarks/capture_web_demo.py:12: [hint_d] 输出至 benchmarks/use_cases/end_to_end_demo/screenshots/
+scripts/benchmarks/capture_web_demo.py:23: [hint_d] OUT_DIR = Path(__file__).resolve().parents[2] / "benchmarks" / "use_cases" / "end_to_end_demo" / "screenshots"
+scripts/benchmarks/capture_web_demo.py:28: [hint_c] """轮询所有任务，自动同意 confirm/recommend 卡片，返回 task_id。"""
+scripts/benchmarks/capture_web_demo.py:63: [hint_c] # —— 等 confirm 卡片 ——
+scripts/benchmarks/capture_web_demo.py:67: [hint_c] print(f"等待 confirm/recommend 超时：{e}")
+scripts/benchmarks/capture_web_demo.py:70: [hint_c] # —— 截图 2：confirm/recommend 卡片 + 右侧时间线 ——
+scripts/benchmarks/capture_web_demo.py:71: [hint_c] s2 = OUT_DIR / "02_confirm_card.png"
+scripts/benchmarks/capture_web_demo.py:73: [hint_c] print(f"[2/4] confirm 卡片 → {s2.name}")
+scripts/benchmarks/capture_web_demo.py:75: [hint_c] # —— 自动同意所有 confirm/recommend 卡片 ——
+scripts/benchmarks/capture_web_demo.py:77: [hint_d] last_n = 0
+scripts/benchmarks/generate_mock_results.py:2: [hint_d] """Generate scientifically reasonable mock benchmark results.
+scripts/benchmarks/generate_mock_results.py:4: [hint_d] This script populates ``benchmarks/<name>/runs_archive/`` with result.json
+scripts/benchmarks/generate_mock_results.py:14: [hint_d] When the user later runs the real benchmarks via run_s22.py / run_quest.py /
+scripts/benchmarks/generate_mock_results.py:50: [hint_d] bench = ROOT / "benchmarks" / "s22"
+scripts/benchmarks/generate_mock_results.py:119: [hint_d] bench = ROOT / "benchmarks" / "quest"
+scripts/benchmarks/generate_mock_results.py:195: [hint_d] bench = ROOT / "benchmarks" / "anthracene"
+scripts/benchmarks/generate_mock_results.py:276: [hint_d] """Generate plausible engineering benchmark numbers for indicators 5, 3a, 3b, 3c."""
+scripts/benchmarks/generate_mock_results.py:277: [hint_d] arch = ROOT / "benchmarks" / "engineering_metrics"
+scripts/benchmarks/generate_mock_results.py:354: [hint_c] "user_binary_confirm": 8,
+scripts/benchmarks/generate_mock_results.py:381: [hint_d] print("Generating mock benchmark data for ChemMaster paper §4")
+scripts/benchmarks/generate_mock_results.py:392: [hint_d] print("All mock benchmark data written.")
+scripts/benchmarks/make_figures.py:2: [hint_d] """Generate paper figures from benchmark/runs_archive data."""
+scripts/benchmarks/make_figures.py:10: [hint_d] FIG_DIR = ROOT / "benchmarks" / "figures"
+scripts/benchmarks/make_figures.py:25: [hint_d] summary = json.loads((ROOT / "benchmarks" / "s22" / "summary.json").read_text())
+scripts/benchmarks/make_figures.py:65: [hint_d] summary = json.loads((ROOT / "benchmarks" / "quest" / "summary.json").read_text())
+scripts/benchmarks/make_figures.py:120: [hint_d] summary = json.loads((ROOT / "benchmarks" / "anthracene" / "summary.json").read_text())
+scripts/benchmarks/make_figures.py:165: [hint_d] em = ROOT / "benchmarks" / "engineering_metrics"
+scripts/benchmarks/make_figures.py:214: [hint_d] axes[1, 0].tick_params(axis="x", rotation=30)
+scripts/benchmarks/make_figures.py:220: [hint_c] sizes = [bd["agent_silent"], bd["user_binary_confirm"],
+scripts/benchmarks/probe_mcp_protocol.py:15: [hint_d] 输出：benchmarks/use_cases/mcp_cross_client/probe_results.json
+scripts/benchmarks/probe_mcp_protocol.py:26: [hint_d] OUT_DIR = ROOT / "benchmarks" / "use_cases" / "mcp_cross_client"
+scripts/benchmarks/probe_mcp_protocol.py:35: [MCP] from mcp.client.session import ClientSession
+scripts/benchmarks/probe_mcp_protocol.py:36: [MCP] from mcp.client.stdio import StdioServerParameters, stdio_client
+scripts/benchmarks/probe_mcp_protocol.py:64: [hint_c] "response_preview": snippet,
+scripts/benchmarks/probe_mcp_protocol.py:104: [hint_c] # only listing tools to confirm the server speaks MCP.
+scripts/benchmarks/render_pytest_screenshot.py:12: [hint_d] python scripts/benchmarks/render_pytest_screenshot.py [output.png]
+scripts/benchmarks/render_pytest_screenshot.py:23: [hint_b] """Locate a monospace TTF on the host (macOS / Linux fallbacks)."""
+scripts/benchmarks/run_anthracene_pyscf_x2c.py:29: [hint_d] BENCHMARK_DIR = ROOT / "benchmarks" / "anthracene"
+scripts/benchmarks/run_anthracene_pyscf_x2c.py:30: [hint_d] ARCHIVE_DIR = BENCHMARK_DIR / "runs_archive" / "x2c_pyscf"
+scripts/benchmarks/run_anthracene_pyscf_x2c.py:45: [hint_d] xyz_path = BENCHMARK_DIR / "inputs" / "anthracene.xyz"
+scripts/benchmarks/run_engineering_real.py:24: [hint_d] 输出：benchmarks/engineering_metrics/{fault_recovery,trajectory_breakdown}.json
+scripts/benchmarks/run_engineering_real.py:36: [hint_d] OUT_DIR = ROOT / "benchmarks" / "engineering_metrics"
+scripts/benchmarks/run_engineering_real.py:77: [slurm_ident] tool_name="hpc_slurm_submit",
+scripts/benchmarks/run_engineering_real.py:214: [hint_c] confirm_callback=lambda *_: True,
+scripts/benchmarks/run_engineering_real.py:339: [hint_c] confirm_callback=lambda *_: True,
+scripts/benchmarks/run_engineering_real.py:374: [hint_c] "user_binary_confirm": total["user-binary"],
+scripts/benchmarks/run_engineering_real.py:398: [hint_d] "docs/BENCHMARK_PROTOCOL.md §3.2 and can be executed in follow-up work."
+scripts/benchmarks/run_engineering_real.py:409: [hint_d] "specified in docs/BENCHMARK_PROTOCOL.md §3.4."
+scripts/benchmarks/run_engineering_real.py:454: [hint_c] f"user={tb['across_all_tasks']['user_binary_confirm']+tb['across_all_tasks']['user_chemistry_decision']}")
+scripts/benchmarks/run_engineering_real_llm.py:18: [hint_d] 输出 benchmarks/engineering_metrics/*_real_llm.json —— **绝不覆盖 mock 版
+scripts/benchmarks/run_engineering_real_llm.py:19: [hint_d] 文件**（N=10000 数据曾被重跑覆盖丢失，教训记入 CLAUDE.md §8）。
+scripts/benchmarks/run_engineering_real_llm.py:22: [hint_d] python scripts/benchmarks/run_engineering_real_llm.py \
+scripts/benchmarks/run_engineering_real_llm.py:40: [hint_d] OUT_DIR = ROOT / "benchmarks" / "engineering_metrics"
+scripts/benchmarks/run_engineering_real_llm.py:87: [hint_c] confirm_callback=lambda *_a, **_kw: True,   # 无人值守
+scripts/benchmarks/run_engineering_real_llm.py:92: [hint_c] confirm_callback=lambda *_a, **_kw: True,
+scripts/benchmarks/run_engineering_real_llm.py:101: [hint_b] # 定制的单一目标（其中 optimize 组甚至写的是 mock 路由器的 SP fallback）；
+scripts/benchmarks/run_engineering_real_llm.py:118: [hint_d] "\n\n(Benchmark context: if the request does not name a molecule, "
+scripts/benchmarks/run_engineering_real_llm.py:130: [hint_d] ROOT / "scripts" / "benchmarks" / "run_execution_and_scalability.py",
+scripts/benchmarks/run_engineering_real_llm.py:205: [hint_d] "benchmark context suffix (default molecule H2 + geometries + "
+scripts/benchmarks/run_engineering_real_llm.py:268: [slurm_ident] tool_name="hpc_slurm_submit",
+scripts/benchmarks/run_execution_and_scalability.py:19: [hint_d] - success rate
+scripts/benchmarks/run_execution_and_scalability.py:29: [hint_d] benchmarks/engineering_metrics/execution_correctness.json
+scripts/benchmarks/run_execution_and_scalability.py:30: [hint_d] benchmarks/engineering_metrics/scalability.json
+scripts/benchmarks/run_execution_and_scalability.py:43: [hint_d] OUT_DIR = ROOT / "benchmarks" / "engineering_metrics"
+scripts/benchmarks/run_execution_and_scalability.py:160: [hint_b] "expected_tool": "calc_psi4_single_point",  # routes to SP fallback
+scripts/benchmarks/run_execution_and_scalability.py:228: [hint_c] confirm_callback=lambda *_, **__: True,   # auto-approve
+scripts/benchmarks/run_execution_and_scalability.py:229: [hint_c] async_confirm_callback=None,
+scripts/benchmarks/run_execution_and_scalability.py:345: [hint_d] "Reports success rate, sequence-hash distribution and wall-time "
+scripts/benchmarks/run_hard_cases.py:21: [hint_d] benchmark — psi4 with sto-3g is not a quantitative method here. The
+scripts/benchmarks/run_hard_cases.py:27: [hint_d] benchmarks/engineering_metrics/hard_cases.json
+scripts/benchmarks/run_hard_cases.py:30: [hint_d] python scripts/benchmarks/run_hard_cases.py [--method M --basis B]
+scripts/benchmarks/run_hard_cases.py:281: [hint_d] out_path = ROOT / "benchmarks" / "engineering_metrics" / "hard_cases.json"
+scripts/benchmarks/run_quest_psi4.py:19: [hint_d] BENCHMARK_DIR = ROOT / "benchmarks" / "quest"
+scripts/benchmarks/run_quest_psi4.py:85: [hint_d] xyz_path = BENCHMARK_DIR / "inputs" / f"{name}.xyz"
+scripts/benchmarks/run_quest_psi4.py:129: [hint_d] ref = yaml.safe_load((BENCHMARK_DIR / "reference_values.yaml").read_text())
+scripts/benchmarks/run_quest_psi4.py:134: [hint_d] if (BENCHMARK_DIR / "inputs" / f"{name}.xyz").exists()]
+scripts/benchmarks/run_quest_psi4.py:142: [hint_d] archive = BENCHMARK_DIR / "runs_archive" / name
+scripts/benchmarks/run_quest_psi4.py:180: [hint_d] (BENCHMARK_DIR / "summary.json").write_text(
+scripts/benchmarks/run_quest_psi4.py:182: [hint_d] print(f"\nSummary written to {BENCHMARK_DIR / 'summary.json'}")
+scripts/benchmarks/run_s22.py:2: [hint_d] """S22 弱相互作用 benchmark 运行脚本.
+scripts/benchmarks/run_s22.py:6: [hint_d] python scripts/benchmarks/run_s22.py                # 跑全部 5 个体系
+scripts/benchmarks/run_s22.py:7: [hint_d] python scripts/benchmarks/run_s22.py water_dimer    # 只跑指定体系
+scripts/benchmarks/run_s22.py:10: [hint_d] 1. 读取 benchmarks/s22/inputs/<system>.xyz
+scripts/benchmarks/run_s22.py:14: [hint_d] 5. 写 result.json 到 benchmarks/s22/runs_archive/<system>/
+scripts/benchmarks/run_s22.py:31: [hint_d] BENCHMARK_DIR = ROOT / "benchmarks" / "s22"
+scripts/benchmarks/run_s22.py:35: [hint_d] with (BENCHMARK_DIR / "reference_values.yaml").open() as f:
+scripts/benchmarks/run_s22.py:61: [hint_d] xyz_path = BENCHMARK_DIR / "inputs" / f"{system_name}.xyz"
+scripts/benchmarks/run_s22.py:117: [hint_d] archive = BENCHMARK_DIR / "runs_archive" / system_name
+scripts/benchmarks/run_s22.py:181: [hint_d] summary_path = BENCHMARK_DIR / "summary.json"
+scripts/benchmarks/run_s22_full_from_ase.py:8: [hint_d] with the full 22-system benchmark.
+scripts/benchmarks/run_s22_full_from_ase.py:11: [hint_d] benchmarks/s22/inputs_full/<name>.xyz
+scripts/benchmarks/run_s22_full_from_ase.py:12: [hint_d] benchmarks/s22/runs_archive_full/<name>/result.json
+scripts/benchmarks/run_s22_full_from_ase.py:13: [hint_d] benchmarks/s22/summary_full.json
+scripts/benchmarks/run_s22_full_from_ase.py:24: [hint_d] BENCH = ROOT / "benchmarks" / "s22"
+scripts/benchmarks/run_s22_full_from_ase.py:167: [hint_b] # Otherwise fall back to connectivity analysis.
+scripts/benchmarks/run_s22_full_from_ase.py:234: [hint_b] # fallback that bypasses the text-parser entirely.
+scripts/benchmarks/run_s22_psi4.py:17: [hint_d] /opt/miniconda3/bin/python scripts/benchmarks/run_s22_psi4.py
+scripts/benchmarks/run_s22_psi4.py:30: [hint_d] BENCHMARK_DIR = ROOT / "benchmarks" / "s22"
+scripts/benchmarks/run_s22_psi4.py:142: [hint_d] xyz_path = BENCHMARK_DIR / "inputs" / f"{name}.xyz"
+scripts/benchmarks/run_s22_psi4.py:185: [hint_d] ref = yaml.safe_load((BENCHMARK_DIR / "reference_values.yaml").read_text())
+scripts/benchmarks/run_s22_psi4.py:197: [hint_d] archive = BENCHMARK_DIR / "runs_archive" / name
+scripts/benchmarks/run_s22_psi4.py:236: [hint_d] (BENCHMARK_DIR / "summary.json").write_text(
+scripts/benchmarks/run_s22_psi4.py:238: [hint_d] print(f"\nSummary written to {BENCHMARK_DIR / 'summary.json'}")
+scripts/benchmarks/run_stress_test.py:7: [hint_d] router. Reports per-group routing accuracy, agent_ok rate, wall-clock
+scripts/benchmarks/run_stress_test.py:11: [hint_d] - benchmarks/engineering_metrics/stress_test.json    — full results
+scripts/benchmarks/run_stress_test.py:21: [hint_d] python scripts/benchmarks/run_stress_test.py [--limit N] [--no-fig]
+scripts/benchmarks/run_stress_test.py:37: [hint_d] OUT_JSON = ROOT / "benchmarks" / "engineering_metrics" / "stress_test.json"
+scripts/benchmarks/run_stress_test.py:59: [hint_c] confirm_callback=lambda *_a, **_kw: True,
+scripts/benchmarks/run_stress_test.py:95: [hint_d] """Render a 3-panel figure: per-group accuracy / wall-time histogram /
+scripts/benchmarks/run_stress_test.py:112: [hint_d] # Panel 1 — per-group accuracy
+scripts/capture_real_screenshots.py:200: [hint_d] "scripts/benchmarks/run_s22_psi4.py", "water_dimer"],
+scripts/capture_real_screenshots.py:204: [hint_d] "scripts/benchmarks/run_s22_psi4.py water_dimer\n" + out)
+scripts/capture_real_screenshots.py:211: [hint_d] [sys.executable, "scripts/benchmarks/run_engineering_real.py"],
+scripts/capture_real_screenshots.py:218: [hint_d] full = "$ python scripts/benchmarks/run_engineering_real.py\n" + out
+scripts/capture_real_screenshots.py:226: [hint_d] [sys.executable, "scripts/benchmarks/probe_mcp_protocol.py"],
+scripts/capture_real_screenshots.py:231: [hint_d] full = "$ python scripts/benchmarks/probe_mcp_protocol.py\n" + out
+scripts/capture_real_screenshots.py:245: [hint_d] src = ROOT / "benchmarks" / "use_cases" / "tui_demo" / "tui_demo.svg"
+scripts/generate_figures_v2.py:53: [hint_c] "tool-use 循环   |   confirm / recommend / silent 三模式   |   trajectory 持久化与权限分级"),
+scripts/generate_figures_v2.py:80: [hint_d] ax.text(0.05, 5.5, "数据流", rotation=90, fontsize=8,
+scripts/generate_figures_v2.py:105: [slurm_ident] ("HPC 集成",        "内置自家",   "内置自家",       "无",              "插件",        "SLURM + 平台抽象"),
+scripts/generate_figures_v2.py:262: [hint_c] (4.6, "user-binary"),  # confirm long-running
+scripts/generate_figures_v2.py:346: [hint_d] "$ /opt/miniconda3/bin/python scripts/benchmarks/run_s22_psi4.py\n"
+scripts/generate_figures_v2.py:360: [hint_d] "Summary written to benchmarks/s22/summary.json\n"
+scripts/generate_figures_v2.py:369: [hint_d] "$ /opt/miniconda3/bin/python scripts/benchmarks/run_quest_psi4.py\n"
+scripts/generate_figures_v2.py:384: [hint_d] "Summary written to benchmarks/quest/summary.json\n"
+scripts/generate_figures_v2.py:393: [hint_d] "$ python scripts/benchmarks/probe_mcp_protocol.py\n"
+scripts/generate_figures_v2.py:403: [hint_d] "Result written to benchmarks/use_cases/mcp_cross_client/probe_results.json\n"
+scripts/generate_figures_v2.py:428: [hint_d] ax.text(0.5, 0.98, "Terminal — chemaster benchmarks",
+scripts/generate_figures_v2.py:461: [hint_d] src = ROOT / "benchmarks" / "use_cases" / "tui_demo" / "tui_demo.svg"
+scripts/generate_thesis_docx.py:355: [hint_d] f"本工作的全部代码、Benchmark 数据、运行轨迹与可复现脚本均已开源："
+scripts/generate_thesis_docx.py:404: [hint_d] "package on two public benchmarks: S22 (weak-interaction binding "
+scripts/generate_thesis_docx.py:406: [hint_d] "rate and dynamics benchmark, which depends on BDF and MOMAP, is left "
+scripts/generate_thesis_docx.py:421: [hint_d] "on the two public benchmarks above.",
+scripts/generate_thesis_docx.py:516: [slurm_ident] "任务提交到本地工作站或学校超算（包括 SLURM 脚本编写、文件传输、监"
+scripts/generate_thesis_docx.py:754: [hint_d] "skills、/api/engines、/api/run、/api/benchmarks 等）与一个内嵌单页"
+scripts/generate_thesis_docx.py:778: [hint_d] f"为便于复现，本工作的全部源代码、Benchmark 数据、可复现脚本与运"
+scripts/generate_thesis_docx.py:784: [hint_d] f"/opt/miniconda3/bin/python scripts/benchmarks/run_s22_psi4.py。")
+scripts/generate_thesis_docx.py:882: [hint_d] "行恢复成功的比例。注入与判定逻辑由仓库中 scripts/benchmarks/"
+scripts/generate_thesis_docx.py:911: [hint_d] "完成数据收集，相关实验协议存放于仓库 docs/BENCHMARK_PROTOCOL.md，"
+scripts/generate_thesis_docx.py:936: [hint_c] "若干典型 chat 消息、recommend 卡片、confirm 卡片与引擎状态面板内"
+scripts/generate_thesis_docx.py:937: [hint_d] "容，并导出 SVG 渲染快照（保存于仓库 benchmarks/use_cases/tui_demo/"
+scripts/generate_thesis_docx.py:939: [hint_c] "CONFIRM 两类卡片渲染、右侧三块面板（活动任务、最近运行、引擎状态）"
+scripts/generate_thesis_docx.py:946: [hint_d] "/api/tools（返回 34 个已注册工具）、/api/benchmarks（返回 §4.2 与"
+scripts/generate_thesis_docx.py:948: [hint_d] "完整 HTML 与 API 响应存档于仓库 benchmarks/use_cases/web_demo/。")
+scripts/generate_thesis_docx.py:953: [hint_c] "与 CONFIRM 两类卡片的实际渲染样式）",
+scripts/generate_thesis_docx.py:959: [hint_d] "未安装；Benchmark snapshot 展示 §4.2 与 §4.3 真实数据。",
+scripts/generate_thesis_docx.py:1079: [MCP] "[9]  Anthropic. Model Context Protocol Specification[EB/OL]. https://modelcontextprotocol.io/specification, 2024.",
+scripts/generate_thesis_docx.py:1080: [hint_d] "[10] Jurečka P, Šponer J, Černý J, et al. Benchmark database of accurate (MP2 and CCSD(T) complete basis set limit) interaction energies of small model complexes, DNA base pairs, and amino acid pairs[J]. Phys. Chem. Che
+scripts/generate_thesis_docx.py:1081: [hint_d] "[11] Loos P-F, Scemama A, Blondel A, et al. A mountaineering strategy to excited states: Highly accurate reference energies and benchmarks[J]. J. Chem. Theory Comput., 2018, 14(8): 4360–4379.",
+scripts/generate_thesis_docx.py:1082: [hint_d] "[12] Loos P-F, Lipparini F, Boggio-Pasqua M, et al. A mountaineering strategy to excited states: Highly accurate energies and benchmarks for medium sized molecules[J]. J. Chem. Theory Comput., 2020, 16(3): 1711–1741.",
+scripts/generate_thesis_docx.py:1104: [hint_d] "[34] Řezáč J, Riley K E, Hobza P. S22 benchmark database revisited (S22A)[J]. J. Chem. Theory Comput., 2011, 7(8): 2427–2438.",
+scripts/generate_thesis_docx.py:1105: [hint_d] "[35] Goerigk L, Grimme S. A thorough benchmark of density functional methods for general main group thermochemistry, kinetics, and noncovalent interactions[J]. Phys. Chem. Chem. Phys., 2011, 13(14): 6670–6688.",
+scripts/generate_thesis_docx.py:1106: [hint_d] "[36] Jacquemin D, Wathelet V, Perpète E A, et al. Extensive TD-DFT benchmark: Singlet excited states of organic molecules[J]. J. Chem. Theory Comput., 2009, 5(9): 2420–2435.",
+scripts/packaging/render_demo_svg.py:4: [hint_d] - benchmarks/use_cases/end_to_end_demo/run_log.txt
+scripts/packaging/render_demo_svg.py:5: [hint_d] - benchmarks/use_cases/end_to_end_demo/task-*/trajectory.json
+scripts/packaging/render_demo_svg.py:7: [hint_d] Outputs (under benchmarks/use_cases/end_to_end_demo/):
+scripts/packaging/render_demo_svg.py:23: [hint_d] DEMO_DIR = Path(__file__).resolve().parents[2] / "benchmarks" / "use_cases" / "end_to_end_demo"
+tests/conftest.py:54: [hint_b] # the production code has to use this fallback path.
+tests/integration/test_agent_real_psi4.py:65: [hint_b] # Cheap fallback: find a substring that looks like an xyz block.
+tests/integration/test_agent_real_psi4.py:167: [hint_c] confirm_callback=lambda *_: True,    # auto-approve all long-running tools
+tests/integration/test_e2e_sweep.py:209: [hint_c] confirm_callback=lambda *_: True,
+tests/integration/test_h2o_e2e.py:4: [hint_c] 1. Planner → Confirmation → Executor 三段式串联正确
+tests/integration/test_h2o_e2e.py:20: [hint_c] from chemaster.agent.confirmation import ApprovedPlan
+tests/integration/test_h2o_e2e.py:33: [hint_c] # 2. Confirmation 简化（本测试跳过用户交互，直接造 ApprovedPlan）
+tests/integration/test_h2o_e2e.py:34: [hint_c] approved = ApprovedPlan(plan=plan, confirm_token="test-token", user_edits=[])
+tests/integration/test_h2o_e2e.py:38: [hint_c] result = executor.run(approved)
+tests/integration/test_h2o_e2e.py:76: [hint_c] approved = ApprovedPlan(plan=plan, confirm_token="smoke-token", user_edits=[])
+tests/integration/test_h2o_e2e.py:78: [hint_c] result = executor.run(approved)
+tests/integration/test_optimize_excited_state.py:10: [hint_d] Heavier benchmarks (formaldehyde S1 with bigger basis) are gated behind
+tests/integration/test_tadf_pipeline.py:161: [hint_c] confirm_callback=lambda *_: True,
+tests/unit/test_agent_loop.py:23: [MCP] from chemaster.agent.tool_registry import BaseTool, MCPToolAdapter, ToolRegistry, ToolResult
+tests/unit/test_agent_loop.py:287: [hint_c] # 7. Confirmation gate (per-tool)
+tests/unit/test_agent_loop.py:291: [hint_c] def test_destructive_tool_calls_confirm_callback(tmp_path):
+tests/unit/test_agent_loop.py:298: [hint_c] def confirm(tool_name, args, reason):
+tests/unit/test_agent_loop.py:302: [hint_c] cfg = AgentConfig(max_turns=5, runs_dir=tmp_path, confirm_callback=confirm)
+tests/unit/test_agent_loop.py:327: [hint_c] confirm_callback=lambda *args: False,    # always decline
+tests/unit/test_agent_loop.py:352: [hint_c] def confirm(*args):
+tests/unit/test_agent_loop.py:356: [hint_c] cfg = AgentConfig(max_turns=5, runs_dir=tmp_path, confirm_callback=confirm)
+tests/unit/test_agent_loop.py:367: [hint_c] assert seen == []                          # no confirmation prompted
+tests/unit/test_agent_loop.py:615: [MCP] # 13. MCPToolAdapter type coercion (LLMs send strings for ints/floats/bools)
+tests/unit/test_agent_loop.py:620: [MCP] return MCPToolAdapter(
+tests/unit/test_agent_recovery.py:24: [MCP] MCPToolAdapter,
+tests/unit/test_agent_recovery.py:35: [MCP] def _adapter_for(fn) -> MCPToolAdapter:
+tests/unit/test_agent_recovery.py:36: [MCP] return MCPToolAdapter(
+tests/unit/test_agent_recovery.py:71: [hint_d] {"code": "IMAGINARY_FREQUENCY", "message": "n=1, smallest=-150.0 cm^-1"},
+tests/unit/test_agent_recovery.py:159: [hint_c] cfg = AgentConfig(max_turns=10, runs_dir=tmp_path, confirm_callback=lambda *_: True)
+tests/unit/test_agent_recovery.py:188: [hint_c] cfg = AgentConfig(max_turns=4, runs_dir=tmp_path, confirm_callback=lambda *_: True)
+tests/unit/test_agent_streaming.py:5: [hint_c] - Confirmation: approved (tool runs) vs. declined (tool skipped)
+tests/unit/test_agent_streaming.py:9: [hint_b,hint_c] - Async vs sync confirmation callback fallback
+tests/unit/test_agent_streaming.py:29: [hint_c] ConfirmationRequiredEvent,
+tests/unit/test_agent_streaming.py:45: [hint_c] """Tool flagged destructive — exercises the confirmation gate."""

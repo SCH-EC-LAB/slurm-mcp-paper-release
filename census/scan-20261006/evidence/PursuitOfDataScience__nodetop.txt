@@ -1,0 +1,600 @@
+src/nodetop/__init__.py:8: [hint_c] * a dry-run can report success for a job that will then pend forever;
+src/nodetop/__init__.py:18: [slurm_ident] Supported: Slurm, PBS Pro / OpenPBS / Torque, LSF, Grid Engine, Kubernetes, and
+src/nodetop/backends/__init__.py:4: [SLURM] -- a login node with both ``sbatch`` and ``kubectl`` on PATH is common -- so
+src/nodetop/backends/__init__.py:43: [slurm_ident] ("slurm", ".slurm", "SlurmBackend"),
+src/nodetop/backends/__init__.py:57: [slurm_ident] registry imported inside a function -- and so that a host running Slurm
+src/nodetop/backends/__init__.py:97: [hint_b] pool declines, which should not happen -- it is the universal fallback.
+src/nodetop/backends/__init__.py:101: [slurm_ident] # One at a time, stopping at the first hit: on a Slurm login node that is
+src/nodetop/backends/base.py:12: [hint_c] system             dry-run facility                        entitlement check
+src/nodetop/backends/base.py:14: [SLURM,hint_c] Slurm              ``sbatch --test-only``                  confirmed
+src/nodetop/backends/base.py:15: [hint_c] SGE / UGE          ``qsub -w v`` (verify only)             confirmed
+src/nodetop/backends/base.py:16: [hint_c] Kubernetes         ``--dry-run=server`` + ``auth can-i``   confirmed
+src/nodetop/backends/base.py:22: [hint_c] When a backend cannot confirm, nodetop must say "declared, unconfirmed" rather
+src/nodetop/backends/base.py:89: [slurm_ident] #: Short identifier, e.g. ``"slurm"``.
+src/nodetop/backends/base.py:108: [SLURM] Slurm, `load_nodes` reached for `scontrol show config` partway through
+src/nodetop/backends/kubernetes.py:3: [slurm_ident] Kubernetes is the strongest case that this tool is not about Slurm: it has
+src/nodetop/backends/kubernetes.py:14: [slurm_ident] exact shape of an over-limit Slurm job pending on ``QOSMaxGRESPerJob``.
+src/nodetop/backends/kubernetes.py:18: [hint_c] Kubernetes also has the *best* dry-run of any system here: ``--dry-run=server``
+src/nodetop/backends/kubernetes.py:138: [hint_c] probe_command="kubectl auth can-i + --dry-run=server",
+src/nodetop/backends/kubernetes.py:140: [hint_c] "server-side dry-run runs real admission, so a ResourceQuota breach IS "
+src/nodetop/backends/kubernetes.py:384: [slurm_ident] # Slurm backend has always done for the same query. See `Limits`, which
+src/nodetop/backends/kubernetes.py:422: [slurm_ident] # "entitled to nothing". Same rule as the Slurm backend.
+src/nodetop/backends/kubernetes.py:441: [hint_c] # --dry-run=server`, which is the one dry-run in this package that
+src/nodetop/backends/kubernetes.py:466: [hint_c] """Read-only: RBAC check, then server-side dry-run admission.
+src/nodetop/backends/kubernetes.py:468: [hint_c] ``auth can-i`` answers the permission question and ``--dry-run=server``
+src/nodetop/backends/kubernetes.py:473: [slurm_ident] # Gated on kubectl existing, same as the Slurm and SGE probes.
+src/nodetop/backends/kubernetes.py:497: [hint_c] # Admission dry-run.  --dry-run=server is hard-coded so this path can
+src/nodetop/backends/kubernetes.py:502: [hint_c] "--dry-run=server", "-o", "name",
+src/nodetop/backends/kubernetes.py:518: [hint_c] # dry-run into a failure whenever a warning happens to contain it.
+src/nodetop/backends/lsf.py:7: [slurm_ident] the same trap PBS spells ``enabled/started`` and Slurm hides inside a single
+src/nodetop/backends/lsf.py:11: [hint_c] ``bqueues -l`` USERS/HOSTS) and cannot be confirmed in advance.
+src/nodetop/backends/lsf.py:350: [slurm_ident] # Slurm and Kubernetes backends; `Cluster.load` records it.
+src/nodetop/backends/lsf.py:391: [slurm_ident] # Slurm's `MaxWall`) names a genuine read failure, and the ones below
+src/nodetop/backends/lsf.py:431: [slurm_ident] # see `slurm._unix_groups` for the same reasoning. Unix groups are LSF's
+src/nodetop/backends/lsf.py:582: [hint_b] _LSF_CONF_FALLBACK = "/etc/lsf.conf"
+src/nodetop/backends/lsf.py:626: [hint_b] paths.append(_LSF_CONF_FALLBACK)
+src/nodetop/backends/lsf.py:654: [slurm_ident] denial `resolve_hosts` and `slurm._unix_groups` are both written against,
+src/nodetop/backends/lsf.py:679: [slurm_ident] #: `pbs._looks_present` and `slurm._looks_present` already settle this for the
+src/nodetop/backends/pbs.py:6: [slurm_ident] run.  That is the same class of trap as a Slurm partition left in ``State=DOWN``
+src/nodetop/backends/pbs.py:10: [hint_c] **PBS has no dry-run.**  ``qsub`` either submits or refuses; there is no
+src/nodetop/backends/pbs.py:12: [hint_c] present entitlement as *declared, unconfirmed*.  Saying nothing would let a
+src/nodetop/backends/pbs.py:16: [hint_b] is parsed as a fallback, because Torque and older PBS have no JSON at all.
+src/nodetop/backends/pbs.py:208: [hint_d] A bare value (Torque's ``max_user_run = 4``, and every ``resources_max.*``
+src/nodetop/backends/pbs.py:245: [slurm_ident] The PBS side of :func:`nodetop.backends.slurm._looks_present`, and the
+src/nodetop/backends/pbs.py:276: [slurm_ident] #: Binaries only a real PBS installation ships.  A Slurm site has none of
+src/nodetop/backends/pbs.py:283: [slurm_ident] #: wrapping scheduler was packaged.  Slurm's `pbsnodes` contrib writes
+src/nodetop/backends/pbs.py:284: [slurm_ident] #: `slurmstate=<state>` into every node's status line, which no real PBS
+src/nodetop/backends/pbs.py:287: [slurm_ident] _WRAPPER_OUTPUT_MARKERS = (("slurmstate=", "slurm"),)
+src/nodetop/backends/pbs.py:293: [slurm_ident] Slurm ships ``contribs/torque`` -- ``qstat``, ``qsub``, ``qdel``,
+src/nodetop/backends/pbs.py:302: [slurm_ident] nodes, 422 GPUs, matching the slurm backend exactly -- with ``0 up`` on
+src/nodetop/backends/pbs.py:310: [slurm_ident] that installs Slurm under a versioned prefix -- and the most common
+src/nodetop/backends/pbs.py:311: [slurm_ident] packaging defeats both: the distro `slurm-torque` RPM puts the shims in
+src/nodetop/backends/pbs.py:312: [slurm_ident] `/usr/bin`, so there is no `slurm-<version>` path component, and it still
+src/nodetop/backends/pbs.py:315: [slurm_ident] RPM/DEB-packaged Slurm cluster rather than an exotic one.
+src/nodetop/backends/pbs.py:321: [slurm_ident] # A real PBS: `qmgr`/`pbs_server`/`pbsdsh` have no Slurm equivalent
+src/nodetop/backends/pbs.py:322: [slurm_ident] # and no Slurm package installs them.
+src/nodetop/backends/pbs.py:328: [slurm_ident] for other in ("slurm", "lsf", "sge", "gridengine"):
+src/nodetop/backends/pbs.py:329: [slurm_ident] # A path COMPONENT and not a substring, so `/data/slurmqueue` is
+src/nodetop/backends/pbs.py:337: [slurm_ident] # wrapper`'s `slurm/bin` row executes it), and excluding it hid
+src/nodetop/backends/pbs.py:345: [slurm_ident] # `/software/slurm-23.02-el7-x86_64/bin/qstat` -- the version is
+src/nodetop/backends/pbs.py:350: [slurm_ident] # matched `slurm-logs`, `slurm-data` and anything else a site
+src/nodetop/backends/pbs.py:354: [slurm_ident] # `_PBS_ONLY`) under a `slurm-*` directory to reach this, but the
+src/nodetop/backends/pbs.py:570: [hint_b] method means the same thing to callers, which all fall back to the text
+src/nodetop/backends/pbs.py:719: [slurm_ident] # `Limits.unreadable` contract the Slurm adapter established
+src/nodetop/backends/pbs.py:724: [hint_c] # declares no ceiling at all -- on a scheduler with no dry-run, where
+src/nodetop/backends/pbs.py:776: [slurm_ident] # start of the string and read every one of them as `None`. Slurm
+src/nodetop/backends/pbs.py:786: [hint_c] # Raised, not turned into "no limits". PBS has no dry-run at all, so its
+src/nodetop/backends/pbs.py:790: [slurm_ident] # Slurm, LSF and Kubernetes backends; Cluster.load records it.
+src/nodetop/backends/pbs.py:850: [slurm_ident] # ACL. See `slurm._unix_groups` for the same reasoning.
+src/nodetop/backends/pbs.py:933: [slurm_ident] # Megabytes are exact and both schedulers take the unit; the Slurm and
+src/nodetop/backends/sge.py:6: [hint_c] can confirm an entitlement rather than merely relay a declared one.
+src/nodetop/backends/sge.py:470: [slurm_ident] # "cannot filter". Same rule as the Slurm and Kubernetes backends.
+src/nodetop/backends/sge.py:501: [slurm_ident] # Megabytes are exact and both schedulers take the unit; the Slurm and
+src/nodetop/backends/slurm.py:1: [slurm_ident] """Slurm.
+src/nodetop/backends/slurm.py:4: [slurm_ident,hint_c] during development.  Slurm is also the system with the richest dry-run, which
+src/nodetop/backends/slurm.py:5: [hint_c] is why it is the one place nodetop can *confirm* an entitlement rather than
+src/nodetop/backends/slurm.py:8: [slurm_ident] Two Slurm-specific hazards are handled here rather than in the core:
+src/nodetop/backends/slurm.py:14: [slurm_ident] PASSED/REJECTED block and Slurm's core then runs its own checks, and the two
+src/nodetop/backends/slurm.py:17: [SLURM] sbatch: error: Verification: ***PASSED***
+src/nodetop/backends/slurm.py:53: [slurm_ident] __all__ = ["SlurmBackend", "parse_slurm_duration"]
+src/nodetop/backends/slurm.py:55: [SLURM] # scontrol --oneliner emits "Key=Value Key=Value"; values may contain spaces
+src/nodetop/backends/slurm.py:66: [slurm_ident] #: Slurm state flags meaning "will not accept new work", mapped onto the
+src/nodetop/backends/slurm.py:71: [slurm_ident] #: which is a *plan*, not an outage. Slurm keeps running work there and keeps
+src/nodetop/backends/slurm.py:72: [SLURM] #: placing more (sinfo writes it as the ``-`` suffix, alongside ``*`` for
+src/nodetop/backends/slurm.py:74: [slurm_ident] #: cost two H100 nodes on a Slurm 25.11 cluster: ``MIXED+PLANNED``, 8 GPUs
+src/nodetop/backends/slurm.py:80: [SLURM] #: The rest of the table is read off `man sinfo`'s NODE STATE CODES rather than
+src/nodetop/backends/slurm.py:99: [SLURM] # RESERVED means here. `sinfo` prints the second as `PERFCTRS (NPC)`, so
+src/nodetop/backends/slurm.py:108: [slurm_ident] #: powersave state Slurm places work on -- that is what powering up is *for* --
+src/nodetop/backends/slurm.py:139: [SLURM] Cached because `scontrol`'s vocabulary is fixed and tiny while the tokens
+src/nodetop/backends/slurm.py:188: [SLURM] No field repeats within a real ``scontrol`` record, so a second occurrence
+src/nodetop/backends/slurm.py:206: [SLURM] """Split ``scontrol`` output into one flat string per record.
+src/nodetop/backends/slurm.py:209: [SLURM] parser reads either form ``scontrol`` emits. The two forms are one flag
+src/nodetop/backends/slurm.py:223: [SLURM] ``scontrol`` behaved differently, a site wrapper, or a version whose output
+src/nodetop/backends/slurm.py:238: [slurm_ident] def parse_slurm_duration(text: str | None) -> int | None:
+src/nodetop/backends/slurm.py:239: [slurm_ident] """Parse a duration exactly as Slurm writes it.
+src/nodetop/backends/slurm.py:242: [slurm_ident] here the grammar is fixed by Slurm rather than chosen by us, and the
+src/nodetop/backends/slurm.py:296: [slurm_ident] #: A parenthesised suffix on a GRES value.  Slurm appends the specific devices
+src/nodetop/backends/slurm.py:339: [SLURM] """Accelerators from ``squeue %b`` (``gres:gpu:4``), or 0 for ``N/A``."""
+src/nodetop/backends/slurm.py:370: [slurm_ident] # Slurm TRES memory defaults to MB, with an optional suffix. The
+src/nodetop/backends/slurm.py:384: [slurm_ident] Slurm reports the allocation as core *identifiers*, not a count, so the
+src/nodetop/backends/slurm.py:413: [slurm_ident] class SlurmBackend:
+src/nodetop/backends/slurm.py:414: [slurm_ident] """Adapter for Slurm."""
+src/nodetop/backends/slurm.py:416: [slurm_ident] name = "slurm"
+src/nodetop/backends/slurm.py:426: [SLURM] return which("scontrol") and which("sinfo")
+src/nodetop/backends/slurm.py:430: [SLURM] probe=which("sbatch"),
+src/nodetop/backends/slurm.py:432: [SLURM,hint_c] probe_command="sbatch --test-only",
+src/nodetop/backends/slurm.py:434: [hint_c] "--test-only ignores QOS ceilings: an over-limit job returns PASSED, "
+src/nodetop/backends/slurm.py:497: [slurm_ident] # Two spellings of one fact, and a Slurm version decides
+src/nodetop/backends/slurm.py:498: [SLURM] # which you get. `sinfo` writes the `*` suffix on every
+src/nodetop/backends/slurm.py:499: [SLURM] # release; `scontrol show node` -- what this backend reads
+src/nodetop/backends/slurm.py:513: [slurm_ident] placed there, and 0 where the site sets none -- Slurm then defaults a
+src/nodetop/backends/slurm.py:530: [slurm_ident] # `--all`, to match the partition query. Without it Slurm applies
+src/nodetop/backends/slurm.py:537: [SLURM] # capacity at all. `scontrol show node <name>` hides it too, so
+src/nodetop/backends/slurm.py:539: [SLURM] self.runner.run(["scontrol", "show", "node", "--all", "--oneliner"]))
+src/nodetop/backends/slurm.py:551: [SLURM] """Fetch `scontrol show config` now, with the first wave.
+src/nodetop/backends/slurm.py:562: [SLURM] """``scontrol show config``, fetched at most once, ``None`` if it failed.
+src/nodetop/backends/slurm.py:578: [SLURM] ["scontrol", "show", "config"])
+src/nodetop/backends/slurm.py:595: [slurm_ident] Without the `_MEMORY` suffix Slurm does not decrement memory at all, so
+src/nodetop/backends/slurm.py:625: [slurm_ident] # Slurm has one switch where PBS has two; DRAIN accepts
+src/nodetop/backends/slurm.py:635: [slurm_ident] max_walltime_seconds=parse_slurm_duration(f.get("MaxTime")),
+src/nodetop/backends/slurm.py:651: [SLURM] return self.parse_queues(self.runner.run(["scontrol", "show", "partition", "--all"]))
+src/nodetop/backends/slurm.py:664: [slurm_ident] wall = parse_slurm_duration(f[1])
+src/nodetop/backends/slurm.py:683: [slurm_ident] source="slurm QOS",
+src/nodetop/backends/slurm.py:706: [hint_c] # partition", and that is the one a dry-run has to name. See
+src/nodetop/backends/slurm.py:740: [slurm_ident] # the caller. `AccountingStorageEnforce=associations` means Slurm
+src/nodetop/backends/slurm.py:787: [SLURM] #: ``squeue`` fields, in the order :meth:`parse_jobs` expects them. Pipe
+src/nodetop/backends/slurm.py:792: [SLURM] #: One allocation block from ``scontrol show job -d``::
+src/nodetop/backends/slurm.py:796: [slurm_ident] #: ``Nodes`` is a nodelist, not a name: Slurm collapses consecutive nodes
+src/nodetop/backends/slurm.py:805: [SLURM] """Per-node shares, from ``scontrol show job -d``.
+src/nodetop/backends/slurm.py:807: [SLURM] **The two commands do not agree on what a job is called.** ``squeue``
+src/nodetop/backends/slurm.py:808: [SLURM] names a running array task ``54462542_132``; ``scontrol`` gives it a
+src/nodetop/backends/slurm.py:857: [SLURM] self.runner.run(["scontrol", "show", "job", "-d"]))
+src/nodetop/backends/slurm.py:860: [SLURM] """One :class:`Job` per line of ``squeue`` output.
+src/nodetop/backends/slurm.py:895: [SLURM] self.runner.run(["squeue", "-h", "-t", "RUNNING",
+src/nodetop/backends/slurm.py:902: [SLURM] out = self.runner.run(["squeue", "-h", "-t", "RUNNING", "-o", "%N|%e"])
+src/nodetop/backends/slurm.py:940: [hint_c] """Read-only: ``--test-only`` verifies, estimates, and discards.
+src/nodetop/backends/slurm.py:945: [SLURM] # Gated on sbatch existing. Trying anyway would report
+src/nodetop/backends/slurm.py:950: [SLURM,hint_c] cmd = ["sbatch", "--test-only", *flags]
+src/nodetop/backends/slurm.py:975: [slurm_ident] (r"unable to contact slurm controller|slurmctld.*not responding|connection timed out",
+src/nodetop/backends/slurm.py:1010: [slurm_ident] # them, and that wording moves. Slurm 25.11 prints
+src/nodetop/backends/slurm.py:1012: [SLURM] #     sbatch: Job 556812 to start at 2026-08-24T17:32:50 a using 1 processors \
+src/nodetop/backends/slurm.py:1017: [hint_c] # tails fell off with it: `check` reported a confirmed start with
+src/nodetop/backends/slurm.py:1018: [hint_c] # `predicted_nodes: []`, so the one thing a dry-run knows and nothing else does
+src/nodetop/backends/slurm.py:1025: [hint_c] # above, the one fact a dry-run knows and nothing else does. A third regex was
+src/nodetop/backends/slurm.py:1036: [slurm_ident] #: A site `job_submit` plugin's own sentence, as Slurm renders its `err_msg`.
+src/nodetop/backends/slurm.py:1038: [SLURM] #: This is the most specific thing sbatch prints, and the core line beside it is
+src/nodetop/backends/slurm.py:1040: [slurm_ident] #: Slurm has nothing of its own to report. Observed on a Slurm 24.11 cluster::
+src/nodetop/backends/slurm.py:1042: [SLURM] #:     sbatch: error: Job submission rejected: Batch jobs cannot use the
+src/nodetop/backends/slurm.py:1082: [SLURM,hint_c] """Interpret one ``sbatch --test-only`` run, reading *both* verdict layers."""
+src/nodetop/backends/slurm.py:1084: [SLURM] # Strip "sbatch: " / "sbatch: error: " so patterns match the message text
+src/nodetop/backends/slurm.py:1086: [SLURM] clean = re.sub(r"^\s*sbatch:\s*(error:\s*)?", "", combined, flags=re.MULTILINE)
+src/nodetop/backends/slurm.py:1127: [slurm_ident] # Slurm core's refusal outranks a site plugin's PASSED.
+src/nodetop/backends/slurm.py:1147: [SLURM,hint_c] # -- `sbatch --test-only` exits 0 if and only if the job would be accepted
+src/nodetop/backends/slurm.py:1154: [slurm_ident] # failed:`). Any other refusal wording -- Slurm has many, and site plugins
+src/nodetop/backends/sshpool.py:12: [hint_c] * There is no entitlement model, so nothing is gated and nothing is confirmed.
+src/nodetop/backends/sshpool.py:43: [hint_a] #: with no nvidia-smi must still report its CPUs.
+src/nodetop/backends/sshpool.py:49: [hint_a] if command -v nvidia-smi >/dev/null 2>&1; then
+src/nodetop/backends/sshpool.py:50: [hint_a] nvidia-smi --query-gpu=name,memory.total,memory.used,utilization.gpu \
+src/nodetop/backends/sshpool.py:53: [hint_a] if command -v rocm-smi >/dev/null 2>&1 && ! command -v nvidia-smi >/dev/null 2>&1; then
+src/nodetop/backends/sshpool.py:90: [hint_b] # The universal fallback: a machine is always a pool of one.  Listed
+src/nodetop/cli.py:6: [slurm_ident] adapts (``partition`` on Slurm, ``queue`` on PBS/LSF/SGE, ``namespace`` on
+src/nodetop/cli.py:84: [hint_c] """Why entitlement cannot be confirmed, distinguishing all three reasons.
+src/nodetop/cli.py:86: [hint_c] "this batch system has no dry-run", "its client is not installed here" and
+src/nodetop/cli.py:91: [hint_c] submission -- the one backend here whose server-side dry-run runs real
+src/nodetop/cli.py:93: [SLURM] on a Slurm login node with no ``sbatch``, which is exactly what the previous
+src/nodetop/cli.py:99: [hint_c] "that were made, not to a dry-run nobody ran"
+src/nodetop/cli.py:104: [hint_c] # that the batch system has no dry-run, which is the same overclaim
+src/nodetop/cli.py:111: [hint_c] f"{cluster.backend_name} can dry-run with {caps.probe_command}, but "
+src/nodetop/cli.py:135: [hint_c] of what it drops comes back ``ACCOUNT_MISMATCH`` from a real dry-run. It is
+src/nodetop/cli.py:254: [slurm_ident] reachable in the tool itself. With every Slurm command failing, four
+src/nodetop/cli.py:264: [SLURM] ``sbatch --exclude=$(nodetop exclude --unschedulable)`` submits with no
+src/nodetop/cli.py:278: [slurm_ident] # The nodes half alone was not enough. Forcing `--backend pbs` on a Slurm
+src/nodetop/cli.py:279: [slurm_ident] # cluster, `pbsnodes` is Slurm's own shim and answers with all 1,614 nodes,
+src/nodetop/cli.py:315: [SLURM] # `scontrol show partition` timed out printed, two lines apart, "query
+src/nodetop/cli.py:378: [hint_d] close = difflib.get_close_matches(name, list(cluster.queues), n=3, cutoff=0.6)
+src/nodetop/cli.py:381: [hint_d] if not any(difflib.get_close_matches(n, list(cluster.queues), n=1, cutoff=0.6)
+src/nodetop/cli.py:415: [hint_c] #: two machines that both read `128 cores` -- and `jobs` previews the level
+src/nodetop/cli.py:468: [hint_c] #: everything the command did with it. `status` re-runs a dry-run per partition,
+src/nodetop/cli.py:625: [hint_c] #: `r` held down would otherwise start a dry-run pass per keypress, and
+src/nodetop/cli.py:642: [hint_c] pass cost and the dry-runs no longer count towards that. Measured, and
+src/nodetop/cli.py:644: [hint_c] dragged nineteen dry-runs along each time. A recheck costs ~1.6s of
+src/nodetop/cli.py:695: [hint_c] """A one-line count on stderr while the dry-runs are running.
+src/nodetop/cli.py:697: [hint_c] The dry-runs are the slowest thing the tool does and there is nothing to be
+src/nodetop/cli.py:704: [hint_c] is 19 partitions where the dry-run accepts 8, so a first frame built from it
+src/nodetop/cli.py:752: [hint_c] #: dry-run was actually submitted to a queue whose declared list named you.
+src/nodetop/cli.py:754: [hint_c] #: with room down to 19, and a dry-run then gets into 8 of those 19 -- and
+src/nodetop/cli.py:762: [slurm_ident] #: names a Slurm field the reader has never seen, and `didn't work` invites
+src/nodetop/cli.py:812: [slurm_ident] Slurm features are a bag -- `['epyc-7702', '256g']` -- so the memory-shaped
+src/nodetop/cli.py:1077: [SLURM] ``--mem 64G`` is what a Slurm user types, because it is what ``sbatch``
+src/nodetop/cli.py:1084: [SLURM] matching ``sbatch``: there is no second convention to guess between.
+src/nodetop/cli.py:1306: [hint_c] "skip the dry-run and trust the declared allowlists "
+src/nodetop/cli.py:1310: [hint_c] "name this QOS in the dry-run (default: the one your "
+src/nodetop/cli.py:1365: [slurm_ident] Both vocabularies are accepted on every command so a Slurm user typing
+src/nodetop/cli.py:1376: [hint_c] def _add_shape_args(p: argparse.ArgumentParser, *, dry_run_only: bool = False) -> None:
+src/nodetop/cli.py:1379: [hint_c] ``dry_run_only`` is for ``check``, which asks the control plane and nothing
+src/nodetop/cli.py:1400: [hint_c] if dry_run_only:
+src/nodetop/cli.py:1503: [slurm_ident] "looks fine will not take your job. Works on Slurm, PBS, LSF, Grid\n"
+src/nodetop/cli.py:1606: [hint_c] _add_shape_args(c, dry_run_only=True)
+src/nodetop/cli.py:1639: [hint_c] # No `_add_global_args`: see `_add_source_args`. The dry-run throttle is
+src/nodetop/cli.py:1667: [slurm_ident] # difference is actionable: `qstat` here may be Slurm's PBS
+src/nodetop/cli.py:1669: [slurm_ident] # `--backend slurm` rather than installing anything.
+src/nodetop/cli.py:1673: [hint_c] "dry_run_supported": bool(
+src/nodetop/cli.py:1675: [hint_c] "can_confirm_entitlement_here": bool(
+src/nodetop/cli.py:1695: [slurm_ident] # it is usable here.  Reading the capability off `probe` made a Slurm
+src/nodetop/cli.py:1696: [hint_c] # login node report that SGE has no dry-run, when the truth was only
+src/nodetop/cli.py:1717: [hint_c] print(_grid(["", "backend", "calls it", "dry-run the system offers"],
+src/nodetop/cli.py:1724: [hint_c] f"{st.warn('none')} {st.dim('= no dry-run exists')}",
+src/nodetop/cli.py:1735: [hint_c] "Where no dry-run exists, entitlement can only be read from a queue's "
+src/nodetop/cli.py:1736: [hint_c] "declared ACL, and nodetop labels it unconfirmed rather than verified.",
+src/nodetop/cli.py:1751: [slurm_ident] Only PBS has this problem today (Slurm's ``contribs/torque`` wrappers), so
+src/nodetop/cli.py:1814: [hint_c] # dry-runs the text pays for is the price of that being true; `--declared`
+src/nodetop/cli.py:1823: [hint_c] unconfirmed: Sequence[str] = (),
+src/nodetop/cli.py:1840: [hint_c] "total": len(cluster.queues), "shown": 0, "unconfirmed": 0,
+src/nodetop/cli.py:1844: [hint_c] # WHICH of the `listed` rows the `unconfirmed` count is about.
+src/nodetop/cli.py:1849: [hint_c] # "nothing is *hidden* by dropping them". `unconfirmed` was the one
+src/nodetop/cli.py:1858: [hint_c] # `{"shown": 30, "unconfirmed": 25}` learns that 5 of the 30 were
+src/nodetop/cli.py:1859: [hint_c] # confirmed by the control plane and cannot learn which 5, so the
+src/nodetop/cli.py:1862: [hint_c] # dry-runs settled disjoint sets of partitions emitted
+src/nodetop/cli.py:1868: [hint_c] "unconfirmed_names": list(unconfirmed),
+src/nodetop/cli.py:1889: [slurm_ident] # header as `nodetop · slurm · youzhi`, and on any given machine it is a
+src/nodetop/cli.py:1890: [slurm_ident] # constant: "why putting ` · slurm · ` here? if it's not slurm, then what
+src/nodetop/cli.py:1918: [hint_c] facts.append(st.warn("no dry-run"))
+src/nodetop/cli.py:1985: [hint_c] # set intersection excludes both instantly and needs no dry-run.
+src/nodetop/cli.py:2007: [hint_c] # dry-run narrows it further. See the header below for why the two differ.
+src/nodetop/cli.py:2014: [hint_c] # 18-partition sample it drops is confirmed to accept none of this user's 34
+src/nodetop/cli.py:2015: [hint_c] # accounts. But of the 19 it keeps, a dry-run accepts 8. The association
+src/nodetop/cli.py:2021: [hint_c] # to ask about, not eighty-four -- and roughly one dry-run each, because
+src/nodetop/cli.py:2031: [hint_c] #: ``unsettled == 0``, which is also what a pretest that confirmed
+src/nodetop/cli.py:2050: [hint_c] """Dry-run every candidate; return a verdict per partition.
+src/nodetop/cli.py:2071: [hint_c] if p is not None and p.confirmed:
+src/nodetop/cli.py:2098: [hint_c] # open question. Asking about the gap alone is one dry-run rather
+src/nodetop/cli.py:2382: [hint_c] # deliberately not to the smaller set the dry-run confirmed. `nodes`,
+src/nodetop/cli.py:2384: [hint_c] # listing command cannot afford a dry-run per queue, and this line was
+src/nodetop/cli.py:2385: [hint_c] # reporting the probe-confirmed one: `status` said "220 of 358 GPUs" while
+src/nodetop/cli.py:2469: [hint_c] # recording of: live `30 open to you (25 unconfirmed) - 21 refused`, replay
+src/nodetop/cli.py:2476: [hint_c] shown_note = f" ({unsettled} unconfirmed)" if unsettled else ""
+src/nodetop/cli.py:2499: [hint_c] "unconfirmed": unsettled,
+src/nodetop/cli.py:2521: [hint_c] # And which of the ones that ARE in it were never confirmed.
+src/nodetop/cli.py:2522: [hint_c] unconfirmed=unsettled_names,
+src/nodetop/cli.py:2661: [hint_c] # dry-run that refused you. They are gone because on a healthy day they are
+src/nodetop/cli.py:2684: [hint_c] "DECLARED ONLY  allowlists over-report; drop --declared to dry-run"
+src/nodetop/cli.py:2690: [slurm_ident] # "nothing you submit will run". Observed on a Slurm 24.11 cluster: six
+src/nodetop/cli.py:2692: [hint_c] # the report said "2 open to you (2 unconfirmed)" without ever naming the
+src/nodetop/cli.py:2917: [hint_c] # `access checked 8s ago  ·  confirmed` -- and both were bookkeeping:
+src/nodetop/cli.py:3366: [hint_c] # Confirmed. The listing is as current as the reading, so
+src/nodetop/cli.py:3801: [slurm_ident] # `"gpu"`, not `"gres/gpu"`: the Slurm parser renames it on the way in.
+src/nodetop/cli.py:3802: [slurm_ident] # `_limit_tres` (backends/slurm.py) documents itself as producing "neutral
+src/nodetop/cli.py:3848: [slurm_ident] # `"gpu"`, not `"gres/gpu"`: the Slurm parser renames it on the way in.
+src/nodetop/cli.py:3849: [slurm_ident] # `_limit_tres` (backends/slurm.py) documents itself as producing "neutral
+src/nodetop/cli.py:3863: [slurm_ident] # slurm QOS amd)" and these are the two halves of that parenthesis.
+src/nodetop/cli.py:4291: [slurm_ident] # Grouped on the reason TEXT, not the raw string: Slurm stamps each
+src/nodetop/cli.py:4375: [hint_c] #: them than discover them one cluster at a time.  Only ``confirmed`` and
+src/nodetop/cli.py:4379: [hint_c] "confirmed",
+src/nodetop/cli.py:4400: [hint_c] "there was no dry-run to run here", which is true of both.
+src/nodetop/cli.py:4404: [hint_c] ``confirmed``
+src/nodetop/cli.py:4415: [hint_c] every backend without a dry-run, which is where there is no probe to
+src/nodetop/cli.py:4416: [hint_b] fall back on.
+src/nodetop/cli.py:4418: [hint_c] A dry-run exists and this queue has no answer from it.
+src/nodetop/cli.py:4420: [hint_c] There is no dry-run to be had here at all -- a replay, a backend
+src/nodetop/cli.py:4428: [hint_c] if p.confirmed:
+src/nodetop/cli.py:4429: [hint_c] return "confirmed"
+src/nodetop/cli.py:4440: [hint_c] # Asked for, and not asked: the global dry-run budget was spent on
+src/nodetop/cli.py:4564: [hint_c] access = st.ok("confirmed")
+src/nodetop/cli.py:4571: [hint_c] # `confirmed` and `unchecked` -- the wire vocabulary leaking
+src/nodetop/cli.py:4585: [hint_c] # No dry-run to be had here at all. Stated in the footer too, which
+src/nodetop/cli.py:4589: [hint_c] # A dry-run exists and this queue has no answer from it. "unchecked"
+src/nodetop/cli.py:4688: [hint_c] # explanation and leave a bare "not confirmed". The line ran to 148
+src/nodetop/cli.py:4690: [hint_c] # no dry-run, which is why every live width sweep missed it.
+src/nodetop/cli.py:4692: [hint_c] f"{st.g.warn} access is DECLARED, not confirmed "
+src/nodetop/cli.py:4696: [hint_c] # Nothing printed when a dry-run exists and was not run: the `access`
+src/nodetop/cli.py:4779: [hint_c] # dry-run accepted one. Three of the four rows were the strongest claim the
+src/nodetop/cli.py:4805: [hint_c] # A confirmed verdict overrides the guess -- if a probe says you are in the
+src/nodetop/cli.py:4810: [hint_c] # twice over -- `Placement.score` orders confirmed placements ahead of
+src/nodetop/cli.py:4811: [hint_c] # unconfirmed ones, and the default view filters durable refusals out
+src/nodetop/cli.py:4832: [hint_c] "confirmed": p.confirmed,
+src/nodetop/cli.py:4833: [hint_c] "entitlement_unconfirmed": p.entitlement_unconfirmed,
+src/nodetop/cli.py:4834: [hint_c] # Why it is unconfirmed, so a consumer need not infer it from the
+src/nodetop/cli.py:4956: [hint_c] """What a dry-run cannot answer for, whatever the verdicts say.
+src/nodetop/cli.py:5039: [SLURM] # Exit status has to be usable in `nodetop check ... && sbatch ...`: zero
+src/nodetop/cli.py:5084: [hint_c] f"{st.dim(caps.probe_command if caps else 'dry-run')}   "
+src/nodetop/cli.py:5121: [slurm_ident] # the control plane actually said is the answer: on a Slurm 24.11 cluster
+src/nodetop/cli.py:5145: [hint_c] print(section("not covered", st, "by the dry-run"))
+src/nodetop/cli.py:5177: [SLURM] # `sbatch --exclude=$(nodetop exclude --unschedulable)` -- so a
+src/nodetop/cli.py:5297: [SLURM] # a single `UNKNOWN` row -- the largest group on it -- while `sinfo` named
+src/nodetop/cli.py:5427: [SLURM] one of them is, so "which partition has the A100s?" took a `scontrol`
+src/nodetop/cli.py:5650: [SLURM] # exposes nothing new -- the capture is `squeue`/`sinfo` output that
+src/nodetop/cli.py:5792: [slurm_ident] # interpreter. Observed on a Slurm 25.11 site whose system python3 is 3.9.
+src/nodetop/cli.py:5818: [hint_b] # so a strict first parse rejected it before the default-verb fallback below
+src/nodetop/cli.py:5948: [hint_c] # that is the window a reader is most likely to use it in: the dry-runs
+src/nodetop/core/__init__.py:6: [slurm_ident] may honestly be claimed -- is identical on Slurm, PBS, LSF, SGE, Kubernetes and
+src/nodetop/core/access.py:4: [SLURM,hint_c] **1.60s of it is dry-runs** -- nineteen `sbatch --test-only` calls, one per
+src/nodetop/core/access.py:6: [SLURM] ``sbatch --help`` is 14.8 ms (the client, no RPC), ``scontrol ping`` 15.8 ms (a
+src/nodetop/core/access.py:7: [SLURM,hint_c] round trip), and ``sbatch --test-only`` **98 ms** -- so ~82 ms of each probe is
+src/nodetop/core/access.py:65: [hint_d] VERSION = 1
+src/nodetop/core/access.py:78: [slurm_ident] bounds a query (`SLURMPAST_TIMEOUT`, which really can hang a run).
+src/nodetop/core/access.py:149: [hint_c] lost**, which costs a full dry-run pass rather than the one probe a lost
+src/nodetop/core/access.py:215: [hint_c] can be probed on its own -- one dry-run instead of nineteen. Measured before
+src/nodetop/core/capacity.py:88: [hint_c] f"{UNVERIFIED}: cannot confirm {'+'.join(asked)}"
+src/nodetop/core/capacity.py:212: [hint_c] #: so a stated capability could not be confirmed.  Not "incapable" -- just
+src/nodetop/core/capacity.py:247: [hint_c] ``count_is_complete`` and fixed it for the dry-run gate; the verdict
+src/nodetop/core/cluster.py:59: [hint_c] #: plane.  A recording cannot be dry-run against, so entitlement must not
+src/nodetop/core/cluster.py:60: [hint_c] #: be presented as confirmable.
+src/nodetop/core/cluster.py:129: [slurm_ident] # needs the nodes; a Slurm `load_identity` and `load_nodes` both read
+src/nodetop/core/cluster.py:139: [slurm_ident] # loader would otherwise fetch from inside its own work. On Slurm
+src/nodetop/core/cluster.py:140: [SLURM] # that is `scontrol show config`, which used to leave ~70 ms after
+src/nodetop/core/cluster.py:206: [hint_b] has nothing to fall back on -- so a submission that names no QOS is
+src/nodetop/core/cluster.py:209: [hint_c] every one of them reported to the reader as "could not be confirmed",
+src/nodetop/core/cluster.py:214: [hint_c] Applied here rather than in each caller so the dry-run and the
+src/nodetop/core/cluster.py:235: [hint_b] Without a backend -- a hand-built or replayed cluster -- fall back to
+src/nodetop/core/cluster.py:257: [hint_c] """Whether entitlement can be confirmed rather than merely declared.
+src/nodetop/core/cluster.py:260: [hint_c] queries that were made, not to a dry-run nobody ran.
+src/nodetop/core/cluster.py:346: [SLURM] 2,116-job cluster they are 175 ms (`jobs`, from `squeue`) and 1042 ms
+src/nodetop/core/cluster.py:347: [SLURM] (`allocations`, a 9 MB `scontrol show job -d` plus ~92 ms of parsing).
+src/nodetop/core/cluster.py:434: [hint_b,hint_c] that is the fallback; a dry-run's ``effective_qos`` is more reliable
+src/nodetop/core/cluster.py:439: [slurm_ident] "runs now". Measured on a Slurm 25.11 cluster whose `standard`
+src/nodetop/core/cluster.py:442: [hint_c] reported as RUN NOW there, and the dry-run agreed with it, because
+src/nodetop/core/cluster.py:443: [SLURM,hint_c] `sbatch --test-only` does not check QOS ceilings either. Both H100
+src/nodetop/core/cluster.py:515: [hint_c] "can_confirm_entitlement": self.can_probe,
+src/nodetop/core/duration.py:6: [slurm_ident] * a bare number is **minutes** to Slurm (``--time=60``) and LSF (``-W 60``),
+src/nodetop/core/duration.py:11: [slurm_ident] whether a day part is present: Slurm reads ``2:00`` as ``MM:SS`` (two minutes)
+src/nodetop/core/duration.py:16: [slurm_ident] to pick: a bare number is minutes, matching Slurm and LSF.  Backends that must
+src/nodetop/core/duration.py:129: [slurm_ident] ``None`` is "unlimited" because that is what an absent Slurm ``MaxTime``
+src/nodetop/core/duration.py:231: [slurm_ident] "%Y-%m-%dT%H:%M:%S",   # Slurm
+src/nodetop/core/fit.py:9: [hint_c] 3. **Resource ceilings** -- the limits a dry-run does not evaluate.
+src/nodetop/core/fit.py:15: [hint_c] dry-run but violates a resource ceiling will accept your job and never run it,
+src/nodetop/core/fit.py:48: [hint_c] #: reason: the backend has no dry-run, this is a replay, the probe was not
+src/nodetop/core/fit.py:55: [hint_c] #: `confirmed: false`, `entitlement_unconfirmed: false`, `blockers: []`,
+src/nodetop/core/fit.py:57: [hint_c] #: are representable (confirmed yes, confirmed no, unconfirmed) and the
+src/nodetop/core/fit.py:60: [hint_c] entitlement_unconfirmed: bool = False
+src/nodetop/core/fit.py:61: [hint_c] #: ``(dry-runs fired for this queue, candidates there were)``.  ``(0, n)``
+src/nodetop/core/fit.py:63: [hint_c] #: gone before this queue's turn -- a different fact from "no dry-run was
+src/nodetop/core/fit.py:72: [slurm_ident,hint_c] #: immediate.  Slurm answers a dry-run with a start time two or three
+src/nodetop/core/fit.py:79: [slurm_ident] """Alias for :attr:`queue`, for Slurm users."""
+src/nodetop/core/fit.py:95: [hint_c] "Appear" is load-bearing when :attr:`entitlement_unconfirmed` is set.
+src/nodetop/core/fit.py:111: [hint_c] def confirmed(self) -> bool:
+src/nodetop/core/fit.py:113: [hint_c] return self.reachable and bool(self.verdict and self.verdict.confirmed)
+src/nodetop/core/fit.py:193: [hint_c] can use beats a bigger one you cannot, and a *confirmed* placement
+src/nodetop/core/fit.py:198: [hint_c] 0 if self.confirmed else 1,
+src/nodetop/core/fit.py:230: [hint_c] "its access claim carries no information -- only a dry-run settles it"
+src/nodetop/core/fit.py:268: [hint_c] # dry-run, and asking costs a round trip -- the most expensive thing this
+src/nodetop/core/fit.py:308: [hint_c] # the dry-run as well: on the cluster the findings file is from, where **232
+src/nodetop/core/fit.py:332: [hint_c] # recording, so on a replay they say a dry-run is available while
+src/nodetop/core/fit.py:345: [hint_c] # 504 dry-runs against a 150 ceiling, so this is the ordinary case
+src/nodetop/core/fit.py:348: [hint_c] f"the dry-run budget ({MAX_PROBES_TOTAL} for the whole "
+src/nodetop/core/fit.py:453: [hint_c] f"confirmed -- they may well be capable; check the node labels"
+src/nodetop/core/fit.py:465: [hint_c] unconfirmed = verdict is None or not verdict.durable
+src/nodetop/core/fit.py:476: [hint_c] "lists -- no dry-run answer was obtained, so a submission may "
+src/nodetop/core/fit.py:487: [hint_c] entitlement_unconfirmed=unconfirmed,
+src/nodetop/core/fit.py:493: [hint_c] #: Ceiling on dry-runs per queue.  Each one is a control-plane round trip, and
+src/nodetop/core/fit.py:507: [hint_c] #: Ceiling on dry-runs for one whole question, across every queue.
+src/nodetop/core/fit.py:518: [hint_c] #: How many dry-runs may be in flight at once.
+src/nodetop/core/fit.py:539: [hint_c] * **Spend a bounded number of dry-runs.**  Decrementing counter, checked
+src/nodetop/core/fit.py:615: [hint_c] #: from a job that names a reservation, so the dry-run's answer is real.
+src/nodetop/core/fit.py:629: [hint_c] """Which accounts are worth dry-running against this queue.
+src/nodetop/core/fit.py:697: [hint_c] number of dry-runs, 34 accounts against 84 queues for a bare invocation.
+src/nodetop/core/fit.py:737: [hint_c] ``Placement.reachable`` and ``.confirmed`` both key off ``durable``, so the
+src/nodetop/core/hardware.py:3: [slurm_ident] **No batch system models this.**  Slurm, PBS, LSF, SGE and Kubernetes all
+src/nodetop/core/hardware.py:85: [slurm_ident] #: of a semiconductor memory capacity), the same one that makes Slurm's
+src/nodetop/core/hardware.py:270: [slurm_ident] ``NVIDIA-A100-SXM4-80GB``; a Slurm feature is written ``a100-80gb``; the
+src/nodetop/core/hardware.py:294: [hint_a] 80 GiB PCIe part is labelled ``NVIDIA-A100-80GB-PCIe`` -- ``nvidia-smi -L``
+src/nodetop/core/hardware.py:312: [slurm_ident] Slurm node can carry both a typed ``Gres=gpu:a100-80gb:4`` and a feature
+src/nodetop/core/hardware.py:377: [slurm_ident] Slurm feature, and it reached the memory pin for one vendor's one part.
+src/nodetop/core/hardware.py:379: [hint_b] Retrying the lookup with the size removed is a *fallback*: it runs only
+src/nodetop/core/hardware.py:453: [slurm_ident] (Slurm ``gpu:a30:4``, ``gres/gpu:a100=4``); ``labels`` is the node's
+src/nodetop/core/hardware.py:454: [slurm_ident] feature/label set, as a comma-separated string or a list -- Slurm
+src/nodetop/core/hardware.py:468: [slurm_ident] authoritative about the size as a node feature -- it is the string Slurm
+src/nodetop/core/hardware.py:518: [hint_b] #: costs nothing here: every token this fallback would have caught by shape is
+src/nodetop/core/hardware.py:523: [hint_a] # `nvidia-smi --query-gpu=name` output and it cut real cards off.
+src/nodetop/core/model.py:9: [slurm_ident] :class:`Node`        node (Slurm) / vnode (PBS) / host (LSF, SGE) /
+src/nodetop/core/model.py:11: [slurm_ident] :class:`Queue`       partition (Slurm) / queue (PBS, LSF, SGE) /
+src/nodetop/core/model.py:13: [slurm_ident] :class:`Limits`      QOS and association (Slurm) / queue limits (PBS, LSF) /
+src/nodetop/core/model.py:15: [slurm_ident] :class:`Identity`    account and QOS (Slurm) / ACL and group (PBS) /
+src/nodetop/core/model.py:18: [slurm_ident] :class:`JobShape`    job (Slurm, PBS, LSF, SGE) / Pod or Job spec (Kubernetes)
+src/nodetop/core/model.py:19: [SLURM,hint_c] :class:`Verdict`     ``sbatch --test-only`` (Slurm) / ``qsub -w v`` (SGE) /
+src/nodetop/core/model.py:20: [hint_c] ``kubectl --dry-run=server`` (Kubernetes) /
+src/nodetop/core/model.py:25: [slurm_ident] the reports use it -- so a Slurm user reads "partition" and a Kubernetes user
+src/nodetop/core/model.py:72: [hint_c] depends on it: a report has to say "declared, unconfirmed" when no
+src/nodetop/core/model.py:73: [hint_c] dry-run exists, and that decision belongs with the logic that renders the
+src/nodetop/core/model.py:81: [hint_c] #: the batch system offers a dry-run *and* its client is installed on this
+src/nodetop/core/model.py:82: [hint_c] #: host.  Every decision about whether entitlement is confirmed or merely
+src/nodetop/core/model.py:85: [hint_c] #: True when the batch system HAS a dry-run at all -- a property of the
+src/nodetop/core/model.py:89: [hint_c] #: and got both wrong in the reference table: SGE reported "no dry-run"
+src/nodetop/core/model.py:90: [slurm_ident] #: purely because ``qsub`` was absent from a Slurm login node, while
+src/nodetop/core/model.py:91: [hint_c] #: Kubernetes hardcoded ``probe=True`` and so advertised confirmability on
+src/nodetop/core/model.py:148: [slurm_ident] "DOWN",          # slurm DOWN / pbs down / lsf unavail / k8s NotReady
+src/nodetop/core/model.py:149: [slurm_ident] "DRAIN",         # slurm DRAIN / pbs offline / k8s cordoned (unschedulable)
+src/nodetop/core/model.py:151: [slurm_ident] "FAIL",          # hardware or slurmd/pbs_mom failure
+src/nodetop/core/model.py:188: [slurm_ident] #: Free-form labels: Slurm features, PBS resources, k8s labels.
+src/nodetop/core/model.py:201: [slurm_ident] #: except a Slurm cluster configured without `_MEMORY` in
+src/nodetop/core/model.py:206: [slurm_ident] #: The smallest memory allocation this scheduler will make here -- Slurm's
+src/nodetop/core/model.py:326: [slurm_ident] Slurm allocates memory to every job -- ``DefMemPerCPU`` if the site
+src/nodetop/core/model.py:409: [slurm_ident] #: ``reason [who@when]`` -- Slurm stamps every drain reason with the operator
+src/nodetop/core/model.py:431: [slurm_ident] The suffix is Slurm's convention, but the function is tolerant rather than
+src/nodetop/core/model.py:432: [slurm_ident] Slurm-specific: a reason with no stamp comes back unchanged.
+src/nodetop/core/model.py:508: [hint_a] "xid", "fell off the bus", "nvidia-smi", "nvlink", "dcgm",
+src/nodetop/core/model.py:526: [SLURM] it has left. Anything more is `squeue`'s job.
+src/nodetop/core/model.py:589: [slurm_ident] Slurm calls this a partition, PBS/LSF/SGE call it a queue, Kubernetes has
+src/nodetop/core/model.py:591: [slurm_ident] one.  ``partition`` is available as an alias for Slurm users.
+src/nodetop/core/model.py:642: [slurm_ident] """Alias for :attr:`name`, for Slurm users."""
+src/nodetop/core/model.py:905: [slurm_ident] Present in every scheduler under a different name -- Slurm QOS
+src/nodetop/core/model.py:907: [hint_c] ``ResourceQuota`` -- and uniformly *not* checked by whatever dry-run the
+src/nodetop/core/model.py:995: [hint_c] Kept separate from any confirmed entitlement on purpose.  On systems where
+src/nodetop/core/model.py:1004: [slurm_ident] #: The limit set a job of yours runs under when it names none -- Slurm's
+src/nodetop/core/model.py:1011: [slurm_ident] #: account at all -- Slurm's ``AccountingStorageEnforce=associations``, and
+src/nodetop/core/model.py:1023: [hint_c] #: union in :attr:`qos` cannot answer the question a dry-run has to ask:
+src/nodetop/core/model.py:1026: [hint_b] #: empty there is nothing for the scheduler to fall back on, so a probe
+src/nodetop/core/model.py:1039: [hint_c] """The QOS a dry-run for ``(account, queue)`` should name, if any.
+src/nodetop/core/model.py:1051: [hint_b] # sites that use both, the blanket row is the fallback.
+src/nodetop/core/model.py:1142: [slurm_ident] #: to ``249856M`` and ``250880M``, so Slurm's own ``G`` is 1024-based and a
+src/nodetop/core/model.py:1225: [hint_c] #: The backend has no dry-run facility, so nothing could be confirmed.
+src/nodetop/core/model.py:1240: [hint_c] #: ``ACCOUNTS_UNTRIED`` next to ``confirmed`` and ``unchecked`` in the same
+src/nodetop/core/model.py:1246: [hint_b] #: added later and left out here would fall back to its raw name and reintroduce
+src/nodetop/core/model.py:1249: [hint_c] "OK": "confirmed",
+src/nodetop/core/model.py:1266: [slurm_ident] # named one from the association or `qos_for` declined to choose and Slurm
+src/nodetop/core/model.py:1272: [hint_c] "NOT_SUPPORTED": "no dry-run",
+src/nodetop/core/model.py:1307: [hint_c] Obtained from whatever dry-run the scheduler offers, and ``None`` from
+src/nodetop/core/model.py:1330: [hint_c] # `reason` and `raw` are the dry-run's own stderr, which is the least
+src/nodetop/core/model.py:1345: [hint_c] def confirmed(self) -> bool:
+src/nodetop/hostlist.py:3: [slurm_ident] Slurm writes node sets in a notation that nests commas *inside* the
+src/nodetop/hostlist.py:6: [slurm_ident] single most common way a home-grown Slurm script silently loses nodes.
+src/nodetop/hostlist.py:13: [slurm_ident] The notation originates with Slurm but is not unique to it -- PBS host lists,
+src/nodetop/hostlist.py:27: [slurm_ident] # ``node-0008``.  The width matters: Slurm pads to a fixed width per group and
+src/nodetop/hostlist.py:81: [hint_d] MAX_EXPANSION = 65536
+src/nodetop/hostlist.py:87: [slurm_ident] Zero padding is taken from the LOW endpoint as written, which is what Slurm
+src/nodetop/hostlist.py:93: [SLURM] `scontrol show hostnames`, which answers ``n1 n2 ... n10`` -- so a
+src/nodetop/hostlist.py:95: [slurm_ident] different name from ``n1``. Slurm's own output is always padded to a single
+src/nodetop/hostlist.py:132: [slurm_ident] """Expand a Slurm nodelist into concrete node names, order preserved.
+src/nodetop/hostlist.py:134: [slurm_ident] Returns ``[]`` for the empty string and for Slurm's several ways of
+src/nodetop/hostlist.py:204: [slurm_ident] """Collapse node names back into Slurm bracket notation.
+src/nodetop/interactive.py:388: [hint_c] #: frame paints immediately from it, a background re-probe confirms a moment
+src/nodetop/interactive.py:389: [hint_c] #: later, and that confirmation triggers exactly this reload.
+src/nodetop/mcp.py:1: [SLURM] """MCP over stdio, so an agent asks this tool's question instead of ``sinfo``'s.
+src/nodetop/mcp.py:36: [hint_c] **Dry-runs are rate-limited, and a downgrade is said out loud.**  ``status``,
+src/nodetop/mcp.py:37: [SLURM,hint_c] ``where`` and ``check`` ask the control plane with ``sbatch --test-only``.  A
+src/nodetop/mcp.py:73: [hint_c] #: Seconds a dry-run buys before another is spent.  ``NODETOP_MCP_PROBE_INTERVAL``
+src/nodetop/mcp.py:133: [hint_c] #: True when running this can spend a dry-run against the control plane.
+src/nodetop/mcp.py:195: [hint_c] "description": "skip the dry-run and trust the declared allowlists "
+src/nodetop/mcp.py:204: [hint_c] #: ``check`` is the one deliberate exclusion: it exists to spend dry-runs, and
+src/nodetop/mcp.py:211: [hint_c] "each one is ruled out. Asks the control plane with a dry-run, so it "
+src/nodetop/mcp.py:232: [hint_c] "qos": {"type": "string", "description": "name this QOS in the dry-run"},
+src/nodetop/mcp.py:329: [hint_c] """When the last dry-run was spent, and whether another may be.
+src/nodetop/mcp.py:352: [hint_c] "Dry-run skipped: another probing call was made less than {interval:.0f}s ago, "
+src/nodetop/mcp.py:355: [hint_c] "here as unconfirmed. Ask again in a few seconds for the probed answer."
+src/nodetop/mcp.py:366: [MCP] """Run one tool and shape the result the way ``tools/call`` wants it.
+src/nodetop/mcp.py:512: [MCP] if method == "tools/call":
+src/nodetop/render.py:36: [hint_b] "FALLBACK_WIDTH",
+src/nodetop/render.py:124: [hint_c] A node's ``Reason``, a Kubernetes condition message and a dry-run's stderr
+src/nodetop/render.py:780: [hint_b] FALLBACK_WIDTH = 100
+src/nodetop/render.py:785: [hint_b] columns = shutil.get_terminal_size((FALLBACK_WIDTH, 24)).columns
+src/nodetop/render.py:812: [hint_b] lines = shutil.get_terminal_size((FALLBACK_WIDTH, 24)).lines
+src/nodetop/render.py:854: [slurm_ident] siblings settled the same invariant the same way: ``slurmwatch.tui``
+src/nodetop/render.py:856: [slurm_ident] ``_bar_cells``, and ``slurmpast.render.bar_cells`` reserves the final whole
+src/nodetop/render.py:931: [hint_b] unreadable either way.  :meth:`Glyphs.ascii` is the real fallback for that
+src/nodetop/render.py:938: [hint_b] # a non-ASCII character sneaks past the ASCII fallback.
+src/nodetop/render.py:1129: [slurm_ident] # A title used to be inlaid into the top edge -- `╭─ nodetop · slurm ────╮`
+src/nodetop/render.py:1131: [slurm_ident] # ui is completely sealed, not broke by ' nodetop · slurm ───'". A box that
+src/nodetop/render.py:1581: [hint_c] # break_on_hyphens=False is load-bearing: the default splits "--test-only"
+src/nodetop/runner.py:6: [SLURM,hint_c] invoke are dry-runs that create nothing -- ``sbatch --test-only``,
+src/nodetop/runner.py:7: [hint_c] ``qsub -w v``, ``kubectl --dry-run=server``.  Each backend hard-codes its
+src/nodetop/runner.py:8: [hint_c] dry-run flag so it cannot be omitted by a caller.
+src/nodetop/runner.py:40: [slurm_ident] "SLURM_TIME_FORMAT": "standard",
+src/nodetop/runner.py:53: [slurm_ident] behind it: Slurm ships ``qstat``, ``qsub``, ``qdel`` and ``pbsnodes``
+src/nodetop/runner.py:71: [SLURM] its diagnosis there -- and ``scontrol``, the one this tool leans on hardest,
+src/nodetop/runner.py:72: [SLURM] does not.  Measured on live Slurm 20.11.8: ``scontrol show node nosuchnode``
+src/nodetop/runner.py:73: [SLURM] and ``scontrol show partition nosuchpart`` both exit 1 with ``Node
+src/nodetop/runner.py:75: [SLURM] ``scontrol show node --all --oneliner exited 1: `` -- a reported failure
+src/nodetop/runner.py:82: [hint_c] place for a diagnosis, a dry-run's verdict lands there, and appending stdout
+src/nodetop/runner.py:100: [hint_c] Dry-run commands routinely write their verdict to *stderr* and exit
+src/nodetop/runner.py:133: [slurm_ident] # Slurm/GPFS output is UTF-8 in practice, and the bytes in it are not
+src/nodetop/runner.py:146: [slurm_ident] # already pass exactly this pair on their Slurm runners; this was the
+src/nodetop/runner.py:212: [SLURM] ``scontrol show node --all --oneliner`` and ``scontrol show node
+src/nodetop/runner.py:240: [hint_c] # convenient: every per-queue dry-run in a snapshot differs from its
+tests/backends/test_kubernetes.py:144: [hint_c] def test_dry_run_is_server_side_and_hard_coded(self):
+tests/backends/test_kubernetes.py:153: [hint_c] # Server-side dry run creates nothing but does evaluate admission.
+tests/backends/test_kubernetes.py:154: [hint_c] assert "--dry-run=server" in run_cmd
+tests/backends/test_kubernetes.py:213: [hint_c] --dry-run=server``, the one dry-run here that really evaluates a
+tests/backends/test_kubernetes.py:248: [hint_c] def test_the_dry_run_asks_admission_about_the_real_figure(self):
+tests/backends/test_kubernetes.py:265: [slurm_ident] from nodetop.backends.slurm import SlurmBackend
+tests/backends/test_kubernetes.py:270: [slurm_ident] slurm = next(
+tests/backends/test_kubernetes.py:272: [slurm_ident] for f in SlurmBackend().submit_flags("q", shape)
+tests/backends/test_kubernetes.py:275: [slurm_ident] assert k8s == slurm == 1536
+tests/backends/test_kubernetes.py:379: [hint_c] class TestDryRunExitCode:
+tests/backends/test_kubernetes.py:380: [hint_c] """The dry-run verdict comes from the exit code, not from grepping."""
+tests/backends/test_kubernetes.py:390: [hint_c] def test_a_warning_containing_error_does_not_fail_a_clean_dry_run(self):
+tests/backends/test_lsf.py:502: [hint_b] "nodetop.backends.lsf._LSF_CONF_FALLBACK",
+tests/backends/test_lsf_memlimit.py:219: [hint_b] """The fallback stays. A wrong ceiling is worse than a named gap.
+tests/backends/test_pbs.py:60: [hint_b] def test_json_is_preferred_and_text_is_the_fallback(self, pbs_backend):
+tests/backends/test_pbs.py:98: [slurm_ident] # PBS "48:00:00" is 48 hours; reading it with Slurm's grammar would
+tests/backends/test_pbs.py:112: [slurm_ident] The state column is twelve characters, sized for Slurm's `UP`/`DOWN`, so
+tests/backends/test_pbs.py:210: [hint_c] acceptable, and PBS has no dry-run to catch it afterwards.
+tests/backends/test_pbs.py:323: [slurm_ident] `Limits.unreadable` exists for exactly this: the Slurm adapter fills it
+tests/backends/test_pbs.py:329: [hint_c] scheduler with no dry-run to catch it afterwards.
+tests/backends/test_pbs.py:438: [slurm_ident] Slurm supplies it from `MaxTRES`, so the same over-limit job was flagged on
+tests/backends/test_pbs.py:1059: [hint_d] purpose -- it is not a benchmark, it is a guard against the shape coming
+tests/backends/test_query_discipline.py:33: [SLURM] `Cluster.load` fires its queries together, but `scontrol show config` was
+tests/backends/test_query_discipline.py:62: [slurm_ident] def test_slurm_asks_for_its_config_exactly_once(self, slurm_backend):
+tests/backends/test_query_discipline.py:66: [slurm_ident] slurm_backend.warm()
+tests/backends/test_query_discipline.py:67: [slurm_ident] before = sum(1 for c in slurm_backend.runner.calls
+tests/backends/test_query_discipline.py:69: [slurm_ident] slurm_backend.load_nodes()
+tests/backends/test_query_discipline.py:70: [slurm_ident] slurm_backend.load_identity()
+tests/backends/test_query_discipline.py:71: [slurm_ident] after = sum(1 for c in slurm_backend.runner.calls
+tests/backends/test_query_discipline.py:73: [slurm_ident] assert before == 1 and after == 1, slurm_backend.runner.calls
+tests/backends/test_query_discipline.py:150: [slurm_ident] def test_slurm_separates_where_from_its_condition(self):
+tests/backends/test_query_discipline.py:151: [slurm_ident] rec = _exercise("slurm")
+tests/backends/test_query_discipline.py:159: [slurm_ident] rec = _exercise("slurm")
+tests/backends/test_query_discipline.py:160: [SLURM] squeue = [c for c in rec.calls if c[0] == "squeue"]
+tests/backends/test_query_discipline.py:161: [SLURM] assert squeue
+tests/backends/test_query_discipline.py:162: [SLURM] for argv in squeue:
+tests/backends/test_query_discipline.py:167: [slurm_ident] def test_slurm_asks_for_nodes_and_partitions_at_the_same_visibility(self):
+tests/backends/test_query_discipline.py:168: [slurm_ident] # Slurm applies the hidden-partition filter to BOTH lists, so asking
+tests/backends/test_query_discipline.py:174: [slurm_ident] rec = _exercise("slurm")
+tests/backends/test_query_discipline.py:177: [SLURM] if c[:3] == ["scontrol", "show", what])
+tests/backends/test_query_discipline.py:180: [hint_c] def test_every_dry_run_carries_its_no_op_flag(self):
+tests/backends/test_query_discipline.py:183: [slurm_ident,hint_c] "slurm": "--test-only",
+tests/backends/test_query_discipline.py:185: [hint_c] "kubernetes": "--dry-run=server",
+tests/backends/test_query_discipline.py:191: [SLURM] if c[0] in {"sbatch", "qsub"} or "run" in c
+tests/backends/test_query_discipline.py:203: [hint_c] whether to say "confirmed" or "declared". A backend that claims it cannot
+tests/backends/test_query_discipline.py:204: [hint_c] dry-run and then produces a verdict — or claims it can and returns nothing —
+tests/backends/test_registry.py:14: [slurm_ident] "slurm", "pbs", "lsf", "sge", "kubernetes", "sshpool"
+tests/backends/test_registry.py:17: [hint_b] def test_detection_order_puts_the_universal_fallback_last(self):
+tests/backends/test_registry.py:22: [slurm_ident] assert backends.get("slurm").name == "slurm"
+tests/backends/test_registry.py:28: [hint_b] def test_the_fallback_always_detects(self):
+tests/backends/test_registry.py:41: [slurm_ident] @pytest.mark.parametrize("name", ["slurm", "pbs", "lsf", "sge", "kubernetes", "sshpool"])
+tests/backends/test_registry.py:66: [hint_c] assert caps.notes, f"{name} must explain that entitlement is unconfirmed"
+tests/backends/test_registry.py:77: [slurm_ident] @pytest.mark.parametrize("name", ["slurm", "pbs", "lsf", "sge", "kubernetes", "sshpool"])
+tests/backends/test_registry.py:84: [slurm_ident] assert terms["slurm"] == "partition"
+tests/backends/test_registry.py:90: [hint_c] """A backend whose dry-run needs a client must return ``None`` without it.
+tests/backends/test_registry.py:97: [slurm_ident] Slurm and SGE both had this guard with the reasoning written down; the
+tests/backends/test_registry.py:108: [hint_c] def _backends_with_a_dry_run(self):
+tests/backends/test_registry.py:118: [hint_c] def test_at_least_one_backend_offers_a_dry_run(self):
+tests/backends/test_registry.py:120: [hint_c] assert self._backends_with_a_dry_run()
+tests/backends/test_registry.py:125: [hint_c] for name in self._backends_with_a_dry_run():
+tests/backends/test_registry.py:138: [hint_c] for name in self._backends_with_a_dry_run():
+tests/backends/test_registry.py:143: [hint_c] def test_a_backend_with_no_dry_run_declares_neither(self):
+tests/backends/test_registry.py:150: [hint_c] f"{name}: usable-here is true while the system offers no dry-run")
+tests/backends/test_slurm.py:1: [slurm_ident] """Slurm -- the reference backend, validated against a live cluster."""
+tests/backends/test_slurm.py:6: [slurm_ident] from fixtures.slurm import probe_outputs as po
+tests/backends/test_slurm.py:8: [slurm_ident] from nodetop.backends.slurm import SlurmBackend, parse_probe, parse_slurm_duration
+tests/backends/test_slurm.py:18: [SLURM] # sbatch writes its verdict to stderr and exits non-zero even when the
+tests/backends/test_slurm.py:23: [slurm_ident] class TestSlurmDuration:
+tests/backends/test_slurm.py:33: [slurm_ident] assert parse_slurm_duration(text) == seconds
+tests/backends/test_slurm.py:37: [slurm_ident] def test_all_records(self, slurm_backend):
+tests/backends/test_slurm.py:38: [slurm_ident] assert len(slurm_backend.load_nodes()) == 9
+tests/backends/test_slurm.py:40: [slurm_ident] def test_fields(self, slurm_backend):
+tests/backends/test_slurm.py:41: [slurm_ident] n = {x.name: x for x in slurm_backend.load_nodes()}[B1]
+tests/backends/test_slurm.py:47: [slurm_ident] def test_compound_state_is_decomposed(self, slurm_backend):
+tests/backends/test_slurm.py:50: [slurm_ident] n = {x.name: x for x in slurm_backend.load_nodes()}[DEGRADED]
+tests/backends/test_slurm.py:56: [slurm_ident] def test_reason_with_spaces_is_not_truncated(self, slurm_backend):
+tests/backends/test_slurm.py:57: [slurm_ident] n = {x.name: x for x in slurm_backend.load_nodes()}[DEGRADED]
+tests/backends/test_slurm.py:62: [SLURM] # One fact, two spellings, and a Slurm version picks. `sinfo` writes the
+tests/backends/test_slurm.py:63: [SLURM] # `*` suffix on every release, but `scontrol show node` -- what this
+tests/backends/test_slurm.py:69: [slurm_ident] n = SlurmBackend(RecordedRunner({
+tests/backends/test_slurm.py:70: [SLURM] "scontrol show node": (
+tests/backends/test_slurm.py:76: [slurm_ident] def test_accelerator_ness_is_from_gres_not_hostname(self, slurm_backend):
+tests/backends/test_slurm.py:78: [slurm_ident] n = {x.name: x for x in slurm_backend.load_nodes()}[BIGMEM]
+tests/backends/test_slurm.py:110: [hint_a] "NodeName=n1 Gres=gpu:a100:4(S:0-1) AllocTRES=cpu=28,gres/gpu=1 State=MIXED",
+tests/backends/test_slurm.py:126: [slurm_ident] from nodetop.backends.slurm import _NODE_FIELD, _PART_FIELD, _fields
+tests/backends/test_slurm.py:135: [slurm_ident] n = SlurmBackend(RecordedRunner({
+tests/backends/test_slurm.py:136: [SLURM] "scontrol show node": (
+tests/backends/test_slurm.py:143: [slurm_ident] from nodetop.backends.slurm import _is_key
+tests/backends/test_slurm.py:161: [SLURM] Slurm writes it on a node it means to hand to a queued job -- `sinfo`'s `-`
+tests/backends/test_slurm.py:164: [slurm_ident] a healthy node becomes an outage: on a Slurm 25.11 cluster two
+tests/backends/test_slurm.py:173: [slurm_ident] return SlurmBackend(RecordedRunner({
+tests/backends/test_slurm.py:174: [SLURM] "scontrol show node": (
+tests/backends/test_slurm.py:177: [hint_a] f"Gres=gpu:h100:4 AllocTRES=cpu=28,mem=2000M,gres/gpu=1 "
+tests/backends/test_slurm.py:181: [SLURM] "scontrol show config": (
+tests/backends/test_slurm.py:206: [SLURM] # `man sinfo`, verbatim: "not capable of running any jobs".
+tests/backends/test_slurm.py:219: [SLURM] # both while being, in `man sinfo`'s words, "not capable of running any
+tests/backends/test_slurm.py:228: [slurm_ident] # The one powersave state Slurm does place work on. Calling it
+tests/backends/test_slurm.py:239: [slurm_ident] suffix Slurm never decrements memory, so `AllocMem` records what jobs
+tests/backends/test_slurm.py:247: [SLURM] recorded = {"scontrol show node": (0, self.NODE, "")}
+tests/backends/test_slurm.py:249: [SLURM] recorded["scontrol show config"] = (
+tests/backends/test_slurm.py:252: [slurm_ident] return SlurmBackend(RecordedRunner(recorded))
+tests/backends/test_slurm.py:279: [slurm_ident] backend = SlurmBackend(RecordedRunner({
+tests/backends/test_slurm.py:280: [SLURM] "scontrol show node": (0, self.NODE, ""),
+tests/backends/test_slurm.py:281: [SLURM] "scontrol show config": (0, "ClusterName = x\n", ""),
+tests/backends/test_slurm.py:306: [slurm_ident] return SlurmBackend(RecordedRunner({
+tests/backends/test_slurm.py:307: [SLURM] "scontrol show node": (0, self.NODE, ""),
+tests/backends/test_slurm.py:308: [SLURM] "scontrol show config": (0, config, ""),
+tests/backends/test_slurm.py:339: [slurm_ident] backend = SlurmBackend(RecordedRunner({
+tests/backends/test_slurm.py:340: [SLURM] "scontrol show node": (0, self.NODE, ""),
+tests/backends/test_slurm.py:341: [SLURM] "scontrol show config": (
+tests/backends/test_slurm.py:355: [slurm_ident] Slurm appends which accelerators, not just how many -- `gpu:2(IDX:0,3)` on
+tests/backends/test_slurm.py:377: [slurm_ident] from nodetop.backends.slurm import _gres_gpus
+tests/backends/test_slurm.py:385: [slurm_ident] backend = SlurmBackend(RecordedRunner({
+tests/backends/test_slurm.py:386: [SLURM] "scontrol show node": (
+tests/backends/test_slurm.py:395: [slurm_ident] backend = SlurmBackend(RecordedRunner({}))
+tests/backends/test_slurm.py:407: [slurm_ident] backend = SlurmBackend(RecordedRunner({}))
+tests/backends/test_slurm.py:420: [SLURM] """`scontrol show job -d` is the only source for a job's share of a node.
+tests/backends/test_slurm.py:439: [slurm_ident] backend = SlurmBackend(RecordedRunner({}))
+tests/backends/test_slurm.py:451: [SLURM] # `squeue` says `54462542_65`; `scontrol` says JobId=54465084 with the
+tests/backends/test_slurm.py:463: [slurm_ident] # Slurm collapses consecutive nodes that got the same shape.
+tests/backends/test_slurm.py:476: [slurm_ident] backend = SlurmBackend(RecordedRunner({
+tests/backends/test_slurm.py:477: [SLURM] "scontrol show job -d": (0, self.DUMP, ""),
+tests/backends/test_slurm.py:484: [slurm_ident] def _queues(self, slurm_backend):
+tests/backends/test_slurm.py:485: [slurm_ident] return {q.name: q for q in slurm_backend.load_queues()}
+tests/backends/test_slurm.py:487: [slurm_ident] def test_hidden_partitions_are_included(self, slurm_backend):
+tests/backends/test_slurm.py:490: [slurm_ident] assert self._queues(slurm_backend)["test"].hidden is True
+tests/backends/test_slurm.py:492: [slurm_ident] def test_all_four_kill_switches(self, slurm_backend):
+tests/backends/test_slurm.py:493: [slurm_ident] q = self._queues(slurm_backend)["test"]
+tests/backends/test_slurm.py:501: [slurm_ident] def test_the_dead_partition_still_declares_its_nodes(self, slurm_backend):

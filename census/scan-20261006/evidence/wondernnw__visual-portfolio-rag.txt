@@ -1,0 +1,140 @@
+chat_app/__init__.py:1: [hint_d] """Chat-based Portfolio Evaluation Agent (MCP + Streamlit)."""
+chat_app/app.py:1: [hint_d] """Streamlit Chat UI for Portfolio Evaluation Agent.
+chat_app/app.py:31: [MCP] from chat_app.mcp_server import create_server, get_engine
+chat_app/app.py:50: [hint_d] st.session_state.evaluations = None
+chat_app/app.py:117: [slurm_ident] """Submit the export_bundle SLURM job on the cluster."""
+chat_app/app.py:118: [SLURM] cmd = f"cd {CLUSTER_PROJECT} && sbatch --cluster=mogonki submit_export.slurm uploads/portfolios/{filename}"
+chat_app/app.py:194: [hint_d] ev = result.get("evaluation", {})
+chat_app/app.py:195: [hint_d] _display_single_evaluation(ev)
+chat_app/app.py:201: [hint_d] for ev in result.get("evaluations", []):
+chat_app/app.py:202: [hint_d] _display_single_evaluation(ev)
+chat_app/app.py:203: [hint_d] st.session_state.evaluations = result.get("evaluations")
+chat_app/app.py:211: [hint_d] def _display_single_evaluation(ev: dict):
+chat_app/app.py:212: [hint_d] """Display a single criterion evaluation."""
+chat_app/app.py:297: [slurm_ident] with st.spinner("SLURM-Job wird gestartet..."):
+chat_app/app.py:362: [hint_d] if st.button("PDF-Bericht", disabled=not st.session_state.evaluations):
+chat_app/app.py:411: [hint_d] # Display last evaluation results (persists after rerun)
+chat_app/app.py:412: [hint_d] if st.session_state.get("evaluations") and not st.session_state.get("run_full_pipeline"):
+chat_app/app.py:414: [hint_d] evals = st.session_state.evaluations
+chat_app/app.py:419: [hint_d] _display_single_evaluation(ev)
+chat_app/app.py:459: [hint_d] """Run the full evaluation pipeline: load bundle, (optionally) checkliste, evaluate, report."""
+chat_app/app.py:476: [hint_d] st.session_state.evaluations = event.tool_result.get("evaluations")
+chat_app/app.py:499: [hint_d] st.session_state.evaluations = event.tool_result.get("evaluations")
+chat_app/chat_agent.py:1: [hint_d] """Chat agents for portfolio evaluation.
+chat_app/chat_agent.py:181: [hint_d] """Run the full evaluation pipeline step by step.
+chat_app/chat_agent.py:189: [hint_d] # Step 2: Load checkliste images (optional, for evaluation context)
+chat_app/engine.py:1: [hint_d] """EvaluationEngine -- core logic for portfolio evaluation.
+chat_app/engine.py:17: [hint_d] from chat_app.prompts import build_evaluation_prompt
+chat_app/engine.py:74: [hint_d] # EvaluationEngine
+chat_app/engine.py:77: [hint_d] class EvaluationEngine:
+chat_app/engine.py:78: [hint_d] """Stateful engine for portfolio evaluation against a checklist.
+chat_app/engine.py:93: [hint_d] self.evaluations: Optional[List[Dict]] = None
+chat_app/engine.py:136: [hint_d] # ---- Checkliste loading (for display images in evaluation) --------------
+chat_app/engine.py:139: [hint_d] """Load checkliste PDF images for use in evaluation prompts.
+chat_app/engine.py:157: [hint_d] {"status": "ok", "evaluation": {kriterium, max_punkte, punkte, kommentar, seiten_referenzen, zitat}}
+chat_app/engine.py:173: [hint_d] {"status": "ok", "evaluations": [...], "total": <float>, "total_max": <float>}
+chat_app/engine.py:180: [hint_d] evaluations = []
+chat_app/engine.py:184: [hint_d] evaluations.append(ev["evaluation"])
+chat_app/engine.py:186: [hint_d] evaluations.append({
+chat_app/engine.py:195: [hint_d] self.evaluations = evaluations
+chat_app/engine.py:196: [hint_d] total = sum(e["punkte"] for e in evaluations)
+chat_app/engine.py:197: [hint_d] total_max = sum(e["max_punkte"] for e in evaluations)
+chat_app/engine.py:198: [hint_d] print(f"[Engine] Evaluation complete: {total}/{total_max}")
+chat_app/engine.py:201: [hint_d] "evaluations": evaluations,
+chat_app/engine.py:207: [hint_d] """Generate a PDF evaluation report.
+chat_app/engine.py:212: [hint_d] if not self.evaluations:
+chat_app/engine.py:213: [hint_d] return {"status": "error", "message": "No evaluations yet. Run evaluate_all first."}
+chat_app/engine.py:219: [hint_d] output_path = os.path.join(self.config.results_dir, f"evaluation_{ts}.pdf")
+chat_app/engine.py:224: [hint_d] evaluations=self.evaluations,
+chat_app/engine.py:229: [hint_d] total = sum(e["punkte"] for e in self.evaluations)
+chat_app/engine.py:230: [hint_d] total_max = sum(e["max_punkte"] for e in self.evaluations)
+chat_app/engine.py:258: [hint_d] prompt = build_evaluation_prompt(kriterium, max_punkte, anmerkung, erklaerung)
+chat_app/engine.py:278: [hint_d] evaluation = {
+chat_app/engine.py:287: [hint_d] return {"status": "ok", "evaluation": evaluation}
+chat_app/mcp_client.py:3: [MCP] Wraps the in-process FastMCP server with a synchronous interface
+chat_app/mcp_client.py:11: [MCP] from fastmcp import Client
+chat_app/mcp_client.py:15: [MCP] """Synchronous wrapper around fastmcp.Client for Streamlit.
+chat_app/mcp_client.py:17: [MCP] Uses an in-process connection to the FastMCP server,
+chat_app/mcp_client.py:21: [MCP] def __init__(self, mcp_server):
+chat_app/mcp_client.py:22: [MCP] """Initialize with a FastMCP server instance.
+chat_app/mcp_client.py:25: [MCP] mcp_server: The FastMCP server (from mcp_server.create_server()).
+chat_app/mcp_client.py:27: [MCP] self._server = mcp_server
+chat_app/mcp_client.py:45: [MCP] # fastmcp may return CallToolResult object or list of content blocks
+chat_app/mcp_server.py:1: [MCP,hint_d] """FastMCP server wrapping EvaluationEngine methods.
+chat_app/mcp_server.py:9: [MCP] from fastmcp import FastMCP
+chat_app/mcp_server.py:12: [hint_d] from chat_app.engine import EvaluationEngine
+chat_app/mcp_server.py:16: [hint_d] _engine: Optional[EvaluationEngine] = None
+chat_app/mcp_server.py:18: [MCP,hint_d] mcp = FastMCP("PortfolioEvaluation")
+chat_app/mcp_server.py:21: [MCP] def create_server(config: AppConfig, vlm: VLMBackend) -> FastMCP:
+chat_app/mcp_server.py:24: [hint_d] _engine = EvaluationEngine(config, vlm)
+chat_app/mcp_server.py:28: [hint_d] def get_engine() -> EvaluationEngine:
+chat_app/mcp_server.py:40: [MCP] @mcp.tool()
+chat_app/mcp_server.py:53: [MCP] @mcp.tool()
+chat_app/mcp_server.py:55: [hint_d] """Load checkliste PDF images for evaluation context.
+chat_app/mcp_server.py:66: [MCP] @mcp.tool()
+chat_app/mcp_server.py:74: [hint_d] Evaluation result with points, comment, page references, and quote.
+chat_app/mcp_server.py:79: [MCP] @mcp.tool()
+chat_app/mcp_server.py:84: [hint_d] All evaluation results with total score.
+chat_app/mcp_server.py:89: [MCP] @mcp.tool()
+chat_app/mcp_server.py:91: [hint_d] """Generate a PDF evaluation report.
+chat_app/pdf_report.py:1: [hint_d] """PDF report generation for portfolio evaluations.
+chat_app/pdf_report.py:26: [hint_d] evaluations: List[Dict],
+chat_app/pdf_report.py:30: [hint_d] """Create a PDF evaluation report with a formatted table.
+chat_app/pdf_report.py:34: [hint_d] total = sum(e["punkte"] for e in evaluations)
+chat_app/pdf_report.py:35: [hint_d] total_max = sum(e["max_punkte"] for e in evaluations)
+chat_app/pdf_report.py:38: [hint_d] pdf.set_auto_page_break(auto=True, margin=15)
+chat_app/pdf_report.py:105: [hint_d] for ev in evaluations:
+chat_app/prompts.py:1: [hint_d] """German prompt templates for portfolio evaluation."""
+chat_app/prompts.py:44: [hint_d] def build_evaluation_prompt(
+chat_app/prompts.py:50: [hint_d] """Build the evaluation prompt for a single criterion.
+evaluate_local.py:2: [hint_d] """Local all-in-one portfolio evaluation using ColPali + Qwen2-VL.
+evaluate_local.py:38: [hint_d] from chat_app.prompts import build_evaluation_prompt
+evaluate_local.py:164: [hint_d] # Qwen2-VL evaluation
+evaluate_local.py:166: [hint_d] def run_qwen2vl_evaluation(
+evaluate_local.py:173: [hint_d] Returns list of evaluation dicts with punkte, kommentar, seiten_referenzen, zitat.
+evaluate_local.py:176: [hint_d] print("Phase 2: Qwen2-VL Evaluation")
+evaluate_local.py:191: [hint_d] evaluations: List[Dict] = []
+evaluate_local.py:218: [hint_d] # Build evaluation prompt (reuses chat_app.prompts)
+evaluate_local.py:219: [hint_d] prompt = build_evaluation_prompt(kriterium, max_punkte, anmerkung, erklaerung)
+evaluate_local.py:262: [hint_d] evaluation = {
+evaluate_local.py:270: [hint_d] evaluations.append(evaluation)
+evaluate_local.py:278: [hint_d] return evaluations
+evaluate_local.py:286: [hint_d] description="Local portfolio evaluation with ColPali + Qwen2-VL (cluster GPU)"
+evaluate_local.py:306: [hint_d] help="Output PDF path (default: results/evaluation_<timestamp>.pdf)",
+evaluate_local.py:324: [hint_d] args.output = f"results/evaluation_{ts}.pdf"
+evaluate_local.py:327: [hint_d] print("  Local Portfolio Evaluation (ColPali + Qwen2-VL)")
+evaluate_local.py:351: [hint_d] # Phase 2: Qwen2-VL evaluation
+evaluate_local.py:352: [hint_d] evaluations = run_qwen2vl_evaluation(criteria, hits_map, checkliste_images)
+evaluate_local.py:359: [hint_d] evaluations=evaluations,
+evaluate_local.py:365: [hint_d] total = sum(e["punkte"] for e in evaluations)
+evaluate_local.py:366: [hint_d] total_max = sum(e["max_punkte"] for e in evaluations)
+evaluate_portfolio.py:3: [hint_d] Portfolio Evaluation Agent
+evaluate_portfolio.py:9: [hint_d] 2. Extract evaluation criteria from Checkliste via VLM
+evaluate_portfolio.py:25: [hint_d] --output results/evaluation.pdf
+evaluate_portfolio.py:129: [hint_d] # EvaluationAgent
+evaluate_portfolio.py:131: [hint_d] class EvaluationAgent:
+evaluate_portfolio.py:132: [hint_d] """End-to-end portfolio evaluation against a checklist."""
+evaluate_portfolio.py:232: [hint_d] """Use VLM to extract evaluation criteria from the Checkliste."""
+evaluate_portfolio.py:329: [hint_d] evaluations: List[Dict] = []
+evaluate_portfolio.py:350: [hint_d] # Build evaluation prompt with extracted guidance
+evaluate_portfolio.py:409: [hint_d] evaluations.append({
+evaluate_portfolio.py:417: [hint_d] return evaluations
+evaluate_portfolio.py:430: [hint_d] evaluations: List[Dict], output_path: str, portfolio_name: str
+evaluate_portfolio.py:432: [hint_d] """Create a PDF evaluation report with a formatted table."""
+evaluate_portfolio.py:433: [hint_d] total = sum(e["punkte"] for e in evaluations)
+evaluate_portfolio.py:434: [hint_d] total_max = sum(e["max_punkte"] for e in evaluations)
+evaluate_portfolio.py:436: [hint_d] fmt = EvaluationAgent._format_pts
+evaluate_portfolio.py:439: [hint_d] pdf.set_auto_page_break(auto=True, margin=15)
+evaluate_portfolio.py:503: [hint_d] for ev in evaluations:
+evaluate_portfolio.py:554: [hint_d] """Execute the full evaluation pipeline."""
+evaluate_portfolio.py:556: [hint_d] print("  Portfolio Evaluation Agent")
+evaluate_portfolio.py:582: [hint_d] evaluations = self._phase4_evaluate(criteria, hits_map, cl_imgs)
+evaluate_portfolio.py:588: [hint_d] self._make_pdf(evaluations, output_path, portfolio_path)
+evaluate_portfolio.py:591: [hint_d] total = sum(e["punkte"] for e in evaluations)
+evaluate_portfolio.py:592: [hint_d] total_max = sum(e["max_punkte"] for e in evaluations)
+evaluate_portfolio.py:598: [hint_d] return evaluations
+evaluate_portfolio.py:618: [hint_d] help="Output PDF path (default: results/evaluation_<timestamp>.pdf)",
+evaluate_portfolio.py:632: [hint_d] args.output = f"results/evaluation_{ts}.pdf"
+evaluate_portfolio.py:634: [hint_d] agent = EvaluationAgent()
+export_bundle.py:5: [hint_d] app can load for evaluation via Groq API.
+run_visual_rag.py:147: [hint_d] # Optimized German prompt for portfolio evaluation

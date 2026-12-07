@@ -1,0 +1,600 @@
+install.sh:14: [hint_d] #   MIMIR_SKIP_EXTENSION=1 ./install.sh    # Python only
+install.sh:52: [hint_d] export UV_PYTHON_INSTALL_DIR="$state_home/pythons" UV_PYTHON_INSTALL_BIN=0 \
+install.sh:166: [hint_d] echo "==> Skipping VS Code extension (MIMIR_SKIP_EXTENSION=1)"
+mimir/client/agent_core.py:10: [MCP] from mcp import ClientSession
+mimir/client/agent_core.py:12: [hint_c] from .guardrails.policy.approval import ApprovalManager, denial_kind
+mimir/client/agent_core.py:44: [hint_b] fallbacks,
+mimir/client/agent_core.py:148: [hint_c] # down explicitly (approvals, scratchpad, todo file, run channels); the server
+mimir/client/agent_core.py:151: [hint_d] # None for the ends that have no session: the CLI, the benchmark runner, tests.
+mimir/client/agent_core.py:203: [hint_c] # for classification that the policy/approval/execution layers consult.
+mimir/client/agent_core.py:205: [hint_c] # Use default non_batch_tools for immediate approval of execution/compilation tools
+mimir/client/agent_core.py:208: [hint_c] self.approvals = ApprovalManager(session_id=session_id)
+mimir/client/agent_core.py:209: [hint_c] self.session_approved_scopes = self.approvals.approved_scopes
+mimir/client/agent_core.py:324: [hint_c] self.approvals.batch_mode = enabled
+mimir/client/agent_core.py:326: [hint_c] def set_approval_mode(self, mode: str) -> None:
+mimir/client/agent_core.py:327: [hint_c] """Set how much of the approval flow the user still answers by hand.
+mimir/client/agent_core.py:331: [hint_c] ``ApprovalManager.approval_mode`` for what an auto mode does and does not lift.
+mimir/client/agent_core.py:334: [hint_c] if normalized not in self.approvals.APPROVAL_MODES:
+mimir/client/agent_core.py:336: [hint_c] "Invalid approval mode. Use 'manual', 'auto' or 'auto_all'.")
+mimir/client/agent_core.py:337: [hint_c] self.approvals.approval_mode = normalized
+mimir/client/agent_core.py:422: [hint_c] def approval_scope(self, tool_name: str, arguments: dict) -> str:
+mimir/client/agent_core.py:423: [hint_c] """The normalised approval scope for this call ("" if it cannot be derived).
+mimir/client/agent_core.py:431: [hint_c] return self.approvals._approval_scope(
+mimir/client/agent_core.py:448: [hint_c] append-only and keyed by approval scope: it is what the escalation ladder
+mimir/client/agent_core.py:454: [hint_b,hint_c] fallback_tools = list(self.approvals.fallback_suggestions(tool_name))
+mimir/client/agent_core.py:455: [hint_c] scope = self.approval_scope(tool_name, arguments)
+mimir/client/agent_core.py:460: [hint_b] "fallback_tools": fallback_tools,
+mimir/client/agent_core.py:516: [hint_d] agent with no session of its own (CLI, benchmark runner) passes None and resolves
+mimir/client/agent_core.py:545: [hint_c] sensitive_tools=self.approvals.sensitive_tools,
+mimir/client/agent_core.py:570: [hint_c] evicted so the policy does not falsely treat them as already-confirmed reads.
+mimir/client/agent_core.py:661: [hint_c] def _request_tool_approval(self, tool_name: str, arguments: dict, max_attempts: int = 3) -> tuple[bool, str]:
+mimir/client/agent_core.py:662: [hint_c] return self.approvals.request(
+mimir/client/agent_core.py:669: [hint_c] def _request_path_approval(
+mimir/client/agent_core.py:672: [hint_c] """Approve out-of-workspace access to *paths*. Returns (approved, always).
+mimir/client/agent_core.py:679: [hint_c] Front-ends override: the WebSocket worker routes this through the approval UI;
+mimir/client/agent_core.py:680: [hint_c] the headless runner auto-approves. Non-interactive stdin (EOF) fails closed.
+mimir/client/agent_core.py:713: [hint_c] giving up; ``None`` waits indefinitely (plan approval). Returns
+mimir/client/agent_core.py:731: [hint_c] """The tool result a refused approval puts back in front of the model.
+mimir/client/agent_core.py:744: [hint_c] scope = self.approval_scope(tool_name, arguments)
+mimir/client/agent_core.py:749: [hint_b,hint_c] fallback_tools = list(self.approvals.fallback_suggestions(tool_name))
+mimir/client/agent_core.py:771: [hint_c] "Never re-issue this action and never route around the approval gate."
+mimir/client/agent_core.py:773: [hint_b] if fallback_tools:
+mimir/client/agent_core.py:774: [hint_b] hint += " Safe alternatives available for (1): " + ", ".join(fallback_tools) + "."
+mimir/client/agent_core.py:819: [hint_c] """Seed the approval manager from the live, per-agent tool registry.
+mimir/client/agent_core.py:822: [hint_c] populated). The approval manager is constructed before any server connects,
+mimir/client/agent_core.py:823: [hint_b] so its sensitive/non-batch/fallback classification has to be (re)seeded here
+mimir/client/agent_core.py:827: [hint_c] ``session_approved_scopes`` aliases ``self.approvals.approved_scopes`` and
+mimir/client/agent_core.py:831: [hint_c] self.approvals.sensitive_tools.clear()
+mimir/client/agent_core.py:832: [hint_c] self.approvals.sensitive_tools.update(names_with_cap(SENSITIVE, self.tool_caps))
+mimir/client/agent_core.py:834: [hint_c] self.approvals.non_batch_tools.clear()
+mimir/client/agent_core.py:835: [hint_c] self.approvals.non_batch_tools.update(names_with_cap(NON_BATCH, self.tool_caps))
+mimir/client/agent_core.py:837: [hint_b,hint_c] self.approvals.fallback_tools.clear()
+mimir/client/agent_core.py:838: [hint_b,hint_c] self.approvals.fallback_tools.update(
+mimir/client/agent_core.py:839: [hint_b] {name: fallbacks(name, self.tool_caps)
+mimir/client/agent_core.py:840: [hint_b] for name in self.tool_caps if fallbacks(name, self.tool_caps)}
+mimir/client/agent_core.py:843: [hint_c] # Share the live registry so scope-narrowing, the confirm/URL sensitivity
+mimir/client/agent_core.py:847: [hint_c] self.approvals.tool_caps = self.tool_caps
+mimir/client/agent_core.py:958: [MCP] by the servers (each declares its caps via ``@mcp.tool(**tool_caps(...))``),
+mimir/client/config/constants.py:100: [hint_c] # for ever. Plan approval keeps no wall: reading a plan legitimately takes longer than
+mimir/client/config/constants.py:263: [hint_c] # route" forever. Counted per query, per approval scope (the same normalised token
+mimir/client/config/constants.py:297: [hint_d] # while running many benchmarks) is still recognised as multi-step.
+mimir/client/config/constants.py:336: [hint_b] # Per-file ceiling for the no-git fallback, which snapshots content in memory.
+mimir/client/config/constants.py:345: [hint_b] # Approximate chars-per-token for a rough token estimate. Used as the fallback
+mimir/client/config/constants.py:437: [hint_d] "math": "Safe math expression evaluation (evaluate).",
+mimir/client/config/constants.py:445: [slurm_ident] "hpc": "HPC helpers for Slurm scheduling and batch job submission.",
+mimir/client/config/constants.py:448: [hint_c] "env": "Install packages and create/delete Python environments (approval-gated).",
+mimir/client/config/constants.py:454: [hint_d] "proxy": "Proxy/surrogate registry, benchmarks, runs, and optimization loop.",
+mimir/client/config/models.py:13: [hint_c] # read-only commands. "plan" produces a checklist for approval; "ask" just answers.
+mimir/client/config/models.py:18: [hint_d] # engines behind it), anthropic/claude (hosted Claude API, for evaluation against
+mimir/client/config/models.py:97: [hint_b] # on the template's fallback instead of the rung the user picked. Any family whose
+mimir/client/config/models.py:171: [hint_c] safety, approval, write-policy or verification guards, which run at every level.
+mimir/client/config/models.py:192: [hint_b] profile. Unknown values fall back to "light".
+mimir/client/context/capabilities.py:7: [hint_b] dir-inspections, cacheable, which args carry paths, what fallbacks they have, etc.
+mimir/client/context/capabilities.py:12: [hint_b,hint_c] (argument roles, approval fallbacks, validation ordering, status label).  Every
+mimir/client/context/capabilities.py:17: [MCP] tools' capabilities via ``@mcp.tool(**tool_caps(...))`` and the client builds a
+mimir/client/context/capabilities.py:20: [hint_b] registry the helpers resolve to an *empty* one — there is no static fallback table.
+mimir/client/context/capabilities.py:86: [hint_c] # --- Approval & mode policy ------------------------------------------------
+mimir/client/context/capabilities.py:90: [hint_c] REVERSIBLE = "reversible"              # the client itself can undo it (approval snapshots + revert_last)
+mimir/client/context/capabilities.py:95: [hint_c] SENSITIVE = "sensitive"                # requires approval — DERIVED: reversibility != REVERSIBLE
+mimir/client/context/capabilities.py:108: [slurm_ident] CLUSTER_SUBMIT = "cluster_submit"      # expensive cluster launch (Slurm submit / batch run)
+mimir/client/context/capabilities.py:141: [hint_b] fallbacks: tuple[str, ...] = ()
+mimir/client/context/capabilities.py:143: [hint_c] # Session-approval scope narrowing: {"args": [...], "kind": "<kind>", "noun": ...}.
+mimir/client/context/capabilities.py:147: [hint_c] # One-line risk sentence shown in the approval prompt (registry-driven describe_risk).
+mimir/client/context/capabilities.py:149: [hint_c] # Pre-write diff preview: {"kind": "<edit shape>", "args": [...]}. Declares the
+mimir/client/context/capabilities.py:152: [hint_c] # None -> not previewable (normal approval flow).
+mimir/client/context/capabilities.py:153: [hint_c] preview: dict[str, Any] | None = None
+mimir/client/context/capabilities.py:193: [hint_b] The fallback for a tool that declares no ``reversibility`` — a third-party server,
+mimir/client/context/capabilities.py:195: [hint_c] result, this doubles as the approval-gating default, so it has to distinguish
+mimir/client/context/capabilities.py:197: [hint_c] would gate every read tool in the catalog behind an approval prompt.
+mimir/client/context/capabilities.py:201: [hint_c] because the client *itself* holds the undo: the approval manager snapshots the file
+mimir/client/context/capabilities.py:241: [hint_c] approval = desc.get("approval", {}) or {}
+mimir/client/context/capabilities.py:245: [hint_c] reversibility = approval.get("reversibility")
+mimir/client/context/capabilities.py:250: [hint_c] reversibility = RECOVERABLE if approval.get("sensitive") else _derive_reversibility(caps)
+mimir/client/context/capabilities.py:253: [hint_c] if approval.get("non_batch"):
+mimir/client/context/capabilities.py:260: [hint_c] preview = desc.get("preview")
+mimir/client/context/capabilities.py:261: [hint_c] preview = dict(preview) if isinstance(preview, dict) else None
+mimir/client/context/capabilities.py:268: [hint_b,hint_c] fallbacks=tuple(approval.get("fallbacks", []) or ()),
+mimir/client/context/capabilities.py:272: [hint_c] preview=preview,
+mimir/client/context/capabilities.py:348: [hint_b] # one (everything unclassified). There is no static fallback table.
+mimir/client/context/capabilities.py:436: [hint_b] def fallbacks(name: str, registry: dict[str, ToolCaps] | None = None) -> tuple[str, ...]:
+mimir/client/context/capabilities.py:438: [hint_b] return c.fallbacks if c else ()
+mimir/client/context/capabilities.py:459: [hint_b] """Render a tool's status label template, or ``None`` to fall back to the table.
+mimir/client/context/capabilities.py:488: [hint_c] """The session-approval scope-narrowing spec declared for ``name``, or ``None``.
+mimir/client/context/capabilities.py:490: [hint_c] Lets the approval manager narrow an "always" approval by a tool-declared key
+mimir/client/context/capabilities.py:499: [hint_c] """The per-tool risk sentence declared for ``name`` (approval prompt), or ``None``."""
+mimir/client/context/capabilities.py:514: [hint_c] def preview_spec(name: str, registry: dict[str, ToolCaps] | None = None) -> dict[str, Any] | None:
+mimir/client/context/capabilities.py:515: [hint_c] """The pre-write diff-preview spec declared for ``name``, or ``None``.
+mimir/client/context/capabilities.py:517: [hint_c] A non-None spec is also the signal that the tool is a previewable file
+mimir/client/context/capabilities.py:518: [hint_c] mutation: the WS UI auto-approves such calls (they are batch-reviewed and
+mimir/client/context/capabilities.py:522: [hint_c] return c.preview if c else None
+mimir/client/context/capabilities.py:535: [MCP] ``@mcp.tool(**tool_caps(...))``.  Surfacing it is the silent-drift signal the
+mimir/client/context/capabilities.py:560: [hint_b] "fallbacks",
+mimir/client/context/execution_context.py:37: [hint_c] denied_tool_calls: list[dict[str, Any]]         # tool calls blocked by policy/approval (denial nudge + finalization)
+mimir/client/context/execution_context.py:38: [hint_c] denial_history: list[dict[str, Any]]            # append-only refusal log keyed by approval scope; drives the escalation ladder (never cleared, unlike denied_tool_calls)
+mimir/client/context/execution_context.py:42: [hint_c] cross_file_grep_old_text: str | None            # old_text of a confirmed workspace-wide replace, seeding the cross-file completeness check
+mimir/client/context/execution_context.py:432: [hint_c] #   policy/engine + agent_core (approval)  denied_tool_calls, denial_history          state_machine (blocking denials),
+mimir/client/context/resource_context.py:242: [hint_c] labels to print an attach confirmation while storing the *raw* text in history.
+mimir/client/context/signals.py:25: [hint_d] "benchmark", "profile", "profiling",
+mimir/client/context/signals.py:32: [slurm_ident] "slurm", "hpc", "cluster", "compiler", "scaling", "performance", "perf",
+mimir/client/context/signals.py:59: [hint_d] # (optimize, benchmark, parallelize) do touch code, so QUERY_HPC_SIGNALS is in.
+mimir/client/event_sink.py:34: [hint_b] A sink that raises must never break the agent loop, so failures fall back to
+mimir/client/extensions/servers.py:5: [hint_c] with a bundled (core) server is skipped so the core — files/bash/approval/etc. —
+mimir/client/guardrails/__init__.py:11: [hint_c] (engine/write/gates/approval + bash_classify/readonly_exempt
+mimir/client/guardrails/nudges/messages.py:67: [hint_c] "That action has been refused repeatedly and you will not be asked to approve it again. Stop "
+mimir/client/guardrails/nudges/messages.py:140: [hint_b] fallback_tools = item.get("fallback_tools", [])
+mimir/client/guardrails/nudges/messages.py:141: [hint_b] if fallback_tools:
+mimir/client/guardrails/nudges/messages.py:142: [hint_b] fragments.append(f"{tool_name}: try {', '.join(fallback_tools[:3])}")
+mimir/client/guardrails/nudges/messages.py:193: [hint_c] preview = "\n".join(f"- {src}  →  {test}" for src, test in untested[:3])
+mimir/client/guardrails/nudges/messages.py:197: [hint_c] + preview
+mimir/client/guardrails/nudges/messages.py:222: [hint_c] preview = "\n".join(f"- {p}" for p in paths[:5])
+mimir/client/guardrails/nudges/messages.py:227: [hint_c] + preview
+mimir/client/guardrails/nudges/messages.py:249: [hint_c] preview = "\n".join(f"- {it['text']}" for it in unchecked[:5])
+mimir/client/guardrails/nudges/messages.py:253: [hint_c] + preview
+mimir/client/guardrails/nudges/messages.py:273: [hint_c] "If none resolves it, you may (with the user's approval) install the module into a suitable "
+mimir/client/guardrails/nudges/plugins.py:6: [hint_c] application register **additional** nudges on top — e.g. an "confirm this action is
+mimir/client/guardrails/nudges/plugins.py:24: [hint_c] render=lambda agent, ec: "Before any sensitive action, confirm it is authorized.",
+mimir/client/guardrails/observations.py:120: [hint_c] # ``edit_sig`` arg-role), each part trimmed to a 64-char preview. Tools declaring no
+mimir/client/guardrails/observations.py:121: [hint_b] # edit_sig role fall back to a full-arguments signature.
+mimir/client/guardrails/observations.py:284: [hint_c] # A confirmed replacement (only the workspace-wide replacer takes confirm=True among
+mimir/client/guardrails/observations.py:286: [hint_c] if arguments.get("confirm"):
+mimir/client/guardrails/observations.py:429: [hint_c] itself is a separate, user-approved action.
+mimir/client/guardrails/observations.py:650: [hint_d] optimisation loop that edits a single file but runs many benchmarks/evals — is
+mimir/client/guardrails/observations.py:1149: [hint_d] benchmark credit every file edited beforehand.
+mimir/client/guardrails/policy/__init__.py:1: [hint_c] from .approval import ApprovalManager
+mimir/client/guardrails/policy/__init__.py:3: [hint_d] PolicyEvaluation,
+mimir/client/guardrails/policy/__init__.py:8: [hint_c] "ApprovalManager",
+mimir/client/guardrails/policy/__init__.py:9: [hint_d] "PolicyEvaluation",
+mimir/client/guardrails/policy/approval.py:45: [hint_c] # "always" approval. They are keyed by a generic `kind` string a tool declares
+mimir/client/guardrails/policy/approval.py:123: [hint_c] # Every approval front-end already returns a human-readable note beside its verdict
+mimir/client/guardrails/policy/approval.py:137: [hint_c] # The request-``_meta`` key under which the client sends its approval mode with every
+mimir/client/guardrails/policy/approval.py:139: [hint_c] APPROVAL_MODE_META: str = "mimir/approval_mode"
+mimir/client/guardrails/policy/approval.py:141: [hint_c] # The note an unattended agent (a sub-agent) gives when its approval mode does not
+mimir/client/guardrails/policy/approval.py:143: [hint_c] MODE_DENIED_NOTE: str = "not allowed by the approval mode"
+mimir/client/guardrails/policy/approval.py:150: [hint_c] "denied after invalid approval responses": DENIAL_INVALID_RESPONSE,
+mimir/client/guardrails/policy/approval.py:151: [hint_c] "path outside the workspace was not approved": DENIAL_PATH,
+mimir/client/guardrails/policy/approval.py:158: [hint_c] """Map an approval front-end's refusal note to a stable kind token."""
+mimir/client/guardrails/policy/approval.py:166: [hint_c] This is intentionally *not* a mutable set. It reflects the ApprovalManager
+mimir/client/guardrails/policy/approval.py:168: [hint_c] reintroducing legacy `approved_tools`.
+mimir/client/guardrails/policy/approval.py:171: [hint_c] def __init__(self, manager: "ApprovalManager"):
+mimir/client/guardrails/policy/approval.py:189: [hint_c] class ApprovalManager:
+mimir/client/guardrails/policy/approval.py:193: [hint_b] fallback_tools: dict[str, tuple[str, ...]] | None = None,
+mimir/client/guardrails/policy/approval.py:202: [hint_b] # Classification (sensitive / non-batch / fallback) plus scope-narrowing and
+mimir/client/guardrails/policy/approval.py:207: [hint_b] self.fallback_tools = dict(fallback_tools or {})
+mimir/client/guardrails/policy/approval.py:210: [hint_c] # the confirm/URL sensitivity gates, and risk notes — read so approval logic
+mimir/client/guardrails/policy/approval.py:214: [hint_c] # Single source of truth for session approvals.
+mimir/client/guardrails/policy/approval.py:219: [hint_c] self.approved_scopes: set[str] = set()
+mimir/client/guardrails/policy/approval.py:221: [hint_c] # Out-of-workspace access approved this session. ``_allowed_paths`` is the
+mimir/client/guardrails/policy/approval.py:223: [hint_c] # read per call; the ``path:<abspath>`` tokens in ``approved_scopes`` mark
+mimir/client/guardrails/policy/approval.py:227: [hint_c] # How much of the approval flow the user still answers by hand. Session
+mimir/client/guardrails/policy/approval.py:238: [hint_c] self.approval_mode: str = "manual"
+mimir/client/guardrails/policy/approval.py:246: [hint_c] # Batch-approval state
+mimir/client/guardrails/policy/approval.py:261: [hint_c] APPROVAL_MODES: tuple[str, ...] = ("manual", "auto", "auto_all")
+mimir/client/guardrails/policy/approval.py:265: [hint_c] return self.approval_mode in ("auto", "auto_all")
+mimir/client/guardrails/policy/approval.py:269: [hint_c] return self.approval_mode == "auto_all"
+mimir/client/guardrails/policy/approval.py:278: [hint_c] # Confirm-gated tools (a `confirm_gate` arg-role) are dry-run/preview when the
+mimir/client/guardrails/policy/approval.py:284: [hint_c] gate = arg_role(tool_name, "confirm_gate", self.tool_caps)
+mimir/client/guardrails/policy/approval.py:316: [hint_c] A binary "approval required" spent the same friction on a file the client can
+mimir/client/guardrails/policy/approval.py:317: [slurm_ident] restore and on a Slurm submission burning allocation hours. Naming the level
+mimir/client/guardrails/policy/approval.py:328: [hint_b] def fallback_suggestions(self, tool_name: str) -> tuple[str, ...]:
+mimir/client/guardrails/policy/approval.py:329: [hint_b] return self.fallback_tools.get(tool_name, tuple())
+mimir/client/guardrails/policy/approval.py:332: [hint_c] # Public approval API (new, explicit, non-legacy)
+mimir/client/guardrails/policy/approval.py:355: [hint_c] self.approved_scopes.add(scope)
+mimir/client/guardrails/policy/approval.py:368: [hint_c] self.approved_scopes.discard(wildcard)
+mimir/client/guardrails/policy/approval.py:370: [hint_c] for scope in self.approved_scopes:
+mimir/client/guardrails/policy/approval.py:381: [hint_c] self.approved_scopes.discard(scope)
+mimir/client/guardrails/policy/approval.py:385: [hint_c] to_remove = [scope for scope in self.approved_scopes if scope == base or scope.startswith(base + ":")]
+mimir/client/guardrails/policy/approval.py:387: [hint_c] self.approved_scopes.discard(scope)
+mimir/client/guardrails/policy/approval.py:395: [hint_c] for scope in self.approved_scopes:
+mimir/client/guardrails/policy/approval.py:408: [hint_c] # Approval scope helpers
+mimir/client/guardrails/policy/approval.py:416: [hint_b] declares no scope spec (or an unknown kind) — callers fall back to the coarse
+mimir/client/guardrails/policy/approval.py:430: [hint_c] def _approval_scope(self, tool_name: str, server_name: str, arguments: dict) -> str:
+mimir/client/guardrails/policy/approval.py:432: [hint_c] Return the session-approval scope for this tool call.
+mimir/client/guardrails/policy/approval.py:436: [hint_c] package set) so a single approval doesn't blanket every future call.
+mimir/client/guardrails/policy/approval.py:442: [hint_c] def _is_scope_approved(self, tool_name: str, server_name: str, scope: str) -> bool:
+mimir/client/guardrails/policy/approval.py:444: [hint_c] Approval resolution order:
+mimir/client/guardrails/policy/approval.py:449: [hint_c] if scope in self.approved_scopes:
+mimir/client/guardrails/policy/approval.py:453: [hint_c] if base in self.approved_scopes:
+mimir/client/guardrails/policy/approval.py:457: [hint_c] if wildcard in self.approved_scopes:
+mimir/client/guardrails/policy/approval.py:463: [hint_c] # Out-of-workspace path approvals (session-scoped)
+mimir/client/guardrails/policy/approval.py:471: [hint_c] def is_path_approved(self, abspath: str) -> bool:
+mimir/client/guardrails/policy/approval.py:476: [hint_c] directory is approved the server already allows everything under it and a
+mimir/client/guardrails/policy/approval.py:480: [hint_c] for scope in self.approved_scopes:
+mimir/client/guardrails/policy/approval.py:489: [hint_c] """Record an approved out-of-workspace path and mirror it to the sidecar.
+mimir/client/guardrails/policy/approval.py:498: [hint_c] self.approved_scopes.add(self._path_scope_token(real))
+mimir/client/guardrails/policy/approval.py:508: [hint_c] self.approved_scopes = {s for s in self.approved_scopes if not s.startswith("path:")}
+mimir/client/guardrails/policy/approval.py:511: [hint_c] def approved_paths_file(self) -> str:
+mimir/client/guardrails/policy/approval.py:514: [hint_c] ``<STATE_DIR>/sessions/<sid>/approved_paths.json`` — from ``self.session_id``, not
+mimir/client/guardrails/policy/approval.py:520: [hint_d] back to the state-dir root when nothing wrote one (the CLI, the benchmark runner,
+mimir/client/guardrails/policy/approval.py:527: [hint_c] session_state_dir(STATE_DIR, self.session_id), "approved_paths.json"
+mimir/client/guardrails/policy/approval.py:533: [hint_c] path = self.approved_paths_file()
+mimir/client/guardrails/policy/approval.py:542: [hint_c] def _approval_scope_label(self, tool_name: str, server_name: str, arguments: dict) -> str:
+mimir/client/guardrails/policy/approval.py:543: [hint_c] """Human-readable description of what 'always' will approve.
+mimir/client/guardrails/policy/approval.py:545: [hint_c] Driven by the same scope spec as ``_approval_scope``: ``<phrase> (<token>)``
+mimir/client/guardrails/policy/approval.py:556: [hint_c] # Batch-approval helpers
+mimir/client/guardrails/policy/approval.py:624: [hint_c] """Show a combined diff of all batch edits and ask for a single approval.
+mimir/client/guardrails/policy/approval.py:648: [hint_c] preview = new_val[:120].replace("\n", "↵")
+mimir/client/guardrails/policy/approval.py:649: [hint_c] args_display["new_text"] = preview + ("…" if len(new_val) > 120 else "")
+mimir/client/guardrails/policy/approval.py:676: [hint_d] n=3,
+mimir/client/guardrails/policy/approval.py:681: [hint_c] # Single approval prompt
+mimir/client/guardrails/policy/approval.py:685: [hint_c] approved = choice in {"y", "yes"}
+mimir/client/guardrails/policy/approval.py:687: [hint_c] if not approved:
+mimir/client/guardrails/policy/approval.py:703: [hint_c] return approved
+mimir/client/guardrails/policy/approval.py:747: [hint_c] always_scope = self._approval_scope_label(tool_name, server_name, arguments)
+mimir/client/guardrails/policy/approval.py:749: [hint_c] f"\n🔑 Approval required\n"
+mimir/client/guardrails/policy/approval.py:753: [hint_c] f"Scope  : [a]lways will approve {always_scope} for this session\n"
+mimir/client/guardrails/policy/approval.py:772: [hint_c] # timeout budget this approval sits inside (see human_pause).
+mimir/client/guardrails/policy/approval.py:780: [hint_c] approved_batch = self.flush_pending_review(
+mimir/client/guardrails/policy/approval.py:784: [hint_c] if not approved_batch:
+mimir/client/guardrails/policy/approval.py:787: [hint_c] scope = self._approval_scope(tool_name, server_name, arguments)
+mimir/client/guardrails/policy/approval.py:788: [hint_c] if self._is_scope_approved(tool_name, server_name, scope):
+mimir/client/guardrails/policy/approval.py:789: [hint_c] return True, "approved for this session"
+mimir/client/guardrails/policy/approval.py:791: [hint_c] # In batch mode: auto-approve and queue for end-of-turn review,
+mimir/client/guardrails/policy/approval.py:802: [hint_c] return True, "approved once"
+mimir/client/guardrails/policy/approval.py:804: [hint_c] self.approved_scopes.add(scope)
+mimir/client/guardrails/policy/approval.py:805: [hint_c] return True, "approved for this session"
+mimir/client/guardrails/policy/approval.py:811: [hint_c] return False, "denied after invalid approval responses"
+mimir/client/guardrails/policy/bash_classify.py:5: [hint_c] the plan-mode/approval gate cannot see whether a call reads, searches, inspects,
+mimir/client/guardrails/policy/bash_classify.py:15: [hint_c] by plan mode and by the all-mode approval exemption.
+mimir/client/guardrails/policy/bash_classify.py:71: [hint_c] # approval-exempt, and owing a verdict like any other run.
+mimir/client/guardrails/policy/bash_classify.py:89: [hint_c] # Deliberately not a Kind: policy, plan mode and approval treat all four alike,
+mimir/client/guardrails/policy/bash_classify.py:460: [hint_c] auto-approved as read-only. A segment whose command is already a write or an
+mimir/client/guardrails/policy/bash_classify.py:532: [hint_c] - the approval layer, to waive the prompt for read-only bash in **any** mode.
+mimir/client/guardrails/policy/engine.py:21: [hint_c] # The exempt helper waives the approval prompt for side-effect-free discovery
+mimir/client/guardrails/policy/engine.py:24: [hint_c] from ..workflow import approval_is_settled
+mimir/client/guardrails/policy/engine.py:25: [hint_c] from .approval import MODE_DENIED_NOTE
+mimir/client/guardrails/policy/engine.py:36: [hint_d] class PolicyEvaluation:
+mimir/client/guardrails/policy/engine.py:83: [hint_c] """Ask the user to confirm or correct an ambiguous target path.
+mimir/client/guardrails/policy/engine.py:86: [hint_c] Returns the confirmed path if the user replies, or None to let the violation
+mimir/client/guardrails/policy/engine.py:102: [hint_c] prompt_parts = [f"\n⚠️  Policy check: {tool_name!r} on unconfirmed path '{path}'."]
+mimir/client/guardrails/policy/engine.py:214: [hint_c] if policy_stage == "approval":
+mimir/client/guardrails/policy/engine.py:215: [hint_c] # Not "…_or_approval": asking again is the one move a refusal rules out.
+mimir/client/guardrails/policy/engine.py:242: [hint_c] if policy_stage in {"write_policy", "approval"}:
+mimir/client/guardrails/policy/engine.py:276: [hint_d] ) -> PolicyEvaluation | None:
+mimir/client/guardrails/policy/engine.py:280: [hint_c] a fixed slot ("pre_mutation" or "pre_approval") and can only BLOCK (return a
+mimir/client/guardrails/policy/engine.py:283: [hint_d] ``PolicyEvaluation`` (with the violation enriched) so the caller just returns it.
+mimir/client/guardrails/policy/engine.py:296: [hint_d] return PolicyEvaluation(
+mimir/client/guardrails/policy/engine.py:316: [hint_d] ) -> PolicyEvaluation:
+mimir/client/guardrails/policy/engine.py:317: [hint_c] """Run registry/state/write/approval checks and return normalized execution inputs.
+mimir/client/guardrails/policy/engine.py:349: [hint_d] return PolicyEvaluation(
+mimir/client/guardrails/policy/engine.py:369: [hint_d] return PolicyEvaluation(
+mimir/client/guardrails/policy/engine.py:384: [hint_d] return PolicyEvaluation(
+mimir/client/guardrails/policy/engine.py:403: [hint_d] return PolicyEvaluation(
+mimir/client/guardrails/policy/engine.py:424: [hint_c] # but only when the path itself is unconfirmed (path confusion). Skip the prompt
+mimir/client/guardrails/policy/engine.py:428: [hint_c] path_already_confirmed = bool(write_path) and is_known_to_exist(
+mimir/client/guardrails/policy/engine.py:431: [hint_c] if "path" in write_policy_violation.lower() and not path_already_confirmed:
+mimir/client/guardrails/policy/engine.py:450: [hint_d] return PolicyEvaluation(
+mimir/client/guardrails/policy/engine.py:471: [hint_d] return PolicyEvaluation(
+mimir/client/guardrails/policy/engine.py:483: [hint_c] pre_approval_eval = _run_extra_checks(
+mimir/client/guardrails/policy/engine.py:484: [hint_c] extra_checks, "pre_approval", agent, normalized_tool_name, rewritten_arguments, normalized_context,
+mimir/client/guardrails/policy/engine.py:486: [hint_c] if pre_approval_eval is not None:
+mimir/client/guardrails/policy/engine.py:487: [hint_c] return pre_approval_eval
+mimir/client/guardrails/policy/engine.py:499: [hint_c] MODE_DENIED_NOTE if agent.approvals.unattended
+mimir/client/guardrails/policy/engine.py:500: [hint_c] else "path outside the workspace was not approved")
+mimir/client/guardrails/policy/engine.py:501: [hint_d] return PolicyEvaluation(
+mimir/client/guardrails/policy/engine.py:507: [hint_c] policy_stage="approval",
+mimir/client/guardrails/policy/engine.py:513: [hint_c] if (agent.approvals.is_sensitive(normalized_tool_name, rewritten_arguments)
+mimir/client/guardrails/policy/engine.py:516: [hint_c] if agent.approvals.unattended and not agent.approvals.auto_tools():
+mimir/client/guardrails/policy/engine.py:522: [hint_d] return PolicyEvaluation(
+mimir/client/guardrails/policy/engine.py:529: [hint_c] policy_stage="approval",
+mimir/client/guardrails/policy/engine.py:534: [hint_c] scope = agent.approval_scope(normalized_tool_name, rewritten_arguments)
+mimir/client/guardrails/policy/engine.py:540: [hint_c] if approval_is_settled(normalized_context or {}, scope):
+mimir/client/guardrails/policy/engine.py:542: [hint_c] approved = False
+mimir/client/guardrails/policy/engine.py:543: [hint_c] elif agent.approvals.auto_tools():
+mimir/client/guardrails/policy/engine.py:547: [hint_c] approved, note = True, "auto-approved (auto mode)"
+mimir/client/guardrails/policy/engine.py:549: [hint_c] approved, note = agent._request_tool_approval(normalized_tool_name, rewritten_arguments)
+mimir/client/guardrails/policy/engine.py:550: [hint_c] if not approved:
+mimir/client/guardrails/policy/engine.py:553: [hint_d] return PolicyEvaluation(
+mimir/client/guardrails/policy/engine.py:560: [hint_c] policy_stage="approval",
+mimir/client/guardrails/policy/engine.py:566: [hint_d] return PolicyEvaluation(
+mimir/client/guardrails/policy/gates.py:35: [hint_c] shorten_display_args, tool_arg_preview, tool_status_message,
+mimir/client/guardrails/policy/gates.py:41: [hint_c] preview = tool_arg_preview(tool_name, arguments or {})
+mimir/client/guardrails/policy/gates.py:43: [hint_c] return f"{status}: {preview}" if preview else status
+mimir/client/guardrails/policy/gates.py:52: [hint_c] agent.approvals.block_for_mode(describe_action(agent, tool_name, arguments), needs)
+mimir/client/guardrails/policy/gates.py:54: [hint_c] f"Not run: the approval mode is '{agent.approvals.approval_mode}', this action "
+mimir/client/guardrails/policy/gates.py:61: [hint_c] approval_mode=agent.approvals.approval_mode,
+mimir/client/guardrails/policy/gates.py:111: [hint_c] through the ordinary out-of-workspace prompt — approve it and the grant reaches
+mimir/client/guardrails/policy/gates.py:118: [hint_c] inside the workspace yields nothing — the approval for such a chain is decided
+mimir/client/guardrails/policy/gates.py:137: [hint_c] cannot read must not be auto-approved. Extraction cannot inherit that. A command
+mimir/client/guardrails/policy/gates.py:183: [hint_c] """Absolute target paths of this call outside the workspace and not yet approved.
+mimir/client/guardrails/policy/gates.py:189: [hint_c] the trusted roots (item 1) and already-approved paths are excluded.
+mimir/client/guardrails/policy/gates.py:232: [hint_c] if agent.approvals.is_path_approved(full):
+mimir/client/guardrails/policy/gates.py:256: [hint_c] Reuses the existing approval UI (allow / deny / always-for-these-paths, via the
+mimir/client/guardrails/policy/gates.py:257: [hint_c] agent's ``_request_path_approval`` hook). Runs before the sensitive/preview gate
+mimir/client/guardrails/policy/gates.py:258: [hint_c] so a previewable write cannot bypass it. Fail-closed: with no hook wired,
+mimir/client/guardrails/policy/gates.py:278: [hint_c] if agent.approvals.auto_paths():
+mimir/client/guardrails/policy/gates.py:280: [hint_c] agent.approvals.grant_path(abspath, always=False)
+mimir/client/guardrails/policy/gates.py:282: [hint_c] if agent.approvals.unattended:
+mimir/client/guardrails/policy/gates.py:284: [hint_c] prompt = getattr(agent, "_request_path_approval", None)
+mimir/client/guardrails/policy/gates.py:287: [hint_c] approved, always = prompt(targets, tool_name, arguments) if prompt else (False, False)
+mimir/client/guardrails/policy/gates.py:288: [hint_c] if not approved:
+mimir/client/guardrails/policy/gates.py:290: [hint_c] f"Access outside the workspace was not approved: {_name_paths(targets)}.",
+mimir/client/guardrails/policy/gates.py:291: [hint_c] hint=("These paths are outside the workspace root. Ask the user to approve "
+mimir/client/guardrails/policy/gates.py:296: [hint_c] agent.approvals.grant_path(abspath, always=always)
+mimir/client/guardrails/policy/gates.py:308: [slurm_ident] tool (Slurm allocation / batch run) consumes real cluster hours, so the call
+mimir/client/guardrails/policy/gates.py:326: [hint_c] approval prompt, which these irreversible tools always raise, is the protection
+mimir/client/guardrails/policy/gates.py:361: [SLURM] # uses — so a wrapper's own arguments (``timeout 300``, ``srun -n 4``, ``mpirun -np 8``)
+mimir/client/guardrails/policy/gates.py:379: [SLURM] (``env``/``timeout``/``srun``/``mpirun``… with their flags and values), then
+mimir/client/guardrails/policy/gates.py:461: [hint_b] receive only an execution_context — gets the pointer's own fallback, i.e. the
+mimir/client/guardrails/policy/plugins.py:4: [hint_c] cluster_submit → state_guard → write_policy → approval) is the fixed *core*. This module
+mimir/client/guardrails/policy/plugins.py:41: [hint_c] #   "pre_approval" — after the built-in write_policy gate, just before approval. Use for
+mimir/client/guardrails/policy/plugins.py:43: [hint_c] VALID_POLICY_STAGES = ("pre_mutation", "pre_approval")
+mimir/client/guardrails/policy/plugins.py:50: [hint_c] stage: str = "pre_approval"
+mimir/client/guardrails/policy/readonly_exempt.py:1: [hint_c] """Approval exemption for read-only invocations of the dual-use bash tool.
+mimir/client/guardrails/policy/readonly_exempt.py:4: [hint_c] approval. Side-effect-free discovery (``rg``/``ls``/``cat``/``sed`` without
+mimir/client/guardrails/policy/readonly_exempt.py:23: [hint_c] """True when a sensitive dual-use bash call is read-only and needs no approval.
+mimir/client/guardrails/policy/write.py:51: [hint_c] "Inspect the workspace structure first (list/search), then confirm the "
+mimir/client/guardrails/policy/write.py:81: [hint_c] "Confirm the exact target exists and inspect it (existence check, ranged "
+mimir/client/guardrails/verdict.py:62: [hint_b] The fallback stands — dropping the statement silently was the worse failure,
+mimir/client/guardrails/verdict.py:104: [hint_b] # the fallback then decided what happened next: harmless for `pass`, which falls
+mimir/client/guardrails/verdict.py:139: [hint_b] model answers by making it again, unchanged. The asymmetry survives the fallback,
+mimir/client/guardrails/verdict.py:140: [hint_b] because it is the direction that matters: ``fail``/``unknown`` fall back to every
+mimir/client/guardrails/workflow.py:47: [hint_c] # A refused approval is not a failure to report and not an instruction to re-ask.
+mimir/client/guardrails/workflow.py:53: [hint_c] #                         is never the same as getting past the approval gate.)
+mimir/client/guardrails/workflow.py:59: [hint_c] # cannot become a loop. Counting is per approval scope — the same normalised token
+mimir/client/guardrails/workflow.py:69: [hint_c] """How many times this approval scope has been refused this query."""
+mimir/client/guardrails/workflow.py:132: [hint_c] def approval_is_settled(execution_context: dict, scope: str) -> bool:
+mimir/client/guardrails/workflow.py:133: [hint_c] """True when raising an approval card for *scope* would re-ask an answered question.
+mimir/client/guardrails/workflow.py:695: [hint_c] # Plan-approval workflow nudges. After the user reviews a proposed plan they may
+mimir/client/guardrails/workflow.py:698: [hint_c] # in, then re-present for approval).
+mimir/client/guardrails/workflow.py:699: [hint_c] PLAN_APPROVED_EXECUTE = (
+mimir/client/guardrails/workflow.py:700: [hint_c] "The user has APPROVED your plan. You are now switching to agent mode to carry it out. "
+mimir/client/guardrails/workflow.py:704: [hint_c] "steps of the approved plan with the plan/todo tool, unless the task is small enough not to warrant one. "
+mimir/client/guardrails/workflow.py:707: [hint_c] "Then carry out the approved plan, making the necessary edits, running the relevant validations, "
+mimir/client/guardrails/workflow.py:711: [hint_c] "and say what you changed and why in your final answer. Ask for re-plan or re-approval when the "
+mimir/client/guardrails/workflow.py:712: [hint_c] "difference is large enough to change what the user approved."
+mimir/client/guardrails/workflow.py:851: [hint_c] f"The user has refused this repeatedly ({what}) and will not be asked to approve it "
+mimir/client/human_pause.py:3: [hint_c] A tool call's timeout budgets the *tool's own work*. An approval card, however, can
+mimir/client/integration/server_manager.py:14: [MCP] import mcp.types as types
+mimir/client/integration/server_manager.py:15: [MCP] from mcp import ClientSession, StdioServerParameters
+mimir/client/integration/server_manager.py:16: [MCP] from mcp.client.stdio import stdio_client
+mimir/client/integration/server_manager.py:154: [hint_b] deliberate act, and this is a fallback for the ones nobody got to.
+mimir/client/integration/server_manager.py:209: [hint_c] The wall belongs to this path and not to the handler itself: plan approval calls
+mimir/client/integration/server_manager.py:294: [hint_c] # (todo list, plans, approved paths, run channels, job dirs) then names its own
+mimir/client/integration/server_manager.py:296: [hint_b] # that have no session — the CLI, standalone runs, tests — which fall back to the
+mimir/client/integration/server_manager.py:327: [hint_b] # Derive the tool's semantics (capabilities, arg roles, fallbacks, label)
+mimir/client/prompt/system_prompt.py:62: [hint_c] "- NEVER bypass an approval gate, and never reach for a general shell to do what an "
+mimir/client/prompt/system_prompt.py:63: [hint_c] "approval-gated capability does.\n"
+mimir/client/prompt/system_prompt.py:64: [hint_c] "- A refused approval is an instruction, not an error. Weigh which one it is, in order: "
+mimir/client/prompt/system_prompt.py:74: [hint_d] "- In an optimization session, only a measurement taken through the sanctioned evaluation path "
+mimir/client/prompt/system_prompt.py:177: [hint_c] "- Confirm exact targets before any destructive operation (delete, overwrite).\n"
+mimir/client/prompt/system_prompt.py:354: [hint_c] "confirm how you should work. Do not write at the end of a task by default."
+mimir/client/prompt/system_prompt.py:378: [hint_b] "buys. Put the one you recommend FIRST — it is what you fall back to if nobody "
+mimir/client/prompt/system_prompt.py:705: [hint_c] f"Scratchpad (yours, outside the workspace, no approval needed): {_scratch_dir_for_prompt(session_id)}\n"
+mimir/client/prompt/system_prompt.py:717: [hint_c] "the user to approve one is asking them to decide something already decided. A file there "
+mimir/client/prompt/system_prompt.py:769: [hint_b] # Fallback: static list from plan output (todo server not registered).
+mimir/client/prompt/system_prompt.py:796: [hint_c] "this is the deliverable the user reads and approves. Do NOT reduce it to a bare list of "
+mimir/client/query_engine/agent_loop.py:44: [hint_b] def _live_thinking(agent: Any, fallback: bool) -> bool:
+mimir/client/query_engine/agent_loop.py:54: [hint_b] return fallback if val is None else bool(val)
+mimir/client/query_engine/agent_loop.py:187: [hint_b] measures the same list this builds; the fallback keeps the loop's lightweight
+mimir/client/query_engine/agent_loop.py:358: [hint_c] # Plan-approval choice labels. Shared with the user-question prompt so the loop
+mimir/client/query_engine/agent_loop.py:425: [hint_c] # (evidence → checklist → approval), so switching into it hands the run
+mimir/client/query_engine/agent_loop.py:552: [hint_c] # an empty answer, which is what a hand-off (plan approval → agent mode)
+mimir/client/query_engine/agent_loop.py:637: [hint_c] # Now prompt for approval if needed
+mimir/client/query_engine/agent_loop.py:638: [hint_c] if agent.approvals and hasattr(agent.approvals, "_pending_review") and agent.approvals._pending_review:
+mimir/client/query_engine/agent_loop.py:639: [hint_c] approved = agent.approvals.flush_pending_review()
+mimir/client/query_engine/agent_loop.py:640: [hint_c] confirm_msg = "Changes applied." if approved else "Changes reverted."
+mimir/client/query_engine/agent_loop.py:643: [hint_c] "content": confirm_msg
+mimir/client/query_engine/agent_loop.py:645: [hint_c] return answer + "\n" + confirm_msg
+mimir/client/query_engine/agent_loop.py:687: [hint_c] agent.approvals.flush_pending_review()
+mimir/client/query_engine/backends/anthropic_backend.py:4: [hint_d] for evaluation and comparison against the local vLLM/Ollama backends. Selected via
+mimir/client/query_engine/backends/anthropic_backend.py:45: [hint_b] # Fallback context windows by model-name substring, used only when the Models API
+mimir/client/query_engine/backends/anthropic_backend.py:47: [hint_b] _FALLBACK_WINDOWS: tuple[tuple[str, int], ...] = (
+mimir/client/query_engine/backends/anthropic_backend.py:203: [hint_b] for needle, win in _FALLBACK_WINDOWS:
+mimir/client/query_engine/backends/ollama_backend.py:46: [hint_b] # Fall back to any key ending in .context_length.
+mimir/client/query_engine/backends/ray_backend.py:53: [hint_b] """Ray Serve context window: what the router reports, else the fallback.
+mimir/client/query_engine/backends/ray_backend.py:58: [hint_b] ``MIMIR_RAY_MAX_MODEL_LEN`` is the fallback for the case detection cannot
+mimir/client/query_engine/backends/vllm_backend.py:536: [hint_b] ``MIMIR_VLLM_MAX_MODEL_LEN`` is the fallback for the case detection cannot
+mimir/client/query_engine/backends/vllm_backend.py:562: [hint_b] That fallback is not cached, and the history is recounted several times per
+mimir/client/query_engine/backends/vllm_backend.py:732: [hint_b] # answered 500, three identical retries deep, ~90s each. Fall back to the
+mimir/client/query_engine/background.py:26: [hint_c] Shape-driven (like the exec preview): a result payload carrying
+mimir/client/query_engine/background.py:31: [hint_c] Read through ``parse_tool_payload``, like the exec preview, because a result is an
+mimir/client/query_engine/background.py:163: [hint_b] fall back to ``_await_background_job``. Returning only the text is what let a
+mimir/client/query_engine/deferral.py:3: [hint_c] A turn parks on a person: a tool approval, a clarification, a plan awaiting a
+mimir/client/query_engine/deferral.py:16: [hint_c] ``tool_call_id``) or ``"plan_decision"`` (the plan loop's approval question, which is
+mimir/client/query_engine/dispatch.py:32: [hint_c] from ..tool_execution.exec_preview import exec_input_preview, extract_exec_preview
+mimir/client/query_engine/dispatch.py:33: [hint_c] from ..tool_execution.math_preview import extract_math_preview
+mimir/client/query_engine/dispatch.py:37: [hint_c] tool_arg_preview,
+mimir/client/query_engine/dispatch.py:65: [hint_c] The approval prompt is raised from inside the tool call, so a plain ``wait_for``
+mimir/client/query_engine/dispatch.py:66: [hint_c] charged the user's thinking time to the tool's budget: a command approved after
+mimir/client/query_engine/dispatch.py:246: [hint_b] # string is what the user sees, so a rename there must not silently fall back.
+mimir/client/query_engine/dispatch.py:353: [hint_b] # fallback for tools that declare none.
+mimir/client/query_engine/dispatch.py:356: [hint_c] # buries the only token the user is scanning for. Approval prompts keep the
+mimir/client/query_engine/dispatch.py:364: [hint_c] row_label, tool_arg_preview(display_name, row_args))
+mimir/client/query_engine/dispatch.py:384: [hint_c] # preview can detect an exec by the shape of its payload, but at call time
+mimir/client/query_engine/dispatch.py:388: [hint_c] pending = exec_input_preview(args)
+mimir/client/query_engine/dispatch.py:399: [hint_c] # Time the user spends on an approval card is not time the tool spent
+mimir/client/query_engine/dispatch.py:401: [hint_c] # timeout budget (see _await_tool), so a command approved after two
+mimir/client/query_engine/dispatch.py:442: [hint_c] # per path so the approval card can show the whole batch as one diff, while
+mimir/client/query_engine/dispatch.py:452: [hint_c] agent.approvals.record_snapshot(path)
+mimir/client/query_engine/dispatch.py:465: [hint_c] # created), so an approval or question raised inside it names this call.
+mimir/client/query_engine/dispatch.py:534: [hint_c] ok, summary, extract_exec_preview(result, args),
+mimir/client/query_engine/dispatch.py:536: [hint_c] math_info=extract_math_preview(result) if ok else None,
+mimir/client/query_engine/dispatch.py:547: [hint_b] # fallback at all: it installs the hook unconditionally, so a
+mimir/client/query_engine/dispatch.py:557: [hint_c] # stdout to preview — settles as an ordinary success, and nothing
+mimir/client/query_engine/finalize.py:105: [hint_b] give. A caller must fall back rather than guess, which is the whole point of
+mimir/client/query_engine/history.py:50: [hint_b] Ollama-style calls carry no id at all, so the caller must fall back to positional
+mimir/client/query_engine/history.py:138: [hint_d] _COMPACTION_MARKER_SCAN = 3
+mimir/client/query_engine/history.py:336: [hint_b] elif any(p in content for p in protected_paths):  # legacy fallback
+mimir/client/query_engine/history.py:350: [hint_b] # The substring fallback covers untracked (carried-over) messages.
+mimir/client/query_engine/history.py:478: [hint_b] # Fallback: marker alone (or empty if even that is too big).
+mimir/client/query_engine/history.py:506: [hint_d] _STEP_NUM, _STEP_DEN = 3, 4    # one step's results, together, up to usable * 3/4
+mimir/client/query_engine/plan_loop.py:1: [hint_c] """Plan mode: gather read-only evidence, record a plan, get approval, execute.
+mimir/client/query_engine/plan_loop.py:4: [hint_c] PLAN_READONLY guards and a two-phase explore/draft gate; on approval it tail-calls
+mimir/client/query_engine/plan_loop.py:32: [hint_c] PLAN_APPROVED_EXECUTE,
+mimir/client/query_engine/plan_loop.py:56: [hint_c] # Once the plan is recorded the model owes a prose answer + the approval prompt, but
+mimir/client/query_engine/plan_loop.py:158: [hint_c] "header": "Plan approval",
+mimir/client/query_engine/plan_loop.py:292: [hint_c] emit({"type": "status", "text": "  ✔ Plan approved — switching to agent mode"})
+mimir/client/query_engine/plan_loop.py:310: [hint_c] messages.append({"role": "user", "content": PLAN_APPROVED_EXECUTE})
+mimir/client/query_engine/plan_loop.py:311: [hint_c] # Seamlessly continue in agent mode, executing the approved plan to
+mimir/client/query_engine/plan_loop.py:495: [hint_b] # Keep whatever prose the model emitted as a fallback answer.
+mimir/client/query_engine/plan_loop.py:502: [hint_c] # delivery + approval path. Not conditioned on prose having been emitted — a
+mimir/client/query_engine/plan_loop.py:522: [hint_c] # approve it, reject it, or request changes before doing any work.
+mimir/client/query_engine/plan_loop.py:547: [hint_c] # context until an approved plan handed the run to the agent loop, which then
+mimir/client/query_engine/readonly_guard.py:29: [hint_c] "the user has approved the plan, right before the work starts."
+mimir/client/query_engine/token_calibration.py:41: [hint_d] _VERSION = 1
+mimir/client/query_engine/toollist.py:124: [hint_c] user approves, at the start of the execution — so the tool declaring the
+mimir/client/query_engine/verification.py:201: [hint_c] preview = "; ".join(it["text"] for it in required[:2])
+mimir/client/query_engine/verification.py:203: [hint_c] rows.append(f"Checklist: **{_plural(len(required), 'step')} unchecked** — {preview}{more}")
+mimir/client/tool_execution/bash_effect.py:15: [hint_c] the basis of the approval exemption, so it is reused here rather than re-derived. A
+mimir/client/tool_execution/bash_effect.py:279: [hint_b] def _fallback_changes(probe: _Probe) -> list[tuple[str, int, int, list[str]]]:
+mimir/client/tool_execution/bash_effect.py:319: [hint_b] fallback = _fallback_changes(probe)
+mimir/client/tool_execution/bash_effect.py:320: [hint_b] for path, added, removed, added_lines in fallback[:BASH_EFFECT_MAX_FILES]:
+mimir/client/tool_execution/bash_effect.py:326: [hint_d] lineterm="", n=1)
+mimir/client/tool_execution/bash_effect.py:335: [hint_b] total = len(fallback)
+mimir/client/tool_execution/exec_preview.py:1: [hint_c] """Structured exec-output preview for command-like tool results.
+mimir/client/tool_execution/exec_preview.py:9: [hint_c] The extracted preview is attached to the ``tool_result`` event as an ``exec``
+mimir/client/tool_execution/exec_preview.py:59: [hint_c] Same key priority as the ``tool_call`` ``detail`` preview, but the full text:
+mimir/client/tool_execution/exec_preview.py:74: [hint_c] def exec_input_preview(arguments: dict | None) -> dict[str, Any] | None:
+mimir/client/tool_execution/exec_preview.py:81: [hint_c] result then replaces this preview with the complete one.
+mimir/client/tool_execution/exec_preview.py:93: [hint_c] def extract_exec_preview(result_text: str, arguments: dict | None) -> dict[str, Any] | None:
+mimir/client/tool_execution/exec_preview.py:99: [hint_c] printed by then; that one previews as ``running``, and the panel shows the output
+mimir/client/tool_execution/executor.py:11: [hint_c] from ..guardrails.policy.approval import APPROVAL_MODE_META
+mimir/client/tool_execution/executor.py:235: [hint_c] misplaced here and costs no approval. Capped at one per query: the observation is
+mimir/client/tool_execution/executor.py:437: [hint_c] the bookkeeping is skipped: the policy gates, the registry and the approval path
+mimir/client/tool_execution/executor.py:440: [hint_d] evaluation = evaluate_tool_preconditions(
+mimir/client/tool_execution/executor.py:446: [hint_d] if evaluation.violation is not None:
+mimir/client/tool_execution/executor.py:447: [hint_d] return evaluation.violation
+mimir/client/tool_execution/executor.py:449: [hint_d] tool_name = evaluation.tool_name
+mimir/client/tool_execution/executor.py:450: [hint_d] arguments = evaluation.arguments
+mimir/client/tool_execution/executor.py:451: [hint_d] execution_context = evaluation.execution_context
+mimir/client/tool_execution/executor.py:472: [hint_c] if agent.approvals.batch_mode:
+mimir/client/tool_execution/executor.py:477: [hint_c] agent.approvals.record_snapshot(path)
+mimir/client/tool_execution/executor.py:495: [hint_c] # The approval mode rides on every call for the same reason: a server that spawns
+mimir/client/tool_execution/executor.py:500: [hint_c] meta={APPROVAL_MODE_META: agent.approvals.approval_mode})
+mimir/client/tool_execution/math_preview.py:21: [hint_c] def extract_math_preview(result_text: str) -> dict[str, Any] | None:
+mimir/client/tool_execution/plugins.py:33: [hint_c] Running a command goes through the ordinary tool path, so the approval gate still
+mimir/client/tool_execution/tool_status_messages.py:21: [hint_c] Deliberately NOT used for approval prompts. When the user is being asked to
+mimir/client/tool_execution/tool_status_messages.py:42: [hint_b,hint_c] fallback is the same convention ``file_preview.build_preview_diffs`` and
+mimir/client/tool_execution/tool_status_messages.py:46: [hint_b] The fallback shortens only values that are absolute, since that is the whole of
+mimir/client/tool_execution/tool_status_messages.py:71: [hint_c] # ``tool_arg_preview``. Servers wanting exact wording declare a ``tool_caps(label=…)``
+mimir/client/tool_execution/tool_status_messages.py:72: [hint_b] # template, which ``label_for`` renders ahead of this fallback.
+mimir/client/tool_execution/tool_status_messages.py:128: [SLURM] "Submitting salloc"; ``slurm_partitions`` (no verb) → "Slurm
+mimir/client/tool_execution/tool_status_messages.py:162: [hint_c] def tool_arg_preview(name: str, args: dict) -> str:
+mimir/client/tool_execution/tool_status_messages.py:163: [hint_c] """Return a short, human-meaningful preview of a tool's key argument.
+mimir/client/tool_execution/tool_status_messages.py:197: [hint_b] # Fall back to a file basename.
+mimir/client/tool_execution/tool_status_messages.py:221: [hint_c] "approval":       "needs approval",
+mimir/client/tool_execution/tool_status_messages.py:308: [hint_c] # (approval/write_policy/…) and status="blocked" (state_guard).
+mimir/client/tool_execution/validation.py:162: [hint_c] # command would forfeit the approval exemption and prompt mid-validation, and the
+mimir/client/tool_execution/validation.py:178: [hint_c] in the execution context (i.e. a confirmed replace_all_in_file just ran).
+mimir/client/tool_execution/validation.py:182: [hint_c] approval and confined to the workspace. Gracefully no-ops if bash is
+mimir/client/ui/cli/chat_commands.py:16: [hint_c] _APPROVAL_VALUES: dict[str, str] = {
+mimir/client/ui/cli/chat_commands.py:20: [hint_c] _APPROVAL_LABELS: dict[str, str] = {
+mimir/client/ui/cli/chat_commands.py:34: [hint_c] approval_mode: str = "manual",
+mimir/client/ui/cli/chat_commands.py:45: [hint_c] set_approval_mode: Callable[[str], None] | None = None,
+mimir/client/ui/cli/chat_commands.py:52: [hint_c] approval_manager: Any | None = None,
+mimir/client/ui/cli/chat_commands.py:83: [hint_c] "  /mode plan    -> read-only exploration, then a plan you approve before any work\n"
+mimir/client/ui/cli/chat_commands.py:95: [hint_c] "  /batch on|off -> batch all write approvals until end of turn\n"
+mimir/client/ui/cli/chat_commands.py:96: [hint_c] "  /approvals manual|auto|all -> who answers the approval cards;\n"
+mimir/client/ui/cli/chat_commands.py:102: [hint_c] "  /trust <tool> -> auto-approve a sensitive tool for this session\n"
+mimir/client/ui/cli/chat_commands.py:103: [hint_c] "  /untrust <tool> -> remove session auto-approval for a tool\n"
+mimir/client/ui/cli/chat_commands.py:151: [hint_c] f"approvals: {_APPROVAL_LABELS.get(approval_mode, approval_mode)} | "
+mimir/client/ui/cli/chat_commands.py:192: [hint_c] return True, f"\nBatch approval mode turned {val}.\n"
+mimir/client/ui/cli/chat_commands.py:194: [hint_c] if cmd == "/approvals":
+mimir/client/ui/cli/chat_commands.py:197: [hint_c] f"\nApprovals are currently: {_APPROVAL_LABELS.get(approval_mode, approval_mode)}  "
+mimir/client/ui/cli/chat_commands.py:201: [hint_c] val = _APPROVAL_VALUES.get(parts[1].lower())
+mimir/client/ui/cli/chat_commands.py:203: [hint_c] return True, "\n❌ Usage: /approvals manual|auto|all\n"
+mimir/client/ui/cli/chat_commands.py:204: [hint_c] if set_approval_mode is not None:
+mimir/client/ui/cli/chat_commands.py:206: [hint_c] set_approval_mode(val)
+mimir/client/ui/cli/chat_commands.py:210: [hint_c] return True, "\nApprovals switched to: manual — every card comes back to you.\n"
+mimir/client/ui/cli/chat_commands.py:212: [hint_c] f"\n⚠ Approvals switched to: {_APPROVAL_LABELS[val]} — "
+mimir/client/ui/cli/chat_commands.py:275: [hint_c] return True, f"\n✅ '{parts[1]}' auto-approved for this session.\n"
+mimir/client/ui/cli/chat_commands.py:322: [hint_c] if approval_manager is None:
+mimir/client/ui/cli/chat_commands.py:323: [hint_c] return True, "\n❌ Undo is not available (no approval manager attached).\n"
+mimir/client/ui/cli/chat_commands.py:325: [hint_c] reverted = approval_manager.revert_last(output_fn=messages.append)
+mimir/client/ui/cli/chat_commands.py:379: [hint_c] `clear` is irreversible and takes no confirmation prompt here on purpose: it is typed
+mimir/client/ui/cli/chat_commands.py:450: [hint_c] agent, "proxy_manage", {"op": "clean", "name": name, "confirm": True})
+mimir/client/ui/cli/chat_commands.py:468: [hint_c] the approval/observation machinery exists to judge what the *model* asked for.
+mimir/client/ui/cli/chat_session.py:98: [hint_c] def _confirm_plan_execution() -> bool:
+mimir/client/ui/cli/chat_session.py:99: [hint_c] """Display pending plan steps and ask the user to confirm before executing."""
+mimir/client/ui/cli/chat_session.py:146: [hint_c] "/approvals manual|auto|all, /help\n"
+mimir/client/ui/cli/chat_session.py:208: [hint_c] batch_mode=agent.approvals.batch_mode,
+mimir/client/ui/cli/chat_session.py:211: [hint_c] approval_mode=agent.approvals.approval_mode,
+mimir/client/ui/cli/chat_session.py:222: [hint_c] set_approval_mode=agent.set_approval_mode,
+mimir/client/ui/cli/chat_session.py:223: [hint_c] trust_tool=agent.approvals.trust_tool,
+mimir/client/ui/cli/chat_session.py:224: [hint_c] untrust_tool=agent.approvals.untrust_tool,
+mimir/client/ui/cli/chat_session.py:225: [hint_c] trusted_tools=agent.approvals.trusted_tools_view(),
+mimir/client/ui/cli/chat_session.py:229: [hint_c] approval_manager=agent.approvals,
+mimir/client/ui/cli/chat_session.py:256: [hint_c] if not _confirm_plan_execution():
+mimir/client/ui/cli/main.py:73: [hint_b] # is worth less than the prompt, so fall back to a blocking read.
+mimir/client/ui/ws/_ws_runtime.py:54: [hint_b] Writes from unregistered threads fall back to the original stdout.
+mimir/client/ui/ws/file_preview.py:1: [hint_c] """Pre-write diff previews for file-mutating tool calls.
+mimir/client/ui/ws/file_preview.py:3: [hint_c] A tool that mutates a file declares a ``preview`` spec in its capability
+mimir/client/ui/ws/file_preview.py:8: [hint_c] Like approval scope kinds (``policy/approval.py``), the
+mimir/client/ui/ws/file_preview.py:10: [hint_c] a new tool (first-party or from a user extension server) gets previews by
+mimir/client/ui/ws/file_preview.py:22: [hint_c] from ...context.capabilities import ToolCaps, path_args, preview_spec
+mimir/client/ui/ws/file_preview.py:37: [hint_c] # Builders read ONLY the args the tool declared in its preview spec — no default
+mimir/client/ui/ws/file_preview.py:40: [hint_c] def _preview_content(old: str, arguments: dict, args: tuple[str, ...]) -> str | None:
+mimir/client/ui/ws/file_preview.py:47: [hint_c] def _preview_append(old: str, arguments: dict, args: tuple[str, ...]) -> str | None:
+mimir/client/ui/ws/file_preview.py:54: [hint_c] def _preview_replace(old: str, arguments: dict, args: tuple[str, ...]) -> str | None:
+mimir/client/ui/ws/file_preview.py:65: [hint_c] def _preview_replace_all(old: str, arguments: dict, args: tuple[str, ...]) -> str | None:
+mimir/client/ui/ws/file_preview.py:67: [hint_c] identifier boundaries; a plain replace is close enough for a preview card."""
+mimir/client/ui/ws/file_preview.py:77: [hint_c] def _preview_line_splice(old: str, arguments: dict, args: tuple[str, ...]) -> str | None:
+mimir/client/ui/ws/file_preview.py:95: [hint_c] def _preview_delete(old: str, arguments: dict, args: tuple[str, ...]) -> str | None:
+mimir/client/ui/ws/file_preview.py:101: [hint_c] _PREVIEW_KINDS: dict[str, Callable[[str, dict, tuple[str, ...]], str | None]] = {
+mimir/client/ui/ws/file_preview.py:102: [hint_c] "content": _preview_content,
+mimir/client/ui/ws/file_preview.py:103: [hint_c] "append": _preview_append,
+mimir/client/ui/ws/file_preview.py:104: [hint_c] "replace": _preview_replace,
+mimir/client/ui/ws/file_preview.py:105: [hint_c] "replace_all": _preview_replace_all,
+mimir/client/ui/ws/file_preview.py:106: [hint_c] "line_splice": _preview_line_splice,
+mimir/client/ui/ws/file_preview.py:107: [hint_c] "delete": _preview_delete,
+mimir/client/ui/ws/file_preview.py:111: [hint_c] def build_preview_diffs(
+mimir/client/ui/ws/file_preview.py:117: [hint_c] """Pre-write unified diff entries for a previewable file-mutation call.
+mimir/client/ui/ws/file_preview.py:123: [hint_c] Empty list when the tool declares no preview spec, the target path is
+mimir/client/ui/ws/file_preview.py:126: [hint_c] spec = preview_spec(tool_name, registry)
+mimir/client/ui/ws/file_preview.py:129: [hint_c] builder = _PREVIEW_KINDS.get(str(spec.get("kind") or ""))
+mimir/client/ui/ws/file_preview.py:133: [hint_b] # Declared path arg-role first; generic arg-name fallback otherwise (the same
+mimir/client/ui/ws/session_store.py:11: [hint_c] "preview": "first 80 chars of first user message",
+mimir/client/ui/ws/session_store.py:66: [hint_c] preview: str = ""
+mimir/client/ui/ws/session_store.py:81: [hint_c] preview: str = ""
+mimir/client/ui/ws/session_store.py:108: [hint_c] preview=self.preview,
+mimir/client/ui/ws/session_store.py:124: [hint_c] preview=data.get("preview", ""),
+mimir/client/ui/ws/session_store.py:174: [hint_c] preview=data.get("preview", ""),
+mimir/client/ui/ws/session_summary.py:27: [hint_d] SUMMARY_VERSION = 2
+mimir/client/ui/ws/session_summary.py:28: [hint_b] # Stamped on the query fallback (and matching the pre-summary default), so a
+mimir/client/ui/ws/session_summary.py:30: [hint_d] PROVISIONAL_VERSION = 0
+mimir/client/ui/ws/session_summary.py:33: [hint_b] # swallow the whole completion, leaving empty content and a fallback title.
+mimir/client/ui/ws/session_summary.py:98: [hint_b] def fallback_summary(display_messages: list[dict]) -> str:
+mimir/client/ui/ws/session_summary.py:117: [hint_b] return fallback_summary(display_messages), False
+mimir/client/ui/ws/session_summary.py:135: [hint_b] return fallback_summary(display_messages), False
+mimir/client/ui/ws/session_summary.py:144: [hint_b] return fallback_summary(display_messages), False
+mimir/client/ui/ws/ws_pool.py:454: [hint_c] ("approval_mode", "get_approval_mode", "set_approval_mode"),
+mimir/client/ui/ws/ws_server.py:5: [hint_c] own asyncio event loop so blocking approval prompts never freeze the WebSocket
+mimir/client/ui/ws/ws_server.py:29: [hint_c] # (plan approval → agent),
+mimir/client/ui/ws/ws_server.py:43: [hint_c] {"type": "approval",       "id": "...", "tool": "...", "server": "...",
+mimir/client/ui/ws/ws_server.py:101: [hint_c] "created_at": "...", "updated_at": "...", "preview": "...",
+mimir/client/ui/ws/ws_server.py:126: [hint_c] {"type": "approval_response", "id": "...", "session_id": "...",
+mimir/client/ui/ws/ws_server.py:134: [hint_c] # the user's approval on a call they never saw. An
+mimir/client/ui/ws/ws_session.py:70: [hint_c] _INTERACTION_EVENTS = frozenset({"approval", "user_question", "prompt_expired"})
+mimir/client/ui/ws/ws_session.py:192: [hint_d] self._submitted_len = 0
+mimir/client/ui/ws/ws_session.py:238: [hint_c] # make the conversation undeletable, and the second click is the confirmation.
+mimir/client/ui/ws/ws_session.py:386: [hint_c] A turn parks on a person: an approval, a clarification, a plan awaiting
+mimir/client/ui/ws/ws_session.py:387: [hint_c] approval. The agent blocks on that answer with no timeout — deliberately, so
+mimir/client/ui/ws/ws_session.py:453: [hint_d] self._submitted_len = 0
+mimir/client/ui/ws/ws_session.py:460: [hint_c] # truncating an approved-paths file would revoke grants its turn is writing under.
+mimir/client/ui/ws/ws_session.py:494: [hint_c] # Nothing is reset on a switch. Each conversation's approved paths are its own
+mimir/client/ui/ws/ws_session.py:723: [hint_c] session.preview = session.title[:80]
+mimir/client/ui/ws/ws_session.py:794: [hint_b] # (the query fallback) never counts as fresh, so it keeps retrying.
+mimir/client/ui/ws/ws_session.py:866: [hint_b] # exact numbers; the rest fall back to the heuristic.
+mimir/client/ui/ws/ws_session.py:1115: [hint_c] # The loop confirming what it took in is the only proof a steered
+mimir/client/ui/ws/ws_session.py:1198: [hint_c] "approval_response": "_handle_approval_response",
+mimir/client/ui/ws/ws_session.py:1234: [slurm_ident] compile, a Slurm batch or a proxy optimization, and the only thing this layer
+mimir/client/ui/ws/ws_session.py:1836: [hint_b] Compaction first, front-trim as the fallback, and both are real losses of
+mimir/client/ui/ws/ws_session.py:1936: [hint_c] # approval) reloads from disk instead of minting a blank session ID, which
+mimir/client/ui/ws/ws_session.py:2006: [hint_b] finished), fall back to the normal query path so the message isn't dropped.
+mimir/client/ui/ws/ws_session.py:2072: [hint_c] Nothing worker- or agent-side is touched: the confirmation the user sees is
+mimir/client/ui/ws/ws_session.py:2091: [hint_c] user's approval attached to a tool call they never saw, which is the worst failure
+mimir/client/ui/ws/ws_session.py:2108: [hint_c] async def _handle_approval_response(self, msg: dict) -> None:
+mimir/client/ui/ws/ws_session.py:2109: [hint_c] answer = {"choice": msg.get("choice", "n"), "approved_files": msg.get("approved_files")}
+mimir/client/ui/ws/ws_session.py:2114: [hint_c] worker.resolve_approval(answer["choice"], answer["approved_files"])
+mimir/client/ui/ws/ws_session.py:2165: [hint_c] self.worker._agent.approvals._file_snapshots.clear()
+mimir/client/ui/ws/ws_session.py:2166: [hint_c] self.worker._agent.approvals.forget_reviewed()
+mimir/client/ui/ws/ws_session.py:2173: [hint_c] approvals = self.worker._agent.approvals
+mimir/client/ui/ws/ws_session.py:2174: [hint_c] for path, original in list(approvals._file_snapshots.items()):
+mimir/client/ui/ws/ws_session.py:2177: [hint_c] approvals._file_snapshots.clear()
+mimir/client/ui/ws/ws_session.py:2178: [hint_c] approvals.forget_reviewed()
+mimir/client/ui/ws/ws_session.py:2193: [hint_c] approvals = self.worker._agent.approvals
+mimir/client/ui/ws/ws_session.py:2194: [hint_c] if approvals.reviewed_matches(path) is False:
+mimir/client/ui/ws/ws_session.py:2244: [hint_c] snapshots = self.worker._agent.approvals._file_snapshots
+mimir/client/ui/ws/ws_session.py:2251: [hint_c] self.worker._agent.approvals.forget_reviewed(key)
+mimir/client/ui/ws/ws_session.py:2259: [hint_c] snapshots = self.worker._agent.approvals._file_snapshots
+mimir/client/ui/ws/ws_session.py:2267: [hint_c] self.worker._agent.approvals.forget_reviewed(key)

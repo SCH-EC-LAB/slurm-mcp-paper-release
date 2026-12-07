@@ -1,0 +1,600 @@
+agents/claude/overlay.sh:19: [SLURM] # e.g., compute-node re-entry via sbatch wrapping).
+agents/claude/overlay.sh:100: [MCP] # ~/.claude.json (mcpServers) are never needed writable there. Both
+agents/codex/overlay.sh:34: [MCP] # ~/.codex/config.toml can define `notify` and `mcp_servers` commands
+agents/gemini/overlay.sh:34: [MCP] # ~/.gemini/settings.json can define mcpServers / hooks that run
+agents/overlay-fs.py:210: [slurm_ident] common case: every launch, every Slurm re-entry), changed content
+backends/bwrap.sh:103: [hint_b] 3) Fall back to a backend that doesn't need unprivileged userns:
+backends/bwrap.sh:121: [hint_b] fall back to: sandbox-exec.sh --backend landlock -- ..."
+backends/bwrap.sh:142: [hint_b] or fall back to: sandbox-exec.sh --backend landlock -- ..."
+backends/bwrap.sh:204: [hint_c] # backend_dry_run can iterate the array unconditionally even when
+backends/bwrap.sh:210: [hint_b] # Resolve mode (open|filtered|isolated) given backend + fallback policy.
+backends/bwrap.sh:297: [hint_c] # nodes the user (and admin DEVICES_BLACKLIST) approve.
+backends/bwrap.sh:324: [slurm_ident] # --- Slurm binary blocking ---
+backends/bwrap.sh:325: [slurm_ident] # Block all Slurm submission binaries inside the sandbox.
+backends/bwrap.sh:327: [slurm_ident] # Block Slurm binaries (list derived from chaperon/stubs/ + defaults)
+backends/bwrap.sh:394: [slurm_ident] # Block Slurm config (leaks controller address)
+backends/bwrap.sh:395: [slurm_ident] for _slurm_conf in /etc/slurm /etc/slurm-llnl; do
+backends/bwrap.sh:396: [slurm_ident] if [[ -d "$_slurm_conf" ]]; then
+backends/bwrap.sh:397: [slurm_ident] BWRAP_ARGS+=(--tmpfs "$_slurm_conf")
+backends/bwrap.sh:668: [slurm_ident] # agent can't tamper with the chaperon's slurm-log staging area or
+backends/bwrap.sh:690: [slurm_ident] # would allow crafting arbitrary Slurm submissions that bypass the
+backends/bwrap.sh:693: [SLURM] # Note: real srun is NOT exposed inside the sandbox.  The srun stub
+backends/bwrap.sh:790: [slurm_ident] # Honor an inherited $SLURM_SUBMIT_DIR when it canonicalizes under
+backends/bwrap.sh:989: [hint_b] # the normal NETWORK_FILTER_FALLBACK policy instead.
+backends/bwrap.sh:1029: [hint_c] backend_dry_run() {
+backends/bwrap.sh:1070: [hint_c] # Clean up seccomp temp file (dry-run doesn't exec)
+backends/bwrap.sh:1072: [hint_c] # Clean up HOME_SEEDED_FILES staged temp files (dry-run doesn't exec)
+backends/bwrap.sh:1079: [hint_c] # Clean up mail-block stubs dir (dry-run doesn't exec; sandbox-exec.sh
+backends/firejail.sh:24: [slurm_ident] #   - Slurm wrapping via PATH shadowing (like landlock)
+backends/firejail.sh:36: [SLURM] #     slurm user has a high UID (e.g., 64030), sbatch fails because it can't
+backends/firejail.sh:37: [slurm_ident] #     resolve SlurmUser. Fix: assign slurm a system-range UID (< 1000):
+backends/firejail.sh:38: [slurm_ident] #       sudo usermod -u 120 slurm && sudo groupmod -g 120 slurm
+backends/firejail.sh:162: [hint_d] local _d="$1" _e _n=0
+backends/firejail.sh:268: [hint_b] # here because the resolver downgrades it via fallback; left
+backends/firejail.sh:275: [slurm_ident] # $SLURM_SUBMIT_DIR when it canonicalizes under $project_dir (see
+backends/firejail.sh:291: [slurm_ident] # On HPC systems the slurm user often has a UID in that range (e.g.,
+backends/firejail.sh:292: [SLURM] # from LDAP), causing sbatch to fail when resolving SlurmUser. This
+backends/firejail.sh:506: [slurm_ident] # arbitrary Slurm submissions that bypass the chaperon and don't
+backends/firejail.sh:509: [slurm_ident] # Slurm binaries: BLOCKED inside sandbox (chaperon stubs in PATH).
+backends/firejail.sh:510: [slurm_ident] # Block Slurm binaries (list derived from chaperon/stubs/ + defaults).
+backends/firejail.sh:512: [slurm_ident] for _slurm_bin in "${CHAPERON_BLOCKED_BINARIES[@]}"; do
+backends/firejail.sh:513: [slurm_ident] if [[ -x "/usr/bin/$_slurm_bin" ]]; then
+backends/firejail.sh:514: [slurm_ident] FIREJAIL_ARGS+=(--blacklist="/usr/bin/$_slurm_bin")
+backends/firejail.sh:518: [slurm_ident] # Slurm config (leaks controller address, enables direct Slurm access)
+backends/firejail.sh:519: [slurm_ident] for _slurm_conf in /etc/slurm /etc/slurm-llnl; do
+backends/firejail.sh:520: [slurm_ident] if [[ -d "$_slurm_conf" ]]; then
+backends/firejail.sh:521: [slurm_ident] FIREJAIL_ARGS+=(--blacklist="$_slurm_conf")
+backends/firejail.sh:692: [slurm_ident] # chaperon's slurm-log staging area or the chaperon diagnostic log.
+backends/firejail.sh:792: [SLURM] # Prepend chaperon stubs to PATH (before bin/ for sbatch/srun override)
+backends/firejail.sh:945: [hint_c] backend_dry_run() {
+backends/landlock-sandbox.py:26: [hint_d] LANDLOCK_CREATE_RULESET_VERSION = 1 << 0
+backends/landlock-sandbox.py:143: [SLURM] #                      memory (e.g., bypass tokens from sbatch wrappers).
+backends/landlock-sandbox.py:222: [slurm_ident] but avoids breaking legitimate tools (Slurm, conda, module, etc.).
+backends/landlock-sandbox.py:498: [hint_d] def landlock_add_rule(ruleset_fd, path, access_rights, abi_version=1):
+backends/landlock.sh:15: [slurm_ident] #       * Slurm wrapping relies on PATH shadowing only — the real
+backends/landlock.sh:16: [SLURM] #         /usr/bin/sbatch and /usr/bin/srun remain directly callable.
+backends/landlock.sh:23: [slurm_ident] #         future sessions or submitted Slurm jobs.
+backends/landlock.sh:77: [hint_b] # configured fallback policy: 'stricter' fails (nothing stricter than
+backends/landlock.sh:112: [SLURM] # /usr/bin/sbatch directly (also not blockable without mount
+backends/landlock.sh:115: [slurm_ident] # deployments with Slurm.
+backends/landlock.sh:247: [SLURM] # Prepend chaperon stubs to PATH (before bin/ for sbatch/srun override)
+backends/landlock.sh:257: [slurm_ident] # this gets a RO overlay to defend slurmstepd's open(--output)
+backends/landlock.sh:273: [slurm_ident] echo "  Slurm --output / --error path-transformation feature is disabled on landlock." >&2
+backends/landlock.sh:297: [slurm_ident] # --private-cwd (honoring an inherited $SLURM_SUBMIT_DIR under the
+backends/landlock.sh:300: [SLURM] # request cwd against the project) refused srun/sbatch.
+backends/landlock.sh:305: [slurm_ident] # Slurm's job-step teardown) reach the command instead of killing
+backends/landlock.sh:311: [hint_c] backend_dry_run() {
+chaperon/chaperon.sh:2: [slurm_ident] # chaperon/chaperon.sh — Secure Slurm proxy (runs OUTSIDE the sandbox)
+chaperon/chaperon.sh:279: [SLURM] #   1. Child processes (squeue, scancel, etc.) from inheriting FD 3
+chaperon/handlers/_handler_lib.sh:4: [SLURM] # Argument whitelisting, CWD validation, and job wrapping for sbatch.
+chaperon/handlers/_handler_lib.sh:46: [slurm_ident] # prevents in-sandbox symlink-plant against slurmstepd's
+chaperon/handlers/_handler_lib.sh:56: [slurm_ident] # component at a time, e.g. relpath `.sandbox-state/slurm-logs`. The
+chaperon/handlers/_handler_lib.sh:92: [slurm_ident] echo "sandbox: refusing to use '$_cur': it is a symlink (possible symlink-plant). Remove it to re-enable Slurm log staging." >&2
+chaperon/handlers/_handler_lib.sh:109: [slurm_ident] _sandbox_state_slurm_logs_dir() {
+chaperon/handlers/_handler_lib.sh:110: [slurm_ident] printf '%s/.sandbox-state/slurm-logs' "$1"
+chaperon/handlers/_handler_lib.sh:113: [slurm_ident] # _slurm_output_feature_enabled
+chaperon/handlers/_handler_lib.sh:115: [slurm_ident] # Returns 0 if the Slurm --output / --error path-transformation
+chaperon/handlers/_handler_lib.sh:121: [slurm_ident] _slurm_output_feature_enabled() {
+chaperon/handlers/_handler_lib.sh:130: [slurm_ident] # Idempotent mkdir of `.sandbox-state/{slurm-logs,chaperon}` with a
+chaperon/handlers/_handler_lib.sh:132: [SLURM] # time can decode it without grepping. Called from sbatch.sh before
+chaperon/handlers/_handler_lib.sh:142: [slurm_ident] # mkdir'ing `slurm-logs/` and slurmstepd's open(--output) would fail
+chaperon/handlers/_handler_lib.sh:146: [slurm_ident] _sandbox_state_safe_mkdir "$_project_dir" ".sandbox-state/slurm-logs" || return 1
+chaperon/handlers/_handler_lib.sh:148: [slurm_ident] chmod 700 "$_state_dir" "$_state_dir/slurm-logs" "$_state_dir/chaperon" 2>/dev/null || true
+chaperon/handlers/_handler_lib.sh:164: [SLURM] - `slurm-logs/<path>` — `sbatch --output` / `--error` are redirected
+chaperon/handlers/_handler_lib.sh:165: [slurm_ident] here so slurmstepd writes inside the project tree (cross-node
+chaperon/handlers/_handler_lib.sh:167: [slurm_ident] prevents in-sandbox symlink-plant against slurmstepd's `open()`.
+chaperon/handlers/_handler_lib.sh:179: [slurm_ident] | host (chaperon, slurmstepd) | read+write | chaperon mkdir's; slurmstepd writes |
+chaperon/handlers/_handler_lib.sh:181: [slurm_ident] | sandbox (landlock)          | writable   | landlock can't make subdir RO under RW parent; the slurm-output feature is disabled there |
+chaperon/handlers/_handler_lib.sh:198: [slurm_ident] # staging path (slurmstepd does not mkdir -p) using the symlink-refusing
+chaperon/handlers/_handler_lib.sh:200: [slurm_ident] # as a symlink (slurmstepd would follow it when opening the log).
+chaperon/handlers/_handler_lib.sh:201: [slurm_ident] # %-patterns in the leaf are left alone (resolved by slurmstepd at open
+chaperon/handlers/_handler_lib.sh:205: [slurm_ident] local _logs="$_proj/.sandbox-state/slurm-logs"
+chaperon/handlers/_handler_lib.sh:213: [slurm_ident] _sandbox_deny "refusing to stage Slurm output under '$_proj/$_parent_rel' (see message above)."
+chaperon/handlers/_handler_lib.sh:217: [slurm_ident] _sandbox_deny "refusing to stage Slurm output: '$_staging' already exists as a symlink."
+chaperon/handlers/_handler_lib.sh:223: [slurm_ident] # ── Slurm --output / --error / --input path validation ───────────
+chaperon/handlers/_handler_lib.sh:225: [slurm_ident] # slurmstepd opens --output / --error / --input OUTSIDE the sandbox, as
+chaperon/handlers/_handler_lib.sh:227: [SLURM] # redirect them into the RO staging dir (sbatch on landlock; srun on
+chaperon/handlers/_handler_lib.sh:229: [slurm_ident] #   - no backslash (Slurm strips `\` and disables % expansion, so `.\.`
+chaperon/handlers/_handler_lib.sh:241: [slurm_ident] # symlink planted AFTER this check can still race slurmstepd's open().
+chaperon/handlers/_handler_lib.sh:243: [slurm_ident] _slurm_io_deny() {
+chaperon/handlers/_handler_lib.sh:244: [slurm_ident] _sandbox_deny "Slurm '$1 $2' refused: $3. slurmstepd opens this file outside the sandbox, so it must be a plain path inside the project directory ($4)."
+chaperon/handlers/_handler_lib.sh:247: [slurm_ident] # _validate_slurm_io_path <flag> <value> <project_dir> [cwd]
+chaperon/handlers/_handler_lib.sh:248: [slurm_ident] _validate_slurm_io_path() {
+chaperon/handlers/_handler_lib.sh:253: [slurm_ident] _slurm_io_deny "$_flag" "$_val" "backslashes are not allowed" "$_proj"; return 1
+chaperon/handlers/_handler_lib.sh:256: [slurm_ident] _slurm_io_deny "$_flag" "$_val" "'..' components are not allowed" "$_proj"; return 1
+chaperon/handlers/_handler_lib.sh:259: [slurm_ident] _slurm_io_deny "$_flag" "$_val" "the path names a directory" "$_proj"; return 1
+chaperon/handlers/_handler_lib.sh:271: [slurm_ident] _slurm_io_deny "$_flag" "$_val" "% patterns are only allowed in the file name" "$_proj"; return 1
+chaperon/handlers/_handler_lib.sh:286: [slurm_ident] x) _slurm_io_deny "$_flag" "$_val" "'%x' (job name) could change the directory" "$_proj"; return 1 ;;
+chaperon/handlers/_handler_lib.sh:287: [slurm_ident] *) _slurm_io_deny "$_flag" "$_val" "unsupported '%${_leaf:_i+1:_j-_i}' pattern" "$_proj"; return 1 ;;
+chaperon/handlers/_handler_lib.sh:303: [slurm_ident] _slurm_io_deny "$_flag" "$_val" "the project dir does not resolve" "$_proj"; return 1; }
+chaperon/handlers/_handler_lib.sh:320: [slurm_ident] _slurm_io_deny "$_flag" "$_val" "directory '${_dir:-/}' is outside the project" "$_proj"; return 1
+chaperon/handlers/_handler_lib.sh:334: [slurm_ident] _slurm_io_deny "$_flag" "$_val" "'$_cur' is a symlink" "$_proj"; return 1
+chaperon/handlers/_handler_lib.sh:336: [slurm_ident] [[ -e "$_cur" ]] || break      # Slurm won't create it; nothing to follow
+chaperon/handlers/_handler_lib.sh:338: [slurm_ident] _slurm_io_deny "$_flag" "$_val" "'$_cur' is not a directory" "$_proj"; return 1
+chaperon/handlers/_handler_lib.sh:346: [slurm_ident] _slurm_io_deny "$_flag" "$_val" "'$_tdir/$_leaf' is a symlink" "$_proj"; return 1
+chaperon/handlers/_handler_lib.sh:354: [slurm_ident] _slurm_io_deny "$_flag" "$_val" "existing symlink '$_f' matches the file pattern" "$_proj"; return 1
+chaperon/handlers/_handler_lib.sh:361: [slurm_ident] # ── Slurm --output / --error path transformation ─────────────────
+chaperon/handlers/_handler_lib.sh:364: [slurm_ident] # path under `$project_dir/.sandbox-state/slurm-logs/` such that:
+chaperon/handlers/_handler_lib.sh:373: [slurm_ident] #     intact; slurmstepd substitutes them at file-open time, so the
+chaperon/handlers/_handler_lib.sh:375: [slurm_ident] #     Callers MUST first run _check_staged_slurm_io_value: `%x` (job
+chaperon/handlers/_handler_lib.sh:376: [slurm_ident] #     name) and a backslash (stripped by Slurm, `.\.` → `..`) could
+chaperon/handlers/_handler_lib.sh:381: [slurm_ident] # agent can't symlink-plant against slurmstepd's `open(--output)` —
+chaperon/handlers/_handler_lib.sh:390: [slurm_ident] _transform_slurm_output_path() {
+chaperon/handlers/_handler_lib.sh:398: [slurm_ident] local _state_logs="$_project_dir/.sandbox-state/slurm-logs"
+chaperon/handlers/_handler_lib.sh:446: [SLURM] # ── Whitelisted sbatch flags ────────────────────────────────────
+chaperon/handlers/_handler_lib.sh:447: [SLURM] # Only these flags are forwarded to the real sbatch. This is a security
+chaperon/handlers/_handler_lib.sh:464: [slurm_ident] #   ALL / NONE / NIL or bare variable NAMES reach Slurm (their values come
+chaperon/handlers/_handler_lib.sh:527: [hint_c] --test-only \
+chaperon/handlers/_handler_lib.sh:533: [slurm_ident] # Slurm option classes (see "Slurm option-argument classes" below):
+chaperon/handlers/_handler_lib.sh:539: [slurm_ident] #                          consumed (Slurm's getopt treats it as the batch
+chaperon/handlers/_handler_lib.sh:542: [SLURM] # Classified against sbatch 23.11 (`sbatch --flag` / `--flag=x` probes).
+chaperon/handlers/_handler_lib.sh:543: [SLURM] # Keep _STUB_VALUE_FLAGS in stubs/sbatch in sync.
+chaperon/handlers/_handler_lib.sh:595: [SLURM] # validate_sbatch_args (CLI) and create_wrapped_script (#SBATCH
+chaperon/handlers/_handler_lib.sh:599: [SLURM] # inside a #SBATCH directive body must be blocked here too.
+chaperon/handlers/_handler_lib.sh:623: [slurm_ident] # ── Slurm option-argument classes ────────────────────────────────
+chaperon/handlers/_handler_lib.sh:625: [slurm_ident] # Slurm parses its command line with getopt_long, where every option is
+chaperon/handlers/_handler_lib.sh:628: [SLURM] # srun `--kill-on-bad-exit[=0|1]`, `--nice[=adj]`, `--exclusive[=user]`):
+chaperon/handlers/_handler_lib.sh:631: [SLURM] # separate value, it would swallow the next token (`srun
+chaperon/handlers/_handler_lib.sh:632: [slurm_ident] # --kill-on-bad-exit ./evil true`), while real Slurm would run that token
+chaperon/handlers/_handler_lib.sh:635: [slurm_ident] # Two layers keep the chaperon's parse identical to Slurm's:
+chaperon/handlers/_handler_lib.sh:641: [slurm_ident] #      explicit `--` inserted by the chaperon. _assert_slurm_flag_argv
+chaperon/handlers/_handler_lib.sh:643: [slurm_ident] #      misclassified flag cannot move a user token into Slurm's command
+chaperon/handlers/_handler_lib.sh:646: [slurm_ident] # _slurm_long_flag <flag> — print the long form of a (short) flag.
+chaperon/handlers/_handler_lib.sh:647: [SLURM] # Only short flags whose meaning is the same for sbatch and srun.
+chaperon/handlers/_handler_lib.sh:648: [slurm_ident] _slurm_long_flag() {
+chaperon/handlers/_handler_lib.sh:670: [slurm_ident] # _slurm_normalize_flag <tool> <arg> <value_flags> <optarg_flags> <has_next> [next]
+chaperon/handlers/_handler_lib.sh:673: [slurm_ident] # token to forward to Slurm. Sets in the caller's scope (do NOT call in
+chaperon/handlers/_handler_lib.sh:675: [slurm_ident] #   _SLURM_FLAG_TOKEN    — `--long=value` or the bare flag
+chaperon/handlers/_handler_lib.sh:676: [slurm_ident] #   _SLURM_FLAG_CONSUMED — 1 if <next> was consumed as the value, else 0
+chaperon/handlers/_handler_lib.sh:679: [slurm_ident] _slurm_normalize_flag() {
+chaperon/handlers/_handler_lib.sh:682: [slurm_ident] _SLURM_FLAG_TOKEN=""
+chaperon/handlers/_handler_lib.sh:683: [slurm_ident] _SLURM_FLAG_CONSUMED=0
+chaperon/handlers/_handler_lib.sh:688: [slurm_ident] _SLURM_FLAG_TOKEN="$_arg"
+chaperon/handlers/_handler_lib.sh:700: [slurm_ident] if ! _long="$(_slurm_long_flag "$_arg")"; then
+chaperon/handlers/_handler_lib.sh:704: [slurm_ident] _SLURM_FLAG_TOKEN="$_long=$_next"
+chaperon/handlers/_handler_lib.sh:705: [slurm_ident] _SLURM_FLAG_CONSUMED=1
+chaperon/handlers/_handler_lib.sh:709: [slurm_ident] _SLURM_FLAG_TOKEN="$_arg"
+chaperon/handlers/_handler_lib.sh:717: [slurm_ident] # _assert_slurm_flag_argv <tool> <value_flags> <flag tokens...>
+chaperon/handlers/_handler_lib.sh:722: [slurm_ident] # attached `=value` (which would make Slurm consume the NEXT token) is an
+chaperon/handlers/_handler_lib.sh:723: [slurm_ident] # internal error: refuse rather than let Slurm pick a different command.
+chaperon/handlers/_handler_lib.sh:724: [slurm_ident] _assert_slurm_flag_argv() {
+chaperon/handlers/_handler_lib.sh:745: [slurm_ident] # _validate_slurm_job_name <origin> <value>
+chaperon/handlers/_handler_lib.sh:747: [slurm_ident] # The job name is agent-controlled and expands into `%x` in Slurm file
+chaperon/handlers/_handler_lib.sh:748: [slurm_ident] # name patterns (opened by slurmstepd outside the sandbox). `%x` is
+chaperon/handlers/_handler_lib.sh:751: [SLURM] # <value> may carry one pair of surrounding quotes (#SBATCH form).
+chaperon/handlers/_handler_lib.sh:752: [slurm_ident] _validate_slurm_job_name() {
+chaperon/handlers/_handler_lib.sh:755: [slurm_ident] _sandbox_deny "$_origin '$_v' refused: a job name may not contain '/' or '\\' (it expands into Slurm's %x file name pattern)."
+chaperon/handlers/_handler_lib.sh:770: [slurm_ident] # _check_staged_slurm_io_value <flag> <value>
+chaperon/handlers/_handler_lib.sh:773: [slurm_ident] # transform keep their % patterns for slurmstepd to expand OUTSIDE the
+chaperon/handlers/_handler_lib.sh:777: [slurm_ident] # is refused too: Slurm strips backslashes (and skips pattern expansion)
+chaperon/handlers/_handler_lib.sh:779: [slurm_ident] # Same pattern policy as _validate_slurm_io_path (C9).
+chaperon/handlers/_handler_lib.sh:780: [slurm_ident] _check_staged_slurm_io_value() {
+chaperon/handlers/_handler_lib.sh:784: [slurm_ident] _sandbox_deny "Slurm '$_flag $_val' refused: backslashes are not allowed (slurmstepd strips them at open time)."
+chaperon/handlers/_handler_lib.sh:795: [slurm_ident] _sandbox_deny "Slurm '$_flag $_val' refused: '%x' (job name) is agent-controlled and could change the directory slurmstepd writes to."
+chaperon/handlers/_handler_lib.sh:799: [slurm_ident] _sandbox_deny "Slurm '$_flag $_val' refused: unsupported '%${_val:_i+1:_j-_i}' pattern."
+chaperon/handlers/_handler_lib.sh:820: [slurm_ident] # reach Slurm. We forward only ALL / NONE / NIL and bare NAMES (Slurm
+chaperon/handlers/_handler_lib.sh:840: [hint_b] NETWORK_FILTER_MODE NETWORK_FILTER_FALLBACK NETWORK_MAIL_BLOCK
+chaperon/handlers/_handler_lib.sh:841: [slurm_ident] SLURM_SCOPE HOME_ACCESS SANDBOX_QUIET SANDBOX_NPROC_LIMIT
+chaperon/handlers/_handler_lib.sh:856: [slurm_ident] REAL_*|SLURM_*)                                      return 0 ;;
+chaperon/handlers/_handler_lib.sh:867: [SLURM] # Parses an sbatch --export value. On success (return 0) sets, in the
+chaperon/handlers/_handler_lib.sh:869: [slurm_ident] #   _EXPORT_SLURM_VALUE      — the rewritten value to hand to Slurm
+chaperon/handlers/_handler_lib.sh:874: [SLURM] # <origin> is used in messages only ("--export" or "#SBATCH --export").
+chaperon/handlers/_handler_lib.sh:879: [slurm_ident] _EXPORT_SLURM_VALUE=""
+chaperon/handlers/_handler_lib.sh:882: [SLURM] _sandbox_warn "sbatch '$_origin' requires a value (ALL, NONE, or a comma list of variables)."
+chaperon/handlers/_handler_lib.sh:902: [SLURM] _sandbox_warn "sbatch '$_origin=$_val': '$_tok' must be the first entry."
+chaperon/handlers/_handler_lib.sh:908: [SLURM] _sandbox_deny "sbatch '$_origin': '$_name' is not a valid environment variable name."
+chaperon/handlers/_handler_lib.sh:912: [SLURM] _sandbox_deny "sbatch '$_origin' may not set '$_name' — the job wrapper runs outside the sandbox and this variable controls the shell, the dynamic loader, Slurm or the sandbox itself."
+chaperon/handlers/_handler_lib.sh:918: [slurm_ident] # Both bare names and NAME=VALUE contribute the NAME to Slurm's
+chaperon/handlers/_handler_lib.sh:919: [slurm_ident] # list: this keeps Slurm's "only these variables" semantics for
+chaperon/handlers/_handler_lib.sh:920: [slurm_ident] # a list without ALL (the value Slurm propagates, if any, is the
+chaperon/handlers/_handler_lib.sh:925: [SLURM] _sandbox_warn "sbatch '$_origin=$_val': Slurm does not allow explicit variables with $_mode."
+chaperon/handlers/_handler_lib.sh:929: [slurm_ident] _EXPORT_SLURM_VALUE="ALL"
+chaperon/handlers/_handler_lib.sh:931: [slurm_ident] _EXPORT_SLURM_VALUE="$_mode"
+chaperon/handlers/_handler_lib.sh:934: [slurm_ident] _EXPORT_SLURM_VALUE="${_names[*]}"
+chaperon/handlers/_handler_lib.sh:937: [SLURM] _sandbox_warn "sbatch '$_origin' requires a value (ALL, NONE, or a comma list of variables)."
+chaperon/handlers/_handler_lib.sh:945: [slurm_ident] # _maybe_transform_slurm_output_arg <flag> <value> <project_dir>
+chaperon/handlers/_handler_lib.sh:947: [SLURM] # Pure-stdout helper for validate_sbatch_args and the #SBATCH-directive
+chaperon/handlers/_handler_lib.sh:949: [SLURM] # and raw value, returns the value-to-forward-to-sbatch on stdout.
+chaperon/handlers/_handler_lib.sh:954: [slurm_ident] # `_capture_slurm_output_pair` in the caller's own scope.
+chaperon/handlers/_handler_lib.sh:957: [SLURM] # value unchanged — the user's path flows verbatim to real sbatch.
+chaperon/handlers/_handler_lib.sh:958: [slurm_ident] _maybe_transform_slurm_output_arg() {
+chaperon/handlers/_handler_lib.sh:960: [slurm_ident] if ! _slurm_output_feature_enabled || [[ -z "$_value" ]]; then
+chaperon/handlers/_handler_lib.sh:968: [slurm_ident] _transform_slurm_output_path "$_value" "$_project_dir"
+chaperon/handlers/_handler_lib.sh:971: [slurm_ident] # _capture_slurm_output_pair <flag> <user_value> <staging_value>
+chaperon/handlers/_handler_lib.sh:973: [slurm_ident] # Caller-scope companion to _maybe_transform_slurm_output_arg. Records
+chaperon/handlers/_handler_lib.sh:976: [slurm_ident] # prelude. Multiple occurrences: later wins (matches Slurm's
+chaperon/handlers/_handler_lib.sh:983: [slurm_ident] _capture_slurm_output_pair() {
+chaperon/handlers/_handler_lib.sh:985: [slurm_ident] _slurm_output_feature_enabled || return 0
+chaperon/handlers/_handler_lib.sh:988: [slurm_ident] -o|--output) _USER_SLURM_OUTPUT="$_user"; _STAGING_SLURM_OUTPUT="$_staging" ;;
+chaperon/handlers/_handler_lib.sh:989: [slurm_ident] -e|--error)  _USER_SLURM_ERROR="$_user";  _STAGING_SLURM_ERROR="$_staging"  ;;
+chaperon/handlers/_handler_lib.sh:993: [SLURM] # Validate and filter sbatch arguments.
+chaperon/handlers/_handler_lib.sh:995: [SLURM] # Output: VALIDATED_ARGS array (safe to pass to real sbatch)
+chaperon/handlers/_handler_lib.sh:996: [slurm_ident] #         _USER_SLURM_OUTPUT / _STAGING_SLURM_OUTPUT (and ERROR
+chaperon/handlers/_handler_lib.sh:1002: [SLURM] _USER_COMMENT=""   # Captured here, injected by sbatch handler with chaperon tag
+chaperon/handlers/_handler_lib.sh:1003: [slurm_ident] _USER_SLURM_OUTPUT=""
+chaperon/handlers/_handler_lib.sh:1004: [slurm_ident] _USER_SLURM_ERROR=""
+chaperon/handlers/_handler_lib.sh:1005: [slurm_ident] _STAGING_SLURM_OUTPUT=""
+chaperon/handlers/_handler_lib.sh:1006: [slurm_ident] _STAGING_SLURM_ERROR=""
+chaperon/handlers/_handler_lib.sh:1008: [SLURM] # any #SBATCH --export directive (matching Slurm's precedence).
+chaperon/handlers/_handler_lib.sh:1025: [SLURM] _sandbox_warn "sbatch '--export' requires a value."
+chaperon/handlers/_handler_lib.sh:1029: [slurm_ident] # Last occurrence wins (Slurm semantics): drop any
+chaperon/handlers/_handler_lib.sh:1036: [slurm_ident] VALIDATED_ARGS+=("--export=$_EXPORT_SLURM_VALUE")
+chaperon/handlers/_handler_lib.sh:1041: [SLURM] _sandbox_warn "sbatch '--wrap' is handled automatically. Pass your script as a file argument or use --wrap normally."
+chaperon/handlers/_handler_lib.sh:1045: [SLURM] _sandbox_warn "sbatch '--chdir' is not allowed — the working directory is set automatically to your current directory."
+chaperon/handlers/_handler_lib.sh:1061: [SLURM] _sandbox_warn "sbatch '$arg' requires a value."
+chaperon/handlers/_handler_lib.sh:1064: [slurm_ident] if _slurm_output_feature_enabled; then
+chaperon/handlers/_handler_lib.sh:1067: [slurm_ident] _check_staged_slurm_io_value "$_flag" "$_v" || return 1
+chaperon/handlers/_handler_lib.sh:1068: [slurm_ident] elif ! _validate_slurm_io_path "$_flag" "$_v" "$_project_dir" "${REQ_CWD:-$_project_dir}"; then
+chaperon/handlers/_handler_lib.sh:1070: [slurm_ident] # goes to slurmstepd verbatim: validate it instead.
+chaperon/handlers/_handler_lib.sh:1073: [slurm_ident] _t="$(_maybe_transform_slurm_output_arg "$_flag" "$_v" "$_project_dir")"
+chaperon/handlers/_handler_lib.sh:1074: [slurm_ident] _capture_slurm_output_pair "$_flag" "$_v" "$_t"
+chaperon/handlers/_handler_lib.sh:1075: [slurm_ident] VALIDATED_ARGS+=("$(_slurm_long_flag "$_flag")=$_t")
+chaperon/handlers/_handler_lib.sh:1078: [SLURM] _sandbox_deny "sbatch '--uid/--gid' is not allowed — jobs must run as your own user."
+chaperon/handlers/_handler_lib.sh:1082: [SLURM] _sandbox_deny "sbatch '--get-user-env' is not allowed — it can leak environment variables from outside the sandbox."
+chaperon/handlers/_handler_lib.sh:1086: [SLURM] _sandbox_deny "sbatch '--propagate' is not allowed — resource limit propagation is restricted for security."
+chaperon/handlers/_handler_lib.sh:1090: [SLURM] _sandbox_deny "sbatch '--prolog/--epilog' is not allowed — custom prolog/epilog scripts could run outside sandbox control."
+chaperon/handlers/_handler_lib.sh:1094: [SLURM] _sandbox_deny "sbatch '--burst-buffer-file' is not allowed — arbitrary file access is restricted."
+chaperon/handlers/_handler_lib.sh:1098: [SLURM] _sandbox_deny "sbatch '--bcast' is not allowed — binary broadcasting could bypass sandbox wrapping."
+chaperon/handlers/_handler_lib.sh:1102: [SLURM] _sandbox_deny "sbatch '--container' is not allowed — OCI containers would bypass sandbox restrictions."
+chaperon/handlers/_handler_lib.sh:1123: [SLURM] _sandbox_warn "sbatch flag '${arg%%=*}' is not recognized. Only whitelisted flags are allowed inside the sandbox."
+chaperon/handlers/_handler_lib.sh:1128: [SLURM] _slurm_normalize_flag sbatch "$arg" "$_SBATCH_VALUE_FLAGS" "$_SBATCH_OPTARG_FLAGS" \
+chaperon/handlers/_handler_lib.sh:1130: [slurm_ident] if (( _SLURM_FLAG_CONSUMED )); then i=$((i + 1)); fi
+chaperon/handlers/_handler_lib.sh:1131: [slurm_ident] VALIDATED_ARGS+=("$_SLURM_FLAG_TOKEN")
+chaperon/handlers/_handler_lib.sh:1134: [SLURM] _sandbox_warn "sbatch unexpected positional argument. Script files are handled by the stub — this should not happen."
+chaperon/handlers/_handler_lib.sh:1140: [slurm_ident] # The job name expands into %x (see _validate_slurm_job_name).
+chaperon/handlers/_handler_lib.sh:1144: [SLURM] _validate_slurm_job_name "sbatch --job-name" "${_va#--job-name=}" || return 1
+chaperon/handlers/_handler_lib.sh:1228: [SLURM] # Create a wrapped sbatch script that runs the user's command inside
+chaperon/handlers/_handler_lib.sh:1249: [SLURM] # Filter #SBATCH directives: keep safe ones, strip dangerous ones.
+chaperon/handlers/_handler_lib.sh:1250: [SLURM] # This prevents bypassing the flag whitelist (e.g. #SBATCH --uid=0,
+chaperon/handlers/_handler_lib.sh:1251: [SLURM] # #SBATCH --prolog=/evil.sh) while preserving
+chaperon/handlers/_handler_lib.sh:1258: [SLURM] # validate_sbatch_args); replaced below by the last #SBATCH --export
+chaperon/handlers/_handler_lib.sh:1266: [SLURM] # Slurm accepts leading whitespace before #SBATCH directives.
+chaperon/handlers/_handler_lib.sh:1268: [SLURM] if [[ "$trimmed" == "#SBATCH"* ]]; then
+chaperon/handlers/_handler_lib.sh:1270: [SLURM] local directive_body="${trimmed#\#SBATCH}"
+chaperon/handlers/_handler_lib.sh:1282: [SLURM] # Slurm's #SBATCH directive parser whitespace-tokenizes
+chaperon/handlers/_handler_lib.sh:1283: [SLURM] # the body, so `#SBATCH --time=01 --task-prolog=/evil.sh`
+chaperon/handlers/_handler_lib.sh:1287: [slurm_ident] # signature. Single-flag-per-directive is the Slurm
+chaperon/handlers/_handler_lib.sh:1290: [SLURM] # A single dash smuggles just as well (`#SBATCH --hold
+chaperon/handlers/_handler_lib.sh:1293: [SLURM] _sandbox_deny "#SBATCH directive '${directive_body}' contains multiple flag tokens; only one flag per #SBATCH line is allowed (whitespace-smuggling defense, ASB-2026-001)."
+chaperon/handlers/_handler_lib.sh:1299: [SLURM] # getopt option cluster: `#SBATCH -He/path` is `-H -e /path`.
+chaperon/handlers/_handler_lib.sh:1306: [SLURM] _sandbox_deny "#SBATCH directive '${directive_body}' attaches characters to the no-argument flag '$flag_name' (getopt would read them as further options)."
+chaperon/handlers/_handler_lib.sh:1314: [SLURM] # bare `#SBATCH --task-prolog=/x` would be silently
+chaperon/handlers/_handler_lib.sh:1319: [SLURM] _sandbox_deny "#SBATCH '${flag_name}' is not allowed — denied by the chaperon's security flag list."
+chaperon/handlers/_handler_lib.sh:1326: [slurm_ident] # directive (Slurm precedence), so drop them; otherwise the
+chaperon/handlers/_handler_lib.sh:1343: [SLURM] _sandbox_deny "#SBATCH --export value '${_xval}' contains whitespace, quotes, '#' or backslashes; pass such values with --export on the sbatch command line instead."
+chaperon/handlers/_handler_lib.sh:1347: [SLURM] if _sanitize_export_value "$_xval" "#SBATCH --export"; then
+chaperon/handlers/_handler_lib.sh:1348: [slurm_ident] _dir_export_value="$_EXPORT_SLURM_VALUE"
+chaperon/handlers/_handler_lib.sh:1356: [slurm_ident] # Job name: expands into %x (see _validate_slurm_job_name).
+chaperon/handlers/_handler_lib.sh:1365: [SLURM] if ! _validate_slurm_job_name "#SBATCH $flag_name" "$_jval"; then
+chaperon/handlers/_handler_lib.sh:1372: [SLURM] # Transform --output / --error values inside #SBATCH
+chaperon/handlers/_handler_lib.sh:1376: [SLURM] # `#SBATCH --output=/etc/foo` (which validate_sbatch_args
+chaperon/handlers/_handler_lib.sh:1381: [slurm_ident] if _slurm_output_feature_enabled; then
+chaperon/handlers/_handler_lib.sh:1394: [SLURM] if ! _check_staged_slurm_io_value "#SBATCH $flag_name" "$_dval"; then
+chaperon/handlers/_handler_lib.sh:1398: [slurm_ident] _new_val="$(_transform_slurm_output_path "$_dval" "$project_dir")"
+chaperon/handlers/_handler_lib.sh:1399: [SLURM] # Reconstruct as `#SBATCH <flag>=<new_val>` (canonical
+chaperon/handlers/_handler_lib.sh:1401: [slurm_ident] # special characters cannot be interpreted by Slurm's
+chaperon/handlers/_handler_lib.sh:1410: [SLURM] _new_line="#SBATCH $flag_name=$_new_val_quoted"
+chaperon/handlers/_handler_lib.sh:1412: [SLURM] _new_line="#SBATCH $flag_name $_new_val_quoted"
+chaperon/handlers/_handler_lib.sh:1416: [slurm_ident] _capture_slurm_output_pair "$flag_name" "$_dval" "$_new_val"
+chaperon/handlers/_handler_lib.sh:1419: [slurm_ident] # No staging (landlock): slurmstepd opens the
+chaperon/handlers/_handler_lib.sh:1421: [slurm_ident] # canonically. Values Slurm's tokenizer could
+chaperon/handlers/_handler_lib.sh:1433: [SLURM] _sandbox_deny "#SBATCH $flag_name value '${_lval}' must be a single unquoted path (no whitespace, quotes or '#'); pass it on the sbatch command line instead."
+chaperon/handlers/_handler_lib.sh:1435: [slurm_ident] elif _validate_slurm_io_path "$flag_name" "$_lval" "$project_dir" "${REQ_CWD:-$project_dir}"; then
+chaperon/handlers/_handler_lib.sh:1437: [SLURM] safe_directives+="#SBATCH $flag_name=$_lval"$'\n'
+chaperon/handlers/_handler_lib.sh:1439: [SLURM] safe_directives+="#SBATCH $flag_name $_lval"$'\n'
+chaperon/handlers/_handler_lib.sh:1457: [SLURM] _sandbox_deny "stripped $stripped_count unsafe #SBATCH directive(s) from script (denied flags are not allowed in directives either)"
+chaperon/handlers/_handler_lib.sh:1466: [SLURM] safe_directives+="#SBATCH --export=$_dir_export_value"$'\n'
+chaperon/handlers/_handler_lib.sh:1471: [slurm_ident] # the implicit `slurm-<jobid>.out` path. Without this, an in-sandbox
+chaperon/handlers/_handler_lib.sh:1472: [slurm_ident] # agent could symlink-plant `<cwd>/slurm-<next-jobid>.out` before
+chaperon/handlers/_handler_lib.sh:1473: [slurm_ident] # slurmstepd opens it (cwd is sandbox-writable; the staging dir is not).
+chaperon/handlers/_handler_lib.sh:1478: [SLURM] #     directive loop above (#SBATCH --output=) populated the capture.
+chaperon/handlers/_handler_lib.sh:1480: [SLURM] # Pattern matches stock sbatch: `slurm-%A_%a.out` for arrays (detected
+chaperon/handlers/_handler_lib.sh:1481: [slurm_ident] # by --array in VALIDATED_ARGS), `slurm-%j.out` otherwise. Stderr is
+chaperon/handlers/_handler_lib.sh:1482: [slurm_ident] # untouched — stock Slurm merges stderr into stdout when only --output
+chaperon/handlers/_handler_lib.sh:1486: [SLURM] # Injected as a #SBATCH directive (not a CLI flag) so the precedence
+chaperon/handlers/_handler_lib.sh:1488: [slurm_ident] # would still win. Goes through `_capture_slurm_output_pair` so the
+chaperon/handlers/_handler_lib.sh:1491: [slurm_ident] if _slurm_output_feature_enabled && [[ -z "${_USER_SLURM_OUTPUT:-}" ]]; then
+chaperon/handlers/_handler_lib.sh:1499: [slurm_ident] _default_pat="slurm-%A_%a.out"
+chaperon/handlers/_handler_lib.sh:1501: [slurm_ident] _default_pat="slurm-%j.out"
+chaperon/handlers/_handler_lib.sh:1503: [slurm_ident] _default_staging="$(_transform_slurm_output_path "$_default_pat" "$project_dir")"
+chaperon/handlers/_handler_lib.sh:1504: [slurm_ident] _capture_slurm_output_pair "--output" "$_default_pat" "$_default_staging"
+chaperon/handlers/_handler_lib.sh:1505: [SLURM] safe_directives+="#SBATCH --output=$_default_staging"$'\n'
+chaperon/handlers/_handler_lib.sh:1508: [SLURM] # Strip #SBATCH directives from script body — they're in the wrapper header.
+chaperon/handlers/_handler_lib.sh:1510: [SLURM] script_body="$(printf '%s\n' "$script_content" | grep -vE '^[[:space:]]*#SBATCH' || true)"
+chaperon/handlers/_handler_lib.sh:1512: [slurm_ident] # Extract the interpreter from the shebang (default: sh, matching Slurm).
+chaperon/handlers/_handler_lib.sh:1536: [SLURM] #   1. #SBATCH directives (validated)
+chaperon/handlers/_handler_lib.sh:1573: [SLURM] # or the #SBATCH directive filter populated _STAGING_SLURM_*). Empty on
+chaperon/handlers/_handler_lib.sh:1574: [slurm_ident] # landlock because _slurm_output_feature_enabled gates the chaperon-side
+chaperon/handlers/_handler_lib.sh:1576: [slurm_ident] local _slurm_link_prelude=""
+chaperon/handlers/_handler_lib.sh:1577: [slurm_ident] if [[ -n "${_STAGING_SLURM_OUTPUT:-}" || -n "${_STAGING_SLURM_ERROR:-}" ]]; then
+chaperon/handlers/_handler_lib.sh:1579: [slurm_ident] printf -v _q_user_out  '%q' "${_USER_SLURM_OUTPUT:-}"
+chaperon/handlers/_handler_lib.sh:1580: [slurm_ident] printf -v _q_stage_out '%q' "${_STAGING_SLURM_OUTPUT:-}"
+chaperon/handlers/_handler_lib.sh:1581: [slurm_ident] printf -v _q_user_err  '%q' "${_USER_SLURM_ERROR:-}"
+chaperon/handlers/_handler_lib.sh:1582: [slurm_ident] printf -v _q_stage_err '%q' "${_STAGING_SLURM_ERROR:-}"
+chaperon/handlers/_handler_lib.sh:1588: [slurm_ident] # (_check_staged_slurm_io_value), so it can never reach here.
+chaperon/handlers/_handler_lib.sh:1589: [slurm_ident] _slurm_link_prelude="$(cat <<EOF
+chaperon/handlers/_handler_lib.sh:1590: [slurm_ident] # --- agent-sandbox: link intended slurm output paths to staging ---
+chaperon/handlers/_handler_lib.sh:1591: [slurm_ident] _sandbox_slurm_resolve_pat() {
+chaperon/handlers/_handler_lib.sh:1593: [slurm_ident] local _array_id="\${SLURM_ARRAY_JOB_ID:-\${SLURM_JOB_ID:-}}"
+chaperon/handlers/_handler_lib.sh:1594: [slurm_ident] _p="\${_p//%j/\${SLURM_JOB_ID:-}}"
+chaperon/handlers/_handler_lib.sh:1596: [slurm_ident] _p="\${_p//%a/\${SLURM_ARRAY_TASK_ID:-}}"
+chaperon/handlers/_handler_lib.sh:1597: [slurm_ident] _p="\${_p//%N/\${SLURMD_NODENAME:-\${HOSTNAME:-}}}"
+chaperon/handlers/_handler_lib.sh:1598: [slurm_ident] _p="\${_p//%n/\${SLURM_NODEID:-0}}"
+chaperon/handlers/_handler_lib.sh:1599: [slurm_ident] _p="\${_p//%t/\${SLURM_PROCID:-0}}"
+chaperon/handlers/_handler_lib.sh:1603: [slurm_ident] _sandbox_link_slurm_output() {
+chaperon/handlers/_handler_lib.sh:1607: [slurm_ident] _intended="\$(_sandbox_slurm_resolve_pat "\$_intended_template")"
+chaperon/handlers/_handler_lib.sh:1608: [slurm_ident] _staging="\$(_sandbox_slurm_resolve_pat "\$_staging_template")"
+chaperon/handlers/_handler_lib.sh:1623: [slurm_ident] _sandbox_link_slurm_output stdout $_q_user_out $_q_stage_out
+chaperon/handlers/_handler_lib.sh:1624: [slurm_ident] _sandbox_link_slurm_output stderr $_q_user_err $_q_stage_err
+chaperon/handlers/_handler_lib.sh:1625: [slurm_ident] unset -f _sandbox_link_slurm_output _sandbox_slurm_resolve_pat
+chaperon/handlers/_handler_lib.sh:1659: [slurm_ident] # whatever environment Slurm hands it; it must not trust that
+chaperon/handlers/_handler_lib.sh:1676: [slurm_ident] # Restore Slurm's submission cwd on the compute node before
+chaperon/handlers/_handler_lib.sh:1679: [slurm_ident] # enforce cwd via --chdir (bwrap, firejail) read $SLURM_SUBMIT_DIR
+chaperon/handlers/_handler_lib.sh:1684: [slurm_ident] # when SLURM_SUBMIT_DIR is unset; `|| true` swallows a stale dir.
+chaperon/handlers/_handler_lib.sh:1685: [slurm_ident] printf 'cd "${SLURM_SUBMIT_DIR:-.}" 2>/dev/null || true\n'
+chaperon/handlers/_handler_lib.sh:1730: [slurm_ident] # When the slurm-output prelude is non-empty (bwrap/firejail
+chaperon/handlers/_handler_lib.sh:1739: [slurm_ident] if [[ -n "$_slurm_link_prelude" ]]; then
+chaperon/handlers/_handler_lib.sh:1740: [slurm_ident] local _inside="$_slurm_link_prelude"$'\n'"exec $interp_clean -s$sep \"\$@\""
+chaperon/handlers/_handler_lib.sh:1761: [slurm_ident] # The slurm-output prelude (when non-empty) goes BEFORE
+chaperon/handlers/_handler_lib.sh:1766: [slurm_ident] [[ -n "$_slurm_link_prelude" ]] && runner="$_slurm_link_prelude"$'\n'
+chaperon/handlers/_handler_lib.sh:1802: [SLURM] # ── Job tagging via --comment (for scancel/squeue scoping) ───────
+chaperon/handlers/_handler_lib.sh:1806: [SLURM] # by scancel/squeue to scope operations — no file-based tracking needed.
+chaperon/handlers/_handler_lib.sh:1815: [SLURM] #   squeue --me -h -o "%i %k" | grep "chaperon:sid=$SID"   → session scope
+chaperon/handlers/_handler_lib.sh:1816: [SLURM] #   squeue --me -h -o "%i %k" | grep "chaperon:.*proj=$H"  → project scope
+chaperon/handlers/_handler_lib.sh:1817: [SLURM] #   squeue --me -h -o "%i %k" | grep "^chaperon:"          → user scope
+chaperon/handlers/_handler_lib.sh:1829: [SLURM] # Build the --comment value for sbatch.
+chaperon/handlers/_handler_lib.sh:1857: [SLURM,hint_b] # Query squeue (+ sacct fallback) for job IDs matching a chaperon tag pattern.
+chaperon/handlers/_handler_lib.sh:1862: [SLURM] local _real_squeue="${REAL_SQUEUE:-/usr/bin/squeue}"
+chaperon/handlers/_handler_lib.sh:1863: [SLURM] local _real_sacct="${REAL_SACCT:-/usr/bin/sacct}"
+chaperon/handlers/_handler_lib.sh:1866: [SLURM] # squeue: pending/running jobs
+chaperon/handlers/_handler_lib.sh:1871: [SLURM,hint_b] # sacct fallback: recently completed jobs (if slurmdbd is available)
+chaperon/handlers/_handler_lib.sh:1903: [SLURM] local _real_squeue="${REAL_SQUEUE:-/usr/bin/squeue}"
+chaperon/handlers/_handler_lib.sh:1904: [SLURM] local _real_sacct="${REAL_SACCT:-/usr/bin/sacct}"
+chaperon/handlers/_handler_lib.sh:1907: [SLURM,hint_b] # sacct fallback for completed jobs
+chaperon/handlers/_handler_lib.sh:1918: [slurm_ident] _sandbox_warn "unknown SLURM_SCOPE value: '$scope'. Valid values: session, project, user, none"
+chaperon/handlers/_handler_lib.sh:1924: [SLURM,hint_b] # ── Query a job's comment (squeue → sacct fallback) ──────────────
+chaperon/handlers/_handler_lib.sh:1925: [SLURM] # squeue only shows pending/running jobs. For recently completed jobs,
+chaperon/handlers/_handler_lib.sh:1926: [SLURM,hint_b] # fall back to sacct (which queries the persistent accounting database).
+chaperon/handlers/_handler_lib.sh:1930: [SLURM] local _real_squeue="${REAL_SQUEUE:-/usr/bin/squeue}"
+chaperon/handlers/_handler_lib.sh:1931: [SLURM] local _real_sacct="${REAL_SACCT:-/usr/bin/sacct}"
+chaperon/handlers/_handler_lib.sh:1934: [SLURM] # Try squeue first (fast, no database dependency)
+chaperon/handlers/_handler_lib.sh:1941: [SLURM,hint_b] # Fall back to sacct (persistent, survives job completion)
+chaperon/handlers/_handler_lib.sh:1957: [SLURM,hint_b] # Uses a targeted squeue query (with sacct fallback) instead of
+chaperon/handlers/_handler_lib.sh:1959: [SLURM] # Shared by scontrol, sstat, and any handler that needs per-job validation.
+chaperon/handlers/_handler_lib.sh:1969: [SLURM,hint_b] # Query the job's comment (squeue first, sacct fallback)
+chaperon/handlers/_handler_lib.sh:1997: [SLURM] # "user" allows any job owned by this user (squeue --me already filters by uid)
+chaperon/handlers/_handler_lib.sh:2013: [slurm_ident] # ── Strip chaperon tags from Slurm output ──────────────────────────
+chaperon/handlers/_handler_lib.sh:2015: [slurm_ident] # Pipe Slurm command output through this to replace chaperon tags with
+chaperon/handlers/_handler_lib.sh:2030: [SLURM] #   output format (tabular, JSON, YAML, scontrol key=value).
+chaperon/handlers/blocked.sh:4: [slurm_ident] # Used for Slurm commands that are not allowed through the chaperon
+chaperon/handlers/blocked.sh:5: [SLURM] # (salloc, sattach, etc.).
+chaperon/handlers/blocked.sh:12: [SLURM] _sandbox_warn "Hint: sbatch, srun, scancel, squeue, scontrol, sacct, sacctmgr, sinfo, sstat, sprio, sshare, sdiag are supported. See docs/reference/chaperon.md."
+chaperon/handlers/sacct.sh:2: [SLURM] # chaperon/handlers/sacct.sh — Handle sacct requests from sandbox
+chaperon/handlers/sacct.sh:11: [SLURM] # Job-level scoping (by chaperon comment) is not applied because sacct
+chaperon/handlers/sacct.sh:17: [SLURM] # ── Allowed sacct flags ──────────────────────────────────────────
+chaperon/handlers/sacct.sh:87: [SLURM] local real_sacct="${REAL_SACCT:-/usr/bin/sacct}"
+chaperon/handlers/sacct.sh:89: [SLURM] _sandbox_warn "sacct binary not found at $real_sacct — is Slurm installed?"
+chaperon/handlers/sacct.sh:100: [SLURM] _sandbox_deny "sacct '--allusers' is not allowed — only your own jobs are shown inside the sandbox."
+chaperon/handlers/sacct.sh:109: [SLURM] _sandbox_warn "sacct '--user' is only allowed for your own user — drop the flag (or pass '--me'); the sandbox auto-scopes to you."
+chaperon/handlers/sacct.sh:117: [SLURM] _sandbox_warn "sacct '--user' is only allowed for your own user — drop the flag (or pass '--me'); the sandbox auto-scopes to you."
+chaperon/handlers/sacct.sh:125: [SLURM] _sandbox_warn "sacct '--uid' is only allowed for your own uid — drop the flag; the sandbox auto-scopes to you."
+chaperon/handlers/sacct.sh:133: [SLURM] _sandbox_warn "sacct '--uid' is only allowed for your own uid — drop the flag; the sandbox auto-scopes to you."
+chaperon/handlers/sacct.sh:138: [SLURM] _sandbox_deny "sacct '--accounts' is not allowed — account-level queries could enumerate other users."
+chaperon/handlers/sacct.sh:142: [SLURM] _sandbox_deny "sacct '--wckeys' is not allowed."
+chaperon/handlers/sacct.sh:149: [SLURM] _sandbox_warn "sacct flag '${arg%%=*}' is not recognized. Only whitelisted flags are allowed inside the sandbox."
+chaperon/handlers/sacct.sh:161: [SLURM] _sandbox_warn "sacct flag '$arg' is not recognized. Only whitelisted flags are allowed inside the sandbox."
+chaperon/handlers/sacct.sh:166: [SLURM] _sandbox_warn "unexpected sacct argument: '$arg'"
+chaperon/handlers/sacctmgr.sh:27: [slurm_ident] _sandbox_warn "sacctmgr binary not found at $real_sacctmgr — is Slurm installed?"
+chaperon/handlers/sbatch.sh:2: [SLURM] # chaperon/handlers/sbatch.sh — Handle sbatch requests from sandbox
+chaperon/handlers/sbatch.sh:5: [SLURM] # chaperon tag into --comment for scoping, and submits via real sbatch.
+chaperon/handlers/sbatch.sh:10: [SLURM] # handle_sbatch — Process an sbatch request.
+chaperon/handlers/sbatch.sh:16: [SLURM] # Returns:   exit code from real sbatch (or 1 on validation failure)
+chaperon/handlers/sbatch.sh:21: [SLURM] # Find real sbatch
+chaperon/handlers/sbatch.sh:22: [SLURM] local real_sbatch="${REAL_SBATCH:-/usr/bin/sbatch}"
+chaperon/handlers/sbatch.sh:24: [SLURM] _sandbox_warn "sbatch binary not found at $real_sbatch — is Slurm installed?"
+chaperon/handlers/sbatch.sh:34: [slurm_ident] # _transform_slurm_output_path) — declared local in the caller
+chaperon/handlers/sbatch.sh:39: [slurm_ident] # and _USER_SLURM_OUTPUT / _STAGING_SLURM_OUTPUT for the --output /
+chaperon/handlers/sbatch.sh:50: [slurm_ident] # Change to the agent's CWD so Slurm sees the correct working directory.
+chaperon/handlers/sbatch.sh:51: [slurm_ident] # This ensures SLURM_SUBMIT_DIR and relative --output/--error paths
+chaperon/handlers/sbatch.sh:60: [slurm_ident] # slurmstepd does not `mkdir -p` --output/--error parents, so it
+chaperon/handlers/sbatch.sh:67: [SLURM] # --error) AND create_wrapped_script (#SBATCH-directive --output /
+chaperon/handlers/sbatch.sh:68: [slurm_ident] # --error) have populated _STAGING_SLURM_*. Per-caller invocation
+chaperon/handlers/sbatch.sh:74: [slurm_ident] [[ -z "${_STAGING_SLURM_OUTPUT:-}" && -z "${_STAGING_SLURM_ERROR:-}" ]] && return 0
+chaperon/handlers/sbatch.sh:79: [slurm_ident] if [[ -n "${_STAGING_SLURM_OUTPUT:-}" ]]; then
+chaperon/handlers/sbatch.sh:80: [slurm_ident] _prepare_staging_output_path "$project_dir" "$_STAGING_SLURM_OUTPUT" || return 1
+chaperon/handlers/sbatch.sh:82: [slurm_ident] if [[ -n "${_STAGING_SLURM_ERROR:-}" ]]; then
+chaperon/handlers/sbatch.sh:83: [slurm_ident] _prepare_staging_output_path "$project_dir" "$_STAGING_SLURM_ERROR" || return 1
+chaperon/handlers/sbatch.sh:92: [slurm_ident] # create_wrapped_script may itself populate _STAGING_SLURM_*
+chaperon/handlers/sbatch.sh:93: [SLURM] # via the #SBATCH-directive filter, so materialise AFTER.
+chaperon/handlers/sbatch.sh:110: [slurm_ident] # it must be a self-contained flag, so the batch script Slurm
+chaperon/handlers/sbatch.sh:113: [SLURM] if ! _assert_slurm_flag_argv sbatch "$_SBATCH_VALUE_FLAGS" "${VALIDATED_ARGS[@]}"; then
+chaperon/handlers/sbatch.sh:122: [hint_c] # No script: pass through flags (e.g., --help, --version, --test-only).
+chaperon/handlers/sbatch.sh:125: [SLURM] _assert_slurm_flag_argv sbatch "$_SBATCH_VALUE_FLAGS" "${VALIDATED_ARGS[@]}" || return 1
+chaperon/handlers/sbatch.sh:127: [SLURM] # stdin is /dev/null: without a script argument sbatch reads the
+chaperon/handlers/scancel.sh:2: [SLURM] # chaperon/handlers/scancel.sh — Handle scancel requests from sandbox
+chaperon/handlers/scancel.sh:4: [slurm_ident] # Cancels Slurm jobs, scoped by querying the chaperon tag in --comment.
+chaperon/handlers/scancel.sh:6: [slurm_ident] # Scope levels (configured via SLURM_SCOPE in sandbox.conf):
+chaperon/handlers/scancel.sh:12: [SLURM] # The tag is set by the sbatch handler:
+chaperon/handlers/scancel.sh:15: [SLURM] # This handler queries squeue to resolve which jobs match the scope,
+chaperon/handlers/scancel.sh:16: [SLURM] # then passes only those job IDs to the real scancel.  No file-based
+chaperon/handlers/scancel.sh:21: [SLURM] # ── Allowed scancel flags ───────────────────────────────────────
+chaperon/handlers/scancel.sh:63: [SLURM] local real_scancel="${REAL_SCANCEL:-/usr/bin/scancel}"
+chaperon/handlers/scancel.sh:65: [SLURM] _sandbox_warn "scancel binary not found at $real_scancel — is Slurm installed?"
+chaperon/handlers/scancel.sh:69: [slurm_ident] local scope="${SLURM_SCOPE:-project}"
+chaperon/handlers/scancel.sh:96: [SLURM] _sandbox_warn "scancel flag '${arg%%=*}' is not recognized. Only whitelisted flags are allowed inside the sandbox."
+chaperon/handlers/scancel.sh:108: [SLURM] _sandbox_warn "scancel flag '$arg' is not recognized. Only whitelisted flags are allowed inside the sandbox."
+chaperon/handlers/scancel.sh:113: [SLURM] # "scancel all" — cancel all jobs within scope
+chaperon/handlers/scancel.sh:142: [SLURM] # Bare scancel (no job IDs, no --all/--me) → cancel all in scope
+chaperon/handlers/scancel.sh:154: [SLURM] local _real_squeue="${REAL_SQUEUE:-/usr/bin/squeue}"
+chaperon/handlers/scontrol.sh:2: [SLURM] # chaperon/handlers/scontrol.sh — Handle scontrol requests from sandbox
+chaperon/handlers/scontrol.sh:4: [SLURM] # Allows read-only scontrol commands (show) and scoped job modifications.
+chaperon/handlers/scontrol.sh:11: [slurm_ident] #   show config           — show Slurm config (read-only)
+chaperon/handlers/scontrol.sh:59: [SLURM] local real_scontrol="${REAL_SCONTROL:-/usr/bin/scontrol}"
+chaperon/handlers/scontrol.sh:61: [SLURM] _sandbox_warn "scontrol binary not found at $real_scontrol — is Slurm installed?"
+chaperon/handlers/scontrol.sh:65: [slurm_ident] local scope="${SLURM_SCOPE:-project}"
+chaperon/handlers/scontrol.sh:68: [SLURM] _sandbox_warn "scontrol requires a subcommand. Allowed: show, hold, release, requeue, update job"
+chaperon/handlers/scontrol.sh:72: [SLURM] # Lowercase for case-insensitive matching (scontrol accepts Show, SHOW, etc.)
+chaperon/handlers/scontrol.sh:79: [SLURM] _sandbox_warn "scontrol show requires a target: job, node, partition, config, step"
+chaperon/handlers/scontrol.sh:88: [SLURM] # Reject extra positional args: `scontrol show job`
+chaperon/handlers/scontrol.sh:97: [SLURM] _sandbox_deny "scontrol show job accepts a single job ID; extra positional arg '$_extra' would bypass scope validation."
+chaperon/handlers/scontrol.sh:130: [SLURM] _sandbox_deny "scontrol show '$target' is not allowed — it may expose user or account data."
+chaperon/handlers/scontrol.sh:134: [SLURM] _sandbox_deny "scontrol show '$target' is not allowed. Allowed targets: job, node, partition, config, step"
+chaperon/handlers/scontrol.sh:143: [SLURM] _sandbox_warn "scontrol $subcmd requires a job ID."
+chaperon/handlers/scontrol.sh:158: [SLURM] _sandbox_warn "usage: scontrol update job <JOBID> <Key>=<Value> ..."
+chaperon/handlers/scontrol.sh:163: [SLURM] _sandbox_deny "scontrol update is only allowed for jobs (e.g., scontrol update job 12345 TimeLimit=2:00:00)."
+chaperon/handlers/scontrol.sh:176: [SLURM] # scontrol update job 12345 Key=Value
+chaperon/handlers/scontrol.sh:184: [SLURM] _sandbox_deny "scontrol update key '$key' is not allowed. Allowed keys: Comment, Deadline, Nice, Priority, TimeLimit, NumCPUs, NumNodes, Partition, QOS, etc."
+chaperon/handlers/scontrol.sh:192: [SLURM] _sandbox_warn "scontrol update requires a job ID."
+chaperon/handlers/scontrol.sh:199: [SLURM] _sandbox_warn "scontrol update requires at least one Key=Value pair (e.g., TimeLimit=2:00:00)."
+chaperon/handlers/scontrol.sh:217: [SLURM] _sandbox_deny "scontrol '$subcmd' is not allowed. Allowed: show, hold, release, requeue, update job"
+chaperon/handlers/sdiag.sh:36: [slurm_ident] _sandbox_warn "sdiag binary not found at $real_sdiag — is Slurm installed?"
+chaperon/handlers/sinfo.sh:2: [SLURM] # chaperon/handlers/sinfo.sh — Handle sinfo requests from sandbox
+chaperon/handlers/sinfo.sh:4: [SLURM] # sinfo shows partition and node status.  It is read-only and does not
+chaperon/handlers/sinfo.sh:10: [SLURM] # ── Allowed sinfo flags ──────────────────────────────────────────
+chaperon/handlers/sinfo.sh:54: [SLURM] local real_sinfo="${REAL_SINFO:-/usr/bin/sinfo}"
+chaperon/handlers/sinfo.sh:56: [SLURM] _sandbox_warn "sinfo binary not found at $real_sinfo — is Slurm installed?"
+chaperon/handlers/sinfo.sh:66: [SLURM] # Deny --user (doesn't exist for sinfo, but block it to be safe)
+chaperon/handlers/sinfo.sh:68: [SLURM] _sandbox_warn "sinfo '--user' is not allowed — sinfo does not support user filtering."
+chaperon/handlers/sinfo.sh:75: [SLURM] _sandbox_warn "sinfo flag '${arg%%=*}' is not recognized. Only whitelisted flags are allowed inside the sandbox."
+chaperon/handlers/sinfo.sh:87: [SLURM] _sandbox_warn "sinfo flag '$arg' is not recognized. Only whitelisted flags are allowed inside the sandbox."
+chaperon/handlers/sinfo.sh:92: [SLURM] _sandbox_warn "unexpected sinfo argument: '$arg'"
+chaperon/handlers/sinfo.sh:109: [SLURM] # sinfo is read-only system info — pass through directly
+chaperon/handlers/sprio.sh:2: [SLURM] # chaperon/handlers/sprio.sh — Handle sprio requests from sandbox
+chaperon/handlers/sprio.sh:4: [SLURM] # sprio shows priority factors for pending jobs.  The handler always
+chaperon/handlers/sprio.sh:10: [SLURM] # ── Allowed sprio flags ──────────────────────────────────────────
+chaperon/handlers/sprio.sh:45: [SLURM] local real_sprio="${REAL_SPRIO:-/usr/bin/sprio}"
+chaperon/handlers/sprio.sh:47: [SLURM] _sandbox_warn "sprio binary not found at $real_sprio — is Slurm installed?"
+chaperon/handlers/sprio.sh:59: [SLURM] _sandbox_deny "sprio '--allusers' is not allowed — only your own jobs are shown inside the sandbox."
+chaperon/handlers/sprio.sh:64: [SLURM] _sandbox_deny "sprio '--user' is not allowed — the sandbox automatically scopes to your user."
+chaperon/handlers/sprio.sh:68: [SLURM] _sandbox_deny "sprio '--user' is not allowed — the sandbox automatically scopes to your user."
+chaperon/handlers/sprio.sh:75: [SLURM] _sandbox_warn "sprio flag '${arg%%=*}' is not recognized. Only whitelisted flags are allowed inside the sandbox."
+chaperon/handlers/sprio.sh:87: [SLURM] _sandbox_warn "sprio flag '$arg' is not recognized. Only whitelisted flags are allowed inside the sandbox."
+chaperon/handlers/sprio.sh:92: [SLURM] _sandbox_warn "unexpected sprio argument: '$arg'"
+chaperon/handlers/squeue.sh:2: [SLURM] # chaperon/handlers/squeue.sh — Handle squeue requests from sandbox
+chaperon/handlers/squeue.sh:4: [SLURM] # Filters squeue output to only show jobs within scope (project by default).
+chaperon/handlers/squeue.sh:5: [SLURM] # Uses the same --comment tag set by the sbatch handler for scoping.
+chaperon/handlers/squeue.sh:7: [slurm_ident] # Scope levels (configured via SLURM_SCOPE in sandbox.conf):
+chaperon/handlers/squeue.sh:15: [SLURM] # ── Allowed squeue flags ─────────────────────────────────────────
+chaperon/handlers/squeue.sh:63: [SLURM] local real_squeue="${REAL_SQUEUE:-/usr/bin/squeue}"
+chaperon/handlers/squeue.sh:65: [SLURM] _sandbox_warn "squeue binary not found at $real_squeue — is Slurm installed?"
+chaperon/handlers/squeue.sh:69: [slurm_ident] local scope="${SLURM_SCOPE:-project}"
+chaperon/handlers/squeue.sh:73: [slurm_ident] # inject a duplicate -j (Slurm chokes on duplicate -j flags).
+chaperon/handlers/squeue.sh:105: [SLURM] _sandbox_warn "squeue flag '${arg%%=*}' is not recognized. Only whitelisted flags are allowed inside the sandbox."
+chaperon/handlers/squeue.sh:117: [SLURM] _sandbox_warn "squeue flag '$arg' is not recognized. Only whitelisted flags are allowed inside the sandbox."
+chaperon/handlers/squeue.sh:122: [SLURM] _sandbox_warn "unexpected squeue argument: '$arg'"
+chaperon/handlers/squeue.sh:180: [SLURM] # hits ARG_MAX with many jobs and costs an extra squeue call), we make
+chaperon/handlers/squeue.sh:181: [SLURM] # a SINGLE squeue --me call with the comment field injected into the
+chaperon/handlers/squeue.sh:228: [SLURM] # byte won't appear in normal squeue output and gives awk an
+chaperon/handlers/squeue.sh:247: [slurm_ident] # Widths approximate the common Slurm default; the exact
+chaperon/handlers/squeue.sh:248: [slurm_ident] # site default (slurm.conf/SQUEUE_FORMAT) may differ in
+chaperon/handlers/squeue.sh:276: [SLURM] # Single squeue call → scope filter → strip chaperon tags.
+chaperon/handlers/squeue.sh:283: [SLURM,hint_b] # Fall back to batched -j calls (two squeue calls, but these
+chaperon/handlers/squeue.sh:296: [SLURM] # Filter chaperon-tagged squeue tabular output by scope pattern.
+chaperon/handlers/squeue.sh:305: [SLURM] # stdin:  squeue output with \x1f-separated comment field
+chaperon/handlers/squeue.sh:326: [SLURM] # Run squeue with -j in batches to stay within ARG_MAX.
+chaperon/handlers/squeue.sh:336: [hint_d] local _max_len=100000
+chaperon/handlers/sreport.sh:7: [SLURM] # risk.  Users can use sacct with formatting options to get most of
+chaperon/handlers/sreport.sh:28: [slurm_ident] _sandbox_warn "sreport binary not found at $real_sreport — is Slurm installed?"
+chaperon/handlers/sreport.sh:37: [SLURM] _sandbox_warn "use 'sacct' with formatting options instead (e.g., sacct --format=JobID,Account,User,Elapsed,State)."
+chaperon/handlers/srun.sh:2: [SLURM] # chaperon/handlers/srun.sh — Handle srun requests from sandbox
+chaperon/handlers/srun.sh:4: [SLURM] # Proxies srun through the chaperon so it can authenticate with munge
+chaperon/handlers/srun.sh:7: [slurm_ident] #   Step mode (SLURM_JOB_ID set):
+chaperon/handlers/srun.sh:9: [SLURM] #     wraps the command in sandbox-exec.sh, execs real srun. The step's
+chaperon/handlers/srun.sh:10: [slurm_ident] #     tasks are started by slurmstepd on the allocated nodes, i.e. OUTSIDE
+chaperon/handlers/srun.sh:14: [slurm_ident] #   Allocation mode (no SLURM_JOB_ID):
+chaperon/handlers/srun.sh:17: [SLURM] #     then execs real srun.
+chaperon/handlers/srun.sh:21: [SLURM] #   --export is not on the srun allow-list (rejected as unrecognized), so
+chaperon/handlers/srun.sh:89: [slurm_ident] # ── Option-argument classes (see "Slurm option-argument classes" in
+chaperon/handlers/srun.sh:90: [SLURM] #    _handler_lib.sh; classified against srun 23.11) ─────────────
+chaperon/handlers/srun.sh:135: [slurm_ident] # binds only with `=`; the next token is NEVER consumed (Slurm would run
+chaperon/handlers/srun.sh:140: [SLURM] # srun -o/-e/-i: slurmstepd opens these OUTSIDE the sandbox, as the
+chaperon/handlers/srun.sh:141: [SLURM] # host user, before the compute-node sandbox boundary applies, and srun
+chaperon/handlers/srun.sh:145: [slurm_ident] # _validate_slurm_io_path (_handler_lib.sh): project-contained directory
+chaperon/handlers/srun.sh:166: [SLURM] local real_srun="${REAL_SRUN:-/usr/bin/srun}"
+chaperon/handlers/srun.sh:168: [SLURM] _sandbox_warn "srun binary not found at $real_srun — is Slurm installed?"
+chaperon/handlers/srun.sh:174: [slurm_ident] if [[ -n "${SLURM_JOB_ID:-}" ]]; then
+chaperon/handlers/srun.sh:187: [slurm_ident] # bare flag, see _slurm_normalize_flag); optional-argument flags
+chaperon/handlers/srun.sh:195: [SLURM] _slurm_normalize_flag srun "$1" "$_SRUN_VALUE_FLAGS" "$_SRUN_OPTARG_FLAGS" \
+chaperon/handlers/srun.sh:197: [slurm_ident] if (( _SLURM_FLAG_CONSUMED )); then i=$((i + 1)); fi
+chaperon/handlers/srun.sh:198: [slurm_ident] validated_flags+=("$_SLURM_FLAG_TOKEN")
+chaperon/handlers/srun.sh:217: [SLURM] _sandbox_deny "srun '--pty' is not allowed — interactive PTY sessions cannot be proxied through the sandbox. Use 'sbatch' for job submission or 'srun' without --pty."
+chaperon/handlers/srun.sh:221: [SLURM] _sandbox_deny "srun '$arg' is not allowed — attaching to other jobs' allocations is restricted."
+chaperon/handlers/srun.sh:225: [SLURM] _sandbox_deny "srun '$arg' is not allowed — jobs must run as your own user."
+chaperon/handlers/srun.sh:229: [SLURM] _sandbox_deny "srun '$arg' is not allowed — the working directory is set automatically."
+chaperon/handlers/srun.sh:233: [SLURM] _sandbox_deny "srun '$arg' is not allowed — it can leak environment variables from outside the sandbox."
+chaperon/handlers/srun.sh:237: [SLURM] _sandbox_deny "srun '$arg' is not allowed — resource limit propagation is restricted."
+chaperon/handlers/srun.sh:241: [SLURM] _sandbox_deny "srun '$arg' is not allowed — custom prolog/epilog scripts could run outside sandbox control."
+chaperon/handlers/srun.sh:245: [SLURM] _sandbox_deny "srun '$arg' is not allowed — binary broadcasting could bypass sandbox wrapping."
+chaperon/handlers/srun.sh:249: [SLURM] _sandbox_deny "srun '$arg' is not allowed — OCI containers would bypass sandbox restrictions."
+chaperon/handlers/srun.sh:253: [SLURM] _sandbox_deny "srun '$arg' is not allowed — network namespace manipulation is restricted."
+chaperon/handlers/srun.sh:257: [SLURM] _sandbox_deny "srun '--multi-prog' is not allowed — it launches the executables named in an agent-supplied config file directly, bypassing the sandbox-exec.sh wrapping the chaperon appends (which would otherwise sandbox 
+chaperon/handlers/srun.sh:260: [slurm_ident] # ── Output/error/input: opened by slurmstepd OUTSIDE the sandbox.
+chaperon/handlers/srun.sh:262: [slurm_ident] #    _validate_slurm_io_path). Handles the space-separated
+chaperon/handlers/srun.sh:270: [SLURM] if ! _validate_slurm_io_path "srun $_io_flag" "$_io_val" "$project_dir" "${REQ_CWD:-$project_dir}"; then
+chaperon/handlers/srun.sh:273: [slurm_ident] validated_flags+=("$(_slurm_long_flag "$_io_flag")=$_io_val")
+chaperon/handlers/srun.sh:277: [SLURM] if ! _validate_slurm_io_path "srun ${arg%%=*}" "$_io_val2" "$project_dir" "${REQ_CWD:-$project_dir}"; then
+chaperon/handlers/srun.sh:285: [SLURM] _sandbox_warn "srun '$arg' is not allowed in step mode — steps inherit the parent job's resources. Use these flags with sbatch instead."
+chaperon/handlers/srun.sh:295: [SLURM] _sandbox_warn "srun flag '${arg%%=*}' is not recognized. Only whitelisted flags are allowed inside the sandbox."
+chaperon/handlers/srun.sh:323: [SLURM] _sandbox_warn "srun requires a command to run (e.g., srun -n 4 ./my_program)"
+chaperon/handlers/srun.sh:327: [slurm_ident] # The job name expands into %x (see _validate_slurm_job_name).
+chaperon/handlers/srun.sh:331: [SLURM] _validate_slurm_job_name "srun --job-name" "${_vf#--job-name=}" || return 1
+chaperon/handlers/srun.sh:336: [SLURM] # (same as sbatch handler — enables scancel/squeue to find these jobs).
+chaperon/handlers/srun.sh:345: [SLURM] # Both modes: wrap the command in sandbox-exec.sh. srun starts one
+chaperon/handlers/srun.sh:346: [slurm_ident] # copy of the command per task via slurmstepd, outside the sandbox,
+chaperon/handlers/srun.sh:348: [SLURM] #   srun [flags] -- [env SANDBOX_QUIET=true] sandbox-exec.sh --project-dir $DIR -- <command>
+chaperon/handlers/srun.sh:353: [SLURM] # _handler_lib.sh). When the chaperon was launched quiet, srun
+chaperon/handlers/srun.sh:363: [slurm_ident] # chaperon's `--`, so the first word Slurm executes is always
+chaperon/handlers/srun.sh:365: [SLURM] _assert_slurm_flag_argv srun "$_SRUN_VALUE_FLAGS" "${validated_flags[@]}" || return 1
+chaperon/handlers/sshare.sh:2: [SLURM] # chaperon/handlers/sshare.sh — Handle sshare requests from sandbox
+chaperon/handlers/sshare.sh:19: [SLURM] # ── Allowed sshare flags ──────────────────────────────────────
+chaperon/handlers/sshare.sh:52: [SLURM] local real_sshare="${REAL_SSHARE:-/usr/bin/sshare}"
+chaperon/handlers/sshare.sh:54: [SLURM] _sandbox_warn "sshare binary not found at $real_sshare — is Slurm installed?"
+chaperon/handlers/sshare.sh:65: [SLURM] _sandbox_deny "sshare '--allusers' is not allowed — only your own fairshare data is shown inside the sandbox."
+chaperon/handlers/sshare.sh:69: [SLURM] _sandbox_deny "sshare '--user' is not allowed — the sandbox automatically scopes to your user."
+chaperon/handlers/sshare.sh:73: [SLURM] _sandbox_deny "sshare '--accounts' is not allowed — account-level queries could enumerate other users."
+chaperon/handlers/sshare.sh:80: [SLURM] _sandbox_warn "sshare flag '${arg%%=*}' is not recognized. Only whitelisted flags are allowed inside the sandbox."
+chaperon/handlers/sshare.sh:92: [SLURM] _sandbox_warn "sshare flag '$arg' is not recognized. Only whitelisted flags are allowed inside the sandbox."
+chaperon/handlers/sshare.sh:97: [SLURM] _sandbox_warn "unexpected sshare argument: '$arg'"
+chaperon/handlers/sstat.sh:67: [slurm_ident] _sandbox_warn "sstat binary not found at $real_sstat — is Slurm installed?"
+chaperon/handlers/sstat.sh:71: [slurm_ident] local scope="${SLURM_SCOPE:-project}"
+chaperon/logging.sh:49: [hint_b] _CHAPERON_LOG_LEVEL_NUM=1  # fallback to info
+chaperon/logging.sh:58: [SLURM] #    an agent debugging "why was my sbatch denied?" can read the
+chaperon/logging.sh:60: [slurm_ident] #    Threat-model is identical to the slurm-output staging case
+chaperon/logging.sh:69: [hint_b] # 3) Final fallback: FIFO dir (when neither above can be mkdir'd,
+chaperon/logging.sh:98: [hint_b] # AND the .sandbox-state branch didn't apply). Fall back to FIFO
+chaperon/logging.sh:127: [slurm_ident] echo "# slurm_scope: ${SLURM_SCOPE:-<unset>}"
+chaperon/logging.sh:138: [hint_b] # Only prune the NFS log dir, not the FIFO-dir fallback.
+install.sh:43: [slurm_ident] ~/.config/agent-sandbox/chaperon/          Slurm proxy (14 handlers, 19 stubs)
+install.sh:225: [SLURM] for file in sandbox-lib.sh sandbox-exec.sh sbatch-sandbox.sh srun-sandbox.sh sandbox-tmux.conf test.sh test-admin.sh test-admin-narrowing.sh VERSION; do
+install.sh:262: [slurm_ident] # Chaperon: secure Slurm proxy. Copy every top-level chaperon/*.sh
+install.sh:295: [SLURM] chmod +x "$SANDBOX_DIR/sbatch-sandbox.sh"
+install.sh:296: [SLURM] chmod +x "$SANDBOX_DIR/srun-sandbox.sh"
+sandbox-exec.sh:10: [hint_c] #   --dry-run                 Print the sandbox command without executing
+sandbox-exec.sh:25: [hint_c] DRY_RUN=false
+sandbox-exec.sh:39: [hint_c] echo "  --dry-run                 Print the sandbox command without executing"
+sandbox-exec.sh:62: [hint_c] --dry-run)
+sandbox-exec.sh:63: [hint_c] DRY_RUN=true
+sandbox-exec.sh:94: [slurm_ident] # Clear inherited sandbox env vars so Slurm jobs submitted from within a
+sandbox-exec.sh:112: [slurm_ident] # This allows users to override with: SLURM_SCOPE=session sandbox-exec.sh ...
+sandbox-exec.sh:113: [slurm_ident] _SLURM_SCOPE_ENV="${SLURM_SCOPE:-}"
+sandbox-exec.sh:188: [slurm_ident] # to gate features that depend on backend capabilities — e.g. the Slurm
+sandbox-exec.sh:251: [hint_b] # ── Proxy fallback: per-launch socket dir + daemon ────────────────
+sandbox-exec.sh:292: [SLURM] # launch of every srun job step), which broke Slurm in that session.
+sandbox-exec.sh:377: [slurm_ident] # chaperon FIFO (submitting Slurm jobs as this project) or proxy
+sandbox-exec.sh:383: [slurm_ident] echo "sandbox: WARNING — PRIVATE_TMP=false: this session's chaperon FIFO ($_CHAPERON_DIR) and helper sockets are in the shared host /tmp; other sandboxes run by the same user can reach them and submit Slurm jobs through 
+sandbox-exec.sh:388: [hint_c] if [[ "$DRY_RUN" == true ]]; then
+sandbox-exec.sh:389: [hint_c] backend_dry_run "$@"
+sandbox-exec.sh:390: [hint_c] # Clean up chaperon dir on dry-run
+sandbox-exec.sh:395: [hint_b] # ── Proxy fallback: spawn host-side daemon (only when proxied) ────
+sandbox-exec.sh:468: [slurm_ident] # Restore env override if the user set SLURM_SCOPE before sandbox launch.
+sandbox-exec.sh:469: [slurm_ident] if [[ -n "${_SLURM_SCOPE_ENV:-}" ]]; then
+sandbox-exec.sh:470: [slurm_ident] SLURM_SCOPE="$_SLURM_SCOPE_ENV"
+sandbox-exec.sh:472: [slurm_ident] SLURM_SCOPE="${SLURM_SCOPE:-project}"
+sandbox-exec.sh:498: [slurm_ident] SLURM_SCOPE="$SLURM_SCOPE" \
+sandbox-lib.sh:4: [SLURM] # Sourced by sandbox-exec.sh, sbatch-sandbox.sh, srun-sandbox.sh.
+sandbox-lib.sh:13: [hint_c] #   backend_dry_run CMD...    — print what would be run
+sandbox-lib.sh:26: [slurm_ident] # Build list of Slurm binaries to block inside the sandbox.
+sandbox-lib.sh:29: [slurm_ident] # This also includes common Slurm binaries that we block even without stubs.
+sandbox-lib.sh:30: [slurm_ident] # All Slurm communication goes through the chaperon (outside the sandbox).
+sandbox-lib.sh:43: [SLURM] # salloc and sattach now have proper stubs and are picked up automatically above.
+sandbox-lib.sh:51: [hint_b] # Fallback: the ~ expansion uses the passwd entry, not $HOME.

@@ -1,0 +1,600 @@
+crates/sint-core/src/config.rs:13: [slurm_ident] /// `SINTERACTIVE_TIME` — default walltime in Slurm form (`24:00:00`).
+crates/sint-core/src/joblimit.rs:5: [SLURM] //! partition name as a last guess) and fails open when `sacctmgr`/`squeue`
+crates/sint-core/src/joblimit.rs:8: [SLURM] use crate::slurm::squeue::JobRow;
+crates/sint-core/src/joblimit.rs:24: [slurm_ident] /// limit of 0 means the QOS is unlimited in Slurm's accounting and is
+crates/sint-core/src/lib.rs:9: [SLURM] //! - [`slurm`]    — running and parsing `squeue`/`sbatch`/`scontrol`/`sacct`/`sinfo`
+crates/sint-core/src/lib.rs:34: [slurm_ident] pub mod slurm;
+crates/sint-core/src/maint.rs:9: [SLURM] use crate::slurm::scontrol::Reservation;
+crates/sint-core/src/maint.rs:74: [SLURM] /// Rewrite `--time`/`-t` in an sbatch arg list (`--time X`, `--time=X`, `-t X`, `-tX`).
+crates/sint-core/src/maint.rs:76: [SLURM] /// Every occurrence is rewritten (sbatch takes the last one, so all must
+crates/sint-core/src/maint.rs:236: [hint_c,hint_d] let mut a = args(&["--tmp=10G", "--test-only", "--time-min=5", "-N", "1"]);
+crates/sint-core/src/metrics/cgroup.rs:1: [slurm_ident] //! The Slurm job cgroup: where a job's processes, CPU time and memory live
+crates/sint-core/src/metrics/cgroup.rs:4: [slurm_ident] //! Slurm (`proctrack/cgroup` + `jobacct_gather/cgroup`) puts every step of
+crates/sint-core/src/metrics/cgroup.rs:7: [slurm_ident] //! - **cgroup v2** (unified): `/sys/fs/cgroup/system.slice/slurmstepd.scope/job_<id>/`
+crates/sint-core/src/metrics/cgroup.rs:10: [hint_b] //!   bounded search for `**/job_<id>` is the fallback.
+crates/sint-core/src/metrics/cgroup.rs:12: [slurm_ident] //!   `/sys/fs/cgroup/<controller>/slurm/uid_<uid>/job_<id>/` for `cpuset`,
+crates/sint-core/src/metrics/cgroup.rs:27: [hint_b] /// How deep the fallback `**/job_<id>` search and the pid walk go.
+crates/sint-core/src/metrics/cgroup.rs:37: [slurm_ident] /// Path relative to the cgroup root, for display: `slurm/uid_1000/job_7`
+crates/sint-core/src/metrics/cgroup.rs:38: [slurm_ident] /// or `system.slice/slurmstepd.scope/job_7`.
+crates/sint-core/src/metrics/cgroup.rs:58: [slurm_ident] .join("slurmstepd.scope")
+crates/sint-core/src/metrics/cgroup.rs:60: [slurm_ident] root.join("slurm").join(format!("uid_{uid}")).join(&leaf),
+crates/sint-core/src/metrics/cgroup.rs:73: [slurm_ident] let rel = Path::new("slurm").join(format!("uid_{uid}")).join(&leaf);
+crates/sint-core/src/metrics/cgroup.rs:203: [hint_d] let mut n = 0u32;
+crates/sint-core/src/metrics/cgroup.rs:372: [slurm_ident] let v1 = "12:hugetlb:/\n10:freezer:/slurm/uid_2008414/job_31756988/step_batch\n\
+crates/sint-core/src/metrics/cgroup.rs:373: [slurm_ident] 9:memory:/slurm/uid_2008414/job_31756988/step_batch/task_0\n";
+crates/sint-core/src/metrics/cgroup.rs:375: [slurm_ident] let v2 = "0::/system.slice/slurmstepd.scope/job_42/step_0/user/task_0\n";
+crates/sint-core/src/metrics/cgroup.rs:392: [slurm_ident] let job = Path::new("slurm/uid_2008414/job_31756988");
+crates/sint-core/src/metrics/cgroup.rs:417: [slurm_ident] assert_eq!(cg.name, "slurm/uid_2008414/job_31756988");
+crates/sint-core/src/metrics/cgroup.rs:435: [slurm_ident] assert_eq!(by_search.name, "slurm/uid_2008414/job_31756988");
+crates/sint-core/src/metrics/cgroup.rs:439: [hint_b] fn v2_layout_with_fallback_search() {
+crates/sint-core/src/metrics/cgroup.rs:443: [slurm_ident] let dir = root.join("system.slice/slurmstepd.scope/job_42");
+crates/sint-core/src/metrics/cgroup.rs:453: [slurm_ident] assert_eq!(cg.name, "system.slice/slurmstepd.scope/job_42");
+crates/sint-core/src/metrics/cgroup.rs:466: [slurm_ident] let odd = root.join("machine.slice/slurm/job_43");
+crates/sint-core/src/metrics/cgroup.rs:470: [slurm_ident] assert_eq!(cg.name, "machine.slice/slurm/job_43");
+crates/sint-core/src/metrics/cpu.rs:162: [hint_d] // 2 CPU-seconds in 1 s on a 4-CPU allocation = 50%.
+crates/sint-core/src/metrics/gpu.rs:1: [hint_a] //! NVIDIA GPUs through NVML, loaded lazily.
+crates/sint-core/src/metrics/gpu.rs:9: [slurm_ident] //! Scoping: Slurm exports the job's devices as `SLURM_JOB_GPUS` /
+crates/sint-core/src/metrics/gpu.rs:10: [slurm_ident] //! `SLURM_STEP_GPUS` (indices) and cgroups hide the rest; when one of those
+crates/sint-core/src/metrics/gpu.rs:17: [hint_a] use nvml_wrapper::enum_wrappers::device::{Clock, TemperatureSensor};
+crates/sint-core/src/metrics/gpu.rs:18: [hint_a] use nvml_wrapper::enums::device::UsedGpuMemory;
+crates/sint-core/src/metrics/gpu.rs:19: [hint_a] use nvml_wrapper::error::NvmlError;
+crates/sint-core/src/metrics/gpu.rs:20: [hint_a] use nvml_wrapper::Nvml;
+crates/sint-core/src/metrics/gpu.rs:24: [hint_a] /// How long to wait before trying to load NVML again after a failure.
+crates/sint-core/src/metrics/gpu.rs:27: [hint_a] /// Lazily initialised NVML handle plus per-device sampling state.
+crates/sint-core/src/metrics/gpu.rs:29: [hint_a] nvml: Option<Nvml>,
+crates/sint-core/src/metrics/gpu.rs:47: [hint_a] nvml: None,
+crates/sint-core/src/metrics/gpu.rs:54: [hint_a] /// Whether NVML is loaded.
+crates/sint-core/src/metrics/gpu.rs:56: [hint_a] self.nvml.is_some()
+crates/sint-core/src/metrics/gpu.rs:60: [hint_a] if self.nvml.is_some() {
+crates/sint-core/src/metrics/gpu.rs:68: [hint_a] match Nvml::init() {
+crates/sint-core/src/metrics/gpu.rs:70: [hint_a] self.nvml = Some(n);
+crates/sint-core/src/metrics/gpu.rs:84: [hint_a] /// NVML is unavailable.
+crates/sint-core/src/metrics/gpu.rs:89: [hint_a] let Some(nvml) = self.nvml.as_ref() else {
+crates/sint-core/src/metrics/gpu.rs:92: [hint_a] let count = match nvml.device_count() {
+crates/sint-core/src/metrics/gpu.rs:98: [hint_a] self.nvml = None;
+crates/sint-core/src/metrics/gpu.rs:110: [hint_a] let Ok(dev) = nvml.device_by_index(index) else {
+crates/sint-core/src/metrics/gpu.rs:171: [hint_a] fn describe(e: &NvmlError) -> String {
+crates/sint-core/src/metrics/gpu.rs:173: [hint_a] NvmlError::LibloadingError(_) | NvmlError::LibraryNotFound => {
+crates/sint-core/src/metrics/gpu.rs:176: [hint_a] NvmlError::DriverNotLoaded => "NVIDIA driver not loaded".to_string(),
+crates/sint-core/src/metrics/gpu.rs:177: [hint_a] other => format!("NVML: {other}"),
+crates/sint-core/src/metrics/gpu.rs:181: [slurm_ident] /// GPU indices from `SLURM_STEP_GPUS`, `SLURM_JOB_GPUS` or
+crates/sint-core/src/metrics/gpu.rs:185: [slurm_ident] ["SLURM_STEP_GPUS", "SLURM_JOB_GPUS", "CUDA_VISIBLE_DEVICES"]
+crates/sint-core/src/metrics/mod.rs:2: [slurm_ident] //! nvitop-style, scoped to the Slurm job on shared nodes.
+crates/sint-core/src/metrics/mod.rs:7: [hint_a] //! - [`gpu`]    — NVML, loaded lazily; empty without a driver
+crates/sint-core/src/metrics/mod.rs:11: [hint_a] //! NVML handle, the CPU history ring). Call [`Sampler::sample`] at ≥ 1 s
+crates/sint-core/src/metrics/mod.rs:76: [slurm_ident] /// Slurm hands a job the environment of the shell that submitted it
+crates/sint-core/src/metrics/mod.rs:77: [SLURM] /// (`--export=ALL`, the default for `sbatch`, `srun` and `salloc`), and an
+crates/sint-core/src/metrics/mod.rs:81: [slurm_ident] /// that submitted it has exited, which is where Slurm's own record of the
+crates/sint-core/src/metrics/mod.rs:190: [slurm_ident] /// The scope of the calling process: the Slurm job from
+crates/sint-core/src/metrics/mod.rs:191: [slurm_ident] /// `SLURM_JOB_ID`, `SINTERACTIVE_JOB_ID` or `/proc/self/cgroup`, its
+crates/sint-core/src/metrics/mod.rs:192: [slurm_ident] /// cgroup's limits, and the GPU indices Slurm/CUDA export. Host scope
+crates/sint-core/src/metrics/mod.rs:195: [slurm_ident] let job_id = ["SLURM_JOB_ID", "SINTERACTIVE_JOB_ID"]
+crates/sint-core/src/metrics/mod.rs:206: [slurm_ident] scope.cpus_alloc = ["SLURM_CPUS_ON_NODE", "SLURM_CPUS_PER_TASK"]
+crates/sint-core/src/metrics/mod.rs:211: [slurm_ident] scope.mem_alloc_mb = std::env::var("SLURM_MEM_PER_NODE")
+crates/sint-core/src/metrics/mod.rs:220: [slurm_ident] /// process is not part of. No `SLURM_*` variables describe someone
+crates/sint-core/src/metrics/mod.rs:318: [hint_a] /// Why GPUs are absent, when NVML failed to load.
+crates/sint-core/src/metrics/mod.rs:351: [hint_b] // unknown window; start afresh if we ever fall back.
+crates/sint-core/src/metrics/mod.rs:573: [slurm_ident] let job = format!("slurm/uid_{}/job_9", uid());
+crates/sint-core/src/metrics/pane.rs:140: [slurm_ident] let job_dir = cgroup_root.path().join("slurm/uid_0/job_555");
+crates/sint-core/src/session.rs:6: [slurm_ident] //! integer. `cpus` is what Slurm *allocated*, which can exceed the request.
+crates/sint-core/src/session.rs:8: [slurm_ident] //! Identity: a session is a Slurm job whose Comment is exactly `sinteractive`
+crates/sint-core/src/session.rs:13: [SLURM] use crate::slurm::squeue::{gpus_from_tres, mem_to_mb, JobRow};
+crates/sint-core/src/session.rs:14: [slurm_ident] use crate::time::slurm_timestamp_to_epoch;
+crates/sint-core/src/session.rs:46: [SLURM] /// Build from an `squeue` row at time `now`.
+crates/sint-core/src/session.rs:57: [slurm_ident] slurm_timestamp_to_epoch(&row.end_time)
+crates/sint-core/src/session.rs:137: [SLURM] /// exists here; the next squeue call reports that. A name must match the
+crates/sint-core/src/session.rs:173: [slurm_ident] /// actually has that job id. Real Slurm job ids run into the hundreds of
+crates/sint-core/src/session.rs:219: [slurm_ident] let end = slurm_timestamp_to_epoch(&r.end_time).unwrap();
+crates/sint-core/src/session.rs:295: [slurm_ident] let end = slurm_timestamp_to_epoch(&r.end_time).unwrap();
+crates/sint-core/src/slurm/mod.rs:1: [slurm_ident] //! Running and parsing Slurm commands.
+crates/sint-core/src/slurm/mod.rs:3: [slurm_ident] //! All Slurm interaction goes through [`Slurm`], which spawns the real
+crates/sint-core/src/slurm/mod.rs:4: [slurm_ident] //! binaries found on `PATH`. Tests substitute `tests/fake-slurm/` shims by
+crates/sint-core/src/slurm/mod.rs:12: [SLURM] pub mod sacct;
+crates/sint-core/src/slurm/mod.rs:13: [SLURM] pub mod sbatch;
+crates/sint-core/src/slurm/mod.rs:14: [SLURM] pub mod scontrol;
+crates/sint-core/src/slurm/mod.rs:15: [SLURM] pub mod sinfo;
+crates/sint-core/src/slurm/mod.rs:16: [SLURM] pub mod squeue;
+crates/sint-core/src/slurm/mod.rs:20: [slurm_ident] /// Error from running a Slurm command.
+crates/sint-core/src/slurm/mod.rs:22: [slurm_ident] pub enum SlurmError {
+crates/sint-core/src/slurm/mod.rs:37: [slurm_ident] /// Handle for invoking Slurm binaries.
+crates/sint-core/src/slurm/mod.rs:39: [slurm_ident] pub struct Slurm {
+crates/sint-core/src/slurm/mod.rs:44: [slurm_ident] impl Slurm {
+crates/sint-core/src/slurm/mod.rs:58: [slurm_ident] /// [`SlurmError::NotFound`]. `ETXTBSY` is retried briefly: it means the
+crates/sint-core/src/slurm/mod.rs:65: [slurm_ident] ) -> Result<std::process::Output, SlurmError> {
+crates/sint-core/src/slurm/mod.rs:71: [slurm_ident] return Err(SlurmError::NotFound {
+crates/sint-core/src/slurm/mod.rs:79: [slurm_ident] Err(e) => return Err(SlurmError::Io(e)),
+crates/sint-core/src/slurm/mod.rs:85: [slurm_ident] /// ENOENT to [`SlurmError`].
+crates/sint-core/src/slurm/mod.rs:86: [slurm_ident] pub fn run(&self, name: &str, args: &[&str]) -> Result<String, SlurmError> {
+crates/sint-core/src/slurm/mod.rs:89: [slurm_ident] return Err(SlurmError::Failed {
+crates/sint-core/src/slurm/sacct.rs:1: [SLURM] //! `sacct` / `sacctmgr` — accounting history and QOS limits.
+crates/sint-core/src/slurm/sacct.rs:3: [SLURM] use super::squeue::mem_to_mb;
+crates/sint-core/src/slurm/sacct.rs:4: [slurm_ident] use super::{Slurm, SlurmError};
+crates/sint-core/src/slurm/sacct.rs:5: [slurm_ident] use crate::time::slurm_timestamp_to_epoch;
+crates/sint-core/src/slurm/sacct.rs:7: [SLURM] /// One completed/failed job from `sacct -X -P -n`.
+crates/sint-core/src/slurm/sacct.rs:23: [SLURM] /// Reduce a step-inclusive `sacct` listing to allocation rows, each carrying
+crates/sint-core/src/slurm/sacct.rs:51: [SLURM] /// Parse `sacct -X -P -n … --format=SACCT_FORMAT` output. Blank lines are
+crates/sint-core/src/slurm/sacct.rs:55: [slurm_ident] pub fn parse_sacct(output: &str) -> Result<Vec<AccountedJob>, SlurmError> {
+crates/sint-core/src/slurm/sacct.rs:64: [slurm_ident] return Err(SlurmError::Parse {
+crates/sint-core/src/slurm/sacct.rs:65: [SLURM] cmd: "sacct".into(),
+crates/sint-core/src/slurm/sacct.rs:84: [slurm_ident] end_epoch: slurm_timestamp_to_epoch(&f(8)),
+crates/sint-core/src/slurm/sacct.rs:90: [slurm_ident] impl Slurm {
+crates/sint-core/src/slurm/sacct.rs:93: [slurm_ident] /// Slurm records MaxRSS on step rows (`.batch`, `.0`, …), which `-X`
+crates/sint-core/src/slurm/sacct.rs:95: [slurm_ident] pub fn recent_jobs(&self, since: &str) -> Result<Vec<AccountedJob>, SlurmError> {
+crates/sint-core/src/slurm/sacct.rs:98: [SLURM] // sacct defaults to the invoking user; name them explicitly when the
+crates/sint-core/src/slurm/sacct.rs:105: [SLURM] let out = self.run("sacct", &args)?;
+crates/sint-core/src/slurm/sacct.rs:166: [slurm_ident] Some(slurm_timestamp_to_epoch("2026-08-27T22:00:04").unwrap())
+crates/sint-core/src/slurm/sacct.rs:209: [slurm_ident] Err(SlurmError::Parse { .. })
+crates/sint-core/src/slurm/sacct.rs:225: [slurm_ident] let s = Slurm {
+crates/sint-core/src/slurm/sacct.rs:231: [slurm_ident] Err(SlurmError::NotFound { .. })
+crates/sint-core/src/slurm/sbatch.rs:1: [SLURM] //! `sbatch` submission.
+crates/sint-core/src/slurm/sbatch.rs:8: [slurm_ident] use super::{Slurm, SlurmError};
+crates/sint-core/src/slurm/sbatch.rs:14: [SLURM] /// sbatch's stderr on success: warnings worth showing the user
+crates/sint-core/src/slurm/sbatch.rs:19: [SLURM] /// Extract the job id from `sbatch` stdout ("Submitted batch job 12345" or
+crates/sint-core/src/slurm/sbatch.rs:46: [slurm_ident] impl Slurm {
+crates/sint-core/src/slurm/sbatch.rs:47: [SLURM] /// Submit `script` with `args` (sbatch options first, then the script and
+crates/sint-core/src/slurm/sbatch.rs:49: [SLURM] pub fn sbatch(&self, args: &[String]) -> Result<u64, SlurmError> {
+crates/sint-core/src/slurm/sbatch.rs:53: [SLURM] /// Like [`Slurm::sbatch`] but also hands back sbatch's warnings, which a
+crates/sint-core/src/slurm/sbatch.rs:55: [slurm_ident] pub fn submit(&self, args: &[String]) -> Result<Submission, SlurmError> {
+crates/sint-core/src/slurm/sbatch.rs:56: [SLURM] let mut cmd = self.command("sbatch");
+crates/sint-core/src/slurm/sbatch.rs:60: [SLURM] let out = Slurm::output_retrying(&mut cmd, "sbatch")?;
+crates/sint-core/src/slurm/sbatch.rs:64: [slurm_ident] return Err(SlurmError::Failed {
+crates/sint-core/src/slurm/sbatch.rs:65: [SLURM] cmd: "sbatch".into(),
+crates/sint-core/src/slurm/sbatch.rs:74: [slurm_ident] let job_id = parse_job_id(&stdout).ok_or_else(|| SlurmError::Parse {
+crates/sint-core/src/slurm/sbatch.rs:75: [SLURM] cmd: "sbatch".into(),
+crates/sint-core/src/slurm/sbatch.rs:77: [SLURM] "sbatch succeeded but its output contained no job id: {}",
+crates/sint-core/src/slurm/sbatch.rs:111: [SLURM] parse_job_id("sbatch: some banner\nSubmitted batch job 99\n\n"),
+crates/sint-core/src/slurm/sbatch.rs:126: [slurm_ident] let s = Slurm {
+crates/sint-core/src/slurm/sbatch.rs:130: [SLURM] s.sbatch(&["script.sh".to_string()]),
+crates/sint-core/src/slurm/sbatch.rs:131: [slurm_ident] Err(SlurmError::NotFound { .. })
+crates/sint-core/src/slurm/sbatch.rs:141: [slurm_ident] fn fake(script: &str) -> (tempfile::TempDir, Slurm) {
+crates/sint-core/src/slurm/sbatch.rs:143: [SLURM] let path = dir.path().join("sbatch");
+crates/sint-core/src/slurm/sbatch.rs:148: [slurm_ident] let s = Slurm {
+crates/sint-core/src/slurm/sbatch.rs:159: [SLURM] echo 'sbatch: warning: something' >&2\n\
+crates/sint-core/src/slurm/sbatch.rs:165: [SLURM] assert_eq!(sub.warnings, "sbatch: warning: something");
+crates/sint-core/src/slurm/sbatch.rs:166: [SLURM] let seen = std::fs::read_to_string(_d.path().join("sbatch.args")).unwrap();
+crates/sint-core/src/slurm/sbatch.rs:171: [SLURM] assert_eq!(s.sbatch(&args).unwrap(), 4242);
+crates/sint-core/src/slurm/sbatch.rs:178: [SLURM] echo 'sbatch: error: Batch job submission failed: Invalid qos' >&2\n\
+crates/sint-core/src/slurm/sbatch.rs:181: [SLURM] match s.sbatch(&["x.sh".to_string()]) {
+crates/sint-core/src/slurm/sbatch.rs:182: [slurm_ident] Err(SlurmError::Failed {
+crates/sint-core/src/slurm/sbatch.rs:187: [SLURM] assert_eq!(cmd, "sbatch");
+crates/sint-core/src/slurm/sbatch.rs:199: [SLURM] s.sbatch(&["x.sh".to_string()]),
+crates/sint-core/src/slurm/sbatch.rs:200: [slurm_ident] Err(SlurmError::Parse { .. })
+crates/sint-core/src/slurm/scontrol.rs:1: [SLURM] //! `scontrol` — job comment tagging, reservations, cluster config.
+crates/sint-core/src/slurm/scontrol.rs:3: [slurm_ident] use super::{Slurm, SlurmError};
+crates/sint-core/src/slurm/scontrol.rs:4: [slurm_ident] use crate::time::slurm_timestamp_to_epoch;
+crates/sint-core/src/slurm/scontrol.rs:6: [SLURM] /// One reservation from `scontrol show reservation -o`.
+crates/sint-core/src/slurm/scontrol.rs:17: [SLURM] /// Parse `scontrol show reservation -o` (one `Key=Value …` line per
+crates/sint-core/src/slurm/scontrol.rs:24: [slurm_ident] pub fn parse_reservations(output: &str) -> Result<Vec<Reservation>, SlurmError> {
+crates/sint-core/src/slurm/scontrol.rs:35: [slurm_ident] let name = get("ReservationName").ok_or_else(|| SlurmError::Parse {
+crates/sint-core/src/slurm/scontrol.rs:36: [SLURM] cmd: "scontrol".into(),
+crates/sint-core/src/slurm/scontrol.rs:40: [slurm_ident] get("StartTime").and_then(slurm_timestamp_to_epoch),
+crates/sint-core/src/slurm/scontrol.rs:41: [slurm_ident] get("EndTime").and_then(slurm_timestamp_to_epoch),
+crates/sint-core/src/slurm/scontrol.rs:70: [slurm_ident] impl Slurm {
+crates/sint-core/src/slurm/scontrol.rs:71: [SLURM] /// `scontrol update JobId=ID Comment=…`.
+crates/sint-core/src/slurm/scontrol.rs:72: [slurm_ident] pub fn set_comment(&self, job_id: u64, comment: &str) -> Result<(), SlurmError> {
+crates/sint-core/src/slurm/scontrol.rs:75: [SLURM] self.run("scontrol", &["update", &job, &comment])?;
+crates/sint-core/src/slurm/scontrol.rs:79: [slurm_ident] pub fn reservations(&self) -> Result<Vec<Reservation>, SlurmError> {
+crates/sint-core/src/slurm/scontrol.rs:80: [SLURM] let out = self.run("scontrol", &["show", "reservation", "-o"])?;
+crates/sint-core/src/slurm/scontrol.rs:84: [SLURM] /// `scontrol show config` → `ClusterName`, or `None` when unavailable.
+crates/sint-core/src/slurm/scontrol.rs:86: [SLURM] let out = self.run("scontrol", &["show", "config"]).ok()?;
+crates/sint-core/src/slurm/scontrol.rs:91: [SLURM] /// The `ClusterName = alpine` line of `scontrol show config`.
+crates/sint-core/src/slurm/scontrol.rs:107: [hint_d] const MAINT_LINE: &str = "ReservationName=maint-2026-09 StartTime=2026-09-03T08:00:00 EndTime=2026-09-03T20:00:00 Duration=12:00:00 Nodes=ALL NodeCnt=6 CoreCnt=384 Features=(null) PartitionName=(null) Flags=MAINT,IGNORE_
+crates/sint-core/src/slurm/scontrol.rs:117: [slurm_ident] slurm_timestamp_to_epoch("2026-09-03T08:00:00").unwrap()
+crates/sint-core/src/slurm/scontrol.rs:121: [slurm_ident] slurm_timestamp_to_epoch("2026-09-03T20:00:00").unwrap()
+crates/sint-core/src/slurm/scontrol.rs:166: [slurm_ident] Err(SlurmError::Parse { .. })
+crates/sint-core/src/slurm/scontrol.rs:173: [slurm_ident] AccountingStorageType  = accounting_storage/slurmdbd\n\
+crates/sint-core/src/slurm/scontrol.rs:183: [slurm_ident] let s = Slurm {
+crates/sint-core/src/slurm/scontrol.rs:187: [slurm_ident] assert!(matches!(s.reservations(), Err(SlurmError::NotFound { .. })));
+crates/sint-core/src/slurm/scontrol.rs:190: [slurm_ident] Err(SlurmError::NotFound { .. })
+crates/sint-core/src/slurm/sinfo.rs:1: [SLURM] //! `sinfo` — node lists for `doctor --nodes`.
+crates/sint-core/src/slurm/sinfo.rs:3: [slurm_ident] use super::{Slurm, SlurmError};
+crates/sint-core/src/slurm/sinfo.rs:5: [SLURM] /// `sort -u` over the lines of `sinfo -hN -o %N`: trimmed, non-empty,
+crates/sint-core/src/slurm/sinfo.rs:19: [slurm_ident] impl Slurm {
+crates/sint-core/src/slurm/sinfo.rs:20: [SLURM] /// `sinfo -hN -o %N | sort -u`.
+crates/sint-core/src/slurm/sinfo.rs:21: [slurm_ident] pub fn node_names(&self) -> Result<Vec<String>, SlurmError> {
+crates/sint-core/src/slurm/sinfo.rs:22: [SLURM] let out = self.run("sinfo", &["-hN", "-o", "%N"])?;
+crates/sint-core/src/slurm/sinfo.rs:43: [slurm_ident] let s = Slurm {
+crates/sint-core/src/slurm/sinfo.rs:46: [slurm_ident] assert!(matches!(s.node_names(), Err(SlurmError::NotFound { .. })));
+crates/sint-core/src/slurm/squeue.rs:1: [SLURM] //! `squeue` queries and parsers.
+crates/sint-core/src/slurm/squeue.rs:12: [slurm_ident] use super::{Slurm, SlurmError};
+crates/sint-core/src/slurm/squeue.rs:14: [SLURM] /// One row of `squeue --me -o '%i|%k|%N|%P|%M|%l|%e|%C|%m|%b|%T|%r|%S'`.
+crates/sint-core/src/slurm/squeue.rs:49: [slurm_ident] pub fn parse_job_rows(output: &str) -> Result<Vec<JobRow>, SlurmError> {
+crates/sint-core/src/slurm/squeue.rs:61: [slurm_ident] fn parse_job_row(line: &str) -> Result<JobRow, SlurmError> {
+crates/sint-core/src/slurm/squeue.rs:64: [slurm_ident] return Err(SlurmError::Parse {
+crates/sint-core/src/slurm/squeue.rs:65: [SLURM] cmd: "squeue".into(),
+crates/sint-core/src/slurm/squeue.rs:76: [slurm_ident] let job_id = parse_job_id_field(fields[0]).ok_or_else(|| SlurmError::Parse {
+crates/sint-core/src/slurm/squeue.rs:77: [SLURM] cmd: "squeue".into(),
+crates/sint-core/src/slurm/squeue.rs:117: [SLURM] /// gets the job name in the same call rather than a second `squeue`.
+crates/sint-core/src/slurm/squeue.rs:129: [SLURM] /// on `alloc_node`. 0 when squeue printed no number.
+crates/sint-core/src/slurm/squeue.rs:131: [SLURM] /// `Name`; `None` when squeue printed an empty name.
+crates/sint-core/src/slurm/squeue.rs:150: [SLURM] /// unparseable row is an error, so a squeue hiccup is never read as "these
+crates/sint-core/src/slurm/squeue.rs:152: [slurm_ident] pub fn parse_job_briefs(output: &str) -> Result<Vec<JobBrief>, SlurmError> {
+crates/sint-core/src/slurm/squeue.rs:153: [slurm_ident] let bad = |line: &str| SlurmError::Parse {
+crates/sint-core/src/slurm/squeue.rs:154: [SLURM] cmd: "squeue".into(),
+crates/sint-core/src/slurm/squeue.rs:180: [SLURM] /// Parse `squeue --me -h -o '%i|%k'` output into the ids whose Comment
+crates/sint-core/src/slurm/squeue.rs:198: [SLURM] /// Parse `squeue --me -h -o '%i|%j'` output into id → name. Nameless jobs
+crates/sint-core/src/slurm/squeue.rs:218: [slurm_ident] /// in the bash. Newer Slurm spellings (`gres/gpu:2`, `gres/gpu:a100=2`, a
+crates/sint-core/src/slurm/squeue.rs:235: [SLURM] /// A bare number is already megabytes (what `--mem` means to sbatch). The
+crates/sint-core/src/slurm/squeue.rs:236: [SLURM] /// optional `B` and per-node/per-cpu `n`/`c` suffixes squeue can add are
+crates/sint-core/src/slurm/squeue.rs:252: [SLURM] /// squeue exits non-zero with this on stderr for a job id it has never
+crates/sint-core/src/slurm/squeue.rs:255: [slurm_ident] fn is_invalid_job_id(err: &SlurmError) -> bool {
+crates/sint-core/src/slurm/squeue.rs:256: [slurm_ident] matches!(err, SlurmError::Failed { stderr, .. } if stderr.contains("Invalid job id"))
+crates/sint-core/src/slurm/squeue.rs:259: [slurm_ident] impl Slurm {
+crates/sint-core/src/slurm/squeue.rs:261: [slurm_ident] pub fn my_jobs(&self, states: &[&str]) -> Result<Vec<JobRow>, SlurmError> {
+crates/sint-core/src/slurm/squeue.rs:268: [SLURM] let out = self.run("squeue", &args)?;
+crates/sint-core/src/slurm/squeue.rs:274: [slurm_ident] pub fn my_job_briefs(&self, states: &[&str]) -> Result<Vec<JobBrief>, SlurmError> {
+crates/sint-core/src/slurm/squeue.rs:281: [SLURM] parse_job_briefs(&self.run("squeue", &args)?)
+crates/sint-core/src/slurm/squeue.rs:287: [SLURM] /// query (`["--partition", "rna"]`). Empty when squeue fails.
+crates/sint-core/src/slurm/squeue.rs:289: [SLURM] /// Comment. Empty when squeue fails — a classification we could not
+crates/sint-core/src/slurm/squeue.rs:298: [SLURM] self.run("squeue", &args)
+crates/sint-core/src/slurm/squeue.rs:307: [SLURM] self.run("squeue", &args)
+crates/sint-core/src/slurm/squeue.rs:312: [SLURM] /// One job by id (any state). `Ok(None)` when squeue no longer lists it.
+crates/sint-core/src/slurm/squeue.rs:313: [slurm_ident] pub fn job(&self, job_id: u64) -> Result<Option<JobRow>, SlurmError> {
+crates/sint-core/src/slurm/squeue.rs:316: [SLURM] "squeue",
+crates/sint-core/src/slurm/squeue.rs:326: [SLURM] /// `squeue --jobs ID --Format batchhost` → node name.
+crates/sint-core/src/slurm/squeue.rs:327: [slurm_ident] pub fn batch_host(&self, job_id: u64) -> Result<Option<String>, SlurmError> {
+crates/sint-core/src/slurm/squeue.rs:330: [SLURM] "squeue",
+crates/sint-core/src/slurm/squeue.rs:418: [slurm_ident] SlurmError::Parse { cmd, reason } => {
+crates/sint-core/src/slurm/squeue.rs:419: [SLURM] assert_eq!(cmd, "squeue");
+crates/sint-core/src/slurm/squeue.rs:431: [slurm_ident] Err(SlurmError::Parse { .. })
+crates/sint-core/src/slurm/squeue.rs:480: [SLURM] // A sid squeue could not print leaves the job unattributable, not
+crates/sint-core/src/slurm/squeue.rs:552: [slurm_ident] let e = SlurmError::Failed {
+crates/sint-core/src/slurm/squeue.rs:553: [SLURM] cmd: "squeue".into(),
+crates/sint-core/src/slurm/squeue.rs:555: [slurm_ident] stderr: "slurm_load_jobs error: Invalid job id specified".into(),
+crates/sint-core/src/slurm/squeue.rs:558: [slurm_ident] let e = SlurmError::Failed {
+crates/sint-core/src/slurm/squeue.rs:559: [SLURM] cmd: "squeue".into(),
+crates/sint-core/src/slurm/squeue.rs:561: [slurm_ident] stderr: "slurm_load_jobs error: Unable to contact slurm controller".into(),
+crates/sint-core/src/slurm/squeue.rs:568: [slurm_ident] let s = Slurm {
+crates/sint-core/src/slurm/squeue.rs:573: [slurm_ident] Err(SlurmError::NotFound { .. })
+crates/sint-core/src/state.rs:15: [slurm_ident,hint_c] //! confirmed against Slurm just now; if Slurm is unreachable the file is left
+crates/sint-core/src/theme.rs:557: [hint_b] fn detect_no_query_follows_the_same_fallback_chain() {
+crates/sint-core/src/theme.rs:561: [hint_b] // the env-override/COLORFGBG/dark fallback chain underneath is the
+crates/sint-core/src/time.rs:3: [slurm_ident] //! Ports `parse_time` (script line 79), `slurm_time_to_seconds` (1922),
+crates/sint-core/src/time.rs:4: [slurm_ident] //! `seconds_to_slurm_time` (1876) and `format_short_duration` (1953).
+crates/sint-core/src/time.rs:7: [slurm_ident] //! integer is minutes (Slurm native). Anything containing `:` or of the form
+crates/sint-core/src/time.rs:8: [slurm_ident] //! `N-…` is passed through as already-Slurm. Carries are normalised
+crates/sint-core/src/time.rs:15: [slurm_ident] /// Convert a human walltime to Slurm `[D-]HH:MM:SS` form.
+crates/sint-core/src/time.rs:18: [slurm_ident] /// '…', passing through to SLURM"); the caller is expected to print it and
+crates/sint-core/src/time.rs:19: [SLURM] /// still hand `input` to sbatch unchanged, which is what the bash did.
+crates/sint-core/src/time.rs:21: [slurm_ident] // Already in Slurm format (contains ':' or starts with 'D-'): pass through.
+crates/sint-core/src/time.rs:26: [slurm_ident] // Pure integer = minutes (Slurm native).
+crates/sint-core/src/time.rs:49: [slurm_ident] "unrecognized time format '{input}', passing through to SLURM"
+crates/sint-core/src/time.rs:54: [slurm_ident] // field within range for Slurm's [D-]HH:MM:SS format.
+crates/sint-core/src/time.rs:67: [slurm_ident] /// `^[0-9]+-` — the bash test for an already-Slurm `D-…` form.
+crates/sint-core/src/time.rs:85: [slurm_ident] /// Parse Slurm `D-HH:MM:SS`, `HH:MM:SS`, `MM:SS`, `MM`, `D-HH`, `D-HH:MM` to seconds.
+crates/sint-core/src/time.rs:86: [slurm_ident] pub fn slurm_time_to_seconds(s: &str) -> Option<i64> {
+crates/sint-core/src/time.rs:123: [slurm_ident] /// Seconds to Slurm `[D-]HH:MM:SS`.
+crates/sint-core/src/time.rs:124: [slurm_ident] pub fn seconds_to_slurm_time(secs: i64) -> String {
+crates/sint-core/src/time.rs:163: [SLURM] /// Parse an `squeue %e`/`%S` timestamp (`2026-08-28T14:05:00`, local time) to
+crates/sint-core/src/time.rs:165: [slurm_ident] pub fn slurm_timestamp_to_epoch(s: &str) -> Option<i64> {
+crates/sint-core/src/time.rs:227: [slurm_ident] fn parse_time_passes_slurm_forms_through() {
+crates/sint-core/src/time.rs:252: [slurm_ident] fn slurm_time_to_seconds_forms() {
+crates/sint-core/src/time.rs:253: [slurm_ident] assert_eq!(slurm_time_to_seconds("1-02:03:04"), Some(93_784));
+crates/sint-core/src/time.rs:254: [slurm_ident] assert_eq!(slurm_time_to_seconds("1-02:03"), Some(93_780));
+crates/sint-core/src/time.rs:255: [slurm_ident] assert_eq!(slurm_time_to_seconds("1-02"), Some(93_600));
+crates/sint-core/src/time.rs:256: [slurm_ident] assert_eq!(slurm_time_to_seconds("02:03:04"), Some(7_384));
+crates/sint-core/src/time.rs:257: [slurm_ident] assert_eq!(slurm_time_to_seconds("8:00:00"), Some(28_800));
+crates/sint-core/src/time.rs:258: [slurm_ident] assert_eq!(slurm_time_to_seconds("03:04"), Some(184));
+crates/sint-core/src/time.rs:259: [slurm_ident] assert_eq!(slurm_time_to_seconds("120"), Some(7_200));
+crates/sint-core/src/time.rs:260: [slurm_ident] assert_eq!(slurm_time_to_seconds("0-00:10"), Some(600));
+crates/sint-core/src/time.rs:261: [slurm_ident] assert_eq!(slurm_time_to_seconds("08:05:09"), Some(29_109));
+crates/sint-core/src/time.rs:265: [slurm_ident] fn slurm_time_to_seconds_rejects_garbage() {
+crates/sint-core/src/time.rs:278: [slurm_ident] assert_eq!(slurm_time_to_seconds(bad), None, "{bad}");
+crates/sint-core/src/time.rs:283: [slurm_ident] fn seconds_to_slurm_time_roundtrips() {
+crates/sint-core/src/time.rs:284: [slurm_ident] assert_eq!(seconds_to_slurm_time(0), "00:00:00");
+crates/sint-core/src/time.rs:285: [slurm_ident] assert_eq!(seconds_to_slurm_time(-5), "00:00:00");
+crates/sint-core/src/time.rs:286: [slurm_ident] assert_eq!(seconds_to_slurm_time(59), "00:00:59");
+crates/sint-core/src/time.rs:287: [slurm_ident] assert_eq!(seconds_to_slurm_time(28_800), "08:00:00");
+crates/sint-core/src/time.rs:288: [slurm_ident] assert_eq!(seconds_to_slurm_time(93_784), "1-02:03:04");
+crates/sint-core/src/time.rs:289: [slurm_ident] assert_eq!(seconds_to_slurm_time(86_400), "1-00:00:00");
+crates/sint-core/src/time.rs:291: [slurm_ident] assert_eq!(slurm_time_to_seconds(&seconds_to_slurm_time(s)), Some(s));
+crates/sint-core/src/time.rs:315: [slurm_ident] assert_eq!(slurm_timestamp_to_epoch(s), None, "{s:?}");
+crates/sint-core/src/time.rs:322: [slurm_ident] let epoch = slurm_timestamp_to_epoch(s).expect("parses");
+crates/sint-core/src/time.rs:324: [hint_b] // wall-clock fields; this holds in every zone (UTC fallback included).
+crates/sint-core/src/time.rs:344: [slurm_ident] let a = slurm_timestamp_to_epoch("2026-01-01T00:00:00").unwrap();
+crates/sint-core/src/time.rs:345: [slurm_ident] let b = slurm_timestamp_to_epoch("2026-01-01T00:00:01").unwrap();
+crates/sint-core/src/time.rs:346: [slurm_ident] let c = slurm_timestamp_to_epoch("2026-01-02T00:00:00").unwrap();
+crates/sint-core/src/time.rs:353: [slurm_ident] assert_eq!(slurm_timestamp_to_epoch("2026-08-28"), None);
+crates/sint-core/src/time.rs:354: [slurm_ident] assert_eq!(slurm_timestamp_to_epoch("2026-08-28T14:05"), None);
+crates/sint-core/src/time.rs:355: [slurm_ident] assert_eq!(slurm_timestamp_to_epoch("2026-13-01T00:00:00"), None);
+crates/sint-proto/src/lib.rs:8: [slurm_ident] //! string on this side means the plugin never touches Slurm, the filesystem,
+crates/sint-proto/src/lib.rs:9: [hint_a] //! or NVML — all of that stays in native, testable code.
+crates/sint-zellij/src/main.rs:289: [hint_c] // Optimistic: the manifest confirms it a moment later, and
+crates/sint-zellij/src/render.rs:682: [hint_b] /// room (single-instance fallback).
+crates/sint-zellij/src/render.rs:694: [hint_b] // block: rule, panel, rule, status line. (In the single-pane fallback the
+crates/sint/src/cli.rs:3: [SLURM] //! Bare `sinteractive [LAUNCH OPTIONS] [SBATCH ARGS…]` launches a session;
+crates/sint/src/cli.rs:19: [SLURM] //! sbatch passthrough: like 0.x, any launch-time argument we do not recognise
+crates/sint/src/cli.rs:20: [SLURM] //! is forwarded to `sbatch` verbatim, in any order. clap cannot express
+crates/sint/src/cli.rs:56: [slurm_ident] about = "Persistent interactive sessions on Slurm compute nodes",
+crates/sint/src/cli.rs:80: [slurm_ident] /// Slurm partition
+crates/sint/src/cli.rs:83: [slurm_ident] /// Wall time (`8h`, `30m`, `1d12h`, or Slurm `D-HH:MM:SS`)
+crates/sint/src/cli.rs:107: [SLURM] /// Additional arguments passed straight to `sbatch` (filled by
+crates/sint/src/cli.rs:316: [slurm_ident] /// Re-check the time budget against Slurm now and update the cache
+crates/sint/src/cli.rs:327: [SLURM] /// Attach over ssh -X (X11 forwarding) instead of srun --overlap
+crates/sint/src/cli.rs:438: [hint_c] /// PreToolUse (Agent): require confirmation before a Fable subagent
+crates/sint/src/cli.rs:444: [SLURM] /// Sweep every node from sinfo over ssh
+crates/sint/src/cli.rs:526: [SLURM] /// see and the ones to forward to `sbatch`. Only applies to a bare launch or
+crates/sint/src/cli.rs:528: [SLURM] /// other subcommand `sbatch` is empty and `ours` is argv unchanged.
+crates/sint/src/cli.rs:535: [SLURM] /// rather than forwarded. `--` ends our parsing; the rest is sbatch's.
+crates/sint/src/cli.rs:538: [SLURM] let mut sbatch: Vec<String> = Vec::new();
+crates/sint/src/cli.rs:540: [SLURM] return Ok((ours, sbatch));
+crates/sint/src/cli.rs:544: [SLURM] // whole line, nothing is sbatch's.
+crates/sint/src/cli.rs:548: [SLURM] "-h" | "--help" | "-V" | "--version" => return Ok((argv.to_vec(), sbatch)),
+crates/sint/src/cli.rs:566: [SLURM] s if is_subcommand(s) => return Ok((argv.to_vec(), sbatch)),
+crates/sint/src/cli.rs:575: [SLURM] sbatch.extend(argv[i..].iter().cloned());
+crates/sint/src/cli.rs:638: [SLURM] // Unknown flag: sbatch's, together with a following bare value.
+crates/sint/src/cli.rs:640: [SLURM] sbatch.push(tok.to_string());
+crates/sint/src/cli.rs:644: [SLURM] sbatch.push(v.clone());
+crates/sint/src/cli.rs:652: [SLURM] // Bare token: the ensure NAME once, otherwise sbatch's.
+crates/sint/src/cli.rs:657: [SLURM] sbatch.push(tok.to_string());
+crates/sint/src/cli.rs:661: [SLURM] Ok((ours, sbatch))
+crates/sint/src/cli.rs:748: [SLURM] let (ours, sbatch) = split(args);
+crates/sint/src/cli.rs:753: [SLURM] (cmd, sbatch, deprecated)
+crates/sint/src/cli.rs:758: [SLURM] (Command::Launch(l), sbatch, false) => (l, sbatch),
+crates/sint/src/cli.rs:766: [SLURM] let (_, sbatch) = launch(&[]);
+crates/sint/src/cli.rs:767: [SLURM] assert!(sbatch.is_empty());
+crates/sint/src/cli.rs:773: [SLURM] let (ours, sbatch) = split(&args);
+crates/sint/src/cli.rs:775: [SLURM] assert_eq!(sbatch, v(&["--gres=gpu:1"]));
+crates/sint/src/cli.rs:776: [SLURM] let (l, sbatch) = launch(&args);
+crates/sint/src/cli.rs:779: [SLURM] assert_eq!(sbatch, v(&["--gres=gpu:1"]));
+crates/sint/src/cli.rs:785: [SLURM] let (ours, sbatch) = split(&args);
+crates/sint/src/cli.rs:787: [SLURM] assert_eq!(sbatch, v(&["--gres", "gpu:1"]));
+crates/sint/src/cli.rs:794: [SLURM] let (ours, sbatch) = split(&[
+crates/sint/src/cli.rs:808: [SLURM] sbatch,
+crates/sint/src/cli.rs:843: [SLURM] let (ours, sbatch) = split(&args);
+crates/sint/src/cli.rs:845: [SLURM] assert!(sbatch.is_empty());
+crates/sint/src/cli.rs:856: [SLURM] // had no -p of its own) and sbatch reads it as --partition; -l5 is
+crates/sint/src/cli.rs:858: [SLURM] let (ours, sbatch) = split(&["-wnode01", "-pamilan", "-l5"]);
+crates/sint/src/cli.rs:860: [SLURM] assert_eq!(sbatch, v(&["-wnode01", "-pamilan", "-l5"]));
+crates/sint/src/cli.rs:865: [SLURM] let (ours, sbatch) = split(&["status", "--json"]);
+crates/sint/src/cli.rs:867: [SLURM] assert!(sbatch.is_empty());
+crates/sint/src/cli.rs:868: [SLURM] let (ours, sbatch) = split(&["cancel", "--gres=gpu:1", "12345"]);
+crates/sint/src/cli.rs:870: [SLURM] assert!(sbatch.is_empty());
+crates/sint/src/cli.rs:872: [SLURM] let (ours, sbatch) = split(&[sub, "-n", "x"]);
+crates/sint/src/cli.rs:874: [SLURM] assert!(sbatch.is_empty());
+crates/sint/src/cli.rs:887: [SLURM] let (ours, sbatch) = split(&[a, "--gres=gpu:1"]);
+crates/sint/src/cli.rs:889: [SLURM] assert!(sbatch.is_empty());
+crates/sint/src/cli.rs:896: [SLURM] let (ours, sbatch) = split(&args);
+crates/sint/src/cli.rs:898: [SLURM] assert!(sbatch.is_empty());
+crates/sint/src/cli.rs:912: [SLURM] let (ours, sbatch) = split(&["--status", "--json"]);
+crates/sint/src/cli.rs:914: [SLURM] assert!(sbatch.is_empty());
+crates/sint/src/cli.rs:974: [SLURM] let (ours, sbatch) = split(&args);
+crates/sint/src/cli.rs:976: [SLURM] assert_eq!(sbatch, v(&["--gres=gpu:1"]));
+crates/sint/src/cli.rs:977: [SLURM] let (cmd, sbatch, dep) = parse(&args);
+crates/sint/src/cli.rs:986: [SLURM] assert_eq!(sbatch, v(&["--gres=gpu:1"]));
+crates/sint/src/cli.rs:993: [SLURM] /// 8h --gres=gpu:1` would hand `-t` to sbatch and lose the name.
+crates/sint/src/cli.rs:997: [SLURM] let (ours, sbatch) = split(&args);
+crates/sint/src/cli.rs:999: [SLURM] assert_eq!(sbatch, v(&["--gres=gpu:1"]));
+crates/sint/src/cli.rs:1001: [SLURM] (Command::Session(s), sbatch, false) => {
+crates/sint/src/cli.rs:1007: [SLURM] assert_eq!(sbatch, v(&["--gres=gpu:1"]));
+crates/sint/src/cli.rs:1014: [SLURM] /// whole line and nothing is sbatch's.
+crates/sint/src/cli.rs:1017: [SLURM] let (ours, sbatch) = split(&["session", "peek", "web", "-n", "5"]);
+crates/sint/src/cli.rs:1019: [SLURM] assert!(sbatch.is_empty());
+crates/sint/src/cli.rs:1025: [SLURM] let (ours, sbatch) = split(&args);
+crates/sint/src/cli.rs:1027: [SLURM] assert_eq!(sbatch, v(&["--gres=gpu:1", "--exclusive"]));
+crates/sint/src/cli.rs:1037: [SLURM] // Flags before the name are fine too; later bare tokens are sbatch's.
+crates/sint/src/cli.rs:1038: [SLURM] let (ours, sbatch) = split(&["ensure", "-j", "2", "web", "extra"]);
+crates/sint/src/cli.rs:1040: [SLURM] assert_eq!(sbatch, v(&["extra"]));
+crates/sint/src/cli.rs:1046: [SLURM] let (ours, sbatch) = split(&args);
+crates/sint/src/cli.rs:1048: [SLURM] assert_eq!(sbatch, v(&["--gres", "gpu:1"]));
+crates/sint/src/cli.rs:1049: [SLURM] let (l, sbatch) = launch(&args);
+crates/sint/src/cli.rs:1052: [SLURM] assert_eq!(sbatch, v(&["--gres", "gpu:1"]));
+crates/sint/src/cli.rs:1057: [SLURM] let (ours, sbatch) = split(&["--", "-n", "x"]);
+crates/sint/src/cli.rs:1059: [SLURM] assert_eq!(sbatch, v(&["-n", "x"]));
+crates/sint/src/cli.rs:1060: [SLURM] let (ours, sbatch) = split(&["-n", "a", "--", "--json", "-t", "1h"]);
+crates/sint/src/cli.rs:1062: [SLURM] assert_eq!(sbatch, v(&["--json", "-t", "1h"]));
+crates/sint/src/cli.rs:1075: [SLURM] let (ours, sbatch) = split(&args);
+crates/sint/src/cli.rs:1077: [SLURM] assert!(sbatch.is_empty());
+crates/sint/src/cli.rs:1086: [SLURM,hint_d] let (ours, sbatch) = split(&["--json=1"]);
+crates/sint/src/cli.rs:1088: [SLURM,hint_d] assert_eq!(sbatch, v(&["--json=1"]));
+crates/sint/src/commands/agent_context.rs:20: [SLURM] //! `srun` lands on — what crosses that line goes on the shared filesystem,
+crates/sint/src/commands/agent_context.rs:39: [slurm_ident] use sint_core::time::{format_short_duration, slurm_timestamp_to_epoch};
+crates/sint/src/commands/agent_context.rs:66: [slurm_ident] let Some(row) = ctx.slurm.job(job_id)? else {
+crates/sint/src/commands/agent_context.rs:73: [slurm_ident] let budget = match slurm_timestamp_to_epoch(&row.end_time) {
+crates/sint/src/commands/agent_context.rs:118: [SLURM] one-off     srun -p PART -c N --mem SIZE -t TIME -J NAME --comment=NAME -- CMD
+crates/sint/src/commands/agent_context.rs:119: [SLURM] sustained   salloc --no-shell -p PART -c N --mem SIZE -t TIME -J NAME --comment=NAME
+crates/sint/src/commands/agent_context.rs:120: [SLURM] srun --overlap --jobid=ID -- CMD                    # repeat as needed
+crates/sint/src/commands/agent_context.rs:121: [SLURM] scancel ID                                          # when done
+crates/sint/src/commands/agent_context.rs:123: [SLURM] Both stream output and propagate the command's exit code. salloc announces
+crates/sint/src/commands/agent_context.rs:124: [SLURM] itself with "salloc: Granted job allocation ID" on stderr, not stdout, so
+crates/sint/src/commands/agent_context.rs:129: [SLURM] running and why; `squeue --me -o "%.10i %.20j %.20P %.10M %k"` shows the name
+crates/sint/src/commands/agent_context.rs:131: [SLURM] salloc covers its srun --overlap steps.
+crates/sint/src/commands/agent_context.rs:133: [SLURM] Pick PART with `sinfo`; the interactive partition has few nodes, caps
+crates/sint/src/commands/agent_context.rs:135: [slurm_ident] work — send it to a compute partition instead. SLURM_* is stripped from this
+crates/sint/src/commands/agent_context.rs:136: [SLURM] session, so srun and salloc create their own allocations rather than steps of
+crates/sint/src/commands/agent_context.rs:141: [SLURM] An srun or salloc lands on some other node, which sees none of it, and this
+crates/sint/src/commands/agent_context.rs:149: [SLURM] submitting jobs — is itself submitted with sbatch, as a job of its own with
+crates/sint/src/commands/agent_context.rs:150: [slurm_ident] a few CPUs and a long -t, and drives the real work as Slurm jobs (snakemake's
+crates/sint/src/commands/agent_context.rs:151: [slurm_ident] slurm executor, nextflow's slurm executor). Run in this session, or in an
+crates/sint/src/commands/agent_context.rs:152: [SLURM] srun held open from it, it dies with the session and the rest of the pipeline
+crates/sint/src/commands/attach.rs:7: [SLURM] //! path goes through Slurm (`srun --overlap --jobid=ID --pty …`), which
+crates/sint/src/commands/attach.rs:77: [slurm_ident] let row = ctx.slurm.job(job_id)?;
+crates/sint/src/commands/attach.rs:94: [slurm_ident] let host = match ctx.slurm.batch_host(job_id)? {
+crates/sint/src/commands/attach.rs:111: [SLURM] let mut c = Command::new("srun");
+crates/sint/src/commands/attach_local.rs:2: [SLURM] //! tty (`srun --overlap --pty …` or `ssh -X -t NODE …`) and execs the
+crates/sint/src/commands/cancel.rs:1: [SLURM] //! `sinteractive cancel TARGET [--json]` — scancel with name resolution.
+crates/sint/src/commands/cancel.rs:9: [slurm_ident] use sint_core::slurm::SlurmError;
+crates/sint/src/commands/cancel.rs:14: [SLURM] /// The `cancel --json` object. `detail` is scancel's complaint when it
+crates/sint/src/commands/cancel.rs:24: [SLURM] /// `scancel JOBID`. A refusal is reported in the result rather than as an
+crates/sint/src/commands/cancel.rs:28: [SLURM] let detail = ctx.slurm.run("scancel", &[&id]).err().map(|e| match e {
+crates/sint/src/commands/cancel.rs:29: [slurm_ident] SlurmError::Failed { stderr, .. } if !stderr.is_empty() => stderr,
+crates/sint/src/commands/cancel.rs:30: [SLURM] SlurmError::Failed { .. } => "scancel failed".to_string(),
+crates/sint/src/commands/cancel.rs:46: [SLURM] // Describe the session before it disappears from squeue.
+crates/sint/src/commands/cancel.rs:47: [slurm_ident] let (name, node) = match ctx.slurm.job(job_id)? {
+crates/sint/src/commands/common.rs:1: [slurm_ident] //! Helpers shared by the subcommands: configuration, Slurm handle, palette,
+crates/sint/src/commands/common.rs:12: [SLURM] use sint_core::slurm::squeue::JobRow;
+crates/sint/src/commands/common.rs:13: [slurm_ident] use sint_core::slurm::{Slurm, SlurmError};
+crates/sint/src/commands/common.rs:20: [slurm_ident] pub slurm: Slurm,
+crates/sint/src/commands/common.rs:30: [slurm_ident] slurm: Slurm::new(),
+crates/sint/src/commands/common.rs:53: [slurm_ident] let rows = self.slurm.my_jobs(&["RUNNING", "PENDING"])?;
+crates/sint/src/commands/common.rs:59: [slurm_ident] let rows = self.slurm.my_jobs(&["RUNNING"])?;
+crates/sint/src/commands/common.rs:73: [slurm_ident] /// A bare number passes through unchecked — deliberately no Slurm call,
+crates/sint/src/commands/common.rs:74: [slurm_ident] /// so a command that only needs the id (`events`) stays Slurm-free.
+crates/sint/src/commands/common.rs:76: [slurm_ident] /// as a `list` position, for callers that touch Slurm anyway.
+crates/sint/src/commands/common.rs:97: [slurm_ident] /// talks to Slurm for other reasons (`attach` checks the job is
+crates/sint/src/commands/common.rs:98: [SLURM] /// RUNNING, `cancel` runs `scancel`), so the extra lookup adds no new
+crates/sint/src/commands/common.rs:100: [slurm_ident] /// `events` rely on to stay Slurm-free for a bare job id.
+crates/sint/src/commands/common.rs:113: [slurm_ident] /// caller then exits 1. A Slurm failure is still an `Err`.
+crates/sint/src/commands/common.rs:130: [slurm_ident] Err(e) if e.downcast_ref::<SlurmError>().is_some() => Err(e),
+crates/sint/src/commands/common.rs:163: [slurm_ident] /// One session's status object: `None` when Slurm no longer knows the
+crates/sint/src/commands/common.rs:167: [slurm_ident] .slurm
+crates/sint/src/commands/common.rs:173: [slurm_ident] /// is not one (`is not running (state: …)` / `not found`). A Slurm
+crates/sint/src/commands/common.rs:174: [slurm_ident] /// failure is a [`SlurmError`] underneath, which callers can tell apart.
+crates/sint/src/commands/common.rs:176: [slurm_ident] match self.slurm.job(job_id)? {
+crates/sint/src/commands/common.rs:197: [slurm_ident] Err(e) if e.downcast_ref::<SlurmError>().is_some() => Err(e),
+crates/sint/src/commands/common.rs:230: [SLURM] /// Humanise squeue's pend reason (script line 722).
+crates/sint/src/commands/common.rs:266: [SLURM] let gpus = sint_core::slurm::squeue::gpus_from_tres(&row.tres_per_node);
+crates/sint/src/commands/common.rs:276: [SLURM] /// The running binary, to hand to `sbatch`/`srun`/`ssh` as the script that
+crates/sint/src/commands/doctor.rs:9: [slurm_ident] //! code, since a node being down is Slurm's business, not ours.
+crates/sint/src/commands/doctor.rs:68: [slurm_ident] /// The Slurm client tools a session launch and its watchers call.
+crates/sint/src/commands/doctor.rs:69: [SLURM] const SLURM_TOOLS: [&str; 5] = ["squeue", "sbatch", "scontrol", "sacct", "sinfo"];
+crates/sint/src/commands/doctor.rs:80: [slurm_ident] match ctx.slurm.node_names() {
+crates/sint/src/commands/doctor.rs:161: [slurm_ident] // slurm
+crates/sint/src/commands/doctor.rs:162: [slurm_ident] let missing: Vec<&str> = SLURM_TOOLS
+crates/sint/src/commands/doctor.rs:168: [slurm_ident] Check::new("slurm", Status::Ok, SLURM_TOOLS.join(" "))
+crates/sint/src/commands/doctor.rs:171: [slurm_ident] "slurm",
+crates/sint/src/commands/doctor.rs:178: [slurm_ident] checks.push(match ctx.slurm.cluster_name() {
+crates/sint/src/commands/doctor.rs:183: [SLURM] "unknown (scontrol show config did not answer)",
+crates/sint/src/commands/doctor.rs:203: [hint_a] // nvml
+crates/sint/src/commands/doctor.rs:204: [hint_a] checks.push(if nvml_loadable() {
+crates/sint/src/commands/doctor.rs:205: [hint_a] Check::new("nvml", Status::Ok, "libnvidia-ml.so.1 loadable")
+crates/sint/src/commands/doctor.rs:208: [hint_a] "nvml",
+crates/sint/src/commands/doctor.rs:243: [hint_a] fn nvml_loadable() -> bool {
+crates/sint/src/commands/ensure.rs:34: [slurm_ident] /// Slurm lost the job between finding (or making) it and describing it.
+crates/sint/src/commands/hook.rs:23: [slurm_ident] //! (`remaining_seconds - (now - updated_epoch)`), and only asks Slurm when
+crates/sint/src/commands/hook.rs:31: [hint_b] //! fall back to. Missing or empty is denied outright — a self-correction
+crates/sint/src/commands/hook.rs:36: [hint_c] //! the user to confirm rather than silently allowing it through auto mode.
+crates/sint/src/commands/hook.rs:81: [slurm_ident] let row = ctx.slurm.job(job_id).ok().flatten()?;
+crates/sint/src/commands/hook.rs:111: [SLURM] shell and anything attached to it, including an srun you are streaming from.\n\
+crates/sint/src/commands/hook.rs:114: [SLURM] own allocation with its own -t (salloc --no-shell + srun --overlap), which\n\
+crates/sint/src/commands/hook.rs:151: [hint_c] /// user to confirm instead.
+crates/sint/src/commands/hook.rs:171: [hint_c] subagents tend to spin out of control and burn tokens — confirm this \
+crates/sint/src/commands/hook.rs:180: [hint_c] /// ask for confirmation before a Fable one, instead of silently allowing
+crates/sint/src/commands/hook.rs:370: [hint_c] for model in ["fable", "Fable", "claude-fable-5-1", "FABLE-preview"] {
+crates/sint/src/commands/hook.rs:420: [SLURM] assert!(t.contains("salloc --no-shell + srun --overlap"));
+crates/sint/src/commands/install_claude.rs:371: [hint_b] /// name is the fallback when the running executable cannot be found out.
+crates/sint/src/commands/install_claude.rs:844: [MCP] fn mcp_server_value(exe: &str) -> Value {
+crates/sint/src/commands/install_claude.rs:927: [MCP] /// Add `mcpServers.sinteractive` when absent, and point an entry an install
+crates/sint/src/commands/install_claude.rs:932: [MCP] let servers = match doc.get("mcpServers") {
+crates/sint/src/commands/install_claude.rs:934: [MCP] doc.insert("mcpServers".into(), Value::Object(Map::new()));
+crates/sint/src/commands/install_claude.rs:935: [MCP] doc.get_mut("mcpServers").unwrap()
+crates/sint/src/commands/install_claude.rs:937: [MCP] Some(Value::Object(_)) => doc.get_mut("mcpServers").unwrap(),
+crates/sint/src/commands/install_claude.rs:938: [MCP] Some(_) => return Err("\"mcpServers\" is not an object".into()),
+crates/sint/src/commands/install_claude.rs:941: [MCP] let wanted = mcp_server_value(exe);
+crates/sint/src/commands/install_claude.rs:966: [MCP] /// Whether an `mcpServers` entry is one an install wrote: the command is
+crates/sint/src/commands/install_claude.rs:1269: [MCP] assert_eq!(d["mcpServers"]["sinteractive"]["command"], EXE);
+crates/sint/src/commands/install_claude.rs:1271: [MCP] d["mcpServers"]["sinteractive"]["args"],
+crates/sint/src/commands/install_claude.rs:1279: [MCP] r#"{"mcpServers":{"sinteractive":{"type":"stdio","command":"sinteractive","args":["claude","mcp"],"env":{"A":"1"}}}}"#,
+crates/sint/src/commands/install_claude.rs:1282: [MCP] assert_eq!(d["mcpServers"]["sinteractive"]["command"], EXE);
+crates/sint/src/commands/install_claude.rs:1283: [MCP] assert_eq!(d["mcpServers"]["sinteractive"]["env"]["A"], "1");
+crates/sint/src/commands/install_claude.rs:1284: [MCP] let keys: Vec<&String> = d["mcpServers"]["sinteractive"]
+crates/sint/src/commands/install_claude.rs:1293: [MCP] r#"{"mcpServers":{"sinteractive":{"command":"/old/sinteractive","args":["mcp"]}}}"#,
+crates/sint/src/commands/install_claude.rs:1296: [MCP] assert_eq!(d["mcpServers"]["sinteractive"]["command"], EXE);
+crates/sint/src/commands/install_claude.rs:1299: [MCP] r#"{"mcpServers":{"sinteractive":{"command":"/x/.sinteractive-e7b8be47c3d6","args":["claude","mcp"]}}}"#,
+crates/sint/src/commands/install_claude.rs:1302: [MCP] assert_eq!(d["mcpServers"]["sinteractive"]["command"], EXE);
+crates/sint/src/commands/install_claude.rs:1304: [MCP] d["mcpServers"]["sinteractive"]["args"],
+crates/sint/src/commands/install_claude.rs:1309: [MCP] let mut d = obj(r#"{"mcpServers":{"sinteractive":{"command":"custom"}}}"#);
+crates/sint/src/commands/install_claude.rs:1311: [MCP] assert_eq!(d["mcpServers"]["sinteractive"]["command"], "custom");
+crates/sint/src/commands/install_claude.rs:1313: [MCP] r#"{"mcpServers":{"sinteractive":{"command":"sinteractive","args":["claude","mcp","--verbose"]}}}"#,
+crates/sint/src/commands/install_claude.rs:1316: [MCP] assert_eq!(d["mcpServers"]["sinteractive"]["command"], "sinteractive");
+crates/sint/src/commands/install_claude.rs:1318: [MCP] let mut d = obj(r#"{"mcpServers":[]}"#);
+crates/sint/src/commands/job.rs:2: [SLURM] //! under sbatch.
+crates/sint/src/commands/job.rs:8: [slurm_ident] //!    --create-background`) with the `SLURM_*` variables stripped from its
+crates/sint/src/commands/job.rs:13: [slurm_ident] //! 3. run the status loop until the session ends or Slurm signals us.
+crates/sint/src/commands/job.rs:17: [slurm_ident] //! without zellij or Slurm. The driver ([`run`]) is the thin I/O half.
+crates/sint/src/commands/job.rs:35: [slurm_ident] //! further panel entries. Which jobs those are is Slurm's word first
+crates/sint/src/commands/job.rs:68: [slurm_ident] use sint_core::time::{format_short_duration, slurm_timestamp_to_epoch};
+crates/sint/src/commands/job.rs:77: [hint_c] /// in which a confirmed end time still counts as fresh enough to write.
+crates/sint/src/commands/job.rs:182: [slurm_ident,hint_c] /// Ask Slurm for this job's end time; `Some` only when confirmed.
+crates/sint/src/commands/job.rs:184: [slurm_ident] /// The session name Slurm currently carries in the job's Comment
+crates/sint/src/commands/job.rs:199: [SLURM] /// squeue failed, so a hiccup is never read as "every job finished".
+crates/sint/src/commands/job.rs:212: [SLURM] /// second `squeue`: the Comment that decides it cannot share
+crates/sint/src/commands/job.rs:241: [SLURM] /// name — exactly what one `squeue` answers.
+crates/sint/src/commands/job.rs:242: [SLURM] pub use sint_core::slurm::squeue::JobBrief as QueueJob;
+crates/sint/src/commands/job.rs:320: [slurm_ident,hint_c] /// Last end time Slurm confirmed; the countdown keeps running from it
+crates/sint/src/commands/job.rs:323: [hint_c] /// When the deadline was last asked for / last confirmed.
+crates/sint/src/commands/job.rs:344: [slurm_ident] /// Which queued jobs Slurm's record says were launched from here
+crates/sint/src/commands/job.rs:357: [hint_c] /// is re-confirmed once on entry before the spinner starts.
+crates/sint/src/commands/job.rs:419: [slurm_ident,hint_c] /// Ask Slurm now, bypassing the rate floor. Returns the confirmed end
+crates/sint/src/commands/job.rs:582: [SLURM] // Classification costs a squeue, so it is only asked for when it
+crates/sint/src/commands/job.rs:589: [slurm_ident] // Slurm's word on where each job was launched from. A job's own
+crates/sint/src/commands/job.rs:631: [slurm_ident] /// node by a shell of ours as far as Slurm can tell, and not since
+crates/sint/src/commands/job.rs:698: [slurm_ident] // Slurm's record could only guess at. Recorded before anything
+crates/sint/src/commands/job.rs:785: [hint_c] // confirmed end time, a poke re-checks the deadline too. It also
+crates/sint/src/commands/job.rs:789: [hint_d] self.state_written = 0;
+crates/sint/src/commands/job.rs:835: [slurm_ident] // Ask Slurm for the end time immediately before each write, so a
+crates/sint/src/commands/job.rs:836: [SLURM] // `scontrol update TimeLimit` lands within one poll interval and
+crates/sint/src/commands/job.rs:837: [slurm_ident,hint_c] // updated_epoch always means "confirmed against Slurm at this time".
+crates/sint/src/commands/job.rs:842: [SLURM] // No parseable end time yet (UNLIMITED, squeue hiccup): a plain dot
+crates/sint/src/commands/job.rs:851: [slurm_ident,hint_c] // Write only on a deadline Slurm just confirmed, so every field in
+crates/sint/src/commands/job.rs:852: [SLURM] // the file was true as of updated_epoch. When squeue is unreachable
+crates/sint/src/commands/job.rs:879: [hint_c] // Entering the red phase: confirm the deadline before crying wolf —
+crates/sint/src/commands/job.rs:894: [slurm_ident] // normal exit path instead of Slurm's SIGTERM/SIGKILL. end_epoch can
+crates/sint/src/commands/job.rs:918: [slurm_ident] /// Slurm records where a job was submitted from — the node in `AllocNodes`
+crates/sint/src/commands/job.rs:925: [SLURM] /// that started it — which happens all the time, not only for `sbatch`
+crates/sint/src/commands/job.rs:928: [slurm_ident] /// why this is only Slurm's word: for a running job, its own environment
+crates/sint/src/commands/job.rs:964: [SLURM] /// The first node of a squeue `%N` nodelist: `c3cpu-a2-u[3-4]` →
+crates/sint/src/commands/job.rs:1068: [slurm_ident] /// inherits: the job's, minus every `SLURM_*` variable and any outer zellij
+crates/sint/src/commands/job.rs:1080: [slurm_ident] !(k.starts_with("SLURM_") || k == "ZELLIJ" || k == "ZELLIJ_PANE_ID")
+crates/sint/src/commands/job.rs:1113: [SLURM] /// Slurm delivers SIGTERM on scancel and at timeout (SIGKILL follows after
+crates/sint/src/commands/job.rs:1169: [slurm_ident] /// `SLURM_JOB_NODELIST` (a single node for a session job).
+crates/sint/src/commands/job.rs:1182: [slurm_ident] std::env::var("SLURM_JOB_NODELIST").unwrap_or_default()
+crates/sint/src/commands/job.rs:1341: [slurm_ident] let row = self.ctx.slurm.job(self.job_id).ok()??;
+crates/sint/src/commands/job.rs:1343: [slurm_ident] slurm_timestamp_to_epoch(&row.end_time)
+crates/sint/src/commands/job.rs:1388: [SLURM] // One squeue, not two: the brief format carries the job name, which
+crates/sint/src/commands/job.rs:1391: [slurm_ident] self.ctx.slurm.my_job_briefs(&["RUNNING", "PENDING"]).ok()
+crates/sint/src/commands/job.rs:1399: [slurm_ident] self.ctx.slurm.my_session_ids(&["RUNNING", "PENDING"])
+crates/sint/src/commands/job.rs:1568: [slurm_ident] let job_id: u64 = std::env::var("SLURM_JOB_ID")
+crates/sint/src/commands/job.rs:1571: [SLURM] .ok_or_else(|| anyhow!("__job must run under sbatch (SLURM_JOB_ID is not set)"))?;
+crates/sint/src/commands/job.rs:1643: [SLURM] // scancel / timeout: take the session down with us.
+crates/sint/src/commands/job.rs:1681: [SLURM] /// `None` = squeue failed.
+crates/sint/src/commands/job.rs:1855: [hint_c] fn state_written_only_after_a_confirmed_deadline() {
+crates/sint/src/commands/job.rs:1866: [slurm_ident] // Slurm answers on a later tick (past the 5 s floor): written once.
+crates/sint/src/commands/job.rs:1955: [hint_c] assert_eq!(f.states.len(), 2, "confirmed 2 s ago is fresh enough");
+crates/sint/src/commands/job.rs:1983: [hint_c] // Entering red re-confirms the deadline once, then spins at 0.2 s.
+crates/sint/src/commands/job.rs:1986: [hint_c] assert_eq!(f.queries, q + 1, "deadline re-confirmed on entry");
+crates/sint/src/commands/job.rs:2014: [slurm_ident] // Slurm extended the job inside the poll window, just before the
+crates/sint/src/commands/job.rs:2234: [SLURM] // `sbatch` from a shell that has since exited: nothing left to ask,
+crates/sint/src/commands/job.rs:2275: [slurm_ident] // this node. Slurm's record cannot tell them apart, so all three
+crates/sint/src/commands/job.rs:2340: [slurm_ident] // stays on Slurm's word until it has.
+crates/sint/src/commands/job.rs:2406: [SLURM] // A squeue failure in between changes nothing.
+crates/sint/src/commands/job.rs:2593: [slurm_ident] fn opting_in_shows_other_sessions_and_asks_slurm_nothing_extra() {
+crates/sint/src/commands/job.rs:2742: [SLURM] let q = sint_core::slurm::squeue::parse_job_briefs(
+crates/sint/src/commands/job.rs:2814: [slurm_ident] fn server_env_strips_slurm_and_adds_identity() {
+crates/sint/src/commands/job.rs:2825: [slurm_ident] ("SLURM_JOB_ID", "7"),
+crates/sint/src/commands/job.rs:2826: [slurm_ident] ("SLURM_NTASKS", "1"),
+crates/sint/src/commands/job.rs:2843: [slurm_ident] .any(|k| k.to_string_lossy().starts_with("SLURM_")));
+crates/sint/src/commands/launch.rs:4: [SLURM] //! duplicate check, default sbatch flags from [`Config`], the maintenance
+crates/sint/src/commands/launch.rs:30: [SLURM] use sint_core::slurm::squeue::JobRow;
+crates/sint/src/commands/launch.rs:31: [slurm_ident] use sint_core::slurm::{Slurm, SlurmError};
+crates/sint/src/commands/launch.rs:34: [slurm_ident] format_short_duration, parse_time, seconds_to_slurm_time, slurm_time_to_seconds,
+crates/sint/src/commands/launch.rs:35: [slurm_ident] slurm_timestamp_to_epoch,
+crates/sint/src/commands/launch.rs:154: [SLURM] /// Translate the clap launch flags to sbatch options (script lines 366-431).
+crates/sint/src/commands/launch.rs:187: [SLURM] /// (script lines 543-573). Explicit flags always win: sbatch takes the last
+crates/sint/src/commands/launch.rs:227: [slurm_ident] slurm: &Slurm,
+crates/sint/src/commands/launch.rs:240: [slurm_ident] let Ok(reservations) = slurm.reservations() else {
+crates/sint/src/commands/launch.rs:247: [slurm_ident] let Some(secs) = slurm_time_to_seconds(&time_str) else {
+crates/sint/src/commands/launch.rs:257: [slurm_ident] let fitted = seconds_to_slurm_time(secs);
+crates/sint/src/commands/launch.rs:294: [slurm_ident] "{dim}Slurm won't schedule a job that runs into the window, and what is{reset}\n\
+crates/sint/src/commands/launch.rs:296: [SLURM] {dim}See 'scontrol show reservation' for full details.{reset}\n",
+crates/sint/src/commands/launch.rs:313: [slurm_ident] /// (script lines 2076-2150). Fails open when Slurm cannot answer.
+crates/sint/src/commands/launch.rs:316: [slurm_ident] let limit = ctx.slurm.qos_max_jobs_per_user(&qos)?;
+crates/sint/src/commands/launch.rs:317: [slurm_ident] let rows = ctx.slurm.my_jobs(&["RUNNING", "PENDING"]).ok()?;
+crates/sint/src/commands/launch.rs:333: [slurm_ident] .slurm
+crates/sint/src/commands/launch.rs:368: [SLURM] eprintln!("  scancel {id}{}{reset}", j.job_id);
+crates/sint/src/commands/launch.rs:406: [slurm_ident] fn scancel_quiet(slurm: &Slurm, job_id: u64) {
+crates/sint/src/commands/launch.rs:407: [SLURM] let _ = slurm.run("scancel", &["--quiet", &job_id.to_string()]);
+crates/sint/src/commands/launch.rs:412: [slurm_ident] fn cancelled_by_user(slurm: &Slurm, job_id: u64, p: &Palette) -> i32 {
+crates/sint/src/commands/launch.rs:414: [slurm_ident] scancel_quiet(slurm, job_id);
+crates/sint/src/commands/launch.rs:421: [slurm_ident] /// Slurm's estimated start, only when it is ahead of now (it can be `N/A`,
+crates/sint/src/commands/launch.rs:424: [slurm_ident] let Some(start) = slurm_timestamp_to_epoch(start_time) else {
+crates/sint/src/commands/launch.rs:447: [slurm_ident] fn wait_for_running(slurm: &Slurm, job_id: u64, p: &Palette) -> Result<Waited> {
+crates/sint/src/commands/launch.rs:455: [hint_d] let mut spin = 0usize;
+crates/sint/src/commands/launch.rs:470: [slurm_ident] let row = match slurm.job(job_id) {
+crates/sint/src/commands/launch.rs:472: [slurm_ident] Err(SlurmError::Failed { .. }) if interrupted() => {
+crates/sint/src/commands/launch.rs:597: [SLURM] /// the nesting guard, name checks, sbatch defaults, the maintenance fit
+crates/sint/src/commands/launch.rs:644: [SLURM] // sbatch options: ours (translated), then the passthrough, then the
+crates/sint/src/commands/launch.rs:659: [slurm_ident] let maint_carry = match fit_maintenance(&ctx.slurm, &mut sbatch_args, &p) {
+crates/sint/src/commands/launch.rs:676: [SLURM] // 0.x handed sbatch the script itself; sbatch spools its script into the
+crates/sint/src/commands/launch.rs:706: [slurm_ident] let submission = match ctx.slurm.submit(&submit) {
+crates/sint/src/commands/launch.rs:708: [slurm_ident] Err(SlurmError::Failed { stderr, status, .. }) => {

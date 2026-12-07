@@ -1,0 +1,70 @@
+geak/claude/hooks/enforce-geak-bash.sh:8: [hint_c] # PreToolUse hook for Bash: block raw cluster commands, allow only approved wrappers.
+geak/claude/hooks/enforce-geak-bash.sh:31: [hint_c] # Block raw cluster/container commands unless they appear inside an approved wrapper call.
+geak/claude/hooks/enforce-geak-bash.sh:32: [SLURM] if echo "$COMMAND" | grep -Eq '(^|[[:space:]]|;|&&|\|)(sbatch|srun|squeue|sacct|scancel|singularity)([[:space:]]|$|;)'; then
+geak/claude/hooks/enforce-geak-bash.sh:33: [hint_c] # Allow if it's an approved wrapper script. Block direct invocations from Claude.
+geak/claude/hooks/enforce-geak-bash.sh:35: [SLURM,hint_c] deny "Raw cluster commands (sbatch/srun/squeue/sacct/scancel/singularity) are blocked. Use the approved wrapper scripts."
+geak/claude/hooks/enforce-geak-bash.sh:39: [SLURM] # Block direct execution of run-geak.sbatch
+geak/claude/hooks/enforce-geak-bash.sh:40: [SLURM] if echo "$COMMAND" | grep -Eq '(^|[[:space:]]|/)run-geak\.sbatch([[:space:]]|$)'; then
+geak/claude/hooks/enforce-geak-bash.sh:42: [SLURM,hint_c] deny "Direct execution of run-geak.sbatch is blocked. Use the approved wrapper scripts."
+geak/claude/hooks/protect-scripts.sh:32: [SLURM] PROTECTED_PATTERNS="run-geak.sbatch setup-geak.sh .claude/hooks/ .claude/settings.json .claude/skills/"
+geak/opencode/plugins/geak-guards.ts:44: [SLURM] const CLUSTER_CMDS = /(\s|^|;|&&|\|)(sbatch|srun|squeue|sacct|scancel|singularity)(\s|$|;)/
+geak/opencode/plugins/geak-guards.ts:45: [hint_c] // … unless the command is an approved wrapper script.
+geak/opencode/plugins/geak-guards.ts:47: [hint_c] const APPROVED_WRAPPER =
+geak/opencode/plugins/geak-guards.ts:53: [SLURM] "run-geak.sbatch",
+geak/opencode/plugins/geak-guards.ts:94: [hint_c] if (CLUSTER_CMDS.test(cmd) && !APPROVED_WRAPPER.test(cmd)) {
+geak/opencode/plugins/geak-guards.ts:96: [SLURM] "Raw cluster commands (sbatch/srun/squeue/sacct/scancel/singularity) " +
+geak/opencode/plugins/geak-guards.ts:97: [hint_c] "are blocked. Use the approved wrapper scripts under " +
+geak/opencode/plugins/geak-guards.ts:104: [SLURM] /(\s|^|\/)run-geak\.sbatch(\s|$)/.test(cmd) &&
+geak/opencode/plugins/geak-guards.ts:105: [hint_c] !APPROVED_WRAPPER.test(cmd)
+geak/opencode/plugins/geak-guards.ts:108: [SLURM] "Direct execution of run-geak.sbatch is blocked. " +
+geak/opencode/plugins/geak-guards.ts:109: [hint_c] "Use the approved wrapper scripts."
+geak/setup-geak.sh:7: [SLURM] # Called by run-geak.sbatch inside the lumi-multitorch container.
+geak/setup-geak.sh:71: [MCP] pip install fastmcp
+setup/config.sh:73: [slurm_ident] SITE_SKILLS="profiling energy-profiling lumi-resource-management lumi-slurm-job-management"
+setup/config.sh:663: [SLURM] for f in run-geak.sbatch setup-geak.sh commandment-config.yaml matmul_kernel.py; do
+setup/config.sh:666: [SLURM] chmod +x "$project_dir/run-geak.sbatch" "$project_dir/setup-geak.sh"
+setup/config.sh:765: [SLURM] for f in run-geak.sbatch setup-geak.sh commandment-config.yaml matmul_kernel.py; do
+setup/config.sh:768: [SLURM] chmod +x "$project_dir/run-geak.sbatch" "$project_dir/setup-geak.sh"
+setup/launch.sh:56: [slurm_ident] echo "  GEAK: enabled (SLURM jobs use lumi-multitorch + setup-geak.sh)"
+setup/setup.sh:87: [slurm_ident] echo "GEAK is an automated GPU-kernel optimization workflow that submits SLURM"
+setup/setup.sh:103: [slurm_ident] echo "GEAK calls the Anthropic API directly from inside the SLURM container."
+setup/teardown.sh:21: [hint_c] read -rp "Are you sure? Type 'yes' to confirm: " CONFIRM
+setup/teardown.sh:22: [hint_c] if [[ "$CONFIRM" != "yes" ]]; then
+skills/cancel-geak-job/scripts/cancel-geak-job.sh:10: [SLURM] # Looks up the SLURM job ID from the job directory and runs scancel.
+skills/cancel-geak-job/scripts/cancel-geak-job.sh:47: [slurm_ident] if [[ ! -f "${JOB_DIR}/slurm_job_id" ]]; then
+skills/cancel-geak-job/scripts/cancel-geak-job.sh:48: [slurm_ident] err_json "No SLURM job ID found for ${JOB_ID}"
+skills/cancel-geak-job/scripts/cancel-geak-job.sh:51: [slurm_ident] SLURM_ID=$(cat "${JOB_DIR}/slurm_job_id" 2>/dev/null | tr -d '[:space:]')
+skills/cancel-geak-job/scripts/cancel-geak-job.sh:52: [slurm_ident] if [[ -z "$SLURM_ID" ]]; then
+skills/cancel-geak-job/scripts/cancel-geak-job.sh:53: [slurm_ident] err_json "Empty SLURM job ID for ${JOB_ID}"
+skills/cancel-geak-job/scripts/cancel-geak-job.sh:56: [SLURM] if scancel "$SLURM_ID" 2>/dev/null; then
+skills/cancel-geak-job/scripts/cancel-geak-job.sh:60: [slurm_ident] --arg slurm_id "$SLURM_ID" \
+skills/cancel-geak-job/scripts/cancel-geak-job.sh:61: [slurm_ident] '{ok: true, id: $id, slurm_job_id: $slurm_id, state: "CANCELLED"}'
+skills/cancel-geak-job/scripts/cancel-geak-job.sh:63: [SLURM] CURRENT_STATE=$(squeue -j "$SLURM_ID" -h -o "%T" 2>/dev/null || echo "UNKNOWN")
+skills/cancel-geak-job/scripts/cancel-geak-job.sh:67: [slurm_ident] --arg slurm_id "$SLURM_ID" \
+skills/cancel-geak-job/scripts/cancel-geak-job.sh:68: [slurm_ident] '{ok: false, id: $id, slurm_job_id: $slurm_id, error: "Job is no longer in the SLURM queue (may have already finished)"}'
+skills/cancel-geak-job/scripts/cancel-geak-job.sh:72: [slurm_ident] --arg slurm_id "$SLURM_ID" \
+skills/cancel-geak-job/scripts/cancel-geak-job.sh:74: [SLURM] '{ok: false, id: $id, slurm_job_id: $slurm_id, error: "scancel failed", slurm_state: $state}'
+skills/check-geak-job/scripts/check-geak-job.sh:73: [slurm_ident] for f in "${JOB_DIR}"/slurm-*.err; do
+skills/check-geak-job/scripts/check-geak-job.sh:84: [slurm_ident] '{ok: true, id: $id, state: "FAILED", error: $fail_msg, slurm_stderr_tail: $stderr}'
+skills/check-geak-job/scripts/check-geak-job.sh:87: [slurm_ident] SLURM_ID=""
+skills/check-geak-job/scripts/check-geak-job.sh:88: [slurm_ident] SLURM_STATUS=""
+skills/check-geak-job/scripts/check-geak-job.sh:89: [slurm_ident] if [[ -f "${JOB_DIR}/slurm_job_id" ]]; then
+skills/check-geak-job/scripts/check-geak-job.sh:90: [slurm_ident] SLURM_ID=$(cat "${JOB_DIR}/slurm_job_id" 2>/dev/null || echo "")
+skills/check-geak-job/scripts/check-geak-job.sh:91: [SLURM] SLURM_STATUS=$(squeue -j "${SLURM_ID}" -h -o "%T %M %R" 2>/dev/null || \
+skills/check-geak-job/scripts/check-geak-job.sh:92: [SLURM] sacct -j "${SLURM_ID}" --format=State,Elapsed,ExitCode --noheader 2>/dev/null || \
+skills/check-geak-job/scripts/check-geak-job.sh:93: [slurm_ident] echo "unable to query SLURM")
+skills/check-geak-job/scripts/check-geak-job.sh:98: [slurm_ident] --arg slurm_id "$SLURM_ID" \
+skills/check-geak-job/scripts/check-geak-job.sh:99: [slurm_ident] --arg slurm_status "$SLURM_STATUS" \
+skills/check-geak-job/scripts/check-geak-job.sh:100: [slurm_ident] '{ok: true, id: $id, state: "RUNNING", slurm_job_id: (if $slurm_id != "" then $slurm_id else null end), slurm_status: (if $slurm_status != "" then $slurm_status else null end)}'
+skills/optimize-kernel/scripts/submit-geak-job.sh:6: [slurm_ident] # Submit a kernel for GEAK optimization via SLURM.
+skills/optimize-kernel/scripts/submit-geak-job.sh:82: [SLURM] SBATCH_OUT=$(sbatch \
+skills/optimize-kernel/scripts/submit-geak-job.sh:83: [slurm_ident] --output="${JOB_DIR}/slurm-%j.out" \
+skills/optimize-kernel/scripts/submit-geak-job.sh:84: [slurm_ident] --error="${JOB_DIR}/slurm-%j.err" \
+skills/optimize-kernel/scripts/submit-geak-job.sh:85: [SLURM] "${SCRIPT_DIR}/run-geak.sbatch" "${JOB_DIR}" 2>&1) || {
+skills/optimize-kernel/scripts/submit-geak-job.sh:86: [SLURM] err_json "sbatch failed: ${SBATCH_OUT}"
+skills/optimize-kernel/scripts/submit-geak-job.sh:89: [slurm_ident] SLURM_JOB_ID=$(echo "${SBATCH_OUT}" | grep -oP '\d+$' || true)
+skills/optimize-kernel/scripts/submit-geak-job.sh:91: [slurm_ident] if [[ -z "$SLURM_JOB_ID" ]]; then
+skills/optimize-kernel/scripts/submit-geak-job.sh:92: [slurm_ident] err_json "Could not parse SLURM job ID from: ${SBATCH_OUT}"
+skills/optimize-kernel/scripts/submit-geak-job.sh:95: [slurm_ident] echo "$SLURM_JOB_ID" > "${JOB_DIR}/slurm_job_id"
+skills/optimize-kernel/scripts/submit-geak-job.sh:99: [slurm_ident] --arg slurm_id "$SLURM_JOB_ID" \
+skills/optimize-kernel/scripts/submit-geak-job.sh:101: [slurm_ident] '{ok: true, id: $id, slurm_job_id: $slurm_id, job_dir: $job_dir}'

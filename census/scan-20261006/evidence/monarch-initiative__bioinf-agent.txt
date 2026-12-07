@@ -1,0 +1,600 @@
+agent/__main__.py:3: [MCP] Why this exists (and why we don't `python -m agent.mcp_server` directly):
+agent/__main__.py:8: [MCP] `from agent.mcp_server import mcp`, Python sees `agent.mcp_server` is
+agent/__main__.py:10: [MCP] `agent.mcp_server`. The `mcp_tools/` submodules do exactly that —
+agent/__main__.py:11: [MCP] `from agent.mcp_server import mcp` is how they bind the FastMCP app
+agent/__main__.py:12: [MCP] they decorate against — so running mcp_server.py as `__main__` produces
+agent/__main__.py:13: [MCP] two FastMCP instances. All 61 tool decorators land on the
+agent/__main__.py:14: [MCP] `agent.mcp_server` copy; `__main__.mcp.run()` runs on the empty copy
+agent/__main__.py:17: [MCP] Routing the entry point through this file means mcp_server.py is only
+agent/__main__.py:19: [MCP] FastMCP instance and the registered tools are the ones served.
+agent/__main__.py:21: [MCP] Tests aren't affected — they `import agent.mcp_server` directly, which
+agent/__main__.py:31: [MCP] # launcher (start_mcp_server.sh, via _env.sh) sets the same things for its
+agent/__main__.py:36: [MCP] # - FASTMCP_CHECK_FOR_UPDATES: before fastmcp loads, or its banner carries a
+agent/__main__.py:37: [MCP] #   "🎉 Update available — pip install --upgrade fastmcp" call to action. The
+agent/__main__.py:38: [MCP] #   pin (pyproject: fastmcp<4) is deliberate, so the nag is never actionable
+agent/__main__.py:45: [MCP] os.environ.setdefault("FASTMCP_CHECK_FOR_UPDATES", "off")
+agent/__main__.py:51: [MCP] from agent.mcp_server import (  # noqa: E402
+agent/mcp_server.py:9: [MCP] python -m agent.mcp_server
+agent/mcp_server.py:26: [MCP] from fastmcp import FastMCP
+agent/mcp_server.py:33: [MCP] # ["--no-binary", ":all:"]). FastMCP's Pydantic validator refuses
+agent/mcp_server.py:141: [MCP] mcp = FastMCP("bioinf-agent")
+agent/mcp_server.py:157: [MCP] # (c) tests reach in to test them directly via `from agent.mcp_server import ...`.
+agent/mcp_server.py:587: [MCP] # Tool registration — submodule imports fire @mcp.tool() decorators as a
+agent/mcp_server.py:591: [MCP] # circular `from agent.mcp_server import …` they use. Adding a new tool
+agent/mcp_server.py:595: [MCP] # RELOAD CORRECTNESS: importlib.reload(mcp_server) creates a fresh `mcp`
+agent/mcp_server.py:599: [MCP] # so its @mcp.tool() decorators re-fire on the new `mcp`.
+agent/mcp_server.py:627: [MCP] # external caller continues to `from agent.mcp_server import <tool>`. This
+agent/mcp_server.py:730: [MCP] # file directly as `python -m agent.mcp_server` — that loads it twice (once as
+agent/mcp_server.py:731: [MCP] # __main__, once as agent.mcp_server via the submodule back-import) and the
+agent/mcp_tools/__init__.py:1: [MCP] """mcp_tools — submodules that register MCP tools on the bioinf-agent FastMCP app.
+agent/mcp_tools/__init__.py:4: [MCP] `agent.mcp_server` and registers its `@mcp.tool()`-decorated functions as a
+agent/mcp_tools/__init__.py:39: [MCP] `agent.mcp_server` — submodules import what they need from there. This keeps
+agent/mcp_tools/__init__.py:41: [MCP] backgrounded tool with `getattr(agent.mcp_server, name)`) trivially
+agent/mcp_tools/__init__.py:42: [MCP] preserved: `from agent.mcp_server import freeze` still resolves because the
+agent/mcp_tools/__init__.py:45: [MCP] The circular import is safe — by the time `mcp_server.py` triggers this
+agent/mcp_tools/__init__.py:47: [MCP] mcp_server (mcp, config, singletons, helpers) is already bound. Python's
+agent/mcp_tools/__init__.py:53: [MCP] # Submodule imports register `@mcp.tool()` decorators as a side effect.
+agent/mcp_tools/__init__.py:54: [MCP] # This list grows as the mcp_server.py split proceeds (PHASE 1..8).
+agent/mcp_tools/__init__.py:56: [MCP] # original tool(s) from mcp_server.py + the back-compat re-export at the
+agent/mcp_tools/__init__.py:57: [MCP] # bottom of mcp_server.py.
+agent/mcp_tools/__init__.py:76: [MCP] from agent.mcp_server import mcp as _mcp  # noqa: E402
+agent/mcp_tools/bridge_tools.py:17: [SLURM] cluster_job_status             — sacct job-state poll
+agent/mcp_tools/bridge_tools.py:19: [slurm_ident] cluster_partitions             — SLURM partition / GPU discovery
+agent/mcp_tools/bridge_tools.py:47: [MCP] # `_ms.X` so test monkeypatching on mcp_server attribute names reaches us.
+agent/mcp_tools/bridge_tools.py:48: [MCP] # `mcp` is the FastMCP app and is never monkeypatched, so a bare import is
+agent/mcp_tools/bridge_tools.py:52: [MCP] from agent import mcp_server as _ms
+agent/mcp_tools/bridge_tools.py:53: [MCP] from agent.mcp_server import mcp  # FastMCP app, never monkeypatched
+agent/mcp_tools/bridge_tools.py:67: [MCP] @mcp.tool()
+agent/mcp_tools/bridge_tools.py:123: [MCP] @mcp.tool()
+agent/mcp_tools/bridge_tools.py:153: [MCP] @mcp.tool()
+agent/mcp_tools/bridge_tools.py:185: [MCP] @mcp.tool()
+agent/mcp_tools/bridge_tools.py:189: [slurm_ident] """Discover the SLURM partitions on a compute env — so a GPU convention
+agent/mcp_tools/bridge_tools.py:192: [SLURM] Pure-read: runs ONE ssh invocation of `bash -lc 'sinfo -h -o …'`, parses
+agent/mcp_tools/bridge_tools.py:198: [SLURM] is not touched, and SLURM's own ACLs scope what sinfo reports.
+agent/mcp_tools/bridge_tools.py:201: [SLURM] (`sinfo` has no substring filter of its own, and `-p` demands an exact
+agent/mcp_tools/bridge_tools.py:210: [SLURM] qos}` pair. `sinfo` answers the hardware half; a second probe (`scontrol
+agent/mcp_tools/bridge_tools.py:224: [slurm_ident] job's `slurm={"gpus": N, "partition": ..., "qos": ...}` and it wins over
+agent/mcp_tools/bridge_tools.py:233: [slurm_ident] hint: ...} on failure (e.g. no ControlMaster session, or no SLURM
+agent/mcp_tools/bridge_tools.py:244: [MCP] @mcp.tool()
+agent/mcp_tools/bridge_tools.py:298: [MCP] @mcp.tool()
+agent/mcp_tools/bridge_tools.py:302: [slurm_ident] """Look up SLURM state for `job_id` on `compute_env_name` so the
+agent/mcp_tools/bridge_tools.py:306: [SLURM] `bash -lc 'sacct -j <id> -P --noheader -X -o <fields>'`, parses
+agent/mcp_tools/bridge_tools.py:311: [slurm_ident] `compute_env_name`. No per-directory permission needed. SLURM's
+agent/mcp_tools/bridge_tools.py:321: [SLURM] means sacct doesn't recognize the id — caller distinguishes "not
+agent/mcp_tools/bridge_tools.py:322: [slurm_ident] yet in slurmdbd" from "never existed" with a short retry."""
+agent/mcp_tools/bridge_tools.py:332: [MCP] @mcp.tool()
+agent/mcp_tools/bridge_tools.py:344: [slurm_ident] slurm: dict) -> dict:
+agent/mcp_tools/bridge_tools.py:345: [SLURM] """Production cluster submission — render → upload → sbatch → emit
+agent/mcp_tools/bridge_tools.py:350: [SLURM] so this primitive returns immediately after sbatch and writes a
+agent/mcp_tools/bridge_tools.py:365: [slurm_ident] the SLURM job may write outputs in-place during execution)
+agent/mcp_tools/bridge_tools.py:373: [SLURM] workflow_name      safe-token, ≤64 chars. Used for `sbatch
+agent/mcp_tools/bridge_tools.py:396: [slurm_ident] slurm              the per-job REQUEST — closed-key, typos refused.
+agent/mcp_tools/bridge_tools.py:404: [slurm_ident] job's own `slurm` first, then the env's `slurm.gpu` convention, then
+agent/mcp_tools/bridge_tools.py:426: [SLURM] Returns {"error": "...", ...} on any refusal/failure. If sbatch
+agent/mcp_tools/bridge_tools.py:442: [slurm_ident] slurm=slurm,
+agent/mcp_tools/bridge_tools.py:447: [MCP] @mcp.tool()
+agent/mcp_tools/bridge_tools.py:469: [slurm_ident] • ssh   → delegates to the proven nextflow+slurm+apptainer submission,
+agent/mcp_tools/bridge_tools.py:470: [slurm_ident] sourcing apptainer/nextflow modules + slurm policy from the env config
+agent/mcp_tools/bridge_tools.py:502: [slurm_ident] --memory/--cpus); REQUIRED on the cluster (SLURM needs
+agent/mcp_tools/bridge_tools.py:506: [slurm_ident] env's `slurm.gpu` convention — or, with neither, the
+agent/mcp_tools/bridge_tools.py:542: [MCP] @mcp.tool()
+agent/mcp_tools/bridge_tools.py:576: [hint_b] `upload` perm. NO FALLBACK to agent_common_data_target — that zone
+agent/mcp_tools/bridge_tools.py:599: [MCP] @mcp.tool()
+agent/mcp_tools/bridge_tools.py:612: [slurm_ident] slurm: dict,
+agent/mcp_tools/bridge_tools.py:632: [hint_b] Hard-fails if no scratch target — no graceful fallback.
+agent/mcp_tools/bridge_tools.py:635: [SLURM] `upload` × 3 (scratch zone) → `sbatch --parsable` →
+agent/mcp_tools/bridge_tools.py:637: [SLURM] validation jobs are bounded) → `cluster_job_resources` (sacct
+agent/mcp_tools/bridge_tools.py:640: [SLURM] so a future reader sees the evidence came from sacct.
+agent/mcp_tools/bridge_tools.py:696: [slurm_ident] slurm=slurm,
+agent/mcp_tools/data_tools.py:17: [MCP] # so test monkeypatching on mcp_server reaches us.
+agent/mcp_tools/data_tools.py:18: [MCP] from agent import mcp_server as _ms
+agent/mcp_tools/data_tools.py:19: [MCP] from agent.mcp_server import mcp  # FastMCP app, never monkeypatched
+agent/mcp_tools/data_tools.py:24: [MCP] @mcp.tool()
+agent/mcp_tools/data_tools.py:35: [slurm_ident] slurm: dict = {},
+agent/mcp_tools/data_tools.py:45: [slurm_ident] DIRECTED TO CLUSTER (compute_env set): render a SIMPLE resumable SLURM script
+agent/mcp_tools/data_tools.py:46: [SLURM] and `sbatch` it on that env, so the COMPUTE node pulls the bytes (the head
+agent/mcp_tools/data_tools.py:49: [slurm_ident] (must stay under common_data). `slurm` is the per-job resource request
+agent/mcp_tools/data_tools.py:73: [slurm_ident] # Directed to the cluster → the resumable-SLURM-download path.
+agent/mcp_tools/data_tools.py:78: [slurm_ident] remote_dir=remote_dir, slurm=(slurm or None),
+agent/mcp_tools/data_tools.py:174: [MCP] @mcp.tool()
+agent/mcp_tools/data_tools.py:184: [slurm_ident] slurm: dict = {},
+agent/mcp_tools/data_tools.py:194: [slurm_ident] tool's recipe verbatim, wraps it in a resumable SLURM runner that (a) runs it
+agent/mcp_tools/data_tools.py:198: [slurm_ident] detached tmux server SLURM would kill), and (c) hashes every produced file for
+agent/mcp_tools/data_tools.py:220: [slurm_ident] slurm=(slurm or None), mask_tools=tuple(mask_tools or ()),
+agent/mcp_tools/data_tools.py:225: [MCP] @mcp.tool()
+agent/mcp_tools/data_tools.py:232: [MCP] @mcp.tool()
+agent/mcp_tools/data_tools.py:257: [MCP] @mcp.tool()
+agent/mcp_tools/data_tools.py:302: [MCP] @mcp.tool()
+agent/mcp_tools/data_tools.py:318: [MCP] @mcp.tool()
+agent/mcp_tools/data_tools.py:378: [MCP] @mcp.tool()
+agent/mcp_tools/data_tools.py:629: [MCP] @mcp.tool()
+agent/mcp_tools/env_tools.py:16: [MCP] the derived PackageRecord satisfies I2. Helpers that live in mcp_server.py
+agent/mcp_tools/env_tools.py:28: [MCP] # so test monkeypatching on mcp_server reaches us.
+agent/mcp_tools/env_tools.py:30: [MCP] from agent import mcp_server as _ms
+agent/mcp_tools/env_tools.py:31: [MCP] from agent.mcp_server import mcp, StrList, OptStrList  # never monkeypatched
+agent/mcp_tools/env_tools.py:56: [MCP] @mcp.tool()
+agent/mcp_tools/env_tools.py:97: [MCP] @mcp.tool()
+agent/mcp_tools/env_tools.py:188: [hint_c] you confirm with `github_repo='owner/repo'` before trusting). Read the facts; if they
+agent/mcp_tools/env_tools.py:245: [hint_c] name. You will usually know this from the name alone; `self_description` confirms it.
+agent/mcp_tools/env_tools.py:258: [MCP] @mcp.tool()
+agent/mcp_tools/env_tools.py:304: [MCP] @mcp.tool()
+agent/mcp_tools/env_tools.py:318: [hint_d] version=1.21). conda-pack is filtered out of installed_packages since it is
+agent/mcp_tools/env_tools.py:358: [MCP] @mcp.tool()
+agent/mcp_tools/env_tools.py:545: [MCP] @mcp.tool()
+agent/mcp_tools/env_tools.py:546: [MCP] @_ms._synth.describes_build_sources     # fills {BUILD_SOURCES} before FastMCP reads the
+agent/mcp_tools/env_tools.py:603: [MCP] @mcp.tool()
+agent/mcp_tools/env_tools.py:725: [MCP] @mcp.tool()
+agent/mcp_tools/env_tools.py:860: [MCP] @mcp.tool()
+agent/mcp_tools/env_tools.py:917: [MCP] @mcp.tool()
+agent/mcp_tools/env_tools.py:944: [hint_b] prefer install_conda_packages when available; this is the fallback. With
+agent/mcp_tools/env_tools.py:964: [MCP] @mcp.tool()
+agent/mcp_tools/env_tools.py:1008: [MCP] @mcp.tool()
+agent/mcp_tools/env_tools.py:1128: [MCP] @mcp.tool()
+agent/mcp_tools/env_tools.py:1152: [hint_c] proof the tool works. The GAPIT probe confirmed the hazard: a package can
+agent/mcp_tools/env_tools.py:1359: [MCP] @mcp.tool()
+agent/mcp_tools/env_tools.py:1499: [MCP] @mcp.tool()
+agent/mcp_tools/freeze_tools.py:12: [MCP] mcp_server.py (read via `_ms.X`) so this submodule stays purely a tool surface.
+agent/mcp_tools/freeze_tools.py:21: [MCP] # so test monkeypatching on mcp_server reaches us.
+agent/mcp_tools/freeze_tools.py:22: [MCP] from agent import mcp_server as _ms
+agent/mcp_tools/freeze_tools.py:23: [MCP] from agent.mcp_server import mcp, StrList, OptStrList  # never monkeypatched
+agent/mcp_tools/freeze_tools.py:131: [MCP] @mcp.tool()
+agent/mcp_tools/freeze_tools.py:219: [hint_b] # bug. Merge: caller's licenses wins if non-empty; else fall back to the
+agent/mcp_tools/freeze_tools.py:273: [hint_c] # Re-anchor the cache against reality: a hit is a CLAIM until we confirm the
+agent/mcp_tools/freeze_tools.py:283: [hint_c] # cache lookup: lookup_anchored confirms the image is still in the docker
+agent/mcp_tools/freeze_tools.py:339: [hint_b] # A request-based FALLBACK anchor only. The authoritative content_digest is the
+agent/mcp_tools/freeze_tools.py:407: [hint_b] push_status = f"push-failed: {effective_push} (tarball fallback)"
+agent/mcp_tools/freeze_tools.py:529: [hint_b] # manifest digest for an adopt (request hash only as a last-resort fallback).
+agent/mcp_tools/freeze_tools.py:532: [hint_b] fallback=content_digest)
+agent/mcp_tools/freeze_tools.py:658: [hint_b] "when the tool is absent, or omit `evidence=` to fall back to "
+agent/mcp_tools/freeze_tools.py:789: [hint_d] # instead of a kwarg collision. `contract` is the SAME evaluation that gated the
+agent/mcp_tools/freeze_tools.py:812: [MCP] @mcp.tool()
+agent/mcp_tools/freeze_tools.py:863: [hint_c] # by digest and confirm it still resolves to the recorded digest (no build).
+agent/mcp_tools/freeze_tools.py:934: [MCP] @mcp.tool()
+agent/mcp_tools/freeze_tools.py:948: [SLURM] compute-node acquisition (`srun`) and `module load` lines from the recorded
+agent/mcp_tools/freeze_tools.py:990: [MCP] @mcp.tool()
+agent/mcp_tools/freeze_tools.py:1034: [MCP] @mcp.tool()
+agent/mcp_tools/intent_tools.py:14: [MCP] Singletons via `_ms.X` so test monkeypatching on mcp_server reaches us — same binding
+agent/mcp_tools/intent_tools.py:21: [MCP] from agent import mcp_server as _ms
+agent/mcp_tools/intent_tools.py:22: [MCP] from agent.mcp_server import mcp
+agent/mcp_tools/intent_tools.py:25: [MCP] @mcp.tool()
+agent/mcp_tools/jobs_tools.py:15: [MCP] # so test monkeypatching on mcp_server reaches us.
+agent/mcp_tools/jobs_tools.py:16: [MCP] from agent import mcp_server as _ms
+agent/mcp_tools/jobs_tools.py:17: [MCP] from agent.mcp_server import mcp  # FastMCP app, never monkeypatched
+agent/mcp_tools/jobs_tools.py:38: [MCP] @mcp.tool()
+agent/mcp_tools/jobs_tools.py:69: [MCP] @mcp.tool()
+agent/mcp_tools/jobs_tools.py:98: [MCP] @mcp.tool()
+agent/mcp_tools/jobs_tools.py:109: [MCP] @mcp.tool()
+agent/mcp_tools/observability_tools.py:12: [MCP] # so test monkeypatching on mcp_server reaches us.
+agent/mcp_tools/observability_tools.py:13: [MCP] from agent import mcp_server as _ms
+agent/mcp_tools/observability_tools.py:14: [MCP] from agent.mcp_server import mcp  # FastMCP app, never monkeypatched
+agent/mcp_tools/observability_tools.py:16: [MCP] @mcp.tool()
+agent/mcp_tools/observability_tools.py:64: [MCP] @mcp.tool()
+agent/mcp_tools/plan_tools.py:18: [MCP] Singletons via `_ms.X` so test monkeypatching on mcp_server reaches us — same binding
+agent/mcp_tools/plan_tools.py:25: [MCP] from agent import mcp_server as _ms
+agent/mcp_tools/plan_tools.py:26: [MCP] from agent.mcp_server import mcp
+agent/mcp_tools/plan_tools.py:29: [MCP] @mcp.tool()
+agent/mcp_tools/run_tools.py:17: [MCP] # so test monkeypatching on mcp_server reaches us.
+agent/mcp_tools/run_tools.py:18: [MCP] from agent import mcp_server as _ms
+agent/mcp_tools/run_tools.py:19: [MCP] from agent.mcp_server import mcp  # FastMCP app, never monkeypatched
+agent/mcp_tools/run_tools.py:77: [MCP] @mcp.tool()
+agent/mcp_tools/run_tools.py:164: [hint_b] #   6. extension inference     (fallback — yields "any" if no
+agent/mcp_tools/run_tools.py:214: [MCP] @mcp.tool()
+agent/mcp_tools/run_tools.py:323: [hint_b] # the nominal one — a fallback would restore exactly that tautology.
+agent/mcp_tools/run_tools.py:393: [MCP] @mcp.tool()
+agent/mcp_tools/run_tools.py:400: [hint_c] """Run a custom version/help command inside the env to confirm a package
+agent/mcp_tools/run_tools.py:426: [MCP] @mcp.tool()
+agent/mcp_tools/run_tools.py:493: [MCP] @mcp.tool()
+agent/mcp_tools/sealed_tools.py:24: [MCP] Singletons via `_ms.X` so test monkeypatching on mcp_server reaches us — same binding
+agent/mcp_tools/sealed_tools.py:31: [MCP] from agent import mcp_server as _ms
+agent/mcp_tools/sealed_tools.py:32: [MCP] from agent.mcp_server import mcp
+agent/mcp_tools/sealed_tools.py:36: [MCP] @mcp.tool()
+agent/mcp_tools/service_tools.py:18: [MCP] # so test monkeypatching on mcp_server reaches us.
+agent/mcp_tools/service_tools.py:19: [MCP] from agent import mcp_server as _ms
+agent/mcp_tools/service_tools.py:20: [MCP] from agent.mcp_server import mcp  # FastMCP app, never monkeypatched
+agent/mcp_tools/service_tools.py:24: [MCP] @mcp.tool()
+agent/mcp_tools/service_tools.py:30: [hint_b] Unavailable:  {available: False, reason: "<why>", fallback: "Use CPU mode for testing"}
+agent/mcp_tools/service_tools.py:33: [hint_b] `runtime_environment.gpu_required` on the spec. If False, fall back to CPU
+agent/mcp_tools/service_tools.py:37: [hint_a] ["nvidia-smi", "--query-gpu=name,driver_version,memory.total",
+agent/mcp_tools/service_tools.py:42: [hint_a,hint_b] return {"available": False, "reason": "nvidia-smi not found", "fallback": "Use CPU mode for testing"}
+agent/mcp_tools/service_tools.py:44: [hint_b] return {"available": False, "reason": r.stderr.strip()[:200], "fallback": "Use CPU mode for testing"}
+agent/mcp_tools/service_tools.py:52: [hint_a] # Extract CUDA version from nvidia-smi header line
+agent/mcp_tools/service_tools.py:53: [hint_a] header = subprocess.run(["nvidia-smi"], capture_output=True, text=True, timeout=10)
+agent/mcp_tools/service_tools.py:63: [MCP] @mcp.tool()
+agent/mcp_tools/service_tools.py:152: [MCP] @mcp.tool()
+agent/mcp_tools/service_tools.py:183: [MCP] @mcp.tool()
+agent/mcp_tools/service_tools.py:198: [MCP] @mcp.tool()
+agent/mcp_tools/workflow_tools.py:25: [MCP] # through the mcp_server MODULE attribute, not captured as a bare name at
+agent/mcp_tools/workflow_tools.py:26: [MCP] # import time — otherwise `monkeypatch.setattr(mcp_server, "_pipeline_state",
+agent/mcp_tools/workflow_tools.py:31: [MCP] from agent import mcp_server as _ms
+agent/mcp_tools/workflow_tools.py:32: [MCP] from agent.mcp_server import mcp  # the FastMCP app is never monkeypatched
+agent/mcp_tools/workflow_tools.py:128: [hint_b] Extracted from `_image_usage_runner` because the host-env fallback made the same
+agent/mcp_tools/workflow_tools.py:131: [hint_b] draft also named a conda_env the fallback fired unconditionally, ran the trial
+agent/mcp_tools/workflow_tools.py:207: [hint_b] # _local_trial_mounts for why the host fallback must ask the same question.
+agent/mcp_tools/workflow_tools.py:283: [hint_b] # which never ran anything): fall back to the single string, or nothing.
+agent/mcp_tools/workflow_tools.py:420: [hint_d] n = 1
+agent/mcp_tools/workflow_tools.py:488: [MCP] @mcp.tool()
+agent/mcp_tools/workflow_tools.py:653: [hint_b] # user runs), fall back to the host env for the pre-freeze path, and when
+agent/mcp_tools/workflow_tools.py:691: [hint_b] # another locus — a fallback that skipped the locus precondition ran cluster-only
+agent/mcp_tools/workflow_tools.py:879: [MCP] @mcp.tool()
+agent/mcp_tools/workflow_tools.py:1030: [MCP] @mcp.tool()
+agent/mcp_tools/workflow_tools.py:1113: [MCP] @mcp.tool()
+agent/mcp_tools/workflow_tools.py:1169: [MCP] @mcp.tool()
+agent/mcp_tools/workflow_tools.py:1176: [MCP] @mcp.tool()
+agent/mcp_tools/workflow_tools.py:1186: [MCP] @mcp.tool()
+agent/mcp_tools/workflow_tools.py:1217: [hint_c] binary preview excerpt, genesis command) and merges it into the draft. Returns
+agent/mcp_tools/workflow_tools.py:1246: [MCP] @mcp.tool()
+agent/mcp_tools/workflow_tools.py:1394: [MCP] @mcp.tool()
+agent/models/core_data.py:198: [hint_a] runtime_probe:       Optional[str] = None   # captured nvidia-smi/nvcc/device output — the proof
+agent/models/core_data.py:407: [hint_b] set `healthy` explicitly, but the rc fallback is what makes the predicate robust
+agent/models/core_data.py:1109: [hint_d] r"all rights reserved", r"evaluation only", r"internal use only",
+agent/models/core_data.py:1445: [SLURM,hint_b] fallback), cluster_jobs.cluster_job_resources (sacct). These are
+agent/models/core_data.py:1460: [SLURM] # sacct path, which accounts rather than samples.
+agent/models/core_data.py:1462: [hint_a] peak_gpu_mb:     Optional[float] = None   # set only when nvidia-smi is available
+agent/models/core_data.py:1469: [SLURM] # sacct provenance (cluster locus only).
+agent/models/core_data.py:1525: [hint_c] - validation_status: did validate_output confirm the produced files?
+agent/models/core_data.py:1635: [slurm_ident] # it is the defect: SLURM reports a signal death as `<rc>:<signal>`, so a
+agent/models/core_data.py:1670: [slurm_ident] cluster_slurm:            Optional[dict[str, Any]] = None
+agent/models/core_data.py:1732: [hint_c] trial in a fresh scratch dir and confirms declared outputs are produced.
+agent/models/core_data.py:1807: [hint_b] """The fallback `tool` for a recorded step whose producer was not told one —
+agent/models/core_data.py:1817: [hint_b] only, or a bare wrapper), fall back to the segment's own first token, which
+agent/models/core_data.py:1828: [hint_b] first = first or toks[0]        # the honest fallback, pre-unwrap
+agent/models/core_data.py:1993: [hint_b] `usage_verification.status` carries the truth; the bool is the fallback for specs
+agent/models/core_data.py:2001: [hint_b] AND THE FALLBACK IS `unrecorded`, NOT `not_attempted`. The bool's asymmetry cuts one
+agent/models/core_data.py:2072: [SLURM] committing real data*, and the number it teaches is `#SBATCH --mem`. Under
+agent/skills/acquire_data.py:9: [slurm_ident] CLUSTER (directed) — render a SIMPLE resumable SLURM shell script, push it to
+agent/skills/acquire_data.py:10: [SLURM] the env's common_data zone, and `sbatch` it so the COMPUTE
+agent/skills/acquire_data.py:17: [slurm_ident] Why a plain shell/SLURM script (NOT the nextflow+apptainer workflow renderer):
+agent/skills/acquire_data.py:19: [SLURM] have curl). So this is deliberately the simpler renderer — a #SBATCH header
+agent/skills/acquire_data.py:50: [slurm_ident] # Where the rendered SLURM download script is staged locally before upload. MUST
+agent/skills/acquire_data.py:64: [slurm_ident] # The SLURM download script's fixed filename in the acquisition dir (sbatch_via_ssh
+agent/skills/acquire_data.py:70: [slurm_ident] _DEFAULT_DL_SLURM = {"time": "1-00:00:00", "mem": "4g"}
+agent/skills/acquire_data.py:77: [slurm_ident] # The simple SLURM download-script renderer
+agent/skills/acquire_data.py:81: [slurm_ident] extract: bool, slurm_v: dict, email: str) -> str:
+agent/skills/acquire_data.py:82: [slurm_ident] """Render the resumable SLURM download script as a string. Pure: strings in,
+agent/skills/acquire_data.py:83: [SLURM] string out (filesystem writes + sbatch live in acquire_to_cluster).
+agent/skills/acquire_data.py:85: [slurm_ident] The script cd's into $SLURM_SUBMIT_DIR (the acquisition dir the launcher was
+agent/skills/acquire_data.py:86: [slurm_ident] uploaded into — see the SLURM $0-staging trap handled the same way in
+agent/skills/acquire_data.py:96: [hint_b] # Resumable fetch: prefer wget -c, fall back to curl -C -. Both continue a
+agent/skills/acquire_data.py:124: [slurm_ident] + workflow_render._render_sbatch_header(f"acquire_{name}", slurm_v, email)
+agent/skills/acquire_data.py:129: [SLURM] f"# Resumable reference-data download. Runs on a COMPUTE node (sbatch) so\n"
+agent/skills/acquire_data.py:133: [slurm_ident] f"# SLURM stages the script into /var/spool/slurmd/...; $SLURM_SUBMIT_DIR\n"
+agent/skills/acquire_data.py:134: [SLURM] f"# is the dir we `sbatch`ed from (the acquisition dir the files live in).\n"
+agent/skills/acquire_data.py:135: [slurm_ident] f'cd "${{SLURM_SUBMIT_DIR:-$(dirname "$(readlink -f "$0")")}}"\n'
+agent/skills/acquire_data.py:145: [slurm_ident] mask_tools: tuple, slurm_v: dict,
+agent/skills/acquire_data.py:147: [slurm_ident] """Render a SLURM wrapper that RUNS THE TOOL'S OWN data-acquisition recipe
+agent/skills/acquire_data.py:159: [slurm_ident] DETACHED tmux server that SLURM kills at job end; masking tmux makes the
+agent/skills/acquire_data.py:207: [slurm_ident] + workflow_render._render_sbatch_header(f"acquire_{name}", slurm_v, email)
+agent/skills/acquire_data.py:217: [slurm_ident] f'cd "${{SLURM_SUBMIT_DIR:-$(dirname "$(readlink -f "$0")")}}"\n'
+agent/skills/acquire_data.py:245: [slurm_ident] remote_dir: str = "", slurm: Optional[Mapping] = None,
+agent/skills/acquire_data.py:250: [SLURM] """Render + upload + sbatch a resumable download job on `compute_env`; record
+agent/skills/acquire_data.py:267: [MCP] from agent import mcp_server as _ms
+agent/skills/acquire_data.py:306: [slurm_ident] # ─── SLURM header (merge env policy + email, then validate + default) ──
+agent/skills/acquire_data.py:307: [slurm_ident] # _resolve_slurm_and_email merges the HPC policy (account/partition) but does
+agent/skills/acquire_data.py:308: [slurm_ident] # NOT apply the controlled-vocab defaults; _check_slurm does that (and raises
+agent/skills/acquire_data.py:312: [slurm_ident] # rendered header goes through _check_slurm below, which emits whatever
+agent/skills/acquire_data.py:314: [slurm_ident] merged, email, _ = submit_workflow._resolve_slurm_and_email(
+agent/skills/acquire_data.py:315: [slurm_ident] dict(slurm) if slurm else dict(_DEFAULT_DL_SLURM), env)
+agent/skills/acquire_data.py:316: [slurm_ident] slurm_v = workflow_render._check_slurm(merged)
+agent/skills/acquire_data.py:318: [slurm_ident] return refused("acquire.bad_slurm", error=f"slurm request invalid: {e}")
+agent/skills/acquire_data.py:324: [slurm_ident] extract=extract, slurm_v=slurm_v, email=email)
+agent/skills/acquire_data.py:348: [SLURM] # ─── sbatch the download job (compute node does the pull) ──────────
+agent/skills/acquire_data.py:391: [slurm_ident] "slurm":         slurm_v,
+agent/skills/acquire_data.py:422: [slurm_ident] slurm: Optional[Mapping] = None,
+agent/skills/acquire_data.py:430: [slurm_ident] don't re-invent it": we upload the tool's recipe verbatim, wrap it in a SLURM
+agent/skills/acquire_data.py:453: [MCP] from agent import mcp_server as _ms
+agent/skills/acquire_data.py:484: [slurm_ident] # ─── SLURM header (generous walltime — a full bundle runs for hours) ──
+agent/skills/acquire_data.py:487: [slurm_ident] # rendered header goes through _check_slurm below, which emits whatever
+agent/skills/acquire_data.py:489: [slurm_ident] merged, email, _ = submit_workflow._resolve_slurm_and_email(
+agent/skills/acquire_data.py:490: [slurm_ident] dict(slurm) if slurm else dict(_DEFAULT_DL_SLURM), env)
+agent/skills/acquire_data.py:491: [slurm_ident] slurm_v = workflow_render._check_slurm(merged)
+agent/skills/acquire_data.py:493: [slurm_ident] return refused("acquire.bad_slurm", error=f"slurm request invalid: {e}")
+agent/skills/acquire_data.py:499: [slurm_ident] mask_tools=tuple(mask_tools or ()), slurm_v=slurm_v, email=email)
+agent/skills/acquire_data.py:522: [SLURM] # ─── sbatch the recipe-runner job ──────────────────────────────────
+agent/skills/acquire_data.py:574: [slurm_ident] "slurm":         slurm_v,
+agent/skills/agent_status.py:105: [hint_b] # provenance in `mode` instead. Fall back so an adopt env reads as 'adopt',
+agent/skills/attestation.py:90: [hint_d] # this artifact actually earned — comes from `evaluate_build`, the same evaluation that
+agent/skills/authors_sources.py:382: [hint_b] get_text/get_json default to None (not to the functions themselves) so the fallback is
+agent/skills/backgroundable.py:25: [MCP] @mcp.tool()
+agent/skills/backgroundable.py:29: [MCP] Order matters — `@mcp.tool()` must be OUTERMOST so FastMCP publishes the widened
+agent/skills/backgroundable.py:50: [MCP] #: runner's `getattr(mcp_server, name)` closed over the decorated set instead of
+agent/skills/backgroundable.py:120: [MCP] # FastMCP builds the published input schema from __signature__ (proven
+agent/skills/backgroundable.py:121: [MCP] # against fastmcp 3.2.4 — every original param survives byte-identical
+agent/skills/backgroundable.py:138: [MCP] from agent import mcp_server as _ms
+agent/skills/backgroundable.py:163: [MCP] # the server runs under, or `import agent.mcp_server` can resolve to a
+agent/skills/biocontainers.py:14: [hint_b] When there's no match, the caller builds its own image (the fallback path).
+agent/skills/cluster_jobs.py:2: [slurm_ident] cluster_job_status — query SLURM job state on a compute env so the
+agent/skills/cluster_jobs.py:6: [slurm_ident] - Phase 2's submit_workflow_job (Step 9) returns a SLURM job_id.
+agent/skills/cluster_jobs.py:9: [SLURM] - sacct is the canonical record: covers running AND completed jobs
+agent/skills/cluster_jobs.py:10: [slurm_ident] (slurmdbd-backed), and supports pipe-delimited machine output.
+agent/skills/cluster_jobs.py:11: [SLURM] squeue only sees the live queue — strictly less useful here.
+agent/skills/cluster_jobs.py:17: [SLURM] `sacct -j <job_id> -P --noheader -X -o <fields>` — one row per job
+agent/skills/cluster_jobs.py:19: [SLURM] list is FIXED so the parser doesn't drift if sacct's default columns
+agent/skills/cluster_jobs.py:20: [slurm_ident] change between SLURM versions.
+agent/skills/cluster_jobs.py:26: [slurm_ident] filesystem. SLURM's own ACL limits visibility to the user's own jobs.
+agent/skills/cluster_jobs.py:30: [slurm_ident] A SLURM job_id is digits, optionally with `_<task>` for array jobs.
+agent/skills/cluster_jobs.py:48: [SLURM] # Fields we ask sacct for, in order. Keep this fixed — the parser
+agent/skills/cluster_jobs.py:53: [slurm_ident] # A SLURM job_id token: digits, optionally `_<task>` for array tasks.
+agent/skills/cluster_jobs.py:62: [SLURM] #: sacct States that mean the job is over, one way or another. Anything not in
+agent/skills/cluster_jobs.py:75: [slurm_ident] #: a user without consulting the SLURM manual.
+agent/skills/cluster_jobs.py:78: [SLURM] "CANCELLED":     "the job was cancelled (scancel, or the scheduler revoked it)",
+agent/skills/cluster_jobs.py:90: [SLURM] """The bare State token. sacct decorates some states with a trailer —
+agent/skills/cluster_jobs.py:97: [SLURM] """(verdict, human reason) for one sacct row: RUNNING / SUCCEEDED / DIED.
+agent/skills/cluster_jobs.py:100: [slurm_ident] function, not a preference: SLURM reports a signal death as `0:<signal>`,
+agent/skills/cluster_jobs.py:108: [SLURM] CANCELLED     0:15    scancel
+agent/skills/cluster_jobs.py:135: [SLURM] return DIED, (f"sacct reports COMPLETED but the exit code is {exit_code} "
+agent/skills/cluster_jobs.py:142: [SLURM] detail += f", sacct Reason={reason}"
+agent/skills/cluster_jobs.py:149: [SLURM] shell metacharacter through `sacct -j <smuggled>`."""
+agent/skills/cluster_jobs.py:163: [SLURM] """The remote shell command. Login shell so sacct is on PATH on
+agent/skills/cluster_jobs.py:164: [slurm_ident] systems that add it via /etc/profile.d/slurm.sh. The field list is
+agent/skills/cluster_jobs.py:167: [SLURM] inner = f"sacct -j {shlex.quote(job_id)} -P --noheader -X -o {fields}"
+agent/skills/cluster_jobs.py:172: [SLURM] """Parse pipe-delimited sacct output into a list of row-dicts.
+agent/skills/cluster_jobs.py:174: [SLURM] sacct -P uses '|' as the column separator. With --noheader, each
+agent/skills/cluster_jobs.py:176: [slurm_ident] output → empty list (job not in slurmdbd yet, or never existed).
+agent/skills/cluster_jobs.py:179: [SLURM] `_SACCT_FIELDS` — sacct on a misbehaving cluster could emit a
+agent/skills/cluster_jobs.py:189: [SLURM] # Build a row dict with snake_case keys; sacct's exit_code is
+agent/skills/cluster_jobs.py:210: [slurm_ident] """Look up SLURM state for `job_id` on `compute_env_name`.
+agent/skills/cluster_jobs.py:213: [SLURM] `bash -lc 'sacct -j <id> -P --noheader -X -o <fields>'`, parses
+agent/skills/cluster_jobs.py:218: [slurm_ident] `compute_env_name`. No per-directory permission needed. SLURM's
+agent/skills/cluster_jobs.py:230: [SLURM] Returns `jobs=[]` when sacct doesn't recognize the id — caller
+agent/skills/cluster_jobs.py:231: [slurm_ident] distinguishes "not yet in slurmdbd" from "never existed" with a
+agent/skills/cluster_jobs.py:232: [SLURM] short retry (sacct catches up within seconds of submission).
+agent/skills/cluster_jobs.py:290: [SLURM] return broke("cluster.status_timeout", error=f"sacct timed out after {e.timeout}s")
+agent/skills/cluster_jobs.py:300: [slurm_ident] # inside the Nextflow run — an opaque, wasted SLURM submission. This does a
+agent/skills/cluster_jobs.py:301: [SLURM] # single ssh `test -e` batch BEFORE sbatch so the caller gets the offending
+agent/skills/cluster_jobs.py:360: [slurm_ident] # correct for state + exit code, but SLURM doesn't populate MaxRSS at
+agent/skills/cluster_jobs.py:362: [SLURM] # We do a SECOND sacct query that omits `-X` and reads the batch row's
+agent/skills/cluster_jobs.py:374: [SLURM] inner = f"sacct -j {shlex.quote(job_id)} -P --noheader -o {fields}"
+agent/skills/cluster_jobs.py:379: [slurm_ident] """Parse SLURM's Elapsed (`HH:MM:SS` or `D-HH:MM:SS`) into seconds."""
+agent/skills/cluster_jobs.py:397: [SLURM] """Parse SLURM's MaxRSS (`123456K` / `1.5G`) into MB, or None when sacct accounted
+agent/skills/cluster_jobs.py:408: [slurm_ident] comparison (`"" | "0"`) accepts `0K` — the shape a real SLURM actually emits —
+agent/skills/cluster_jobs.py:433: [slurm_ident] """Fetch resource_usage for a completed SLURM job in the shape the
+agent/skills/cluster_jobs.py:437: [SLURM] sacct without `-X` returns both the job-summary row (Elapsed,
+agent/skills/cluster_jobs.py:442: [slurm_ident,hint_d] `peak_rss_mb` is real (SLURM's cgroup accounting; same accuracy as
+agent/skills/cluster_jobs.py:445: [SLURM] sampling but the only thing sacct offers; spec_writer accepts a
+agent/skills/cluster_jobs.py:504: [SLURM] f"sacct returned no rows for job_id={norm_id!r} — "
+agent/skills/cluster_jobs.py:505: [slurm_ident] f"job may not yet be in slurmdbd, or never existed.")
+agent/skills/cluster_jobs.py:507: [slurm_ident] # The batch row is the source of truth for MaxRSS. Some SLURM
+agent/skills/cluster_jobs.py:509: [hint_b] # last row carrying a REAL MaxRSS; if none, fall back to the
+agent/skills/cluster_jobs.py:515: [SLURM] # zero. One definition of "did sacct measure this?", and it lives in
+agent/skills/cluster_jobs.py:544: [SLURM] f"sacct returned no MaxRSS for job {norm_id} (cgroup memory accounting "
+agent/skills/cluster_jobs.py:553: [SLURM] return broke("cluster.res_timeout", error=f"sacct timed out after {e.timeout}s")
+agent/skills/cluster_modules.py:4: [SLURM] `module load X/Y.Z` line to put in the launcher (Step 9's sbatch
+agent/skills/cluster_partitions.py:2: [slurm_ident] cluster_partitions — discover the SLURM partitions on a compute env, so a
+agent/skills/cluster_partitions.py:8: [slurm_ident] `slurm.gpu: {partition, qos}` convention — correctly, because a GPU job that
+agent/skills/cluster_partitions.py:21: [SLURM] `sinfo` answers the hardware half (which partitions carry GPUs, of what type,
+agent/skills/cluster_partitions.py:26: [SLURM] That was wrong, and measuring it is what showed it: `scontrol show partition`
+agent/skills/cluster_partitions.py:29: [SLURM] `sinfo`'s, not SLURM's. Both probes now run in ONE ssh round trip and the
+agent/skills/cluster_partitions.py:41: [SLURM] `sinfo` is a real binary (unlike `module`, which is a shell function), but we
+agent/skills/cluster_partitions.py:43: [slurm_ident] SLURM's bin dir is added to PATH by profile.d, and a non-login shell may not
+agent/skills/cluster_partitions.py:46: [SLURM] One row per partition+state group is what `sinfo` emits — a partition with
+agent/skills/cluster_partitions.py:87: [slurm_ident] # SLURM writes a literal "(null)" for an unset gres, not an empty field.
+agent/skills/cluster_partitions.py:91: [slurm_ident] # any SLURM output could contain.
+agent/skills/cluster_partitions.py:94: [SLURM] # a comment at any word starting with `#`, so `echo ###X###; scontrol …`
+agent/skills/cluster_partitions.py:108: [SLURM] """Pattern is optional and filtered CLIENT-side only — `sinfo` has no
+agent/skills/cluster_partitions.py:131: [SLURM] `sinfo` answers hardware (gres, limits, node counts). It does NOT answer
+agent/skills/cluster_partitions.py:134: [SLURM] limit. It is a limit of `sinfo`, not of SLURM: `scontrol show partition`
+agent/skills/cluster_partitions.py:139: [SLURM] `-o` (oneline) makes scontrol one record per line, which is why it is
+agent/skills/cluster_partitions.py:143: [SLURM] - `sinfo` is load-bearing → `|| exit $?` so its rc propagates. Without
+agent/skills/cluster_partitions.py:144: [slurm_ident] it the trailing command's rc would win and a cluster with no SLURM
+agent/skills/cluster_partitions.py:146: [SLURM] - `scontrol` is enrichment → `|| true`, because a site that restricts
+agent/skills/cluster_partitions.py:149: [SLURM] inner = (f"sinfo -h -o {shlex.quote(_SINFO_FORMAT)} || exit $?; "
+agent/skills/cluster_partitions.py:151: [SLURM] f"scontrol show partition -o 2>/dev/null || true")
+agent/skills/cluster_partitions.py:156: [SLURM] """Split the combined output on the sentinel into (sinfo, scontrol).
+agent/skills/cluster_partitions.py:157: [SLURM] A missing sentinel means scontrol never ran — the scontrol half is then
+agent/skills/cluster_partitions.py:166: [SLURM] """Parse `scontrol show partition -o` into {name: {allowed_qos, qos}}.
+agent/skills/cluster_partitions.py:169: [SLURM] convention needs; everything else is already covered by sinfo.
+agent/skills/cluster_partitions.py:174: [slurm_ident] learn which. `QoS=N/A` is SLURM's way of writing absent."""
+agent/skills/cluster_partitions.py:220: [SLURM] """Parse the pinned `sinfo -h -o` output into one record per PARTITION.
+agent/skills/cluster_partitions.py:222: [SLURM] `sinfo` emits one row per partition+state group, so a partition with both
+agent/skills/cluster_partitions.py:284: [slurm_ident] """Assemble the `slurm.gpu: {partition, qos}` pairs this cluster would
+agent/skills/cluster_partitions.py:325: [slurm_ident] """List the SLURM partitions on `compute_env_name`.
+agent/skills/cluster_partitions.py:327: [SLURM] Pure-read: runs ONE ssh invocation of `bash -lc 'sinfo -h -o …'`, parses
+agent/skills/cluster_partitions.py:333: [slurm_ident] per-directory permission (the filesystem is not touched), and SLURM's own
+agent/skills/cluster_partitions.py:334: [SLURM] ACLs scope what `sinfo` will report.
+agent/skills/cluster_partitions.py:357: [slurm_ident] `slurm.gpu`. They are CANDIDATES — picking among an A100 partition and a
+agent/skills/cluster_partitions.py:391: [SLURM] f"sinfo failed (rc={res.returncode}): "
+agent/skills/cluster_partitions.py:399: [SLURM] # Merge the QoS half in. A partition scontrol did not describe keeps
+agent/skills/cluster_partitions.py:427: [SLURM] # False here means scontrol was unavailable or said nothing — not
+agent/skills/cluster_partitions.py:439: [SLURM] error=f"sinfo timed out after {e.timeout}s")
+agent/skills/compute_access.py:88: [slurm_ident] "exec",              # a SLURM job inside this dir may read+write its OWN
+agent/skills/compute_access.py:106: [slurm_ident] # The dir that an sbatched SLURM job runs in must declare `exec` so
+agent/skills/compute_access.py:127: [SLURM] #   slurm — an sbatch launcher submitted via `sbatch`, polled via `sacct`. The one
+agent/skills/compute_access.py:128: [SLURM] #           implemented path (the bridge hardcodes sbatch/sacct).
+agent/skills/compute_access.py:131: [slurm_ident] VALID_JOB_MANAGERS: tuple[str, ...] = ("slurm",)
+agent/skills/compute_access.py:142: [SLURM] #: (`<scratch>/<project>/…`), so it flows into remote paths and sbatch lines. A
+agent/skills/compute_access.py:238: [slurm_ident] # The closed key set for a compute_envs[] entry. The nested blocks (slurm,
+agent/skills/compute_access.py:253: [slurm_ident] "job_manager", "slurm", "data_transfer",
+agent/skills/compute_access.py:363: [slurm_ident] # enum (VALID_JOB_MANAGERS) — only 'slurm' is wired today. Optional: an env
+agent/skills/compute_access.py:364: [slurm_ident] # that declares it must name a supported scheduler; absent means slurm (the
+agent/skills/compute_access.py:373: [slurm_ident] slurm = env.get("slurm")
+agent/skills/compute_access.py:374: [slurm_ident] if slurm is not None:
+agent/skills/compute_access.py:375: [slurm_ident] _validate_slurm_block(slurm, f"{where_env}.slurm", path)
+agent/skills/compute_access.py:501: [slurm_ident] # The closed key set for the slurm block. Unknown keys are rejected at load time —
+agent/skills/compute_access.py:503: [slurm_ident] # `slurm:` block is the HPC's SCHEDULER POLICY — the constants for THIS cluster that
+agent/skills/compute_access.py:504: [slurm_ident] # _resolve_slurm_and_email (submit_workflow) merges into every job's header. EVERY key
+agent/skills/compute_access.py:524: [slurm_ident] # phase (they belong wired into _resolve_slurm_and_email, not merely accepted here);
+agent/skills/compute_access.py:526: [slurm_ident] _SLURM_ALLOWED_KEYS: frozenset[str] = frozenset({
+agent/skills/compute_access.py:529: [slurm_ident] _SLURM_GPU_KEYS: frozenset[str] = frozenset({"partition", "qos"})
+agent/skills/compute_access.py:530: [SLURM] # Shell-metacharacter set forbidden in any slurm value that reaches an SBATCH line.
+agent/skills/compute_access.py:531: [slurm_ident] _SLURM_UNSAFE_CHARS = "\x00\n\r\t ;|&$`<>(){}[]*?\"'\\"
+agent/skills/compute_access.py:534: [slurm_ident] def _validate_slurm_gpu_block(blk: object, where: str, path: Path) -> None:
+agent/skills/compute_access.py:535: [slurm_ident] """The GPU convention `slurm.gpu: {partition, qos}` — both REQUIRED once the
+agent/skills/compute_access.py:541: [slurm_ident] extra = set(blk.keys()) - _SLURM_GPU_KEYS
+agent/skills/compute_access.py:544: [slurm_ident] f"Allowed keys: {sorted(_SLURM_GPU_KEYS)!r}")
+agent/skills/compute_access.py:545: [slurm_ident] missing = _SLURM_GPU_KEYS - set(blk.keys())
+agent/skills/compute_access.py:550: [slurm_ident] for k in _SLURM_GPU_KEYS:
+agent/skills/compute_access.py:554: [slurm_ident] if any(c in v for c in _SLURM_UNSAFE_CHARS):
+agent/skills/compute_access.py:556: [SLURM] f"(SBATCH header injection); refused")
+agent/skills/compute_access.py:559: [slurm_ident] def _validate_slurm_block(blk: object, where: str, path: Path) -> None:
+agent/skills/compute_access.py:560: [slurm_ident] """Validate the OPTIONAL, closed `slurm:` block — the HPC's scheduler policy.
+agent/skills/compute_access.py:565: [slurm_ident] extra = set(blk.keys()) - _SLURM_ALLOWED_KEYS
+agent/skills/compute_access.py:569: [slurm_ident] f"Allowed keys: {sorted(_SLURM_ALLOWED_KEYS)!r}")
+agent/skills/compute_access.py:577: [slurm_ident] if any(c in v for c in _SLURM_UNSAFE_CHARS):
+agent/skills/compute_access.py:579: [SLURM] f"(SBATCH header injection); refused")
+agent/skills/compute_access.py:582: [slurm_ident] _validate_slurm_gpu_block(blk["gpu"], f"{where}.gpu", path)
+agent/skills/compute_access.py:598: [hint_b] #                    no silent scp fallback (that would defeat the policy).
+agent/skills/compute_access.py:678: [SLURM] """A token usable as a kwarg / SBATCH placeholder / path prefix: alnum
+agent/skills/compute_access.py:680: [SLURM] metacharacters, and newlines (sbatch header injection). Used for the
+agent/skills/compute_access.py:817: [slurm_ident] def get_slurm_config(env: dict) -> Optional[dict]:
+agent/skills/compute_access.py:818: [slurm_ident] """Return the OPTIONAL slurm policy block for this env, or None if undeclared.
+agent/skills/compute_access.py:819: [slurm_ident] All keys optional (see _SLURM_ALLOWED_KEYS): account, partition, and the gpu
+agent/skills/compute_access.py:820: [slurm_ident] convention {partition, qos}. _resolve_slurm_and_email (submit_workflow) merges
+agent/skills/compute_access.py:824: [slurm_ident] blk = env.get("slurm")
+agent/skills/container_build.py:61: [hint_b] # fall back to a single docker-stats sample that reads 0.
+agent/skills/container_build.py:69: [hint_b] # `jq` is in the BUILD set (not RUNTIME) because the SWH-fallback helper that
+agent/skills/container_build.py:94: [hint_b] # Software Heritage link-rot fallback for source-tier git clones. SWH (funded by
+agent/skills/container_build.py:98: [hint_b] # fall back to SWH's git_bare vault, which bakes a bare git repo on demand for a
+agent/skills/container_build.py:581: [hint_b] # SWH-fallback helper for source/script_repo installs — see _SWH_CLONE_SCRIPT
+agent/skills/container_build.py:756: [hint_b] # Install the SWH-fallback helper for source-tier installs. Same script
+agent/skills/core_test_data.py:213: [hint_d] max_len = 0
+agent/skills/docker_builder.py:10: [hint_b] (in-container) with a host `docker stats` fallback.
+agent/skills/docker_builder.py:87: [hint_b] universal fallback (sampled) for images without `time` (e.g. some adopted
+agent/skills/docker_builder.py:96: [hint_b] # GNU time if present → exact rusage; else run plainly (stats fallback covers it).
+agent/skills/env_freeze.py:210: [hint_b] fallback. Covers library-only conda packages that ship NO binary
+agent/skills/env_freeze.py:418: [hint_b] # a fallback key (a normally-PRODUCED record carries no evidence in install_method,
+agent/skills/env_honesty.py:660: [hint_b] f"{atype} device from a CPU fallback."})
+agent/skills/env_honesty.py:828: [hint_c] # confirmed; the number is not. Saying so beats both a silent pass and a
+agent/skills/env_honesty.py:834: [hint_c] f"{claimed_ver} is unconfirmed"), v)
+agent/skills/env_honesty.py:1197: [hint_d] built_seen = 0
+agent/skills/env_manager.py:123: [hint_b] plausible version is found — caller can fall back to "latest" or probe
+agent/skills/env_manager.py:281: [hint_b] # fall back to writing the .condarc directly if the call didn't.
+agent/skills/env_manager.py:478: [hint_c] """Run check_command in env to confirm the package works.
+agent/skills/env_manager.py:1642: [hint_b] # If post-processing fails for any reason, fall back to the raw conda output.
+agent/skills/env_manager.py:1704: [hint_b] the pixi-from-conda-env path is not wired yet, so we fall back to conda-
+agent/skills/env_manager.py:1794: [hint_b] somehow launched into our group (detachment failed), fall back to
+agent/skills/env_recipe.py:39: [hint_d] RECIPE_VERSION = 1
+agent/skills/env_recipe_render.py:84: [hint_b] FALLBACK: it answers "what would we run today", which diverges from "what built
+agent/skills/env_recipe_render.py:107: [hint_b] FALLBACK ONLY — `render_built_commands` is authoritative. This function is a second
+agent/skills/env_recipe_render.py:664: [hint_b] # it first and keep `b.version` as the fallback for a binary the SBOM never saw.
+agent/skills/env_recipe_render.py:692: [hint_b] # Prefer the recipe's copy (travels with the reproduction bytes); fall back to the record.
+agent/skills/env_report_helpers.py:205: [hint_b] record build OR adopt) with conda_specs as a fallback for older records.
+agent/skills/env_report_html.py:55: [hint_b] #: (or, worse, fall back to a badge meaning something else) on the page a human
+agent/skills/env_report_html.py:70: [hint_b] no-JS fallback (:root); the in-page toggle sets :root[data-theme] and the light/
+agent/skills/env_report_html.py:200: [SLURM] "these resource numbers were measured under emulation; do not size #SBATCH --mem
+agent/skills/env_report_html.py:499: [hint_b] It must NEVER fall back to the requested version. When an author-image adopt ships
+agent/skills/env_report_html.py:697: [hint_d] 'satisfies it — that is UNCHECKED, not a pass. The evaluation raised: '
+agent/skills/env_report_html.py:1066: [hint_d] # recomputing here would be a second evaluation of one record, and two evaluations
+agent/skills/freeze.py:116: [hint_b] fallback: str = "") -> str:
+agent/skills/freeze.py:125: [hint_b] `fallback` (a request-based hash) is used only if the mode-specific digest is
+agent/skills/freeze.py:139: [hint_b] return fallback
+agent/skills/freeze.py:413: [SLURM] Returns the pull/build command, a run example, and a SLURM sbatch template
+agent/skills/freeze.py:444: [SLURM] sbatch = (
+agent/skills/freeze.py:446: [SLURM] "#SBATCH --job-name=bioinf\n"
+agent/skills/freeze.py:447: [SLURM] "#SBATCH --time=24:00:00\n"
+agent/skills/freeze.py:448: [SLURM] "#SBATCH --mem=32G\n"
+agent/skills/freeze.py:449: [SLURM] "#SBATCH --cpus-per-task=4\n\n"
+agent/skills/freeze.py:459: [SLURM] "sbatch_template": sbatch,
+agent/skills/freeze_from_image.py:310: [hint_d] pj = _run_in_image(image, platform, f"python -c {_shq(probe)}", timeout=120, maxlen=200_000)
+agent/skills/freeze_from_image.py:387: [hint_b] # image the importlib fallback then read successfully is not a gap worth flagging.
+agent/skills/freeze_from_image.py:597: [hint_d] # `ARG BCFTOOLS_VERSION=1.23.1` and `ARG ECHTVAR_VERSION=v0.2.2` — precisely the
+agent/skills/install_commands.py:95: [hint_b] overall (the fallback). `tests/test_jar_selection.py` runs this shell and that Python
+agent/skills/install_commands.py:375: [hint_b] packaged (perl-* on bioconda) — this is the unpackaged-residue fallback.
+agent/skills/install_commands.py:426: [hint_b] is the unpackaged-residue fallback, the R analog of perl_cpanm.
+agent/skills/install_commands.py:573: [hint_b] || {wrap} -h || command -v {wrap}`. The plain `command -v` fallback used
+agent/skills/install_commands.py:577: [hint_b] real invocation first; fall back to `command -v` only when none of the
+agent/skills/install_commands.py:582: [hint_b] # SWH-fallback clone (see `source` for the contract).
+agent/skills/job_manager.py:69: [hint_b] # as a fallback (we can detect "no longer alive" via kill -0, but can't
+agent/skills/job_manager.py:162: [hint_b] # getpgid then raises ProcessLookupError. Best-effort: fall back to the
+agent/skills/job_manager.py:371: [hint_d] exactly the agent_status inaccuracy this fixes. Here we re-observe: a 'running'
+agent/skills/job_runner.py:21: [MCP] * `os._exit()` at the end. `import agent.mcp_server` pulls in FastMCP and its
+agent/skills/job_runner.py:78: [MCP] import agent.mcp_server as _ms
+agent/skills/job_runner.py:107: [MCP] # Decorated but not re-exported on mcp_server — a wiring bug, not a
+agent/skills/job_runner.py:109: [MCP] print(f"[job_runner] REFUSED {tool!r} not importable from agent.mcp_server", flush=True)
+agent/skills/job_runner.py:114: [MCP] "error": f"{tool!r} is @backgroundable but agent.mcp_server has no "
+agent/skills/job_runner.py:116: [MCP] f"re-exports at the bottom of agent/mcp_server.py",
+agent/skills/package_search.py:6: [hint_b] 2. Fall back to `conda search` subprocess if the API is unreachable
+agent/skills/package_search.py:62: [hint_b] # Try conda search subprocess as fallback
+agent/skills/package_search.py:167: [hint_b] # conda search subprocess fallback
+agent/skills/package_search.py:206: [hint_b] "notes": "Found via conda search fallback",
+agent/skills/package_search.py:210: [hint_b] # PyPI fallback
+agent/skills/package_search.py:338: [hint_b] # Fallback: simple tuple comparison. Imperfect for versions with
+agent/skills/pipeline_state.py:63: [hint_b] before path keys existed — the bare basename. The legacy fallback is deliberately last
+agent/skills/pipeline_state.py:166: [hint_b] FALLBACK, and why it is not a hole: an unreadable or absent file falls back to
+agent/skills/pipeline_state.py:242: [hint_b] A FAILED RE-READ REFUSES; it does not fall back to the cached copy. That fallback
+agent/skills/pipeline_state.py:775: [hint_c] checks to CONFIRM them every read — so a forged pointer, an evicted env, or a
+agent/skills/plan.py:50: [hint_c] I8). A GREEN plan is a fast-fail preview, never an authorization — seal re-checks on
+agent/skills/plan.py:171: [hint_c] — STATED, never defaulted. The gate confirms some sink node produces it."""
+agent/skills/provenance.py:53: [hint_c] command was lifted from + that file's sha256, so a verifier can re-confirm the
+agent/skills/resolver.py:74: [hint_b] # the completeness gate in authors_sources) AND there is no clean conda package to fall back
+agent/skills/resolver.py:105: [hint_b] "when the repo builds conventionally; synthesis is the robust fallback otherwise",
+agent/skills/resolver.py:231: [hint_b] `1.0` matches a stored `1.0.0` (PyPI normalises), with an exact-string fallback for
+agent/skills/resolver.py:373: [hint_c] of PyPI actually publishes ("License :: OSI Approved :: MIT License").
+agent/skills/resolver.py:375: [hint_c] The bare "OSI Approved" classifier is dropped: it names no licence.
+agent/skills/resolver.py:387: [hint_c] trove = [c for c in trove if c and c.lower() != "osi approved"]
+agent/skills/resolver.py:401: [hint_c] resolve() can confirm a same-name PyPI hit actually references the same
+agent/skills/resolver.py:482: [hint_c] resolve() can confirm a same-name CRAN hit references the same project.
+agent/skills/resolver.py:689: [hint_b] # VENDOR-CDN FALLBACK, asked HERE rather than in resolve() for two reasons. It is the
+agent/skills/resolver.py:721: [hint_b] Rule-2 violation this seam exists to prevent; a bare raw-lowercase fallback would do
+agent/skills/resolver.py:781: [hint_c] flags exact name matches so the caller (or a human orchestrator) can confirm the
+agent/skills/resolver.py:840: [hint_b] # be excluded even from the permissive fallback (a darwin/windows asset is never a
+agent/skills/resolver.py:853: [hint_b] present. If nothing matches strictly, a permissive FALLBACK accepts any asset
+agent/skills/resolver.py:856: [hint_b] static binary with NO platform tokens at all). The fallback is safe because the
+agent/skills/resolver.py:1190: [hint_d] n = 0
+agent/skills/resolver.py:1319: [hint_c] # word-list that stamps `confirmed: true/false` is fake intelligence — worse at the
+agent/skills/resolver.py:1391: [hint_c] candidate the ride must confirm first? A fact about how we got
+agent/skills/resolver.py:1422: [hint_c] No `confirmed` boolean, no note, no poisoning of `install_call`. The resolver
+agent/skills/resolver.py:1565: [hint_c] and `assess_identity` then stamped `confirmed: True, anchor: 'repo'` on them. The only
+agent/skills/resolver.py:1628: [hint_c] # is surfaced for the ride to CONFIRM (the INVESTIGATE flow) and never
+agent/skills/resolver.py:1634: [hint_c] f"for the ride to confirm, not an anchor (a scraped repo "
+agent/skills/resolver.py:1710: [hint_b] fallback search that itself failed (`discovery_error`) means the investigation did not
+agent/skills/resolver.py:1727: [hint_c] the user to confirm one.
+agent/skills/resolver.py:1952: [hint_c] "image_by_digest": None,   # the ghcr probe confirms pullability, not a digest
+agent/skills/resolver.py:2105: [hint_b] # Without this fallback a bare `deseq2` misses every registry and slides to github
+agent/skills/resolver.py:2149: [hint_b] # of `2.1` matches a filename's `2.1.0`, with the exact-string fallback for
+agent/skills/resolver.py:2189: [hint_b] # vendor-CDN fallback unreachable for a PINNED version. `no_asset` is
+agent/skills/resolver.py:2338: [hint_c] # Reroute ONLY on a CONFIRMED divergence from the fork's own parent (independent of
+agent/skills/resolver.py:2383: [hint_c] # from "go find the repo + figure out its build" into "confirm this repo" —
+agent/skills/resolver.py:2394: [hint_b] f"NO registry hit for '{tool}', AND the github fallback search FAILED "
+agent/skills/resolver.py:2405: [hint_c] # claiming the name. Else present candidates for a human/agent to confirm (the
+agent/skills/resolver.py:2453: [hint_c] # Not confident → surface candidates for the orchestrator to confirm.
+agent/skills/resolver.py:2461: [hint_c] f"Confirm with github_repo='{rec['repo']}' (or pick another from "
+agent/skills/resolver.py:2590: [hint_c] # UNCHECKED: we kept the binary pick (no silent tier switch) but could NOT confirm
+agent/skills/resolver.py:2596: [hint_c] f"BINARY VERSION UNVERIFIED: could not confirm {tool}=={version} in "
+agent/skills/resolver.py:2616: [hint_c] f"builds from a repo ref instead. UNCHECKED, not 'no binary' — re-run to confirm. "
+agent/skills/resolver.py:2627: [hint_c] f"ref, so confirm it targets {version}. || " + decision.get("rationale", ""))
+agent/skills/resolver.py:2682: [hint_c] f"as '{_mapped_name}', and the emitted call installs THAT — confirm it is the "
+agent/skills/resolver.py:2721: [hint_c] # `confirmed` or poisons `install_call` with an identity warning (Phase 2 —
+agent/skills/resolver.py:2878: [hint_c] f"read the family, or ask the user to confirm they want '{tool}'. || "
+agent/skills/resolver.py:2929: [hint_c] "the pick below is one member of a family — confirm it is the right one")
+agent/skills/resolver.py:3006: [hint_c] "another project owns this name — confirm which one you meant")
+agent/skills/resolver.py:3123: [hint_c] + f"Confirm it IS the tool before building; re-run with "
+agent/skills/resolver.py:3136: [hint_c] f"({'HEAD 200 confirmed' if reach else 'reachability UNCHECKED'}). A "
+agent/skills/resolver.py:3158: [hint_b] # ('spak') looked identical to a real fallback.
+agent/skills/resources.py:88: [SLURM] for subset, sinfo in smp.get("subsets", {}).items():
+agent/skills/resources.py:89: [SLURM] if not isinstance(sinfo, dict):
+agent/skills/resources.py:91: [SLURM] r1 = core_dir / sinfo["r1"] if sinfo.get("r1") else None
+agent/skills/resources.py:102: [SLURM] "num_reads": sinfo.get("num_reads"),
+agent/skills/resources.py:103: [SLURM] "available": sinfo.get("available", False) and (r1.exists() if r1 else False),
+agent/skills/resources.py:104: [SLURM] "r1": str(core_dir / sinfo["r1"]) if sinfo.get("r1") else None,
+agent/skills/resources.py:105: [SLURM] "r2": str(core_dir / sinfo["r2"]) if sinfo.get("r2") else None,
+agent/skills/resources.py:271: [hint_b] `installed` must NEVER fall back to the requested/pinned version: a
+agent/skills/resources.py:455: [hint_b] # prefers. Fall back to `mode` only for records frozen before build_method.
+agent/skills/resources.py:481: [hint_b] # NO `or USAGE_NOT_ATTEMPTED` FALLBACK. That default did the rounding the
+agent/skills/run_cluster_step.py:24: [hint_b] hard-fails — there's no graceful fallback because there's nowhere
+agent/skills/run_cluster_step.py:43: [slurm_ident] 4. sbatch_via_ssh          — kick off the SLURM job, get job_id
+agent/skills/run_cluster_step.py:48: [SLURM] sacct's batch row (I7 evidence)
+agent/skills/run_cluster_step.py:66: [SLURM] came from sacct, not host psutil.
+agent/skills/run_cluster_step.py:114: [slurm_ident] # Terminal SLURM states — once we hit one of these the job is over.
+agent/skills/run_cluster_step.py:115: [SLURM] #: Alias of the one definition, in `cluster_jobs` alongside the sacct parser
+agent/skills/run_cluster_step.py:146: [slurm_ident] """SLURM's ExitCode is `<rc>:<signal>`. Take the rc."""
+agent/skills/run_cluster_step.py:156: [slurm_ident] # The SLURM placement keys worth sealing for reproducibility — a reader needs
+agent/skills/run_cluster_step.py:160: [slurm_ident] _SLURM_CONTEXT_KEYS = (
+agent/skills/run_cluster_step.py:167: [slurm_ident] def _seal_slurm_context(slurm: Optional[Mapping]) -> Optional[dict]:
+agent/skills/run_cluster_step.py:168: [slurm_ident] """Filter the request's SLURM block to the reproducibility-relevant
+agent/skills/run_cluster_step.py:171: [slurm_ident] if not isinstance(slurm, Mapping):
+agent/skills/run_cluster_step.py:173: [slurm_ident] ctx = {k: slurm[k] for k in _SLURM_CONTEXT_KEYS
+agent/skills/run_cluster_step.py:174: [slurm_ident] if k in slurm and slurm[k] not in (None, "")}
+agent/skills/run_cluster_step.py:184: [SLURM] (sbatch rejected, poll query errored, or poll timed out) leaves a durable
+agent/skills/run_cluster_step.py:238: [slurm_ident] slurm: Mapping,
+agent/skills/run_cluster_step.py:294: [MCP] from agent import mcp_server as _ms
+agent/skills/run_cluster_step.py:328: [slurm_ident] # `exec` (required for the SLURM job to write its outputs in-place).
+agent/skills/run_cluster_step.py:344: [slurm_ident] # Nextflow run after a wasted SLURM submission. Check existence up front
+agent/skills/run_cluster_step.py:380: [hint_b] #             local docker-archive). Fall back to: we got a real sha256 AND
+agent/skills/run_cluster_step.py:400: [SLURM] # ─── 2. Render + upload to scratch + sbatch ───────────────────────
+agent/skills/run_cluster_step.py:410: [slurm_ident] slurm=slurm,
+agent/skills/run_cluster_step.py:447: [slurm_ident] # RECORDED (was VANISHED): the SLURM submission failed. Record a failed
+agent/skills/run_cluster_step.py:454: [SLURM] error=f"sbatch failed: {sb['error']}",
+agent/skills/run_cluster_step.py:459: [SLURM] error=f"sbatch failed: {sb['error']}",
+agent/skills/run_cluster_step.py:480: [slurm_ident] # carrying the job_id so the possibly-still-running SLURM job is
+agent/skills/run_cluster_step.py:481: [SLURM] # traceable (a reader can sacct it) instead of leaving zero trace.
+agent/skills/run_cluster_step.py:499: [SLURM] # normalize_state, not a bare `in`: sacct writes `CANCELLED by 12345`,

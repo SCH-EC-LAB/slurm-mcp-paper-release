@@ -1,0 +1,429 @@
+agent_tooling/_logparse.py:8: [hint_d] step=12 loss=0.2917 acc=1.000 margin=2.750 lr=... eval=0.3454 (DPO)
+agent_tooling/check_loss.py:74: [hint_b] # Fallback: one number per line
+agent_tooling/profile_memory.py:18: [hint_d] configured batch size, gradient accumulation and evaluation (run once), and
+agent_tooling/profile_memory.py:215: [hint_d] cfg.data.eval_every = steps  # the configured evaluation runs once, at the last step
+agent_tooling/profile_memory.py:296: [hint_d] f"{m['seq_len']} tokens{', plus one evaluation' if m['evaluated'] else ''})\n"
+run.sh:7: [SLURM] #   - SLURM detected → uses srun + torchrun (multi-node)
+run.sh:21: [hint_a] NGPUS="${NGPUS:-$(nvidia-smi -L 2>/dev/null | wc -l || echo 1)}"
+run.sh:30: [slurm_ident] if [[ -n "${SLURM_JOB_ID:-}" ]]; then
+run.sh:31: [slurm_ident] # We're inside a SLURM allocation
+run.sh:32: [SLURM] MASTER_ADDR=$(scontrol show hostnames "$SLURM_JOB_NODELIST" | head -n 1)
+run.sh:34: [slurm_ident] NNODES="$SLURM_NNODES"
+run.sh:37: [slurm_ident] echo "│  palingenesis — SLURM ($NNODES nodes × $NGPUS GPUs) │"
+run.sh:43: [SLURM] srun --kill-on-bad-exit=1 \
+run.sh:47: [slurm_ident] --rdzv_id="$SLURM_JOB_ID" \
+scripts/train_multi_gpu.sh:24: [hint_a] nvidia-smi --query-gpu=index,name,memory.total --format=csv,noheader 2>/dev/null | sed 's/^/│    /' || echo "│    (detection failed)"
+scripts/train_multi_node.sh:6: [slurm_ident] # For clusters WITHOUT SLURM (e.g., cloud VMs, bare-metal servers).
+scripts/train_single_gpu.sh:22: [hint_a] echo "│  GPU:    $(nvidia-smi --query-gpu=name,memory.total --format=csv,noheader 2>/dev/null || echo 'not detected')"
+scripts/train_slurm.sh:3: [slurm_ident] # palingenesis — Multi-Node SLURM Training
+scripts/train_slurm.sh:7: [SLURM] #   sbatch scripts/train_slurm.sh configs/qwen35_4b/a100_80gb_multigpu.yaml
+scripts/train_slurm.sh:8: [SLURM] #   sbatch --nodes=4 scripts/train_slurm.sh configs/qwen35_35b_moe/a100_80gb_multigpu.yaml
+scripts/train_slurm.sh:11: [SLURM] #   NGPUS=4 sbatch scripts/train_slurm.sh my_config.yaml
+scripts/train_slurm.sh:14: [slurm_ident] #   - SLURM cluster with GPU nodes
+scripts/train_slurm.sh:18: [SLURM] #SBATCH --job-name=palingenesis
+scripts/train_slurm.sh:19: [SLURM] #SBATCH --nodes=2
+scripts/train_slurm.sh:20: [SLURM] #SBATCH --ntasks-per-node=1
+scripts/train_slurm.sh:21: [SLURM] #SBATCH --gpus-per-node=8
+scripts/train_slurm.sh:22: [SLURM] #SBATCH --cpus-per-task=96
+scripts/train_slurm.sh:23: [SLURM] #SBATCH --mem=0
+scripts/train_slurm.sh:24: [SLURM] #SBATCH --time=48:00:00
+scripts/train_slurm.sh:25: [SLURM] #SBATCH --output=logs/slurm-%j-%N.out
+scripts/train_slurm.sh:26: [SLURM] #SBATCH --error=logs/slurm-%j-%N.err
+scripts/train_slurm.sh:27: [SLURM] #SBATCH --exclusive
+scripts/train_slurm.sh:37: [SLURM] MASTER_ADDR=$(scontrol show hostnames "$SLURM_JOB_NODELIST" | head -n 1)
+scripts/train_slurm.sh:39: [slurm_ident] NNODES="$SLURM_NNODES"
+scripts/train_slurm.sh:55: [slurm_ident] echo "│  palingenesis — multi-node SLURM training        │"
+scripts/train_slurm.sh:57: [slurm_ident] echo "│  Job:     $SLURM_JOB_ID                          "
+scripts/train_slurm.sh:64: [SLURM] # srun launches ONE task per node (ntasks-per-node=1).
+scripts/train_slurm.sh:68: [slurm_ident] # This is the correct SLURM + torchrun pattern:
+scripts/train_slurm.sh:69: [SLURM] #   srun (1 per node) → torchrun (spawns NGPUS) → python -m palingenesis.train
+scripts/train_slurm.sh:71: [SLURM] srun --kill-on-bad-exit=1 \
+scripts/train_slurm.sh:75: [slurm_ident] --rdzv_id="$SLURM_JOB_ID" \
+src/palingenesis/__init__.py:10: [hint_d] # flash-linear-attention or Liger load): otherwise every run re-benchmarks every kernel config
+src/palingenesis/autopilot/ablate.py:1: [hint_d] """Data ablation: test different configurations using the FULL optimized train loop.
+src/palingenesis/autopilot/ablate.py:3: [hint_d] Each ablation trial runs train(config) with max_steps=N and different data settings.
+src/palingenesis/autopilot/ablate.py:28: [hint_d] class AblationResult:
+src/palingenesis/autopilot/ablate.py:29: [hint_d] """Result of a single ablation trial."""
+src/palingenesis/autopilot/ablate.py:34: [hint_d] val_accuracy: float
+src/palingenesis/autopilot/ablate.py:41: [hint_d] def run_ablations(
+src/palingenesis/autopilot/ablate.py:43: [hint_d] ablation_configs: list[dict],
+src/palingenesis/autopilot/ablate.py:47: [hint_d] ) -> list[AblationResult]:
+src/palingenesis/autopilot/ablate.py:48: [hint_d] """Run data ablation experiments using the full optimized training loop.
+src/palingenesis/autopilot/ablate.py:56: [hint_d] ablation_configs: List of dicts with "name" and "overrides" keys.
+src/palingenesis/autopilot/ablate.py:59: [hint_d] steps_per_trial: Steps per ablation trial
+src/palingenesis/autopilot/ablate.py:63: [hint_d] List of AblationResult, sorted by val_loss (best first)
+src/palingenesis/autopilot/ablate.py:66: [hint_d] ablation_dir = Path(base_config.train.output_dir) / "_ablation"
+src/palingenesis/autopilot/ablate.py:67: [hint_d] ablation_dir.mkdir(parents=True, exist_ok=True)
+src/palingenesis/autopilot/ablate.py:69: [hint_d] logger.info(f"Data Ablation: {len(ablation_configs)} trials x {steps_per_trial} steps")
+src/palingenesis/autopilot/ablate.py:77: [hint_d] for i, ablation in enumerate(ablation_configs):
+src/palingenesis/autopilot/ablate.py:78: [hint_d] name = ablation.get("name", f"trial_{i}")
+src/palingenesis/autopilot/ablate.py:79: [hint_d] overrides = ablation.get("overrides", {})
+src/palingenesis/autopilot/ablate.py:81: [hint_d] logger.info(f"  [{i + 1}/{len(ablation_configs)}] {name}")
+src/palingenesis/autopilot/ablate.py:85: [hint_d] trial_config = _make_ablation_config(base_config, name, overrides, steps_per_trial, ablation_dir / f"trial_{i}")
+src/palingenesis/autopilot/ablate.py:93: [hint_d] AblationResult(
+src/palingenesis/autopilot/ablate.py:97: [hint_d] val_accuracy=0.0,
+src/palingenesis/autopilot/ablate.py:124: [hint_d] val_metrics = {"val_loss": float("inf"), "val_perplexity": float("inf"), "val_accuracy": 0.0}
+src/palingenesis/autopilot/ablate.py:129: [hint_d] AblationResult(
+src/palingenesis/autopilot/ablate.py:133: [hint_d] val_accuracy=val_metrics["val_accuracy"],
+src/palingenesis/autopilot/ablate.py:144: [hint_d] f"acc={val_metrics['val_accuracy']:.3f} "
+src/palingenesis/autopilot/ablate.py:159: [hint_d] if ablation_dir.exists():
+src/palingenesis/autopilot/ablate.py:160: [hint_d] shutil.rmtree(ablation_dir, ignore_errors=True)
+src/palingenesis/autopilot/ablate.py:165: [hint_d] def _make_ablation_config(
+src/palingenesis/autopilot/ablate.py:172: [hint_d] """Create an ablation trial config from base + overrides."""
+src/palingenesis/autopilot/ablate.py:200: [hint_d] trial.logging.run_name = f"ablation-{name}"
+src/palingenesis/autopilot/ablate.py:208: [hint_d] def generate_lr_ablations(base_lr: float) -> list[dict]:
+src/palingenesis/autopilot/ablate.py:209: [hint_d] """Generate ablation configs for learning rate comparison."""
+src/palingenesis/autopilot/ablate.py:218: [hint_d] def generate_data_ablations() -> list[dict]:
+src/palingenesis/autopilot/ablate.py:219: [hint_d] """Generate ablation configs for common data strategies."""
+src/palingenesis/autopilot/adaptive_sweep.py:258: [hint_b] # ── Fallback: bracket between best and 2nd-best ───────────────────────
+src/palingenesis/autopilot/adaptive_sweep.py:346: [hint_d] lr_min = 10**x_min
+src/palingenesis/autopilot/adaptive_sweep.py:411: [hint_b] Fallback to 0.088 (literature median) when data is insufficient.
+src/palingenesis/autopilot/adaptive_sweep.py:611: [hint_b] # All trials failed — fall back to conservative estimate
+src/palingenesis/autopilot/adaptive_sweep.py:612: [hint_b] fallback_lr = 2e-5
+src/palingenesis/autopilot/adaptive_sweep.py:613: [hint_b] logger.warning(f"All trials diverged. Falling back to LR={fallback_lr:.1e}")
+src/palingenesis/autopilot/adaptive_sweep.py:614: [hint_b] return fallback_lr, all_results
+src/palingenesis/autopilot/evaluate.py:1: [hint_d] """Validation evaluation: compute loss on a held-out dataset.
+src/palingenesis/autopilot/evaluate.py:3: [hint_d] Supports efficient evaluation without storing full computation graph.
+src/palingenesis/autopilot/evaluate.py:7: [hint_d] - Data ablation comparisons
+src/palingenesis/autopilot/evaluate.py:33: [hint_d] - val_accuracy: top-1 token prediction accuracy
+src/palingenesis/autopilot/evaluate.py:76: [hint_d] # Top-1 accuracy on valid tokens
+src/palingenesis/autopilot/evaluate.py:84: [hint_d] return {"val_loss": float("inf"), "val_perplexity": float("inf"), "val_tokens": 0, "val_accuracy": 0.0}
+src/palingenesis/autopilot/evaluate.py:91: [hint_d] "val_accuracy": total_correct / total_tokens,
+src/palingenesis/autopilot/monitor.py:70: [hint_d] self._train_losses: deque[float] = deque(maxlen=100)
+src/palingenesis/autopilot/profile.py:81: [hint_d] bytes_per_token = 20 * hidden_size * num_layers
+src/palingenesis/autopilot/run.py:48: [hint_d] do_ablation: bool = False,
+src/palingenesis/autopilot/run.py:122: [hint_d] # Validation dataloader: shared by the LR sweep and the ablation phase.
+src/palingenesis/autopilot/run.py:163: [hint_b] # Try adaptive sweep (preferred); fall back to legacy if it fails
+src/palingenesis/autopilot/run.py:255: [hint_b] # Fallback to legacy sweep if adaptive fails
+src/palingenesis/autopilot/run.py:288: [hint_d] # PHASE 2.5 (optional): Data/config ablations at the chosen LR
+src/palingenesis/autopilot/run.py:290: [hint_d] if do_ablation and "ablation" not in state.get("completed_phases", []):
+src/palingenesis/autopilot/run.py:291: [hint_d] ablation_steps = lr_sweep_steps * 2
+src/palingenesis/autopilot/run.py:292: [hint_d] logger.info(f"\n[Phase 2.5] Ablations (LR={best_lr:.1e}, {ablation_steps} steps/trial)...")
+src/palingenesis/autopilot/run.py:295: [hint_d] from palingenesis.autopilot.ablate import generate_data_ablations, run_ablations
+src/palingenesis/autopilot/run.py:297: [hint_d] ablation_cfg = _build_config(
+src/palingenesis/autopilot/run.py:305: [hint_d] max_steps=ablation_steps,
+src/palingenesis/autopilot/run.py:306: [hint_d] output_dir=str(output_path / "_ablation"),
+src/palingenesis/autopilot/run.py:310: [hint_d] ablation_results = run_ablations(
+src/palingenesis/autopilot/run.py:311: [hint_d] base_config=ablation_cfg,
+src/palingenesis/autopilot/run.py:312: [hint_d] ablation_configs=generate_data_ablations(),
+src/palingenesis/autopilot/run.py:314: [hint_d] steps_per_trial=ablation_steps,
+src/palingenesis/autopilot/run.py:317: [hint_d] state["ablation_results"] = [
+src/palingenesis/autopilot/run.py:322: [hint_d] "val_accuracy": r.val_accuracy,
+src/palingenesis/autopilot/run.py:326: [hint_d] for r in ablation_results
+src/palingenesis/autopilot/run.py:328: [hint_d] state.setdefault("completed_phases", []).append("ablation")
+src/palingenesis/autopilot/run.py:331: [hint_d] elif do_ablation:
+src/palingenesis/autopilot/run.py:332: [hint_d] logger.info("[Phase 2.5] Ablations: cached, skipping")
+src/palingenesis/autopilot/run.py:391: [hint_d] "ablation_results": state.get("ablation_results", []),
+src/palingenesis/autopilot/run.py:450: [hint_b] # Eval set: prefer an explicit held-out dataset. Without one, fall back to
+src/palingenesis/autopilot/run.py:503: [hint_d] # Disable logging for sweep/ablation trials by default
+src/palingenesis/autopilot/run.py:526: [hint_b] # Fallback: use training split
+src/palingenesis/autopilot/run.py:587: [hint_d] do_ablation=args.ablate,
+src/palingenesis/autopilot/sweep.py:10: [hint_d] After each trial, we evaluate on validation data and check for collapse.
+src/palingenesis/cli.py:156: [hint_b] the wheel). For older installs or source checkouts, fall back to the
+src/palingenesis/cli.py:162: [hint_b] # Fallback locations: source-tree root (editable/src layout) and cwd
+src/palingenesis/config.py:55: [hint_b] # "first_exhausted": the epoch ends when a source runs out (sizes unknown fall back to it).
+src/palingenesis/config.py:94: [hint_d] # Validation / evaluation
+src/palingenesis/config.py:96: [hint_d] eval_split: str = "test"  # Split to use for evaluation
+src/palingenesis/config.py:154: [hint_c] save_final: bool = True  # write the final model at the end (off for dry runs such as `pgs profile --measure`)
+src/palingenesis/config.py:210: [hint_d] # Skip activation saving for frozen layers. Zero accuracy impact.
+src/palingenesis/config.py:753: [hint_d] hint = difflib.get_close_matches(name, names, n=1)
+src/palingenesis/config.py:771: [hint_d] hint = difflib.get_close_matches(key, names, n=1)
+src/palingenesis/data.py:127: [hint_b] # Best-effort fallback; never over-shard (that is what crashes).
+src/palingenesis/data.py:485: [hint_b] # including the fallback paths. Rows without the field render with none.
+src/palingenesis/data.py:627: [hint_b] return self._fallback(messages)
+src/palingenesis/data.py:646: [hint_b] return self._fallback(messages)
+src/palingenesis/data.py:650: [hint_b] return self._fallback(messages)
+src/palingenesis/data.py:656: [hint_b] return self._fallback(messages)
+src/palingenesis/data.py:665: [hint_b] # the fallback path applies. Only affects already-trained tokens, so it respects
+src/palingenesis/data.py:739: [hint_b] def _fallback(self, messages: list[dict]) -> dict[str, torch.Tensor] | None:
+src/palingenesis/data.py:742: [hint_b] Fast tokenizers use the robust offset-based masker (`_fallback_offsets`), which
+src/palingenesis/data.py:753: [hint_b] return self._fallback_offsets(messages)
+src/palingenesis/data.py:756: [hint_b] return self._fallback_progressive(messages)
+src/palingenesis/data.py:771: [hint_b] def _fallback_offsets(self, messages: list[dict]) -> dict[str, torch.Tensor] | None:
+src/palingenesis/data.py:978: [hint_b] def _fallback_progressive(self, messages: list[dict]) -> dict[str, torch.Tensor] | None:
+src/palingenesis/data.py:979: [hint_b] """Legacy fallback masking: progressive tokenization to find exact turn boundaries.
+src/palingenesis/data.py:984: [hint_b] templates (Qwen3.x) -- those require a fast tokenizer + `_fallback_offsets`.
+src/palingenesis/data.py:1017: [hint_d] prev_len = 0
+src/palingenesis/data.py:1139: [hint_b] 1. Explicit role: "tool", "observation", "ipython", "function" → already handled in fallback
+src/palingenesis/data_size.py:645: [hint_d] and its evaluation."""
+src/palingenesis/distributed.py:81: [hint_b] # Fallback: no CP split if world_size not evenly divisible
+src/palingenesis/distributed.py:174: [hint_b] # Fallback: largest ModuleList
+src/palingenesis/dpo.py:30: [hint_b] * per-row `chat_template_kwargs` reach every render, fallbacks included, so a
+src/palingenesis/dpo.py:381: [hint_d] picked = logits.gather(-1, lab.clamp(min=0).unsqueeze(-1)).squeeze(-1)
+src/palingenesis/dpo.py:433: [hint_d] len_c, len_r = lengths.clamp(min=1.0).chunk(2)
+src/palingenesis/dpo.py:547: [hint_d] picked = logits.gather(-1, lab.clamp(min=0).unsqueeze(-1)).squeeze(-1)
+src/palingenesis/dpo.py:573: [hint_d] # EVALUATION
+src/palingenesis/dpo.py:581: [hint_d] on the first call, and reused; later evaluations run the policy only."""
+src/palingenesis/health.py:70: [hint_d] self._loss_buffer: deque[float] = deque(maxlen=100)
+src/palingenesis/health.py:71: [hint_d] self._token_eff_buffer: deque[float] = deque(maxlen=100)
+src/palingenesis/health.py:78: [hint_d] self._entropy_buffer: deque[float] = deque(maxlen=100)
+src/palingenesis/health.py:87: [hint_d] self._gns_history: deque[float] = deque(maxlen=50)
+src/palingenesis/health.py:229: [hint_b] # Prefer gradient norms if available, otherwise fall back to loss
+src/palingenesis/logits.py:104: [hint_d] diff = float((ours - reference).abs().max() / reference.abs().max().clamp(min=1e-30))
+src/palingenesis/logits.py:176: [hint_d] """Summed cross-entropy over the scored positions, and their count, for evaluation.
+src/palingenesis/logits.py:182: [hint_d] upcast), which dominated the trainer's peak memory at evaluation time.
+src/palingenesis/memory.py:3: [hint_d] Techniques that reduce peak GPU memory without approximations or accuracy loss.
+src/palingenesis/msft.py:61: [hint_d] val_losses: deque = field(default_factory=lambda: deque(maxlen=20))
+src/palingenesis/msft.py:86: [hint_d] eval_every: Steps between per-source evaluations
+src/palingenesis/msft.py:131: [hint_d] """Set pre-collected evaluation batches for a source."""
+src/palingenesis/msft.py:169: [hint_d] # First evaluation: just set baseline
+src/palingenesis/msft.py:216: [hint_d] """Compute average CE loss over evaluation batches."""
+src/palingenesis/multi_eval.py:1: [hint_d] """Multi-source evaluation: weighted scoring across multiple eval datasets.
+src/palingenesis/multi_eval.py:4: [hint_d] a single multi-dimensional evaluation infrastructure.
+src/palingenesis/multi_eval.py:52: [hint_d] - batches: pre-collected evaluation batches
+src/palingenesis/opd/align.py:71: [hint_d] n = 0
+src/palingenesis/opd/align.py:82: [hint_b] _BYTE_FALLBACK = re.compile(r"^<0x([0-9A-Fa-f]{2})>$")
+src/palingenesis/opd/align.py:96: [hint_b] and ``<0xNN>`` for byte fallback. Added non-special tokens (``<think>``) are
+src/palingenesis/opd/align.py:110: [hint_b] elif m := _BYTE_FALLBACK.match(piece):
+src/palingenesis/opd/config.py:73: [hint_d] #                 "answer" (then greedy dev accuracy is reported too)
+src/palingenesis/opd/config.py:113: [hint_d] # of `dev_path` when set (e.g. a benchmark's test split, same format as path).
+src/palingenesis/opd/config.py:120: [hint_d] # against a specific benchmark put its VERBATIM templates here. Placeholders:
+src/palingenesis/opd/config.py:124: [hint_d] # The benchmark's official few-shot file (empty = pool/zero-shot regimes only).
+src/palingenesis/opd/formatting.py:4: [hint_d] specific benchmark should train on that benchmark's *exact* prompt bytes —
+src/palingenesis/opd/formatting.py:5: [hint_d] which is policy, so verbatim benchmark templates belong in the config
+src/palingenesis/opd/formatting.py:60: [hint_d] least 4 times (the repetition-loop detector of the research evaluation suite). Thinking is not judged."""
+src/palingenesis/opd/formatting.py:145: [hint_d] """Full chat message list in the benchmark's structure: system, k few-shot turns, question.
+src/palingenesis/opd/formatting.py:161: [hint_d] """Load a benchmark's official few-shot file.
+src/palingenesis/opd/formatting.py:164: [hint_d] a common benchmark layout) or already in the pool-row layout
+src/palingenesis/opd/formatting.py:193: [hint_d] - "reference": the benchmark's official shots — exactly what its harness sends
+src/palingenesis/opd/losses.py:255: [hint_d] lq = lq_all.gather(1, support[a:b].clamp(min=0))
+src/palingenesis/opd/losses.py:433: [hint_d] lq = logp[local].gather(1, dense.support[sel].clamp(min=0))
+src/palingenesis/opd/orchestrator.py:5: [hint_d] by the orchestrator for training batches and by evaluation.
+src/palingenesis/opd/orchestrator.py:106: [hint_d] self.version = 0
+src/palingenesis/opd/pool.py:10: [hint_d] `load_benchmark_hashes`). This module ships the mechanism only: row
+src/palingenesis/opd/pool.py:11: [hint_d] validation, benchmark dedup, and the deterministic train/dev split.
+src/palingenesis/opd/pool.py:14: [hint_d] same corpora a target benchmark was curated from, so every row must be checked
+src/palingenesis/opd/pool.py:15: [hint_d] against the benchmark's questions by normalized hash before it enters the pool
+src/palingenesis/opd/pool.py:36: [hint_d] def load_benchmark_hashes(path: str, field: str = "question") -> set[str]:
+src/palingenesis/opd/pool.py:37: [hint_d] """Hashes of a benchmark's questions (JSONL), for pool dedup."""
+src/palingenesis/opd/pool.py:69: [hint_d] n = 0
+src/palingenesis/opd/rollout.py:167: [hint_d] self.version = 0
+src/palingenesis/opd/rollout.py:313: [hint_d] self.version = 0  # -1 while asleep: the weights are gone until the next update
+src/palingenesis/opd/rollout.py:535: [hint_d] self.version = 0
+src/palingenesis/opd/score_pool.py:5: [hint_d] supervision pulls the student toward wrong answers, and the teacher's accuracy
+src/palingenesis/opd/score_pool.py:18: [hint_d] Method: rows are rendered with the fast-mode template and the benchmark's
+src/palingenesis/opd/sources.py:17: [hint_d] Rows with an "answer" field also get greedy dev accuracy: the
+src/palingenesis/opd/sources.py:21: [hint_d] accuracy as the dev metric
+src/palingenesis/opd/sources.py:88: [hint_d] """Multiple-choice pools: shot regimes for training, letter accuracy for dev."""
+src/palingenesis/opd/sources.py:123: [hint_d] """Greedy few-shot dev accuracy: fast mode always, CoT mode too when trained.
+src/palingenesis/opd/trace_trainer.py:121: [hint_d] """`regenerate` overrides the pipeline's setting for this call (evaluation always
+src/palingenesis/opd/trace_trainer.py:265: [hint_d] # Evaluation regenerates turns in every configuration (the one metric all compare on)
+src/palingenesis/opd/trainer.py:58: [hint_d] MIN_COMPLETION = 64  # tokens of room a prompt must leave in rollout.max_model_len to be rolled out
+src/palingenesis/opd/trainer.py:361: [hint_d] if it does, its budget is cut to the room that is left. Training draws and dev evaluation alike: one over-long
+src/palingenesis/optim.py:283: [hint_b] # Can't determine layers, fall back to simple
+src/palingenesis/optim.py:456: [hint_d] stable_fraction = 0.8
+src/palingenesis/optim.py:923: [hint_b] self.peak_lr = peak_lr  # global peak (fallback)
+src/palingenesis/packing.py:17: [hint_b] pure-torch fallbacks ignore document boundaries.
+src/palingenesis/perf.py:489: [hint_d] Llama-2 7B, Mixtral 8x1B, ERNIE 10B while improving downstream accuracy.
+src/palingenesis/perf.py:668: [hint_d] self.mean = 0.0
+src/palingenesis/perf.py:700: [hint_b] std = abs(self.mean) * 0.1  # fallback if variance is tiny
+src/palingenesis/plugins.py:22: [hint_d] kernels. Zero accuracy loss, pure speed.
+src/palingenesis/plugins.py:44: [hint_c,hint_d] Paper ablation confirms Bernoulli > Uniform > Gaussian.
+src/palingenesis/plugins.py:111: [hint_d] safe_labels = labels.clamp(min=0)
+src/palingenesis/plugins.py:113: [hint_d] q = q.clamp(min=1e-8, max=1.0 - 1e-8)
+src/palingenesis/plugins.py:118: [hint_d] correction = (logit_pbar - logit_q).clamp(min=0.0)
+src/palingenesis/plugins.py:121: [hint_d] # 3. Normalize over valid tokens (mean=1 preserves loss magnitude). Not in the
+src/palingenesis/plugins.py:125: [hint_d] valid_count = valid_mask.sum().clamp(min=1)
+src/palingenesis/plugins.py:127: [hint_d] weights = weights / mean_w.clamp(min=1e-8)
+src/palingenesis/plugins.py:205: [hint_d] safe_labels = labels.clamp(min=0)
+src/palingenesis/plugins.py:207: [hint_d] p_t = p_t.clamp(min=1e-8)
+src/palingenesis/plugins.py:288: [hint_d] p_t = probs.gather(-1, l_chunk.clamp(min=0).unsqueeze(-1)).squeeze(-1)
+src/palingenesis/plugins.py:292: [hint_d] q = p_t.clamp(min=1e-8, max=1.0 - 1e-8)
+src/palingenesis/plugins.py:293: [hint_d] return q * (logit_pbar - (torch.log(q) - torch.log1p(-q))).clamp(min=0.0)
+src/palingenesis/plugins.py:323: [hint_d] info_mean = (info_total / (labels != IGNORE_INDEX).sum().clamp(min=1)).clamp(min=1e-8)
+src/palingenesis/plugins.py:325: [hint_d] c_raw = nll_rows / count_rows.clamp(min=1)
+src/palingenesis/plugins.py:326: [hint_d] z = (c_raw - c_raw.mean()) / c_raw.std().clamp(min=1e-6) if c_raw.numel() > 1 else torch.zeros_like(c_raw)
+src/palingenesis/plugins.py:327: [hint_d] row_weight = torch.exp(-cadft_beta * z.clamp(min=0.0))
+src/palingenesis/plugins.py:349: [hint_d] gate = torch.pow(p_t.clamp(min=1e-8), (probs * probs).sum(dim=-1))
+src/palingenesis/plugins.py:436: [hint_d] Evidence: +70-80% over NLL on math reasoning benchmarks.
+src/palingenesis/plugins.py:476: [hint_d] safe_labels = labels.clamp(min=0)
+src/palingenesis/plugins.py:530: [hint_d] # β = 1.0 is recommended (from the paper's ablation).
+src/palingenesis/plugins.py:552: [hint_d] token_counts = valid_mask.sum(dim=1).clamp(min=1).float()
+src/palingenesis/plugins.py:557: [hint_d] sigma = c_raw.std().clamp(min=1e-6)
+src/palingenesis/plugins.py:561: [hint_d] weights = torch.exp(-beta * c_hat.clamp(min=0.0))  # [B], in (0, 1]
+src/palingenesis/plugins.py:589: [hint_d] safe_labels = labels.clamp(min=0)
+src/palingenesis/plugins.py:751: [hint_d] imitate_count = imitate_mask.sum().clamp(min=1)
+src/palingenesis/plugins.py:757: [hint_d] entropy_loss = -(entropy * masked_valid.float()).sum() / masked_valid.sum().clamp(min=1)
+src/palingenesis/plugins.py:760: [hint_d] kl_loss = (kl_div * masked_valid.float()).sum() / masked_valid.sum().clamp(min=1)
+src/palingenesis/prepare.py:245: [hint_d] valid_counts = valid.sum(dim=1).clamp(min=1)
+src/palingenesis/prepare.py:248: [hint_d] resp_nll_rows = (nll * resp).sum(dim=1) / resp_counts.clamp(min=1)
+src/palingenesis/prepare.py:256: [hint_b] # Fallback to full-sequence NLL if mask detection failed
+src/palingenesis/rl/config.py:240: [hint_d] eval_samples: int = 256  # held-out prompts per evaluation
+src/palingenesis/rl/config.py:245: [hint_c,hint_d] save_final: bool = True  # export the trained policy at the end (off: benchmarks, dry runs)
+src/palingenesis/rl/envs/harbor.py:39: [hint_d] mini-swe-agent) against an OpenAI-compatible endpoint serving the policy, for evaluation or SFT data (not token-exact
+src/palingenesis/rl/envs/mcp.py:1: [MCP] """MCP servers (https://modelcontextprotocol.io) as the tools of an RL environment.
+src/palingenesis/rl/envs/mcp.py:12: [MCP] The policy sees the server's tools/list as its tool schemas and each tools/call result as the
+src/palingenesis/rl/envs/mcp.py:65: [MCP] from mcp import StdioServerParameters
+src/palingenesis/rl/envs/mcp.py:72: [MCP] from mcp.client.streamable_http import streamable_http_client
+src/palingenesis/rl/envs/mcp.py:75: [MCP] if isinstance(spec, str):  # "module:attr": an MCPServer (or a factory), in-process
+src/palingenesis/rl/envs/mcp.py:78: [MCP] return spec  # an MCPServer / Transport object passed programmatically
+src/palingenesis/rl/envs/mcp.py:81: [MCP] from mcp import Client
+src/palingenesis/rl/grading.py:122: [hint_b] except Exception:  # noqa: BLE001 — math_verify on odd input: fall back to the text comparison
+src/palingenesis/rl/grading.py:400: [hint_d] passed = run = 0
+src/palingenesis/rl/parallel.py:92: [hint_d] evaluation) leaves them gathered; saving or gathering the weights needs the shards."""
+src/palingenesis/rl/pipeline.py:517: [hint_d] # --------------------------------------------------------------- evaluation
+src/palingenesis/rl/trainer.py:14: [SLURM] (multi-node: examples/rl/slurm.sbatch)
+src/palingenesis/rl/trainer.py:628: [slurm_ident] """SIGUSR1 (Slurm's warning before the time limit) or SIGTERM: checkpoint after this step."""
+src/palingenesis/s0_tuning.py:247: [hint_b] # Fallback: set as module attribute
+src/palingenesis/s0_tuning.py:362: [hint_d] valid_count = valid_mask.sum().clamp(min=1)
+src/palingenesis/seco.py:604: [hint_d] diff = float((chunked - full).abs().max() / full.abs().max().clamp(min=1e-30))
+src/palingenesis/seco_attention.py:51: [hint_d] HOST_BUDGET_FRACTION = 0.4
+src/palingenesis/seco_tree.py:36: [hint_d] `tree_hidden_states` is the no-grad counterpart (teachers, evaluation): each
+src/palingenesis/tfp.py:116: [hint_b] unvisited node (fall back to pure nearest-neighbor)
+src/palingenesis/tfp.py:152: [hint_b] # Fallback: pick closest unvisited node (pure greedy TSP)
+src/palingenesis/train.py:237: [hint_a] f"No usable CUDA GPU (torch {torch.__version__}, built for CUDA {torch.version.cuda}). If `nvidia-smi` "
+src/palingenesis/train.py:297: [hint_b] "fallback, several times slower and with more memory (~6x at 2k tokens, ~20x at 32k on Qwen3.5). "
+src/palingenesis/train.py:884: [hint_d] # ── Evaluation (fixed eval sets; every rank runs it: FSDP needs all ranks) ──
+src/palingenesis/train.py:1324: [hint_d] # Evaluation runs every eval_every steps and at the last step,
+src/palingenesis/train.py:1465: [hint_c] "examples' warnings above). With data.packing=true, also confirm the total "
+tests/fixtures/mcp_basket_server.py:11: [MCP] from mcp.server.mcpserver import MCPServer
+tests/fixtures/mcp_basket_server.py:12: [MCP] from mcp.server.mcpserver.exceptions import ToolError
+tests/fixtures/mcp_basket_server.py:14: [MCP] server = MCPServer("basket")
+tests/fixtures/mcp_basket_server.py:19: [MCP] @server.tool()
+tests/fixtures/mcp_basket_server.py:27: [MCP] @server.tool()
+tests/fixtures/mcp_basket_server.py:41: [MCP] @server.tool()
+tests/fixtures/mcp_basket_server.py:47: [MCP] @server.tool()
+tests/test_adaptive_sweep.py:252: [hint_b] def test_horizon_exponent_fallback():
+tests/test_adaptive_sweep.py:257: [hint_b] assert alpha == 0.088, f"Expected fallback 0.088, got {alpha}"
+tests/test_adaptive_sweep.py:258: [hint_b] print("✓ test_horizon_exponent_fallback PASSED\n")
+tests/test_adaptive_sweep.py:424: [hint_b] def test_adaptive_sweep_all_diverged_fallback():
+tests/test_adaptive_sweep.py:425: [hint_b] """When all trials diverge, returns conservative fallback LR."""
+tests/test_adaptive_sweep.py:444: [hint_b] # Should return safe fallback
+tests/test_adaptive_sweep.py:445: [hint_b] assert best_lr == 2e-5, f"Expected 2e-5 fallback, got {best_lr:.2e}"
+tests/test_adaptive_sweep.py:446: [hint_b] print(f"  All-diverged fallback: {best_lr:.2e}")
+tests/test_adaptive_sweep.py:447: [hint_b] print("✓ test_adaptive_sweep_all_diverged_fallback PASSED\n")
+tests/test_adaptive_sweep.py:554: [hint_b] test_horizon_exponent_fallback()
+tests/test_adaptive_sweep.py:567: [hint_b] test_adaptive_sweep_all_diverged_fallback()
+tests/test_agent_tooling.py:24: [hint_d] [rank 0] 22:52:04 | INFO | step=9 loss=0.2697 acc=1.000 margin=3.106 lr=3.30e-07 tok/s=957 grad_norm=59.264 dt=85.35s
+tests/test_agent_tooling.py:26: [hint_d] [rank 0] 22:52:04 | INFO | step=10 loss=0.2917 acc=1.000 margin=2.750 lr=2.94e-07 tok/s=958 grad_norm=58.951 dt=68.30s eval=0.3454
+tests/test_autopilot_wiring.py:11: [hint_d] from palingenesis.autopilot.ablate import _make_ablation_config
+tests/test_autopilot_wiring.py:81: [hint_d] def test_ablation_config_applies_overrides():
+tests/test_autopilot_wiring.py:83: [hint_d] trial = _make_ablation_config(
+tests/test_autopilot_wiring.py:88: [hint_d] output_dir="/tmp/ablation-trial",
+tests/test_autopilot_wiring.py:93: [hint_d] assert trial.data.eval_dataset == "", "Ablation trials must not run in-train eval"
+tests/test_autopilot_wiring.py:95: [hint_d] print("✓ test_ablation_config_applies_overrides PASSED")
+tests/test_autopilot_wiring.py:103: [hint_d] test_ablation_config_applies_overrides()
+tests/test_deep_techniques.py:120: [hint_d] packed = PackedDataset(FakeDataset(), max_len=32, eos_id=0, sort_buffer=0)
+tests/test_deep_techniques.py:166: [hint_d] packed = PackedDataset(FakeDataset(), max_len=30, eos_id=0, sort_buffer=0)
+tests/test_deep_techniques.py:235: [hint_d] # First 10 tokens: model is very confident (logit for correct token = 10)
+tests/test_distributed.py:65: [hint_d] def __init__(self, vocab_size=256, hidden=64, num_layers=4):
+tests/test_distributed.py:100: [hint_d] def make_batch(batch_size=2, seq_len=32, vocab_size=256, mask_prefix=8):
+tests/test_distributed.py:165: [hint_d] model = TinyDistributedLM(vocab_size=256, hidden=64, num_layers=4)
+tests/test_distributed.py:237: [hint_d] model = TinyDistributedLM(vocab_size=256, hidden=64, num_layers=4)
+tests/test_distributed.py:239: [hint_d] batch = make_batch(batch_size=2, seq_len=32, vocab_size=256)
+tests/test_distributed.py:379: [hint_d] batch_size, seq_len = 2, 64
+tests/test_distributed.py:424: [hint_d] # seq_len=30 is not divisible by 4
+tests/test_distributed.py:451: [hint_d] model = TinyDistributedLM(vocab_size=64, hidden=32, num_layers=2)
+tests/test_distributed.py:474: [hint_d] batch = make_batch(batch_size=1, seq_len=16, vocab_size=64, mask_prefix=4)
+tests/test_distributed.py:631: [hint_d] model = TinyDistributedLM(vocab_size=64, hidden=32, num_layers=4)
+tests/test_distributed.py:700: [hint_d] model = TinyDistributedLM(vocab_size=64, hidden=32, num_layers=2)
+tests/test_distributed.py:718: [hint_d] fixed_batch = make_batch(batch_size=2, seq_len=16, vocab_size=64, mask_prefix=4)
+tests/test_distributed.py:746: [hint_d] reduction = 1 - last_5 / first_5 if first_5 > 0 else 0
+tests/test_distributed.py:800: [hint_d] model = TinyDistributedLM(vocab_size=64, hidden=32, num_layers=2)
+tests/test_distributed.py:832: [hint_d] model2 = TinyDistributedLM(vocab_size=64, hidden=32, num_layers=2)
+tests/test_dpo.py:11: [hint_b] without (fallback path, which is what Qwen3.5-style templates hit).
+tests/test_dpo.py:53: [hint_b] # The same rendering without a generation span: forces the fallback masking path.
+tests/test_dpo.py:54: [hint_b] TEMPLATE_FALLBACK = TEMPLATE_WITH_GENERATION.replace("{%- generation %}", "").replace("{%- endgeneration %}", "")
+tests/test_dpo.py:87: [hint_b] @pytest.mark.parametrize("template", [TEMPLATE_WITH_GENERATION, TEMPLATE_FALLBACK], ids=["fast", "fallback"])
+tests/test_dpo.py:305: [hint_d] logp = torch.log_softmax(logits, -1).gather(-1, shifted.clamp(min=0).unsqueeze(-1)).squeeze(-1)
+tests/test_dpo.py:363: [hint_d] scale = naive_grads[n].abs().max().clamp(min=1e-30)
+tests/test_dpo_training.py:2: [hint_d] held-out evaluation, and the micro-step arithmetic `train.py` uses.
+tests/test_dpo_training.py:210: [hint_d] # ── evaluation ─────────────────────────────────────────────────────────────
+tests/test_empty_source_and_packing.py:64: [hint_d] blocks = list(PackedDataset(base, max_len=4, eos_id=0, sort_buffer=256))
+tests/test_empty_source_and_packing.py:75: [hint_d] blocks = list(PackedDataset(base, max_len=64, eos_id=0, sort_buffer=256))
+tests/test_empty_source_and_packing.py:84: [hint_d] blocks = list(PackedDataset(base, max_len=64, eos_id=0, sort_buffer=0))
+tests/test_empty_source_and_packing.py:90: [hint_d] assert list(PackedDataset([], max_len=64, eos_id=0, sort_buffer=256)) == []
+tests/test_empty_source_and_packing.py:97: [hint_d] blocks = list(PackedDataset(base, max_len=4, eos_id=0, sort_buffer=3))
+tests/test_empty_source_and_packing.py:115: [hint_d] blocks = list(PackedDataset(base, max_len=10, eos_id=0, sort_buffer=sort_buffer))
+tests/test_empty_source_and_packing.py:128: [hint_d] assert len(list(PackedDataset(base, max_len=10, eos_id=0, sort_buffer=3))) == 6
+tests/test_fallback_offsets.py:1: [hint_b] """Regression tests for the robust offset-based fallback masker (`_fallback_offsets`).
+tests/test_fallback_offsets.py:12: [hint_b] which forces ChatDataset onto the fallback path.
+tests/test_fallback_offsets.py:82: [hint_b] def test_uses_fallback_not_fast_path():
+tests/test_fallback_offsets.py:96: [hint_b] assert ds._fallback_offsets(MULTI) is not None
+tests/test_fallback_offsets.py:158: [hint_b] prog = ds._fallback_progressive(MULTI)
+tests/test_fallback_offsets.py:169: [hint_b] print("ALL FALLBACK-OFFSET TESTS PASSED")
+tests/test_integration.py:39: [hint_d] def __init__(self, vocab_size=256, hidden=64, layers=2):
+tests/test_integration.py:74: [hint_d] def make_batch(batch_size=2, seq_len=32, vocab_size=256):
+tests/test_integration.py:178: [hint_d] model = TinyLM(vocab_size=128, hidden=32, layers=1)
+tests/test_integration.py:180: [hint_d] batch = make_batch(batch_size=2, seq_len=32, vocab_size=128)
+tests/test_integration.py:246: [hint_d] model = TinyLM(vocab_size=128, hidden=32, layers=2)
+tests/test_integration.py:262: [hint_d] reduction = 1 - (sum(losses[-5:]) / 5) / (sum(losses[:5]) / 5)
+tests/test_integration.py:279: [hint_d] model = TinyLM(vocab_size=128, hidden=32, layers=2)
+tests/test_integration.py:534: [hint_d] packed = PackedDataset(FakeDataset(), max_len=32, eos_id=0, sort_buffer=4)
+tests/test_integration.py:579: [hint_d] packed = PackedDataset(FakeDataset(), max_len=32, eos_id=0, sort_buffer=0)
+tests/test_integration.py:605: [hint_d] model = TinyLM(vocab_size=64, hidden=32, layers=2)
+tests/test_integration.py:614: [hint_d] fixed_batch = make_batch(batch_size=4, seq_len=32, vocab_size=64)
+tests/test_integration.py:629: [hint_d] reduction = 1 - last_5 / first_5
+tests/test_label_shift_and_loss_family.py:150: [hint_d] p_t = probs.gather(-1, labels.clamp(min=0).unsqueeze(-1)).squeeze(-1)
+tests/test_memory.py:14: [hint_d] def __init__(self, hidden=128, layers=4):
+tests/test_memory.py:32: [hint_d] model = SimpleModel(hidden=64, layers=2)
+tests/test_memory.py:84: [hint_d] model_std = SimpleModel(hidden=32, layers=2)
+tests/test_memory.py:85: [hint_d] model_gr = SimpleModel(hidden=32, layers=2)
+tests/test_memory.py:134: [hint_d] model = SimpleModel(hidden=64, layers=4)
+tests/test_memory.py:169: [hint_d] model_std = SimpleModel(hidden=32, layers=4)
+tests/test_memory.py:170: [hint_d] model_sd = SimpleModel(hidden=32, layers=4)
+tests/test_memory.py:211: [hint_d] model = SimpleModel(hidden=64, layers=6)
+tests/test_msft.py:153: [hint_d] # First evaluation: sets baselines
+tests/test_multi_eval.py:1: [hint_d] """Tests for multi-source evaluation with weighted scoring."""
+tests/test_multi_eval.py:14: [hint_d] def __init__(self, vocab=64, hidden=32):
+tests/test_multi_eval.py:97: [hint_d] model = TinyModel(vocab=tokenizer.vocab_size, hidden=32)
+tests/test_multi_eval.py:154: [hint_d] model = TinyModel(vocab=tokenizer.vocab_size, hidden=32)
+tests/test_opd.py:226: [hint_d] """The example config carries ITALIC's exact prompt bytes — the benchmark
+tests/test_opd.py:291: [hint_d] assert fast is True  # cot_fraction=0
+tests/test_opd.py:381: [hint_d] def write_mcqa_pool(tmp_path, n=20):
+tests/test_opd.py:409: [hint_d] assert mnt == 16  # cot_fraction=0 -> always fast
+tests/test_opd.py:417: [hint_d] assert "dev_acc_cot" not in metrics  # cot_fraction=0: fast eval only
+tests/test_opd.py:429: [hint_d] format="mcqa", path=str(write_mcqa_pool(tmp_path)), dev_size=4, cot_fraction=0.3, cot_max_new_tokens=300
+tests/test_opd.py:459: [hint_d] assert source.evaluate(engine) == {"dev_kl": 0.5, "dev_len": 3.0}  # no answers: no accuracy
+tests/test_opd.py:838: [hint_d] assert meta["teacher_messages"] == [{"role": "user", "content": "2+1?\n\n= 3"}]
+tests/test_opd.py:868: [hint_d] assert rendered == ["2+1?", "2+1?\n\n= 3"]  # student, then teacher
+tests/test_opd_align.py:4: [hint_b] vocabularies; Mistral v0.3: SentencePiece with byte fallback) are loaded from the
+tests/test_opd_gpu.py:100: [hint_d] gpu_memory_utilization=0.3,
+tests/test_opd_gpu.py:101: [hint_d] max_model_len=1024,
+tests/test_opd_losses.py:267: [hint_d] on = (chunks.chunk >= 0) & chunks.keep[chunks.chunk.clamp(min=0)]
+tests/test_opd_orchestrator.py:78: [hint_d] orch.queue.put(Batch(samples=["a", "b", "c"], version=0))
+tests/test_opd_orchestrator.py:79: [hint_d] orch.queue.put(Batch(samples=["d"], version=4))
+tests/test_opd_orchestrator.py:80: [hint_d] batch = orch.next(version=5)
+tests/test_opd_orchestrator.py:100: [hint_d] version = 0
+tests/test_opd_trace_trainer.py:35: [hint_d] def write_traces(path, n=12):
+tests/test_opd_trace_trainer.py:91: [hint_d] @pytest.mark.parametrize("branch, kd", [(1.0, 0.5), (0.0, 0.5), (1.0, 0.0)])  # the ablation arms
+tests/test_opd_trace_trainer.py:187: [hint_d] err = float((got[n] - want[n]).norm() / want[n].norm().clamp(min=1e-30))
+tests/test_opd_traces.py:37: [hint_d] def agent_trace(n=5):
+tests/test_opd_trainer.py:6: [hint_d] dense term) in the same step, evaluation, and the saved checkpoint.
+tests/test_opd_trainer.py:55: [hint_d] def write_prompts(path, n=24):
+tests/test_opd_trainer.py:310: [hint_d] def test_dev_evaluation_skips_prompts_too_long_for_the_context(tmp_path, models):
+tests/test_opd_trainer.py:312: [hint_d] (a run once crashed at its first evaluation on one such row); answers stay aligned with the rows."""
+tests/test_optim_and_health.py:49: [hint_d] expected_fraction = 0.1 + 0.9 * (0.5**4)
+tests/test_perf_techniques.py:299: [hint_d] print(f"  LERP accuracy: max diff = {diff:.2e}")
+tests/test_prepare_selection.py:10: [hint_d] def _pool(n=400):
+tests/test_preprocess_and_logging.py:5: [hint_b] - save_prepared writes parquet (and jsonl fallback), find_prepared_dataset resolves it
+tests/test_preprocess_and_logging.py:149: [hint_d] def _sample_conversations(n=6):
+tests/test_preprocess_and_logging.py:229: [hint_d] samples = _sample_conversations(n=20)
+tests/test_preprocess_and_logging.py:239: [hint_d] _, holdout2 = split_eval_holdout(_sample_conversations(n=20), 5)
+tests/test_reasoning_masking.py:1: [hint_b] """Tests for reasoning-trace masking in ChatDataset's fallback path.
+tests/test_reasoning_masking.py:5: [hint_b] fallback. That fallback located "content start" by rendering a stub message
+tests/test_reasoning_masking.py:28: [hint_b] No {% generation %} support → ChatDataset must use the fallback path
+tests/test_reasoning_masking.py:29: [hint_b] (we call _fallback directly to pin the code path under test).
+tests/test_reasoning_masking.py:67: [hint_b] dataset=None,  # not used: we call _fallback directly
+tests/test_reasoning_masking.py:83: [hint_b] result = _make_ds(train_on_reasoning=True)._fallback(MESSAGES)
+tests/test_reasoning_masking.py:97: [hint_b] result = _make_ds(train_on_reasoning=False)._fallback(MESSAGES)
+tests/test_reasoning_masking.py:115: [hint_b] result_on = _make_ds(train_on_reasoning=True)._fallback(msgs)
+tests/test_reasoning_masking.py:119: [hint_b] result_off = _make_ds(train_on_reasoning=False)._fallback(msgs)
+tests/test_reasoning_masking.py:131: [hint_b] on = _make_ds(train_on_reasoning=True)._fallback(msgs)
+tests/test_reasoning_masking.py:132: [hint_b] off = _make_ds(train_on_reasoning=False)._fallback(msgs)
+tests/test_rl.py:612: [hint_d] err = float((ours - ref).abs().max() / ref.abs().max().clamp(min=1e-6))
+tests/test_s0_tuning.py:174: [hint_d] seq_len = 32
+tests/test_seco.py:114: [hint_d] return max(float((a[n] - b[n]).norm() / b[n].norm().clamp(min=1e-30)) for n in b)
+tests/test_seco.py:441: [hint_d] """Evaluation scores only labelled positions from hidden states; it must
+tests/test_seco.py:498: [hint_d] need = _offloaded_bytes(model.model, batch=2, seq_len=1000, cast=torch.bfloat16)
+tests/test_seco.py:512: [hint_d] need = _offloaded_bytes(model.model, batch=1, seq_len=512, cast=torch.bfloat16)
+tests/test_tfp.py:162: [hint_d] n = 100
+tests/test_train_loop.py:51: [hint_d] def __init__(self, vocab_size=256, hidden=64, layers=4):
+tests/test_train_loop.py:72: [hint_d] def make_batch(batch_size=2, seq_len=32, vocab_size=256):
+tests/test_train_loop.py:106: [hint_d] model = TinyLM(vocab_size=64, hidden=32, layers=2)
+tests/test_train_loop.py:135: [hint_d] model = TinyLM(vocab_size=64, hidden=32, layers=4)
+tests/test_train_loop.py:214: [hint_d] model = TinyLM(vocab_size=64, hidden=32, layers=2)
+tests/test_train_loop.py:263: [hint_d] model = TinyLM(vocab_size=64, hidden=32, layers=2)
+tests/test_train_loop.py:321: [hint_d] model = TinyLM(vocab_size=64, hidden=32, layers=2)
+tests/test_train_loop.py:439: [hint_d] model = TinyLM(vocab_size=64, hidden=32, layers=4)
+tests/test_train_loop.py:521: [hint_d] model = TinyLM(vocab_size=64, hidden=32, layers=2)

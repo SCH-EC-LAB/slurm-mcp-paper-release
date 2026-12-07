@@ -1,0 +1,159 @@
+src/slurm_mcp_server/__init__.py:1: [slurm_ident] """Slurm MCP Server — MCP server for the Slurm workload manager."""
+src/slurm_mcp_server/__main__.py:1: [MCP,slurm_ident] """Entry point for `python -m slurm_mcp_server`."""
+src/slurm_mcp_server/__main__.py:3: [MCP,slurm_ident] from slurm_mcp_server.server import main
+src/slurm_mcp_server/auth.py:2: [slurm_ident] Slurm Authentication
+src/slurm_mcp_server/auth.py:5: [slurm_ident] The MCP server is unauthenticated — Slurm's own JWT validation is the security
+src/slurm_mcp_server/auth.py:14: [slurm_ident] 2. SLURM_JWT_TOKEN env var (stdio transport, local dev):
+src/slurm_mcp_server/auth.py:18: [slurm_ident] verification needed here — Slurm rejects invalid tokens on its own).
+src/slurm_mcp_server/auth.py:24: [MCP] from fastmcp.exceptions import ToolError
+src/slurm_mcp_server/auth.py:25: [MCP] from fastmcp.server.auth import AccessToken, TokenVerifier
+src/slurm_mcp_server/auth.py:26: [MCP] from fastmcp.server.dependencies import get_access_token, get_http_headers
+src/slurm_mcp_server/auth.py:28: [MCP,slurm_ident] from slurm_mcp_server.config import config
+src/slurm_mcp_server/auth.py:29: [MCP,slurm_ident] from slurm_mcp_server.slurm_client import SlurmRestClient
+src/slurm_mcp_server/auth.py:32: [slurm_ident] class SlurmBearerAuthProvider(TokenVerifier):
+src/slurm_mcp_server/auth.py:34: [slurm_ident] Accepts any non-empty Bearer token as a Slurm JWT.
+src/slurm_mcp_server/auth.py:36: [MCP,slurm_ident] Slurm validates the JWT itself — we just need FastMCP to process the
+src/slurm_mcp_server/auth.py:47: [slurm_ident] """Decode the JWT payload to extract the Slurm username ('sun' claim)."""
+src/slurm_mcp_server/auth.py:57: [slurm_ident] def get_slurm_client() -> tuple[str, SlurmRestClient]:
+src/slurm_mcp_server/auth.py:59: [slurm_ident] Return a (username, SlurmRestClient) for the current request.
+src/slurm_mcp_server/auth.py:61: [slurm_ident,hint_b] Both the Slurm URL and JWT are resolved per-request, with env fallbacks
+src/slurm_mcp_server/auth.py:64: [slurm_ident] X-Slurm-URL header       → per-user cluster URL  (falls back to SLURM_BASE_URL)
+src/slurm_mcp_server/auth.py:65: [slurm_ident] Authorization: Bearer ... → per-user JWT          (falls back to SLURM_JWT_TOKEN)
+src/slurm_mcp_server/auth.py:69: [slurm_ident] base_url = headers.get("x-slurm-url", "") or config.base_url
+src/slurm_mcp_server/auth.py:72: [slurm_ident] "No Slurm URL available. Set SLURM_BASE_URL in the environment "
+src/slurm_mcp_server/auth.py:73: [slurm_ident] "or pass X-Slurm-URL in the request header."
+src/slurm_mcp_server/auth.py:76: [MCP,slurm_ident] # Prefer the token from the FastMCP auth context (set by SlurmBearerAuthProvider),
+src/slurm_mcp_server/auth.py:77: [hint_b] # fall back to env var for stdio/dev mode.
+src/slurm_mcp_server/auth.py:85: [slurm_ident] "No Slurm JWT available. Set SLURM_JWT_TOKEN in the environment "
+src/slurm_mcp_server/auth.py:87: [SLURM] "Get a JWT with: scontrol token username=<you>"
+src/slurm_mcp_server/auth.py:91: [slurm_ident] return username, SlurmRestClient(base_url, config, username, token)
+src/slurm_mcp_server/config.py:2: [slurm_ident] Slurm MCP Configuration
+src/slurm_mcp_server/config.py:5: [slurm_ident] Environment-based configuration for the Slurm MCP server.
+src/slurm_mcp_server/config.py:8: [slurm_ident,hint_b] SLURM_BASE_URL:     Slurm REST API base URL. Used as fallback when no X-Slurm-URL
+src/slurm_mcp_server/config.py:10: [slurm_ident] SLURM_JWT_TOKEN:    User JWT for Slurm authentication.
+src/slurm_mcp_server/config.py:11: [SLURM] Obtain with: scontrol token username=<you>
+src/slurm_mcp_server/config.py:12: [hint_b] Used as a fallback when no Authorization header is present (stdio mode).
+src/slurm_mcp_server/config.py:13: [slurm_ident] SLURM_API_VERSION:  API version string (default: v0.0.42)
+src/slurm_mcp_server/config.py:14: [slurm_ident] SLURM_TIMEOUT:      Request timeout in seconds (default: 30)
+src/slurm_mcp_server/config.py:15: [slurm_ident] SLURM_VERIFY_SSL:   Verify SSL certificates when calling Slurm REST API (default: true).
+src/slurm_mcp_server/config.py:23: [slurm_ident] class SlurmConfig(BaseSettings):
+src/slurm_mcp_server/config.py:26: [slurm_ident] base_url: str = Field(default="")  # optional: overridden per-request via X-Slurm-URL header
+src/slurm_mcp_server/config.py:27: [hint_b] jwt_token: str = Field(default="")    # user JWT — stdio fallback when no Authorization header
+src/slurm_mcp_server/config.py:33: [slurm_ident] "env_prefix": "SLURM_",
+src/slurm_mcp_server/config.py:39: [slurm_ident] config = SlurmConfig()
+src/slurm_mcp_server/server.py:2: [slurm_ident] Alola Slurm MCP Server
+src/slurm_mcp_server/server.py:5: [slurm_ident] MCP tools for querying the Slurm workload manager REST API.
+src/slurm_mcp_server/server.py:10: [slurm_ident] Slurm REST API notes (OpenAPI v0.0.42):
+src/slurm_mcp_server/server.py:14: [slurm_ident] - Slurm encodes many numbers as {"set": true, "number": 42}; utils.normalise_*
+src/slurm_mcp_server/server.py:21: [MCP] from fastmcp import FastMCP
+src/slurm_mcp_server/server.py:22: [MCP] from fastmcp.exceptions import ToolError
+src/slurm_mcp_server/server.py:24: [MCP,slurm_ident] from slurm_mcp_server.auth import SlurmBearerAuthProvider, get_slurm_client
+src/slurm_mcp_server/server.py:25: [MCP,slurm_ident] from slurm_mcp_server.config import config
+src/slurm_mcp_server/server.py:26: [MCP,slurm_ident] from slurm_mcp_server.utils import (
+src/slurm_mcp_server/server.py:34: [MCP,slurm_ident] mcp = FastMCP(name="slurm-mcp-server", auth=SlurmBearerAuthProvider())
+src/slurm_mcp_server/server.py:41: [MCP] @mcp.tool(
+src/slurm_mcp_server/server.py:70: [slurm_ident] nodes = slurm_list_nodes(gres_filter="gpu:nvidia:1")
+src/slurm_mcp_server/server.py:72: [slurm_ident] jobs = slurm_list_jobs(states=["RUNNING"], node=node_names[0])
+src/slurm_mcp_server/server.py:77: [slurm_ident] async def slurm_list_jobs(
+src/slurm_mcp_server/server.py:88: [slurm_ident] username, slurm = get_slurm_client()
+src/slurm_mcp_server/server.py:89: [slurm_ident] data = await slurm.get("jobs")
+src/slurm_mcp_server/server.py:117: [MCP] @mcp.tool(
+src/slurm_mcp_server/server.py:129: [slurm_ident] job_id: The integer Slurm job ID.
+src/slurm_mcp_server/server.py:135: [slurm_ident] slurm_get_job(12345)
+src/slurm_mcp_server/server.py:138: [slurm_ident] slurm_get_job(12345, fields=["job_id", "nodes", "tres_alloc_str", "gres_detail"])
+src/slurm_mcp_server/server.py:141: [slurm_ident] async def slurm_get_job(
+src/slurm_mcp_server/server.py:147: [slurm_ident] _, slurm = get_slurm_client()
+src/slurm_mcp_server/server.py:148: [slurm_ident] data = await slurm.get(f"job/{job_id}")
+src/slurm_mcp_server/server.py:152: [MCP,slurm_ident] from slurm_mcp_server.utils import JOB_DETAIL_FIELDS
+src/slurm_mcp_server/server.py:162: [slurm_ident] # SlurmDB jobs (accounting history)
+src/slurm_mcp_server/server.py:165: [MCP] @mcp.tool(
+src/slurm_mcp_server/server.py:167: [slurm_ident] Query SlurmDB for historical job records (completed, failed, cancelled, etc.).
+src/slurm_mcp_server/server.py:169: [slurm_ident] Unlike slurm_list_jobs / slurm_get_job — which query the live scheduler and
+src/slurm_mcp_server/server.py:170: [slurm_ident] only see jobs currently in the queue — this tool queries the Slurm accounting
+src/slurm_mcp_server/server.py:171: [slurm_ident] database (slurmdbd) and returns jobs from any point in history.
+src/slurm_mcp_server/server.py:180: [slurm_ident] All filtering parameters are forwarded server-side to slurmdbd (CSV strings
+src/slurm_mcp_server/server.py:203: [slurm_ident] slurmdb_list_jobs(users="alice", state="FAILED", start_time=1700000000)
+src/slurm_mcp_server/server.py:206: [slurm_ident] slurmdb_list_jobs(state="COMPLETED", partition="gpu", limit=50)
+src/slurm_mcp_server/server.py:209: [slurm_ident] async def slurmdb_list_jobs(
+src/slurm_mcp_server/server.py:227: [slurm_ident] """Query SlurmDB for historical job accounting records."""
+src/slurm_mcp_server/server.py:229: [slurm_ident] _, slurm = get_slurm_client()
+src/slurm_mcp_server/server.py:261: [slurm_ident] data = await slurm.get_db("jobs", params=params)
+src/slurm_mcp_server/server.py:268: [slurm_ident] raise ToolError(f"Failed to query SlurmDB jobs: {e!r}") from e
+src/slurm_mcp_server/server.py:271: [MCP] @mcp.tool(
+src/slurm_mcp_server/server.py:273: [slurm_ident] Get detailed information for a specific job from SlurmDB by its ID.
+src/slurm_mcp_server/server.py:275: [slurm_ident] Unlike slurm_get_job — which queries the live scheduler and only sees jobs
+src/slurm_mcp_server/server.py:276: [slurm_ident] currently in the queue — this tool queries the Slurm accounting database
+src/slurm_mcp_server/server.py:277: [slurm_ident] (slurmdbd) and returns full details for any job including completed, failed,
+src/slurm_mcp_server/server.py:287: [slurm_ident] job_id: The integer Slurm job ID.
+src/slurm_mcp_server/server.py:293: [slurm_ident] slurmdb_get_job(12345)
+src/slurm_mcp_server/server.py:296: [slurm_ident] slurmdb_get_job(12345, fields=["job_id", "name", "submit_line", "script"])
+src/slurm_mcp_server/server.py:299: [slurm_ident] async def slurmdb_get_job(
+src/slurm_mcp_server/server.py:303: [slurm_ident] """Get full accounting details for a specific job from SlurmDB."""
+src/slurm_mcp_server/server.py:305: [slurm_ident] _, slurm = get_slurm_client()
+src/slurm_mcp_server/server.py:306: [slurm_ident] data = await slurm.get_db(f"job/{job_id}")
+src/slurm_mcp_server/server.py:309: [slurm_ident] raise ToolError(f"Job {job_id} not found in SlurmDB.")
+src/slurm_mcp_server/server.py:315: [slurm_ident] raise ToolError(f"Failed to get SlurmDB job {job_id}: {e!r}") from e
+src/slurm_mcp_server/server.py:322: [MCP] @mcp.tool(
+src/slurm_mcp_server/server.py:328: [hint_a] cores, threads, sockets, gres, gres_used, tres_fmt_str, tres_used,
+src/slurm_mcp_server/server.py:352: [slurm_ident] slurm_list_nodes()
+src/slurm_mcp_server/server.py:355: [slurm_ident] slurm_list_nodes(states=["idle"], gres_filter="gpu")
+src/slurm_mcp_server/server.py:358: [slurm_ident] slurm_list_nodes(partition="gpu", fields=["name", "state", "gres", "free_memory"])
+src/slurm_mcp_server/server.py:361: [slurm_ident] async def slurm_list_nodes(
+src/slurm_mcp_server/server.py:369: [slurm_ident] _, slurm = get_slurm_client()
+src/slurm_mcp_server/server.py:370: [slurm_ident] data = await slurm.get("nodes")
+src/slurm_mcp_server/server.py:390: [MCP] @mcp.tool(
+src/slurm_mcp_server/server.py:395: [slurm_ident] node_name: The node hostname as it appears in Slurm (e.g. "n1", "gpu-01").
+src/slurm_mcp_server/server.py:401: [slurm_ident] slurm_get_node("node-01")
+src/slurm_mcp_server/server.py:402: [slurm_ident,hint_a] slurm_get_node("gpu-01", fields=["name", "state", "gres", "gres_used", "free_memory"])
+src/slurm_mcp_server/server.py:405: [slurm_ident] async def slurm_get_node(
+src/slurm_mcp_server/server.py:411: [slurm_ident] _, slurm = get_slurm_client()
+src/slurm_mcp_server/server.py:412: [slurm_ident] data = await slurm.get(f"node/{node_name}")
+src/slurm_mcp_server/server.py:427: [MCP] @mcp.tool(
+src/slurm_mcp_server/server.py:429: [slurm_ident] List all Slurm partitions (queues).
+src/slurm_mcp_server/server.py:451: [slurm_ident] slurm_list_partitions()
+src/slurm_mcp_server/server.py:454: [slurm_ident] slurm_list_partitions(states=["up"], fields=["name", "total_nodes", "maximum_time", "nodes"])
+src/slurm_mcp_server/server.py:457: [slurm_ident] async def slurm_list_partitions(
+src/slurm_mcp_server/server.py:461: [slurm_ident] """List all Slurm partitions."""
+src/slurm_mcp_server/server.py:463: [slurm_ident] _, slurm = get_slurm_client()
+src/slurm_mcp_server/server.py:464: [slurm_ident] data = await slurm.get("partitions")
+src/slurm_mcp_server/server.py:484: [MCP] @mcp.tool(
+src/slurm_mcp_server/server.py:501: [slurm_ident] slurm_list_reservations()
+src/slurm_mcp_server/server.py:502: [slurm_ident] slurm_list_reservations(fields=["name", "start_time", "end_time", "nodes", "users"])
+src/slurm_mcp_server/server.py:505: [slurm_ident] async def slurm_list_reservations(
+src/slurm_mcp_server/server.py:508: [slurm_ident] """List all Slurm reservations."""
+src/slurm_mcp_server/server.py:510: [slurm_ident] _, slurm = get_slurm_client()
+src/slurm_mcp_server/server.py:511: [slurm_ident] data = await slurm.get("reservations")
+src/slurm_mcp_server/slurm_client.py:2: [slurm_ident] Slurm REST Client
+src/slurm_mcp_server/slurm_client.py:5: [slurm_ident] Thin async HTTP client for the Slurm REST API.  All tools in server.py call
+src/slurm_mcp_server/slurm_client.py:10: [slurm_ident] auth.get_slurm_client().
+src/slurm_mcp_server/slurm_client.py:17: [MCP,slurm_ident] from slurm_mcp_server.config import SlurmConfig
+src/slurm_mcp_server/slurm_client.py:20: [slurm_ident] class SlurmRestClient:
+src/slurm_mcp_server/slurm_client.py:22: [slurm_ident] Async HTTP client for the Slurm REST API.
+src/slurm_mcp_server/slurm_client.py:26: [slurm_ident] own credentials and subject to Slurm's per-user access controls.
+src/slurm_mcp_server/slurm_client.py:29: [slurm_ident] username, slurm = get_slurm_client()
+src/slurm_mcp_server/slurm_client.py:30: [slurm_ident] jobs = await slurm.get("jobs")
+src/slurm_mcp_server/slurm_client.py:33: [slurm_ident] def __init__(self, base_url: str, config: SlurmConfig, username: str, token: str) -> None:
+src/slurm_mcp_server/slurm_client.py:38: [slurm_ident] "X-SLURM-USER-NAME": username,
+src/slurm_mcp_server/slurm_client.py:39: [slurm_ident] "X-SLURM-USER-TOKEN": token,
+src/slurm_mcp_server/slurm_client.py:46: [slurm_ident] """Build versioned Slurm REST URL: /slurm/<version>/<resource>/"""
+src/slurm_mcp_server/slurm_client.py:48: [slurm_ident] return f"/slurm/{self._version}/{resource}/"
+src/slurm_mcp_server/slurm_client.py:51: [slurm_ident] """Build versioned SlurmDB REST URL: /slurmdb/<version>/<resource>/"""
+src/slurm_mcp_server/slurm_client.py:53: [slurm_ident] return f"/slurmdb/{self._version}/{resource}/"
+src/slurm_mcp_server/slurm_client.py:61: [slurm_ident] GET a Slurm resource and return the parsed JSON body.
+src/slurm_mcp_server/slurm_client.py:89: [slurm_ident] GET a SlurmDB resource and return the parsed JSON body.
+src/slurm_mcp_server/utils.py:5: [slurm_ident] Helpers for unwrapping Slurm's dict-wrapped numeric values and timestamps,
+src/slurm_mcp_server/utils.py:14: [slurm_ident] # Slurm value unwrappers
+src/slurm_mcp_server/utils.py:19: [slurm_ident] Unwrap a Slurm dict-wrapped scalar.
+src/slurm_mcp_server/utils.py:21: [slurm_ident] Slurm REST responses encode many numbers as {"set": true, "number": 42}
+src/slurm_mcp_server/utils.py:32: [slurm_ident] """Convert a Slurm UNIX timestamp (int or dict-wrapped) to ISO-8601."""
+src/slurm_mcp_server/utils.py:136: [slurm_ident] Flatten a raw Slurm job object into a clean dict.
+src/slurm_mcp_server/utils.py:150: [hint_d] "accrue_time", "last_sched_evaluation", "preemptable_time"):
+src/slurm_mcp_server/utils.py:164: [slurm_ident] # SlurmDB job normalisation
+src/slurm_mcp_server/utils.py:167: [slurm_ident] # SlurmDB job records are richer than scheduler records — they include
+src/slurm_mcp_server/utils.py:202: [slurm_ident] Flatten a raw SlurmDB job object into a clean dict.
+src/slurm_mcp_server/utils.py:204: [slurm_ident] SlurmDB returns a slightly different shape than the scheduler API:
+src/slurm_mcp_server/utils.py:255: [hint_a] "gres_used",
+src/slurm_mcp_server/utils.py:272: [slurm_ident] """Flatten a raw Slurm node object."""
+src/slurm_mcp_server/utils.py:280: [slurm_ident] for ts_field in ("reason_changed_at", "last_busy", "boot_time", "slurmd_start_time"):
+src/slurm_mcp_server/utils.py:322: [slurm_ident] """Flatten a raw Slurm partition object."""
+src/slurm_mcp_server/utils.py:366: [slurm_ident] """Flatten a raw Slurm reservation object."""

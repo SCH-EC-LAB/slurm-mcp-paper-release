@@ -1,0 +1,313 @@
+plugin/scripts/agent-wait-session.mjs:10: [hint_c] Prints one JSON line when the active turn finishes, an approval is needed, or the session fails/blocks.
+plugin/tests/agent-wait-session.test.mjs:16: [hint_c] await testApproval();
+plugin/tests/agent-wait-session.test.mjs:44: [hint_c] async function testApproval() {
+plugin/tests/agent-wait-session.test.mjs:45: [hint_c] const stateDir = join(testRoot, "approval");
+plugin/tests/agent-wait-session.test.mjs:46: [hint_c] await writeSession(stateDir, baseSessionId, session({ status: "waiting_approval", pendingApprovals: [{ id: "approval-1" }] }));
+plugin/tests/agent-wait-session.test.mjs:49: [hint_c] assertEvent(result.stdout, { reason: "approval_required", nextAction: "agent_approval", pendingApprovalCount: 1 });
+plugin/tests/agent-wait-session.test.mjs:100: [hint_c] session({ status: "waiting_approval", activeTurnId: "turn-1", pendingApprovals: [{ id: "approval-1" }] }),
+plugin/tests/agent-wait-session.test.mjs:101: [hint_c] session({ status: "waiting_approval", activeTurnId: "turn-1", pendingApprovals: [{ id: "approval-1" }, { id: "approval-2" }] }),
+plugin/tests/agent-wait-session.test.mjs:103: [hint_c] session({ status: "waiting_approval", activeTurnId: "turn-1", pendingApprovals: [{ id: "approval-1" }] }),
+plugin/tests/agent-wait-session.test.mjs:117: [hint_c] assertFields(events[0], { event: "agent_session_wait_event", reason: "approval_required", pendingApprovalCount: 1 });
+plugin/tests/agent-wait-session.test.mjs:118: [hint_c] assertFields(events[1], { event: "agent_session_wait_event", reason: "approval_required", pendingApprovalCount: 2 });
+plugin/tests/agent-wait-session.test.mjs:119: [hint_c] assertFields(events[2], { event: "agent_session_wait_event", reason: "approval_required", pendingApprovalCount: 1 });
+plugin/tests/agent-wait-session.test.mjs:126: [hint_c] await writeSession(stateDir, baseSessionId, session({ status: "waiting_approval", pendingApprovals: [{ id: "approval-1" }] }));
+plugin/tests/agent-wait-session.test.mjs:135: [hint_c] assertFields(events[0], { event: "agent_session_wait_event", reason: "approval_required" });
+plugin/tests/agent-wait-session.test.mjs:141: [hint_c] await writeSession(stateDir, baseSessionId, session({ status: "waiting_approval", pendingApprovals: [{ id: "approval-1" }] }));
+plugin/tests/agent-wait-session.test.mjs:146: [hint_c] assertFields(events[0], { event: "agent_session_wait_event", reason: "approval_required" });
+plugin/tests/agent-wait-session.test.mjs:179: [hint_c] writeSession(stateDir, baseSessionId, session({ status: "waiting_approval", activeTurnId: "turn-1", pendingApprovals: [{ id: "approval-1" }] })).catch(() => child.kill("SIGTERM"));
+plugin/tests/agent-wait-session.test.mjs:188: [hint_c] assertFields(events[0], { event: "agent_session_wait_event", reason: "approval_required" });
+plugin/tests/agent-wait-session.test.mjs:196: [hint_c] await writeSession(stateDir, baseSessionId, session({ backend, goal: null, status: "waiting_approval", activeTurnId: "turn-1", pendingApprovals: [{ id: "approval-1" }] }));
+plugin/tests/agent-wait-session.test.mjs:206: [hint_c] assertFields(emitted.codex[0], { event: "agent_session_wait_event", backend: "codex", reason: "approval_required", nextAction: "agent_approval" });
+plugin/tests/agent-wait-session.test.mjs:208: [hint_c] assertFields(emitted.claude[0], { event: "agent_session_wait_event", backend: "claude", reason: "approval_required", nextAction: "agent_approval" });
+plugin/tests/agent-wait-session.test.mjs:230: [hint_b] const fallback = await runWait(["--session-id", baseSessionId, "--state-dir", stateDir, "--tail", "1"]);
+plugin/tests/agent-wait-session.test.mjs:231: [hint_b] assert.equal(fallback.code, 0, fallback.stderr);
+plugin/tests/agent-wait-session.test.mjs:232: [hint_b] assert.deepEqual(parseEvents(fallback.stdout)[0], history.at(-1));
+plugin/tests/agent-wait-session.test.mjs:296: [hint_c] pendingApprovals: [],
+src/backends/claude.js:131: [hint_c] async answerApproval(approval, action, reason) {
+src/backends/claude.js:132: [hint_c] const response = action === "approve"
+src/backends/claude.js:133: [hint_c] ? { behavior: "allow", updatedInput: approval.raw?.request?.input ?? {} }
+src/backends/claude.js:135: [hint_c] this.write({ type: "control_response", response: { subtype: "success", request_id: approval.id, response } });
+src/backends/claude.js:136: [hint_c] this.emitEvent({ kind: "approval_resolved", id: approval.id });
+src/backends/claude.js:246: [hint_c] this.emitEvent({ kind: "approval", approval: { id: String(message.request_id), requestId: message.request_id, createdAt: new Date().toISOString(), method: `tool/${request.tool_name}`, summary: shortText(`${title}: ${requ
+src/backends/codex-app-server-client.js:165: [hint_b] function normalizeJsonRpcError(error, fallbackMessage) {
+src/backends/codex-app-server-client.js:167: [hint_b] const message = typeof error?.message === "string" && error.message.length > 0 ? error.message : fallbackMessage;
+src/backends/codex-app-server-profile.js:29: [slurm_ident] const prePath = resolveCodexSlurmPrePath();
+src/backends/codex-app-server-profile.js:42: [slurm_ident] throw new Error(`codex-slurm-pre did not export ${key}`);
+src/backends/codex-app-server-profile.js:63: [slurm_ident] function resolveCodexSlurmPrePath() {
+src/backends/codex-app-server-profile.js:64: [slurm_ident] const rel = "scripts/codex/codex-slurm-sync/bin/codex-slurm-pre";
+src/backends/codex-app-server-profile.js:66: [slurm_ident] process.env.AGENT_BRIDGE_CODEX_SLURM_PRE,
+src/backends/codex-app-server-profile.js:73: [slurm_ident] throw new Error(`Could not find codex-slurm-pre. Set AGENT_BRIDGE_CODEX_SLURM_PRE or DOTFILES. Tried: ${candidates.join(", ")}`);
+src/backends/codex.js:15: [hint_c] const approvals = ["untrusted", "on-request", "on-failure", "never"];
+src/backends/codex.js:32: [hint_c] approval: z.enum(approvals).default("on-request"),
+src/backends/codex.js:69: [hint_b] report.warnings.push("Codex goal APIs are unavailable; the /goal slash-command fallback will be used.");
+src/backends/codex.js:132: [hint_c] const params = { cwd: this.cwd, model: settings.model, approvalPolicy: settings.approval, sandbox: settings.sandbox, config: appServerConfig(settings) };
+src/backends/codex.js:144: [hint_c] approvalPolicy: this.settings.approval,
+src/backends/codex.js:164: [hint_c] async answerApproval(approval, action, reason) {
+src/backends/codex.js:165: [hint_c] this.client.respond(approval.requestId, approvalResult(approval, action, reason));
+src/backends/codex.js:166: [hint_c] this.emitEvent({ kind: "approval_resolved", id: approval.id });
+src/backends/codex.js:200: [hint_c] this.emitEvent({ kind: "approval", approval: { id: `${message.id}`, requestId: message.id, createdAt: new Date().toISOString(), method, summary: summarizeApproval(method, message.params), raw: message } });
+src/backends/codex.js:227: [hint_c] return params?.requestId === undefined ? undefined : this.emitEvent({ kind: "approval_resolved", id: String(params.requestId) });
+src/backends/codex.js:255: [hint_c] const args = settings.sandbox === "danger-full-access" ? ["--dangerously-bypass-approvals-and-sandbox", "app-server", "--stdio"] : ["app-server", "--stdio"];
+src/backends/codex.js:270: [hint_c] approval_policy: settings.approval,
+src/backends/codex.js:281: [hint_c] export function summarizeApproval(method, params) {
+src/backends/codex.js:282: [hint_c] if (method === "item/commandExecution/requestApproval")
+src/backends/codex.js:284: [hint_c] if (method === "item/fileChange/requestApproval")
+src/backends/codex.js:285: [hint_c] return `file write approval${params?.grantRoot ? ` for ${params.grantRoot}` : ""}${params?.reason ? ` (${params.reason})` : ""}`;
+src/backends/codex.js:286: [hint_c] if (method === "item/permissions/requestApproval")
+src/backends/codex.js:287: [hint_c] return `permission profile approval in ${params?.cwd ?? "unknown cwd"}${params?.reason ? ` (${params.reason})` : ""}`;
+src/backends/codex.js:288: [hint_c] if (method === "execCommandApproval")
+src/backends/codex.js:289: [hint_c] return `legacy exec approval: ${(params?.command ?? []).join(" ")}`;
+src/backends/codex.js:290: [hint_c] if (method === "applyPatchApproval")
+src/backends/codex.js:291: [hint_c] return "legacy patch approval";
+src/backends/codex.js:294: [hint_c] export function approvalResult(approval, action) {
+src/backends/codex.js:295: [hint_c] const allow = action === "approve";
+src/backends/codex.js:296: [hint_c] if (approval.method === "item/commandExecution/requestApproval" || approval.method === "item/fileChange/requestApproval")
+src/backends/codex.js:298: [hint_c] if (approval.method === "item/permissions/requestApproval") {
+src/backends/codex.js:301: [hint_c] const permissions = approval.raw?.params?.permissions ?? {};
+src/backends/codex.js:304: [hint_c] if (approval.method === "execCommandApproval" || approval.method === "applyPatchApproval")
+src/backends/codex.js:305: [hint_c] return { decision: allow ? "approved" : "denied" };
+src/backends/codex.js:306: [hint_c] return { decision: allow ? "approved" : "denied" };
+src/backends/contract.js:5: [hint_c] export const EVENT_KINDS = new Set(["turn_started", "turn_ended", "assistant_text", "approval", "approval_resolved", "progress", "goal_updated", "log", "exit"]);
+src/bridge.js:9: [hint_c] import { applyGoalProgress, applyProgress, compactSummary, compileGoal, effectiveStatus, isOpenSession, liveSessionStatuses, promoteTerminalGoalStatus, queueSteering, resolveApproval, sessionView, shortText, terminalGoal
+src/bridge.js:60: [hint_c] export const approvalSchema = z.object({ sessionId: z.string(), action: z.enum(["list", "approve", "deny"]), approvalId: z.string().optional(), reason: z.string().optional(), includeRaw: z.boolean().optional() }).strict(
+src/bridge.js:116: [hint_b] warnings.push("Backend goal API is unavailable; sending the /goal fallback as turn input.");
+src/bridge.js:248: [hint_c] pendingBlockers: session.pendingApprovals.map((item) => item.summary)
+src/bridge.js:266: [hint_c] async approval(rawInput) {
+src/bridge.js:267: [hint_c] const input = approvalSchema.parse(rawInput);
+src/bridge.js:270: [hint_c] const pendingApprovals = input.includeRaw ? session.pendingApprovals : session.pendingApprovals.map(({ raw, ...rest }) => rest);
+src/bridge.js:271: [hint_c] return { sessionId: session.id, backend: session.backend, pendingApprovals };
+src/bridge.js:273: [hint_c] if (!input.approvalId)
+src/bridge.js:274: [hint_c] throw new Error("approvalId is required for approve/deny.");
+src/bridge.js:275: [hint_c] const approval = session.pendingApprovals.find((item) => item.id === input.approvalId);
+src/bridge.js:276: [hint_c] if (!approval)
+src/bridge.js:277: [hint_c] throw new Error(`Unknown approvalId: ${input.approvalId}`);
+src/bridge.js:280: [hint_c] throw new Error("Approval cannot be answered after the MCP server restarted; the worker that asked for it is gone. Inspect the session and resume work.");
+src/bridge.js:281: [hint_c] await conversation.answerApproval(approval, input.action, input.reason);
+src/bridge.js:282: [hint_c] Object.assign(session, await this.store.update(session.id, (current) => resolveApproval(current, approval.id)));
+src/bridge.js:283: [hint_c] return { sessionId: session.id, backend: session.backend, answered: approval.id, action: input.action, status: effectiveStatus(session) };
+src/bridge.js:464: [hint_c] else if (event.kind === "approval") {
+src/bridge.js:465: [hint_c] session.pendingApprovals = [...session.pendingApprovals.filter((item) => item.id !== event.approval.id), event.approval];
+src/bridge.js:466: [hint_c] session.status = "waiting_approval";
+src/bridge.js:468: [hint_c] else if (event.kind === "approval_resolved")
+src/bridge.js:469: [hint_c] resolveApproval(session, event.id);
+src/bridge.js:518: [hint_c] pendingApprovalCount: view.pendingApprovalCount,
+src/bridge.js:519: [hint_c] ...(view.pendingApprovals ? { pendingApprovals: view.pendingApprovals } : {}),
+src/bridge.js:544: [hint_c] if (event.kind === "approval")
+src/bridge.js:545: [hint_c] return event.approval.summary;
+src/bridge.js:546: [hint_c] if (event.kind === "approval_resolved")
+src/bridge.js:547: [hint_c] return `approval ${event.id} resolved`;
+src/bridge.js:624: [hint_c] return session.status === "active" || session.status === "waiting_approval" || Boolean(session.activeTurnId) || session.pendingApprovals.length > 0 || session.pendingSteering.length > 0;
+src/bridge.js:631: [hint_c] previousPendingApprovalCount: session.pendingApprovals.length,
+src/bridge.js:636: [hint_c] session.pendingApprovals = [];
+src/bridge.js:646: [hint_c] if (recovery.previousPendingApprovalCount > 0)
+src/bridge.js:647: [hint_c] parts.push(`cleared ${recovery.previousPendingApprovalCount} stale approval request(s)`);
+src/bridge.js:655: [hint_c] recovery.previousPendingApprovalCount > 0 ? `${recovery.previousPendingApprovalCount} stale approval request(s)` : null,
+src/bridge.js:658: [hint_c] return `Previous bridge owner was gone; resumed the backend conversation in this process${details ? ` after clearing ${details}` : ""}. Stale approvals from the old worker cannot be answered, and cleared queued prompts m
+src/logs.js:14: [hint_b] export async function readJson(path, fallback) {
+src/logs.js:20: [hint_b] return fallback;
+src/mcp-server.js:2: [MCP] import { Server } from "@modelcontextprotocol/sdk/server/index.js";
+src/mcp-server.js:3: [MCP] import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+src/mcp-server.js:4: [MCP] import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
+src/mcp-server.js:12: [hint_c] const backendEnum = { type: "string", enum: Object.keys(BACKENDS), description: "codex (sandbox/approval axis, goal mode, CODEX_HOME) or claude (permission-mode axis, no goal mode, CLAUDE_CONFIG_DIR, subscription auth). 
+src/mcp-server.js:16: [hint_c] description: "Backend-specific settings, validated strictly at call time. Shared: model, effort, home (this backend's config home, CODEX_HOME or CLAUDE_CONFIG_DIR; absolute or ~/-relative). codex only: sandbox, approval,
+src/mcp-server.js:44: [hint_c] description: "Create or resume a worker session on the chosen backend and optionally start the first turn. Name the backend once here; every later call derives it from sessionId. Under the claude default permissionMode b
+src/mcp-server.js:68: [hint_c] description: "Watch a session. By default returns the worker's latest reply (finalText) plus status and routing fields (nextSuggestedAction, blockers, pending counts), so no separate agent_result call is needed after a f
+src/mcp-server.js:109: [hint_c] name: "agent_approval",
+src/mcp-server.js:110: [hint_c] description: "List or answer approval requests. action=list returns concise approvals (id, requestId, createdAt, method, summary) without the raw payload; pass includeRaw=true only when debugging. reason is sent to the w
+src/mcp-server.js:111: [hint_c] inputSchema: objectSchema({ sessionId: { type: "string" }, action: { type: "string", enum: ["list", "approve", "deny"] }, approvalId: { type: "string" }, reason: { type: "string" }, includeRaw: { type: "boolean" } }, ["s
+src/mcp-server.js:112: [hint_c] run: (args) => runtime.approval(args)
+src/mcp-server.js:117: [MCP] server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: tools.map(({ run, ...rest }) => rest) }));
+src/mcp-server.js:118: [MCP] server.setRequestHandler(CallToolRequestSchema, async (request) => {
+src/pretty.js:2: [hint_c] import { summarizeApproval } from "./backends/codex.js";
+src/pretty.js:7: [hint_c] const spawnConfigs = /^(model|model_reasoning_effort|sandbox_mode|approval_policy|web_search)=/;
+src/pretty.js:55: [hint_c] const detail = [session.sessionId ?? session.id, session.summary, session.pendingApprovals?.length ? `${session.pendingApprovals.length} pending approval(s)` : null, session.nextSuggestedAction === "none" ? null : `next=
+src/pretty.js:93: [hint_c] return row("approval", summarizeApproval(event.raw?.method, event.raw?.params), 3);
+src/pretty.js:155: [hint_c] return row("settings", `approval=${params.threadSettings?.approvalPolicy ?? "?"} sandbox=${params.threadSettings?.sandboxPolicy?.type ?? "?"} cwd=${params.threadSettings?.cwd ?? "?"}`, 2);
+src/pretty.js:225: [MCP] return row("init", `model=${message.model ?? "?"} permissions=${message.permissionMode ?? "?"} tools=${count(message.tools)} mcp=${count(message.mcp_servers)}`);
+src/session-state.js:3: [hint_c] export const sessionStatuses = new Set(["initializing", "idle", "active", "paused", "waiting_approval", "blocked", "completed", "interrupted", "failed", "closed"]);
+src/session-state.js:6: [hint_c] export const liveSessionStatuses = new Set(["initializing", "active", "waiting_approval"]);
+src/session-state.js:10: [hint_c] if (session.pendingApprovals.length > 0 || session.status === "waiting_approval")
+src/session-state.js:11: [hint_c] return "waiting_approval";
+src/session-state.js:34: [hint_c] if (status === "waiting_approval")
+src/session-state.js:35: [hint_c] return { reason: "approval_required", queuedSince: null };
+src/session-state.js:47: [hint_c] if (reason === "approval_required")
+src/session-state.js:48: [hint_c] return "agent_approval";
+src/session-state.js:55: [hint_c] if (session.pendingApprovals.length > 0)
+src/session-state.js:56: [hint_c] return "approve";
+src/session-state.js:57: [hint_c] if (status === "active" || status === "waiting_approval")
+src/session-state.js:66: [hint_c] if (session.pendingApprovals.length > 0)
+src/session-state.js:67: [hint_c] return { isBlocked: true, blockKind: "approval", blockReason: shortText(session.pendingApprovals[0].summary) };
+src/session-state.js:85: [hint_c] const pendingApprovals = session.pendingApprovals.map(({ id, createdAt, method, summary }) => ({ id, createdAt, method, summary: shortText(summary) }));
+src/session-state.js:111: [hint_c] pendingApprovalCount: session.pendingApprovals.length,
+src/session-state.js:113: [hint_c] pendingApprovals: pendingApprovals.length > 0 ? pendingApprovals : undefined,
+src/session-state.js:162: [hint_c] export function resolveApproval(session, approvalId) {
+src/session-state.js:163: [hint_c] session.pendingApprovals = session.pendingApprovals.filter((item) => item.id !== approvalId);
+src/session-state.js:164: [hint_c] if (session.status === "waiting_approval" && session.pendingApprovals.length === 0)
+src/session-state.js:204: [hint_b] function cleanList(value, fallback) {
+src/session-state.js:206: [hint_b] return cleaned.length > 0 ? cleaned : fallback;
+src/session-store.js:83: [hint_c] pendingApprovals: [],
+src/session-wait.js:15: [hint_c] if (!Array.isArray(session.pendingApprovals))
+src/session-wait.js:16: [hint_c] throw new Error("Session JSON pendingApprovals must be an array.");
+src/session-wait.js:25: [hint_c] pendingApprovalCount: session.pendingApprovals.length,
+src/session-wait.js:40: [hint_c] pendingApprovalCount: facts.pendingApprovalCount,
+src/session-wait.js:134: [hint_c] return JSON.stringify([reason, facts.status, ids(session.pendingApprovals), ids(session.pendingSteering), session.lastCompletedTurnId ?? null]);
+tests/backend-protocol.mjs:11: [hint_c] import { appServerConfig, approvalResult, launchArgs as codexLaunchArgs, notificationText, resetCodexCaches, sandboxForTurn, summarizeApproval, textInput } from "../src/backends/codex.js";
+tests/backend-protocol.mjs:21: [slurm_ident] const profileEnvKeys = ["CODEX_SYNC_GLOBAL_HOME", "CODEX_SYNC_GLOBAL_SQLITE_HOME", "CODEX_SYNC_NODE_ROOT", "CODEX_SYNC_LOCAL_HOME", "CODEX_SYNC_LOCAL_SQLITE_HOME", "CODEX_SYNC_LOCAL_LOG_DIR", "CODEX_HOME", "CODEX_SQLITE_
+tests/backend-protocol.mjs:32: [hint_c] await testCodexApprovalRoundTrip(join(root, "codex-approval"));
+tests/backend-protocol.mjs:37: [hint_b] await testCodexGoalFallback(join(root, "codex-goal-fallback"));
+tests/backend-protocol.mjs:42: [hint_c] await testClaudeApprovalWireBytes(join(root, "claude-approval"));
+tests/backend-protocol.mjs:59: [hint_c] return { ...CodexBackend.defaultsSchema.parse({}), model: "gpt-test", effort: "low", sandbox: "read-only", approval: "never", webSearch: "disabled", features: {}, config: {}, isolated: false, ...overrides };
+tests/backend-protocol.mjs:69: [hint_c] assert.deepEqual(codexLaunchArgs({ ...settings, sandbox: "danger-full-access" }).slice(0, 3), ["--dangerously-bypass-approvals-and-sandbox", "app-server", "--stdio"]);
+tests/backend-protocol.mjs:76: [hint_c] assert.deepEqual(appServerConfig(settings), { model: "gpt-test", model_reasoning_effort: "low", sandbox_mode: "read-only", approval_policy: "never", web_search: "disabled" });
+tests/backend-protocol.mjs:84: [hint_c] assert.equal(summarizeApproval("item/commandExecution/requestApproval", { command: "rm -rf build", cwd: "/repo", reason: "risky" }), "command: rm -rf build in /repo (risky)");
+tests/backend-protocol.mjs:85: [hint_c] assert.equal(summarizeApproval("item/fileChange/requestApproval", { grantRoot: "/repo" }), "file write approval for /repo");
+tests/backend-protocol.mjs:86: [hint_c] assert.equal(summarizeApproval("unknown/method", {}), "unknown/method");
+tests/backend-protocol.mjs:87: [hint_c] assert.deepEqual(approvalResult({ method: "item/commandExecution/requestApproval", raw: {} }, "approve"), { decision: "accept" });
+tests/backend-protocol.mjs:88: [hint_c] assert.deepEqual(approvalResult({ method: "item/commandExecution/requestApproval", raw: {} }, "deny"), { decision: "decline" });
+tests/backend-protocol.mjs:89: [hint_c] assert.deepEqual(approvalResult({ method: "applyPatchApproval", raw: {} }, "approve"), { decision: "approved" });
+tests/backend-protocol.mjs:90: [hint_c] assert.deepEqual(approvalResult({ method: "item/permissions/requestApproval", raw: { params: { permissions: { network: true } } } }, "approve"), { permissions: { network: true, fileSystem: undefined }, scope: "turn" });
+tests/backend-protocol.mjs:91: [hint_c] assert.deepEqual(approvalResult({ method: "item/permissions/requestApproval", raw: {} }, "deny"), { permissions: {}, scope: "turn" });
+tests/backend-protocol.mjs:181: [hint_c] assert.equal(turnStart.approvalPolicy, "never");
+tests/backend-protocol.mjs:229: [hint_c] async function testCodexApprovalRoundTrip(dir) {
+tests/backend-protocol.mjs:230: [hint_c] const { runtime, store } = await codexRuntime(dir, "approval");
+tests/backend-protocol.mjs:232: [hint_c] const started = await runtime.start({ backend: "codex", cwd: dir, prompt: "NEEDAPPROVAL for the command" });
+tests/backend-protocol.mjs:233: [hint_c] await waitFor(async () => (await store.get(started.sessionId)).pendingApprovals.length === 1);
+tests/backend-protocol.mjs:234: [hint_c] const listed = await runtime.approval({ sessionId: started.sessionId, action: "list" });
+tests/backend-protocol.mjs:235: [hint_c] assert.equal(listed.pendingApprovals[0].method, "item/commandExecution/requestApproval");
+tests/backend-protocol.mjs:236: [hint_c] assert.equal(listed.pendingApprovals[0].summary, "command: rm -rf build in " + dir + " (needs approval)");
+tests/backend-protocol.mjs:237: [hint_c] assert.equal(listed.pendingApprovals[0].raw, undefined);
+tests/backend-protocol.mjs:238: [hint_c] assert.equal((await runtime.watch({ sessionId: started.sessionId, timeoutMs: 5000 })).waitReason, "approval_required");
+tests/backend-protocol.mjs:240: [hint_c] const answered = await runtime.approval({ sessionId: started.sessionId, action: "approve", approvalId: listed.pendingApprovals[0].id });
+tests/backend-protocol.mjs:242: [hint_c] assert.equal(answered.answered, listed.pendingApprovals[0].id);
+tests/backend-protocol.mjs:245: [hint_c] assert.equal(session.pendingApprovals.length, 0);
+tests/backend-protocol.mjs:246: [hint_c] assert.equal(await readFile(session.resultPath, "utf8"), "ANSWER NEEDAPPROVAL for the command");
+tests/backend-protocol.mjs:248: [hint_c] await runtime.turn({ sessionId: session.id, prompt: "NEEDAPPROVAL again" });
+tests/backend-protocol.mjs:249: [hint_c] await waitFor(async () => (await store.get(session.id)).pendingApprovals.length === 1);
+tests/backend-protocol.mjs:250: [hint_c] const second = await runtime.approval({ sessionId: session.id, action: "list" });
+tests/backend-protocol.mjs:251: [hint_c] await runtime.approval({ sessionId: session.id, action: "deny", approvalId: second.pendingApprovals[0].id, reason: "not this time" });
+tests/backend-protocol.mjs:405: [slurm_ident] const prePath = await writeFakeCodexSlurmPre(join(dir, "fake-pre"));
+tests/backend-protocol.mjs:409: [slurm_ident] AGENT_BRIDGE_CODEX_SLURM_PRE: prePath,
+tests/backend-protocol.mjs:426: [hint_b] async function testCodexGoalFallback(dir) {
+tests/backend-protocol.mjs:427: [hint_b] const { runtime, store, requestLogPath } = await codexRuntime(dir, "goal-fallback", { fake: { goalApi: false } });
+tests/backend-protocol.mjs:432: [hint_b] objective: "Prove the goal fallback still works.",
+tests/backend-protocol.mjs:441: [hint_b] assert.match(turnStart.params.input[0].text, /^\/goal Outcome:\nProve the goal fallback still works\./);
+tests/backend-protocol.mjs:604: [hint_c] async function testClaudeApprovalWireBytes(dir) {
+tests/backend-protocol.mjs:608: [hint_c] await prepared.backend.startTurn("NEEDAPPROVAL for a write");
+tests/backend-protocol.mjs:609: [hint_c] await waitFor(() => prepared.events.some((event) => event.kind === "approval"));
+tests/backend-protocol.mjs:610: [hint_c] const denied = prepared.events.find((event) => event.kind === "approval").approval;
+tests/backend-protocol.mjs:615: [hint_c] await prepared.backend.answerApproval(denied, "deny", "because");
+tests/backend-protocol.mjs:617: [hint_c] assert.ok(prepared.events.some((event) => event.kind === "approval_resolved" && event.id === denied.id));
+tests/backend-protocol.mjs:623: [hint_c] await prepared.backend.startTurn("NEEDAPPROVAL for a second write");
+tests/backend-protocol.mjs:624: [hint_c] await waitFor(() => prepared.events.some((event) => event.kind === "approval"));
+tests/backend-protocol.mjs:625: [hint_c] const allowed = prepared.events.find((event) => event.kind === "approval").approval;
+tests/backend-protocol.mjs:626: [hint_c] await prepared.backend.answerApproval(allowed, "approve");
+tests/backend-protocol.mjs:787: [hint_c] await prepared.runtime.turn({ sessionId: started.sessionId, prompt: "NEEDAPPROVAL before writing" });
+tests/backend-protocol.mjs:788: [hint_c] const approvalWatch = await prepared.runtime.watch({ sessionId: started.sessionId, timeoutMs: 10000 });
+tests/backend-protocol.mjs:789: [hint_c] assert.equal(approvalWatch.waitReason, "approval_required");
+tests/backend-protocol.mjs:790: [hint_c] assert.equal(approvalWatch.pendingApprovalCount, 1);
+tests/backend-protocol.mjs:791: [hint_c] const listed = await prepared.runtime.approval({ sessionId: started.sessionId, action: "list" });
+tests/backend-protocol.mjs:792: [hint_c] assert.equal(listed.pendingApprovals[0].method, "tool/Write");
+tests/backend-protocol.mjs:793: [hint_c] const answered = await prepared.runtime.approval({ sessionId: started.sessionId, action: "approve", approvalId: listed.pendingApprovals[0].id });
+tests/backend-protocol.mjs:795: [hint_c] const approvedWatch = await prepared.runtime.watch({ sessionId: started.sessionId, timeoutMs: 10000 });
+tests/backend-protocol.mjs:796: [hint_c] assert.equal(approvedWatch.waitReason, "turn_finished");
+tests/backend-protocol.mjs:797: [hint_c] assert.match(approvedWatch.finalText, /REPLY:NEEDAPPROVAL before writing/);
+tests/backend-protocol.mjs:807: [hint_c] assert.match(result.result, /REPLY:NEEDAPPROVAL before writing/);
+tests/backend-protocol.mjs:908: [hint_c] const asksApproval = argv.indexOf("--permission-prompt-tool") !== -1;
+tests/backend-protocol.mjs:912: [hint_c] const approvals = new Map();
+tests/backend-protocol.mjs:932: [hint_c] const resolve = approvals.get(message.response.request_id);
+tests/backend-protocol.mjs:934: [hint_c] approvals.delete(message.response.request_id);
+tests/backend-protocol.mjs:961: [MCP] write({ type: "system", subtype: "init", session_id: sessionId, cwd: process.cwd(), tools: ["Bash", "Read", "Write"], mcp_servers: [], model: flag("--model") || "sonnet", permissionMode: flag("--permission-mode") || "def
+tests/backend-protocol.mjs:964: [hint_c] if (prompt.indexOf("NEEDAPPROVAL") !== -1 && asksApproval) {
+tests/backend-protocol.mjs:968: [hint_c] approvals.set(requestId, resolve);
+tests/backend-protocol.mjs:1101: [hint_c] if (prompt.indexOf("NEEDAPPROVAL") !== -1) {
+tests/backend-protocol.mjs:1106: [hint_c] write({ id: requestId, method: "item/commandExecution/requestApproval", params: { threadId, command: "rm -rf build", cwd: process.cwd(), reason: "needs approval" } });
+tests/backend-protocol.mjs:1130: [slurm_ident] async function writeFakeCodexSlurmPre(path) {
+tests/backend-protocol.mjs:1162: [slurm_ident] const prePath = await writeFakeCodexSlurmPre(join(dir, "fake-pre"));
+tests/backend-protocol.mjs:1167: [slurm_ident] process.env.AGENT_BRIDGE_CODEX_SLURM_PRE = prePath;
+tests/live.mjs:87: [hint_c] log(`[${backend}] approvals`);
+tests/live.mjs:88: [hint_c] const approvalSettings = backend === "claude" ? { ...base, permissionMode: "default" } : { ...base, approval: "untrusted", sandbox: "read-only" };
+tests/live.mjs:89: [hint_c] const approvalPrompt = backend === "claude"
+tests/live.mjs:92: [hint_c] const approvalSession = await runtime.start({ backend, cwd, settings: approvalSettings, prompt: approvalPrompt });
+tests/live.mjs:93: [hint_c] const pending = await runtime.watch({ sessionId: approvalSession.sessionId, timeoutMs: 240000 });
+tests/live.mjs:94: [hint_c] assert.equal(pending.waitReason, "approval_required", `expected an approval, got ${pending.waitReason}`);
+tests/live.mjs:95: [hint_c] const list = await runtime.approval({ sessionId: approvalSession.sessionId, action: "list" });
+tests/live.mjs:96: [hint_c] assert.ok(list.pendingApprovals.length > 0);
+tests/live.mjs:97: [hint_c] assert.equal(list.pendingApprovals[0].raw, undefined, "action=list must omit the raw payload");
+tests/live.mjs:98: [hint_c] const denied = await runtime.approval({ sessionId: approvalSession.sessionId, action: "deny", approvalId: list.pendingApprovals[0].id, reason: "Denied by the live acceptance test." });
+tests/live.mjs:99: [hint_c] assert.equal(denied.answered, list.pendingApprovals[0].id);
+tests/live.mjs:100: [hint_c] await runtime.watch({ sessionId: approvalSession.sessionId, timeoutMs: 240000 });
+tests/mcp-smoke.mjs:6: [MCP] import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+tests/mcp-smoke.mjs:7: [MCP] import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+tests/mcp-smoke.mjs:9: [hint_c] const expectedTools = ["agent_doctor", "agent_resume_bridge", "agent_start", "agent_start_goal", "agent_watch", "agent_turn", "agent_steer", "agent_goal", "agent_status", "agent_result", "agent_interrupt", "agent_approva
+tests/mcp-smoke.mjs:11: [hint_c] const deletedParameters = ["background", "includeDiff", "priority", "codexHome", "sandboxPolicy", "approvalPolicy", "model", "effort", "isolated"];
+tests/mcp-smoke.mjs:86: [hint_c] const approval = tools.get("agent_approval");
+tests/mcp-smoke.mjs:87: [hint_c] assert.deepEqual(approval.inputSchema.properties.action.enum, ["list", "approve", "deny"]);
+tests/mcp-smoke.mjs:88: [hint_c] assert.equal(approval.inputSchema.properties.includeRaw.type, "boolean");
+tests/pretty-logs.mjs:26: [hint_c] { type: "server-request", raw: { id: 7, method: "item/commandExecution/requestApproval", params: { command: ["rm", "-rf", "build"] } } },
+tests/pretty-logs.mjs:42: [MCP] { dir: "in", message: { type: "system", subtype: "init", cwd: "/repo", model: "claude-opus-5", permissionMode: "bypassPermissions", tools: ["Bash", "Read"], mcp_servers: [] } },
+tests/pretty-logs.mjs:79: [hint_c] assert.deepEqual(tags, ["spawn", "thread", "you", "think", "approval", "cmd", "edit", "web", "plan", "answer", "cmd…", "turn", "stderr", "exit"], output);
+tests/pretty-logs.mjs:82: [hint_c] assert.match(output, /approval +command: rm,-rf,build/, output);
+tests/pretty-logs.mjs:201: [MCP] { dir: "in", message: { type: "system", subtype: "init", tools: "Bash", mcp_servers: null } },
+tests/pretty-logs.mjs:289: [hint_c] pendingApprovals: [],
+tests/regression.mjs:34: [hint_c] await testApprovalResolveClearsWaiting(join(root, "approval-resolve"));
+tests/regression.mjs:35: [hint_c] await testApprovalListOmitsRaw(join(root, "approval-list"));
+tests/regression.mjs:113: [hint_c] async answerApproval(approval, action, reason) {
+tests/regression.mjs:114: [hint_c] this.answers.push({ id: approval.id, action, reason });
+tests/regression.mjs:115: [hint_c] this.emitEvent({ kind: "approval_resolved", id: approval.id });
+tests/regression.mjs:192: [hint_b] const fallback = await makeRuntime(join(stateDir, "fallback"), { instanceId: "fallback" });
+tests/regression.mjs:193: [hint_b] await fallback.runtime.applyEvent(fallback.session.id, goalEvent("completed", 55, 9000));
+tests/regression.mjs:194: [hint_b] const fallbackResult = await fallback.runtime.result({ sessionId: fallback.session.id });
+tests/regression.mjs:195: [hint_b] assert.match(fallbackResult.result, /Goal completed/);
+tests/regression.mjs:196: [hint_b] assert.equal(fallbackResult.resultSource, "goalStatus");
+tests/regression.mjs:224: [hint_c] await runtime.applyEvent(session.id, { kind: "approval", approval: { id: "approval-1", requestId: 1, createdAt: new Date().toISOString(), method: "item/commandExecution/requestApproval", summary: longSummary, raw: {} } }
+tests/regression.mjs:227: [hint_c] assert.equal(watch.blockKind, "approval");
+tests/regression.mjs:229: [hint_c] assert.equal(watch.pendingApprovals[0].summary.length, 300);
+tests/regression.mjs:230: [hint_c] assert.equal((await runtime.watch({ sessionId: session.id, verbose: true })).pendingApprovals[0].summary, longSummary);
+tests/regression.mjs:248: [hint_c] assert.deepEqual(Object.keys(summary).sort(), ["backend", "completionEvent", "finalText", "isBlocked", "lastToolCall", "nextSuggestedAction", "pendingApprovalCount", "pendingSteeringCount", "sessionId", "status"]);
+tests/regression.mjs:256: [hint_c] assert.deepEqual(Object.keys(timedSummary).sort(), ["backend", "completionEvent", "finalText", "isBlocked", "lastToolCall", "nextSuggestedAction", "pendingApprovalCount", "pendingSteeringCount", "sessionId", "status", "t
+tests/regression.mjs:261: [hint_c] async function testApprovalResolveClearsWaiting(stateDir) {
+tests/regression.mjs:263: [hint_c] const approval = (requestId) => ({ kind: "approval", approval: { id: String(requestId), requestId, createdAt: new Date().toISOString(), method: "item/commandExecution/requestApproval", summary: "command: run", raw: {} } 
+tests/regression.mjs:264: [hint_c] await runtime.applyEvent(session.id, { kind: "turn_started", turnId: "turn-approve" });
+tests/regression.mjs:265: [hint_c] await runtime.applyEvent(session.id, approval(7));
+tests/regression.mjs:266: [hint_c] await runtime.applyEvent(session.id, approval(8));
+tests/regression.mjs:268: [hint_c] assert.equal(watch.status, "waiting_approval");
+tests/regression.mjs:269: [hint_c] assert.equal(watch.pendingApprovalCount, 2);
+tests/regression.mjs:270: [hint_c] assert.deepEqual(watch.pendingApprovals.map((item) => item.id).sort(), ["7", "8"]);
+tests/regression.mjs:271: [hint_c] await runtime.applyEvent(session.id, { kind: "approval_resolved", id: "7" });
+tests/regression.mjs:273: [hint_c] assert.equal(watch.pendingApprovalCount, 1);
+tests/regression.mjs:274: [hint_c] assert.equal(watch.status, "waiting_approval");
+tests/regression.mjs:275: [hint_c] await runtime.applyEvent(session.id, { kind: "approval_resolved", id: "8" });
+tests/regression.mjs:277: [hint_c] assert.equal(resolved.pendingApprovals.length, 0);
+tests/regression.mjs:316: [hint_c] async function testApprovalListOmitsRaw(stateDir) {
+tests/regression.mjs:318: [hint_c] await runtime.applyEvent(session.id, { kind: "approval", approval: { id: "approval-list-1", requestId: 7, createdAt: new Date().toISOString(), method: "item/commandExecution/requestApproval", summary: "rm -rf build", raw
+tests/regression.mjs:320: [hint_c] const concise = await runtime.approval({ sessionId: session.id, action: "list" });
+tests/regression.mjs:321: [hint_c] assert.equal(concise.pendingApprovals.length, 1);
+tests/regression.mjs:322: [hint_c] const [approval] = concise.pendingApprovals;
+tests/regression.mjs:323: [hint_c] assert.deepEqual(Object.keys(approval).sort(), ["createdAt", "id", "method", "requestId", "summary"]);
+tests/regression.mjs:324: [hint_c] assert.equal(approval.summary, "rm -rf build");
+tests/regression.mjs:325: [hint_c] assert.equal(approval.raw, undefined);
+tests/regression.mjs:327: [hint_c] const raw = await runtime.approval({ sessionId: session.id, action: "list", includeRaw: true });
+tests/regression.mjs:328: [hint_c] assert.ok(raw.pendingApprovals[0].raw, "includeRaw should surface the raw payload");
+tests/regression.mjs:330: [hint_c] await assert.rejects(runtime.approval({ sessionId: session.id, action: "deny", approvalId: "approval-list-1" }), /after the MCP server restarted/);
+tests/regression.mjs:332: [hint_c] const denied = await runtime.approval({ sessionId: session.id, action: "deny", approvalId: "approval-list-1", reason: "not now" });
+tests/regression.mjs:334: [hint_c] assert.deepEqual(FakeBackend.instances.at(-1).answers, [{ id: "approval-list-1", action: "deny", reason: "not now" }]);
+tests/regression.mjs:335: [hint_c] assert.equal((await runtime.approval({ sessionId: session.id, action: "list" })).pendingApprovals.length, 0);
+tests/regression.mjs:415: [hint_c] saved.status = "waiting_approval";
+tests/regression.mjs:418: [hint_c] saved.pendingApprovals = [{ id: "approval-1", requestId: 1, createdAt: new Date().toISOString(), method: "item/commandExecution/requestApproval", summary: "stale approval", raw: {} }];
+tests/regression.mjs:430: [hint_c] assert.equal(after.pendingApprovals.length, 0);
+tests/regression.mjs:432: [hint_c] assert.equal(after.lastEvents.find((event) => event.type === "bridge/recovered").text, "previous bridge owner was gone; adopted session; cleared stale active turn lost-turn; cleared 1 stale approval request(s); cleared 1
+tests/regression.mjs:499: [hint_c] { kind: "approval", approval: { id: "a-1", requestId: 1, createdAt: "2026-01-01T00:00:00.000Z", method: "tool/Write", summary: "write a file", raw: { any: "thing" } } },
+tests/regression.mjs:500: [hint_c] { kind: "approval_resolved", id: "a-1" },
+tests/regression.mjs:597: [hint_b] const fallback = await streamed.runtime.result({ sessionId: streamed.session.id });
+tests/regression.mjs:598: [hint_b] assert.equal(fallback.result, "STREAMED-ONLY");
+tests/regression.mjs:599: [hint_b] assert.equal(fallback.resultSource, "assistantText");
+tests/regression.mjs:625: [hint_c] const approval = { id: "race-approval", requestId: 11, createdAt: new Date().toISOString(), method: "tool/Write", summary: "arrived with the post-turn write", raw: {} };
+tests/regression.mjs:628: [hint_c] backend.emitEvent({ kind: "approval", approval });
+tests/regression.mjs:636: [hint_c] assert.deepEqual(saved.pendingApprovals.map((item) => item.id), ["race-approval"]);
+tests/regression.mjs:638: [hint_c] assert.deepEqual(saved.lastEvents.map((event) => event.type), ["turn_started", "approval", "backend/race"]);
+tests/regression.mjs:639: [hint_c] assert.equal((await runtime.watch({ sessionId: session.id })).status, "waiting_approval");
+tests/start-goal-prompt.mjs:67: [hint_c] async answerApproval() {
+tests/wrapper-smoke.mjs:12: [MCP] const pluginServer = JSON.parse(await readFile(join(repo, "plugin", ".mcp.json"), "utf8")).mcpServers["agent-bridge"];
+tests/wrapper-smoke.mjs:13: [MCP] const localServer = JSON.parse(await readFile(join(repo, "config", "local", ".mcp.json"), "utf8")).mcpServers["agent-bridge"];
+tests/wrapper-smoke.mjs:103: [hint_b] await testArchitectureNpmFallback();
+tests/wrapper-smoke.mjs:137: [hint_b] async function testArchitectureNpmFallback() {

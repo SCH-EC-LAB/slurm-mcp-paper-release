@@ -1,0 +1,557 @@
+agent/src/agent/classifier.py:3: [slurm_ident] Classification is based on Slurm state (which users cannot forge from inside
+agent/src/agent/classifier.py:14: [slurm_ident] slurm_state: str | None = None,
+agent/src/agent/classifier.py:19: [slurm_ident] Stage 2: Slurm submission
+agent/src/agent/classifier.py:20: [slurm_ident] Stage 3: Slurm execution / polling
+agent/src/agent/classifier.py:29: [slurm_ident] # Stage 2: Slurm submission failures are infrastructure errors
+agent/src/agent/classifier.py:33: [slurm_ident] # Stage 3: classify by Slurm state
+agent/src/agent/classifier.py:34: [slurm_ident] if failure_stage == 3 and slurm_state:
+agent/src/agent/classifier.py:35: [slurm_ident] upper = slurm_state.upper()
+agent/src/agent/loop.py:15: [slurm_ident] from src.slurm.client import SlurmClient
+agent/src/agent/loop.py:61: [slurm_ident] slurm_client: SlurmClient,
+agent/src/agent/loop.py:101: [slurm_ident] deleted = await slurm_client.delete_wallet_storage(quota.wallet_address)
+agent/src/agent/loop.py:134: [slurm_ident] slurm_client: SlurmClient,
+agent/src/agent/loop.py:144: [slurm_ident] from src.slurm.scaler import AutoScaler
+agent/src/agent/loop.py:200: [slurm_ident] # 4. Check Slurm cluster health
+agent/src/agent/loop.py:201: [slurm_ident] cluster_status = await slurm_client.get_cluster_info()
+agent/src/agent/loop.py:227: [slurm_ident] await _storage_cleanup(slurm_client, session_maker, event_bus)
+agent/src/agent/oracle.py:14: [slurm_ident] from src.slurm.client import SlurmClient
+agent/src/agent/oracle.py:15: [slurm_ident] from src.slurm.scaler import AutoScaler
+agent/src/agent/oracle.py:32: [slurm_ident] slurm_client: SlurmClient
+agent/src/agent/oracle.py:51: [slurm_ident] slurm_state: str | None = None
+agent/src/agent/oracle.py:76: [slurm_ident] async def submit_to_slurm_impl(deps: OracleDeps) -> str:
+agent/src/agent/oracle.py:77: [slurm_ident] deps.event_bus.emit("slurm", f"Submitting job {deps.job_id} to Slurm", job_id=deps.job_id)
+agent/src/agent/oracle.py:83: [slurm_ident] slurm_job_id = await deps.slurm_client.submit_job(
+agent/src/agent/oracle.py:99: [slurm_ident] .values(slurm_job_id=slurm_job_id)
+agent/src/agent/oracle.py:104: [slurm_ident] "slurm",
+agent/src/agent/oracle.py:105: [slurm_ident] f"Job {deps.job_id} submitted as Slurm job {slurm_job_id} "
+agent/src/agent/oracle.py:109: [slurm_ident] return f"SUBMITTED: slurm_job_id={slurm_job_id}"
+agent/src/agent/oracle.py:111: [slurm_ident] deps.event_bus.emit("slurm_error", f"Slurm submit failed: {e}", job_id=deps.job_id)
+agent/src/agent/oracle.py:115: [slurm_ident] async def poll_slurm_status_impl(deps: OracleDeps, slurm_job_id: int) -> str:
+agent/src/agent/oracle.py:127: [slurm_ident] status = await deps.slurm_client.get_job_status(slurm_job_id)
+agent/src/agent/oracle.py:130: [slurm_ident] deps.event_bus.emit("slurm", f"Poll error for {slurm_job_id}: {e} (retrying)", job_id=deps.job_id)
+agent/src/agent/oracle.py:139: [slurm_ident] result = await deps.slurm_client.get_job_output(slurm_job_id)
+agent/src/agent/oracle.py:143: [slurm_ident] logger.warning("Output retrieval failed for completed job %s: %s", slurm_job_id, e)
+agent/src/agent/oracle.py:146: [slurm_ident] deps.event_bus.emit("slurm", f"Job {slurm_job_id} completed", job_id=deps.job_id)
+agent/src/agent/oracle.py:147: [hint_c] return f"COMPLETED: output_length={len(deps.captured_output)}, output_preview={deps.captured_output[:200]}"
+agent/src/agent/oracle.py:151: [slurm_ident] result = await deps.slurm_client.get_job_output(slurm_job_id)
+agent/src/agent/oracle.py:156: [slurm_ident] deps.event_bus.emit("slurm", f"Job {slurm_job_id} {state}", job_id=deps.job_id)
+agent/src/agent/oracle.py:175: [slurm_ident] "slurm",
+agent/src/agent/oracle.py:176: [slurm_ident] f"Job {slurm_job_id} stuck PENDING: {reason} — cancelling",
+agent/src/agent/oracle.py:180: [slurm_ident] await deps.slurm_client.cancel_job(slurm_job_id)
+agent/src/agent/oracle.py:188: [slurm_ident] deps.event_bus.emit("slurm", f"Job {slurm_job_id} state={state} (poll {attempt})", job_id=deps.job_id)
+agent/src/agent/oracle.py:192: [slurm_ident] # Poll timeout — cancel the Slurm job to prevent free compute
+agent/src/agent/oracle.py:194: [slurm_ident] await deps.slurm_client.cancel_job(slurm_job_id)
+agent/src/agent/oracle.py:246: [slurm_ident] await deps.slurm_client.delete_workspace(deps.job_id)
+agent/src/agent/oracle.py:257: [slurm_ident] cluster_info = await deps.slurm_client.get_cluster_info()
+agent/src/agent/oracle.py:301: [slurm_ident] info = await deps.slurm_client.get_cluster_info()
+agent/src/agent/oracle.py:344: [slurm_ident] submission = await submit_to_slurm_impl(deps)
+agent/src/agent/oracle.py:349: [slurm_ident] slurm_job_id = int(submission.split("slurm_job_id=")[1])
+agent/src/agent/oracle.py:351: [slurm_ident] poll_result = await poll_slurm_status_impl(deps, slurm_job_id)
+agent/src/agent/oracle.py:357: [slurm_ident] # Parse exit_code and slurm_state from poll result string
+agent/src/agent/oracle.py:360: [slurm_ident] slurm_state = None
+agent/src/agent/oracle.py:366: [slurm_ident] slurm_state = st_match.group(1)
+agent/src/agent/oracle.py:369: [slurm_ident] exit_code=exit_code, slurm_state=slurm_state,
+agent/src/agent/oracle.py:376: [hint_b] # LLM agent (fallback for complex error recovery)
+agent/src/agent/oracle.py:386: [slurm_ident] "You MUST use the tools in order: validate -> submit_to_slurm "
+agent/src/agent/oracle.py:398: [slurm_ident] async def submit_to_slurm(ctx: RunContext[OracleDeps]) -> str:
+agent/src/agent/oracle.py:399: [slurm_ident] return await submit_to_slurm_impl(ctx.deps)
+agent/src/agent/oracle.py:403: [slurm_ident] async def poll_slurm_status(ctx: RunContext[OracleDeps], slurm_job_id: int) -> str:
+agent/src/agent/oracle.py:404: [slurm_ident] return await poll_slurm_status_impl(ctx.deps, slurm_job_id)
+agent/src/agent/processor.py:23: [slurm_ident] from src.slurm.client import SlurmClient
+agent/src/agent/processor.py:27: [slurm_ident] FAST_PATH_TIMEOUT_S = 900  # 10-min image build + 5-min Slurm poll
+agent/src/agent/processor.py:28: [hint_b] LLM_FALLBACK_TIMEOUT_S = 900
+agent/src/agent/processor.py:32: [slurm_ident] TRANSIENT_ERRORS = ("timeout", "connection", "unreachable", "slurm_error")
+agent/src/agent/processor.py:72: [slurm_ident] - processing: reset to pending (safe retry, not yet submitted to Slurm)
+agent/src/agent/processor.py:73: [slurm_ident] - running: mark failed (already in Slurm, we lost the in-flight context)
+agent/src/agent/processor.py:145: [slurm_ident] slurm_state: str | None = None,
+agent/src/agent/processor.py:149: [slurm_ident] fault = classify_failure(failure_stage, reason, exit_code=exit_code, slurm_state=slurm_state)
+agent/src/agent/processor.py:382: [slurm_ident] slurm_client: SlurmClient,
+agent/src/agent/processor.py:403: [slurm_ident] workspace_path = await slurm_client.create_workspace(str(job.id), files)
+agent/src/agent/processor.py:415: [slurm_ident] slurm_client=slurm_client,
+agent/src/agent/processor.py:465: [slurm_ident] slurm_state=job_result.slurm_state if job_result else None,
+agent/src/agent/processor.py:488: [slurm_ident] slurm_client: SlurmClient,
+agent/src/agent/processor.py:524: [slurm_ident] job, chain_client, slurm_client, session_maker, event_bus, semaphore,
+agent/src/api/routes.py:50: [hint_b] """Extract real client IP from X-Forwarded-For header (first entry), fall back to request.client.host."""
+agent/src/api/routes.py:167: [slurm_ident] _slurm_client = None
+agent/src/api/routes.py:344: [slurm_ident] # NOTE: MAX_STORAGE_FILES must match the same constant in deploy/slurm/slurm_proxy.py
+agent/src/api/routes.py:357: [slurm_ident] def init_routes(event_bus: EventBus, chain_client: BaseChainClient, resource_server, slurm_client=None) -> None:
+agent/src/api/routes.py:358: [slurm_ident] global _event_bus, _chain_client, _resource_server, _slurm_client
+agent/src/api/routes.py:362: [slurm_ident] _slurm_client = slurm_client
+agent/src/api/routes.py:560: [slurm_ident] # Pre-flight: ensure Slurm is reachable before settling payment
+agent/src/api/routes.py:561: [slurm_ident] if _slurm_client:
+agent/src/api/routes.py:562: [slurm_ident] cluster = await _slurm_client.get_cluster_info()
+agent/src/api/routes.py:653: [slurm_ident] if not _slurm_client:
+agent/src/api/routes.py:654: [slurm_ident] raise HTTPException(503, "Slurm client not available for workspace creation")
+agent/src/api/routes.py:658: [slurm_ident] workspace_path = await _slurm_client.create_workspace(job_id, files_data)
+agent/src/api/routes.py:660: [slurm_ident] logger.error("Slurm workspace creation failed after payment: %s", e)
+agent/src/api/routes.py:685: [slurm_ident] live_usage = await _slurm_client.get_storage_usage(wallet_lower)
+agent/src/api/routes.py:690: [hint_b] # Proxy unavailable — fall back to cached value
+agent/src/api/routes.py:703: [slurm_ident] storage_path = await _slurm_client.init_storage(wallet_lower)
+agent/src/api/routes.py:818: [slurm_ident] if not _slurm_client:
+agent/src/api/routes.py:826: [slurm_ident] usage = await _slurm_client.get_storage_usage(wallet_lower)
+agent/src/api/routes.py:827: [slurm_ident] files = await _slurm_client.list_storage_files(wallet_lower)
+agent/src/api/routes.py:951: [slurm_ident] if not _slurm_client:
+agent/src/api/routes.py:960: [slurm_ident] deleted = await _slurm_client.delete_storage_file(wallet_lower, path)
+agent/src/api/routes.py:1243: [slurm_ident] "slurm_job_id": j.slurm_job_id,
+agent/src/api/routes.py:1255: [slurm_ident] "slurm_job_id": h.slurm_job_id,
+agent/src/api/routes.py:1357: [slurm_ident] "slurm_job_id": j.slurm_job_id,
+agent/src/api/routes.py:1369: [slurm_ident] "slurm_job_id": h.slurm_job_id,
+agent/src/api/routes.py:1453: [slurm_ident] "slurm_job_id": active.slurm_job_id,
+agent/src/api/routes.py:1478: [slurm_ident] "slurm_job_id": hist.slurm_job_id,
+agent/src/api/routes.py:1528: [slurm_ident] "engine": "slurm",
+agent/src/api/routes.py:1620: [slurm_ident] "tags": ["compute", "slurm", "execution"],
+agent/src/config.py:28: [slurm_ident] # Slurm (SLURMREST_URL set automatically by ./deploy/deploy-agent.sh)
+agent/src/config.py:29: [slurm_ident] SLURMREST_URL: str = "http://localhost:6820"
+agent/src/config.py:30: [slurm_ident] SLURMREST_JWT: str = ""
+agent/src/db/models.py:30: [slurm_ident] slurm_job_id = Column(Integer)
+agent/src/db/models.py:45: [slurm_ident] slurm_job_id = Column(Integer)
+agent/src/db/operations.py:35: [slurm_ident] slurm_job_id=job.slurm_job_id,
+agent/src/db/operations.py:70: [slurm_ident] slurm_job_id=job.slurm_job_id,
+agent/src/main.py:20: [slurm_ident] from src.slurm.client import SlurmClient
+agent/src/main.py:130: [slurm_ident] slurm_client = SlurmClient()
+agent/src/main.py:134: [slurm_ident] init_routes(event_bus, chain_client, resource_server, slurm_client)
+agent/src/main.py:163: [slurm_ident] slurm_client=slurm_client,
+agent/src/main.py:172: [slurm_ident] slurm_client=slurm_client,
+agent/src/main.py:185: [slurm_ident] await slurm_client.close()
+agent/src/slurm/client.py:13: [slurm_ident] class SlurmClient:
+agent/src/slurm/client.py:16: [slurm_ident] base_url=settings.SLURMREST_URL,
+agent/src/slurm/client.py:18: [slurm_ident] "X-SLURM-USER-TOKEN": settings.SLURMREST_JWT,
+agent/src/slurm/client.py:61: [SLURM] resp = await self.client.post("/slurm/v0.0.38/job/submit", json=body)
+agent/src/slurm/client.py:65: [slurm_ident] logger.info("slurm_job_submitted job_id=%s", job_id)
+agent/src/slurm/client.py:71: [SLURM] "/slurm/v0.0.38/workspace",
+agent/src/slurm/client.py:86: [SLURM] f"/slurm/v0.0.38/workspace/{workspace_id}",
+agent/src/slurm/client.py:96: [SLURM] resp = await self.client.get(f"/slurm/v0.0.38/job/{job_id}")
+agent/src/slurm/client.py:111: [SLURM] """Cancel a Slurm job via scancel."""
+agent/src/slurm/client.py:112: [SLURM] resp = await self.client.delete(f"/slurm/v0.0.38/job/{job_id}")
+agent/src/slurm/client.py:119: [SLURM] resp = await self.client.get(f"/slurm/v0.0.38/job/{job_id}/output")
+agent/src/slurm/client.py:131: [SLURM] resp = await self.client.get("/slurm/v0.0.38/nodes")
+agent/src/slurm/client.py:161: [slurm_ident] logger.warning("slurm_cluster_info_failed: %s", e)
+agent/src/slurm/client.py:171: [SLURM] "/slurm/v0.0.38/storage/init",
+agent/src/slurm/client.py:181: [SLURM] f"/slurm/v0.0.38/storage/{wallet_address}/usage",
+agent/src/slurm/client.py:190: [SLURM] f"/slurm/v0.0.38/storage/{wallet_address}/files",
+agent/src/slurm/client.py:201: [SLURM] f"/slurm/v0.0.38/storage/{wallet_address}/files/{encoded}",
+agent/src/slurm/client.py:210: [SLURM] f"/slurm/v0.0.38/storage/{wallet_address}",
+agent/src/slurm/scaler.py:1: [slurm_ident] """Elastic auto-scaler for GCP spot Slurm workers.
+agent/src/slurm/scaler.py:38: [hint_b] _gcp_client = compute_v1.InstancesClient()  # ADC fallback
+agent/src/slurm/scaler.py:148: [SLURM] FUTURE nodes are invisible to sinfo, so we enumerate all possible nodes
+agent/tests/conftest.py:32: [slurm_ident] def mock_slurm_client():
+agent/tests/conftest.py:70: [slurm_ident] "slurm_job_id": None,
+agent/tests/test_auth.py:152: [hint_b] """Wrong admin key should fall back to signature check, failing without one."""
+agent/tests/test_auth.py:166: [hint_b] def test_admin_key_with_wallet_sig_fallback(self, monkeypatch):
+agent/tests/test_classifier.py:33: [slurm_ident] # --- Stage 2: Slurm submission ---
+agent/tests/test_classifier.py:37: [slurm_ident] assert classify_failure(2, "Slurm submission error: cluster down") == "platform_error"
+agent/tests/test_classifier.py:44: [slurm_ident] # --- Stage 3: Slurm execution ---
+agent/tests/test_classifier.py:48: [slurm_ident] """Slurm FAILED = user code exited non-zero."""
+agent/tests/test_classifier.py:49: [slurm_ident] assert classify_failure(3, "exit code 1", exit_code=1, slurm_state="FAILED") == "user_error"
+agent/tests/test_classifier.py:53: [slurm_ident] """Self-SIGTERM (exit 143) produces Slurm state FAILED, not CANCELLED."""
+agent/tests/test_classifier.py:54: [slurm_ident] assert classify_failure(3, "exit code 143", exit_code=143, slurm_state="FAILED") == "user_error"
+agent/tests/test_classifier.py:59: [slurm_ident] assert classify_failure(3, "time limit", exit_code=0, slurm_state="TIMEOUT") == "user_error"
+agent/tests/test_classifier.py:64: [slurm_ident] assert classify_failure(3, "cancelled", exit_code=0, slurm_state="CANCELLED") == "platform_error"
+agent/tests/test_classifier.py:69: [slurm_ident] assert classify_failure(3, "node failure", exit_code=0, slurm_state="NODE_FAIL") == "platform_error"
+agent/tests/test_classifier.py:74: [slurm_ident] assert classify_failure(3, "ReqNodeNotAvail", slurm_state="PENDING") == "platform_error"
+agent/tests/test_classifier.py:77: [slurm_ident] def test_stage3_no_slurm_state_defaults_platform():
+agent/tests/test_classifier.py:78: [slurm_ident] """If slurm_state is missing, benefit of the doubt."""
+agent/tests/test_dockerfile.py:172: [hint_d] parsed = parse_dockerfile('FROM ouro-ubuntu\nARG VERSION=1.0\nENTRYPOINT ["bash", "job.sh"]')
+agent/tests/test_dockerfile.py:180: [hint_d] parsed = parse_dockerfile('FROM ouro-ubuntu\nARG PY_VERSION=3.12\nRUN pip install python==$PY_VERSION\nENTRYPOINT ["bash", "job.sh"]')
+agent/tests/test_dockerfile.py:184: [hint_d] parsed = parse_dockerfile('FROM ouro-ubuntu\nARG PY_VERSION=3.12\nRUN pip install python==${PY_VERSION}\nENTRYPOINT ["bash", "job.sh"]')
+agent/tests/test_dockerfile.py:242: [hint_d] parsed = parse_dockerfile('FROM ouro-ubuntu\nCOPY --chown=1000:1000 file.txt /app/file.txt\nENTRYPOINT ["bash", "job.sh"]')
+agent/tests/test_dockerfile.py:379: [hint_d] parsed = parse_dockerfile('FROM ouro-ubuntu\nLABEL version=1.0\nENTRYPOINT ["bash", "job.sh"]')
+agent/tests/test_dockerfile.py:387: [hint_d] parsed = parse_dockerfile('FROM ouro-ubuntu\nLABEL version=1.0 author="test"\nENTRYPOINT ["bash", "job.sh"]')
+agent/tests/test_dockerfile.py:710: [hint_d] LABEL version=1.0
+agent/tests/test_event_bus.py:54: [slurm_ident] bus.emit("slurm", "new event for A", job_id="job-A")
+agent/tests/test_event_bus.py:56: [slurm_ident] bus.emit("slurm", "new event for B", job_id="job-B")
+agent/tests/test_event_persistence.py:15: [slurm_ident] bus.emit("slurm", "submitted job A", job_id="job-A")
+agent/tests/test_event_persistence.py:17: [slurm_ident] bus.emit("slurm", "completed job A", job_id="job-A")
+agent/tests/test_event_persistence.py:21: [slurm_ident] assert all(e["type"] in ("agent", "slurm") for e in events)
+agent/tests/test_operations.py:126: [slurm_ident] job.slurm_job_id = 42
+agent/tests/test_operations.py:150: [slurm_ident] job.slurm_job_id = 99
+agent/tests/test_operations.py:173: [slurm_ident] job.slurm_job_id = 99
+agent/tests/test_operations.py:196: [slurm_ident] job.slurm_job_id = 99
+agent/tests/test_operations.py:218: [slurm_ident] job.slurm_job_id = 99
+agent/tests/test_operations.py:226: [slurm_ident] await fail_job(db, str(job.id), "slurm down", failure_stage=2, fault="platform_error")
+agent/tests/test_oracle.py:12: [slurm_ident] poll_slurm_status_impl,
+agent/tests/test_oracle.py:15: [slurm_ident] submit_to_slurm_impl,
+agent/tests/test_oracle.py:21: [slurm_ident] def make_deps(event_bus, mock_slurm_client, mock_chain_client):
+agent/tests/test_oracle.py:30: [hint_d] time_limit_min=1,
+agent/tests/test_oracle.py:31: [slurm_ident] slurm_client=mock_slurm_client,
+agent/tests/test_oracle.py:72: [hint_d] result = await validate_request_impl(make_deps(time_limit_min=61))
+agent/tests/test_oracle.py:80: [slurm_ident] async def test_fast_path_happy(make_deps, mock_slurm_client, mock_chain_client):
+agent/tests/test_oracle.py:84: [slurm_ident] mock_slurm_client.submit_job.assert_awaited_once()
+agent/tests/test_oracle.py:86: [slurm_ident] mock_slurm_client.delete_workspace.assert_awaited_once()
+agent/tests/test_oracle.py:89: [slurm_ident] async def test_fast_path_validation_fail(make_deps, mock_slurm_client):
+agent/tests/test_oracle.py:93: [slurm_ident] mock_slurm_client.submit_job.assert_not_awaited()
+agent/tests/test_oracle.py:96: [slurm_ident] async def test_fast_path_slurm_error(make_deps, mock_slurm_client):
+agent/tests/test_oracle.py:97: [slurm_ident] mock_slurm_client.submit_job.side_effect = RuntimeError("cluster down")
+agent/tests/test_oracle.py:120: [hint_d] result = await validate_request_impl(make_deps(time_limit_min=0))
+agent/tests/test_oracle.py:126: [hint_d] result1 = await validate_request_impl(make_deps(time_limit_min=1))
+agent/tests/test_oracle.py:128: [hint_d] result60 = await validate_request_impl(make_deps(time_limit_min=60))
+agent/tests/test_oracle.py:150: [slurm_ident] # --- submit_to_slurm_impl ---
+agent/tests/test_oracle.py:153: [slurm_ident] async def test_submit_to_slurm_success(make_deps, mock_slurm_client):
+agent/tests/test_oracle.py:155: [slurm_ident] result = await submit_to_slurm_impl(deps)
+agent/tests/test_oracle.py:157: [slurm_ident] assert "slurm_job_id=42" in result
+agent/tests/test_oracle.py:158: [slurm_ident] mock_slurm_client.submit_job.assert_awaited_once()
+agent/tests/test_oracle.py:161: [slurm_ident] async def test_submit_to_slurm_error(make_deps, mock_slurm_client):
+agent/tests/test_oracle.py:162: [slurm_ident] mock_slurm_client.submit_job.side_effect = RuntimeError("cluster down")
+agent/tests/test_oracle.py:164: [slurm_ident] result = await submit_to_slurm_impl(deps)
+agent/tests/test_oracle.py:169: [slurm_ident] # --- poll_slurm_status_impl ---
+agent/tests/test_oracle.py:172: [slurm_ident] async def test_poll_completed(make_deps, mock_slurm_client):
+agent/tests/test_oracle.py:174: [slurm_ident] result = await poll_slurm_status_impl(deps, slurm_job_id=42)
+agent/tests/test_oracle.py:179: [slurm_ident] async def test_poll_failed_state(make_deps, mock_slurm_client):
+agent/tests/test_oracle.py:180: [slurm_ident] mock_slurm_client.get_job_status.return_value = {"state": "FAILED", "exit_code": 1}
+agent/tests/test_oracle.py:181: [slurm_ident] mock_slurm_client.get_job_output.return_value = {
+agent/tests/test_oracle.py:185: [slurm_ident] result = await poll_slurm_status_impl(deps, slurm_job_id=42)
+agent/tests/test_oracle.py:189: [slurm_ident] mock_slurm_client.get_job_output.assert_awaited()
+agent/tests/test_oracle.py:247: [slurm_ident] async def test_fast_path_with_dockerfile_prebuilt(make_deps, mock_slurm_client, mock_chain_client):
+agent/tests/test_oracle.py:256: [slurm_ident] call_kwargs = mock_slurm_client.submit_job.call_args.kwargs
+agent/tests/test_oracle.py:261: [slurm_ident] async def test_fast_path_resolve_failure_fails_job(make_deps, mock_slurm_client, mock_chain_client):
+agent/tests/test_oracle.py:269: [slurm_ident] mock_slurm_client.submit_job.assert_not_awaited()
+agent/tests/test_oracle.py:283: [slurm_ident] async def test_ensure_capacity_sufficient(make_deps, mock_slurm_client):
+agent/tests/test_oracle.py:287: [slurm_ident] mock_slurm_client.get_cluster_info.assert_awaited_once()
+agent/tests/test_oracle.py:290: [slurm_ident] async def test_ensure_capacity_scaling_disabled(make_deps, mock_slurm_client, monkeypatch):
+agent/tests/test_oracle.py:298: [slurm_ident] async def test_ensure_capacity_boots_spot(make_deps, mock_slurm_client, monkeypatch):
+agent/tests/test_oracle.py:301: [slurm_ident] from src.slurm.scaler import ScalingEvent
+agent/tests/test_oracle.py:308: [slurm_ident] mock_slurm_client.get_cluster_info.side_effect = [
+agent/tests/test_oracle.py:327: [slurm_ident] # --- poll_slurm_status_impl: status tracking ---
+agent/tests/test_oracle.py:330: [slurm_ident] async def test_poll_marks_running_on_transition(make_deps, mock_slurm_client):
+agent/tests/test_oracle.py:331: [slurm_ident] """Poll should update DB status to 'running' when Slurm state becomes RUNNING."""
+agent/tests/test_oracle.py:332: [slurm_ident] mock_slurm_client.get_job_status.side_effect = [
+agent/tests/test_oracle.py:338: [slurm_ident] result = await poll_slurm_status_impl(deps, slurm_job_id=42)
+agent/tests/test_oracle.py:345: [slurm_ident] # --- poll_slurm_status_impl: PENDING detection ---
+agent/tests/test_oracle.py:348: [slurm_ident] async def test_poll_cancels_stuck_pending(make_deps, mock_slurm_client):
+agent/tests/test_oracle.py:350: [slurm_ident] mock_slurm_client.get_job_status.return_value = {
+agent/tests/test_oracle.py:356: [slurm_ident] result = await poll_slurm_status_impl(deps, slurm_job_id=42)
+agent/tests/test_oracle.py:359: [slurm_ident] mock_slurm_client.cancel_job.assert_awaited_once_with(42)
+agent/tests/test_oracle.py:362: [slurm_ident] # --- submit_to_slurm_impl: status stays processing ---
+agent/tests/test_oracle.py:365: [slurm_ident] async def test_submit_keeps_processing_status(make_deps, mock_slurm_client):
+agent/tests/test_oracle.py:366: [slurm_ident] """submit_to_slurm_impl should NOT set status='running' — only store slurm_job_id."""
+agent/tests/test_oracle.py:368: [slurm_ident] result = await submit_to_slurm_impl(deps)
+agent/tests/test_oracle.py:372: [slurm_ident] # The update statement values should only have slurm_job_id, not status
+agent/tests/test_pricing.py:145: [hint_d] quote = await calculate_price(db, requested_cpus=1, time_limit_min=1)
+agent/tests/test_pricing.py:163: [hint_d] quote = await calculate_price(db, requested_cpus=2, time_limit_min=10)
+agent/tests/test_pricing.py:178: [hint_d] pricing.current_margin = 0.01
+agent/tests/test_pricing.py:186: [hint_d] quote = await calculate_price(db, requested_cpus=1, time_limit_min=1)
+agent/tests/test_pricing.py:220: [hint_d] time_limit_min=10,
+agent/tests/test_pricing.py:223: [hint_d] # compute_fraction = 0.002 / 0.0145 ≈ 0.1379
+agent/tests/test_pricing.py:224: [hint_d] # compute_price_portion = 0.022 * 0.1379 ≈ 0.003034
+agent/tests/test_pricing.py:238: [hint_d] time_limit_min=1,
+agent/tests/test_pricing.py:250: [hint_d] time_limit_min=10,
+agent/tests/test_pricing.py:262: [hint_d] time_limit_min=10,
+agent/tests/test_pricing.py:273: [hint_d] time_limit_min=10, compute_duration_s=120,
+agent/tests/test_pricing.py:277: [hint_d] time_limit_min=10, compute_duration_s=120,
+agent/tests/test_pricing.py:286: [hint_d] time_limit_min=10, compute_duration_s=120,
+agent/tests/test_pricing.py:295: [hint_d] time_limit_min=10, compute_duration_s=120,
+agent/tests/test_processor.py:29: [slurm_ident] def test_is_transient_slurm_error():
+agent/tests/test_processor.py:30: [slurm_ident] assert _is_transient("slurm_error: node down") is True
+agent/tests/test_processor.py:83: [slurm_ident] """_mark_failed issues credit for platform_error (stage 2 = Slurm submission failure)."""
+agent/tests/test_processor.py:90: [slurm_ident] await _mark_failed(mock_session_maker, event_bus, job, "slurm submit error", failure_stage=2, compute_duration_s=7.3)
+agent/tests/test_processor.py:100: [slurm_ident] """_mark_failed does NOT issue credit for user_error (stage 3, Slurm FAILED)."""
+agent/tests/test_processor.py:110: [slurm_ident] exit_code=1, slurm_state="FAILED",
+agent/tests/test_processor.py:127: [slurm_ident] await _mark_failed(mock_session_maker, event_bus, job, "slurm error", failure_stage=2, compute_duration_s=5.0)
+agent/tests/test_processor.py:368: [slurm_ident] await _mark_failed(mock_session_maker, event_bus, job, "slurm error", failure_stage=2, compute_duration_s=45.0)
+agent/tests/test_routes.py:15: [hint_d] req = ComputeSubmitRequest(script="echo hello", cpus=1, time_limit_min=1)
+agent/tests/test_routes.py:31: [hint_d] time_limit_min=1,
+agent/tests/test_routes.py:40: [hint_d] script_req = ComputeSubmitRequest(script="echo hello", cpus=1, time_limit_min=1)
+agent/tests/test_routes.py:47: [hint_d] time_limit_min=1,
+agent/tests/test_routes.py:87: [slurm_ident] slurm_job_id = 42
+agent/tests/test_routes.py:101: [slurm_ident] "slurm_job_id": j.slurm_job_id,
+agent/tests/test_routes.py:163: [hint_d] time_limit_min=1,
+agent/tests/test_routes.py:185: [hint_d] time_limit_min=1,
+agent/tests/test_routes.py:195: [hint_d] time_limit_min=1,
+agent/tests/test_routes.py:209: [hint_d] time_limit_min=1,
+agent/tests/test_scaler.py:14: [slurm_ident] from src.slurm.scaler import AutoScaler, ScalingEvent
+agent/tests/test_scaler.py:238: [slurm_ident] patch("src.slurm.scaler._get_gcp_client") as mock_client_fn,
+agent/tests/test_scaler.py:265: [slurm_ident] patch("src.slurm.scaler._get_gcp_client") as mock_client_fn,
+agent/tests/test_storage.py:75: [hint_d] time_limit_min=1,
+agent/tests/test_storage.py:76: [slurm_ident] slurm_client=AsyncMock(),
+agent/tests/test_storage.py:94: [hint_d] time_limit_min=1,
+agent/tests/test_storage.py:95: [slurm_ident] slurm_client=AsyncMock(),
+agent/tests/test_storage.py:103: [slurm_ident] # --- SlurmClient storage methods ---
+agent/tests/test_storage.py:106: [slurm_ident] async def test_slurm_client_init_storage(mock_slurm_client):
+agent/tests/test_storage.py:108: [slurm_ident] result = await mock_slurm_client.init_storage("0x" + "a" * 40)
+agent/tests/test_storage.py:113: [slurm_ident] async def test_slurm_client_get_storage_usage(mock_slurm_client):
+agent/tests/test_storage.py:115: [slurm_ident] result = await mock_slurm_client.get_storage_usage("0x" + "a" * 40)
+agent/tests/test_storage.py:121: [slurm_ident] async def test_slurm_client_get_storage_usage_with_data(mock_slurm_client):
+agent/tests/test_storage.py:123: [slurm_ident] mock_slurm_client.get_storage_usage.return_value = {"used_bytes": 1024, "file_count": 3}
+agent/tests/test_storage.py:124: [slurm_ident] result = await mock_slurm_client.get_storage_usage("0x" + "a" * 40)
+agent/tests/test_storage.py:130: [slurm_ident] async def test_slurm_client_list_storage_files(mock_slurm_client):
+agent/tests/test_storage.py:132: [slurm_ident] mock_slurm_client.list_storage_files.return_value = [
+agent/tests/test_storage.py:135: [slurm_ident] result = await mock_slurm_client.list_storage_files("0x" + "a" * 40)
+agent/tests/test_storage.py:141: [slurm_ident] async def test_slurm_client_delete_storage_file(mock_slurm_client):
+agent/tests/test_storage.py:143: [slurm_ident] result = await mock_slurm_client.delete_storage_file("0x" + "a" * 40, "model.pt")
+agent/tests/test_storage.py:301: [slurm_ident] def _slurm_proxy_env():
+agent/tests/test_storage.py:302: [slurm_ident] """Set SLURM_PROXY_TOKEN for slurm_proxy module import."""
+agent/tests/test_storage.py:303: [slurm_ident] os.environ.setdefault("SLURM_PROXY_TOKEN", "test-token")
+agent/tests/test_storage.py:306: [slurm_ident] def _import_slurm_proxy():
+agent/tests/test_storage.py:307: [slurm_ident] """Import slurm_proxy module with required env vars set."""
+agent/tests/test_storage.py:309: [slurm_ident] os.environ.setdefault("SLURM_PROXY_TOKEN", "test-token")
+agent/tests/test_storage.py:310: [slurm_ident] sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "deploy", "slurm"))
+agent/tests/test_storage.py:313: [slurm_ident] if "slurm_proxy" in sys.modules:
+agent/tests/test_storage.py:314: [slurm_ident] return sys.modules["slurm_proxy"]
+agent/tests/test_storage.py:315: [slurm_ident] import slurm_proxy
+agent/tests/test_storage.py:316: [slurm_ident] return slurm_proxy
+agent/tests/test_storage.py:321: [slurm_ident] sp = _import_slurm_proxy()
+agent/tests/test_storage.py:336: [slurm_ident] sp = _import_slurm_proxy()
+agent/tests/test_storage.py:349: [slurm_ident] sp = _import_slurm_proxy()
+agent/tests/test_storage.py:365: [slurm_ident] sp = _import_slurm_proxy()
+agent/tests/test_storage.py:375: [slurm_ident] sp = _import_slurm_proxy()
+agent/tests/test_storage.py:385: [slurm_ident] sp = _import_slurm_proxy()
+agent/tests/test_storage.py:398: [slurm_ident] sp = _import_slurm_proxy()
+agent/tests/test_storage.py:410: [slurm_ident] sp = _import_slurm_proxy()
+agent/tests/test_storage.py:420: [slurm_ident] sp = _import_slurm_proxy()
+agent/tests/test_storage.py:428: [slurm_ident] sp = _import_slurm_proxy()
+agent/tests/test_submit_preflight.py:1: [slurm_ident] """Tests for Slurm pre-flight check in submit endpoints."""
+agent/tests/test_submit_preflight.py:18: [slurm_ident] def _patch_slurm_client():
+agent/tests/test_submit_preflight.py:19: [slurm_ident] """Provide a mock SlurmClient for every test."""
+agent/tests/test_submit_preflight.py:21: [slurm_ident] original = routes_mod._slurm_client
+agent/tests/test_submit_preflight.py:22: [slurm_ident] routes_mod._slurm_client = mock
+agent/tests/test_submit_preflight.py:24: [slurm_ident] routes_mod._slurm_client = original
+agent/tests/test_submit_preflight.py:28: [slurm_ident] async def test_preflight_raises_503_when_cluster_unreachable(_patch_slurm_client):
+agent/tests/test_submit_preflight.py:30: [slurm_ident] mock_client = _patch_slurm_client
+agent/tests/test_submit_preflight.py:61: [slurm_ident] async def test_preflight_passes_when_cluster_healthy(_patch_slurm_client):
+agent/tests/test_submit_preflight.py:63: [slurm_ident] mock_client = _patch_slurm_client
+agent/tests/test_submit_preflight.py:80: [slurm_ident] async def test_workspace_creation_catches_connect_timeout(_patch_slurm_client):
+agent/tests/test_submit_preflight.py:84: [slurm_ident] mock_client = _patch_slurm_client
+agent/tests/test_submit_preflight.py:103: [slurm_ident] async def test_workspace_creation_catches_connect_error(_patch_slurm_client):
+agent/tests/test_submit_preflight.py:107: [slurm_ident] mock_client = _patch_slurm_client
+dashboard/next.config.ts:33: [hint_b] config.resolve.fallback = {
+dashboard/next.config.ts:34: [hint_b] ...config.resolve.fallback,
+dashboard/src/hooks/useJobEvents.ts:10: [hint_b] /** Map jobStatus to timeline stage for fallback */
+dashboard/src/hooks/useJobEvents.ts:40: [slurm_ident] if (e.type === "slurm" && stage < 2) stage = 2;
+dashboard/src/hooks/useJobEvents.ts:41: [slurm_ident] if (e.type === "slurm" && e.message.includes("state=RUNNING")) stage = 3;
+dashboard/src/hooks/useJobEvents.ts:42: [slurm_ident] if (e.type === "slurm" && e.message.includes("completed")) stage = 3;
+dashboard/src/hooks/useJobEvents.ts:45: [slurm_ident] // but NOT "retrying (1/2): Slurm submit failed: ..." (different position)
+dashboard/src/lib/api.ts:42: [hint_d] `${BASE}/api/proxy/price?cpus=1&time_limit_min=1&submission_mode=multi_file`,
+deploy/build-golden-image.sh:2: [slurm_ident] # Build a GCP custom image ("golden image") for Ouro Slurm worker nodes.
+deploy/build-golden-image.sh:8: [slurm_ident] # Rebuild when: Slurm version changes, Docker updates, or slurm.conf changes.
+deploy/build-golden-image.sh:41: [slurm_ident] sudo apt-get install -y -qq munge slurmd slurm-client nfs-common
+deploy/build-golden-image.sh:44: [slurm_ident] sudo usermod -aG docker slurm
+deploy/build-golden-image.sh:68: [slurm_ident] sudo mkdir -p /var/spool/slurmd /var/log/slurm /ouro-jobs
+deploy/build-golden-image.sh:69: [slurm_ident] sudo chown slurm:slurm /var/spool/slurmd /var/log/slurm
+deploy/build-golden-image.sh:72: [slurm_ident] # 3. Copy Slurm config files
+deploy/build-golden-image.sh:73: [slurm_ident] gcloud compute scp "$SCRIPT_DIR/slurm/slurm.conf" "$TEMP_VM:/tmp/slurm.conf" \
+deploy/build-golden-image.sh:75: [slurm_ident] gcloud compute scp "$SCRIPT_DIR/slurm/cgroup.conf" "$TEMP_VM:/tmp/cgroup.conf" \
+deploy/build-golden-image.sh:77: [slurm_ident] gcloud compute scp "$SCRIPT_DIR/slurm/node-startup.sh" "$TEMP_VM:/tmp/node-startup.sh" \
+deploy/build-golden-image.sh:79: [slurm_ident] gcloud compute scp "$SCRIPT_DIR/slurm/node-shutdown.sh" "$TEMP_VM:/tmp/node-shutdown.sh" \
+deploy/build-golden-image.sh:81: [slurm_ident] gcloud compute scp "$SCRIPT_DIR/slurm/docker-cleanup.sh" "$TEMP_VM:/tmp/docker-cleanup.sh" \
+deploy/build-golden-image.sh:85: [slurm_ident] sudo cp /tmp/slurm.conf /etc/slurm/slurm.conf
+deploy/build-golden-image.sh:86: [slurm_ident] sudo cp /tmp/cgroup.conf /etc/slurm/cgroup.conf
+deploy/build-golden-image.sh:98: [slurm_ident] Description=Ouro Slurm Node Initialization
+deploy/build-golden-image.sh:116: [slurm_ident] Description=Ouro Slurm Node Graceful Shutdown
+deploy/deploy.sh:3: [slurm_ident] # Fetches Slurm controller IP from GCP, sets SLURMREST_URL, then deploys
+deploy/deploy.sh:7: [slurm_ident] # Use this script for manual deploys or when SLURMREST_URL needs updating
+deploy/deploy.sh:11: [slurm_ident] # Only SLURMREST_URL is set here because it's dynamically fetched from GCP.
+deploy/deploy.sh:22: [slurm_ident] CONTROLLER="${SLURM_CONTROLLER:-ouro-slurm}"
+deploy/deploy.sh:45: [slurm_ident] # Fetch Slurm controller IP if deploying agent
+deploy/deploy.sh:49: [slurm_ident] echo "Fetching Slurm controller external IP..."
+deploy/deploy.sh:60: [slurm_ident] SLURM_URL="http://${CONTROLLER_IP}:6820"
+deploy/deploy.sh:61: [slurm_ident] echo "  Controller: $CONTROLLER_IP -> $SLURM_URL"
+deploy/deploy.sh:62: [slurm_ident] echo "Setting SLURMREST_URL in Railway..."
+deploy/deploy.sh:63: [slurm_ident] railway variable set "SLURMREST_URL=$SLURM_URL" -s agent
+deploy/setup-elastic-infra.sh:8: [slurm_ident] CONTROLLER="${SLURM_CONTROLLER:-ouro-slurm}"
+deploy/setup-elastic-infra.sh:30: [slurm_ident] --command="sudo cat /etc/slurm/jwt_hs256.key" > /tmp/jwt.key
+deploy/setup-elastic-infra.sh:84: [slurm_ident] --tags=slurm-worker \
+deploy/setup-elastic-infra.sh:102: [slurm_ident] # 6. Copy slurm.conf to NFS for spot instances (avoids needing SSH keys)
+deploy/setup-elastic-infra.sh:103: [slurm_ident] echo "[6/6] Sharing slurm.conf via NFS..."
+deploy/setup-elastic-infra.sh:106: [slurm_ident] sudo cp /etc/slurm/slurm.conf /ouro-jobs/.cluster/slurm.conf
+deploy/setup-elastic-infra.sh:107: [slurm_ident] sudo chmod 644 /ouro-jobs/.cluster/slurm.conf
+deploy/setup-elastic-infra.sh:108: [slurm_ident] echo 'NOTE: Re-run this step after any slurm.conf changes'
+deploy/setup-slurm-cluster.sh:6: [slurm_ident] CONTROLLER="${SLURM_CONTROLLER:-ouro-slurm}"
+deploy/setup-slurm-cluster.sh:8: [slurm_ident] # Controller (ouro-slurm) should be e2-small; provision separately.
+deploy/setup-slurm-cluster.sh:14: [slurm_ident] SLURM_DIR="$SCRIPT_DIR/slurm"
+deploy/setup-slurm-cluster.sh:64: [slurm_ident] --tags=slurm-worker \
+deploy/setup-slurm-cluster.sh:67: [slurm_ident] apt-get install -y -qq munge slurmd slurm-client nfs-common
+deploy/setup-slurm-cluster.sh:70: [slurm_ident] usermod -aG docker slurm
+deploy/setup-slurm-cluster.sh:151: [slurm_ident] if ssh_cmd "$w" "dpkg -l | grep -q slurmd && command -v docker" &>/dev/null; then
+deploy/setup-slurm-cluster.sh:159: [slurm_ident] sudo apt-get install -y -qq munge slurmd slurm-client nfs-common
+deploy/setup-slurm-cluster.sh:161: [slurm_ident] sudo usermod -aG docker slurm
+deploy/setup-slurm-cluster.sh:306: [hint_c] # Do NOT add prjquota to fstab here — that happens after boot when module is confirmed
+deploy/setup-slurm-cluster.sh:329: [hint_c] # Safety: prjquota is ONLY added to fstab AFTER confirming the module works for the running kernel
+deploy/setup-slurm-cluster.sh:340: [hint_b] # Fallback if sed didn't match (fstab uses 'defaults' instead)
+deploy/setup-slurm-cluster.sh:366: [slurm_ident] echo "  NOTE: If external IP changed, update SLURMREST_URL in Railway/Doppler"
+deploy/setup-slurm-cluster.sh:436: [slurm_ident] # Phase 7: Distribute Slurm configuration
+deploy/setup-slurm-cluster.sh:439: [slurm_ident] echo "[Phase 7] Distributing Slurm configuration..."
+deploy/setup-slurm-cluster.sh:442: [slurm_ident] scp_to "$SLURM_DIR/slurm.conf" "$node" "/tmp/slurm.conf"
+deploy/setup-slurm-cluster.sh:443: [slurm_ident] scp_to "$SLURM_DIR/cgroup.conf" "$node" "/tmp/cgroup.conf"
+deploy/setup-slurm-cluster.sh:445: [slurm_ident] sudo cp /tmp/slurm.conf /etc/slurm/slurm.conf
+deploy/setup-slurm-cluster.sh:446: [slurm_ident] sudo cp /tmp/cgroup.conf /etc/slurm/cgroup.conf
+deploy/setup-slurm-cluster.sh:447: [slurm_ident] sudo chown slurm:slurm /etc/slurm/slurm.conf /etc/slurm/cgroup.conf
+deploy/setup-slurm-cluster.sh:455: [slurm_ident] --command="sudo cat /etc/slurm/jwt_hs256.key" 2>/dev/null > "$JWT_TMP"
+deploy/setup-slurm-cluster.sh:460: [slurm_ident] sudo cp /tmp/jwt_hs256.key /etc/slurm/jwt_hs256.key
+deploy/setup-slurm-cluster.sh:461: [slurm_ident] sudo chown slurm:slurm /etc/slurm/jwt_hs256.key
+deploy/setup-slurm-cluster.sh:462: [slurm_ident] sudo chmod 600 /etc/slurm/jwt_hs256.key
+deploy/setup-slurm-cluster.sh:469: [slurm_ident] # Phase 8: Create Slurm spool directories on workers
+deploy/setup-slurm-cluster.sh:472: [slurm_ident] echo "[Phase 8] Setting up Slurm directories on workers..."
+deploy/setup-slurm-cluster.sh:476: [slurm_ident] sudo mkdir -p /var/spool/slurmd /var/log/slurm /run
+deploy/setup-slurm-cluster.sh:477: [slurm_ident] sudo chown slurm:slurm /var/spool/slurmd /var/log/slurm
+deploy/setup-slurm-cluster.sh:493: [slurm_ident] scp_to "$SLURM_DIR/docker-cleanup.sh" "$w" "/tmp/docker-cleanup.sh"
+deploy/setup-slurm-cluster.sh:506: [slurm_ident] echo "[Phase 10] Deploying updated Slurm proxy..."
+deploy/setup-slurm-cluster.sh:508: [slurm_ident] scp_to "$SLURM_DIR/slurm_proxy.py" "$CONTROLLER" "/tmp/slurm_proxy.py"
+deploy/setup-slurm-cluster.sh:510: [slurm_ident] sudo cp /tmp/slurm_proxy.py /opt/slurmrest/slurm_proxy.py
+deploy/setup-slurm-cluster.sh:521: [slurm_ident] sudo systemctl restart slurmctld
+deploy/setup-slurm-cluster.sh:522: [slurm_ident] sudo systemctl restart slurmd
+deploy/setup-slurm-cluster.sh:523: [slurm_ident] sudo systemctl restart slurm-proxy
+deploy/setup-slurm-cluster.sh:530: [slurm_ident] sudo systemctl enable slurmd
+deploy/setup-slurm-cluster.sh:531: [slurm_ident] sudo systemctl restart slurmd
+deploy/setup-slurm-cluster.sh:533: [slurm_ident] echo "  $w slurmd restarted"
+deploy/setup-slurm-cluster.sh:542: [slurm_ident] echo "[Phase 12] Clearing stale Slurm state..."
+deploy/setup-slurm-cluster.sh:545: [SLURM] sudo scancel --state=PENDING --full 2>/dev/null || true
+deploy/setup-slurm-cluster.sh:548: [SLURM] state=\$(sinfo -n \"\$node\" -h -o '%T' 2>/dev/null || echo 'unknown')
+deploy/setup-slurm-cluster.sh:551: [SLURM] sudo scontrol update NodeName=\"\$node\" State=IDLE Reason='setup-script-reset'
+deploy/setup-slurm-cluster.sh:558: [SLURM] idle_count=$(ssh_cmd "$CONTROLLER" "sinfo -h -o '%T' | grep -c 'idle'" 2>/dev/null || echo 0)
+deploy/setup-slurm-cluster.sh:565: [SLURM] ssh_cmd "$CONTROLLER" "sinfo"
+deploy/setup-slurm-cluster.sh:576: [SLURM] echo "--- sinfo ---"
+deploy/setup-slurm-cluster.sh:577: [SLURM] ssh_cmd "$CONTROLLER" "sinfo"
+deploy/setup-slurm-cluster.sh:579: [SLURM] echo "--- scontrol show nodes ---"
+deploy/setup-slurm-cluster.sh:580: [SLURM] ssh_cmd "$CONTROLLER" "scontrol show nodes | grep -E 'NodeName|State|CPUs|RealMemory'"
+deploy/setup-slurm-cluster.sh:583: [SLURM] ssh_cmd "$CONTROLLER" "timeout 30 srun --nodes=1 hostname" || echo "  WARNING: test job did not complete within 30s"
+deploy/slurm.sh:6: [slurm_ident] CONTROLLER="${SLURM_CONTROLLER:-ouro-slurm}"
+deploy/slurm.sh:42: [slurm_ident] echo "Controller is $CTRL_STATUS — cannot query Slurm state"
+deploy/slurm.sh:46: [slurm_ident] echo "=== Slurm Nodes ==="
+deploy/slurm.sh:47: [SLURM] ssh_cmd "$CONTROLLER" "sinfo -N -l 2>/dev/null" || echo "  slurmctld not responding"
+deploy/slurm.sh:51: [SLURM] ssh_cmd "$CONTROLLER" "squeue 2>/dev/null" || echo "  slurmctld not responding"
+deploy/slurm.sh:55: [slurm_ident] ssh_cmd "$CONTROLLER" "curl -s http://localhost:6820/health 2>/dev/null" || echo "  slurm-proxy not responding"
+deploy/slurm.sh:61: [slurm_ident] echo "SLURMREST_URL: http://${CTRL_IP}:6820"
+deploy/slurm.sh:65: [slurm_ident] echo "=== Starting Slurm Cluster ==="
+deploy/slurm.sh:98: [slurm_ident] sudo systemctl restart slurmctld
+deploy/slurm.sh:99: [slurm_ident] sudo systemctl restart slurmd
+deploy/slurm.sh:100: [slurm_ident] sudo systemctl restart slurm-proxy
+deploy/slurm.sh:104: [slurm_ident] # 4. Sync slurm.conf and munge key from controller to workers via NFS
+deploy/slurm.sh:108: [slurm_ident] sudo cp /etc/slurm/slurm.conf /ouro-jobs/_slurm.conf.sync
+deploy/slurm.sh:110: [slurm_ident] sudo chmod 644 /ouro-jobs/_slurm.conf.sync /ouro-jobs/_munge.key.sync
+deploy/slurm.sh:123: [slurm_ident] # Sync slurm.conf and munge key from controller
+deploy/slurm.sh:124: [slurm_ident] sudo cp /ouro-jobs/_slurm.conf.sync /etc/slurm/slurm.conf
+deploy/slurm.sh:125: [slurm_ident] sudo chown slurm:slurm /etc/slurm/slurm.conf
+deploy/slurm.sh:131: [slurm_ident] sudo systemctl restart slurmd
+deploy/slurm.sh:137: [slurm_ident] ssh_cmd "$CONTROLLER" "sudo rm -f /ouro-jobs/_slurm.conf.sync /ouro-jobs/_munge.key.sync"
+deploy/slurm.sh:144: [SLURM] state=\$(sinfo -n \"\$node\" -h -o '%T' 2>/dev/null || echo 'unknown')
+deploy/slurm.sh:147: [SLURM] sudo scontrol update NodeName=\"\$node\" State=IDLE Reason='slurm.sh-start'
+deploy/slurm.sh:152: [SLURM] # Wait for nodes to become idle (sinfo -N gives one line per node)
+deploy/slurm.sh:154: [SLURM] idle_count=$(ssh_cmd "$CONTROLLER" "sinfo -N -h -o '%T' | grep -ci 'idle'" 2>/dev/null || echo 0)
+deploy/slurm.sh:164: [SLURM] ssh_cmd "$CONTROLLER" "sinfo -N -l"
+deploy/slurm.sh:175: [slurm_ident] echo "  SLURMREST_URL: http://${CTRL_IP}:6820"
+deploy/slurm.sh:178: [slurm_ident] echo "  Updating SLURMREST_URL in Railway..."
+deploy/slurm.sh:179: [slurm_ident] railway variable set "SLURMREST_URL=http://${CTRL_IP}:6820" -s agent 2>/dev/null && \
+deploy/slurm.sh:180: [slurm_ident] echo "  Railway SLURMREST_URL updated" || \
+deploy/slurm.sh:183: [slurm_ident] echo "  NOTE: Install railway CLI to auto-update SLURMREST_URL"
+deploy/slurm.sh:191: [SLURM] ssh_cmd "$CONTROLLER" "timeout 15 srun --nodes=1 hostname" && echo "  Test job: OK" || echo "  WARNING: test job failed"
+deploy/slurm.sh:198: [slurm_ident] echo "=== Stopping Slurm Cluster ==="
+deploy/slurm.sh:211: [SLURM] sudo scontrol update NodeName=\"\$node\" State=DRAIN Reason='slurm.sh-stop' 2>/dev/null || true
+deploy/slurm.sh:220: [SLURM] job_count=$(ssh_cmd "$CONTROLLER" "squeue -h -t RUNNING 2>/dev/null | wc -l" 2>/dev/null || echo 0)
+deploy/slurm.sh:229: [SLURM] ssh_cmd "$CONTROLLER" "squeue" 2>/dev/null || true
+deploy/slurm.sh:240: [slurm_ident] sudo systemctl stop slurm-proxy 2>/dev/null || true
+deploy/slurm.sh:241: [slurm_ident] sudo systemctl stop slurmctld 2>/dev/null || true
+deploy/slurm.sh:242: [slurm_ident] sudo systemctl stop slurmd 2>/dev/null || true
+deploy/slurm.sh:249: [slurm_ident] sudo systemctl stop slurmd 2>/dev/null || true
+deploy/slurm.sh:293: [slurm_ident] echo "  start    Start instances, services, undrain nodes, update SLURMREST_URL"
+deploy/slurm.sh:296: [slurm_ident] echo "  status   Show instance status, Slurm state, proxy health"
+deploy/slurm/docker-cleanup.sh:2: [slurm_ident] # Periodic Docker cleanup for Ouro Slurm worker nodes.
+deploy/slurm/docker-cleanup.sh:3: [slurm_ident] # Installed via setup-slurm-cluster.sh (persistent workers) and
+deploy/slurm/node-shutdown.sh:2: [slurm_ident] # Graceful shutdown: drain this node so Slurm doesn't schedule new jobs to it.
+deploy/slurm/node-shutdown.sh:3: [slurm_ident] # Running jobs will be requeued by Slurm if RequeueExit is configured,
+deploy/slurm/node-shutdown.sh:10: [SLURM] scontrol update NodeName="$NODE_NAME" State=DRAIN Reason="preempted" 2>/dev/null || true
+deploy/slurm/node-startup.sh:2: [slurm_ident] # Runs on each spot instance boot. Joins the Slurm cluster automatically.
+deploy/slurm/node-startup.sh:8: [slurm_ident] # 1. Get our hostname (matches the GCP instance name, which is the Slurm node name)
+deploy/slurm/node-startup.sh:19: [slurm_ident] grep -q "ouro-slurm" /etc/hosts || echo "$CONTROLLER_IP ouro-slurm" >> /etc/hosts
+deploy/slurm/node-startup.sh:24: [slurm_ident] mount -t nfs -o timeo=10,retrans=3 ouro-slurm:/ouro-jobs /ouro-jobs
+deploy/slurm/node-startup.sh:31: [slurm_ident] mount -t nfs -o timeo=10,retrans=3 ouro-slurm:/ouro-storage /ouro-storage
+deploy/slurm/node-startup.sh:38: [slurm_ident] usermod -aG docker slurm
+deploy/slurm/node-startup.sh:54: [slurm_ident] cp /ouro-jobs/.cluster/jwt_hs256.key /etc/slurm/jwt_hs256.key
+deploy/slurm/node-startup.sh:55: [slurm_ident] chown slurm:slurm /etc/slurm/jwt_hs256.key
+deploy/slurm/node-startup.sh:56: [slurm_ident] chmod 600 /etc/slurm/jwt_hs256.key
+deploy/slurm/node-startup.sh:59: [slurm_ident] # 7. Fetch latest slurm.conf from NFS
+deploy/slurm/node-startup.sh:60: [slurm_ident] if [ -f /ouro-jobs/.cluster/slurm.conf ]; then
+deploy/slurm/node-startup.sh:61: [slurm_ident] cp /ouro-jobs/.cluster/slurm.conf /etc/slurm/slurm.conf
+deploy/slurm/node-startup.sh:62: [slurm_ident] log "Copied fresh slurm.conf from NFS"
+deploy/slurm/node-startup.sh:64: [slurm_ident] log "WARN: No slurm.conf on NFS, using baked-in copy"
+deploy/slurm/node-startup.sh:69: [slurm_ident] systemctl restart slurmd
+deploy/slurm/node-startup.sh:72: [slurm_ident] # 9. Tell Slurm we're ready — do this BEFORE docker pulls so the node
+deploy/slurm/node-startup.sh:75: [SLURM] scontrol update NodeName="$NODE_NAME" State=IDLE Reason="spot-booted"
+deploy/slurm/slurm_proxy.py:1: [SLURM] """Slurm REST proxy — wraps real sbatch/scontrol/sinfo with Docker isolation.
+deploy/slurm/slurm_proxy.py:3: [SLURM] Maintains the same API the Ouro agent expects (slurmrestd v0.0.38 compatible)
+deploy/slurm/slurm_proxy.py:4: [slurm_ident] so the agent's SlurmClient needs zero changes.
+deploy/slurm/slurm_proxy.py:30: [slurm_ident] logger = logging.getLogger("slurm_proxy")
+deploy/slurm/slurm_proxy.py:32: [slurm_ident] JWT_TOKEN = os.environ.get("SLURM_PROXY_TOKEN", "")
+deploy/slurm/slurm_proxy.py:34: [slurm_ident] raise SystemExit("SLURM_PROXY_TOKEN is empty — refusing to start without auth token")
+deploy/slurm/slurm_proxy.py:36: [slurm_ident] app = FastAPI(title="Ouro Slurm Proxy")
+deploy/slurm/slurm_proxy.py:406: [SLURM] @app.post("/slurm/v0.0.37/job/submit")
+deploy/slurm/slurm_proxy.py:407: [SLURM] @app.post("/slurm/v0.0.38/job/submit")
+deploy/slurm/slurm_proxy.py:409: [slurm_ident] request: Request, x_slurm_user_token: str | None = Header(None)
+deploy/slurm/slurm_proxy.py:411: [slurm_ident] check_auth(x_slurm_user_token)
+deploy/slurm/slurm_proxy.py:434: [hint_b] # Transition fallback: old agent may still send script-only payloads
+deploy/slurm/slurm_proxy.py:509: [SLURM] "sbatch",
+deploy/slurm/slurm_proxy.py:517: [slurm_ident] f"--output={OUTPUT_DIR}/slurm-%j.out",
+deploy/slurm/slurm_proxy.py:518: [slurm_ident] f"--error={OUTPUT_DIR}/slurm-%j.err",
+deploy/slurm/slurm_proxy.py:536: [SLURM] @app.get("/slurm/v0.0.37/job/{job_id}")
+deploy/slurm/slurm_proxy.py:537: [SLURM] @app.get("/slurm/v0.0.38/job/{job_id}")
+deploy/slurm/slurm_proxy.py:539: [slurm_ident] job_id: int, x_slurm_user_token: str | None = Header(None)
+deploy/slurm/slurm_proxy.py:541: [slurm_ident] check_auth(x_slurm_user_token)
+deploy/slurm/slurm_proxy.py:544: [SLURM] ["scontrol", "show", "job", str(job_id), "--oneliner"]
+deploy/slurm/slurm_proxy.py:613: [SLURM] @app.delete("/slurm/v0.0.38/job/{job_id}")
+deploy/slurm/slurm_proxy.py:615: [slurm_ident] job_id: int, x_slurm_user_token: str | None = Header(None)
+deploy/slurm/slurm_proxy.py:617: [slurm_ident] check_auth(x_slurm_user_token)
+deploy/slurm/slurm_proxy.py:618: [SLURM] await run_cmd(["scancel", str(job_id)])
+deploy/slurm/slurm_proxy.py:623: [SLURM] @app.get("/slurm/v0.0.37/job/{job_id}/output")
+deploy/slurm/slurm_proxy.py:624: [SLURM] @app.get("/slurm/v0.0.38/job/{job_id}/output")
+deploy/slurm/slurm_proxy.py:626: [slurm_ident] job_id: int, x_slurm_user_token: str | None = Header(None)
+deploy/slurm/slurm_proxy.py:628: [slurm_ident] check_auth(x_slurm_user_token)
+deploy/slurm/slurm_proxy.py:631: [slurm_ident] stdout_path = f"{OUTPUT_DIR}/slurm-{job_id}.out"
+deploy/slurm/slurm_proxy.py:638: [slurm_ident] stderr_path = f"{OUTPUT_DIR}/slurm-{job_id}.err"
+deploy/slurm/slurm_proxy.py:648: [SLURM] @app.get("/slurm/v0.0.37/nodes")
+deploy/slurm/slurm_proxy.py:649: [SLURM] @app.get("/slurm/v0.0.38/nodes")
+deploy/slurm/slurm_proxy.py:650: [slurm_ident] async def get_nodes(x_slurm_user_token: str | None = Header(None)):
+deploy/slurm/slurm_proxy.py:651: [slurm_ident] check_auth(x_slurm_user_token)
+deploy/slurm/slurm_proxy.py:653: [SLURM] result = await run_cmd(["sinfo", "--noheader", "-N", "-o", "%N %T %c %C %m"])
+deploy/slurm/slurm_proxy.py:698: [SLURM] @app.post("/slurm/v0.0.38/workspace")
+deploy/slurm/slurm_proxy.py:700: [slurm_ident] request: Request, x_slurm_user_token: str | None = Header(None)
+deploy/slurm/slurm_proxy.py:703: [slurm_ident] check_auth(x_slurm_user_token)
+deploy/slurm/slurm_proxy.py:756: [SLURM] @app.delete("/slurm/v0.0.38/workspace/{workspace_id}")
+deploy/slurm/slurm_proxy.py:758: [slurm_ident] workspace_id: str, x_slurm_user_token: str | None = Header(None)
+deploy/slurm/slurm_proxy.py:761: [slurm_ident] check_auth(x_slurm_user_token)
+deploy/slurm/slurm_proxy.py:776: [SLURM] @app.get("/slurm/v0.0.38/allowed-images")
+deploy/slurm/slurm_proxy.py:777: [slurm_ident] async def get_allowed_images(x_slurm_user_token: str | None = Header(None)):
+deploy/slurm/slurm_proxy.py:779: [slurm_ident] check_auth(x_slurm_user_token)
+deploy/slurm/slurm_proxy.py:788: [SLURM] @app.post("/slurm/v0.0.38/storage/init")
+deploy/slurm/slurm_proxy.py:790: [slurm_ident] request: Request, x_slurm_user_token: str | None = Header(None)
+deploy/slurm/slurm_proxy.py:793: [slurm_ident] check_auth(x_slurm_user_token)
+deploy/slurm/slurm_proxy.py:801: [slurm_ident,hint_c] # Proxy runs as root (confirmed: systemd slurm-proxy service).
+deploy/slurm/slurm_proxy.py:860: [SLURM] @app.get("/slurm/v0.0.38/storage/{wallet}/usage")
+deploy/slurm/slurm_proxy.py:862: [slurm_ident] wallet: str, x_slurm_user_token: str | None = Header(None)
+deploy/slurm/slurm_proxy.py:865: [slurm_ident] check_auth(x_slurm_user_token)
+deploy/slurm/slurm_proxy.py:890: [SLURM] @app.get("/slurm/v0.0.38/storage/{wallet}/files")
+deploy/slurm/slurm_proxy.py:892: [slurm_ident] wallet: str, x_slurm_user_token: str | None = Header(None)
+deploy/slurm/slurm_proxy.py:895: [slurm_ident] check_auth(x_slurm_user_token)
+deploy/slurm/slurm_proxy.py:906: [SLURM] @app.delete("/slurm/v0.0.38/storage/{wallet}/files/{file_path:path}")
+deploy/slurm/slurm_proxy.py:908: [slurm_ident] wallet: str, file_path: str, x_slurm_user_token: str | None = Header(None)
+deploy/slurm/slurm_proxy.py:911: [slurm_ident] check_auth(x_slurm_user_token)
+deploy/slurm/slurm_proxy.py:953: [SLURM] @app.delete("/slurm/v0.0.38/storage/{wallet}")
+deploy/slurm/slurm_proxy.py:955: [slurm_ident] wallet: str, x_slurm_user_token: str | None = Header(None)
+deploy/slurm/slurm_proxy.py:958: [slurm_ident] check_auth(x_slurm_user_token)
+deploy/slurm/slurm_proxy.py:972: [SLURM] await run_cmd(["sinfo", "--noheader", "-o", "%P %a %T %D"])
+dev.sh:70: [slurm_ident] # ── 2. Slurm IP sync (best-effort) ───────────────────────────────────
+dev.sh:72: [slurm_ident] SLURM_IP=$(gcloud compute instances describe ouro-slurm \
+dev.sh:76: [slurm_ident] if [ -n "$SLURM_IP" ]; then
+dev.sh:77: [slurm_ident] export SLURMREST_URL="http://${SLURM_IP}:6820"
+dev.sh:78: [slurm_ident] green "Slurm IP synced: $SLURM_IP"
+dev.sh:83: [slurm_ident] sed -i '' "s|^SLURMREST_URL=.*|SLURMREST_URL=$SLURMREST_URL|" .env
+dev.sh:85: [slurm_ident] sed -i "s|^SLURMREST_URL=.*|SLURMREST_URL=$SLURMREST_URL|" .env
+dev.sh:89: [slurm_ident] yellow "Warning: ouro-slurm instance appears stopped. Slurm won't be available."
+dev.sh:92: [slurm_ident] if [ -f .env ] && grep -q '^SLURMREST_URL=.' .env; then
+dev.sh:93: [slurm_ident] yellow "No gcloud CLI — using SLURMREST_URL from .env"
+dev.sh:95: [slurm_ident] yellow "No gcloud CLI and no SLURMREST_URL in .env. Slurm won't be available."
+mcp/src/index.ts:3: [MCP] import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+mcp/src/index.ts:4: [MCP] import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+mcp/src/index.ts:115: [MCP] const server = new McpServer(
+mcp/src/index.ts:153: [hint_d] time_limit_min=3
+mcp/src/index.ts:216: [MCP] server.tool(
+mcp/src/index.ts:384: [hint_b] // Polling fallback (used when SSE is unavailable)
+mcp/src/index.ts:417: [MCP] server.tool(
+mcp/src/index.ts:502: [hint_b] const fallbackRes = await apiFetch(`/api/jobs/${toolParams.job_id}?${fbAuth}`);
+mcp/src/index.ts:503: [hint_b] const fallbackText = await fallbackRes.text();
+mcp/src/index.ts:504: [hint_b] return { content: [{ type: "text", text: fallbackText }] };
+mcp/src/index.ts:510: [hint_b] const fallbackRes = await apiFetch(`/api/jobs/${toolParams.job_id}?${errAuth}`);
+mcp/src/index.ts:511: [hint_b] const fallbackText = await fallbackRes.text();
+mcp/src/index.ts:512: [hint_b] return { content: [{ type: "text", text: fallbackText }] };
+mcp/src/index.ts:524: [MCP] server.tool(
+mcp/src/index.ts:559: [MCP] server.tool(
+mcp/src/index.ts:582: [MCP] server.tool(
+mcp/src/index.ts:606: [MCP] server.tool(

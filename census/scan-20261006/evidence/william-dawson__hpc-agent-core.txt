@@ -1,0 +1,135 @@
+hpc_agent_core/client.py:35: [hint_b] - "lazy":   use the cache if present, else fall back to live and cache
+hpc_agent_core/client.py:64: [MCP] from mcp import ClientSession, StdioServerParameters
+hpc_agent_core/client.py:65: [MCP] from mcp.client.stdio import stdio_client
+hpc_agent_core/client.py:203: [hint_b] structured_content already). For that fallback case, the joined text is
+hpc_agent_core/compute/base.py:120: [SLURM] SlurmBackend already does, via sinfo.
+hpc_agent_core/compute/gridengine.py:7: [slurm_ident] "agent/jobs" (matching SlurmBackend and PLAN.md §3e's visible-directory bias).
+hpc_agent_core/compute/gridengine.py:21: [hint_c] GPU allocation note (from the original, PROBE-CONFIRMED on cell2026): GE's
+hpc_agent_core/compute/gridengine.py:33: [hint_c] integration points above changed. Confirm with a real job after repointing
+hpc_agent_core/compute/gridengine.py:123: [slurm_ident] # SlurmBackend's --chdir, see that comment.
+hpc_agent_core/compute/slurm.py:1: [slurm_ident] """SlurmBackend — config-driven across the dialects seen so far (PLAN.md §3a).
+hpc_agent_core/compute/slurm.py:6: [SLURM] - has_accounting (bool): whether sacct/sacctmgr are available.
+hpc_agent_core/compute/slurm.py:7: [SLURM] * True  (Rikyu, Octopus, RCCS-Cloud): status comes from sacct;
+hpc_agent_core/compute/slurm.py:11: [SLURM] squeue (live jobs) falling back to `scontrol show job` (jobs that just
+hpc_agent_core/compute/slurm.py:12: [slurm_ident] finished — Slurm keeps these for a short time, MinJobAge, after which
+hpc_agent_core/compute/slurm.py:13: [SLURM] they're simply gone; there is no longer-term history without sacct).
+hpc_agent_core/compute/slurm.py:20: [slurm_ident] - nodes_always_explicit (bool | None): whether Slurm derives node count from
+hpc_agent_core/compute/slurm.py:40: [SLURM] recommendations (squeue/scontrol field names, the "no sacct read-back on
+hpc_agent_core/compute/slurm.py:43: [hint_c] confirm this path against a real job on a no-accounting machine before
+hpc_agent_core/compute/slurm.py:48: [slurm_ident] SlurmBackend in the machine's own repo and override just the one method
+hpc_agent_core/compute/slurm.py:57: [slurm_ident] from hpc_agent_core.models import Job, JobSpec, JobState, JobStatus, map_slurm_state
+hpc_agent_core/compute/slurm.py:75: [slurm_ident] state = map_slurm_state(native_state)
+hpc_agent_core/compute/slurm.py:101: [SLURM] """For queued/held jobs, attach the squeue wait reason as status.message.
+hpc_agent_core/compute/slurm.py:103: [SLURM] Only used on the has_accounting=True path — sacct has no wait-reason
+hpc_agent_core/compute/slurm.py:104: [SLURM] field, so this is a follow-up squeue call. The has_accounting=False path
+hpc_agent_core/compute/slurm.py:105: [SLURM] gets the reason "for free" as part of its primary squeue query instead.
+hpc_agent_core/compute/slurm.py:111: [SLURM] output = run_command(f"squeue --jobs={ids} --format='%i|%R' --noheader")
+hpc_agent_core/compute/slurm.py:122: [SLURM] """Parse `squeue --format='{_SQUEUE_FIELDS}'` output (live jobs only —
+hpc_agent_core/compute/slurm.py:123: [SLURM] finished jobs simply disappear from squeue)."""
+hpc_agent_core/compute/slurm.py:131: [slurm_ident] state = map_slurm_state(native_state)
+hpc_agent_core/compute/slurm.py:150: [SLURM,hint_b] """Parse `scontrol show job <id>` — the has_accounting=False fallback for
+hpc_agent_core/compute/slurm.py:151: [SLURM] a job that just left the queue. Returns None if scontrol no longer knows
+hpc_agent_core/compute/slurm.py:153: [SLURM] that there is simply no record without sacct).
+hpc_agent_core/compute/slurm.py:172: [slurm_ident] state=map_slurm_state(native_state),
+hpc_agent_core/compute/slurm.py:185: [slurm_ident] class SlurmBackend(SchedulerBackend):
+hpc_agent_core/compute/slurm.py:186: [slurm_ident] def __init__(self, name: str = "slurm", jobs_dir: str = "agent/jobs",
+hpc_agent_core/compute/slurm.py:200: [slurm_ident] caller sets node_count != 1, letting Slurm derive placement from
+hpc_agent_core/compute/slurm.py:246: [SLURM] f"#SBATCH --job-name={spec.name}",
+hpc_agent_core/compute/slurm.py:247: [SLURM] f"#SBATCH --partition={attr.queue_name}",
+hpc_agent_core/compute/slurm.py:248: [SLURM] f"#SBATCH --time={duration_to_hms(attr.duration)}",
+hpc_agent_core/compute/slurm.py:252: [SLURM] lines.append(f"#SBATCH --gpus={gpus}")
+hpc_agent_core/compute/slurm.py:254: [SLURM] lines.append(f"#SBATCH --gres=gpu:{gpus}")
+hpc_agent_core/compute/slurm.py:257: [SLURM] lines.append(f"#SBATCH --nodes={res.node_count}")
+hpc_agent_core/compute/slurm.py:259: [SLURM] lines.append(f"#SBATCH --ntasks-per-node={res.processes_per_node}")
+hpc_agent_core/compute/slurm.py:261: [SLURM] lines.append(f"#SBATCH --ntasks={res.process_count}")
+hpc_agent_core/compute/slurm.py:263: [SLURM] lines.append(f"#SBATCH --cpus-per-task={res.cpu_cores_per_process}")
+hpc_agent_core/compute/slurm.py:265: [SLURM] lines.append("#SBATCH --exclusive")
+hpc_agent_core/compute/slurm.py:268: [SLURM] lines.append(f"#SBATCH --mem={mb}M")
+hpc_agent_core/compute/slurm.py:270: [SLURM] lines.append(f"#SBATCH --account={attr.account}")
+hpc_agent_core/compute/slurm.py:272: [SLURM] lines.append(f"#SBATCH --reservation={attr.reservation_id}")
+hpc_agent_core/compute/slurm.py:274: [slurm_ident] # Slurm's --chdir is not shell-evaluated, so a literal "~/foo"
+hpc_agent_core/compute/slurm.py:279: [SLURM] lines.append(f"#SBATCH --chdir={norm_path(spec.directory)}")
+hpc_agent_core/compute/slurm.py:281: [SLURM] lines.append(f"#SBATCH --input={spec.stdin_path}")
+hpc_agent_core/compute/slurm.py:283: [SLURM] lines.append(f"#SBATCH --output={spec.stdout_path}")
+hpc_agent_core/compute/slurm.py:285: [SLURM] lines.append(f"#SBATCH --error={spec.stderr_path}")
+hpc_agent_core/compute/slurm.py:287: [SLURM] lines.append(f"#SBATCH --{key}={val}")
+hpc_agent_core/compute/slurm.py:291: [SLURM] """Render a JobSpec as an sbatch script."""
+hpc_agent_core/compute/slurm.py:298: [SLURM] """Write the rendered script on the cluster and sbatch it."""
+hpc_agent_core/compute/slurm.py:303: [SLURM] output = run_command(f"sbatch --parsable {shlex.quote(script_path)}")
+hpc_agent_core/compute/slurm.py:307: [SLURM] raise RuntimeError(f"sbatch failed: {output}")
+hpc_agent_core/compute/slurm.py:310: [hint_b] def _scontrol_fallback(self, job_id: str) -> Job:
+hpc_agent_core/compute/slurm.py:311: [SLURM,hint_b] """scontrol show job <id> — the has_accounting=False fallback for a
+hpc_agent_core/compute/slurm.py:312: [SLURM] job not found live in squeue."""
+hpc_agent_core/compute/slurm.py:313: [SLURM] scontrol_out = run_command(f"scontrol show job {shlex.quote(job_id)}")
+hpc_agent_core/compute/slurm.py:319: [SLURM] message="Not found in squeue or scontrol. This machine has no Slurm "
+hpc_agent_core/compute/slurm.py:320: [SLURM] "accounting, so a job aged out of scontrol's short-lived "
+hpc_agent_core/compute/slurm.py:325: [SLURM] """squeue (live) falling back to scontrol (just-finished), for a
+hpc_agent_core/compute/slurm.py:326: [SLURM] single job_id — used by cancel(). get_statuses() batches the squeue
+hpc_agent_core/compute/slurm.py:329: [SLURM] squeue_out = run_command(f"squeue --jobs={shlex.quote(job_id)} --format='{_SQUEUE_FIELDS}' --noheader")
+hpc_agent_core/compute/slurm.py:331: [SLURM] squeue_out = ""  # squeue can error on an id it no longer knows about
+hpc_agent_core/compute/slurm.py:333: [hint_b] return live[0] if live else self._scontrol_fallback(job_id)
+hpc_agent_core/compute/slurm.py:336: [SLURM] """One batched squeue call for every requested id (live jobs), then
+hpc_agent_core/compute/slurm.py:337: [SLURM] scontrol only for whichever ids weren't found live — cuts SSH
+hpc_agent_core/compute/slurm.py:343: [SLURM] squeue_out = run_command(f"squeue --jobs={ids} --format='{_SQUEUE_FIELDS}' --noheader")
+hpc_agent_core/compute/slurm.py:345: [SLURM] squeue_out = ""  # squeue can error if the whole batch has an id it doesn't know
+hpc_agent_core/compute/slurm.py:347: [hint_b] return [live[jid] if jid in live else self._scontrol_fallback(jid) for jid in job_ids]
+hpc_agent_core/compute/slurm.py:355: [SLURM] f"sacct --jobs={ids} --format={_SACCT_FIELDS} --parsable2 --noheader"
+hpc_agent_core/compute/slurm.py:363: [SLURM] sacct there is no history to look back through, so this degrades to
+hpc_agent_core/compute/slurm.py:368: [SLURM] output = run_command(f"squeue -u $USER --format='{_SQUEUE_FIELDS}' --noheader")
+hpc_agent_core/compute/slurm.py:371: [SLURM] f"sacct --starttime={shlex.quote(since)} --format={_SACCT_FIELDS} "
+hpc_agent_core/compute/slurm.py:377: [SLURM] """scancel, then report the job's state.
+hpc_agent_core/compute/slurm.py:380: [SLURM] squeue/scontrol rather than sacct (which doesn't exist there) —
+hpc_agent_core/compute/slurm.py:382: [SLURM] final state back via sacct on this dialect.
+hpc_agent_core/compute/slurm.py:384: [SLURM] run_command(f"scancel {shlex.quote(job_id)}")
+hpc_agent_core/compute/slurm.py:388: [SLURM] return jobs[0] if jobs else f"scancel sent; job {job_id} not found in sacct"
+hpc_agent_core/compute/slurm.py:391: [SLURM] """Live per-partition node occupancy via `sinfo --summarize`.
+hpc_agent_core/compute/slurm.py:392: [slurm_ident] Generic across every Slurm machine — not specific to any dialect
+hpc_agent_core/compute/slurm.py:394: [SLURM] output = run_command("sinfo --summarize --format='%P|%a|%l|%F'")
+hpc_agent_core/compute/slurm.py:411: [SLURM] """Nodes currently drained/down and why, via `sinfo -R`."""
+hpc_agent_core/compute/slurm.py:412: [SLURM] output = run_command("sinfo -R --format='%N|%T|%E' --noheader")
+hpc_agent_core/config.py:11: [hint_b] default_host="rikyu",             # ssh.host fallback (alias or user@hostname)
+hpc_agent_core/config.py:220: [SLURM] fail immediately (no sbatch/sinfo locally), which is a safe failure
+hpc_agent_core/config.py:224: [hint_c] var to "localhost" was confirmed end to end (run_command executing as a
+hpc_agent_core/config.py:228: [SLURM] a real cluster front-end with real scheduler binaries present (sinfo,
+hpc_agent_core/config.py:229: [hint_c] qstat, ...) — confirm that specifically before telling users to rely on
+hpc_agent_core/config.py:251: [hint_b] RCCS_EMBED_API_KEY (a common fallback across RIKEN R-CCS plugins that
+hpc_agent_core/config.py:264: [hint_b] including zip-safe extraction fallback."""
+hpc_agent_core/docs_server.py:6: [hint_b] automatic fallback to keyword search.
+hpc_agent_core/docs_server.py:16: [MCP] constructs MCPServer(name), and calls build(mcp) below before serve(mcp).
+hpc_agent_core/docs_server.py:20: [MCP] from hpc_agent_core.mcp_server import MCPServer
+hpc_agent_core/docs_server.py:38: [MCP] def build(mcp: MCPServer) -> MCPServer:
+hpc_agent_core/docs_server.py:39: [MCP] """Register the docs-search tools on an existing MCPServer instance."""
+hpc_agent_core/docs_server.py:41: [MCP] @mcp.tool()
+hpc_agent_core/docs_server.py:48: [hint_b] the orientation facts embedded in skills — those are fallback aids,
+hpc_agent_core/docs_server.py:55: [hint_b] If this tool errors or returns no results, fall back to the inline
+hpc_agent_core/docs_server.py:75: [MCP] @mcp.tool()
+hpc_agent_core/docs_server.py:80: [MCP] @mcp.tool()
+hpc_agent_core/doctor.py:17: [SLURM] sys.exit(main(scheduler_probe="sinfo --version", scheduler_name="slurm"))
+hpc_agent_core/doctor.py:80: [slurm_ident] output starts with the scheduler's name (fine for Slurm's
+hpc_agent_core/doctor.py:81: [SLURM] `sinfo --version`), which doesn't fit a scheduler that only offers
+hpc_agent_core/doctor.py:166: [SLURM] def main(scheduler_probe: str = "sinfo --version", scheduler_name: str = "slurm",
+hpc_agent_core/mcp_server.py:3: [MCP] Every machine repo imports MCPServer from here, never from `mcp` directly,
+hpc_agent_core/mcp_server.py:5: [MCP] does. mcp 2.0.0 renamed mcp.server.fastmcp.FastMCP to
+hpc_agent_core/mcp_server.py:6: [MCP] mcp.server.mcpserver.MCPServer with no deprecation window, which broke every
+hpc_agent_core/mcp_server.py:11: [MCP] from mcp.server.mcpserver import MCPServer
+hpc_agent_core/mcp_server.py:13: [MCP] __all__ = ["MCPServer"]
+hpc_agent_core/middleware.py:13: [MCP] - Non-zero exit codes raise RuntimeError so FastMCP surfaces a clean tool
+hpc_agent_core/models.py:34: [slurm_ident] _SLURM_STATE_MAP = {
+hpc_agent_core/models.py:54: [slurm_ident] def map_slurm_state(native: str) -> JobState:
+hpc_agent_core/models.py:55: [SLURM] # sacct reports e.g. "CANCELLED by 12345"
+hpc_agent_core/models.py:56: [slurm_ident] return _SLURM_STATE_MAP.get(native.split()[0].rstrip("+"), JobState.UNKNOWN)
+hpc_agent_core/models.py:90: [slurm_ident] with both a Slurm partition and a Grid Engine partition). Single-scheduler
+hpc_agent_core/models.py:92: [slurm_ident] SLURM = "slurm"
+hpc_agent_core/models.py:132: [slurm_ident] parallel_env: str = Field("smp", description="Grid Engine parallel environment (-pe); ignored by Slurm backends")
+hpc_agent_core/models.py:156: [SLURM] machine's config, e.g. --nv vs --rocm). launcher (e.g. 'srun') is placed
+hpc_agent_core/models.py:167: [SLURM] executable may be a shell line (e.g. 'module load foo && srun ./app').
+hpc_agent_core/models.py:168: [SLURM] launcher, if set, is prepended to executable (e.g. 'srun').
+hpc_agent_core/models.py:185: [SLURM] launcher: str | None = Field(None, description="Launcher prefix, e.g. 'srun' or 'mpirun -np 4'")
+hpc_agent_core/rag/ingest.py:25: [hint_b] the config file, or the shared RCCS_EMBED_API_KEY fallback). Without a key,
+hpc_agent_core/rag/ingest.py:103: [hint_b] # RCCS_EMBED_API_KEY env fallback, which every machine's
+hpc_agent_core/rag/store.py:8: [hint_b] endpoint are available; otherwise queries fall back to BM25 keyword search,
+hpc_agent_core/serving.py:4: [MCP] from hpc_agent_core.mcp_server import MCPServer
+hpc_agent_core/serving.py:7: [MCP] def serve(mcp: MCPServer) -> None:
+hpc_agent_core/testing.py:26: [hint_c] "call", "payload", "job_name", "Summary", "run_tier", "confirm_billing_gate",
+hpc_agent_core/testing.py:77: [hint_c] def confirm_billing_gate(args, *, flag_name: str = "confirm_billing", job_flag: str = "job",
+hpc_agent_core/testing.py:80: [hint_c] message if --job was given without the matching --confirm-billing flag,

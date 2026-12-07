@@ -1,0 +1,600 @@
+chat-extension/scripts/approval-e2e.ts:2: [hint_c] * approval-e2e.ts — drive the real approval handshake against a real proxy.
+chat-extension/scripts/approval-e2e.ts:18: [hint_c] *   3. cd chat-extension && npx tsx scripts/approval-e2e.ts /tmp/some-workspace
+chat-extension/scripts/approval-e2e.ts:25: [hint_c] * @module scripts/approval-e2e
+chat-extension/scripts/approval-e2e.ts:32: [hint_c] import type { ApprovalScope } from "../src/shared/message-protocol";
+chat-extension/scripts/approval-e2e.ts:38: [hint_c] console.error("usage: npx tsx scripts/approval-e2e.ts <workspace-dir>");
+chat-extension/scripts/approval-e2e.ts:49: [hint_c] type Decision = (modalNumber: number, payload: any) => { approved: boolean; scope: ApprovalScope };
+chat-extension/scripts/approval-e2e.ts:51: [hint_c] /** Run one turn, answering every approval modal with `decide`. */
+chat-extension/scripts/approval-e2e.ts:67: [hint_c] await client.approve(payload.request_id, d.approved, d.scope);
+chat-extension/scripts/approval-e2e.ts:93: [hint_c] () => ({ approved: true, scope: "once" }),
+chat-extension/scripts/approval-e2e.ts:96: [hint_c] "an approved write raises one modal and lands on disk",
+chat-extension/scripts/approval-e2e.ts:103: [hint_c] () => ({ approved: false, scope: "once" }),
+chat-extension/scripts/approval-e2e.ts:113: [hint_c] () => ({ approved: true, scope: "turn" }),
+chat-extension/scripts/approval-e2e.ts:121: [hint_c] await client.approve("id-the-proxy-never-issued", true, "once");
+chat-extension/scripts/approval-e2e.ts:122: [hint_c] allPassed = check("an unknown approval id neither throws nor hangs", true, "returned") && allPassed;
+chat-extension/scripts/plan-mode-e2e.ts:5: [hint_c] * proxy forces a tool call until a plan exists, auto-approves the write into
+chat-extension/scripts/plan-mode-e2e.ts:14: [hint_c] * approved a plan and got a summary of it.
+chat-extension/scripts/plan-mode-e2e.ts:63: [hint_c] await client.approve(p.request_id, true, "turn");
+chat-extension/src/extension/chat-session.ts:32: [hint_c] type ToolApprovalRequestPayload,
+chat-extension/src/extension/chat-session.ts:33: [hint_c] type ToolApprovalResponsePayload,
+chat-extension/src/extension/chat-session.ts:34: [hint_c] type ApprovalScope,
+chat-extension/src/extension/chat-session.ts:75: [hint_c] * Pending tool approval promises keyed by request_id. Each resolver takes
+chat-extension/src/extension/chat-session.ts:76: [hint_c] * the full `{approved, scope}` payload — the scope is forwarded to the
+chat-extension/src/extension/chat-session.ts:80: [hint_c] * Approvals the user has been asked about and has not answered yet.
+chat-extension/src/extension/chat-session.ts:86: [hint_c] private readonly pendingApprovals = new Map<
+chat-extension/src/extension/chat-session.ts:89: [hint_c] resolve: (result: { approved: boolean; scope: ApprovalScope }) => void;
+chat-extension/src/extension/chat-session.ts:179: [hint_c] this.bridge.on(ToExtensionType.ToolApprovalResponse, (msg) => {
+chat-extension/src/extension/chat-session.ts:180: [hint_c] const { requestId, approved, scope } = msg.payload as ToolApprovalResponsePayload;
+chat-extension/src/extension/chat-session.ts:181: [hint_c] const pending = this.pendingApprovals.get(requestId);
+chat-extension/src/extension/chat-session.ts:183: [hint_c] this.pendingApprovals.delete(requestId);
+chat-extension/src/extension/chat-session.ts:185: [hint_c] pending.resolve({ approved, scope });
+chat-extension/src/extension/chat-session.ts:269: [hint_c] for (const [, pending] of this.pendingApprovals) {
+chat-extension/src/extension/chat-session.ts:271: [hint_c] pending.resolve({ approved: false, scope: "once" });
+chat-extension/src/extension/chat-session.ts:273: [hint_c] this.pendingApprovals.clear();
+chat-extension/src/extension/chat-session.ts:399: [hint_c] // Custom event: proxy is requesting human approval for a destructive action.
+chat-extension/src/extension/chat-session.ts:401: [hint_c] await this.handleToolApproval(sseEvent.data);
+chat-extension/src/extension/chat-session.ts:405: [hint_c] // Custom event: proxy wrote a plan file — open it as markdown preview.
+chat-extension/src/extension/chat-session.ts:451: [hint_c] * then (on confirmation) switch the agent mode and re-run the turn with the
+chat-extension/src/extension/chat-session.ts:500: [hint_c] * Bridge a tool_request_pending event from the proxy to the webview approval modal.
+chat-extension/src/extension/chat-session.ts:503: [hint_c] * user decides → extension receives ToolApprovalResponse → POST /approve to proxy.
+chat-extension/src/extension/chat-session.ts:506: [hint_c] private async handleToolApproval(dataStr: string): Promise<void> {
+chat-extension/src/extension/chat-session.ts:515: [hint_c] const requestPayload: ToolApprovalRequestPayload = {
+chat-extension/src/extension/chat-session.ts:518: [hint_c] params: payload.params as ToolApprovalRequestPayload["params"],
+chat-extension/src/extension/chat-session.ts:521: [hint_c] this.bridge?.send({ type: ToWebviewType.ToolApprovalRequest, payload: requestPayload });
+chat-extension/src/extension/chat-session.ts:523: [hint_c] const result = await new Promise<{ approved: boolean; scope: ApprovalScope }>((resolve) => {
+chat-extension/src/extension/chat-session.ts:525: [hint_c] if (this.pendingApprovals.has(payload.request_id)) {
+chat-extension/src/extension/chat-session.ts:526: [hint_c] this.pendingApprovals.delete(payload.request_id);
+chat-extension/src/extension/chat-session.ts:527: [hint_c] resolve({ approved: false, scope: "once" });
+chat-extension/src/extension/chat-session.ts:531: [hint_c] this.pendingApprovals.set(payload.request_id, { resolve, timer });
+chat-extension/src/extension/chat-session.ts:534: [hint_c] await this.proxyClient.approve(payload.request_id, result.approved, result.scope);
+chat-extension/src/extension/chat-session.ts:538: [hint_c] * Opens a plan file written by the model as a markdown preview in the VS Code
+chat-extension/src/extension/chat-session.ts:549: [hint_c] // Open rendered preview in the main editor area.
+chat-extension/src/extension/chat-session.ts:550: [hint_c] await vscode.commands.executeCommand("markdown.showPreview", uri);
+chat-extension/src/extension/chat-session.ts:554: [hint_c] `Could not open plan preview for ${payload.path}: ${String(err)}. Open it manually from the file explorer.`,
+chat-extension/src/extension/chat-session.ts:716: [hint_c] // Broadcast back so the input area reflects the confirmed state immediately.
+chat-extension/src/extension/config/extension-config.ts:6: [hint_b] * maxTokensFallback, locale, model info) are fetched from the proxy's
+chat-extension/src/extension/config/extension-config.ts:40: [hint_b] maxTokensFallback: number;
+chat-extension/src/extension/config/extension-config.ts:57: [hint_b] /** Effective max_tokens: proxy model cap → proxy fallback → hard default. */
+chat-extension/src/extension/config/extension-config.ts:133: [hint_b] maxTokens:      remote?.model?.maxTokensCap ?? remote?.maxTokensFallback ?? 4096,
+chat-extension/src/extension/proxy/proxy-client.ts:13: [hint_c] import type { SlashCommand, ApprovalScope } from "../../shared/message-protocol";
+chat-extension/src/extension/proxy/proxy-client.ts:114: [hint_c] * No approval gate — the user explicitly clicked Run.
+chat-extension/src/extension/proxy/proxy-client.ts:174: [hint_c] * Respond to a tool_request_pending approval gate at the proxy.
+chat-extension/src/extension/proxy/proxy-client.ts:175: [hint_c] * Called after the user approves or denies the action in the UI.
+chat-extension/src/extension/proxy/proxy-client.ts:177: [hint_c] * @param scope - `"once"` (default) approves only this action; `"turn"`
+chat-extension/src/extension/proxy/proxy-client.ts:178: [hint_c] *                approves all destructive actions until the turn ends;
+chat-extension/src/extension/proxy/proxy-client.ts:181: [hint_c] async approve(requestId: string, approved: boolean, scope: ApprovalScope = "once"): Promise<void> {
+chat-extension/src/extension/proxy/proxy-client.ts:183: [hint_c] await fetch(`${this.baseUrl}/v1/messages/${requestId}/approve`, {
+chat-extension/src/extension/proxy/proxy-client.ts:186: [hint_c] body: JSON.stringify({ approved, scope }),
+chat-extension/src/extension/proxy/proxy-client.ts:195: [hint_c] * Returns the confirmed mode from the proxy, or undefined if the request fails.
+chat-extension/src/extension/proxy/proxy-manager.ts:37: [hint_b] * The SIGKILL fallback armed by `stop()`.
+chat-extension/src/shared/message-protocol.ts:25: [hint_c] ToolApprovalRequest = "toolApprovalRequest",
+chat-extension/src/shared/message-protocol.ts:44: [hint_c] ToolApprovalResponse = "toolApprovalResponse",
+chat-extension/src/shared/message-protocol.ts:172: [hint_c] // Tool Approval Types
+chat-extension/src/shared/message-protocol.ts:175: [hint_c] /** Sent from extension → webview when the proxy requests approval for a destructive action. */
+chat-extension/src/shared/message-protocol.ts:176: [hint_c] export interface ToolApprovalRequestPayload {
+chat-extension/src/shared/message-protocol.ts:197: [hint_c] * Approval scope chosen by the user when confirming a destructive action.
+chat-extension/src/shared/message-protocol.ts:199: [hint_c] * - `once`  — the default. Approve only this specific action.
+chat-extension/src/shared/message-protocol.ts:200: [hint_c] * - `turn`  — approve all destructive actions until the current turn ends.
+chat-extension/src/shared/message-protocol.ts:203: [hint_c] * - `file`  — approve this action AND any future write/edit on the same path
+chat-extension/src/shared/message-protocol.ts:206: [hint_c] export type ApprovalScope = "once" | "turn" | "file";
+chat-extension/src/shared/message-protocol.ts:208: [hint_c] /** Sent from webview → extension after the user approves or denies a tool action. */
+chat-extension/src/shared/message-protocol.ts:209: [hint_c] export interface ToolApprovalResponsePayload {
+chat-extension/src/shared/message-protocol.ts:211: [hint_c] approved: boolean;
+chat-extension/src/shared/message-protocol.ts:212: [hint_c] scope: ApprovalScope;
+chat-extension/src/shared/message-protocol.ts:283: [hint_c] | ToolApprovalRequestPayload
+chat-extension/src/shared/message-protocol.ts:294: [hint_c] | ToolApprovalResponsePayload
+chat-extension/src/webview-ui/src/app/core/enums/tool-action.enum.ts:1: [hint_c] /** Mirrors the `action` field of `ToolApprovalRequestPayload` (string values must match). */
+chat-extension/src/webview-ui/src/app/core/services/webview-bridge.service.ts:19: [hint_c] type ToolApprovalRequestPayload,
+chat-extension/src/webview-ui/src/app/core/services/webview-bridge.service.ts:174: [hint_c] /** Emits when the proxy requests human approval for a destructive workspace action. */
+chat-extension/src/webview-ui/src/app/core/services/webview-bridge.service.ts:175: [hint_c] onToolApprovalRequest(): Observable<ToolApprovalRequestPayload> {
+chat-extension/src/webview-ui/src/app/core/services/webview-bridge.service.ts:177: [hint_c] filter((msg) => msg.type === ToWebviewType.ToolApprovalRequest),
+chat-extension/src/webview-ui/src/app/core/services/webview-bridge.service.ts:178: [hint_c] map((msg) => msg.payload as ToolApprovalRequestPayload),
+chat-extension/src/webview-ui/src/app/features/chat/chat-container/chat-container.component.ts:7: [hint_c] import { ToolApprovalModalComponent, type ApprovalDecision } from "../tool-approval-modal/tool-approval-modal.component";
+chat-extension/src/webview-ui/src/app/features/chat/chat-container/chat-container.component.ts:27: [hint_c] type ToolApprovalRequestPayload,
+chat-extension/src/webview-ui/src/app/features/chat/chat-container/chat-container.component.ts:28: [hint_c] type ToolApprovalResponsePayload,
+chat-extension/src/webview-ui/src/app/features/chat/chat-container/chat-container.component.ts:51: [hint_c] ToolApprovalModalComponent,
+chat-extension/src/webview-ui/src/app/features/chat/chat-container/chat-container.component.ts:67: [hint_c] pendingApproval      = signal<ToolApprovalRequestPayload | null>(null);
+chat-extension/src/webview-ui/src/app/features/chat/chat-container/chat-container.component.ts:156: [hint_c] this.bridge.onToolApprovalRequest().subscribe((req) => {
+chat-extension/src/webview-ui/src/app/features/chat/chat-container/chat-container.component.ts:157: [hint_c] this.pendingApproval.set(req);
+chat-extension/src/webview-ui/src/app/features/chat/chat-container/chat-container.component.ts:215: [hint_c] onApprovalDecision(decision: ApprovalDecision): void {
+chat-extension/src/webview-ui/src/app/features/chat/chat-container/chat-container.component.ts:216: [hint_c] this.pendingApproval.set(null);
+chat-extension/src/webview-ui/src/app/features/chat/chat-container/chat-container.component.ts:218: [hint_c] type: ToExtensionType.ToolApprovalResponse,
+chat-extension/src/webview-ui/src/app/features/chat/chat-container/chat-container.component.ts:221: [hint_c] approved: decision.approved,
+chat-extension/src/webview-ui/src/app/features/chat/chat-container/chat-container.component.ts:223: [hint_c] } satisfies ToolApprovalResponsePayload,
+chat-extension/src/webview-ui/src/app/features/chat/tool-approval-modal/tool-approval-modal.component.ts:4: [hint_c] import type { ToolApprovalRequestPayload, ApprovalScope } from "@shared/message-protocol";
+chat-extension/src/webview-ui/src/app/features/chat/tool-approval-modal/tool-approval-modal.component.ts:9: [hint_c] export interface ApprovalDecision {
+chat-extension/src/webview-ui/src/app/features/chat/tool-approval-modal/tool-approval-modal.component.ts:11: [hint_c] approved: boolean;
+chat-extension/src/webview-ui/src/app/features/chat/tool-approval-modal/tool-approval-modal.component.ts:12: [hint_c] scope: ApprovalScope;
+chat-extension/src/webview-ui/src/app/features/chat/tool-approval-modal/tool-approval-modal.component.ts:25: [hint_c] * Modal overlay that asks the user to approve or deny a destructive
+chat-extension/src/webview-ui/src/app/features/chat/tool-approval-modal/tool-approval-modal.component.ts:40: [hint_c] selector: "app-tool-approval-modal",
+chat-extension/src/webview-ui/src/app/features/chat/tool-approval-modal/tool-approval-modal.component.ts:43: [hint_c] templateUrl: "./tool-approval-modal.component.html",
+chat-extension/src/webview-ui/src/app/features/chat/tool-approval-modal/tool-approval-modal.component.ts:44: [hint_c] styleUrl: "./tool-approval-modal.component.scss",
+chat-extension/src/webview-ui/src/app/features/chat/tool-approval-modal/tool-approval-modal.component.ts:46: [hint_c] export class ToolApprovalModalComponent {
+chat-extension/src/webview-ui/src/app/features/chat/tool-approval-modal/tool-approval-modal.component.ts:47: [hint_c] @Input() request: ToolApprovalRequestPayload | null = null;
+chat-extension/src/webview-ui/src/app/features/chat/tool-approval-modal/tool-approval-modal.component.ts:48: [hint_c] @Output() decision = new EventEmitter<ApprovalDecision>();
+chat-extension/src/webview-ui/src/app/features/chat/tool-approval-modal/tool-approval-modal.component.ts:66: [hint_c] ? "approval.header.create"
+chat-extension/src/webview-ui/src/app/features/chat/tool-approval-modal/tool-approval-modal.component.ts:67: [hint_c] : "approval.header.modify";
+chat-extension/src/webview-ui/src/app/features/chat/tool-approval-modal/tool-approval-modal.component.ts:68: [hint_c] case ToolAction.Edit:  return "approval.header.edit";
+chat-extension/src/webview-ui/src/app/features/chat/tool-approval-modal/tool-approval-modal.component.ts:69: [hint_c] case ToolAction.Bash:  return "approval.header.runCommand";
+chat-extension/src/webview-ui/src/app/features/chat/tool-approval-modal/tool-approval-modal.component.ts:70: [hint_c] default:               return "approval.header.allow";
+chat-extension/src/webview-ui/src/app/features/chat/tool-approval-modal/tool-approval-modal.component.ts:149: [hint_c] approveOnce(): void {
+chat-extension/src/webview-ui/src/app/features/chat/tool-approval-modal/tool-approval-modal.component.ts:151: [hint_c] this.decision.emit({ requestId: this.request.requestId, approved: true, scope: "once" });
+chat-extension/src/webview-ui/src/app/features/chat/tool-approval-modal/tool-approval-modal.component.ts:155: [hint_c] approveTurn(): void {
+chat-extension/src/webview-ui/src/app/features/chat/tool-approval-modal/tool-approval-modal.component.ts:157: [hint_c] this.decision.emit({ requestId: this.request.requestId, approved: true, scope: "turn" });
+chat-extension/src/webview-ui/src/app/features/chat/tool-approval-modal/tool-approval-modal.component.ts:164: [hint_c] approveFile(): void {
+chat-extension/src/webview-ui/src/app/features/chat/tool-approval-modal/tool-approval-modal.component.ts:166: [hint_c] this.decision.emit({ requestId: this.request.requestId, approved: true, scope: "file" });
+chat-extension/src/webview-ui/src/app/features/chat/tool-approval-modal/tool-approval-modal.component.ts:171: [hint_c] this.decision.emit({ requestId: this.request.requestId, approved: false, scope: "once" });
+chat-extension/src/webview-ui/src/app/shared/components/modal-shell/modal-shell.component.ts:4: [hint_c] * All in-webview modal dialogs (tool approval, plan-mode exit, future prompts)
+chat-extension/test/chatSession.test.ts:2: [hint_c] * chatSession.test.ts — the approval bridge, which is two processes and a
+chat-extension/test/chatSession.test.ts:16: [hint_c] *     approval is decided by the previous click.
+chat-extension/test/chatSession.test.ts:19: [hint_c] * 2026-08-27 (`scripts/approval-e2e.ts`). These tests are what keep it working
+chat-extension/test/chatSession.test.ts:46: [hint_c] // approval, which posts it to the proxy, and that POST has to land on the fake
+chat-extension/test/chatSession.test.ts:50: [hint_c] // cannot leave a session, or its five-minute approval timeout, behind. That is
+chat-extension/test/chatSession.test.ts:60: [hint_c] approvals: { url: string; body: any }[];
+chat-extension/test/chatSession.test.ts:69: [hint_c] * `/approve` endpoint is recorded instead of being sent.
+chat-extension/test/chatSession.test.ts:72: [hint_c] const approvals: { url: string; body: any }[] = [];
+chat-extension/test/chatSession.test.ts:78: [hint_c] if (u.includes("/approve")) {
+chat-extension/test/chatSession.test.ts:79: [hint_c] approvals.push({ url: u, body: JSON.parse(init.body) });
+chat-extension/test/chatSession.test.ts:120: [hint_c] approvals,
+chat-extension/test/chatSession.test.ts:129: [hint_c] wire.toWebview.find((m) => m.type === ToWebviewType.ToolApprovalRequest)?.payload as any;
+chat-extension/test/chatSession.test.ts:135: [hint_c] * and hung CI for half an hour: on a slower machine the approval answer arrived
+chat-extension/test/chatSession.test.ts:159: [hint_c] /** Wait for the approval modal carrying `requestId`, then answer it. */
+chat-extension/test/chatSession.test.ts:163: [hint_c] approved: boolean,
+chat-extension/test/chatSession.test.ts:168: [hint_c] m.type === ToWebviewType.ToolApprovalRequest &&
+chat-extension/test/chatSession.test.ts:172: [hint_c] type: ToExtensionType.ToolApprovalResponse,
+chat-extension/test/chatSession.test.ts:173: [hint_c] payload: { requestId, approved, scope },
+chat-extension/test/chatSession.test.ts:180: [hint_c] *  under test elsewhere: an unanswered approval holds a five-minute timer, and
+chat-extension/test/chatSession.test.ts:189: [hint_c] await until("the answers to reach the proxy", () => wire.approvals.length >= outstanding.length);
+chat-extension/test/chatSession.test.ts:213: [hint_c] await until("the approval modal", () => modalOf(wire) !== undefined);
+chat-extension/test/chatSession.test.ts:216: [hint_c] assert.ok(modal, "no approval modal was raised — the turn would hang to the proxy's timeout");
+chat-extension/test/chatSession.test.ts:229: [hint_c] await until("the approval to be posted", () => wire.approvals.length === 1);
+chat-extension/test/chatSession.test.ts:231: [hint_c] assert.match(wire.approvals[0].url, /\/v1\/messages\/req-1\/approve$/);
+chat-extension/test/chatSession.test.ts:232: [hint_c] assert.equal(wire.approvals[0].body.approved, true);
+chat-extension/test/chatSession.test.ts:244: [hint_c] await until("the approval to be posted", () => wire.approvals.length === 1);
+chat-extension/test/chatSession.test.ts:246: [hint_c] assert.equal(wire.approvals[0].body.scope, "turn");
+chat-extension/test/chatSession.test.ts:256: [hint_c] await until("the denial to be posted", () => wire.approvals.length === 1);
+chat-extension/test/chatSession.test.ts:258: [hint_c] assert.equal(wire.approvals[0].body.approved, false);
+chat-extension/test/chatSession.test.ts:271: [hint_c] type: ToExtensionType.ToolApprovalResponse,
+chat-extension/test/chatSession.test.ts:272: [hint_c] payload: { requestId: "someone-else", approved: true, scope: "once" },
+chat-extension/test/chatSession.test.ts:276: [hint_c] assert.deepEqual(wire.approvals, [], "a stale answer was forwarded");
+chat-extension/test/chatSession.test.ts:286: [hint_c] await until("the approval to be posted", () => wire.approvals.length === 1);
+chat-extension/test/chatSession.test.ts:288: [hint_c] type: ToExtensionType.ToolApprovalResponse,
+chat-extension/test/chatSession.test.ts:289: [hint_c] payload: { requestId: "req-1", approved: true, scope: "once" },
+chat-extension/test/chatSession.test.ts:293: [hint_c] assert.equal(wire.approvals.length, 1);
+chat-extension/test/chatSession.test.ts:298: [hint_c] test("approvals are asked one at a time, in the order the proxy asks", async () => {
+chat-extension/test/chatSession.test.ts:312: [hint_c] wire.toWebview.some((m) => m.type === ToWebviewType.ToolApprovalRequest));
+chat-extension/test/chatSession.test.ts:314: [hint_c] const first = wire.toWebview.filter((m) => m.type === ToWebviewType.ToolApprovalRequest);
+chat-extension/test/chatSession.test.ts:320: [hint_c] wire.toWebview.filter((m) => m.type === ToWebviewType.ToolApprovalRequest).length === 2);
+chat-extension/test/chatSession.test.ts:322: [hint_c] const both = wire.toWebview.filter((m) => m.type === ToWebviewType.ToolApprovalRequest);
+chat-extension/test/chatSession.test.ts:354: [hint_c] await until("the denial to reach the proxy", () => wire.approvals.length === 1);
+chat-extension/test/chatSession.test.ts:356: [hint_c] assert.equal(wire.approvals[0].body.approved, false);
+chat-extension/test/chatSession.test.ts:357: [hint_c] assert.match(wire.approvals[0].url, /\/v1\/messages\/req-1\/approve$/);
+chat-extension/test/proxyClient.test.ts:6: [hint_c] * approved plan reach the model, and `thinking` is what turns reasoning blocks
+chat-extension/test/proxyClient.test.ts:88: [hint_c] // no approval gate, no plan mode. The turn still answers, which is exactly
+chat-extension/test/proxyClient.test.ts:213: [hint_c] // Approval and mode
+chat-extension/test/proxyClient.test.ts:216: [hint_c] test("approve posts the decision to the request's own endpoint", async () => {
+chat-extension/test/proxyClient.test.ts:221: [hint_c] await client().approve("req-123", true, "turn");
+chat-extension/test/proxyClient.test.ts:223: [hint_c] assert.match(calls[0].url, /\/v1\/messages\/req-123\/approve$/);
+chat-extension/test/proxyClient.test.ts:225: [hint_c] assert.deepEqual(JSON.parse(calls[0].init.body), { approved: true, scope: "turn" });
+chat-extension/test/proxyClient.test.ts:228: [hint_c] test("approve defaults to the narrowest scope", async () => {
+chat-extension/test/proxyClient.test.ts:233: [hint_c] await client().approve("req-1", true);
+chat-extension/test/proxyClient.test.ts:238: [hint_c] test("a failed approve does not throw at the caller", async () => {
+chat-extension/test/proxyClient.test.ts:243: [hint_c] await client().approve("req-1", true, "once");
+chat-extension/test/proxyClient.test.ts:246: [hint_c] test("setAgentMode returns the mode the proxy confirms, not the one asked for", async () => {
+chat-extension/test/proxyManager.test.ts:210: [hint_b] // stop() arms a five-second SIGKILL fallback. Once the child is gone that
+chat-extension/test/stubs/vscode.ts:62: [hint_b] return { get: (_key: string, fallback?: unknown) => fallback, update() { return Promise.resolve(); } };
+claude_code/src/QueryEngine.ts:37: [MCP] import type { MCPServerConnection } from './services/mcp/types.js'
+claude_code/src/QueryEngine.ts:134: [MCP] mcpClients: MCPServerConnection[]
+claude_code/src/QueryEngine.ts:144: [hint_b] fallbackModel?: string
+claude_code/src/QueryEngine.ts:227: [hint_b] fallbackModel,
+claude_code/src/QueryEngine.ts:668: [hint_b] // out, lastIndexOf returns -1 and we include everything (safe fallback).
+claude_code/src/QueryEngine.ts:682: [hint_b] fallbackModel,
+claude_code/src/QueryEngine.ts:1206: [hint_b] fallbackModel,
+claude_code/src/QueryEngine.ts:1225: [MCP] mcpClients: MCPServerConnection[]
+claude_code/src/QueryEngine.ts:1235: [hint_b] fallbackModel?: string
+claude_code/src/QueryEngine.ts:1263: [hint_b] fallbackModel,
+claude_code/src/Tool.ts:8: [MCP] } from '@modelcontextprotocol/sdk/types.js'
+claude_code/src/Tool.ts:25: [MCP] MCPServerConnection,
+claude_code/src/Tool.ts:166: [MCP] mcpClients: MCPServerConnection[]
+claude_code/src/Tool.ts:190: [hint_b] * fall back to setAppState.
+claude_code/src/Tool.ts:246: [hint_b] agentType?: string // Subagent type name. For the main thread's --agent type, hooks fall back to getMainThreadAgentType().
+claude_code/src/Tool.ts:247: [hint_c] /** When true, canUseTool must always be called even when hooks auto-approve.
+claude_code/src/Tool.ts:281: [hint_b] *  fallback-to-prompting threshold is never reached. Mutable — the
+claude_code/src/Tool.ts:459: [hint_c] * When exceeded, the result is saved to a file and Claude receives a preview
+claude_code/src/Tool.ts:544: [hint_b] * @returns Activity description string, or null to fall back to tool name
+claude_code/src/Tool.ts:637: [hint_b] * Optional. When omitted, falls back to <FallbackToolUseRejectedMessage />.
+claude_code/src/Tool.ts:655: [hint_b] * Optional. When omitted, falls back to <FallbackToolUseErrorMessage />.
+claude_code/src/Tool.ts:671: [hint_b] * @returns React node to render, or null to fall back to individual rendering
+claude_code/src/Tool.ts:676: [hint_b] * @returns React node to render, or null to fall back to individual rendering
+claude_code/src/bootstrap/state.ts:82: [hint_c] questionPreviewFormat: 'markdown' | 'html' | undefined
+claude_code/src/bootstrap/state.ts:223: [hint_d] // evaluation so mid-session overage flips don't change the cache_control
+claude_code/src/bootstrap/state.ts:239: [hint_c] // when >1h since last API call (confirmed cache miss — no cache-hit
+claude_code/src/bootstrap/state.ts:307: [hint_c] questionPreviewFormat: undefined,
+claude_code/src/bootstrap/state.ts:552: [hint_d] STATE.totalAPIDuration = 0
+claude_code/src/bootstrap/state.ts:866: [hint_d] STATE.totalAPIDuration = 0
+claude_code/src/bootstrap/state.ts:868: [hint_d] STATE.totalToolDuration = 0
+claude_code/src/bootstrap/state.ts:1120: [hint_c] export function getQuestionPreviewFormat(): 'markdown' | 'html' | undefined {
+claude_code/src/bootstrap/state.ts:1121: [hint_c] return STATE.questionPreviewFormat
+claude_code/src/bootstrap/state.ts:1124: [hint_c] export function setQuestionPreviewFormat(format: 'markdown' | 'html'): void {
+claude_code/src/bootstrap/state.ts:1125: [hint_c] STATE.questionPreviewFormat = format
+claude_code/src/bootstrap/state.ts:1742: [hint_d] * fresh conversation gets fresh header evaluation.
+claude_code/src/bridge/bridgeEnabled.ts:158: [hint_b] * loaded yet, the default '0.0.0' means the check passes — a safe fallback.
+claude_code/src/bridge/bridgeMain.ts:1160: [hint_b] // titled so the first-user-message fallback doesn't overwrite it.
+claude_code/src/bridge/bridgeMain.ts:1953: [hint_d] const TITLE_MAX_LEN = 80
+claude_code/src/bridge/bridgeMain.ts:2313: [hint_b] // fresh creation on env-mismatch fallback).
+claude_code/src/bridge/bridgeMain.ts:2471: [hint_b] // Cleared on env mismatch so we gracefully fall back to a new session.
+claude_code/src/bridge/bridgeMain.ts:2596: [hint_b] // Use the repo name from the parsed owner/repo, or fall back to the dir basename
+claude_code/src/bridge/createSession.ts:101: [hint_b] // Fallback: try parseGitHubRepository for owner/repo format
+claude_code/src/bridge/envLessBridgeConfig.ts:60: [hint_b] // Floors reject the whole object on violation (fall back to DEFAULT) rather
+claude_code/src/bridge/initReplBridge.ts:255: [hint_b] // The slug fallback (e.g. "remote-control-graceful-unicorn") makes
+claude_code/src/bridge/initReplBridge.ts:408: [hint_b] // env-coupled and not yet implemented here — fall back to env-based when set
+claude_code/src/bridge/initReplBridge.ts:547: [hint_d] const TITLE_MAX_LEN = 50
+claude_code/src/bridge/jwtUtils.ts:54: [hint_b] /** Fallback refresh interval when the new token's expiry is unknown. */
+claude_code/src/bridge/jwtUtils.ts:55: [hint_b] const FALLBACK_REFRESH_INTERVAL_MS = 30 * 60 * 1000 // 30 minutes
+claude_code/src/bridge/jwtUtils.ts:222: [hint_b] FALLBACK_REFRESH_INTERVAL_MS,
+claude_code/src/bridge/jwtUtils.ts:228: [hint_b] `[${label}:token] Scheduled follow-up refresh for sessionId=${sessionId} in ${formatDuration(FALLBACK_REFRESH_INTERVAL_MS)}`,
+claude_code/src/bridge/remoteBridgeCore.ts:109: [hint_b] * sessions don't stay at the generic fallback. The caller owns the
+claude_code/src/bridge/remoteBridgeCore.ts:264: [hint_b] // unbounded fallback. Defense-in-depth; mirrors replBridge.ts.
+claude_code/src/bridge/replBridge.ts:550: [hint_d] let v2Generation = 0
+claude_code/src/bridge/replBridge.ts:597: [hint_b] *   2. Fresh session fallback: if the backend returns a different env ID
+claude_code/src/bridge/replBridge.ts:1449: [hint_b] // fallback if the reconnect budget is exhausted (10 min).
+claude_code/src/bridge/sessionRunner.ts:31: [hint_c] * The bridge forwards this to the server so the user can approve/deny.
+claude_code/src/bridge/sessionRunner.ts:148: [hint_c] `[bridge:activity] sessionId=${sessionId} tool_use name=${name} ${inputPreview(input)}`,
+claude_code/src/bridge/sessionRunner.ts:236: [hint_c] /** Build a short preview of tool input for debug logging. */
+claude_code/src/bridge/sessionRunner.ts:237: [hint_c] function inputPreview(input: Record<string, unknown>): string {
+claude_code/src/cli/handlers/auth.ts:71: [hint_b] // Fallback to token exchange account data when profile endpoint fails
+claude_code/src/cli/handlers/auth.ts:147: [MCP] '(e.g. "user:inference" or "user:profile user:inference user:sessions:claude_code user:mcp_servers").\n',
+claude_code/src/cli/handlers/autoMode.ts:53: [hint_c] 'tool calls should be auto-approved or require user confirmation. Users can ' +
+claude_code/src/cli/handlers/autoMode.ts:56: [hint_c] '- **allow**: Actions the classifier should auto-approve\n' +
+claude_code/src/cli/handlers/autoMode.ts:57: [hint_c] '- **soft_deny**: Actions the classifier should block (require user confirmation)\n' +
+claude_code/src/cli/handlers/plugins.ts:45: [MCP] import { loadPluginMcpServers } from '../../utils/plugins/mcpPluginIntegration.js'
+claude_code/src/cli/handlers/plugins.ts:208: [MCP] mcpServers?: Record<string, unknown>
+claude_code/src/cli/handlers/plugins.ts:228: [MCP] let mcpServers: Record<string, unknown> | undefined
+claude_code/src/cli/handlers/plugins.ts:233: [MCP] loadedPlugin.mcpServers ||
+claude_code/src/cli/handlers/plugins.ts:234: [MCP] (await loadPluginMcpServers(loadedPlugin))
+claude_code/src/cli/handlers/plugins.ts:236: [MCP] mcpServers = servers
+claude_code/src/cli/handlers/plugins.ts:249: [MCP] mcpServers,
+claude_code/src/cli/handlers/plugins.ts:258: [hint_b] // The e.plugin fallback catches the dirName≠manifestName case:
+claude_code/src/cli/handlers/plugins.ts:264: [MCP] const servers = p.mcpServers || (await loadPluginMcpServers(p))
+claude_code/src/cli/handlers/plugins.ts:276: [MCP] mcpServers:
+claude_code/src/cli/handlers/plugins.ts:407: [hint_b] // Same dirName≠manifestName fallback as the JSON path above — error
+claude_code/src/cli/print.ts:74: [MCP] MCPServerConnection,
+claude_code/src/cli/print.ts:76: [MCP] ScopedMcpServerConfig,
+claude_code/src/cli/print.ts:117: [MCP] McpServerConfigForProcessTransport,
+claude_code/src/cli/print.ts:118: [MCP] McpServerStatus,
+claude_code/src/cli/print.ts:152: [hint_b] import { buildSideQuestionFallbackParams } from 'src/utils/queryContext.js'
+claude_code/src/cli/print.ts:224: [MCP] reconnectMcpServerImpl,
+claude_code/src/cli/print.ts:227: [MCP] filterMcpServersByPolicy,
+claude_code/src/cli/print.ts:229: [MCP] isMcpServerDisabled,
+claude_code/src/cli/print.ts:230: [MCP] setMcpServerEnabled,
+claude_code/src/cli/print.ts:244: [MCP] } from '@modelcontextprotocol/sdk/types.js'
+claude_code/src/cli/print.ts:343: [hint_c] isShutdownApproved,
+claude_code/src/cli/print.ts:384: [hint_c] 2. Wait for shutdown approvals
+claude_code/src/cli/print.ts:479: [hint_b] fallbackModel: string | undefined
+claude_code/src/cli/print.ts:535: [hint_b] // SleepTool passes isEnabled() filtering. This fallback covers the case
+claude_code/src/cli/print.ts:564: [hint_b] // Without this, the disk cache is empty and all flags fall back to defaults.
+claude_code/src/cli/print.ts:796: [MCP] const allowedMcpTools = filterToolsByDenyRules(
+claude_code/src/cli/print.ts:800: [MCP] let filteredTools = [...tools, ...allowedMcpTools]
+claude_code/src/cli/print.ts:978: [MCP] mcpClients: MCPServerConnection[],
+claude_code/src/cli/print.ts:999: [hint_b] fallbackModel: string | undefined
+claude_code/src/cli/print.ts:1250: [MCP] let sdkClients: MCPServerConnection[] = []
+claude_code/src/cli/print.ts:1263: [MCP] function registerElicitationHandlers(clients: MCPServerConnection[]): void {
+claude_code/src/cli/print.ts:1367: [hint_c] message: `MCP server "${serverName}" confirmed elicitation ${elicitationId} complete`,
+claude_code/src/cli/print.ts:1373: [MCP] mcp_server_name: serverName,
+claude_code/src/cli/print.ts:1548: [MCP] function applyMcpServerChanges(
+claude_code/src/cli/print.ts:1549: [MCP] servers: Record<string, McpServerConfigForProcessTransport>,
+claude_code/src/cli/print.ts:1610: [MCP] // Build McpServerStatus[] for control responses. Shared by mcp_status and
+claude_code/src/cli/print.ts:1612: [MCP] function buildMcpServerStatuses(): McpServerStatus[] {
+claude_code/src/cli/print.ts:1615: [MCP] const allMcpTools = uniqBy(
+claude_code/src/cli/print.ts:1657: [MCP] ? filterToolsByServer(allMcpTools, connection.name).map(tool => ({
+claude_code/src/cli/print.ts:1703: [MCP] // NOTE: Nested function required - needs closure access to applyMcpServerChanges and updateSdkMcp
+claude_code/src/cli/print.ts:1789: [MCP] // so applyMcpServerChanges' diff doesn't close their transports.
+claude_code/src/cli/print.ts:1790: [MCP] // Nested: needs closure access to sdkMcpConfigs, applyMcpServerChanges,
+claude_code/src/cli/print.ts:1794: [MCP] const supportedConfigs: Record<string, McpServerConfigForProcessTransport> =
+claude_code/src/cli/print.ts:1814: [MCP] await applyMcpServerChanges(supportedConfigs)
+claude_code/src/cli/print.ts:2165: [hint_b] fallbackModel: options.fallbackModel,
+claude_code/src/cli/print.ts:2543: [hint_c] // Process shutdown_approved messages - remove teammates from team file
+claude_code/src/cli/print.ts:2547: [hint_c] const shutdownApproval = isShutdownApproved(m.text)
+claude_code/src/cli/print.ts:2548: [hint_c] if (shutdownApproval && teamName) {
+claude_code/src/cli/print.ts:2549: [hint_c] const teammateToRemove = shutdownApproval.from
+claude_code/src/cli/print.ts:2551: [hint_c] `[print.ts] Processing shutdown_approved from ${teammateToRemove}`,
+claude_code/src/cli/print.ts:2867: [MCP] message.request.sdkMcpServers &&
+claude_code/src/cli/print.ts:2868: [MCP] message.request.sdkMcpServers.length > 0
+claude_code/src/cli/print.ts:2870: [MCP] for (const serverName of message.request.sdkMcpServers) {
+claude_code/src/cli/print.ts:2959: [MCP] mcpServers: buildMcpServerStatuses(),
+claude_code/src/cli/print.ts:3001: [hint_c] message.request.dry_run ?? false,
+claude_code/src/cli/print.ts:3003: [hint_c] if (result.canRewind || message.request.dry_run) {
+claude_code/src/cli/print.ts:3039: [hint_b] // fallback (for Windows mtime bumps without content change)
+claude_code/src/cli/print.ts:3056: [MCP] const { response, sdkServersChanged } = await applyMcpServerChanges(
+claude_code/src/cli/print.ts:3127: [MCP] mcpServers: buildMcpServerStatuses(),
+claude_code/src/cli/print.ts:3138: [MCP] // operations below. SDK-injected servers (query({mcpServers:{...}}))
+claude_code/src/cli/print.ts:3140: [MCP] // toggleMcpServer/reconnect returned "Server not found" even though
+claude_code/src/cli/print.ts:3153: [MCP] const result = await reconnectMcpServerImpl(serverName, config)
+claude_code/src/cli/print.ts:3225: [MCP] // Disabling: persist + disconnect (matches TUI toggleMcpServer behavior)
+claude_code/src/cli/print.ts:3226: [MCP] setMcpServerEnabled(serverName, false)
+claude_code/src/cli/print.ts:3257: [MCP] setMcpServerEnabled(serverName, true)
+claude_code/src/cli/print.ts:3258: [MCP] const result = await reconnectMcpServerImpl(serverName, config)
+claude_code/src/cli/print.ts:3382: [MCP] if (isMcpServerDisabled(serverName)) {
+claude_code/src/cli/print.ts:3392: [MCP] const result = await reconnectMcpServerImpl(
+claude_code/src/cli/print.ts:3669: [MCP] const result = await reconnectMcpServerImpl(serverName, config)
+claude_code/src/cli/print.ts:3824: [hint_b] // Fallback (resume before first turn completes — no snapshot yet):
+claude_code/src/cli/print.ts:3825: [hint_b] // rebuild from scratch. buildSideQuestionFallbackParams mirrors
+claude_code/src/cli/print.ts:3849: [hint_b] : await buildSideQuestionFallbackParams({
+claude_code/src/cli/print.ts:4266: [MCP] // getMcpTools() was empty (before per-server connects populated appState).
+claude_code/src/cli/print.ts:4270: [MCP] getMcpTools: () => Tool[],
+claude_code/src/cli/print.ts:4307: [MCP] const mcpTools = getMcpTools()
+claude_code/src/cli/print.ts:4308: [MCP] const permissionPromptTool = mcpTools.find(t =>
+claude_code/src/cli/print.ts:4312: [MCP] const error = `Error: MCP tool ${permissionPromptToolName} (passed via --permission-prompt-tool) not found. Available MCP tools: ${mcpTools.map(t => t.name).join(', ') || 'none'}`
+claude_code/src/cli/print.ts:4424: [hint_b] // concatenate — fall back to prependUserMessage here.
+claude_code/src/cli/print.ts:4524: [hint_c] dryRun: boolean,
+claude_code/src/cli/print.ts:4536: [hint_c] if (dryRun) {
+claude_code/src/cli/print.ts:4658: [hint_c] * tool approval, that's IDE-side plumbing against its own pending-map. (Also
+claude_code/src/cli/print.ts:4665: [MCP] connectionPool: readonly MCPServerConnection[],
+claude_code/src/cli/print.ts:4787: [MCP] connection: MCPServerConnection,
+claude_code/src/cli/print.ts:5307: [MCP] clients: MCPServerConnection[]
+claude_code/src/cli/print.ts:5309: [MCP] configs: Record<string, ScopedMcpServerConfig>
+claude_code/src/cli/print.ts:5317: [MCP] config: McpServerConfigForProcessTransport,
+claude_code/src/cli/print.ts:5318: [MCP] ): ScopedMcpServerConfig {
+claude_code/src/cli/print.ts:5319: [MCP] // McpServerConfigForProcessTransport is a subset of McpServerConfig
+claude_code/src/cli/print.ts:5321: [MCP] // Adding scope makes it a valid ScopedMcpServerConfig
+claude_code/src/cli/print.ts:5322: [MCP] return { ...config, scope: 'dynamic' } as ScopedMcpServerConfig
+claude_code/src/cli/print.ts:5330: [MCP] clients: MCPServerConnection[]
+claude_code/src/cli/print.ts:5348: [MCP] * Applies enterprise allowedMcpServers/deniedMcpServers policy — same filter as
+claude_code/src/cli/print.ts:5349: [MCP] * --mcp-config (see filterMcpServersByPolicy call in main.tsx). Without this,
+claude_code/src/cli/print.ts:5350: [MCP] * SDK V2 Query.setMcpServers() was a second policy bypass vector. Blocked servers
+claude_code/src/cli/print.ts:5354: [MCP] servers: Record<string, McpServerConfigForProcessTransport>,
+claude_code/src/cli/print.ts:5362: [MCP] // CLI never spawns/connects for them — see filterMcpServersByPolicy jsdoc).
+claude_code/src/cli/print.ts:5364: [MCP] const { allowed: allowedServers, blocked } = filterMcpServersByPolicy(servers)
+claude_code/src/cli/print.ts:5368: [MCP] 'Blocked by enterprise policy (allowedMcpServers/deniedMcpServers)'
+claude_code/src/cli/print.ts:5373: [MCP] const processServers: Record<string, McpServerConfigForProcessTransport> = {}
+claude_code/src/cli/print.ts:5413: [MCP] const pendingClient: MCPServerConnection = {
+claude_code/src/cli/print.ts:5424: [MCP] const processResult = await reconcileMcpServers(
+claude_code/src/cli/print.ts:5450: [MCP] export async function reconcileMcpServers(
+claude_code/src/cli/print.ts:5451: [MCP] desiredConfigs: Record<string, McpServerConfigForProcessTransport>,
+claude_code/src/cli/print.ts:5543: [MCP] const newConfigs: Record<string, ScopedMcpServerConfig> = {}
+claude_code/src/cli/structuredIO.ts:5: [MCP] } from '@modelcontextprotocol/sdk/types.js'
+claude_code/src/cli/structuredIO.ts:576: [hint_d] // Start the hook evaluation (runs in background)
+claude_code/src/cli/structuredIO.ts:707: [MCP] mcp_server_name: serverName,
+claude_code/src/cli/transports/HybridTransport.ts:177: [hint_b] // Grace period for queued writes — fallback. replBridge teardown now
+claude_code/src/cli/transports/WebSocketTransport.ts:581: [hint_c] const lastConfirmedIndex = messages.findIndex(
+claude_code/src/cli/transports/WebSocketTransport.ts:584: [hint_c] if (lastConfirmedIndex >= 0) {
+claude_code/src/cli/transports/WebSocketTransport.ts:585: [hint_c] // Server confirmed messages up to lastConfirmedIndex — evict them
+claude_code/src/cli/transports/WebSocketTransport.ts:586: [hint_c] startIndex = lastConfirmedIndex + 1
+claude_code/src/cli/transports/WebSocketTransport.ts:587: [hint_c] // Rebuild the buffer with only unconfirmed messages
+claude_code/src/cli/transports/WebSocketTransport.ts:595: [hint_c] `WebSocketTransport: Evicted ${startIndex} confirmed messages, ${remaining.length} remaining`,
+claude_code/src/cli/transports/WebSocketTransport.ts:599: [hint_c] 'cli_websocket_evicted_confirmed_messages',
+claude_code/src/cli/transports/WebSocketTransport.ts:631: [hint_c] // the server confirms receipt on the next reconnection. This prevents
+claude_code/src/cli/transports/WebSocketTransport.ts:719: [hint_c] // round-trip to confirm (ws.ping() on a dead socket returns
+claude_code/src/cli/transports/ccrClient.ts:450: [hint_b] * 1. Take worker_epoch from the argument, or fall back to
+claude_code/src/cli/transports/ccrClient.ts:826: [hint_c] * when the caller needs delivery confirmation — close() abandons the
+claude_code/src/cli/update.ts:260: [hint_b] // Fallback to existing JS/npm-based update logic
+claude_code/src/cli/update.ts:335: [hint_b] // Fallback to detection if we can't determine installation type
+claude_code/src/commands.ts:33: [MCP] import mcp from './commands/mcp/index.js'
+claude_code/src/commands.ts:543: [MCP] * model-invocable, loaded from MCP). These live outside getCommands() so
+claude_code/src/commands/branch/branch.ts:99: [hint_c] // tool_result blocks were replaced with previews by the per-message budget.
+claude_code/src/commands/branch/branch.ts:283: [hint_b] // Fallback if resume not available
+claude_code/src/commands/clear/caches.ts:72: [hint_c] // classifier approvals, speculative checks, and — for main-thread compacts — memory
+claude_code/src/commands/commit-push-pr.ts:32: [hint_b] // Use provided PR attribution or fall back to default
+claude_code/src/commands/commit-push-pr.ts:48: [hint_c] 5. After creating/updating the PR, check if the user's CLAUDE.md mentions posting to Slack channels. If it does, use ToolSearch to search for "slack send message" tools. If ToolSearch finds a Slack tool, ask the user if 
+claude_code/src/commands/compact/compact.ts:96: [hint_b] // Fall back to traditional compaction
+claude_code/src/commands/context/context-noninteractive.ts:98: [MCP] mcpTools,
+claude_code/src/commands/context/context-noninteractive.ts:192: [MCP] if (mcpTools.length > 0) {
+claude_code/src/commands/context/context-noninteractive.ts:196: [MCP] for (const tool of mcpTools) {
+claude_code/src/commands/createMovedToPluginCommand.ts:14: [hint_b] * this parameter and the fallback logic can be removed.
+claude_code/src/commands/init-verifiers.ts:108: [hint_c] Based on the areas detected in Phase 1, you may need to create multiple verifiers. For each distinct area, use the AskUserQuestion tool to confirm:
+claude_code/src/commands/init-verifiers.ts:158: [hint_c] - **Post-login indicator**: How to confirm login succeeded?
+claude_code/src/commands/init-verifiers.ts:207: [hint_c] If verification fails because this skill's instructions are outdated (dev server command/port/ready-signal changed, etc.) — not because the feature under test is broken — or if the user corrects you mid-run, use AskUserQ
+claude_code/src/commands/init-verifiers.ts:248: [hint_c] ## Phase 5: Confirm Creation
+claude_code/src/commands/init.ts:81: [hint_c] **Show the proposal via AskUserQuestion's \`preview\` field, not as a separate text message** — the dialog overlays your output, so preceding text is hidden. The \`preview\` field renders markdown in a side-panel (like p
+claude_code/src/commands/init.ts:84: [hint_c] - Each option gets a \`preview\` with the full proposal as markdown. The "Looks good — proceed" option's preview shows everything; per-item-drop options' previews show what remains after that drop.
+claude_code/src/commands/init.ts:85: [hint_c] - **Keep previews compact — the preview box truncates with no scrolling.** One line per item, no blank lines between items, no header. Example preview content:
+claude_code/src/commands/init.ts:150: [hint_c] If Phase 2 found multiple git worktrees and the user confirmed they use sibling/external worktrees (not nested inside the main repo): the upward file walk won't find a single CLAUDE.local.md from all worktrees. Write the
+claude_code/src/commands/init.ts:194: [hint_b] - **Proposal-sourced hooks** (if user chose "Skills + hooks" or "Hooks only"): Consume \`hook\` entries from the Phase 3 preference queue. If Phase 2 found a formatter and the queue has no formatting hook, offer format-o
+claude_code/src/commands/init.ts:196: [hint_b] For each hook preference (from the queue or the formatter fallback):
+claude_code/src/commands/insights.ts:893: [MCP] mcpTools: [],
+claude_code/src/commands/insights.ts:1036: [MCP] mcpTools: [],
+claude_code/src/commands/insights.ts:1587: [MCP] mcpTools: [],
+claude_code/src/commands/insights.ts:1746: [hint_c] 3. **Quick wins to try** - Specific Claude Code features they could try from the examples below, or a workflow technique if you think it's really compelling. (Avoid stuff like "Ask Claude to confirm before taking actions
+claude_code/src/commands/insights.ts:3094: [hint_b] // Upload failed - fall back to local file and show upload command
+claude_code/src/commands/keybindings/keybindings.ts:16: [hint_c] 'Keybinding customization is not enabled. This feature is currently in preview.',
+claude_code/src/commands/reload-plugins/index.ts:13: [MCP] // (commands, agents, plugins, mcpServers) for UI updates.
+claude_code/src/commands/reload-plugins/reload-plugins.ts:19: [hint_b] // by design (stale-cache fallback on fetch failure). Interactive
+claude_code/src/commands/rename/generateSessionName.ts:42: [MCP] mcpTools: [],
+claude_code/src/commands/review/reviewRemote.ts:33: [hint_c] // One-time session flag: once the user confirms overage billing via the
+claude_code/src/commands/review/reviewRemote.ts:36: [hint_c] let sessionOverageConfirmed = false
+claude_code/src/commands/review/reviewRemote.ts:38: [hint_c] export function confirmOverage(): void {
+claude_code/src/commands/review/reviewRemote.ts:39: [hint_c] sessionOverageConfirmed = true
+claude_code/src/commands/review/reviewRemote.ts:46: [hint_c] | { kind: 'needs-confirm' }
+claude_code/src/commands/review/reviewRemote.ts:79: [hint_b] // let it through, same rationale as the quota fallback above.
+claude_code/src/commands/review/reviewRemote.ts:104: [hint_c] if (!sessionOverageConfirmed) {
+claude_code/src/commands/review/reviewRemote.ts:106: [hint_c] return { kind: 'needs-confirm' }
+claude_code/src/commands/review/reviewRemote.ts:181: [hint_b] const posInt = (v: unknown, fallback: number, max?: number): number => {
+claude_code/src/commands/review/reviewRemote.ts:182: [hint_b] if (typeof v !== 'number' || !Number.isFinite(v)) return fallback
+claude_code/src/commands/review/reviewRemote.ts:184: [hint_b] if (n <= 0) return fallback
+claude_code/src/commands/review/reviewRemote.ts:185: [hint_b] return max !== undefined && n > max ? fallback : n
+claude_code/src/commands/review/reviewRemote.ts:191: [hint_c] BUGHUNTER_DRY_RUN: '1',
+claude_code/src/commands/sandbox-toggle/index.ts:28: [hint_b] // Add unsandboxed fallback status
+claude_code/src/commands/sandbox-toggle/index.ts:29: [hint_b] statusText += allowUnsandboxed ? ', fallback allowed' : ''
+claude_code/src/components/CustomSelect/use-multi-select-state.ts:174: [MCP] // and the deleted ui/useMultiSelectState.ts — without this, MCPServerDesktopImportDialog
+claude_code/src/components/CustomSelect/use-select-navigation.ts:600: [hint_b] // Fall back to first option if focused value doesn't exist
+claude_code/src/components/PromptInput/inputPaste.ts:5: [hint_c] const PREVIEW_LENGTH = 1000 // Characters to show at start and end
+claude_code/src/components/PromptInput/inputPaste.ts:33: [hint_c] const startLength = Math.floor(PREVIEW_LENGTH / 2)
+claude_code/src/components/PromptInput/inputPaste.ts:34: [hint_c] const endLength = Math.floor(PREVIEW_LENGTH / 2)
+claude_code/src/components/PromptInput/usePromptInputPlaceholder.ts:22: [hint_d] const NUM_TIMES_QUEUE_HINT_SHOWN = 3
+claude_code/src/components/PromptInput/useSwarmBanner.ts:150: [hint_b] fallback: keyof Theme = 'cyan_FOR_SUBAGENTS_ONLY',
+claude_code/src/components/PromptInput/useSwarmBanner.ts:154: [hint_b] : fallback
+claude_code/src/components/Spinner/useStalledAnimation.ts:32: [hint_d] timeSinceLastToken = 0
+claude_code/src/components/agents/generateAgent.ts:48: [hint_b] - Clear escalation or fallback strategies
+claude_code/src/components/agents/generateAgent.ts:163: [MCP] mcpTools: [],
+claude_code/src/components/agents/types.ts:21: [hint_c] | ({ mode: 'delete-confirm' } & WithAgent & WithPreviousMode)
+claude_code/src/components/mcp/index.ts:7: [MCP] export { MCPToolDetailView } from './MCPToolDetailView.js'
+claude_code/src/components/mcp/index.ts:8: [MCP] export { MCPToolListView } from './MCPToolListView.js'
+claude_code/src/components/mcp/index.ts:9: [MCP] export type { AgentMcpServerInfo, MCPViewState, ServerInfo } from './types.js'
+claude_code/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:11: [hint_c] import type { ToolUseConfirm } from '../PermissionRequest.js'
+claude_code/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:31: [hint_c] toolUseConfirm: ToolUseConfirm
+claude_code/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:57: [hint_c] toolUseConfirm,
+claude_code/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:92: [hint_c] messageId: toolUseConfirm.assistantMessage.message.id,
+claude_code/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:94: [hint_c] toolUseConfirm,
+claude_code/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:103: [hint_c] // Override the input in toolUseConfirm to pass the parsed input
+claude_code/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:104: [hint_c] const originalOnAllow = toolUseConfirm.onAllow
+claude_code/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:105: [hint_c] toolUseConfirm.onAllow = (
+claude_code/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:128: [hint_c] toolUseConfirm,
+claude_code/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:138: [hint_c] // Handler for confirm:cycleMode - select accept-session option
+claude_code/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:142: [hint_c] const parsedInput = parseInput(toolUseConfirm.input)
+claude_code/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:145: [hint_c] }, [options, parseInput, toolUseConfirm.input, onChange])
+claude_code/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:149: [hint_c] { 'confirm:cycleMode': handleCycleMode },
+claude_code/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:150: [hint_c] { context: 'Confirmation' },
+claude_code/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:173: [hint_c] toolUseConfirm.tool.name,
+claude_code/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:175: [hint_c] isMcp: toolUseConfirm.tool.isMcp ?? false,
+claude_code/src/components/permissions/FilePermissionDialog/useFilePermissionDialog.ts:198: [hint_c] [yesInputMode, noInputMode, toolUseConfirm],
+claude_code/src/components/permissions/FilePermissionDialog/usePermissionHandler.ts:19: [hint_c] import type { ToolUseConfirm } from '../PermissionRequest.js'
+claude_code/src/components/permissions/FilePermissionDialog/usePermissionHandler.ts:47: [hint_c] toolUseConfirm: ToolUseConfirm
+claude_code/src/components/permissions/FilePermissionDialog/usePermissionHandler.ts:67: [hint_c] const { messageId, toolUseConfirm, onDone, completionType, languageName } =
+claude_code/src/components/permissions/FilePermissionDialog/usePermissionHandler.ts:75: [hint_c] toolUseConfirm.tool.name,
+claude_code/src/components/permissions/FilePermissionDialog/usePermissionHandler.ts:77: [hint_c] isMcp: toolUseConfirm.tool.isMcp ?? false,
+claude_code/src/components/permissions/FilePermissionDialog/usePermissionHandler.ts:84: [hint_c] toolUseConfirm.onAllow(toolUseConfirm.input, [], options?.feedback)
+claude_code/src/components/permissions/FilePermissionDialog/usePermissionHandler.ts:94: [hint_c] toolUseConfirm,
+claude_code/src/components/permissions/FilePermissionDialog/usePermissionHandler.ts:127: [hint_c] toolUseConfirm.onAllow(toolUseConfirm.input, suggestions)
+claude_code/src/components/permissions/FilePermissionDialog/usePermissionHandler.ts:138: [hint_c] toolUseConfirm.onAllow(toolUseConfirm.input, suggestions)
+claude_code/src/components/permissions/FilePermissionDialog/usePermissionHandler.ts:147: [hint_c] toolUseConfirm,
+claude_code/src/components/permissions/FilePermissionDialog/usePermissionHandler.ts:165: [hint_c] toolUseConfirm.tool.name,
+claude_code/src/components/permissions/FilePermissionDialog/usePermissionHandler.ts:167: [hint_c] isMcp: toolUseConfirm.tool.isMcp ?? false,
+claude_code/src/components/permissions/FilePermissionDialog/usePermissionHandler.ts:175: [hint_c] toolUseConfirm.onReject(options?.feedback)
+claude_code/src/components/permissions/hooks.ts:20: [hint_c] import type { ToolUseConfirm } from '../../components/permissions/PermissionRequest.js'
+claude_code/src/components/permissions/hooks.ts:102: [hint_c] toolUseConfirm: ToolUseConfirm,
+claude_code/src/components/permissions/hooks.ts:106: [hint_c] // Guard against effect re-firing if toolUseConfirm's object reference
+claude_code/src/components/permissions/hooks.ts:117: [hint_c] if (loggedToolUseID.current === toolUseConfirm.toolUseID) {
+claude_code/src/components/permissions/hooks.ts:120: [hint_c] loggedToolUseID.current = toolUseConfirm.toolUseID
+claude_code/src/components/permissions/hooks.ts:133: [hint_c] messageID: toolUseConfirm.assistantMessage.message
+claude_code/src/components/permissions/hooks.ts:135: [hint_c] toolName: sanitizeToolNameForAnalytics(toolUseConfirm.tool.name),
+claude_code/src/components/permissions/hooks.ts:136: [hint_c] isMcp: toolUseConfirm.tool.isMcp ?? false,
+claude_code/src/components/permissions/hooks.ts:137: [hint_c] decisionReasonType: toolUseConfirm.permissionResult.decisionReason
+claude_code/src/components/permissions/hooks.ts:143: [hint_c] const permissionResult = toolUseConfirm.permissionResult
+claude_code/src/components/permissions/hooks.ts:145: [hint_c] toolUseConfirm.tool.name === BashTool.name &&
+claude_code/src/components/permissions/hooks.ts:151: [hint_c] messageID: toolUseConfirm.assistantMessage.message
+claude_code/src/components/permissions/hooks.ts:153: [hint_c] toolName: sanitizeToolNameForAnalytics(toolUseConfirm.tool.name),
+claude_code/src/components/permissions/hooks.ts:154: [hint_c] isMcp: toolUseConfirm.tool.isMcp ?? false,
+claude_code/src/components/permissions/hooks.ts:170: [hint_c] const parsedInput = BashTool.inputSchema.safeParse(toolUseConfirm.input)
+claude_code/src/components/permissions/hooks.ts:172: [hint_c] toolUseConfirm.tool.name === BashTool.name &&
+claude_code/src/components/permissions/hooks.ts:173: [hint_c] toolUseConfirm.permissionResult.behavior === 'ask' &&
+claude_code/src/components/permissions/hooks.ts:188: [hint_c] toolUseConfirm.input,
+claude_code/src/components/permissions/hooks.ts:190: [hint_c] decisionReasonType: toolUseConfirm.permissionResult.decisionReason
+claude_code/src/components/permissions/hooks.ts:193: [hint_c] toolUseConfirm.permissionResult.decisionReason,
+claude_code/src/components/permissions/hooks.ts:204: [hint_c] message_id: toolUseConfirm.assistantMessage.message.id,
+claude_code/src/components/permissions/hooks.ts:208: [hint_c] }, [toolUseConfirm, unaryEvent, setAppState])
+claude_code/src/components/permissions/useShellPermissionFeedback.ts:8: [hint_c] import type { ToolUseConfirm } from './PermissionRequest.js'
+claude_code/src/components/permissions/useShellPermissionFeedback.ts:17: [hint_c] toolUseConfirm,
+claude_code/src/components/permissions/useShellPermissionFeedback.ts:22: [hint_c] toolUseConfirm: ToolUseConfirm
+claude_code/src/components/permissions/useShellPermissionFeedback.ts:53: [hint_c] toolUseConfirm.onUserInteraction()
+claude_code/src/components/permissions/useShellPermissionFeedback.ts:56: [hint_c] toolUseConfirm.tool.name,
+claude_code/src/components/permissions/useShellPermissionFeedback.ts:58: [hint_c] isMcp: toolUseConfirm.tool.isMcp ?? false,
+claude_code/src/components/permissions/useShellPermissionFeedback.ts:103: [hint_c] toolUseConfirm,
+claude_code/src/components/permissions/useShellPermissionFeedback.ts:109: [hint_c] toolUseConfirm.onReject(trimmedFeedback)
+claude_code/src/components/permissions/useShellPermissionFeedback.ts:111: [hint_c] toolUseConfirm.onReject()
+claude_code/src/components/permissions/useShellPermissionFeedback.ts:122: [hint_c] toolUseConfirm.onUserInteraction()
+claude_code/src/components/permissions/utils.ts:3: [hint_c] import type { ToolUseConfirm } from './PermissionRequest.js'
+claude_code/src/components/permissions/utils.ts:11: [hint_c] }: ToolUseConfirm,
+claude_code/src/constants/cyberRiskInstruction.ts:19: [hint_d] *   2. Ensure proper evaluation of the changes
+claude_code/src/constants/cyberRiskInstruction.ts:20: [hint_c] *   3. Get explicit approval before merging
+claude_code/src/constants/oauth.ts:49: [MCP] 'user:mcp_servers',
+claude_code/src/constants/oauth.ts:198: [hint_c] // Allow overriding all OAuth URLs to point to an approved FedStart deployment.
+claude_code/src/constants/oauth.ts:205: [hint_c] 'CLAUDE_CODE_CUSTOM_OAUTH_URL is not an approved endpoint.',
+claude_code/src/constants/prompts.ts:30: [MCP] MCPServerConnection,
+claude_code/src/constants/prompts.ts:31: [MCP] ConnectedMCPServer,
+claude_code/src/constants/prompts.ts:161: [MCP] mcpClients: MCPServerConnection[] | undefined,
+claude_code/src/constants/prompts.ts:189: [hint_c] `Tools are executed in a user-selected permission mode. When you attempt to call a tool that is not automatically allowed by the user's permission mode or permission settings, the user will be prompted so that they can a
+claude_code/src/constants/prompts.ts:202: [hint_b] `Don't add error handling, fallbacks, or validation for scenarios that can't happen. Trust internal code and framework guarantees. Only validate at system boundaries (user input, external APIs). Don't use feature flags o
+claude_code/src/constants/prompts.ts:240: [hint_c] `Report outcomes faithfully: if tests fail, say so with the relevant output; if you did not run a verification step, say that rather than implying it succeeded. Never claim "all tests pass" when output shows failures, ne
+claude_code/src/constants/prompts.ts:258: [hint_c] Carefully consider the reversibility and blast radius of actions. Generally you can freely take local, reversible actions like editing files or running tests. But for actions that are hard to reverse, affect shared syste
+claude_code/src/constants/prompts.ts:260: [hint_c] Examples of the kind of risky actions that warrant user confirmation:
+claude_code/src/constants/prompts.ts:301: [hint_b] `Reserve using the ${BASH_TOOL_NAME} exclusively for system commands and terminal operations that require shell execution. If you are unsure and there is a relevant dedicated tool, default to using the dedicated tool and
+claude_code/src/constants/prompts.ts:394: [hint_c] ? `The contract: when non-trivial implementation happens on your turn, independent adversarial verification must happen before you report completion \u2014 regardless of who did the implementing (you directly, a fork you
+claude_code/src/constants/prompts.ts:448: [MCP] mcpClients?: MCPServerConnection[],
+claude_code/src/constants/prompts.ts:579: [MCP] function getMcpInstructions(mcpClients: MCPServerConnection[]): string | null {
+claude_code/src/constants/prompts.ts:581: [MCP] (client): client is ConnectedMCPServer => client.type === 'connected',
+claude_code/src/constants/prompts.ts:894: [hint_c] Act on your best judgment rather than asking for confirmation.
+claude_code/src/constants/system.ts:67: [hint_c] * server verifies this token to confirm the request came from a real Claude
+claude_code/src/constants/systemPromptSections.ts:63: [hint_d] * evaluation of AFK/fast-mode/cache-editing headers.
+claude_code/src/constants/toolLimits.ts:8: [hint_c] * a preview with the file path instead of the full content.
+claude_code/src/constants/toolLimits.ts:28: [hint_d] export const BYTES_PER_TOKEN = 4
+claude_code/src/constants/toolLimits.ts:39: [hint_c] * are persisted to disk and replaced with previews until under budget.
+claude_code/src/constants/tools.ts:99: [MCP] * - MCPTool: TBD
+claude_code/src/coordinator/coordinatorMode.ts:187: [hint_c] Found the bug — null pointer in confirmTokenExists in validate.ts. I'll fix it.
+claude_code/src/coordinator/coordinatorMode.ts:222: [hint_c] Verification means **proving the code works**, not confirming it exists. A verifier that rubber-stamps weak work undermines everything.
+claude_code/src/coordinator/coordinatorMode.ts:333: [hint_c] - For verification: "Prove the code works, don't just confirm it exists"
+claude_code/src/entrypoints/agentSdkTypes.ts:15: [MCP] } from '@modelcontextprotocol/sdk/types.js'
+claude_code/src/entrypoints/agentSdkTypes.ts:59: [MCP] SdkMcpToolDefinition,
+claude_code/src/entrypoints/agentSdkTypes.ts:86: [MCP] ): SdkMcpToolDefinition<Schema> {
+claude_code/src/entrypoints/agentSdkTypes.ts:90: [MCP] type CreateSdkMcpServerOptions = {
+claude_code/src/entrypoints/agentSdkTypes.ts:94: [MCP] tools?: Array<SdkMcpToolDefinition<any>>
+claude_code/src/entrypoints/agentSdkTypes.ts:103: [MCP] export function createSdkMcpServer(
+claude_code/src/entrypoints/agentSdkTypes.ts:104: [MCP] _options: CreateSdkMcpServerOptions,
+claude_code/src/entrypoints/agentSdkTypes.ts:359: [hint_c] * Format missed one-shot tasks into a prompt that asks the model to confirm
+claude_code/src/entrypoints/mcp.ts:1: [MCP] import { Server } from '@modelcontextprotocol/sdk/server/index.js'
+claude_code/src/entrypoints/mcp.ts:2: [MCP] import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
+claude_code/src/entrypoints/mcp.ts:9: [MCP] } from '@modelcontextprotocol/sdk/types.js'
+claude_code/src/entrypoints/mcp.ts:35: [MCP] export async function startMCPServer(
+claude_code/src/entrypoints/sdk/controlSchemas.ts:19: [MCP] McpServerConfigForProcessTransportSchema,
+claude_code/src/entrypoints/sdk/controlSchemas.ts:20: [MCP] McpServerStatusSchema,
+claude_code/src/entrypoints/sdk/controlSchemas.ts:36: [MCP] // JSONRPCMessage from @modelcontextprotocol/sdk - treat as unknown
+claude_code/src/entrypoints/sdk/controlSchemas.ts:64: [MCP] sdkMcpServers: z.array(z.string()).optional(),
+claude_code/src/entrypoints/sdk/controlSchemas.ts:168: [MCP] mcpServers: z.array(McpServerStatusSchema()),
+claude_code/src/entrypoints/sdk/controlSchemas.ts:222: [MCP] mcpTools: z.array(
+claude_code/src/entrypoints/sdk/controlSchemas.ts:313: [hint_c] dry_run: z.boolean().optional(),
+claude_code/src/entrypoints/sdk/controlSchemas.ts:388: [MCP] servers: z.record(z.string(), McpServerConfigForProcessTransportSchema()),
+claude_code/src/entrypoints/sdk/controlSchemas.ts:427: [MCP] mcpServers: z.array(McpServerStatusSchema()),
+claude_code/src/entrypoints/sdk/controlSchemas.ts:526: [MCP] mcp_server_name: z.string(),
+claude_code/src/entrypoints/sdk/coreSchemas.ts:142: [MCP] export const McpServerConfigForProcessTransportSchema = lazySchema(() =>
+claude_code/src/entrypoints/sdk/coreSchemas.ts:160: [MCP] export const McpServerStatusConfigSchema = lazySchema(() =>
+claude_code/src/entrypoints/sdk/coreSchemas.ts:162: [MCP] McpServerConfigForProcessTransportSchema(),
+claude_code/src/entrypoints/sdk/coreSchemas.ts:167: [MCP] export const McpServerStatusSchema = lazySchema(() =>
+claude_code/src/entrypoints/sdk/coreSchemas.ts:185: [MCP] config: McpServerStatusConfigSchema()
+claude_code/src/entrypoints/sdk/coreSchemas.ts:216: [hint_c] "@internal Server capabilities (available when connected). experimental['claude/channel'] is only present if the server's plugin is on the approved channels allowlist — use its presence to decide whether to show an Enabl
+claude_code/src/entrypoints/sdk/coreSchemas.ts:235: [MCP] .describe('Result of a setMcpServers operation.'),
+claude_code/src/entrypoints/sdk/coreSchemas.ts:346: [hint_c] "'dontAsk' - Don't prompt for permissions, deny if not pre-approved.",
+claude_code/src/entrypoints/sdk/coreSchemas.ts:632: [MCP] mcp_server_name: z.string(),
+claude_code/src/entrypoints/sdk/coreSchemas.ts:650: [MCP] mcp_server_name: z.string(),
+claude_code/src/entrypoints/sdk/coreSchemas.ts:850: [MCP] updatedMCPToolOutput: z.unknown().optional(),
+claude_code/src/entrypoints/sdk/coreSchemas.ts:912: [hint_c] decision: z.enum(['approve', 'block']).optional(),
+claude_code/src/entrypoints/sdk/coreSchemas.ts:1103: [MCP] export const AgentMcpServerSpecSchema = lazySchema(() =>
+claude_code/src/entrypoints/sdk/coreSchemas.ts:1106: [MCP] z.record(z.string(), McpServerConfigForProcessTransportSchema()),
+claude_code/src/entrypoints/sdk/coreSchemas.ts:1133: [MCP] mcpServers: z.array(AgentMcpServerSpecSchema()).optional(),
+claude_code/src/entrypoints/sdk/coreSchemas.ts:1285: [hint_b] 'ISO timestamp when the message was created on the originating process. Older emitters omit it; consumers should fall back to receive time.',
+claude_code/src/entrypoints/sdk/coreSchemas.ts:1467: [MCP] mcp_servers: z.array(
+claude_code/src/entrypoints/sdk/coreSchemas.ts:1784: [MCP] mcp_server_name: z.string(),
+claude_code/src/entrypoints/sdk/coreSchemas.ts:1790: [hint_c] 'Emitted when an MCP server confirms that a URL-mode elicitation is complete.',
+claude_code/src/hooks/fileSuggestions.ts:48: [hint_d] let cacheGeneration = 0
+claude_code/src/hooks/fileSuggestions.ts:457: [hint_b] * Gets project files using git ls-files (fast) or ripgrep (fallback)
+claude_code/src/hooks/fileSuggestions.ts:476: [hint_b] // Fall back to ripgrep
+claude_code/src/hooks/fileSuggestions.ts:520: [hint_b] * Uses git ls-files for git repos (fast) or ripgrep as fallback
+claude_code/src/hooks/fileSuggestions.ts:528: [hint_b] // Check project settings first, then fall back to global config
+claude_code/src/hooks/toolPermission/PermissionContext.ts:8: [hint_c] import type { ToolUseConfirm } from '../../components/permissions/PermissionRequest.js'
+claude_code/src/hooks/toolPermission/PermissionContext.ts:14: [hint_c] import { awaitClassifierAutoApproval } from '../../tools/BashTool/bashPermissions.js'
+claude_code/src/hooks/toolPermission/PermissionContext.ts:23: [hint_c] import { setClassifierApproval } from '../../utils/classifierApprovals.js'
+claude_code/src/hooks/toolPermission/PermissionContext.ts:45: [hint_c] type PermissionApprovalSource =
+claude_code/src/hooks/toolPermission/PermissionContext.ts:58: [hint_c] push(item: ToolUseConfirm): void
+claude_code/src/hooks/toolPermission/PermissionContext.ts:60: [hint_c] update(toolUseID: string, patch: Partial<ToolUseConfirm>): void
+claude_code/src/hooks/toolPermission/PermissionContext.ts:183: [hint_c] const classifierDecision = await awaitClassifierAutoApproval(
+claude_code/src/hooks/toolPermission/PermissionContext.ts:199: [hint_c] setClassifierApproval(toolUseID, matchedRule)
+claude_code/src/hooks/toolPermission/PermissionContext.ts:337: [hint_c] pushToQueue(item: ToolUseConfirm) {
+claude_code/src/hooks/toolPermission/PermissionContext.ts:343: [hint_c] updateQueueItem(patch: Partial<ToolUseConfirm>) {
+claude_code/src/hooks/toolPermission/PermissionContext.ts:354: [hint_c] * This is the bridge between React's `setToolUseConfirmQueue` and the
+claude_code/src/hooks/toolPermission/PermissionContext.ts:358: [hint_c] setToolUseConfirmQueue: React.Dispatch<
+claude_code/src/hooks/toolPermission/PermissionContext.ts:359: [hint_c] React.SetStateAction<ToolUseConfirm[]>
+claude_code/src/hooks/toolPermission/PermissionContext.ts:363: [hint_c] push(item: ToolUseConfirm) {
+claude_code/src/hooks/toolPermission/PermissionContext.ts:364: [hint_c] setToolUseConfirmQueue(queue => [...queue, item])
+claude_code/src/hooks/toolPermission/PermissionContext.ts:367: [hint_c] setToolUseConfirmQueue(queue =>
+claude_code/src/hooks/toolPermission/PermissionContext.ts:371: [hint_c] update(toolUseID: string, patch: Partial<ToolUseConfirm>) {
+claude_code/src/hooks/toolPermission/PermissionContext.ts:372: [hint_c] setToolUseConfirmQueue(queue =>
+claude_code/src/hooks/toolPermission/PermissionContext.ts:384: [hint_c] PermissionApprovalSource,
+claude_code/src/hooks/toolPermission/handlers/interactiveHandler.ts:17: [hint_c] truncateForPreview,
+claude_code/src/hooks/toolPermission/handlers/interactiveHandler.ts:23: [hint_c] setClassifierApproval,
+claude_code/src/hooks/toolPermission/handlers/interactiveHandler.ts:25: [hint_c] setYoloClassifierApproval,
+claude_code/src/hooks/toolPermission/handlers/interactiveHandler.ts:26: [hint_c] } from '../../../utils/classifierApprovals.js'
+claude_code/src/hooks/toolPermission/handlers/interactiveHandler.ts:46: [hint_c] * Pushes a ToolUseConfirm entry to the confirm queue with callbacks:
+claude_code/src/hooks/toolPermission/handlers/interactiveHandler.ts:111: [hint_c] // Hide the classifier indicator since auto-approve is no longer possible
+claude_code/src/hooks/toolPermission/handlers/interactiveHandler.ts:243: [hint_c] // so generic remote approval degrades gracefully instead of throwing.
+claude_code/src/hooks/toolPermission/handlers/interactiveHandler.ts:338: [hint_c] input_preview: truncateForPreview(displayInput),
+claude_code/src/hooks/toolPermission/handlers/interactiveHandler.ts:469: [hint_c] // Show auto-approved transition with dimmed options
+claude_code/src/hooks/toolPermission/handlers/interactiveHandler.ts:473: [hint_c] classifierAutoApproved: true,
+claude_code/src/hooks/toolPermission/handlers/interactiveHandler.ts:483: [hint_c] setYoloClassifierApproval(ctx.toolUseID, decisionReason.reason)

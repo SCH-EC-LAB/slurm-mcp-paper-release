@@ -1,0 +1,600 @@
+.claude/workflows/resolve-backend-issue.js:3: [slurm_ident] description: 'Resolve a datamonkey-js-server GitHub issue: investigate, fix on v3 (master) + v2 (release/2.6.x), verify end-to-end on the real SLURM/MPI cluster, and open PRs. Pass the issue number as args.',
+.claude/workflows/resolve-backend-issue.js:9: [SLURM,hint_c] { title: 'Verify', detail: 'run the real HyPhy analysis end-to-end via srun/clush on shared storage; adversarially confirm' },
+.claude/workflows/resolve-backend-issue.js:19: [hint_c] //                (`release/2.7.x` also exists — the newer v2 line; confirm target)
+.claude/workflows/resolve-backend-issue.js:23: [slurm_ident] //       * /tmp is NOT shared across nodes. All MPI/SLURM job I/O must live on
+.claude/workflows/resolve-backend-issue.js:27: [SLURM] //         zsh eats it unquoted) and `srun --partition=datamonkey --mpi=pmix`.
+.claude/workflows/resolve-backend-issue.js:175: [SLURM] - For MPI runs: srun --partition=datamonkey --mpi=pmix ; for a fast single check,
+.claude/workflows/resolve-backend-issue.js:179: [hint_c] Run it, confirm it produces a VALID result JSON (non-empty, parseable, expected keys),
+.claude/workflows/resolve-backend-issue.js:180: [hint_c] and confirm the previously-failing case now succeeds. Clean up any scratch files/jobs
+app/absrel/absrel.sh:57: [SLURM] # per-site overrides in app/cluster-env.local.sh (gitignored). sbatch/qsub run a
+app/absrel/absrel.sh:60: [slurm_ident] elif [ -n "$SLURM_SUBMIT_DIR" ]; then DM_APP_DIR="$SLURM_SUBMIT_DIR/../.."
+app/absrel/absrel.sh:65: [slurm_ident] echo "Error: cluster-env: $DM_APP_DIR/cluster-env.sh not found (cwd='$cwd' SLURM_SUBMIT_DIR='$SLURM_SUBMIT_DIR' PBS_O_WORKDIR='$PBS_O_WORKDIR')" >&2
+app/absrel/absrel.sh:101: [hint_b] echo "Using fallback HYPHY: $HYPHY"
+app/absrel/absrel.sh:112: [slurm_ident] if [ -n "$SLURM_JOB_ID" ]; then
+app/absrel/absrel.sh:113: [slurm_ident] echo "Running under SLURM with job ID: $SLURM_JOB_ID"
+app/absrel/absrel.sh:114: [slurm_ident] MPI_TYPE="${slurm_mpi_type:-pmix}"
+app/absrel/absrel.sh:117: [slurm_ident] echo "Running without SLURM, using local execution"
+app/absrel/absrel.sh:122: [slurm_ident] echo "SLURM_JOB_ID: $SLURM_JOB_ID"
+app/absrel/absrel.sh:123: [slurm_ident] echo "slurm_mpi_type: $slurm_mpi_type"
+app/absrel/absrel.sh:134: [slurm_ident] if [ -n "$SLURM_JOB_ID" ]; then
+app/absrel/absrel.sh:135: [SLURM] # Using SLURM srun with dedicated arguments
+app/absrel/absrel.sh:136: [hint_b] # Try the non-MPI version as a fallback since we're having library issues with MPI
+app/absrel/absrel.sh:137: [hint_b] echo "Running HYPHY in non-MPI mode as a fallback due to library issues..."
+app/absrel/absrel.sh:149: [SLURM] echo "srun --mpi=$MPI_TYPE -n $PROCS /usr/bin/env LD_LIBRARY_PATH=$MPI_LIB_PATH:\$LD_LIBRARY_PATH $HYPHY LIBPATH=$HYPHY_PATH $ABSREL --alignment $FN --tree $TREE_FN --code $GENETIC_CODE --branches $BRANCHES --multiple-hi
+app/absrel/absrel.sh:150: [SLURM] srun --mpi=$MPI_TYPE -n $PROCS /usr/bin/env LD_LIBRARY_PATH="$MPI_LIB_PATH:$LD_LIBRARY_PATH" $HYPHY LIBPATH=$HYPHY_PATH $ABSREL --alignment $FN --tree $TREE_FN --code $GENETIC_CODE --branches $BRANCHES --multiple-hits $M
+app/axomeme/axomeme.sh:4: [SLURM] # no srun, no lmod: AxoMEME is a neural surrogate for MEME and the runner
+app/axomeme/axomeme.sh:5: [slurm_ident] # (lib/axomeme/cli.js) is a single-process node program, so SLURM and local
+app/axomeme/axomeme.sh:10: [SLURM] # Under SLURM these keys arrive as ENVIRONMENT VARIABLES via the sbatch
+app/axomeme/axomeme.sh:77: [slurm_ident] echo "SLURM_JOB_ID: $SLURM_JOB_ID"
+app/axomeme/descriptor.js:8: [slurm_ident] * (SLURM submission, status/progress/results files, redis publishing) is the
+app/axomeme/descriptor.js:13: [slurm_ident] * descriptor.type ("axomeme"). setTorqueParameters derives the SLURM err/out
+app/axomeme/descriptor.js:16: [slurm_ident] * from a path SLURM never wrote).
+app/axomeme/descriptor.js:25: [slurm_ident] // reference_sequence value is interpolated into the comma-joined SLURM
+app/bgm/bgm.sh:69: [SLURM] # per-site overrides in app/cluster-env.local.sh (gitignored). sbatch/qsub run a
+app/bgm/bgm.sh:72: [slurm_ident] elif [ -n "$SLURM_SUBMIT_DIR" ]; then DM_APP_DIR="$SLURM_SUBMIT_DIR/../.."
+app/bgm/bgm.sh:77: [slurm_ident] echo "Error: cluster-env: $DM_APP_DIR/cluster-env.sh not found (cwd='$cwd' SLURM_SUBMIT_DIR='$SLURM_SUBMIT_DIR' PBS_O_WORKDIR='$PBS_O_WORKDIR')" >&2
+app/bgm/bgm.sh:123: [hint_b] echo "Using fallback HYPHY: $HYPHY"
+app/bgm/bgm.sh:135: [slurm_ident] if [ -n "$SLURM_JOB_ID" ]; then
+app/bgm/bgm.sh:136: [slurm_ident] echo "Running under SLURM with job ID: $SLURM_JOB_ID"
+app/bgm/bgm.sh:137: [slurm_ident] MPI_TYPE="${slurm_mpi_type:-pmix}"
+app/bgm/bgm.sh:140: [slurm_ident] echo "Running without SLURM, using local execution"
+app/bgm/bgm.sh:145: [slurm_ident] echo "SLURM_JOB_ID: $SLURM_JOB_ID"
+app/bgm/bgm.sh:146: [slurm_ident] echo "slurm_mpi_type: $slurm_mpi_type"
+app/bgm/bgm.sh:161: [slurm_ident] if [ -n "$SLURM_JOB_ID" ]; then
+app/bgm/bgm.sh:162: [SLURM] # Using SLURM srun with dedicated arguments
+app/bgm/bgm.sh:163: [hint_b] # Try the non-MPI version as a fallback since we're having library issues with MPI
+app/bgm/bgm.sh:164: [hint_b] echo "Running HYPHY in non-MPI mode as a fallback due to library issues..."
+app/bgm/bgm.sh:187: [SLURM] echo "srun --mpi=$MPI_TYPE -n $PROCS /usr/bin/env LD_LIBRARY_PATH=$MPI_LIB_PATH:\$LD_LIBRARY_PATH $HYPHY LIBPATH=$HYPHY_PATH $BGM --branches \"$BRANCHES\" --code $GENETIC_CODE --baseline_model $SUBSTITUTION_MODEL --type 
+app/bgm/bgm.sh:188: [SLURM] printf '\n\n\n\n\n\n' | srun --mpi=$MPI_TYPE -n $PROCS /usr/bin/env LD_LIBRARY_PATH="$MPI_LIB_PATH:$LD_LIBRARY_PATH" $HYPHY LIBPATH=$HYPHY_PATH $BGM --branches "$BRANCHES" --code $GENETIC_CODE --baseline_model $SUBSTITUT
+app/bgm/bgm.sh:191: [SLURM] echo "srun --mpi=$MPI_TYPE -n $PROCS /usr/bin/env LD_LIBRARY_PATH=$MPI_LIB_PATH:\$LD_LIBRARY_PATH $HYPHY LIBPATH=$HYPHY_PATH $BGM --branches \"$BRANCHES\" --code $GENETIC_CODE --type $DATATYPE --alignment $FN --tree $TRE
+app/bgm/bgm.sh:192: [SLURM] printf '\n\n\n\n\n\n' | srun --mpi=$MPI_TYPE -n $PROCS /usr/bin/env LD_LIBRARY_PATH="$MPI_LIB_PATH:$LD_LIBRARY_PATH" $HYPHY LIBPATH=$HYPHY_PATH $BGM --branches "$BRANCHES" --code $GENETIC_CODE --type $DATATYPE --alignmen
+app/bgm/descriptor.js:99: [hint_c] tree_preview: cleanTree
+app/bstill/bstill.sh:58: [SLURM] # per-site overrides in app/cluster-env.local.sh (gitignored). sbatch/qsub run a
+app/bstill/bstill.sh:61: [slurm_ident] elif [ -n "$SLURM_SUBMIT_DIR" ]; then DM_APP_DIR="$SLURM_SUBMIT_DIR/../.."
+app/bstill/bstill.sh:66: [slurm_ident] echo "Error: cluster-env: $DM_APP_DIR/cluster-env.sh not found (cwd='$cwd' SLURM_SUBMIT_DIR='$SLURM_SUBMIT_DIR' PBS_O_WORKDIR='$PBS_O_WORKDIR')" >&2
+app/bstill/bstill.sh:100: [hint_b] echo "Using fallback HYPHY: $HYPHY"
+app/bstill/bstill.sh:112: [slurm_ident] echo "SLURM_JOB_ID: $SLURM_JOB_ID"
+app/bstill/bstill.sh:124: [slurm_ident] if [ -n "$SLURM_JOB_ID" ]; then
+app/bstill/bstill.sh:125: [slurm_ident] echo "Running under SLURM with job ID: $SLURM_JOB_ID"
+app/bstill/bstill.sh:126: [slurm_ident] MPI_TYPE="${slurm_mpi_type:-pmix}"
+app/bstill/bstill.sh:129: [slurm_ident] echo "Running without SLURM, using local execution"
+app/bstill/bstill.sh:132: [slurm_ident] if [ -n "$SLURM_JOB_ID" ]; then
+app/bstill/bstill.sh:133: [slurm_ident] echo "Using SLURM execution: $HYPHY"
+app/bstill/bstill.sh:136: [SLURM] # INTERNALLY. Launching it as srun -n $PROCS (e.g. 32) ran 32 independent
+app/bstill/bstill.sh:140: [SLURM] echo "srun --mpi=$MPI_TYPE -n 1 /usr/bin/env LD_LIBRARY_PATH=$MPI_LIB_PATH:\$LD_LIBRARY_PATH $HYPHY LIBPATH=$HYPHY_PATH b-still --alignment $FN --tree $TREE_FN --code $GENETIC_CODE --concentration_parameter $CONCENTRATIO
+app/bstill/bstill.sh:141: [SLURM] srun --mpi=$MPI_TYPE -n 1 /usr/bin/env LD_LIBRARY_PATH="$MPI_LIB_PATH:$LD_LIBRARY_PATH" $HYPHY LIBPATH=$HYPHY_PATH b-still --alignment $FN --tree $TREE_FN --code $GENETIC_CODE --concentration_parameter $CONCENTRATION --g
+app/bstill/descriptor.js:13: [hint_b] *     analysisParams?.X || params.X || ... fallback chains.
+app/bstill/descriptor.js:14: [hint_b] *   - procs/ntasks/walltime fall back to the FUBAR config keys
+app/bstill/descriptor.js:19: [slurm_ident] * Standard export prefix with no mode asymmetry, so no prefixKeys/skipInSlurm.
+app/bstill/descriptor.js:62: [hint_b] // analysisParams (`src`) then the raw params fallbacks. In checkOnly the
+app/bstill/descriptor.js:93: [hint_c] tree_preview: cleanTree
+app/bstill/descriptor.js:113: [slurm_ident] // Identical in both slurm and local, so no scoped entries.
+app/busted/busted_submit.sh:72: [SLURM] # per-site overrides in app/cluster-env.local.sh (gitignored). sbatch/qsub run a
+app/busted/busted_submit.sh:75: [slurm_ident] elif [ -n "$SLURM_SUBMIT_DIR" ]; then DM_APP_DIR="$SLURM_SUBMIT_DIR/../.."
+app/busted/busted_submit.sh:80: [slurm_ident] echo "Error: cluster-env: $DM_APP_DIR/cluster-env.sh not found (cwd='$cwd' SLURM_SUBMIT_DIR='$SLURM_SUBMIT_DIR' PBS_O_WORKDIR='$PBS_O_WORKDIR')" >&2
+app/busted/busted_submit.sh:124: [hint_b] echo "Using fallback HYPHY: $HYPHY"
+app/busted/busted_submit.sh:135: [slurm_ident] if [ -n "$SLURM_JOB_ID" ]; then
+app/busted/busted_submit.sh:136: [slurm_ident] echo "Running under SLURM with job ID: $SLURM_JOB_ID"
+app/busted/busted_submit.sh:137: [slurm_ident] MPI_TYPE="${slurm_mpi_type:-pmix}"
+app/busted/busted_submit.sh:140: [slurm_ident] echo "Running without SLURM, using local execution"
+app/busted/busted_submit.sh:145: [slurm_ident] echo "SLURM_JOB_ID: $SLURM_JOB_ID"
+app/busted/busted_submit.sh:146: [slurm_ident] echo "slurm_mpi_type: $slurm_mpi_type"
+app/busted/busted_submit.sh:170: [slurm_ident] if [ -n "$SLURM_JOB_ID" ]; then
+app/busted/busted_submit.sh:171: [SLURM] # Using SLURM srun with dedicated arguments
+app/busted/busted_submit.sh:172: [hint_b] # Try the non-MPI version as a fallback since we're having library issues with MPI
+app/busted/busted_submit.sh:173: [hint_b] echo "Running HYPHY in non-MPI mode as a fallback due to library issues..."
+app/busted/busted_submit.sh:185: [SLURM] echo "srun --mpi=$MPI_TYPE -n $PROCS /usr/bin/env LD_LIBRARY_PATH=$MPI_LIB_PATH:\$LD_LIBRARY_PATH $HYPHY LIBPATH=$HYPHY_PATH $BUSTED --code $GENETIC_CODE --alignment $FN --tree $TREE_FN --branches $BRANCHES --rates $omeg
+app/busted/busted_submit.sh:186: [SLURM] srun --mpi=$MPI_TYPE -n $PROCS /usr/bin/env LD_LIBRARY_PATH="$MPI_LIB_PATH:$LD_LIBRARY_PATH" $HYPHY LIBPATH=$HYPHY_PATH $BUSTED --code $GENETIC_CODE --alignment $FN --tree $TREE_FN --branches $BRANCHES --rates $omegaClas
+app/busted/descriptor.js:8: [slurm_ident] * Quirk: BUSTED emits `analysis_type` in its LOCAL params but NOT in its SLURM
+app/busted/descriptor.js:130: [slurm_ident] ["analysis_type", function (self) { return self.type; }, { skipInSlurm: true }],
+app/cluster-env.sh:13: [SLURM] # because sbatch --export=ALL forwards the whole server environment into every
+app/cluster-env.sh:29: [SLURM] # BASH_SOURCE. sbatch and Torque qsub run a spooled copy of the batch script
+app/cluster-env.sh:30: [slurm_ident] # (e.g. /var/spool/slurmd/job<ID>/slurm_script), so $0 does not point into the
+app/cluster-env.sh:49: [SLURM] #     override by submitting once with `env -u LD_LIBRARY_PATH sbatch ...`.
+app/cluster-env.sh:50: [SLURM] #   * If a site sets DM_ENV_MPI_LIB_DIRS="", the srun task sees
+app/cluster-env.sh:51: [SLURM] #     LD_LIBRARY_PATH=":$LD_LIBRARY_PATH" (from the wrappers' srun idiom). The
+app/cluster-env.sh:86: [hint_b] # fall back to a `module` function inherited through --export=ALL.
+app/cluster-env.sh:116: [SLURM] # later at srun with a misleading libmpi error.
+app/cluster-env.sh:161: [SLURM] # Used by every srun line in the wrappers:
+app/cluster-env.sh:162: [SLURM] #   srun --mpi=$MPI_TYPE -n N /usr/bin/env LD_LIBRARY_PATH="$MPI_LIB_PATH:$LD_LIBRARY_PATH" $HYPHY ...
+app/cluster-env.sh:163: [SLURM] # srun propagates the exported value on silverback (verified), but the
+app/cluster-env.sh:164: [SLURM] # explicit pin keeps working where srun --export / SLURM_EXPORT_ENV differ.
+app/contrast-fel/cfel.sh:60: [SLURM] # per-site overrides in app/cluster-env.local.sh (gitignored). sbatch/qsub run a
+app/contrast-fel/cfel.sh:63: [slurm_ident] elif [ -n "$SLURM_SUBMIT_DIR" ]; then DM_APP_DIR="$SLURM_SUBMIT_DIR/../.."
+app/contrast-fel/cfel.sh:68: [slurm_ident] echo "Error: cluster-env: $DM_APP_DIR/cluster-env.sh not found (cwd='$cwd' SLURM_SUBMIT_DIR='$SLURM_SUBMIT_DIR' PBS_O_WORKDIR='$PBS_O_WORKDIR')" >&2
+app/contrast-fel/cfel.sh:117: [hint_b] echo "Using fallback HYPHY: $HYPHY"
+app/contrast-fel/cfel.sh:129: [slurm_ident] if [ -n "$SLURM_JOB_ID" ]; then
+app/contrast-fel/cfel.sh:130: [slurm_ident] echo "Running under SLURM with job ID: $SLURM_JOB_ID"
+app/contrast-fel/cfel.sh:131: [slurm_ident] MPI_TYPE="${slurm_mpi_type:-pmix}"
+app/contrast-fel/cfel.sh:134: [slurm_ident] echo "Running without SLURM, using mpirun"
+app/contrast-fel/cfel.sh:139: [slurm_ident] echo "SLURM_JOB_ID: $SLURM_JOB_ID"
+app/contrast-fel/cfel.sh:140: [slurm_ident] echo "slurm_mpi_type: $slurm_mpi_type"
+app/contrast-fel/cfel.sh:153: [slurm_ident] if [ -n "$SLURM_JOB_ID" ]; then
+app/contrast-fel/cfel.sh:154: [SLURM] # Using SLURM srun with dedicated arguments
+app/contrast-fel/cfel.sh:155: [hint_b] # Try the non-MPI version as a fallback since we're having library issues with MPI
+app/contrast-fel/cfel.sh:156: [hint_b] echo "Running HYPHY in non-MPI mode as a fallback due to library issues..."
+app/contrast-fel/cfel.sh:168: [SLURM] echo "srun --mpi=$MPI_TYPE -n $PROCS /usr/bin/env LD_LIBRARY_PATH=$MPI_LIB_PATH:\$LD_LIBRARY_PATH $HYPHY LIBPATH=$HYPHY_PATH $CONTRAST_FEL --alignment $FN --tree $TREE_FN --code $GENETIC_CODE $BRANCH_SETS --srv $RATE_VAR
+app/contrast-fel/cfel.sh:169: [SLURM] srun --mpi=$MPI_TYPE -n $PROCS /usr/bin/env LD_LIBRARY_PATH="$MPI_LIB_PATH:$LD_LIBRARY_PATH" $HYPHY LIBPATH=$HYPHY_PATH $CONTRAST_FEL --alignment $FN --tree $TREE_FN --code $GENETIC_CODE $BRANCH_SETS --srv $RATE_VARIATIO
+app/contrast-fel/descriptor.js:17: [slurm_ident] * no prefixKeys / skipInSlurm needed.
+app/contrast-fel/descriptor.js:111: [hint_c] tree_preview: cleanTree
+app/difFubar/difFubar.js:25: [hint_b] // Use tagged tree if available, otherwise fall back to neighbor-joining tree
+app/difFubar/difFubar.js:66: [slurm_ident] } else if (config.submit_type === "slurm") {
+app/difFubar/difFubar.js:67: [slurm_ident] // Convert walltime from PBS format to SLURM format
+app/difFubar/difFubar.js:68: [slurm_ident] let slurmTime = "24:00:00"; // Default 24 hours
+app/difFubar/difFubar.js:72: [slurm_ident] // Convert D:HH:MM:SS to SLURM format
+app/difFubar/difFubar.js:75: [slurm_ident] slurmTime = `${hours}:${parts[2]}:${parts[3]}`;
+app/difFubar/difFubar.js:77: [slurm_ident] // HH:MM:SS format, already compatible with SLURM
+app/difFubar/difFubar.js:78: [slurm_ident] slurmTime = config.difFubar_walltime;
+app/difFubar/difFubar.js:85: [slurm_ident] `--time=${slurmTime}`,
+app/difFubar/difFubar.js:86: [slurm_ident] `--partition=${config.slurm_partition || "datamonkey"}`,
+app/difFubar/difFubar.js:89: [slurm_ident] "--export=ALL,slurm_mpi_type=" +
+app/difFubar/difFubar.js:90: [slurm_ident] (config.slurm_mpi_type || "pmix") +
+app/difFubar/difFubar.sh:7: [slurm_ident] # Get variables from environment (SLURM) or command line arguments (local)
+app/difFubar/difFubar.sh:23: [slurm_ident] # Environment variables (SLURM execution)
+app/difFubar/difFubar.sh:39: [slurm_ident] # For SLURM execution, use CWD which is passed as environment variable
+app/difFubar/difFubar_analysis.jl:310: [hint_b] # Fallback to .fasta extension
+app/difFubar/difFubar_analysis.jl:367: [hint_c] println("Tree preview: $(treestring[1:min(100, length(treestring))])...")
+app/fade/descriptor.js:10: [hint_b] *     an ".model" fallback and default "LG".
+app/fade/descriptor.js:13: [hint_b] *     a ".method" fallback and default "Metropolis-Hastings".
+app/fade/descriptor.js:16: [slurm_ident] * mode asymmetry, so it needs no prefixKeys or skipInSlurm.
+app/fade/descriptor.js:76: [hint_b] // parameter attributes with fallbacks
+app/fade/descriptor.js:178: [hint_c] tree_preview: cleanTree
+app/fade/fade.sh:72: [SLURM] # per-site overrides in app/cluster-env.local.sh (gitignored). sbatch/qsub run a
+app/fade/fade.sh:75: [slurm_ident] elif [ -n "$SLURM_SUBMIT_DIR" ]; then DM_APP_DIR="$SLURM_SUBMIT_DIR/../.."
+app/fade/fade.sh:80: [slurm_ident] echo "Error: cluster-env: $DM_APP_DIR/cluster-env.sh not found (cwd='$cwd' SLURM_SUBMIT_DIR='$SLURM_SUBMIT_DIR' PBS_O_WORKDIR='$PBS_O_WORKDIR')" >&2
+app/fade/fade.sh:121: [hint_b] echo "Using fallback HYPHY: $HYPHY"
+app/fade/fade.sh:138: [slurm_ident] if [ -n "$SLURM_JOB_ID" ]; then
+app/fade/fade.sh:139: [slurm_ident] echo "Running under SLURM with job ID: $SLURM_JOB_ID"
+app/fade/fade.sh:140: [slurm_ident] MPI_TYPE="${slurm_mpi_type:-pmix}"
+app/fade/fade.sh:143: [slurm_ident] echo "Running without SLURM, using local execution"
+app/fade/fade.sh:148: [slurm_ident] echo "SLURM_JOB_ID: $SLURM_JOB_ID"
+app/fade/fade.sh:149: [slurm_ident] echo "slurm_mpi_type: $slurm_mpi_type"
+app/fade/fade.sh:170: [slurm_ident] if [ -n "$SLURM_JOB_ID" ]; then
+app/fade/fade.sh:171: [SLURM] # Using SLURM srun with dedicated arguments
+app/fade/fade.sh:172: [hint_b] # Try the non-MPI version as a fallback since we're having library issues with MPI
+app/fade/fade.sh:173: [hint_b] echo "Running HYPHY in non-MPI mode as a fallback due to library issues..."
+app/fade/fade.sh:185: [SLURM] echo "srun --mpi=$MPI_TYPE -n $PROCS /usr/bin/env LD_LIBRARY_PATH=$MPI_LIB_PATH:\$LD_LIBRARY_PATH $HYPHY LIBPATH=$HYPHY_PATH $FADE --alignment $FN --tree $TREE_FN --branches \"$BRANCHES\" --cache $CACHE_FILE --grid $GRID
+app/fade/fade.sh:186: [SLURM] srun --mpi=$MPI_TYPE -n $PROCS /usr/bin/env LD_LIBRARY_PATH="$MPI_LIB_PATH:$LD_LIBRARY_PATH" $HYPHY LIBPATH=$HYPHY_PATH $FADE --alignment $FN --tree $TREE_FN --branches "$BRANCHES" --cache $CACHE_FILE --grid $GRIDPOINTS 
+app/fel/fel.sh:69: [SLURM] # per-site overrides in app/cluster-env.local.sh (gitignored). sbatch/qsub run a
+app/fel/fel.sh:72: [slurm_ident] elif [ -n "$SLURM_SUBMIT_DIR" ]; then DM_APP_DIR="$SLURM_SUBMIT_DIR/../.."
+app/fel/fel.sh:77: [slurm_ident] echo "Error: cluster-env: $DM_APP_DIR/cluster-env.sh not found (cwd='$cwd' SLURM_SUBMIT_DIR='$SLURM_SUBMIT_DIR' PBS_O_WORKDIR='$PBS_O_WORKDIR')" >&2
+app/fel/fel.sh:117: [hint_b] echo "Using fallback HYPHY: $HYPHY"
+app/fel/fel.sh:129: [slurm_ident] if [ -n "$SLURM_JOB_ID" ]; then
+app/fel/fel.sh:130: [slurm_ident] echo "Running under SLURM with job ID: $SLURM_JOB_ID"
+app/fel/fel.sh:131: [slurm_ident] MPI_TYPE="${slurm_mpi_type:-pmix}"
+app/fel/fel.sh:134: [slurm_ident] echo "Running without SLURM, using mpirun"
+app/fel/fel.sh:139: [slurm_ident] echo "SLURM_JOB_ID: $SLURM_JOB_ID"
+app/fel/fel.sh:140: [slurm_ident] echo "slurm_mpi_type: $slurm_mpi_type"
+app/fel/fel.sh:150: [slurm_ident] if [ -n "$SLURM_JOB_ID" ]; then
+app/fel/fel.sh:151: [SLURM] # Using SLURM srun with dedicated arguments
+app/fel/fel.sh:152: [hint_b] # Try the non-MPI version as a fallback since we're having library issues with MPI
+app/fel/fel.sh:153: [hint_b] echo "Running HYPHY in non-MPI mode as a fallback due to library issues..."
+app/fel/fel.sh:165: [SLURM] echo "srun --mpi=$MPI_TYPE -n $PROCS /usr/bin/env LD_LIBRARY_PATH=$MPI_LIB_PATH:\$LD_LIBRARY_PATH $HYPHY LIBPATH=$HYPHY_PATH $FEL --alignment $FN --tree $TREE_FN --code $GENETIC_CODE --pvalue $PVALUE --branches $BRANCHES
+app/fel/fel.sh:166: [SLURM] srun --mpi=$MPI_TYPE -n $PROCS /usr/bin/env LD_LIBRARY_PATH="$MPI_LIB_PATH:$LD_LIBRARY_PATH" $HYPHY LIBPATH=$HYPHY_PATH $FEL --alignment $FN --tree $TREE_FN --code $GENETIC_CODE --pvalue $PVALUE --branches $BRANCHES --sr
+app/fel/fel.sh:177: [slurm_ident] if [ -n "$SLURM_JOB_ID" ]; then
+app/fel/fel.sh:178: [SLURM] # Using SLURM srun with dedicated arguments
+app/fel/fel.sh:179: [hint_b] # Try the non-MPI version as a fallback since we're having library issues with MPI
+app/fel/fel.sh:180: [hint_b] echo "Running HYPHY in non-MPI mode as a fallback due to library issues..."
+app/fel/fel.sh:192: [SLURM] echo "srun --mpi=$MPI_TYPE -n $PROCS /usr/bin/env LD_LIBRARY_PATH=$MPI_LIB_PATH:\$LD_LIBRARY_PATH $HYPHY LIBPATH=$HYPHY_PATH $FEL --alignment $FN --tree $TREE_FN --code $GENETIC_CODE --pvalue $PVALUE --branches $BRANCHES
+app/fel/fel.sh:193: [SLURM] srun --mpi=$MPI_TYPE -n $PROCS /usr/bin/env LD_LIBRARY_PATH="$MPI_LIB_PATH:$LD_LIBRARY_PATH" $HYPHY LIBPATH=$HYPHY_PATH $FEL --alignment $FN --tree $TREE_FN --code $GENETIC_CODE --pvalue $PVALUE --branches $BRANCHES --sr
+app/fubar/descriptor.js:77: [hint_c] tree_preview: cleanTree
+app/fubar/fubar.sh:51: [SLURM] # per-site overrides in app/cluster-env.local.sh (gitignored). sbatch/qsub run a
+app/fubar/fubar.sh:54: [slurm_ident] elif [ -n "$SLURM_SUBMIT_DIR" ]; then DM_APP_DIR="$SLURM_SUBMIT_DIR/../.."
+app/fubar/fubar.sh:59: [slurm_ident] echo "Error: cluster-env: $DM_APP_DIR/cluster-env.sh not found (cwd='$cwd' SLURM_SUBMIT_DIR='$SLURM_SUBMIT_DIR' PBS_O_WORKDIR='$PBS_O_WORKDIR')" >&2
+app/fubar/fubar.sh:93: [hint_b] echo "Using fallback HYPHY: $HYPHY"
+app/fubar/fubar.sh:106: [slurm_ident] echo "SLURM_JOB_ID: $SLURM_JOB_ID"
+app/fubar/fubar.sh:115: [slurm_ident] if [ -n "$SLURM_JOB_ID" ]; then
+app/fubar/fubar.sh:116: [slurm_ident] echo "Running under SLURM with job ID: $SLURM_JOB_ID"
+app/fubar/fubar.sh:117: [slurm_ident] MPI_TYPE="${slurm_mpi_type:-pmix}"
+app/fubar/fubar.sh:120: [slurm_ident] echo "Running without SLURM, using local execution"
+app/fubar/fubar.sh:123: [slurm_ident] if [ -n "$SLURM_JOB_ID" ]; then
+app/fubar/fubar.sh:124: [SLURM] # Using SLURM srun
+app/fubar/fubar.sh:125: [slurm_ident] echo "Using SLURM execution: $HYPHY"
+app/fubar/fubar.sh:128: [SLURM] # Launching it as srun -n $PROCS (e.g. 48) ran 48 independent copies racing on
+app/fubar/fubar.sh:132: [SLURM] echo "srun --mpi=$MPI_TYPE -n 1 /usr/bin/env LD_LIBRARY_PATH=$MPI_LIB_PATH:\$LD_LIBRARY_PATH $HYPHY LIBPATH=$HYPHY_PATH fubar --alignment $FN --tree $TREE_FN --code $GENETIC_CODE --concentration_parameter $CONCENTRATION 
+app/fubar/fubar.sh:133: [SLURM] srun --mpi=$MPI_TYPE -n 1 /usr/bin/env LD_LIBRARY_PATH="$MPI_LIB_PATH:$LD_LIBRARY_PATH" $HYPHY LIBPATH=$HYPHY_PATH fubar --alignment $FN --tree $TREE_FN --code $GENETIC_CODE --concentration_parameter $CONCENTRATION --gri
+app/gard/gard.js:62: [hint_b] // parameter attributes with fallbacks
+app/gard/gard.js:128: [slurm_ident] // Define parameters for job submission (different formats for qsub vs slurm vs local)
+app/gard/gard.js:151: [slurm_ident] } else if (config.submit_type === "slurm") {
+app/gard/gard.js:152: [slurm_ident] // Convert walltime from PBS format (DD:HH:MM:SS) to SLURM format (HH:MM:SS or minutes)
+app/gard/gard.js:153: [slurm_ident] let slurmTime = "72:00:00"; // Default 3 days
+app/gard/gard.js:157: [slurm_ident] // Convert D:HH:MM:SS to SLURM format
+app/gard/gard.js:160: [slurm_ident] slurmTime = `${hours}:${parts[2]}:${parts[3]}`;
+app/gard/gard.js:162: [slurm_ident] // HH:MM:SS format, already compatible with SLURM
+app/gard/gard.js:163: [slurm_ident] slurmTime = config.gard_walltime;
+app/gard/gard.js:167: [slurm_ident] logger.info(`Converted walltime from ${config.gard_walltime} to SLURM format: ${slurmTime}`);
+app/gard/gard.js:168: [slurm_ident] console.log(`Converted walltime from ${config.gard_walltime} to SLURM format: ${slurmTime}`);
+app/gard/gard.js:173: [slurm_ident] `--time=${slurmTime}`,                                // Converted time limit
+app/gard/gard.js:174: [slurm_ident] `--partition=${config.slurm_partition || "datamonkey"}`,    // Use configured partition
+app/gard/gard.js:176: [slurm_ident] "--export=ALL,slurm_mpi_type=" +
+app/gard/gard.js:177: [slurm_ident] (config.slurm_mpi_type || "pmix") +
+app/gard/gard.js:279: [hint_c] tree_preview: cleanTree ? (cleanTree.length > 100 ? cleanTree.substring(0, 100) + "..." : cleanTree) : "null"
+app/gard/gard.sh:63: [SLURM] # per-site overrides in app/cluster-env.local.sh (gitignored). sbatch/qsub run a
+app/gard/gard.sh:66: [slurm_ident] elif [ -n "$SLURM_SUBMIT_DIR" ]; then DM_APP_DIR="$SLURM_SUBMIT_DIR/../.."
+app/gard/gard.sh:71: [slurm_ident] echo "Error: cluster-env: $DM_APP_DIR/cluster-env.sh not found (cwd='$cwd' SLURM_SUBMIT_DIR='$SLURM_SUBMIT_DIR' PBS_O_WORKDIR='$PBS_O_WORKDIR')" >&2
+app/gard/gard.sh:121: [hint_b] echo "Using fallback HYPHY: $HYPHY"
+app/gard/gard.sh:137: [slurm_ident] if [ -n "$SLURM_JOB_ID" ]; then
+app/gard/gard.sh:138: [slurm_ident] echo "Running under SLURM with job ID: $SLURM_JOB_ID"
+app/gard/gard.sh:139: [slurm_ident] MPI_TYPE="${slurm_mpi_type:-pmix}"
+app/gard/gard.sh:142: [slurm_ident] echo "Running without SLURM, using mpirun"
+app/gard/gard.sh:147: [slurm_ident] echo "SLURM_JOB_ID: $SLURM_JOB_ID"
+app/gard/gard.sh:148: [slurm_ident] echo "slurm_mpi_type: $slurm_mpi_type"
+app/gard/gard.sh:162: [slurm_ident] if [ -n "$SLURM_JOB_ID" ]; then
+app/gard/gard.sh:163: [SLURM] # Run GARD under MPI via srun. The env wrapper below pins LD_LIBRARY_PATH into
+app/gard/gard.sh:165: [SLURM] # regardless of whether srun propagated the launching shell's environment.
+app/gard/gard.sh:169: [SLURM] echo "Using MPI HYPHY under srun: $HYPHY_MPI"
+app/gard/gard.sh:170: [SLURM] echo "srun --mpi=$MPI_TYPE -n $PROCS /usr/bin/env LD_LIBRARY_PATH=$MPI_LIB_PATH:\$LD_LIBRARY_PATH $HYPHY_MPI ENV=\"TOLERATE_NUMERICAL_ERRORS=1;\" LIBPATH=$HYPHY_PATH $GARD --type $DATATYPE --alignment $FN --tree $TREE_FN
+app/gard/gard.sh:171: [SLURM] srun --mpi=$MPI_TYPE -n $PROCS /usr/bin/env LD_LIBRARY_PATH="$MPI_LIB_PATH:$LD_LIBRARY_PATH" $HYPHY_MPI ENV="TOLERATE_NUMERICAL_ERRORS=1;" LIBPATH=$HYPHY_PATH $GARD --type $DATATYPE --alignment $FN --tree $TREE_FN --code
+app/hivtrace/hivtrace.js:161: [slurm_ident] // SLURM_SUBMIT_DIR/PBS_O_WORKDIR, which follow symlinked output dirs and
+app/hivtrace/hivtrace.js:183: [SLURM] // Prepare sbatch params for SLURM with unique output/error file names
+app/hivtrace/hivtrace.js:184: [slurm_ident] self.slurm_params = [
+app/hivtrace/hivtrace.js:292: [slurm_ident] // Assume slurm
+app/hivtrace/hivtrace.js:293: [slurm_ident] trace_runner.submit_slurm(self.slurm_params, self.output_dir);
+app/hivtrace/hivtrace.js:758: [SLURM] * Submits a job to SLURM using sbatch command
+app/hivtrace/hivtrace.js:761: [slurm_ident] submit_slurm(slurm_params, cwd) {
+app/hivtrace/hivtrace.js:764: [slurm_ident] logger.info("Submitting job to SLURM", slurm_params);
+app/hivtrace/hivtrace.js:767: [SLURM] const sbatch = spawn("sbatch", slurm_params, { cwd: cwd });
+app/hivtrace/hivtrace.js:769: [SLURM] sbatch.stderr.on("data", function(data) {
+app/hivtrace/hivtrace.js:771: [slurm_ident] logger.error("SLURM stderr: " + data.toString("utf8"));
+app/hivtrace/hivtrace.js:775: [SLURM] sbatch.stdout.on("data", function(data) {
+app/hivtrace/hivtrace.js:776: [slurm_ident] logger.info("SLURM stdout: " + data.toString("utf8"));
+app/hivtrace/hivtrace.js:777: [slurm_ident] // Extract job ID from SLURM output (format: "Submitted batch job 123456")
+app/hivtrace/hivtrace.js:780: [slurm_ident] logger.info("SLURM job ID: " + self.torque_id);
+app/hivtrace/hivtrace.js:783: [SLURM] sbatch.on("close", function(code) {
+app/hivtrace/hivtrace.js:784: [SLURM] logger.info("SLURM sbatch process closed with code: " + code);
+app/hivtrace/hivtrace_submit.sh:2: [SLURM] #SBATCH --cpus-per-task=16
+app/hivtrace/hivtrace_submit.sh:3: [SLURM] #SBATCH --ntasks-per-node=1
+app/hivtrace/hivtrace_submit.sh:4: [hint_d] #PBS -l nodes=1:ppn=16
+app/hivtrace/hivtrace_submit.sh:8: [SLURM] # per-site overrides in app/cluster-env.local.sh (gitignored). sbatch/qsub run a
+app/hivtrace/hivtrace_submit.sh:11: [slurm_ident] elif [ -n "$SLURM_SUBMIT_DIR" ]; then DM_APP_DIR="$SLURM_SUBMIT_DIR/../.."
+app/hivtrace/hivtrace_submit.sh:16: [slurm_ident] echo "Error: cluster-env: $DM_APP_DIR/cluster-env.sh not found (cwd='$cwd' SLURM_SUBMIT_DIR='$SLURM_SUBMIT_DIR' PBS_O_WORKDIR='$PBS_O_WORKDIR')" >&2
+app/hyphyjob.js:37: [slurm_ident] // Prepend a scheduler --comment flag carrying the submission source so SLURM
+app/hyphyjob.js:38: [SLURM] // accounting (sacct/scontrol) records which path submitted the job. Grafana
+app/hyphyjob.js:58: [SLURM] * srun/qsub kill noise. Scan progress first, then stderr, then stdout, for
+app/hyphyjob.js:59: [hint_b] * the LAST error marker and return from there (capped). Fall back to a tail
+app/hyphyjob.js:331: [slurm_ident] // (not minted per run) and scheduler ids are recycled by SLURM/TORQUE, so a
+app/hyphyjob.js:493: [slurm_ident] (self.submit_type === "qsub" ? "torque" : "slurm")
+app/hyphyjob.js:540: [slurm_ident] scheduler: data.scheduler || (self.submit_type === "qsub" ? "torque" : "slurm"),
+app/hyphyjob.js:578: [hint_b] // has no `.value`, so the `|| "No ... content"` fallbacks below cover the
+app/hyphyjob.js:659: [slurm_ident] // NOTE: config.submit_type is one of "slurm" | "qsub" | "local" (see
+app/hyphyjob.js:660: [SLURM] // lib/config.js). This previously compared against "sbatch" — a value the
+app/hyphyjob.js:661: [slurm_ident] // enum never holds — so isSlurm was ALWAYS false and the SLURM log-path
+app/hyphyjob.js:663: [slurm_ident] // torque-style log path instead of the real SLURM <type>_<id>_<jobid>.err
+app/hyphyjob.js:665: [slurm_ident] const isSlurm = config.submit_type === "slurm";
+app/hyphyjob.js:666: [slurm_ident] self.scheduler = isSlurm ? "slurm" : "torque";
+app/hyphyjob.js:669: [slurm_ident] if (isSlurm) {
+app/hyphyjob.js:670: [slurm_ident] // SLURM: logs are stored with method name and job ID as suffix for uniqueness
+app/job.js:61: [hint_b] // and the client could not read any field from it. Fall back to
+app/job.js:155: [slurm_ident] // Extracts the SLURM job ID from the command output.
+app/job.js:156: [slurm_ident] function get_slurm_id_from_data(data) {
+app/job.js:158: [slurm_ident] console.log(`Parsing SLURM job ID from output: "${output}"`);
+app/job.js:164: [slurm_ident] console.log(`Found SLURM job ID: ${match[1]}`);
+app/job.js:168: [hint_b] // Fallback to the old method
+app/job.js:197: [slurm_ident] // Submits a job to the scheduler (TORQUE, SLURM, or local) by spawning a submission script.
+app/job.js:213: [SLURM] const scheduler = self.submit_type === "qsub" ? "qsub" : "sbatch";
+app/job.js:250: [slurm_ident] : get_slurm_id_from_data(data);
+app/job.js:357: [slurm_ident] // SLURM job submission with specific parameters
+app/job.js:358: [slurm_ident] submit_slurm(script, cwd, slurm_params) {
+app/job.js:361: [slurm_ident] logger.info("SLURM job submission", script, slurm_params);
+app/job.js:363: [SLURM] const sbatch = spawn("sbatch", slurm_params, { cwd: cwd });
+app/job.js:365: [SLURM] sbatch.stderr.on("data", function(data) {
+app/job.js:366: [slurm_ident] logger.info("SLURM stderr: " + data.toString("utf8"));
+app/job.js:369: [SLURM] sbatch.stdout.on("data", function(data) {
+app/job.js:370: [slurm_ident] const job_id = get_slurm_id_from_data(data);
+app/job.js:375: [SLURM] sbatch.on("close", function(code) {
+app/job.js:447: [slurm_ident] logger.info(`[DEBUG JOB] Emitting completed event for SLURM job ${self.torque_id}`);
+app/job.js:457: [slurm_ident] scheduler: self.submit_type === "qsub" ? "torque" : "slurm"
+app/job.js:477: [slurm_ident] status_packet.scheduler = self.submit_type === "qsub" ? "torque" : "slurm";
+app/meme/meme.sh:66: [SLURM] # per-site overrides in app/cluster-env.local.sh (gitignored). sbatch/qsub run a
+app/meme/meme.sh:69: [slurm_ident] elif [ -n "$SLURM_SUBMIT_DIR" ]; then DM_APP_DIR="$SLURM_SUBMIT_DIR/../.."
+app/meme/meme.sh:74: [slurm_ident] echo "Error: cluster-env: $DM_APP_DIR/cluster-env.sh not found (cwd='$cwd' SLURM_SUBMIT_DIR='$SLURM_SUBMIT_DIR' PBS_O_WORKDIR='$PBS_O_WORKDIR')" >&2
+app/meme/meme.sh:113: [hint_b] echo "Using fallback HYPHY: $HYPHY"
+app/meme/meme.sh:124: [slurm_ident] if [ -n "$SLURM_JOB_ID" ]; then
+app/meme/meme.sh:125: [slurm_ident] echo "Running under SLURM with job ID: $SLURM_JOB_ID"
+app/meme/meme.sh:126: [slurm_ident] MPI_TYPE="${slurm_mpi_type:-pmix}"
+app/meme/meme.sh:129: [slurm_ident] echo "Running without SLURM, using mpirun"
+app/meme/meme.sh:134: [slurm_ident] echo "SLURM_JOB_ID: $SLURM_JOB_ID"
+app/meme/meme.sh:135: [slurm_ident] echo "slurm_mpi_type: $slurm_mpi_type"
+app/meme/meme.sh:150: [slurm_ident] if [ -n "$SLURM_JOB_ID" ]; then
+app/meme/meme.sh:151: [SLURM] # Using SLURM srun with dedicated arguments
+app/meme/meme.sh:152: [hint_b] # Try the non-MPI version as a fallback since we're having library issues with MPI
+app/meme/meme.sh:153: [hint_b] echo "Running HYPHY in non-MPI mode as a fallback due to library issues..."
+app/meme/meme.sh:165: [SLURM] echo "srun --mpi=$MPI_TYPE -n $PROCS /usr/bin/env LD_LIBRARY_PATH=$MPI_LIB_PATH:\$LD_LIBRARY_PATH $HYPHY LIBPATH=$HYPHY_PATH $MEME --alignment $FN --tree $TREE_FN --code $GENETIC_CODE --pvalue $PVALUE --multiple-hits $MU
+app/meme/meme.sh:166: [SLURM] srun --mpi=$MPI_TYPE -n $PROCS /usr/bin/env LD_LIBRARY_PATH="$MPI_LIB_PATH:$LD_LIBRARY_PATH" $HYPHY LIBPATH=$HYPHY_PATH $MEME --alignment $FN --tree $TREE_FN --code $GENETIC_CODE --pvalue $PVALUE --multiple-hits $MULTIPL
+app/meme/meme.sh:177: [slurm_ident] if [ -n "$SLURM_JOB_ID" ]; then
+app/meme/meme.sh:178: [SLURM] # Using SLURM srun with dedicated arguments
+app/meme/meme.sh:179: [hint_b] # Try the non-MPI version as a fallback since we're having library issues with MPI
+app/meme/meme.sh:180: [hint_b] echo "Running HYPHY in non-MPI mode as a fallback due to library issues..."
+app/meme/meme.sh:192: [SLURM] echo "srun --mpi=$MPI_TYPE -n $PROCS /usr/bin/env LD_LIBRARY_PATH=$MPI_LIB_PATH:\$LD_LIBRARY_PATH $HYPHY LIBPATH=$HYPHY_PATH $MEME --alignment $FN --tree $TREE_FN --code $GENETIC_CODE --pvalue $PVALUE --multiple-hits $MU
+app/meme/meme.sh:193: [SLURM] srun --mpi=$MPI_TYPE -n $PROCS /usr/bin/env LD_LIBRARY_PATH="$MPI_LIB_PATH:$LD_LIBRARY_PATH" $HYPHY LIBPATH=$HYPHY_PATH $MEME --alignment $FN --tree $TREE_FN --code $GENETIC_CODE --pvalue $PVALUE --multiple-hits $MULTIPL
+app/multihit/descriptor.js:9: [slurm_ident] * asymmetry, so no prefixKeys / skipInSlurm are needed. The MultiHit-specific
+app/multihit/descriptor.js:88: [hint_c] tree_preview: cleanTree
+app/multihit/multihit.sh:54: [SLURM] # per-site overrides in app/cluster-env.local.sh (gitignored). sbatch/qsub run a
+app/multihit/multihit.sh:57: [slurm_ident] elif [ -n "$SLURM_SUBMIT_DIR" ]; then DM_APP_DIR="$SLURM_SUBMIT_DIR/../.."
+app/multihit/multihit.sh:62: [slurm_ident] echo "Error: cluster-env: $DM_APP_DIR/cluster-env.sh not found (cwd='$cwd' SLURM_SUBMIT_DIR='$SLURM_SUBMIT_DIR' PBS_O_WORKDIR='$PBS_O_WORKDIR')" >&2
+app/multihit/multihit.sh:97: [hint_b] echo "Using fallback HYPHY: $HYPHY"
+app/multihit/multihit.sh:109: [slurm_ident] if [ -n "$SLURM_JOB_ID" ]; then
+app/multihit/multihit.sh:110: [slurm_ident] echo "Running under SLURM with job ID: $SLURM_JOB_ID"
+app/multihit/multihit.sh:111: [slurm_ident] MPI_TYPE="${slurm_mpi_type:-pmix}"
+app/multihit/multihit.sh:114: [slurm_ident] echo "Running without SLURM, using mpirun"
+app/multihit/multihit.sh:119: [slurm_ident] echo "SLURM_JOB_ID: $SLURM_JOB_ID"
+app/multihit/multihit.sh:120: [slurm_ident] echo "slurm_mpi_type: $slurm_mpi_type"
+app/multihit/multihit.sh:131: [slurm_ident] if [ -n "$SLURM_JOB_ID" ]; then
+app/multihit/multihit.sh:132: [SLURM] # Using SLURM srun with dedicated arguments
+app/multihit/multihit.sh:133: [hint_b] # Try the non-MPI version as a fallback since we're having library issues with MPI
+app/multihit/multihit.sh:134: [hint_b] echo "Running HYPHY in non-MPI mode as a fallback due to library issues..."
+app/multihit/multihit.sh:146: [SLURM] echo "srun --mpi=$MPI_TYPE -n $PROCS /usr/bin/env LD_LIBRARY_PATH=$MPI_LIB_PATH:\$LD_LIBRARY_PATH $HYPHY LIBPATH=$HYPHY_PATH $MULTIHIT --code $GENETIC_CODE --alignment $FN --tree $TREE_FN --rates $RATE_CLASSES --triple-i
+app/multihit/multihit.sh:147: [SLURM] srun --mpi=$MPI_TYPE -n $PROCS /usr/bin/env LD_LIBRARY_PATH="$MPI_LIB_PATH:$LD_LIBRARY_PATH" $HYPHY LIBPATH=$HYPHY_PATH $MULTIHIT --code $GENETIC_CODE --alignment $FN --tree $TREE_FN --rates $RATE_CLASSES --triple-island
+app/nrm/descriptor.js:82: [hint_c] tree_preview: cleanTree
+app/nrm/nrm.sh:48: [SLURM] # per-site overrides in app/cluster-env.local.sh (gitignored). sbatch/qsub run a
+app/nrm/nrm.sh:51: [slurm_ident] elif [ -n "$SLURM_SUBMIT_DIR" ]; then DM_APP_DIR="$SLURM_SUBMIT_DIR/../.."
+app/nrm/nrm.sh:56: [slurm_ident] echo "Error: cluster-env: $DM_APP_DIR/cluster-env.sh not found (cwd='$cwd' SLURM_SUBMIT_DIR='$SLURM_SUBMIT_DIR' PBS_O_WORKDIR='$PBS_O_WORKDIR')" >&2
+app/nrm/nrm.sh:89: [hint_b] echo "Using fallback HYPHY: $HYPHY"
+app/nrm/nrm.sh:101: [slurm_ident] if [ -n "$SLURM_JOB_ID" ]; then
+app/nrm/nrm.sh:102: [slurm_ident] echo "Running under SLURM with job ID: $SLURM_JOB_ID"
+app/nrm/nrm.sh:103: [slurm_ident] MPI_TYPE="${slurm_mpi_type:-pmix}"
+app/nrm/nrm.sh:106: [slurm_ident] echo "Running without SLURM, using local execution"
+app/nrm/nrm.sh:111: [slurm_ident] echo "SLURM_JOB_ID: $SLURM_JOB_ID"
+app/nrm/nrm.sh:112: [slurm_ident] echo "slurm_mpi_type: $slurm_mpi_type"
+app/nrm/nrm.sh:121: [slurm_ident] if [ -n "$SLURM_JOB_ID" ]; then
+app/nrm/nrm.sh:122: [SLURM] # Using SLURM srun with dedicated arguments
+app/nrm/nrm.sh:123: [hint_b] # Try the non-MPI version as a fallback since we're having library issues with MPI
+app/nrm/nrm.sh:124: [hint_b] echo "Running HYPHY in non-MPI mode as a fallback due to library issues..."
+app/nrm/nrm.sh:136: [SLURM] echo "srun --mpi=$MPI_TYPE -n $PROCS /usr/bin/env LD_LIBRARY_PATH=$MPI_LIB_PATH:\$LD_LIBRARY_PATH $HYPHY LIBPATH=$HYPHY_PATH $NRM --alignment $FN --tree $TREE_FN --code $GENETIC_CODE --branches $BRANCHES --output $RESULT
+app/nrm/nrm.sh:137: [SLURM] srun --mpi=$MPI_TYPE -n $PROCS /usr/bin/env LD_LIBRARY_PATH="$MPI_LIB_PATH:$LD_LIBRARY_PATH" $HYPHY LIBPATH=$HYPHY_PATH $NRM --alignment $FN --tree $TREE_FN --code $GENETIC_CODE --branches $BRANCHES --output $RESULTS_FN 
+app/prime/descriptor.js:31: [hint_b] // hyphenated fallbacks).
+app/prime/prime.sh:54: [SLURM] # per-site overrides in app/cluster-env.local.sh (gitignored). sbatch/qsub run a
+app/prime/prime.sh:57: [slurm_ident] elif [ -n "$SLURM_SUBMIT_DIR" ]; then DM_APP_DIR="$SLURM_SUBMIT_DIR/../.."
+app/prime/prime.sh:62: [slurm_ident] echo "Error: cluster-env: $DM_APP_DIR/cluster-env.sh not found (cwd='$cwd' SLURM_SUBMIT_DIR='$SLURM_SUBMIT_DIR' PBS_O_WORKDIR='$PBS_O_WORKDIR')" >&2
+app/prime/prime.sh:98: [hint_b] echo "Using fallback HYPHY: $HYPHY"
+app/prime/prime.sh:109: [slurm_ident] if [ -n "$SLURM_JOB_ID" ]; then
+app/prime/prime.sh:110: [slurm_ident] echo "Running under SLURM with job ID: $SLURM_JOB_ID"
+app/prime/prime.sh:111: [slurm_ident] MPI_TYPE="${slurm_mpi_type:-pmix}"
+app/prime/prime.sh:114: [slurm_ident] echo "Running without SLURM, using mpirun"
+app/prime/prime.sh:119: [slurm_ident] echo "SLURM_JOB_ID: $SLURM_JOB_ID"
+app/prime/prime.sh:120: [slurm_ident] echo "slurm_mpi_type: $slurm_mpi_type"
+app/prime/prime.sh:131: [slurm_ident] if [ -n "$SLURM_JOB_ID" ]; then
+app/prime/prime.sh:132: [hint_b] # Try the non-MPI version as a fallback since we're having library issues with MPI
+app/prime/prime.sh:133: [hint_b] echo "Running HYPHY in non-MPI mode as a fallback due to library issues..."
+app/prime/prime.sh:145: [SLURM] echo "srun --mpi=$MPI_TYPE -n $PROCS /usr/bin/env LD_LIBRARY_PATH=$MPI_LIB_PATH:\$LD_LIBRARY_PATH $HYPHY LIBPATH=$HYPHY_PATH $PRIME --alignment $FN --tree $TREE_FN --code $GENETIC_CODE --branches $BRANCHES --property-set
+app/prime/prime.sh:146: [SLURM] srun --mpi=$MPI_TYPE -n $PROCS /usr/bin/env LD_LIBRARY_PATH="$MPI_LIB_PATH:$LD_LIBRARY_PATH" $HYPHY LIBPATH=$HYPHY_PATH $PRIME --alignment $FN --tree $TREE_FN --code $GENETIC_CODE --branches $BRANCHES --property-set $PRO
+app/relax/relax.sh:60: [SLURM] # per-site overrides in app/cluster-env.local.sh (gitignored). sbatch/qsub run a
+app/relax/relax.sh:63: [slurm_ident] elif [ -n "$SLURM_SUBMIT_DIR" ]; then DM_APP_DIR="$SLURM_SUBMIT_DIR/../.."
+app/relax/relax.sh:68: [slurm_ident] echo "Error: cluster-env: $DM_APP_DIR/cluster-env.sh not found (cwd='$cwd' SLURM_SUBMIT_DIR='$SLURM_SUBMIT_DIR' PBS_O_WORKDIR='$PBS_O_WORKDIR')" >&2
+app/relax/relax.sh:106: [hint_b] echo "Using fallback HYPHY: $HYPHY"
+app/relax/relax.sh:117: [slurm_ident] if [ -n "$SLURM_JOB_ID" ]; then
+app/relax/relax.sh:118: [slurm_ident] echo "Running under SLURM with job ID: $SLURM_JOB_ID"
+app/relax/relax.sh:119: [slurm_ident] MPI_TYPE="${slurm_mpi_type:-pmix}"
+app/relax/relax.sh:122: [slurm_ident] echo "Running without SLURM, using mpirun"
+app/relax/relax.sh:127: [slurm_ident] echo "SLURM_JOB_ID: $SLURM_JOB_ID"
+app/relax/relax.sh:128: [slurm_ident] echo "slurm_mpi_type: $slurm_mpi_type"
+app/relax/relax.sh:141: [slurm_ident] if [ -n "$SLURM_JOB_ID" ]; then
+app/relax/relax.sh:142: [SLURM] # Using SLURM srun with dedicated arguments
+app/relax/relax.sh:143: [hint_b] # Try the non-MPI version as a fallback since we're having library issues with MPI
+app/relax/relax.sh:144: [hint_b] echo "Running HYPHY in non-MPI mode as a fallback due to library issues..."
+app/relax/relax.sh:156: [SLURM] echo "srun --mpi=$MPI_TYPE -n $PROCS /usr/bin/env LD_LIBRARY_PATH=$MPI_LIB_PATH:\$LD_LIBRARY_PATH $HYPHY LIBPATH=$HYPHY_PATH $RELAX --code $GENETIC_CODE --alignment $FN --tree $TREE_FN --mode \"$MODE\" --test $TEST_BRANC
+app/relax/relax.sh:157: [SLURM] srun --mpi=$MPI_TYPE -n $PROCS /usr/bin/env LD_LIBRARY_PATH="$MPI_LIB_PATH:$LD_LIBRARY_PATH" $HYPHY LIBPATH=$HYPHY_PATH $RELAX --code $GENETIC_CODE --alignment $FN --tree $TREE_FN --mode "$MODE" --test $TEST_BRANCHES --r
+app/slac/slac.sh:54: [SLURM] # per-site overrides in app/cluster-env.local.sh (gitignored). sbatch/qsub run a
+app/slac/slac.sh:57: [slurm_ident] elif [ -n "$SLURM_SUBMIT_DIR" ]; then DM_APP_DIR="$SLURM_SUBMIT_DIR/../.."
+app/slac/slac.sh:62: [slurm_ident] echo "Error: cluster-env: $DM_APP_DIR/cluster-env.sh not found (cwd='$cwd' SLURM_SUBMIT_DIR='$SLURM_SUBMIT_DIR' PBS_O_WORKDIR='$PBS_O_WORKDIR')" >&2
+app/slac/slac.sh:97: [hint_b] echo "Using fallback HYPHY: $HYPHY"
+app/slac/slac.sh:114: [slurm_ident] if [ -n "$SLURM_JOB_ID" ]; then
+app/slac/slac.sh:115: [slurm_ident] echo "Running under SLURM with job ID: $SLURM_JOB_ID"
+app/slac/slac.sh:116: [slurm_ident] MPI_TYPE="${slurm_mpi_type:-pmix}"
+app/slac/slac.sh:119: [slurm_ident] echo "Running without SLURM, using mpirun"
+app/slac/slac.sh:124: [slurm_ident] echo "SLURM_JOB_ID: $SLURM_JOB_ID"
+app/slac/slac.sh:125: [slurm_ident] echo "slurm_mpi_type: $slurm_mpi_type"
+app/slac/slac.sh:135: [slurm_ident] if [ -n "$SLURM_JOB_ID" ]; then
+app/slac/slac.sh:136: [SLURM] # Using SLURM srun with dedicated arguments
+app/slac/slac.sh:137: [hint_b] # Try the non-MPI version as a fallback since we're having library issues with MPI
+app/slac/slac.sh:138: [hint_b] echo "Running HYPHY in non-MPI mode as a fallback due to library issues..."
+app/slac/slac.sh:150: [SLURM] echo "srun --mpi=$MPI_TYPE -n $PROCS /usr/bin/env LD_LIBRARY_PATH=$MPI_LIB_PATH:\$LD_LIBRARY_PATH $HYPHY LIBPATH=$HYPHY_PATH $SLAC --code $GENETIC_CODE --alignment $FN --tree $TREE_FN --branches $BRANCHES --samples $NUM_
+app/slac/slac.sh:151: [SLURM] srun --mpi=$MPI_TYPE -n $PROCS /usr/bin/env LD_LIBRARY_PATH="$MPI_LIB_PATH:$LD_LIBRARY_PATH" $HYPHY LIBPATH=$HYPHY_PATH $SLAC --code $GENETIC_CODE --alignment $FN --tree $TREE_FN --branches $BRANCHES --samples $NUM_SAMPL
+lib/analysis-factory.js:13: [slurm_ident] *   3. build self.qsub_params for config.submit_type (local | slurm | qsub);
+lib/analysis-factory.js:21: [slurm_ident] * The SLURM `--export=ALL,...` key ORDER is analysis-specific (analysis_type and
+lib/analysis-factory.js:37: [hint_b] *   procsKey: "fel_procs",             // config.<procsKey> (fallback 4)
+lib/analysis-factory.js:65: [slurm_ident] // Convert a PBS walltime (D:HH:MM:SS or HH:MM:SS) to SLURM format, matching the
+lib/analysis-factory.js:67: [slurm_ident] function toSlurmTime(walltime) {
+lib/analysis-factory.js:68: [slurm_ident] let slurmTime = "72:00:00";
+lib/analysis-factory.js:74: [slurm_ident] slurmTime = hours + ":" + parts[2] + ":" + parts[3];
+lib/analysis-factory.js:76: [slurm_ident] slurmTime = walltime;
+lib/analysis-factory.js:79: [slurm_ident] return slurmTime;
+lib/analysis-factory.js:106: [hint_b] // --- id / msaid / genetic_code / tree (the common fallback dance) ---
+lib/analysis-factory.js:186: [slurm_ident] const pairs = ["slurm_mpi_type=" + (config.slurm_mpi_type || "pmix")].concat(
+lib/analysis-factory.js:193: [slurm_ident] // A few analyses' SLURM export differs from local (e.g. busted omits
+lib/analysis-factory.js:194: [slurm_ident] // analysis_type in slurm but includes it in local). Honor skipInSlurm.
+lib/analysis-factory.js:195: [slurm_ident] if (opts.skipInSlurm) return;
+lib/analysis-factory.js:203: [slurm_ident] if (config.submit_type === "slurm") {
+lib/analysis-factory.js:204: [slurm_ident] const slurmTime = toSlurmTime(config[descriptor.walltimeKey]);
+lib/analysis-factory.js:206: [slurm_ident] "Converted walltime from " + config[descriptor.walltimeKey] + " to SLURM format: " + slurmTime
+lib/analysis-factory.js:211: [slurm_ident] "--time=" + slurmTime,
+lib/analysis-factory.js:212: [slurm_ident] "--partition=" + (config.slurm_partition || "datamonkey"),
+lib/analysis-factory.js:220: [slurm_ident] // local (and any non-slurm) path: script first, then bare key=val pairs.
+lib/analysis-factory.js:230: [slurm_ident] module.exports = { makeAnalysis: makeAnalysis, toSlurmTime: toSlurmTime };
+lib/axomeme/cli.js:12: [slurm_ident] * app/job.js keys on the exit code; the SLURM path stats the results file.
+lib/axomeme/cli.js:83: [hint_d] let written = 0;
+lib/axomeme/predict.js:60: [slurm_ident] * SLURM `--export=...` string by the job descriptor. Anything outside this class — quotes,
+lib/axomeme/session.js:99: [slurm_ident] // queue/SLURM worker among many on a shared box.
+lib/axomeme/session.js:151: [slurm_ident] // Single-threaded and sequential by default. This process is one queue/SLURM worker among many
+lib/axomeme/vendor/assemble.js:23: [hint_d] * rather than assumed: feeding N = real species produces the same outputs as feeding N = 512 with the
+lib/axomeme/vendor/assemble.js:28: [hint_d] * The difference is not academic. A 441-site alignment at N=512 needs
+lib/axomeme/vendor/assemble.js:30: [hint_d] * torch used an `expand` view. At N=36 it is 2.3 MB, and attention is quadratic in N on top of that.
+lib/axomeme/vendor/assemble.js:43: [hint_b] * the file. On DataMonkey's viral traffic that fallback is what fires essentially always.
+lib/axomeme/vendor/mds.js:42: [hint_c] * swallows the difference. The harness confirms this rather than assuming it.
+lib/axomeme/vendor/modelContract.js:88: [hint_d] const CODON_UNKNOWN = 65;
+lib/axomeme/vendor/modelContract.js:96: [hint_d] const AA_UNKNOWN = 22; // AA_LIST.indexOf('?')
+lib/axomeme/vendor/patristic.js:66: [hint_d] let generation = 0;
+lib/clientsocket.js:116: [hint_b] * on error we fall back to destroy() to force the socket shut.
+lib/config.js:64: [slurm_ident] submit_type: z.enum(["slurm", "qsub", "local"], {
+lib/config.js:66: [slurm_ident] return { message: "submit_type must be one of: slurm, qsub, local" };
+lib/config.js:70: [slurm_ident] // without SLURM still validates.
+lib/config.js:71: [slurm_ident] slurm_partition: z.string().optional(),
+lib/config.js:72: [slurm_ident] slurm_mpi_type: z.string().optional(),
+lib/jobdel.js:14: [slurm_ident] // torque_id/slurm-id reverse-lookup key created at job submission; a scheduler
+lib/jobdel.js:60: [SLURM] // Delete job handler for SLURM (sbatch)
+lib/jobdel.js:61: [slurm_ident] function slurmJobDelete(torque_id, cb) {
+lib/jobdel.js:62: [slurm_ident] logger.info("job delete (slurm): " + torque_id);
+lib/jobdel.js:63: [SLURM] let scancel = {};
+lib/jobdel.js:67: [SLURM] scancel = spawn("scancel", [torque_id]);
+lib/jobdel.js:74: [SLURM] scancel.on("close", function(code) {
+lib/jobdel.js:80: [slurm_ident] // allow time for slurm to write to stdout
+lib/jobdel.js:145: [SLURM] jobDelete = slurmJobDelete; // default to slurm for sbatch
+lib/jobqueue.js:27: [SLURM] * Format a sacct Submit/Start timestamp the way the old code did with
+lib/jobqueue.js:89: [hint_b] // redis@5 hGetAll returns a promise; on failure fall back to `{}` so the
+lib/jobqueue.js:161: [SLURM] * Functions for SLURM job scheduler (sbatch)
+lib/jobqueue.js:163: [slurm_ident] function returnSlurmJobInfo(job_id, callback) {
+lib/jobqueue.js:170: [SLURM] const sacct = spawn("sacct", ["-j", job_id, "-o", "JobID,Submit,Start,State", "-P"]);
+lib/jobqueue.js:172: [slurm_ident] const slurmStatus = {
+lib/jobqueue.js:191: [SLURM] sacct.stdout.on("data", async function(data) {
+lib/jobqueue.js:195: [SLURM] logger.warn("Invalid sacct output format for job " + job_id);
+lib/jobqueue.js:204: [SLURM] logger.warn("Invalid sacct output field count for job " + job_id);
+lib/jobqueue.js:213: [hint_b] // redis@5 hGetAll returns a promise; on failure fall back to `{}` so the
+lib/jobqueue.js:231: [slurm_ident] status: slurmStatus[job_state] || "Unknown",
+lib/jobqueue.js:240: [slurm_ident] logger.warn("Error in returnSlurmJobInfo: " + e.message);
+lib/jobqueue.js:244: [SLURM] sacct.stderr.on("data", function(data) {
+lib/jobqueue.js:245: [SLURM] logger.warn("sacct stderr: " + data);
+lib/jobqueue.js:249: [SLURM] sacct.on("error", function(err) {
+lib/jobqueue.js:250: [SLURM] logger.warn("sacct error: " + err.message);
+lib/jobqueue.js:271: [slurm_ident] function SlurmJobQueue(callback) {
+lib/jobqueue.js:272: [SLURM] exec("squeue --format='%i %j %u %T %M %l %D %R' --noheader", async function(error, stdout, stderr) {
+lib/jobqueue.js:274: [SLURM] logger.warn("Error executing squeue: " + (error ? error.message : stderr));
+lib/jobqueue.js:294: [slurm_ident] ids.map(id => jobInfoPromise(returnSlurmJobInfo, id))
+lib/jobqueue.js:302: [slurm_ident] const JobQueue = config.submit_type === "qsub" ? QsubJobQueue : SlurmJobQueue;
+lib/jobstatus.js:19: [SLURM] * Format a sacct Submit/Start timestamp the way `moment(x).format()` did:
+lib/jobstatus.js:209: [slurm_ident] * SlurmJobStatus class for Slurm job scheduler
+lib/jobstatus.js:211: [slurm_ident] const SlurmJobStatus = function(job_id) {
+lib/jobstatus.js:237: [slurm_ident] // Define the status-returning function for Slurm jobs
+lib/jobstatus.js:238: [slurm_ident] SlurmJobStatus.prototype.returnJobStatus = function(job_id, callback) {
+lib/jobstatus.js:245: [slurm_ident] logger.info(`Checking SLURM job status for job ID: ${job_id}`);
+lib/jobstatus.js:247: [SLURM] // First try with squeue for more accurate status for running jobs
+lib/jobstatus.js:250: [SLURM] logger.info(`SLURM squeue command: squeue ${squeueParams.join(" ")}`);
+lib/jobstatus.js:252: [SLURM] const squeue = spawn("squeue", squeueParams);
+lib/jobstatus.js:256: [SLURM] squeue.stdout.on("data", (data) => {
+lib/jobstatus.js:260: [SLURM] squeue.on("close", (code) => {
+lib/jobstatus.js:262: [SLURM,hint_b] // If squeue fails or returns nothing, fall back to sacct
+lib/jobstatus.js:263: [SLURM] logger.info(`squeue returned no data or error code ${code}, falling back to sacct`);
+lib/jobstatus.js:266: [SLURM] logger.info(`squeue returned job state: ${squeueOutput}`);
+lib/jobstatus.js:268: [SLURM] // Parse the squeue output (should be just the state)
+lib/jobstatus.js:271: [slurm_ident] // Create a mapping of SLURM states to our status values
+lib/jobstatus.js:290: [SLURM] // Map squeue state to our status
+lib/jobstatus.js:299: [slurm_ident] scheduler: "slurm"
+lib/jobstatus.js:302: [SLURM,hint_b] // Unknown status, fall back to sacct
+lib/jobstatus.js:303: [SLURM] logger.warn(`Unknown squeue status: ${state}, falling back to sacct`);
+lib/jobstatus.js:309: [SLURM] squeue.on("error", (err) => {
+lib/jobstatus.js:310: [SLURM] logger.error(`Error spawning squeue: ${err.message}`);
+lib/jobstatus.js:311: [SLURM,hint_b] checkWithSacct(); // Fall back to sacct
+lib/jobstatus.js:315: [SLURM,hint_b] // Fall back to sacct for historical data
+lib/jobstatus.js:325: [SLURM] logger.info(`SLURM sacct command: sacct ${sacctParams.join(" ")}`);
+lib/jobstatus.js:327: [SLURM] const sacct = spawn("sacct", sacctParams);
+lib/jobstatus.js:331: [SLURM] sacct.stdout.on("data", function(data) {
+lib/jobstatus.js:335: [SLURM] sacct.on("close", function(code) {
+lib/jobstatus.js:336: [SLURM] logger.info(`sacct process exited with code ${code}`);
+lib/jobstatus.js:339: [SLURM] // If sacct failed or returned nothing, report job as queued
+lib/jobstatus.js:340: [SLURM] logger.warn("sacct command failed or returned no data, assuming job is queued");
+lib/jobstatus.js:347: [slurm_ident] scheduler: "slurm"
+lib/jobstatus.js:353: [SLURM] // Process the sacct output
+lib/jobstatus.js:354: [SLURM] logger.info(`Raw sacct output: "${sacctOutput}"`);
+lib/jobstatus.js:356: [SLURM] // Parse sacct output (pipe-delimited)
+lib/jobstatus.js:361: [SLURM] logger.warn("No output lines from sacct, assuming job is queued");
+lib/jobstatus.js:368: [slurm_ident] scheduler: "slurm"
+lib/jobstatus.js:375: [SLURM] logger.info(`Parsed sacct items: ${JSON.stringify(items)}`);
+lib/jobstatus.js:379: [SLURM] logger.warn(`Unexpected sacct output format: ${items}`);
+lib/jobstatus.js:386: [slurm_ident] scheduler: "slurm"
+lib/jobstatus.js:422: [slurm_ident] // Create a mapping of SLURM states to our status values if needed
+lib/jobstatus.js:441: [slurm_ident] // Map SLURM status to our status
+lib/jobstatus.js:450: [slurm_ident] scheduler: "slurm"
+lib/jobstatus.js:454: [slurm_ident] logger.warn(`Unknown SLURM job status: ${job_status}`);
+lib/jobstatus.js:461: [slurm_ident] scheduler: "slurm"
+lib/jobstatus.js:465: [SLURM] logger.error(`Error parsing sacct output: ${e.message}`);
+lib/jobstatus.js:476: [slurm_ident] scheduler: "slurm"
+lib/jobstatus.js:481: [SLURM] sacct.stderr.on("data", function(data) {
+lib/jobstatus.js:483: [SLURM] logger.warn(`sacct stderr for job ${self.job_id}: ${errorMsg}`);
+lib/jobstatus.js:493: [slurm_ident] scheduler: "slurm"
+lib/jobstatus.js:498: [SLURM] sacct.on("error", function(err) {
+lib/jobstatus.js:499: [SLURM] logger.error(`Error running sacct: ${err.message}`);
+lib/jobstatus.js:506: [slurm_ident] scheduler: "slurm"
+lib/jobstatus.js:511: [SLURM] // Start with squeue for current jobs
+lib/jobstatus.js:515: [slurm_ident] SlurmJobStatus.prototype.fullJobInfo = function(callback) {
+lib/jobstatus.js:519: [SLURM] // First try scontrol for running and pending jobs
+lib/jobstatus.js:520: [SLURM] const scontrol = spawn("scontrol", ["show", "job", self.job_id]);
+lib/jobstatus.js:524: [SLURM] scontrol.stdout.on("data", function(data) {
+lib/jobstatus.js:528: [SLURM] scontrol.on("close", function(code) {
+lib/jobstatus.js:530: [SLURM,hint_b] // If scontrol fails, fall back to sacct for historical jobs
+lib/jobstatus.js:531: [hint_b] fallbackToSacct();
+lib/jobstatus.js:533: [SLURM] // Process scontrol output
+lib/jobstatus.js:535: [SLURM] logger.info(`Raw scontrol output: "${scontrolOutput}"`);
+lib/jobstatus.js:537: [SLURM] // Parse scontrol output into an object
+lib/jobstatus.js:555: [slurm_ident] job_info.scheduler = "slurm";
+lib/jobstatus.js:557: [slurm_ident] // Map SLURM state to our status
+lib/jobstatus.js:584: [SLURM] logger.error(`Error parsing scontrol output: ${e.message}`);
+lib/jobstatus.js:585: [hint_b] fallbackToSacct();
+lib/jobstatus.js:590: [SLURM] scontrol.on("error", function(err) {
+lib/jobstatus.js:591: [SLURM] logger.error(`Error spawning scontrol: ${err.message}`);
+lib/jobstatus.js:592: [hint_b] fallbackToSacct();
+lib/jobstatus.js:595: [SLURM,hint_b] // Fallback to sacct for historical jobs
+lib/jobstatus.js:596: [hint_b] const fallbackToSacct = function() {
+lib/jobstatus.js:597: [SLURM] logger.info(`Falling back to sacct for job ${self.job_id}`);
+lib/jobstatus.js:598: [SLURM] const sacct = spawn("sacct", ["--parsable2", "-j", self.job_id, "--format=ALL"]);
+lib/jobstatus.js:602: [SLURM] sacct.stdout.on("data", function(data) {
+lib/jobstatus.js:606: [SLURM] sacct.on("close", function(code) {
+lib/jobstatus.js:608: [SLURM] logger.warn(`sacct command failed or returned no data for job ${self.job_id}`);
+lib/jobstatus.js:612: [slurm_ident] scheduler: "slurm"
+lib/jobstatus.js:618: [SLURM] // Process the sacct output
+lib/jobstatus.js:619: [SLURM] logger.info(`Raw sacct output (first 200 chars): "${sacctOutput.substring(0, 200)}..."`);
+lib/jobstatus.js:627: [slurm_ident] scheduler: "slurm"
+lib/jobstatus.js:645: [slurm_ident] job_info.scheduler = "slurm";
+lib/jobstatus.js:647: [slurm_ident] // Map SLURM state to our status if state is available
+lib/jobstatus.js:679: [SLURM] logger.error(`Error parsing sacct output: ${e.message}`);
+lib/jobstatus.js:683: [slurm_ident] scheduler: "slurm",
+lib/jobstatus.js:689: [SLURM] sacct.stderr.on("data", function(data) {
+lib/jobstatus.js:691: [SLURM] logger.warn(`sacct stderr for job ${self.job_id}: ${errorMsg}`);
+lib/jobstatus.js:698: [slurm_ident] scheduler: "slurm",
+lib/jobstatus.js:699: [slurm_ident] error: "Job not found in SLURM accounting"
+lib/jobstatus.js:704: [SLURM] sacct.on("error", function(err) {
+lib/jobstatus.js:705: [SLURM] logger.error(`Error spawning sacct: ${err.message}`);
+lib/jobstatus.js:709: [slurm_ident] scheduler: "slurm",
+lib/jobstatus.js:716: [slurm_ident] SlurmJobStatus.prototype.watch = function(callback) {
+lib/jobstatus.js:812: [slurm_ident] JobStatus = SlurmJobStatus; // default to slurm
+lib/jobstatus.js:813: [slurm_ident] logger.info("Using SlurmJobStatus class");
+lib/mcp/index.js:7: [MCP] const McpServer = require("@modelcontextprotocol/sdk/server/mcp.js").McpServer;
+lib/mcp/index.js:8: [MCP] const StreamableHTTPServerTransport = require("@modelcontextprotocol/sdk/server/streamableHttp.js").StreamableHTTPServerTransport;
+lib/mcp/index.js:42: [hint_c] *     dynamic registration and auto-approves).
+lib/mcp/index.js:53: [hint_b] if (registered.length === 0) return true; // permissive fallback
+lib/mcp/index.js:63: [MCP] function startMcpServer(config, redisClient) {
+lib/mcp/index.js:115: [MCP] // Factory: create a new McpServer per session (SDK requires one transport per instance)
+lib/mcp/index.js:127: [MCP] function createMcpServer() {
+lib/mcp/index.js:128: [MCP] const server = new McpServer(
+lib/mcp/index.js:247: [hint_c] // Authorization Endpoint — auto-approves all requests.
+lib/mcp/index.js:364: [hint_b] // the one bound at authorize-time, fall back to the token-request value.
+lib/mcp/index.js:499: [MCP] * Create a fresh McpServer + notifier for a transport, wire the idempotent
+lib/mcp/index.js:512: [MCP] const created = createMcpServer();
+lib/mcp/index.js:513: [MCP] const mcpServer = created.server;
+lib/mcp/index.js:524: [MCP] await mcpServer.connect(transport);
+lib/mcp/index.js:528: [MCP] logger.info("MCP POST: McpServer connected, transport.sessionId=" + transport.sessionId);
+lib/mcp/index.js:576: [MCP] // New session — create transport and a fresh McpServer instance
+lib/mcp/index.js:724: [MCP] exports.startMcpServer = startMcpServer;
+lib/mcp/job-notifier.js:27: [hint_b] * This does NOT hang the client: get_job_status polling is the fallback and the
+lib/mcp/job-notifier.js:53: [hint_b] // simply fall back to get_job_status polling.
+lib/mcp/job-notifier.js:65: [MCP] * Create a per-session job notifier bound to one McpServer instance.
+lib/mcp/job-notifier.js:67: [MCP] * @param {{ server: { sendLoggingMessage: Function } }} mcpServer
+lib/mcp/job-notifier.js:69: [MCP] *   production this is the SDK McpServer; tests inject a spy.
+lib/mcp/job-notifier.js:72: [MCP] function createJobNotifier(mcpServer) {
+lib/mcp/job-notifier.js:77: [MCP] mcpServer: mcpServer,
+lib/mcp/job-notifier.js:127: [MCP] const result = mcpServer.server.sendLoggingMessage(
+lib/mcp/job-notifier.js:178: [hint_b] "; job_id=" + job_id + " will fall back to get_job_status polling"
+lib/mcp/job-notifier.js:314: [hint_b] * promise-native; quit() resolves on graceful close, and we fall back to
+lib/mcp/prompts.js:14: [MCP] * Register all MCP prompts on the given McpServer instance.
+lib/mcp/prompts.js:16: [MCP] function registerPrompts(mcpServer) {
+lib/mcp/prompts.js:19: [MCP] mcpServer.prompt(
+lib/mcp/prompts.js:54: [hint_c] "| Which sites are worth a real MEME run (fast triage)? | **AxoMEME** (surrogate — a ranking, not significance; confirm with MEME) | Ignored | Yes (universal code only) |\n\n" +
+lib/mcp/prompts.js:68: [MCP] mcpServer.prompt(
+lib/mcp/prompts.js:136: [MCP] mcpServer.prompt(
+lib/mcp/prompts.js:186: [MCP] mcpServer.prompt(
+lib/mcp/resources.js:5: [MCP] const ResourceTemplate = require("@modelcontextprotocol/sdk/server/mcp.js").ResourceTemplate;
+lib/mcp/resources.js:267: [hint_c] "calibrated significance**. Treat a high-scoring site as a lead to confirm with a real MEME run " +
+lib/mcp/resources.js:300: [hint_c] "- Confirm anything you intend to act on with a real MEME run",
+lib/mcp/resources.js:336: [MCP] * Register all MCP resources on the given McpServer instance.
+lib/mcp/resources.js:338: [MCP] function registerResources(mcpServer) {
+lib/mcp/resources.js:341: [MCP] mcpServer.resource(
+lib/mcp/resources.js:357: [MCP] mcpServer.resource(
+lib/mcp/resources.js:373: [MCP] mcpServer.resource(

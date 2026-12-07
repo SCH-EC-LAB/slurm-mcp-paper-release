@@ -1,0 +1,227 @@
+packages/cosci-cli/src/index.ts:12: [MCP] mcpServerName: string;
+packages/cosci-cli/src/index.ts:29: [MCP] mcpServerName: "cosci",
+packages/cosci-cli/src/index.ts:93: [MCP] options.mcpServerName = argv[++i] || "";
+packages/cosci-cli/src/index.ts:178: [MCP] let config: Record<string, unknown> = { mcpServers: {} };
+packages/cosci-cli/src/index.ts:189: [MCP] if (!config.mcpServers || typeof config.mcpServers !== "object") {
+packages/cosci-cli/src/index.ts:190: [MCP] config.mcpServers = {};
+packages/cosci-cli/src/index.ts:193: [MCP] const servers = config.mcpServers as Record<string, unknown>;
+packages/cosci-cli/src/index.ts:194: [MCP] if (servers[opts.mcpServerName] && !opts.force) {
+packages/cosci-cli/src/index.ts:195: [MCP] return `skip: ${filePath} (server ${opts.mcpServerName} exists)`;
+packages/cosci-cli/src/index.ts:198: [MCP] servers[opts.mcpServerName] = {
+packages/cosci-cli/src/index.ts:217: [MCP] mcpServerName: options.mcpServerName || DEFAULTS.mcpServerName,
+packages/mcp-toolbox/src/index.ts:1: [MCP] import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+packages/mcp-toolbox/src/index.ts:2: [MCP] import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+packages/mcp-toolbox/src/index.ts:5: [slurm_ident] import { submitSlurmJob, getJobDetails, cancelJob, listJobs } from "./slurm.js";
+packages/mcp-toolbox/src/index.ts:48: [MCP] const server = new McpServer({
+packages/mcp-toolbox/src/index.ts:53: [MCP] server.tool(
+packages/mcp-toolbox/src/index.ts:54: [slurm_ident] "submit_slurm_job",
+packages/mcp-toolbox/src/index.ts:85: [slurm_ident] const result = await submitSlurmJob(job);
+packages/mcp-toolbox/src/index.ts:93: [MCP] server.tool(
+packages/mcp-toolbox/src/index.ts:128: [MCP] server.tool(
+packages/mcp-toolbox/src/index.ts:163: [MCP] server.tool(
+packages/mcp-toolbox/src/index.ts:198: [MCP] server.tool(
+packages/mcp-toolbox/src/index.ts:234: [MCP] server.tool(
+packages/mcp-toolbox/src/slurm.ts:33: [SLURM] source?: "sacct" | "squeue";
+packages/mcp-toolbox/src/slurm.ts:113: [slurm_ident] function withCleanSlurmEnv(command: string): string {
+packages/mcp-toolbox/src/slurm.ts:141: [slurm_ident] export async function submitSlurmJob(job: SubmitJobInput): Promise<SubmitJobResult> {
+packages/mcp-toolbox/src/slurm.ts:154: [SLURM] const { stdout, stderr } = await runCommand("sbatch", args, job.chdir);
+packages/mcp-toolbox/src/slurm.ts:158: [SLURM] throw new Error(`Failed to parse job id from sbatch output: ${output}`);
+packages/mcp-toolbox/src/slurm.ts:195: [SLURM] const cmd = `sbatch ${args} ${escapeShellArg(remoteScript)}`;
+packages/mcp-toolbox/src/slurm.ts:198: [SLURM] throw new Error(`sbatch failed: ${(stderr || stdout || "").trim()}`);
+packages/mcp-toolbox/src/slurm.ts:203: [SLURM] throw new Error(`Failed to parse job id from sbatch output: ${output}`);
+packages/mcp-toolbox/src/slurm.ts:217: [SLURM] const { stdout } = await runCommand("sacct", [
+packages/mcp-toolbox/src/slurm.ts:227: [SLURM] return { job_id: clean, job_state: state, raw: stdout.trim(), source: "sacct" };
+packages/mcp-toolbox/src/slurm.ts:230: [SLURM] // fall through to squeue
+packages/mcp-toolbox/src/slurm.ts:234: [SLURM] const { stdout } = await runCommand("squeue", [
+packages/mcp-toolbox/src/slurm.ts:244: [SLURM] return { job_id: clean, job_state: state, raw: stdout.trim(), source: "squeue" };
+packages/mcp-toolbox/src/slurm.ts:254: [SLURM] withCleanSlurmEnv(`sacct -j ${clean} --format=State -n -P`),
+packages/mcp-toolbox/src/slurm.ts:260: [SLURM] return { job_id: clean, job_state: state, raw: stdout.trim(), source: "sacct" };
+packages/mcp-toolbox/src/slurm.ts:264: [SLURM] // fall through to squeue
+packages/mcp-toolbox/src/slurm.ts:270: [SLURM] withCleanSlurmEnv(`squeue -j ${clean} -h -o %T`),
+packages/mcp-toolbox/src/slurm.ts:276: [SLURM] return { job_id: clean, job_state: state, raw: stdout.trim(), source: "squeue" };
+packages/mcp-toolbox/src/slurm.ts:291: [SLURM] const { stdout, stderr } = await runCommand("scancel", [clean]);
+packages/mcp-toolbox/src/slurm.ts:295: [SLURM] const { stdout, stderr, code } = await execSsh(ssh, `scancel ${clean}`);
+packages/mcp-toolbox/src/slurm.ts:297: [SLURM] throw new Error(`scancel failed: ${(stderr || stdout || "").trim()}`);
+packages/mcp-toolbox/src/slurm.ts:316: [SLURM] const { stdout } = await runCommand("squeue", args);
+packages/mcp-toolbox/src/slurm.ts:322: [SLURM] const parts: string[] = ["squeue", "-h", "-o", escapeShellArg(format)];
+packages/mcp-toolbox/src/slurm.ts:329: [slurm_ident] const { stdout, stderr, code } = await execSsh(ssh, withCleanSlurmEnv(parts.join(" ")));
+packages/mcp-toolbox/src/slurm.ts:331: [SLURM] throw new Error(`squeue failed: ${(stderr || stdout || "").trim()}`);
+src/config.ts:26: [slurm_ident] submit_tool: "submit_slurm_job",
+src/config.ts:100: [MCP] mcp.server = mcpObj.server;
+src/config.ts:102: [MCP] errors.push(`${label}: mcp.server must be a string`);
+src/config.ts:243: [MCP] if (server) lines.splice(3, 0, `mcp.server: ${server}`);
+src/index.ts:23: [slurm_ident] import { submitSlurm, pollSlurm, validateSlurm } from "./slurm.js";
+src/index.ts:30: [MCP] import { listMcpServers } from "./mcp_discovery.js";
+src/index.ts:156: [hint_c] type ApproveArgs = {
+src/index.ts:178: [slurm_ident] slurm_id: string;
+src/index.ts:185: [slurm_ident] slurm_id: string;
+src/index.ts:191: [slurm_ident] slurm_id: string;
+src/index.ts:225: [hint_c] dry_run?: boolean;
+src/index.ts:246: [hint_c] dry_run?: boolean;
+src/index.ts:283: [MCP] type McpToolsArgs = {
+src/index.ts:428: [hint_c] run.state = run.plan?.approved ? "running" : run.state;
+src/index.ts:432: [hint_c] const planStatus = run.plan?.approved ? "approved" : run.plan ? "proposed" : "none";
+src/index.ts:448: [hint_c] const planStatus = run.plan?.approved ? "approved" : run.plan ? "proposed" : "none";
+src/index.ts:575: [hint_c] dry_run: boolean;
+src/index.ts:603: [hint_c] dry_run: boolean;
+src/index.ts:716: [hint_c] dry_run: args.dry_run ?? false,
+src/index.ts:835: [hint_c] dry_run: args.dry_run ?? false,
+src/index.ts:1024: [slurm_ident] slurm_id: job.slurm_id,
+src/index.ts:1030: [SLURM] writeJsonFile(path.join(jobDir.abs, "sacct.json"), payload);
+src/index.ts:1374: [MCP] function resolveMcpServerName(projectRoot: string, config: ReturnType<typeof loadConfig>["config"]): string | undefined {
+src/index.ts:1377: [MCP] const servers = listMcpServers(projectRoot);
+src/index.ts:1462: [hint_c] "3) cosci_plan_approve()",
+src/index.ts:1463: [slurm_ident] "4) cosci_job_submit_slurm(script_path=...)",
+src/index.ts:1464: [slurm_ident] "5) cosci_job_poll(slurm_id=...)",
+src/index.ts:2274: [hint_c] approved: false,
+src/index.ts:2275: [hint_c] approved_at: undefined,
+src/index.ts:2307: [MCP] const skillMcpTool: ToolDefinition = tool({
+src/index.ts:2324: [MCP] return err("Skill has no MCP tool configured. Set mcp.tool in frontmatter.");
+src/index.ts:2338: [MCP] const mcpServerListTool: ToolDefinition = tool({
+src/index.ts:2342: [MCP] const servers = listMcpServers(projectRoot);
+src/index.ts:2348: [MCP] const mcpToolsTool: ToolDefinition = tool({
+src/index.ts:2353: [MCP] async execute(args: McpToolsArgs, toolContext) {
+src/index.ts:2503: [hint_c] } else if (!run.plan.approved) {
+src/index.ts:2505: [hint_c] action: "cosci_plan_approve(note=...)",
+src/index.ts:2506: [hint_c] reason: "Plan is not approved.",
+src/index.ts:2513: [hint_c] if (!jobs.length && run.plan?.approved) {
+src/index.ts:2515: [slurm_ident] action: "cosci_job_submit_slurm(script_path=...) or cosci_job_submit_mcp(job_json=...)",
+src/index.ts:2516: [hint_c] reason: "Plan approved but no jobs submitted.",
+src/index.ts:2643: [hint_c] approved: false,
+src/index.ts:2644: [hint_c] approved_at: undefined,
+src/index.ts:2669: [hint_c] "Plan stored. Approval: pending.",
+src/index.ts:2746: [hint_c] const approvePlan: ToolDefinition = tool({
+src/index.ts:2747: [hint_c] description: "Approve the current plan (soft gate).",
+src/index.ts:2750: [hint_c] note: tool.schema.string().optional().describe("Optional approval note."),
+src/index.ts:2752: [hint_c] async execute(args: ApproveArgs) {
+src/index.ts:2756: [hint_c] run.plan.approved = true;
+src/index.ts:2757: [hint_c] run.plan.approved_at = nowIso();
+src/index.ts:2760: [hint_c] run.notes.push(`APPROVED: ${args.note}`);
+src/index.ts:2767: [hint_c] writeProvenance(projectRoot, run, "plan_approve", {
+src/index.ts:2768: [hint_c] approved_at: run.plan.approved_at,
+src/index.ts:2770: [hint_c] return ok({ run_id: run.id, approved_at: run.plan.approved_at }, "Plan approved.");
+src/index.ts:2775: [SLURM] description: "Submit a Slurm job via sbatch for the active run.",
+src/index.ts:2778: [SLURM] script_path: tool.schema.string().describe("Path to sbatch script (project-relative)."),
+src/index.ts:2785: [hint_c] if (!run.plan || !run.plan.approved) {
+src/index.ts:2786: [hint_c] return err("Plan not approved. Use cosci_plan_set then cosci_plan_approve.");
+src/index.ts:2805: [slurm_ident] const submission = await submitSlurm(script.abs);
+src/index.ts:2809: [slurm_ident] slurm_id: submission.jobId,
+src/index.ts:2816: [SLURM] submit_command: "sbatch",
+src/index.ts:2841: [SLURM] submit_command: "sbatch",
+src/index.ts:2851: [slurm_ident] slurm_id: job.slurm_id,
+src/index.ts:2868: [SLURM,hint_c] description: "Validate a Slurm script using sbatch --test-only.",
+src/index.ts:2870: [SLURM] script_path: tool.schema.string().describe("Path to sbatch script (project-relative)."),
+src/index.ts:2877: [slurm_ident] const result = await validateSlurm(script.abs);
+src/index.ts:2886: [slurm_ident] description: "Submit a job via MCP tool (no local Slurm required).",
+src/index.ts:2889: [slurm_ident] mcp_tool: tool.schema.string().optional().describe("MCP tool name (e.g. submit_slurm_job)."),
+src/index.ts:2903: [hint_c] if (!run.plan || !run.plan.approved) {
+src/index.ts:2904: [hint_c] return err("Plan not approved. Use cosci_plan_set then cosci_plan_approve.");
+src/index.ts:2926: [slurm_ident] slurm_id: submission.jobId,
+src/index.ts:2947: [slurm_ident] slurm_id: job.slurm_id,
+src/index.ts:2963: [slurm_ident] description: "Register an existing Slurm job with this run.",
+src/index.ts:2966: [slurm_ident] slurm_id: tool.schema.string().describe("Existing Slurm job id."),
+src/index.ts:2978: [hint_c] if (!run.plan || !run.plan.approved) {
+src/index.ts:2979: [hint_c] return err("Plan not approved. Use cosci_plan_set then cosci_plan_approve.");
+src/index.ts:2985: [slurm_ident] slurm_id: data.slurm_id.trim(),
+src/index.ts:2999: [slurm_ident] slurm_id: job.slurm_id,
+src/index.ts:3013: [slurm_ident] description: "Poll Slurm for job status and update run state.",
+src/index.ts:3016: [slurm_ident] slurm_id: tool.schema.string().describe("Slurm job id to poll."),
+src/index.ts:3021: [slurm_ident] const job = run.jobs.find((j) => j.slurm_id === args.slurm_id.trim());
+src/index.ts:3024: [slurm_ident] const result = await pollSlurm(args.slurm_id);
+src/index.ts:3064: [slurm_ident] slurm_id: tool.schema.string().describe("Slurm job id to poll."),
+src/index.ts:3069: [slurm_ident] const job = run.jobs.find((j) => j.slurm_id === args.slurm_id.trim());
+src/index.ts:3079: [slurm_ident] const result = await mcpPollJob(mcpClient, toolName, args.slurm_id);
+src/index.ts:3423: [slurm_ident] description: "Poll all jobs in the run (local Slurm only).",
+src/index.ts:3433: [slurm_ident] if (!job.slurm_id) continue;
+src/index.ts:3434: [slurm_ident] const result = await pollSlurm(job.slurm_id);
+src/index.ts:3453: [slurm_ident] slurm_id: job.slurm_id,
+src/index.ts:3561: [hint_c] dry_run: tool.schema.boolean().optional().describe("Preview only."),
+src/index.ts:3657: [MCP] mcpServers: {
+src/index.ts:3667: [hint_c] if (!info.dry_run) {
+src/index.ts:3680: [hint_c] dry_run: info.dry_run,
+src/index.ts:3682: [hint_c] info.dry_run ? "Cluster config preview." : "Cluster config updated.",
+src/index.ts:3730: [hint_c] dry_run: tool.schema.boolean().optional().describe("Preview only."),
+src/index.ts:3830: [hint_c] if (!info.dry_run) {
+src/index.ts:3845: [hint_c] dry_run: info.dry_run,
+src/index.ts:3847: [hint_c] info.dry_run ? "Model config preview." : "Updated OpenCode model config.",
+src/index.ts:3863: [MCP] cosci_skill_mcp: skillMcpTool,
+src/index.ts:3865: [MCP] cosci_mcp_servers: mcpServerListTool,
+src/index.ts:3866: [MCP] cosci_mcp_tools: mcpToolsTool,
+src/index.ts:3892: [hint_c] cosci_plan_approve: approvePlan,
+src/index.ts:3893: [slurm_ident] cosci_job_submit_slurm: jobSubmit,
+src/index.ts:3911: [slurm_ident] const mcpSubmitDefault = (config.mcp?.submit_tool || "submit_slurm_job").trim();
+src/job_logs.ts:37: [SLURM] if (!trimmed.startsWith("#SBATCH")) continue;
+src/job_logs.ts:38: [SLURM] const payload = trimmed.replace(/^#SBATCH\s+/, "");
+src/mcp.ts:153: [hint_b] const fallback = (contentText || String(result || "")).match(/(\d+)/)?.[1] ?? "";
+src/mcp.ts:154: [hint_b] if (!fallback) {
+src/mcp.ts:157: [hint_b] return { jobId: fallback, raw: result };
+src/mcp_config.ts:6: [MCP] export type McpServerConfig = {
+src/mcp_config.ts:15: [MCP] mcpServers?: Record<string, McpServerConfig>;
+src/mcp_config.ts:95: [MCP] const baseServers = base.mcpServers || {};
+src/mcp_config.ts:96: [MCP] const updateServers = update.mcpServers || {};
+src/mcp_config.ts:97: [MCP] const mergedServers: Record<string, McpServerConfig> = { ...baseServers };
+src/mcp_config.ts:112: [MCP] mcpServers: mergedServers,
+src/mcp_discovery.ts:6: [MCP] mcpServers?: Record<string, { disabled?: boolean }>;
+src/mcp_discovery.ts:18: [MCP] export function listMcpServers(projectRoot: string): string[] {
+src/mcp_discovery.ts:29: [MCP] if (!config?.mcpServers) continue;
+src/mcp_discovery.ts:30: [MCP] for (const [name, cfg] of Object.entries(config.mcpServers)) {
+src/plan_utils.ts:4: [hint_d] export const PLAN_SCHEMA_VERSION = 1;
+src/prompts.ts:8: [slurm_ident] name: "submit-slurm-job",
+src/prompts.ts:10: [slurm_ident] name: "submit-slurm-job"
+src/prompts.ts:11: [slurm_ident] description: "Submit a Slurm job via MCP"
+src/prompts.ts:12: [MCP,slurm_ident] mcp.tool: "submit_slurm_job"
+src/prompts.ts:15: [slurm_ident] Use this skill to submit a Slurm job via MCP.
+src/prompts.ts:25: [slurm_ident] description: "Poll Slurm job status via MCP"
+src/prompts.ts:26: [MCP] mcp.tool: "get_job_details"
+src/prompts.ts:29: [slurm_ident] Use this skill to poll a Slurm job via MCP.
+src/prompts.ts:39: [slurm_ident] description: "Cancel a Slurm job via MCP"
+src/prompts.ts:40: [MCP] mcp.tool: "cancel_job"
+src/prompts.ts:43: [slurm_ident] Use this skill to cancel a Slurm job via MCP.
+src/prompts.ts:53: [slurm_ident] description: "List Slurm jobs via MCP"
+src/prompts.ts:54: [MCP] mcp.tool: "list_jobs"
+src/prompts.ts:57: [slurm_ident] Use this skill to list Slurm jobs via MCP.
+src/prompts.ts:68: [MCP] mcp.tool: "remote_write_file"
+src/prompts.ts:82: [MCP] mcp.tool: "remote_read_file"
+src/prompts.ts:124: [hint_b] - Failure modes + fallback steps
+src/schemas.ts:77: [slurm_ident] slurm_id: z.string().min(1),
+src/skills.ts:75: [MCP] const mcpServer = meta["mcp.server"] || meta["mcp_server"];
+src/skills.ts:76: [MCP] const mcpTool = meta["mcp.tool"] || meta["mcp_tool"];
+src/skills.ts:87: [MCP] mcp: (mcpServer || mcpTool) ? { server: mcpServer, tool: mcpTool } : undefined,
+src/slurm.ts:6: [slurm_ident] export type SlurmPollResult = {
+src/slurm.ts:10: [SLURM] source?: "sacct" | "squeue";
+src/slurm.ts:14: [slurm_ident] export type SlurmValidateResult = {
+src/slurm.ts:19: [slurm_ident] function normalizeSlurmState(raw: string): SlurmPollResult["status"] {
+src/slurm.ts:30: [slurm_ident] function parseSlurmDuration(value: string): number | null {
+src/slurm.ts:56: [slurm_ident] function parseSlurmMemory(value: string): { bytes?: number; per?: string } | null {
+src/slurm.ts:86: [slurm_ident] const parsed = parseSlurmMemory(reqMem);
+src/slurm.ts:91: [slurm_ident] const parsed = parseSlurmMemory(maxRss);
+src/slurm.ts:95: [slurm_ident] const parsed = parseSlurmMemory(maxVm);
+src/slurm.ts:99: [slurm_ident] const seconds = parseSlurmDuration(elapsed);
+src/slurm.ts:103: [slurm_ident] const seconds = parseSlurmDuration(timelimit);
+src/slurm.ts:130: [slurm_ident] export async function submitSlurm(scriptPath: string): Promise<{ jobId: string; raw: string }> {
+src/slurm.ts:131: [SLURM] const { stdout, stderr } = await execFileAsync("sbatch", ["--parsable", scriptPath], {
+src/slurm.ts:137: [SLURM] throw new Error(`sbatch did not return a job id. Output: ${output}`);
+src/slurm.ts:142: [slurm_ident] export async function validateSlurm(scriptPath: string): Promise<SlurmValidateResult> {
+src/slurm.ts:145: [SLURM] "sbatch",
+src/slurm.ts:146: [hint_c] ["--test-only", "--parsable", scriptPath],
+src/slurm.ts:154: [SLURM,hint_b,hint_c] const fallback = error.message ? error.message.trim() : "sbatch --test-only failed.";
+src/slurm.ts:155: [hint_b] return { ok: false, raw: output || fallback };
+src/slurm.ts:159: [slurm_ident] export async function pollSlurm(jobId: string): Promise<SlurmPollResult> {
+src/slurm.ts:181: [SLURM] "sacct",
+src/slurm.ts:211: [slurm_ident] status: normalizeSlurmState(state),
+src/slurm.ts:214: [SLURM] source: "sacct",
+src/slurm.ts:219: [SLURM] // fall through to squeue
+src/slurm.ts:224: [SLURM] "squeue",
+src/slurm.ts:230: [SLURM] return { status: normalizeSlurmState(state), raw: state, source: "squeue" };
+src/system.ts:26: [SLURM] const sbatch = safeExec("sbatch", ["--version"], projectRoot);
+src/system.ts:27: [SLURM] if (sbatch) tools.sbatch = sbatch;
+src/system.ts:28: [SLURM] const sacct = safeExec("sacct", ["--version"], projectRoot);
+src/system.ts:29: [SLURM] if (sacct) tools.sacct = sacct;
+src/system.ts:30: [SLURM] const squeue = safeExec("squeue", ["--version"], projectRoot);
+src/system.ts:31: [SLURM] if (squeue) tools.squeue = squeue;
+src/types.ts:52: [hint_c] approved?: boolean;
+src/types.ts:53: [hint_c] approved_at?: string;
+src/types.ts:58: [slurm_ident] slurm_id?: string;
+src/utils.ts:13: [hint_d] export function summarizeGoal(goal: string, maxLen = 120): string {
+tests/schemas.test.mjs:60: [slurm_ident] expectOk(validateJobRegister({ slurm_id: "12345" }), "job register");
+tests/schemas.test.mjs:61: [slurm_ident] expectErr(validateJobRegister({ slurm_id: "" }), "job register empty");

@@ -1,0 +1,185 @@
+src/hpc_mcp/server.py:4: [slurm_ident,hint_a] Exposes SLURM, GPFS, Prometheus (node exporter + DCGM GPU metrics) and
+src/hpc_mcp/server.py:12: [SLURM] HPC_MCP_ENABLE_SLURM=1  squeue/sacct/sinfo + job logs/efficiency/diagnosis
+src/hpc_mcp/server.py:13: [hint_a] HPC_MCP_ENABLE_PROM=1   PromQL + node exporter + DCGM GPU
+src/hpc_mcp/server.py:51: [MCP] from mcp.server.fastmcp import FastMCP
+src/hpc_mcp/server.py:76: [slurm_ident] ENABLE_SLURM = os.environ.get("HPC_MCP_ENABLE_SLURM", "1") == "1"
+src/hpc_mcp/server.py:90: [MCP] mcp = FastMCP("hpc-mcp", host=HOST, port=PORT)
+src/hpc_mcp/server.py:141: [slurm_ident] _SLURM_TRANSIENT_RE = re.compile(
+src/hpc_mcp/server.py:142: [slurm_ident] r"unable to contact|slurm_load_\w+ error|connect failure|socket timed out|"
+src/hpc_mcp/server.py:152: [slurm_ident] "IMPORTANT: an empty SLURM result filtered with -u for a login that does "
+src/hpc_mcp/server.py:160: [slurm_ident] def _run_slurm(cmd: list[str], max_lines: int = 1000, retries: int = 2,
+src/hpc_mcp/server.py:162: [slurm_ident] """Like _run, but retries on TRANSIENT SLURM failures (controller/slurmdbd
+src/hpc_mcp/server.py:169: [slurm_ident] and _SLURM_TRANSIENT_RE.search(out)):
+src/hpc_mcp/server.py:179: [SLURM] SSSD cache -> makes the following squeue/sacct -u reliable. The core of
+src/hpc_mcp/server.py:226: [slurm_ident] def _parse_slurm_cpu(s: str) -> float | None:
+src/hpc_mcp/server.py:248: [slurm_ident] def _parse_slurm_mem(s: str) -> tuple[float, str] | None:
+src/hpc_mcp/server.py:297: [SLURM] """Extract from an sbatch script the loaded modules and the absolute paths
+src/hpc_mcp/server.py:315: [SLURM] """Detect the parallelization mechanisms referenced in an sbatch script
+src/hpc_mcp/server.py:316: [SLURM] (MPI, OpenMP, dask, GNU parallel, multiprocessing, srun...).
+src/hpc_mcp/server.py:324: [SLURM] ("MPI (srun)", r"\bsrun\b"),
+src/hpc_mcp/server.py:326: [slurm_ident] ("dask", r"\bdask(-scheduler|-worker|\.distributed)?\b|\bLocalCluster\b|\bSLURMCluster\b"),
+src/hpc_mcp/server.py:332: [hint_a] ("CUDA/GPU", r"\bCUDA_VISIBLE_DEVICES\b|\bnvidia-smi\b"),
+src/hpc_mcp/server.py:350: [SLURM] # Multi-node without MPI/srun/distributed dask = suspicious
+src/hpc_mcp/server.py:368: [slurm_ident] def _resolve_slurm_pattern(path: str, job_id: str, job_name: str, user: str) -> str:
+src/hpc_mcp/server.py:369: [slurm_ident] """Resolve SLURM filename patterns (%j %x %u %A %a %%) in a path.
+src/hpc_mcp/server.py:370: [slurm_ident] SLURM sometimes stores the raw pattern (e.g. .../%x-%j/output.log) instead
+src/hpc_mcp/server.py:385: [slurm_ident] out = _run_slurm(
+src/hpc_mcp/server.py:387: [SLURM] "sacct", "-j", job_id, "--parsable2", "--format",
+src/hpc_mcp/server.py:397: [SLURM] return f"ERROR: no sacct record for job {job_id}"
+src/hpc_mcp/server.py:493: [hint_b] # fallback: local node view
+src/hpc_mcp/server.py:712: [hint_b] fall back to truncated JSON."""
+src/hpc_mcp/server.py:725: [slurm_ident] pattern: index pattern (default '*'; e.g. 'logs-*', '*slurm*')
+src/hpc_mcp/server.py:921: [hint_d] lines.append(f"  {ts}  {_doc_line(src, max_len=260)}")
+src/hpc_mcp/server.py:926: [slurm_ident] # SLURM
+src/hpc_mcp/server.py:931: [slurm_ident] """List SLURM jobs, queued or running.
+src/hpc_mcp/server.py:935: [slurm_ident] account: filter by SLURM account (billing group, e.g. physics)
+src/hpc_mcp/server.py:945: [SLURM] "squeue",
+src/hpc_mcp/server.py:959: [slurm_ident] return _run_slurm(cmd)
+src/hpc_mcp/server.py:963: [SLURM] """Full details of a job (scontrol + sacct accounting).
+src/hpc_mcp/server.py:966: [slurm_ident] job_id: SLURM job identifier
+src/hpc_mcp/server.py:970: [SLURM] scontrol = _run_slurm(["scontrol", "show", "job", job_id])
+src/hpc_mcp/server.py:971: [SLURM] sacct = _run_slurm(
+src/hpc_mcp/server.py:973: [SLURM] "sacct", "-j", job_id, "--parsable2", "--format",
+src/hpc_mcp/server.py:977: [SLURM] return f"=== scontrol ===\n{scontrol}\n\n=== sacct ===\n{sacct}"
+src/hpc_mcp/server.py:981: [slurm_ident] """Diagnose why a job is waiting: SLURM reason + partition state.
+src/hpc_mcp/server.py:984: [slurm_ident] job_id: SLURM job identifier
+src/hpc_mcp/server.py:988: [SLURM] scontrol = _run_slurm(["scontrol", "show", "job", job_id])
+src/hpc_mcp/server.py:989: [SLURM] if scontrol.startswith("ERROR"):
+src/hpc_mcp/server.py:990: [SLURM] if "invalid job id" in scontrol.lower():
+src/hpc_mcp/server.py:997: [SLURM] "sacct themselves."
+src/hpc_mcp/server.py:999: [SLURM] return scontrol
+src/hpc_mcp/server.py:1002: [SLURM] for token in scontrol.replace("\n", " ").split():
+src/hpc_mcp/server.py:1011: [SLURM] sinfo = (
+src/hpc_mcp/server.py:1012: [SLURM] _run_slurm(["sinfo", "-p", partition, "--Format", "Partition,Available,NodeAIOT,StateCompact,Gres:30"])
+src/hpc_mcp/server.py:1016: [SLURM] ahead = _run_slurm(["squeue", "-p", partition, "-t", "PENDING", "--noheader", "-o", "%i"]) if partition else ""
+src/hpc_mcp/server.py:1020: [slurm_ident] f"SLURM reason: {reason}\n"
+src/hpc_mcp/server.py:1023: [SLURM] f"=== Partition state ===\n{sinfo}"
+src/hpc_mcp/server.py:1029: [SLURM] """History of finished jobs through sacct (-X: 1 line = 1 job, no steps),
+src/hpc_mcp/server.py:1030: [slurm_ident] filterable by user OR by SLURM account. Do not confuse them: an account is
+src/hpc_mcp/server.py:1039: [slurm_ident] account: filter by SLURM account (all users of the account)
+src/hpc_mcp/server.py:1052: [SLURM] "sacct", "--parsable2", "-X", "-S", start, "--format",
+src/hpc_mcp/server.py:1074: [slurm_ident] f"(slurmdbd). Do NOT conclude that there are no jobs. "
+src/hpc_mcp/server.py:1093: [SLURM] f"(sacct -X: 1 line = 1 job, steps excluded)"]
+src/hpc_mcp/server.py:1108: [SLURM] """Aggregate the GPU-hours consumed per user over N days (through sacct).
+src/hpc_mcp/server.py:1114: [slurm_ident] out = _run_slurm(
+src/hpc_mcp/server.py:1115: [SLURM] ["sacct", "--allusers", "--parsable2", "-X", "-S", start, "--format",
+src/hpc_mcp/server.py:1145: [SLURM,hint_a] sinfo = _run_slurm(["sinfo", "--Format", "Partition,Available,NodeAIOT,StateCompact,Gres:30,GresUsed:30"])
+src/hpc_mcp/server.py:1146: [SLURM] down = _run_slurm(["sinfo", "-R", "--Format", "NodeList,StateCompact,Reason:60"])
+src/hpc_mcp/server.py:1147: [SLURM] return f"=== Partitions ===\n{sinfo}\n\n=== Down/drained nodes ===\n{down}"
+src/hpc_mcp/server.py:1151: [SLURM] """SLURM fairshare (sshare): historical usage vs allocated share. This is
+src/hpc_mcp/server.py:1157: [slurm_ident] account: SLURM account to inspect
+src/hpc_mcp/server.py:1159: [SLURM] cmd = ["sshare", "-l", "--parsable2"]
+src/hpc_mcp/server.py:1179: [slurm_ident] out = _run_slurm(cmd)
+src/hpc_mcp/server.py:1204: [SLURM] """Priority breakdown of PENDING jobs (sprio): age, fairshare, size,
+src/hpc_mcp/server.py:1211: [SLURM] cmd = ["sprio", "-l"]
+src/hpc_mcp/server.py:1220: [slurm_ident] return _run_slurm(cmd, max_lines=60)
+src/hpc_mcp/server.py:1225: [SLURM] Only works while the job is still known to scontrol (running or recently
+src/hpc_mcp/server.py:1229: [slurm_ident] job_id: SLURM job identifier
+src/hpc_mcp/server.py:1237: [SLURM] scontrol = _run_slurm(["scontrol", "show", "job", job_id])
+src/hpc_mcp/server.py:1238: [SLURM] if scontrol.startswith("ERROR"):
+src/hpc_mcp/server.py:1240: [SLURM] f"Job {job_id}: unknown to scontrol (finished job, purged from the "
+src/hpc_mcp/server.py:1241: [slurm_ident] "controller). Its log paths can no longer be recovered from SLURM — "
+src/hpc_mcp/server.py:1246: [SLURM] for token in scontrol.replace("\n", " ").split():
+src/hpc_mcp/server.py:1268: [SLURM] # Resolve SLURM patterns (%x-%j etc.) that scontrol sometimes stores raw.
+src/hpc_mcp/server.py:1269: [slurm_ident] path = _resolve_slurm_pattern(raw, job_id, job_name, user)
+src/hpc_mcp/server.py:1282: [SLURM] """Parse `scontrol show job` into a dict. None if the job is unknown to
+src/hpc_mcp/server.py:1284: [SLURM] NodeList, Partition, JobName. BatchFlag=0 => interactive job (salloc/srun,
+src/hpc_mcp/server.py:1286: [SLURM] out = _run_slurm(["scontrol", "show", "job", job_id])
+src/hpc_mcp/server.py:1298: [SLURM] """A job without a batch script: BatchFlag=0 (salloc/srun, visualization)."""
+src/hpc_mcp/server.py:1303: [SLURM] """Submission (sbatch) script of a job, while it is known to the
+src/hpc_mcp/server.py:1304: [SLURM] controller. Precious for diagnosis (see the requested #SBATCH directives,
+src/hpc_mcp/server.py:1306: [SLURM] An interactive job (salloc/srun, visualization session) HAS NO batch
+src/hpc_mcp/server.py:1310: [slurm_ident] job_id: SLURM job identifier
+src/hpc_mcp/server.py:1319: [SLURM] f"(BatchFlag=0, salloc/srun allocation or visualization session) — "
+src/hpc_mcp/server.py:1323: [SLURM] out = _run_slurm(["scontrol", "write", "batch_script", job_id, "-"])
+src/hpc_mcp/server.py:1330: [SLURM] "knows it (finished/purged job). scontrol only keeps scripts of "
+src/hpc_mcp/server.py:1353: [slurm_ident] job_id: SLURM job identifier
+src/hpc_mcp/server.py:1368: [SLURM] # Context: an interactive job (salloc/srun, visualization) or a job on an
+src/hpc_mcp/server.py:1371: [SLURM] # toward an unjustified scancel (oversubscribed partitions).
+src/hpc_mcp/server.py:1386: [SLURM] "Do not recommend reducing CPUs or a scancel."
+src/hpc_mcp/server.py:1390: [slurm_ident] cpu_used = _parse_slurm_cpu(main.get("TotalCPU", ""))
+src/hpc_mcp/server.py:1401: [slurm_ident] _parse_slurm_mem(r.get("MaxRSS", "")) for r in (steps or [main])
+src/hpc_mcp/server.py:1404: [slurm_ident] req = _parse_slurm_mem(main.get("ReqMem", ""))
+src/hpc_mcp/server.py:1446: [SLURM] """Count, through sacct, how many SHORT jobs (elapsed < max_elapsed_s) the
+src/hpc_mcp/server.py:1497: [slurm_ident] job_id: SLURM job identifier
+src/hpc_mcp/server.py:1519: [SLURM] header += "\nType: INTERACTIVE job (salloc/srun/visualization) — no batch script, logs often on a pty."
+src/hpc_mcp/server.py:1576: [SLURM] expanded = _run_slurm(["scontrol", "show", "hostnames", nodelist])
+src/hpc_mcp/server.py:1647: [slurm_ident] """SLURM jobs currently running on a given node. The complement of
+src/hpc_mcp/server.py:1655: [slurm_ident] out = _run_slurm([
+src/hpc_mcp/server.py:1656: [SLURM] "squeue", "-w", node, "--Format",
+src/hpc_mcp/server.py:1665: [slurm_ident] """Active SLURM reservations: reserved nodes, allowed accounts/users, time
+src/hpc_mcp/server.py:1668: [SLURM] out = _run_slurm(["scontrol", "show", "reservation"])
+src/hpc_mcp/server.py:1675: [slurm_ident] """SLURM QOS limits and associations (sacctmgr). Without argument: every
+src/hpc_mcp/server.py:1691: [slurm_ident] return _run_slurm([
+src/hpc_mcp/server.py:1702: [slurm_ident] return _run_slurm(cmd)
+src/hpc_mcp/server.py:1705: [slurm_ident] # Fatal SLURM reasons: the job will NEVER start without intervention.
+src/hpc_mcp/server.py:1709: [SLURM] "will never start, scancel required"
+src/hpc_mcp/server.py:1711: [SLURM] "JobHeldAdmin": "job HELD by an admin (scontrol release <jobid> to free it)",
+src/hpc_mcp/server.py:1712: [SLURM] "JobHeldUser": "job HELD by the user (scontrol release <jobid>)",
+src/hpc_mcp/server.py:1718: [slurm_ident] "InvalidAccount": "invalid SLURM account",
+src/hpc_mcp/server.py:1768: [SLURM] cmd = ["squeue", "-t", "PENDING", "--noheader", "-o", "%i|%u|%a|%P|%V|%r"]
+src/hpc_mcp/server.py:1773: [slurm_ident] out = _run_slurm(cmd, max_lines=50000)
+src/hpc_mcp/server.py:1845: [SLURM] "\n(FATAL = action required: scancel for DependencyNeverSatisfied, "
+src/hpc_mcp/server.py:1846: [SLURM] "scontrol release for holds, otherwise fix the request. "
+src/hpc_mcp/server.py:1867: [SLURM] HPC_MCP_MEM_RATIOS, otherwise computed from sinfo (RealMemory of
+src/hpc_mcp/server.py:1868: [slurm_ident] slurm.conf / CPUs per node). Heterogeneous configs: take the highest
+src/hpc_mcp/server.py:1873: [SLURM] out = _run_slurm(["sinfo", "-p", partition, "--noheader", "-e", "-o", "%c %m"])
+src/hpc_mcp/server.py:1887: [SLURM] return f"ERROR: partition '{partition}' not found in sinfo"
+src/hpc_mcp/server.py:1912: [slurm_ident] out = _run_slurm(
+src/hpc_mcp/server.py:1913: [SLURM] ["squeue", "-t", "RUNNING", "-p", partition, "--noheader",
+src/hpc_mcp/server.py:1977: [hint_c] "memory need. Confirm actual waste with job_efficiency(<jobid>) "
+src/hpc_mcp/server.py:1984: [SLURM,hint_d] """Micro-benchmarks of cluster responsiveness: response time of squeue
+src/hpc_mcp/server.py:1985: [slurm_ident] (SLURM controller), of 'module avail' (filesystem metadata), of an ls on a
+src/hpc_mcp/server.py:1988: [slurm_ident] cluster feels slow': locates whether the slowness comes from SLURM, the
+src/hpc_mcp/server.py:1994: [SLURM] ("squeue (SLURM controller)", ["squeue", "--noheader", "-t", "RUNNING"], 1.0),
+src/hpc_mcp/server.py:2039: [hint_a] # Standard exporters only: node exporter (:9100) and NVIDIA DCGM exporter
+src/hpc_mcp/server.py:2040: [hint_a] # (DCGM_FI_DEV_* metrics). Nothing site-specific.
+src/hpc_mcp/server.py:2188: [slurm_ident] # monitoring, or wrong name. Cross-check with SLURM to lift the doubt
+src/hpc_mcp/server.py:2193: [slurm_ident] if ENABLE_SLURM:
+src/hpc_mcp/server.py:2194: [SLURM] sl = _run_slurm(["sinfo", "-h", "-n", node, "-o", "%N|%T|%E"])
+src/hpc_mcp/server.py:2196: [slurm_ident] return (msg + f" On the SLURM side, '{node}' is also unknown to "
+src/hpc_mcp/server.py:2197: [SLURM] f"sinfo — the node probably does not exist under this "
+src/hpc_mcp/server.py:2200: [slurm_ident] return (msg + f" SLURM however does know it "
+src/hpc_mcp/server.py:2202: [slurm_ident] f"Metrics unavailable but SLURM state above: rely on it "
+src/hpc_mcp/server.py:2204: [slurm_ident] return msg + " Check the name, and the SLURM state through cluster_status."
+src/hpc_mcp/server.py:2219: [hint_b] def _f(v, fmt="{:.1f}", fallback="?"):
+src/hpc_mcp/server.py:2220: [hint_b] return fmt.format(v) if v is not None else fallback
+src/hpc_mcp/server.py:2258: [hint_a] def _dcgm_host_of(metric: dict) -> str:
+src/hpc_mcp/server.py:2259: [hint_a] """Best-effort host label of a DCGM series (dcgm-exporter sets Hostname;
+src/hpc_mcp/server.py:2260: [hint_b] fall back to the scrape instance)."""
+src/hpc_mcp/server.py:2267: [hint_a] """GPU state through the standard NVIDIA DCGM exporter (DCGM_FI_DEV_*
+src/hpc_mcp/server.py:2282: [hint_a] util = _prom_vector(f"DCGM_FI_DEV_GPU_UTIL{{{sel}}}")
+src/hpc_mcp/server.py:2287: [hint_a] return (f"No DCGM metric for host '{node}'. CAUTION: this does NOT "
+src/hpc_mcp/server.py:2288: [hint_a] f"prove the host has no GPUs — the DCGM exporter may not run "
+src/hpc_mcp/server.py:2304: [hint_a] fb_used = _per_gpu("DCGM_FI_DEV_FB_USED")
+src/hpc_mcp/server.py:2305: [hint_a] fb_free = _per_gpu("DCGM_FI_DEV_FB_FREE")
+src/hpc_mcp/server.py:2306: [hint_a] temp = _per_gpu("DCGM_FI_DEV_GPU_TEMP")
+src/hpc_mcp/server.py:2307: [hint_a] power = _per_gpu("DCGM_FI_DEV_POWER_USAGE")
+src/hpc_mcp/server.py:2323: [hint_a] util = _prom_vector("DCGM_FI_DEV_GPU_UTIL")
+src/hpc_mcp/server.py:2327: [hint_a] return ("No DCGM_FI_DEV_GPU_UTIL metric in Prometheus. Either the "
+src/hpc_mcp/server.py:2328: [hint_a] "cluster has no DCGM exporter deployed, or it is down — this "
+src/hpc_mcp/server.py:2338: [hint_a] by_host.setdefault(_dcgm_host_of(s["metric"]), []).append(v)
+src/hpc_mcp/server.py:2344: [hint_a] f"GPU overview (DCGM): {n} GPU(s) on {len(by_host)} host(s)",
+src/hpc_mcp/server.py:2358: [hint_a] xid = _prom_vector("increase(DCGM_FI_DEV_XID_ERRORS[24h]) > 0")
+src/hpc_mcp/server.py:2362: [hint_a] lines.append(f"    {_dcgm_host_of(s['metric']):<24} GPU {s['metric'].get('gpu', '?')}: "
+src/hpc_mcp/server.py:2385: [SLURM] """Finished jobs (sacct -X) over a window, as a list of dicts."""
+src/hpc_mcp/server.py:2387: [SLURM] cmd = ["sacct", "--parsable2", "-X", "-S", start, "--format",
+src/hpc_mcp/server.py:2395: [slurm_ident] out = _run_slurm(cmd, max_lines=100000)
+src/hpc_mcp/server.py:2402: [SLURM] """CPU-hours of one sacct row (cpu= of AllocTRES x ElapsedRaw)."""
+src/hpc_mcp/server.py:2413: [SLURM] (historical account_overview/user_overview bug on sacct rows with an
+src/hpc_mcp/server.py:2490: [SLURM] sq = _run_slurm(["squeue", "-u", login, "--noheader",
+src/hpc_mcp/server.py:2537: [slurm_ident] """Overview of a SLURM account: members, running jobs, top members by
+src/hpc_mcp/server.py:2544: [slurm_ident] account: SLURM account (e.g. physics, support)
+src/hpc_mcp/server.py:2550: [slurm_ident] assoc = _run_slurm(["sacctmgr", "-n", "show", "assoc", f"account={account}",
+src/hpc_mcp/server.py:2565: [SLURM] sq = _run_slurm(["squeue", "-A", account, "--noheader", "-o", "%i|%u|%P|%T"])
+src/hpc_mcp/server.py:2573: [hint_d] n = 0
+src/hpc_mcp/server.py:2621: [slurm_ident] "slurm": (ENABLE_SLURM, [squeue_jobs, job_details, why_pending, sacct_history,
+src/hpc_mcp/server.py:2633: [MCP] mcp.tool()(func)
+tests/test_server.py:18: [slurm_ident] def test_parse_slurm_cpu():
+tests/test_server.py:19: [slurm_ident] assert server._parse_slurm_cpu("01:00:00") == 3600.0
+tests/test_server.py:20: [slurm_ident] assert server._parse_slurm_cpu("1-01:00:00") == 90000.0
+tests/test_server.py:21: [slurm_ident] assert server._parse_slurm_cpu("00:00:30") == 30.0
+tests/test_server.py:22: [slurm_ident] assert server._parse_slurm_cpu("") is None
+tests/test_server.py:25: [slurm_ident] def test_parse_slurm_mem():
+tests/test_server.py:26: [slurm_ident] val = server._parse_slurm_mem("4000Mc")
+tests/test_server.py:28: [slurm_ident] assert server._parse_slurm_mem("") is None

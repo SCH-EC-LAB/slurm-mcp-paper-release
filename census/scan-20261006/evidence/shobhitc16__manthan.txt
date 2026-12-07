@@ -1,0 +1,600 @@
+src/manthan/analysis/kinetics.py:8: [hint_d] _BOLTZMANN = 1.380649e-23
+src/manthan/application/__init__.py:23: [slurm_ident] SlurmArraySubmissionResult,
+src/manthan/application/__init__.py:24: [slurm_ident] submit_slurm_array_plan,
+src/manthan/application/__init__.py:228: [slurm_ident] "SlurmArraySubmissionResult",
+src/manthan/application/__init__.py:306: [slurm_ident] "submit_slurm_array_plan",
+src/manthan/application/advance_workflow.py:11: [slurm_ident] from manthan.backends.scheduler.slurm import SlurmScheduler
+src/manthan/application/advance_workflow.py:46: [hint_c] preview: bool
+src/manthan/application/advance_workflow.py:55: [hint_c] preview: bool = False,
+src/manthan/application/advance_workflow.py:57: [hint_c] """Advance the workflow to the next valid state, or preview the next step."""
+src/manthan/application/advance_workflow.py:59: [hint_c] work_dir, config_path=config_path, read_only_db=preview
+src/manthan/application/advance_workflow.py:62: [slurm_ident,hint_c] if config.scheduler.scheduler_type == "slurm" and not preview:
+src/manthan/application/advance_workflow.py:63: [slurm_ident] _reconcile_slurm_jobs(work_dir, graph, db)
+src/manthan/application/advance_workflow.py:71: [hint_c] if preview:
+src/manthan/application/advance_workflow.py:78: [hint_c] preview=True,
+src/manthan/application/advance_workflow.py:88: [hint_c] preview=False,
+src/manthan/application/advance_workflow.py:121: [slurm_ident] elif config.scheduler.scheduler_type == "slurm":
+src/manthan/application/advance_workflow.py:126: [hint_c] dry_run=False,
+src/manthan/application/advance_workflow.py:157: [hint_c] preview=False,
+src/manthan/application/advance_workflow.py:169: [slurm_ident] if config.scheduler.scheduler_type == "slurm":
+src/manthan/application/advance_workflow.py:170: [slurm_ident] _reconcile_slurm_jobs(work_dir, graph, db)
+src/manthan/application/advance_workflow.py:191: [slurm_ident] def _reconcile_slurm_jobs(
+src/manthan/application/advance_workflow.py:196: [slurm_ident] """Reconcile active persisted SLURM jobs into workflow/trial state."""
+src/manthan/application/advance_workflow.py:197: [slurm_ident] scheduler = SlurmScheduler()
+src/manthan/application/advance_workflow.py:198: [slurm_ident] for job in db.get_active_scheduler_jobs("slurm"):
+src/manthan/application/advance_workflow.py:233: [slurm_ident] # SLURM ran in an isolated trial workspace; promote its
+src/manthan/application/advance_workflow.py:327: [slurm_ident] (new SLURM trial isolation): outputs at ``<trial.work_dir>/<phase_name>/``.
+src/manthan/application/advance_workflow.py:328: [slurm_ident] * ``trial.work_dir == <workflow_root>/<phase_name>`` (legacy SLURM retry):
+src/manthan/application/archive_bundle.py:23: [hint_d] _BUNDLE_SCHEMA_VERSION = 1
+src/manthan/application/archive_bundle.py:24: [hint_c] _IGNORED_DIR_NAMES = frozenset({"__pycache__", ".git", "exports", ".previews"})
+src/manthan/application/archive_bundle.py:66: [hint_c] previews, lock files, and SQLite journal sidecars are excluded. Input files
+src/manthan/application/array_submission.py:1: [slurm_ident] """Validated SLURM arrays with one isolated trial per campaign workspace."""
+src/manthan/application/array_submission.py:14: [slurm_ident] from manthan.backends.scheduler.slurm import SlurmScheduler
+src/manthan/application/array_submission.py:17: [slurm_ident] from manthan.io.slurm_generator import generate_slurm_script
+src/manthan/application/array_submission.py:28: [slurm_ident] """Generated artifacts for a future SLURM array submission."""
+src/manthan/application/array_submission.py:38: [slurm_ident] class SlurmArraySubmissionResult:
+src/manthan/application/array_submission.py:39: [slurm_ident] """Result of generating or submitting one SLURM array."""
+src/manthan/application/array_submission.py:42: [slurm_ident] slurm_script_path: Path
+src/manthan/application/array_submission.py:82: [slurm_ident] def submit_slurm_array_plan(
+src/manthan/application/array_submission.py:88: [hint_c] dry_run: bool = True,
+src/manthan/application/array_submission.py:89: [slurm_ident] ) -> SlurmArraySubmissionResult:
+src/manthan/application/array_submission.py:90: [slurm_ident] """Generate and optionally submit a SLURM array from an array plan."""
+src/manthan/application/array_submission.py:103: [slurm_ident] scheduler = SlurmScheduler()
+src/manthan/application/array_submission.py:115: [slurm_ident] if member_config.scheduler.scheduler_type != "slurm":
+src/manthan/application/array_submission.py:116: [slurm_ident] raise ValueError("Array submission requires SLURM workspaces")
+src/manthan/application/array_submission.py:130: [hint_c] if not dry_run:
+src/manthan/application/array_submission.py:135: [slurm_ident] workspace, task.node_id, number, "slurm-array-submit"
+src/manthan/application/array_submission.py:139: [slurm_ident] task.node_id, number, "slurm-array-submit", "auto", str(trial_dir)
+src/manthan/application/array_submission.py:147: [slurm_ident] slurm_text = generate_slurm_script(
+src/manthan/application/array_submission.py:150: [slurm_ident] slurm_text = _inject_array_directive(slurm_text, plan.array_range)
+src/manthan/application/array_submission.py:151: [slurm_ident] slurm_path = output_dir / f"submit_{_safe_name(plan.node_id)}_array.slurm"
+src/manthan/application/array_submission.py:152: [slurm_ident] atomic_write_text(slurm_path, slurm_text)
+src/manthan/application/array_submission.py:153: [hint_c] if dry_run:
+src/manthan/application/array_submission.py:154: [slurm_ident] return SlurmArraySubmissionResult(artifacts, slurm_path, "generated")
+src/manthan/application/array_submission.py:155: [slurm_ident] handle = scheduler.submit(slurm_text, output_dir, f"{_safe_name(plan.node_id)}_array")
+src/manthan/application/array_submission.py:183: [slurm_ident] return SlurmArraySubmissionResult(
+src/manthan/application/array_submission.py:224: [slurm_ident] task_index = int(os.environ["SLURM_ARRAY_TASK_ID"])
+src/manthan/application/array_submission.py:245: [slurm_ident] def _inject_array_directive(slurm_text: str, array_range: str) -> str:
+src/manthan/application/array_submission.py:246: [slurm_ident] lines = slurm_text.splitlines()
+src/manthan/application/array_submission.py:248: [SLURM] if line.startswith("#SBATCH"):
+src/manthan/application/array_submission.py:249: [SLURM] lines.insert(index + 1, f"#SBATCH --array={array_range}")
+src/manthan/application/array_submission.py:251: [SLURM] return slurm_text + f"\n#SBATCH --array={array_range}\n"
+src/manthan/application/array_submission.py:258: [slurm_ident] slurm_script_path: Path,
+src/manthan/application/array_submission.py:270: [slurm_ident] script_path=slurm_script_path,
+src/manthan/application/campaign_tools.py:7: [hint_c] dry-run semantics on top of the service so the MCP tool can be safely invoked
+src/manthan/application/campaign_tools.py:28: [hint_d] _MAX_CAMPAIGN_NAME_LEN = 200
+src/manthan/application/campaign_tools.py:30: [hint_d] _MAX_WORKSPACE_PATH_LEN = 4096
+src/manthan/application/campaign_tools.py:38: [hint_c] dry_run: bool = True,
+src/manthan/application/campaign_tools.py:41: [hint_c] """Build or preview a campaign manifest + SQLite DB.
+src/manthan/application/campaign_tools.py:49: [hint_c] - If ``dry_run=True`` (default), construct the manifest in memory and
+src/manthan/application/campaign_tools.py:50: [hint_c] return a preview; never write.
+src/manthan/application/campaign_tools.py:74: [hint_c] if dry_run:
+src/manthan/application/campaign_tools.py:78: [hint_c] "dry_run": True,
+src/manthan/application/campaign_tools.py:79: [hint_c] "manifest_preview": next_payload,
+src/manthan/application/campaign_tools.py:88: [hint_c] "dry_run": False,
+src/manthan/application/campaign_tools.py:95: [hint_c] "dry_run": False,
+src/manthan/application/campaign_tools.py:111: [hint_c] "dry_run": False,
+src/manthan/application/config_templates.py:188: [hint_d] # Atom indices below are zero-based PLACEHOLDERS, not a chemical benchmark.
+src/manthan/application/config_tools.py:113: [hint_c] dry_run: bool = True,
+src/manthan/application/config_tools.py:158: [hint_c] if not dry_run:
+src/manthan/application/error_catalog.py:29: [hint_c] "user_action": "Ask the user to confirm the config path or re-init the workspace.",
+src/manthan/application/error_catalog.py:120: [MCP] "source": "manthan.mcp_server._write_disabled",
+src/manthan/application/error_catalog.py:136: [MCP] "source": "manthan.mcp_server._out_of_workspace_error",
+src/manthan/application/error_catalog.py:166: [MCP] "manthan.mcp_server.manthan_config_template"
+src/manthan/application/orchestration_common.py:54: [hint_b] """Load config/graph/runtime, using DB when present and file fallback otherwise."""
+src/manthan/application/profile_service.py:32: [hint_d] evaluations. Without stationary points, report available electronic results.
+src/manthan/application/publication_bundle.py:63: [hint_d] schema_version=1,
+src/manthan/application/qm_region_tools.py:24: [hint_d] _MAX_RESIDUE_NAME_LEN = 8
+src/manthan/application/qm_region_tools.py:53: [hint_c] requires_confirmation: bool = True
+src/manthan/application/qm_region_tools.py:70: [hint_c] requires_confirmation: bool = True
+src/manthan/application/qm_region_tools.py:97: [hint_b] """Propose a QM region from either a fragment snapshot or PDB fallback."""
+src/manthan/application/qm_region_tools.py:322: [hint_b] data_source="pdb_fallback",
+src/manthan/application/qm_region_tools.py:477: [hint_b] if snapshot.data_source == "pdb_fallback":
+src/manthan/application/read_only_tools.py:288: [hint_b] """Return target relative to workspace as string; fallback to basename.
+src/manthan/application/recovery_analytics.py:140: [hint_d] recovered = failed = unknown = 0
+src/manthan/application/recovery_catalog.py:90: [hint_c] "overrides_preview": dict(action.overrides) if action is not None else {},
+src/manthan/application/recovery_catalog.py:103: [hint_c] preview without hardcoding them here.
+src/manthan/application/retry_phase.py:12: [slurm_ident] from manthan.backends.scheduler.slurm import SlurmScheduler
+src/manthan/application/retry_phase.py:18: [slurm_ident] from manthan.io.slurm_generator import generate_slurm_script
+src/manthan/application/retry_phase.py:56: [slurm_ident] slurm_text: str
+src/manthan/application/retry_phase.py:100: [slurm_ident] if config.scheduler.scheduler_type == "slurm":
+src/manthan/application/retry_phase.py:117: [slurm_ident] "Local execution requires serial ChemShell; use SLURM for MPI execution"
+src/manthan/application/retry_phase.py:172: [hint_c] preview: bool = False,
+src/manthan/application/retry_phase.py:179: [hint_c] if preview:
+src/manthan/application/retry_phase.py:180: [hint_c] trial_dir = work_dir / ".previews" / "retry" / phase_name
+src/manthan/application/retry_phase.py:207: [slurm_ident] slurm_text = generate_slurm_script(
+src/manthan/application/retry_phase.py:213: [slurm_ident] scheduler_script_path = trial_dir / f"submit_{safe_name}_retry_{trial_number:03d}.slurm"
+src/manthan/application/retry_phase.py:214: [slurm_ident] atomic_write_text(scheduler_script_path, slurm_text)
+src/manthan/application/retry_phase.py:223: [slurm_ident] slurm_text=slurm_text,
+src/manthan/application/retry_phase.py:235: [slurm_ident] scheduler = SlurmScheduler()
+src/manthan/application/retry_phase.py:258: [slurm_ident] artifacts.slurm_text,
+src/manthan/application/status_catalog.py:7: [slurm_ident] * ``JobStatus`` (runtime enum) — scheduler-side outcomes polled from SLURM,
+src/manthan/application/status_catalog.py:12: [SLURM] post-sbatch, pre-scheduler-pickup state that is not expressible in the
+src/manthan/application/status_catalog.py:148: [SLURM] "Job has been handed to the scheduler (e.g. sbatch returned) but has "
+src/manthan/application/status_service.py:33: [hint_b] """Return structured workflow status from DB or file fallback."""
+src/manthan/application/status_service.py:72: [slurm_ident] has_slurm = bool(list(d.glob("*.slurm")))
+src/manthan/application/status_service.py:73: [slurm_ident] if not (energy is not None or has_scripts or has_slurm):
+src/manthan/application/status_service.py:76: [slurm_ident] status = "completed" if energy is not None else ("submitted" if has_slurm else "generated")
+src/manthan/application/submit_workflow.py:9: [slurm_ident] from manthan.backends.scheduler.slurm import SlurmScheduler
+src/manthan/application/submit_workflow.py:14: [slurm_ident] from manthan.io.slurm_generator import generate_slurm_script
+src/manthan/application/submit_workflow.py:46: [hint_c] dry_run: bool
+src/manthan/application/submit_workflow.py:55: [hint_c] dry_run: bool = False,
+src/manthan/application/submit_workflow.py:75: [hint_c] if not dry_run and state is not PipelineNodeState.COMPLETED and node_id not in ready:
+src/manthan/application/submit_workflow.py:83: [slurm_ident] if config.scheduler.scheduler_type not in {"slurm", "local"}:
+src/manthan/application/submit_workflow.py:86: [hint_c] if config.scheduler.scheduler_type == "local" and not dry_run:
+src/manthan/application/submit_workflow.py:88: [hint_c] "submit_workflow currently supports dry-run generation only for "
+src/manthan/application/submit_workflow.py:92: [hint_c] if not dry_run and db is None:
+src/manthan/application/submit_workflow.py:95: [slurm_ident] slurm_scheduler = SlurmScheduler() if config.scheduler.scheduler_type == "slurm" else None
+src/manthan/application/submit_workflow.py:118: [hint_c] if dry_run:
+src/manthan/application/submit_workflow.py:119: [hint_c] phase_dir = work_dir / ".previews" / "submit" / node_id
+src/manthan/application/submit_workflow.py:126: [slurm_ident] work_dir, node_id, trial_number, "slurm-submit"
+src/manthan/application/submit_workflow.py:136: [slurm_ident] slurm_name = f"submit_{script_stem}.slurm"
+src/manthan/application/submit_workflow.py:137: [slurm_ident] slurm_path = phase_dir / slurm_name
+src/manthan/application/submit_workflow.py:151: [slurm_ident] slurm_text = generate_slurm_script(
+src/manthan/application/submit_workflow.py:158: [slurm_ident,hint_c] if dry_run or slurm_scheduler is None:
+src/manthan/application/submit_workflow.py:159: [slurm_ident] atomic_write_text(slurm_path, slurm_text)
+src/manthan/application/submit_workflow.py:165: [slurm_ident] scheduler_script_path=slurm_path,
+src/manthan/application/submit_workflow.py:177: [slurm_ident] description="slurm-submit",
+src/manthan/application/submit_workflow.py:185: [slurm_ident] handle = slurm_scheduler.submit(slurm_text, phase_dir, script_stem)
+src/manthan/application/submit_workflow.py:197: [slurm_ident] slurm_scheduler.cancel(handle)
+src/manthan/application/submit_workflow.py:235: [hint_c] dry_run=dry_run,
+src/manthan/application/system_recommendations.py:10: [hint_d] drawn from published QM/MM and DFT benchmarks; users are expected to
+src/manthan/application/tool_receipts.py:161: [hint_c] for key in ("success", "status", "dry_run", "job_id", "job_ids"):
+src/manthan/application/write_workflow_tools.py:16: [slurm_ident] from manthan.backends.scheduler.slurm import SlurmScheduler, walltime_seconds
+src/manthan/application/write_workflow_tools.py:25: [SLURM] _TIME_RE = re.compile(r"^#SBATCH --time=([\d:-]+)$", re.MULTILINE)
+src/manthan/application/write_workflow_tools.py:26: [SLURM] _PARTITION_RE = re.compile(r"^#SBATCH --partition=(\S+)$", re.MULTILINE)
+src/manthan/application/write_workflow_tools.py:27: [SLURM] _CPUS_RE = re.compile(r"^#SBATCH --cpus-per-task=(\d+)$", re.MULTILINE)
+src/manthan/application/write_workflow_tools.py:28: [SLURM] _NTASKS_RE = re.compile(r"^#SBATCH --ntasks=(\d+)$", re.MULTILINE)
+src/manthan/application/write_workflow_tools.py:29: [SLURM] _MEM_RE = re.compile(r"^#SBATCH --mem-per-cpu=(\d+)G$", re.MULTILINE)
+src/manthan/application/write_workflow_tools.py:32: [hint_d] _MAX_JOB_ID_LEN = 64
+src/manthan/application/write_workflow_tools.py:51: [hint_c] dry_run: bool = True,
+src/manthan/application/write_workflow_tools.py:55: [hint_c] """Submit or preview ready workflow phases."""
+src/manthan/application/write_workflow_tools.py:69: [hint_c] dry_run=dry_run,
+src/manthan/application/write_workflow_tools.py:76: [hint_c] + (["--dry-run"] if dry_run else [])
+src/manthan/application/write_workflow_tools.py:79: [hint_c] if dry_run:
+src/manthan/application/write_workflow_tools.py:87: [hint_c] def advance_workflow_tool(work_dir: Path, *, preview: bool = True) -> dict[str, object]:
+src/manthan/application/write_workflow_tools.py:88: [hint_c] """Advance or preview the next ready workflow nodes."""
+src/manthan/application/write_workflow_tools.py:89: [hint_c] result = result_to_dict(advance_workflow(work_dir, preview=preview))
+src/manthan/application/write_workflow_tools.py:92: [hint_c] ["manthan", "advance", "--work-dir", str(work_dir)] + (["--preview"] if preview else [])
+src/manthan/application/write_workflow_tools.py:106: [hint_c] dry_run: bool = True,
+src/manthan/application/write_workflow_tools.py:110: [hint_c] """Retry or preview retrying one phase."""
+src/manthan/application/write_workflow_tools.py:113: [hint_c] if not dry_run:
+src/manthan/application/write_workflow_tools.py:148: [hint_c] preview=True,
+src/manthan/application/write_workflow_tools.py:155: [hint_c] "dry_run": True,
+src/manthan/application/write_workflow_tools.py:157: [slurm_ident] "would_submit": config.scheduler.scheduler_type == "slurm",
+src/manthan/application/write_workflow_tools.py:159: [hint_c] "script_preview_path": str(artifacts.script_path),
+src/manthan/application/write_workflow_tools.py:160: [slurm_ident,hint_c] "slurm_preview_path": str(artifacts.scheduler_script_path),
+src/manthan/application/write_workflow_tools.py:192: [slurm_ident] """Cancel one persisted SLURM job by explicit job_id."""
+src/manthan/application/write_workflow_tools.py:212: [slurm_ident] if job.scheduler_name != "slurm":
+src/manthan/application/write_workflow_tools.py:213: [slurm_ident] return _error_result(f"cancel_job only supports slurm jobs, got {job.scheduler_name}")
+src/manthan/application/write_workflow_tools.py:229: [slurm_ident] SlurmScheduler().cancel(handle)
+src/manthan/backends/energy.py:1: [hint_d] """Helpers for single-point evaluation through Py-ChemShell."""
+src/manthan/backends/energy.py:20: [hint_d] """Result of a single-point evaluation through ChemShell."""
+src/manthan/backends/energy.py:46: [hint_d] raise BackendError(f"ChemShell single-point evaluation failed with status {status}")
+src/manthan/backends/optimizer/dl_find.py:305: [hint_b] fallback=reactant_coords,
+src/manthan/backends/optimizer/dl_find.py:476: [hint_b] fallback: NDArray[np.float64],
+src/manthan/backends/optimizer/dl_find.py:480: [hint_b] ``fallback`` supplies the expected shape only. Missing images must fail;
+src/manthan/backends/optimizer/dl_find.py:503: [hint_b] if last.shape != fallback.shape or not np.isfinite(last).all():
+src/manthan/backends/parallel.py:4: [hint_b] Wraps chemsh.parallel with graceful fallback for serial builds.
+src/manthan/backends/qm/orca.py:247: [hint_b] # Fallback to Py-ChemShell defaults.
+src/manthan/backends/scheduler/factory.py:6: [slurm_ident] from manthan.backends.scheduler.slurm import SlurmScheduler
+src/manthan/backends/scheduler/factory.py:15: [slurm_ident] if profile.scheduler_type == "slurm":
+src/manthan/backends/scheduler/factory.py:16: [slurm_ident] return SlurmScheduler(
+src/manthan/backends/scheduler/factory.py:17: [SLURM] sbatch_cmd=profile.commands.get("sbatch"),
+src/manthan/backends/scheduler/factory.py:18: [SLURM] sacct_cmd=profile.commands.get("sacct"),
+src/manthan/backends/scheduler/factory.py:19: [SLURM] scancel_cmd=profile.commands.get("scancel"),
+src/manthan/backends/scheduler/local.py:176: [slurm_ident] "Local execution requires serial ChemShell; use SLURM for MPI execution"
+src/manthan/backends/scheduler/portability.py:1: [hint_c] """Dry-run portability harness for multi-cluster profile verification."""
+src/manthan/backends/scheduler/portability.py:13: [hint_c] """Dry-run portability report for one scheduler profile."""
+src/manthan/backends/scheduler/portability.py:21: [hint_c] """Generate a dry-run scheduler report for a given profile."""
+src/manthan/backends/scheduler/portability.py:42: [hint_c] """Build dry-run portability reports for every configured profile."""
+src/manthan/backends/scheduler/slurm.py:1: [slurm_ident] """SLURM scheduler adapter and reconciliation helpers."""
+src/manthan/backends/scheduler/slurm.py:13: [slurm_ident] from manthan.exceptions import SchedulerError, SLURMSubmissionError
+src/manthan/backends/scheduler/slurm.py:24: [SLURM] # SBATCH directives are single-line. Any value that contains a newline, CR,
+src/manthan/backends/scheduler/slurm.py:25: [SLURM] # or an unescaped "#SBATCH" can inject additional directives at the top of
+src/manthan/backends/scheduler/slurm.py:39: [slurm_ident] f"Unsafe SLURM {field} value {value!r}: must match {_SAFE_NAME_RE.pattern}"
+src/manthan/backends/scheduler/slurm.py:47: [slurm_ident] f"Unsafe SLURM module value {value!r}: must match {_SAFE_MODULE_RE.pattern}"
+src/manthan/backends/scheduler/slurm.py:55: [slurm_ident] f"Unsafe SLURM walltime value {value!r}: must match {_SAFE_WALLTIME_RE.pattern}"
+src/manthan/backends/scheduler/slurm.py:62: [slurm_ident] """Parse SLURM minutes, minutes:seconds, or [days-]hours[:minutes[:seconds]].
+src/manthan/backends/scheduler/slurm.py:67: [slurm_ident] raise ValueError(f"Invalid SLURM walltime: {value!r}")
+src/manthan/backends/scheduler/slurm.py:94: [slurm_ident] raise SchedulerError(f"SLURM {field} must be a string, got {type(value)}")
+src/manthan/backends/scheduler/slurm.py:96: [slurm_ident] raise SchedulerError(f"SLURM {field} must not contain newline characters (got {value!r})")
+src/manthan/backends/scheduler/slurm.py:100: [slurm_ident] @register_scheduler("slurm")
+src/manthan/backends/scheduler/slurm.py:101: [slurm_ident] class SlurmScheduler:
+src/manthan/backends/scheduler/slurm.py:102: [slurm_ident] """SLURM job scheduler adapter."""
+src/manthan/backends/scheduler/slurm.py:117: [slurm_ident] return "slurm"
+src/manthan/backends/scheduler/slurm.py:129: [slurm_ident] script_path = working_dir / f"submit_{job_name}.slurm"
+src/manthan/backends/scheduler/slurm.py:132: [SLURM] cmd = [self._resolve_executable(self._sbatch_cmd or "sbatch")]
+src/manthan/backends/scheduler/slurm.py:141: [slurm_ident] raise SLURMSubmissionError(str(script_path), result.stdout or result.stderr)
+src/manthan/backends/scheduler/slurm.py:160: [slurm_ident] raise TimeoutError(f"Timed out waiting for SLURM job {handle.job_id}")
+src/manthan/backends/scheduler/slurm.py:164: [SLURM] self._run_command([self._resolve_executable(self._scancel_cmd or "scancel"), handle.job_id])
+src/manthan/backends/scheduler/slurm.py:178: [SLURM] # Validate every field that is interpolated into SBATCH directives —
+src/manthan/backends/scheduler/slurm.py:179: [SLURM] # a newline or stray "#SBATCH" in a user-supplied value could inject
+src/manthan/backends/scheduler/slurm.py:189: [slurm_ident] raise SchedulerError("SLURM n_nodes/n_tasks/memory_gb must be ints")
+src/manthan/backends/scheduler/slurm.py:207: [SLURM] f"#SBATCH --job-name={job_name}\n"
+src/manthan/backends/scheduler/slurm.py:208: [SLURM] f"#SBATCH --partition={partition}\n"
+src/manthan/backends/scheduler/slurm.py:209: [SLURM] f"#SBATCH --nodes={n_nodes}\n"
+src/manthan/backends/scheduler/slurm.py:210: [SLURM] f"#SBATCH --ntasks={n_tasks}\n"
+src/manthan/backends/scheduler/slurm.py:211: [SLURM] f"#SBATCH --time={walltime}\n"
+src/manthan/backends/scheduler/slurm.py:212: [SLURM] f"#SBATCH --mem={memory_gb}G\n\n"
+src/manthan/backends/scheduler/slurm.py:219: [SLURM] """Collect current scheduler state from `sacct`."""
+src/manthan/backends/scheduler/slurm.py:222: [SLURM] self._resolve_executable(self._sacct_cmd or "sacct"),
+src/manthan/backends/scheduler/slurm.py:233: [SLURM] # Accounting records may lag a successful sbatch. Keep the tracked
+src/manthan/backends/scheduler/slurm.py:292: [SLURM] raise SchedulerError(f"Unexpected sacct output: {line}")
+src/manthan/backends/scheduler/slurm.py:299: [slurm_ident] def _map_state(slurm_state: str) -> JobStatus:
+src/manthan/backends/scheduler/slurm.py:300: [slurm_ident] state = slurm_state.strip().upper()
+src/manthan/cli/app.py:7: [SLURM] manthan submit config.yaml             Generate scripts + sbatch
+src/manthan/cli/app.py:73: [SLURM,hint_c] dry_run: bool = typer.Option(False, help="Generate scripts but do not sbatch"),
+src/manthan/cli/app.py:75: [slurm_ident] """Generate ChemShell scripts and submit ready phases to SLURM."""
+src/manthan/cli/app.py:80: [hint_c] _submit(Path(config), Path(work_dir), phases, dry_run)
+src/manthan/cli/app.py:101: [hint_c] preview: bool = typer.Option(False, help="Preview the next ready set without side effects"),
+src/manthan/cli/app.py:104: [hint_c] """Advance the workflow or preview the next ready set."""
+src/manthan/cli/app.py:109: [hint_c] _advance(Path(work_dir), preview, json_output)
+src/manthan/cli/app.py:118: [hint_d] max_actions: int = typer.Option(1, "--max-actions", min=1, help="Maximum actions per run"),
+src/manthan/cli/app.py:122: [hint_d] min=0.0,
+src/manthan/cli/app.py:156: [MCP] from manthan.mcp_server import main
+src/manthan/cli/app.py:226: [slurm_ident] """Run a single phase in-process (no SLURM). Use on a compute node or interactively."""
+src/manthan/cli/commands/advance.py:15: [hint_c] PREVIEW_OPT = typer.Option(False, help="Preview the next ready set without side effects")
+src/manthan/cli/commands/advance.py:21: [hint_c] preview: bool = PREVIEW_OPT,
+src/manthan/cli/commands/advance.py:24: [hint_c] """Advance the workflow or preview the next ready set."""
+src/manthan/cli/commands/advance.py:32: [hint_c] preview=preview,
+src/manthan/cli/commands/advance.py:49: [hint_c] "preview": result.preview,
+src/manthan/cli/commands/advance.py:58: [hint_c] console.print(f"[bold]Preview:[/bold] {'yes' if result.preview else 'no'}")
+src/manthan/cli/commands/campaign.py:23: [slurm_ident] ARRAY_JOB_ARG = typer.Argument(..., help="Parent SLURM array job id")
+src/manthan/cli/commands/cancel.py:23: [slurm_ident] """Cancel one SLURM job registered in the workflow DB."""
+src/manthan/cli/commands/submit.py:1: [slurm_ident] """manthan submit — generate scripts and submit to SLURM."""
+src/manthan/cli/commands/submit.py:17: [SLURM,hint_c] DRY_RUN_OPT = typer.Option(False, help="Generate scripts but do not sbatch")
+src/manthan/cli/commands/submit.py:24: [hint_c] dry_run: bool = DRY_RUN_OPT,
+src/manthan/cli/commands/submit.py:26: [slurm_ident] """Generate ChemShell scripts and submit ready phases to SLURM."""
+src/manthan/cli/commands/submit.py:37: [hint_c] dry_run=dry_run,
+src/manthan/cli/commands/submit.py:57: [slurm_ident] console.print(f"  [green]SLURM: [/green] {phase.scheduler_script_path}")
+src/manthan/cli/commands/submit.py:61: [hint_c] f"  [yellow]DRY RUN[/yellow] — would submit {phase.scheduler_script_path}"
+src/manthan/cli/commands/submit.py:69: [hint_c] if dry_run:
+src/manthan/cli/commands/submit.py:71: [hint_c] f"[bold]Dry run: {len(result.phases)} phases generated in {result.work_dir}/[/bold]"
+src/manthan/cli/commands/watch.py:21: [hint_d] MAX_ACTIONS_OPT = typer.Option(1, "--max-actions", min=1, help="Maximum actions per run")
+src/manthan/cli/commands/watch.py:22: [hint_d] COOLDOWN_OPT = typer.Option(300.0, "--cooldown", min=0.0, help="Cooldown seconds per action key")
+src/manthan/config/models.py:305: [slurm_ident] "ORCA %maxcore memory per process, in MB; SLURM memory is configured separately."
+src/manthan/config/models.py:647: [hint_d] """Central-difference Hessian accuracy and stationary-point acceptance."""
+src/manthan/config/models.py:696: [slurm_ident] scheduler_type: Literal["local", "slurm"] = "slurm"
+src/manthan/config/models.py:704: [slurm_ident] default=None, ge=1, description="Total SLURM memory per node; null uses mem_per_cpu_gb"
+src/manthan/config/models.py:800: [slurm_ident] """Walltime/SLURM recovery settings."""
+src/manthan/config/models.py:811: [slurm_ident] description="Multiply SLURM walltime on restart",
+src/manthan/config/profiles.py:17: [slurm_ident] scheduler_type: Literal["local", "slurm"] = "slurm"
+src/manthan/config/profiles.py:100: [slurm_ident] scheduler_type=raw.get("scheduler_type", "slurm"),
+src/manthan/exceptions.py:143: [slurm_ident] """SLURM or other scheduler error."""
+src/manthan/exceptions.py:146: [slurm_ident] class SLURMSubmissionError(SchedulerError):
+src/manthan/exceptions.py:147: [SLURM] """sbatch failed to submit a job."""
+src/manthan/exceptions.py:152: [SLURM] super().__init__(f"sbatch failed for {script_path}: {stderr}")
+src/manthan/execution/locking.py:77: [hint_c] if bound.arguments.get("preview", False):
+src/manthan/io/slurm_generator.py:2: [slurm_ident] SLURM batch script generator for serial and parallel ChemShell modes.
+src/manthan/io/slurm_generator.py:19: [slurm_ident] def generate_slurm_script(
+src/manthan/io/slurm_generator.py:26: [slurm_ident] """Generate a SLURM batch script for a MANTHAN phase.
+src/manthan/io/slurm_generator.py:36: [slurm_ident] Complete SLURM script as a string.
+src/manthan/io/slurm_generator.py:42: [slurm_ident] from manthan.backends.scheduler.slurm import (
+src/manthan/io/slurm_generator.py:56: [slurm_ident] raise ValueError("qm.nprocs exceeds the allocated SLURM CPUs")
+src/manthan/io/slurm_generator.py:59: [slurm_ident] raise ValueError("chemshell.mpi_np exceeds the allocated SLURM CPUs")
+src/manthan/io/slurm_generator.py:66: [slurm_ident] return _gen_parallel_slurm(config, name, script_path, work_dir)
+src/manthan/io/slurm_generator.py:67: [slurm_ident] return _gen_serial_slurm(config, name, script_path, work_dir)
+src/manthan/io/slurm_generator.py:70: [slurm_ident] def _gen_serial_slurm(
+src/manthan/io/slurm_generator.py:76: [slurm_ident] """Generate SLURM script for serial ChemShell + parallel ORCA."""
+src/manthan/io/slurm_generator.py:89: [SLURM] #SBATCH --job-name={q(job_name)}
+src/manthan/io/slurm_generator.py:90: [SLURM] #SBATCH --partition={q(sched.partition)}
+src/manthan/io/slurm_generator.py:91: [SLURM] #SBATCH --time={q(sched.walltime)}
+src/manthan/io/slurm_generator.py:92: [SLURM] #SBATCH --nodes={sched.n_nodes}
+src/manthan/io/slurm_generator.py:93: [SLURM] #SBATCH --ntasks={sched.n_tasks}
+src/manthan/io/slurm_generator.py:94: [SLURM] #SBATCH --cpus-per-task={sched.cpus_per_task}
+src/manthan/io/slurm_generator.py:96: [SLURM] {"#SBATCH --account=" + q(sched.account) if sched.account else ""}
+src/manthan/io/slurm_generator.py:125: [slurm_ident] def _gen_parallel_slurm(
+src/manthan/io/slurm_generator.py:131: [slurm_ident] """Generate SLURM script for parallel ChemShell (Intel MPI) + parallel ORCA."""
+src/manthan/io/slurm_generator.py:160: [SLURM] #SBATCH --job-name={q(job_name)}
+src/manthan/io/slurm_generator.py:161: [SLURM] #SBATCH --partition={q(sched.partition)}
+src/manthan/io/slurm_generator.py:162: [SLURM] #SBATCH --time={q(sched.walltime)}
+src/manthan/io/slurm_generator.py:163: [SLURM] #SBATCH --nodes={sched.n_nodes}
+src/manthan/io/slurm_generator.py:164: [SLURM] #SBATCH --ntasks={sched.n_tasks}
+src/manthan/io/slurm_generator.py:165: [SLURM] #SBATCH --cpus-per-task={sched.cpus_per_task}
+src/manthan/io/slurm_generator.py:167: [SLURM] {"#SBATCH --account=" + q(sched.account) if sched.account else ""}
+src/manthan/io/slurm_generator.py:185: [slurm_ident] # Bypass SLURM PMI — use Hydra fork launcher for Intel MPI
+src/manthan/io/slurm_generator.py:190: [slurm_ident] echo "Running phase on $(hostname) with $SLURM_CPUS_PER_TASK CPUs (parallel mode)"
+src/manthan/io/slurm_generator.py:235: [SLURM] return f"#SBATCH --mem={sched.memory_gb}G"
+src/manthan/io/slurm_generator.py:236: [SLURM] return f"#SBATCH --mem-per-cpu={sched.mem_per_cpu_gb}G"
+src/manthan/io/workspace.py:21: [slurm_ident] - Local and SLURM attempts use isolated trials/try_NNN/ workspaces
+src/manthan/io/workspace.py:371: [slurm_ident] # Workspace top-level entries that a SLURM trial workspace symlinks back to
+src/manthan/io/workspace.py:395: [slurm_ident] """Build a self-contained workspace view for a SLURM-isolated trial.
+src/manthan/io/workspace.py:409: [slurm_ident] and ``cwd`` for the SLURM job (pointing at ``trial_dir/<phase_name>/``).
+src/manthan/mcp_server.py:7: [hint_c] template, patch (dry-run), report (inline only), and scientific proposal
+src/manthan/mcp_server.py:71: [MCP] MCPTool = Callable[..., object]
+src/manthan/mcp_server.py:75: [hint_d] _MAX_JOB_ID_LEN = 64
+src/manthan/mcp_server.py:81: [hint_b] class _FallbackToolAnnotations:
+src/manthan/mcp_server.py:82: [hint_b] """Small test/development fallback when optional mcp is not installed."""
+src/manthan/mcp_server.py:89: [MCP] def build_mcp_server(fast_mcp_cls: type[Any] | None = None) -> Any:
+src/manthan/mcp_server.py:90: [MCP] """Build a FastMCP server for MANTHAN workspace tools."""
+src/manthan/mcp_server.py:104: [MCP] server = build_mcp_server()
+src/manthan/mcp_server.py:549: [hint_c] dry_run: Annotated[bool, Field(description="Validate without writing")] = True,
+src/manthan/mcp_server.py:554: [hint_c] if not dry_run and not _write_tools_enabled():
+src/manthan/mcp_server.py:570: [hint_c] dry_run=dry_run,
+src/manthan/mcp_server.py:656: [hint_c] dry_run: Annotated[bool, Field(description="Preview manifest without writing")] = True,
+src/manthan/mcp_server.py:659: [hint_c] """Build or preview a campaign manifest + SQLite DB for multiple workspaces."""
+src/manthan/mcp_server.py:660: [hint_c] if not dry_run:
+src/manthan/mcp_server.py:681: [hint_c] dry_run=dry_run,
+src/manthan/mcp_server.py:730: [hint_c] dry_run: Annotated[bool, Field(description="Generate scripts without submitting")] = True,
+src/manthan/mcp_server.py:734: [hint_c] """Submit or preview ready workflow phases."""
+src/manthan/mcp_server.py:735: [hint_c] if not dry_run:
+src/manthan/mcp_server.py:749: [hint_c] dry_run=dry_run,
+src/manthan/mcp_server.py:759: [hint_c] preview: Annotated[bool, Field(description="Preview the next step only")] = True,
+src/manthan/mcp_server.py:761: [hint_c] """Advance or preview the next workflow step."""
+src/manthan/mcp_server.py:762: [hint_c] if not preview:
+src/manthan/mcp_server.py:773: [hint_c] lambda: advance_workflow_tool(resolved_work_dir, preview=preview),
+src/manthan/mcp_server.py:781: [hint_c] dry_run: Annotated[bool, Field(description="Preview retry without submitting")] = True,
+src/manthan/mcp_server.py:785: [hint_c] """Retry or preview retrying one failed MANTHAN phase."""
+src/manthan/mcp_server.py:786: [hint_c] if not dry_run:
+src/manthan/mcp_server.py:800: [hint_c] dry_run=dry_run,
+src/manthan/mcp_server.py:943: [hint_c] writes to disk on ``dry_run=False`` so the per-invocation write gate is
+src/manthan/mcp_server.py:967: [MCP] module = cast(Any, import_module("mcp.server.fastmcp"))
+src/manthan/mcp_server.py:973: [MCP] return cast(type[Any], module.FastMCP)
+src/manthan/mcp_server.py:978: [MCP] function: MCPTool,
+src/manthan/mcp_server.py:984: [MCP] decorator = server.tool(name=name, description=description, annotations=annotations)
+src/manthan/mcp_server.py:987: [MCP] decorator = server.tool(name=name, description=description)
+src/manthan/mcp_server.py:989: [MCP] decorator = server.tool()
+src/manthan/mcp_server.py:990: [MCP] cast(Callable[[MCPTool], MCPTool], decorator)(function)
+src/manthan/mcp_server.py:998: [hint_b] annotations_cls = _FallbackToolAnnotations
+src/manthan/mcp_server.py:1023: [MCP] """H10: Pydantic guard for residue dicts coming from MCP clients.
+src/manthan/mcp_server.py:1110: [slurm_ident] """H8: Cap free-form strings that land in event logs or SLURM scripts."""
+src/manthan/mcp_server.py:1125: [slurm_ident] Raw tracebacks from the application layer (missing config, SLURM errors,
+src/manthan/persistence/migrations.py:11: [hint_d] CURRENT_SCHEMA_VERSION = 2
+src/manthan/persistence/reproducibility.py:141: [SLURM] "sbatch": shutil.which("sbatch"),
+src/manthan/persistence/reproducibility.py:142: [SLURM] "sacct": shutil.which("sacct"),
+src/manthan/persistence/reproducibility.py:143: [SLURM] "scancel": shutil.which("scancel"),
+src/manthan/persistence/results.py:37: [hint_b] """Prefer canonical metadata, with text fallback for historical workspaces."""
+src/manthan/protocols/scheduler.py:1: [slurm_ident] """Scheduler protocol for job submission (SLURM, local, Puffin)."""
+src/manthan/protocols/scheduler.py:46: [SLURM] SLURMScheduler submits via sbatch (for production HPC).
+src/manthan/recovery/failure_types.py:34: [slurm_ident] WALLTIME_KILLED = "walltime_killed"  # SLURM sent SIGTERM
+src/manthan/recovery/strategies/walltime.py:2: [slurm_ident] Walltime/SLURM recovery strategies.
+src/manthan/recovery/strategies/walltime.py:4: [slurm_ident] Applied when a job is killed by SLURM walltime limit.
+src/manthan/structure/fragment_loader.py:47: [slurm_ident] # Let clean exits (code 0) propagate (e.g., SIGTERM from SLURM)
+src/manthan/structure/fragment_loader.py:118: [hint_d] MAXCONN = 14  # ChemShell's max connections per atom
+tests/integration/test_mcp_journeys.py:3: [MCP] These tests drive ``build_mcp_server()`` through the official ``mcp`` SDK's
+tests/integration/test_mcp_journeys.py:8: [SLURM] The suite is fast: no sbatch, no ChemShell, no real scheduler. Every mutating
+tests/integration/test_mcp_journeys.py:9: [slurm_ident,hint_c] tool is exercised with ``dry_run=True`` or with the SLURM backend patched to a
+tests/integration/test_mcp_journeys.py:32: [MCP] from mcp.shared.memory import create_connected_server_and_client_session  # noqa: E402
+tests/integration/test_mcp_journeys.py:38: [MCP] from manthan.mcp_server import build_mcp_server, manthan_list_tools  # noqa: E402
+tests/integration/test_mcp_journeys.py:50: [MCP] Using ``asyncio.run`` per-test keeps each case isolated: FastMCP's memory
+tests/integration/test_mcp_journeys.py:70: [MCP] server = build_mcp_server()
+tests/integration/test_mcp_journeys.py:71: [MCP] async with create_connected_server_and_client_session(server._mcp_server) as session:
+tests/integration/test_mcp_journeys.py:192: [hint_c] # Case 1: Journey 1 — validate → patch → init → submit(dry_run) → resource_summary
+tests/integration/test_mcp_journeys.py:196: [hint_c] def test_journey1_validate_patch_init_submit_dry_run(write_enabled_root: Path) -> None:
+tests/integration/test_mcp_journeys.py:201: [slurm_ident] config_path.write_text(_config_text(root, scheduler_type="slurm"))
+tests/integration/test_mcp_journeys.py:215: [hint_c] "dry_run": False,
+tests/integration/test_mcp_journeys.py:234: [hint_c] {"work_dir": actual_workspace, "dry_run": True},
+tests/integration/test_mcp_journeys.py:245: [hint_c] # Case 2: Journey 1 continued — submit(dry_run=False) with patched scheduler
+tests/integration/test_mcp_journeys.py:251: [slurm_ident] work_dir = _materialize_workspace(root / "ws", scheduler_type="slurm")
+tests/integration/test_mcp_journeys.py:265: [slurm_ident] script_path = working_dir / f"submit_{job_name}.slurm"
+tests/integration/test_mcp_journeys.py:270: [slurm_ident] scheduler_name="slurm",
+tests/integration/test_mcp_journeys.py:278: [slurm_ident] "manthan.backends.scheduler.slurm.SlurmScheduler.submit",
+tests/integration/test_mcp_journeys.py:284: [hint_c] {"work_dir": str(work_dir), "dry_run": False},
+tests/integration/test_mcp_journeys.py:290: [slurm_ident] assert submitted, "expected SlurmScheduler.submit to be called at least once"
+tests/integration/test_mcp_journeys.py:320: [hint_c] # Case 4: Journey 3 — pipeline_health → inspect_phase → patch → retry(dry_run)
+tests/integration/test_mcp_journeys.py:324: [hint_c] def test_journey3_inspect_patch_retry_dry_run(write_enabled_root: Path) -> None:
+tests/integration/test_mcp_journeys.py:344: [hint_c] "dry_run": True,
+tests/integration/test_mcp_journeys.py:356: [hint_c] "dry_run": True,
+tests/integration/test_mcp_journeys.py:357: [hint_c] "description": "journey3-preview",
+tests/integration/test_mcp_journeys.py:390: [hint_c] assert proposal["requires_confirmation"] is True
+tests/integration/test_mcp_journeys.py:404: [hint_b] # Case 6: Journey 4 fallback — PDB path when FragmentInfo absent
+tests/integration/test_mcp_journeys.py:408: [hint_b] def test_journey4_propose_qm_region_pdb_fallback(write_enabled_root: Path) -> None:
+tests/integration/test_mcp_journeys.py:410: [hint_b] # No fragment_info.json written — forces PDB fallback.
+tests/integration/test_mcp_journeys.py:425: [hint_b] assert proposal["data_source"] == "pdb_fallback"
+tests/integration/test_mcp_journeys.py:426: [hint_c] assert proposal["requires_confirmation"] is True
+tests/integration/test_mcp_journeys.py:471: [hint_c] preview = await _call(
+tests/integration/test_mcp_journeys.py:478: [hint_c] "dry_run": True,
+tests/integration/test_mcp_journeys.py:481: [hint_c] assert preview["success"] is True
+tests/integration/test_mcp_journeys.py:482: [hint_c] assert preview["dry_run"] is True
+tests/integration/test_mcp_journeys.py:483: [hint_c] # Dry-run does NOT write the manifest, even though the audit log
+tests/integration/test_mcp_journeys.py:495: [hint_c] "dry_run": False,
+tests/integration/test_mcp_journeys.py:644: [slurm_ident] work_dir = _materialize_workspace(write_enabled_root / "ws", scheduler_type="slurm")
+tests/integration/test_mcp_journeys.py:656: [slurm_ident] scheduler_name="slurm",
+tests/integration/test_mcp_journeys.py:658: [slurm_ident] script_path=str(phase_dir / "submit_rc_opt.slurm"),
+tests/integration/test_mcp_journeys.py:665: [slurm_ident] import_module("manthan.application.write_workflow_tools").SlurmScheduler,
+tests/integration/test_mcp_journeys.py:707: [slurm_ident] config_path.write_text(_config_text(root, scheduler_type="slurm"))
+tests/integration/test_mcp_journeys.py:717: [hint_c] dry_run=False,
+tests/integration/test_mcp_journeys.py:742: [hint_c] {"work_dir": actual_ws, "dry_run": True},
+tests/unit/test_application_recovery_catalog.py:42: [hint_c] assert "overrides_preview" in first
+tests/unit/test_audit_workflow_regressions.py:20: [slurm_ident] from manthan.backends.scheduler.slurm import SlurmScheduler, walltime_seconds
+tests/unit/test_audit_workflow_regressions.py:27: [slurm_ident] def workspace(tmp_path, *, scheduler="slurm", phases=None):
+tests/unit/test_audit_workflow_regressions.py:66: [hint_c] def test_advance_preview_never_reconciles_or_changes_jobs(tmp_path):
+tests/unit/test_audit_workflow_regressions.py:75: [slurm_ident] scheduler_name="slurm",
+tests/unit/test_audit_workflow_regressions.py:77: [slurm_ident] script_path=str(root / "run.slurm"),
+tests/unit/test_audit_workflow_regressions.py:80: [slurm_ident] with patch.object(SlurmScheduler, "reconcile") as reconcile:
+tests/unit/test_audit_workflow_regressions.py:81: [hint_c] result = advance_workflow(root, preview=True)
+tests/unit/test_audit_workflow_regressions.py:136: [slurm_ident] with patch.object(SlurmScheduler, "submit") as submit:
+tests/unit/test_audit_workflow_regressions.py:152: [slurm_ident] with patch.object(SlurmScheduler, "submit", side_effect=fail):
+tests/unit/test_audit_workflow_regressions.py:205: [slurm_ident] def test_slurm_time_forms(text, seconds):
+tests/unit/test_audit_workflow_regressions.py:210: [slurm_ident] scheduler = SlurmScheduler(sacct_cmd="/usr/bin/true")
+tests/unit/test_audit_workflow_regressions.py:211: [slurm_ident] handle = JobHandle("42", "slurm", tmp_path, tmp_path / "job.slurm")
+tests/unit/test_audit_workflow_regressions.py:225: [hint_c] result = patch_config(config, {"qm.maxiter": 350}, dry_run=False, output_path=target)
+tests/unit/test_audit_workflow_regressions.py:232: [slurm_ident] from manthan.application import plan_array_submission, submit_slurm_array_plan
+tests/unit/test_audit_workflow_regressions.py:236: [slurm_ident] handle = JobHandle("99", "slurm", tmp_path / "array", tmp_path / "array" / "job.slurm")
+tests/unit/test_audit_workflow_regressions.py:237: [slurm_ident] with patch.object(SlurmScheduler, "submit", return_value=handle):
+tests/unit/test_audit_workflow_regressions.py:238: [slurm_ident,hint_c] result = submit_slurm_array_plan(plan, output_dir=tmp_path / "array", dry_run=False)
+tests/unit/test_audit_workflow_regressions.py:248: [slurm_ident] with patch.object(SlurmScheduler, "submit") as submit:
+tests/unit/test_audit_workflow_regressions.py:250: [slurm_ident,hint_c] submit_slurm_array_plan(plan, output_dir=tmp_path / "array", dry_run=False)
+tests/unit/test_audit_workflow_regressions.py:277: [slurm_ident] scheduler_name="slurm",
+tests/unit/test_audit_workflow_regressions.py:279: [slurm_ident] script_path=str(trial_dir / "job.slurm"),
+tests/unit/test_audit_workflow_regressions.py:282: [slurm_ident] with patch.object(SlurmScheduler, "reconcile", return_value=result):
+tests/unit/test_audit_workflow_regressions.py:334: [slurm_ident] scheduler_type="slurm",
+tests/unit/test_campaign.py:32: [slurm_ident] scheduler_type: slurm
+tests/unit/test_campaign_plan.py:15: [slurm_ident] submit_slurm_array_plan,
+tests/unit/test_campaign_plan.py:38: [slurm_ident] scheduler_type: slurm
+tests/unit/test_campaign_plan.py:104: [slurm_ident] assert "SLURM_ARRAY_TASK_ID" in script
+tests/unit/test_campaign_plan.py:108: [slurm_ident,hint_c] def test_submit_slurm_array_plan_dry_run(self, tmp_path: Path) -> None:
+tests/unit/test_campaign_plan.py:113: [slurm_ident,hint_c] result = submit_slurm_array_plan(plan, output_dir=tmp_path / "array", dry_run=True)
+tests/unit/test_campaign_plan.py:116: [slurm_ident] assert result.slurm_script_path.exists()
+tests/unit/test_campaign_plan.py:117: [SLURM] assert "#SBATCH --array=0-0" in result.slurm_script_path.read_text()
+tests/unit/test_campaign_plan.py:119: [slurm_ident] def test_submit_slurm_array_plan_records_task_jobs(self, tmp_path: Path) -> None:
+tests/unit/test_campaign_plan.py:125: [slurm_ident] scheduler_name="slurm",
+tests/unit/test_campaign_plan.py:127: [slurm_ident] script_path=tmp_path / "array" / "submit_rc_opt_array.slurm",
+tests/unit/test_campaign_plan.py:131: [slurm_ident] import_module("manthan.application.array_submission").SlurmScheduler,
+tests/unit/test_campaign_plan.py:135: [slurm_ident] result = submit_slurm_array_plan(
+tests/unit/test_campaign_plan.py:139: [hint_c] dry_run=False,
+tests/unit/test_campaign_plan.py:164: [slurm_ident] scheduler_name="slurm",
+tests/unit/test_campaign_plan.py:166: [slurm_ident] script_path=tmp_path / "array" / "submit_rc_opt_array.slurm",
+tests/unit/test_campaign_plan.py:170: [slurm_ident] import_module("manthan.application.array_submission").SlurmScheduler,
+tests/unit/test_campaign_plan.py:174: [slurm_ident] submit_slurm_array_plan(
+tests/unit/test_campaign_plan.py:178: [hint_c] dry_run=False,
+tests/unit/test_campaign_plan.py:195: [slurm_ident] import_module("manthan.application.advance_workflow").SlurmScheduler,
+tests/unit/test_campaign_tools.py:32: [hint_c] def test_campaign_init_dry_run_returns_preview_without_writing(tmp_path: Path) -> None:
+tests/unit/test_campaign_tools.py:40: [hint_c] dry_run=True,
+tests/unit/test_campaign_tools.py:43: [hint_c] assert result["dry_run"] is True
+tests/unit/test_campaign_tools.py:45: [hint_c] assert result["manifest_preview"]["campaign_name"] == "demo"
+tests/unit/test_campaign_tools.py:57: [hint_c] dry_run=False,
+tests/unit/test_campaign_tools.py:71: [hint_c] first = campaign_init_tool(campaign_dir, campaign_name="demo", workspaces=[ws1], dry_run=False)
+tests/unit/test_campaign_tools.py:75: [hint_c] second = campaign_init_tool(campaign_dir, campaign_name="demo", workspaces=[ws1], dry_run=False)
+tests/unit/test_campaign_tools.py:86: [hint_c] campaign_init_tool(campaign_dir, campaign_name="demo", workspaces=[ws1], dry_run=False)
+tests/unit/test_campaign_tools.py:88: [hint_c] result = campaign_init_tool(campaign_dir, campaign_name="demo", workspaces=[ws2], dry_run=False)
+tests/unit/test_campaign_tools.py:98: [hint_c] campaign_init_tool(campaign_dir, campaign_name="demo", workspaces=[ws1], dry_run=False)
+tests/unit/test_campaign_tools.py:104: [hint_c] dry_run=False,
+tests/unit/test_campaign_tools.py:146: [hint_c] dry_run=True,
+tests/unit/test_campaign_tools.py:167: [hint_c] campaign_init_tool(campaign_dir, campaign_name="demo", workspaces=[ws1], dry_run=False)
+tests/unit/test_cli_smoke.py:30: [slurm_ident] scheduler_type: slurm
+tests/unit/test_cli_smoke.py:48: [hint_c] ["submit", str(config_path), "--work-dir", str(workspace), "--dry-run"],
+tests/unit/test_cli_smoke.py:51: [hint_c] assert (workspace / ".previews" / "submit" / "rc-opt" / "run_rc_opt.py").exists()
+tests/unit/test_cli_smoke.py:52: [slurm_ident,hint_c] assert (workspace / ".previews" / "submit" / "rc-opt" / "submit_rc_opt.slurm").exists()
+tests/unit/test_cli_smoke.py:54: [hint_c] result = runner.invoke(app, ["advance", "--work-dir", str(workspace), "--preview", "--json"])
+tests/unit/test_cli_smoke.py:63: [slurm_ident] def test_cli_run_slurm_smoke_uses_submission_adapter(tmp_path: Path) -> None:
+tests/unit/test_cli_smoke.py:69: [slurm_ident] scheduler_name="slurm",
+tests/unit/test_cli_smoke.py:71: [slurm_ident] script_path=workspace / "rc-opt" / "submit_rc_opt.slurm",
+tests/unit/test_cli_smoke.py:76: [slurm_ident] import_module("manthan.application.submit_workflow").SlurmScheduler,
+tests/unit/test_cli_smoke.py:88: [slurm_ident] assert payload["scheduler_type"] == "slurm"
+tests/unit/test_config_extended.py:639: [slurm_ident] assert cfg.scheduler_type == "slurm"
+tests/unit/test_config_models.py:524: [slurm_ident] assert cfg.scheduler_type == "slurm"
+tests/unit/test_config_tools.py:67: [hint_c] def test_patch_config_dry_run_does_not_write(tmp_path: Path) -> None:
+tests/unit/test_config_tools.py:71: [hint_c] result = patch_config(config_path, {"qm.basis": "def2-TZVP"}, dry_run=True)
+tests/unit/test_config_tools.py:82: [hint_c] result = patch_config(config_path, {"qm.basis": "def2-TZVP"}, dry_run=False)
+tests/unit/test_config_tools.py:141: [MCP] active_region.method from MCP clients who then had to grep the code.
+tests/unit/test_config_tools.py:294: [hint_c] dry_run=True,
+tests/unit/test_config_tools.py:305: [hint_c] result = patch_config(config_path, {"qm.basis": "def2-TZVP"}, dry_run=True)
+tests/unit/test_config_tools.py:319: [hint_c] dry_run=True,
+tests/unit/test_engine_contract_regressions.py:68: [hint_b] coords = _load_neb_image_coords(1, fallback=np.zeros((1, 3)))
+tests/unit/test_engine_contract_regressions.py:71: [hint_b] _load_neb_image_coords(0, fallback=np.zeros((1, 3)))
+tests/unit/test_execution_surfaces.py:52: [hint_c] dryrun: bool = False,
+tests/unit/test_execution_surfaces.py:54: [hint_c] del dryrun
+tests/unit/test_mcp_server.py:11: [MCP] from manthan.mcp_server import build_mcp_server
+tests/unit/test_mcp_server.py:14: [MCP] class FakeFastMCP:
+tests/unit/test_mcp_server.py:15: [MCP] """Small FastMCP test double that records decorated tools."""
+tests/unit/test_mcp_server.py:36: [MCP] def test_build_mcp_server_registers_read_only_tools(tmp_path: Path) -> None:
+tests/unit/test_mcp_server.py:37: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:68: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:75: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:84: [hint_c] assert patch_tool(str(tmp_path / "missing.yaml"), "{}", dry_run=True)["valid"] is False
+tests/unit/test_mcp_server.py:88: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:91: [hint_c] result = patch_tool(str(tmp_path / "config.yaml"), "{}", dry_run=False)
+tests/unit/test_mcp_server.py:104: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:125: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:132: [hint_c] dry_run=False,
+tests/unit/test_mcp_server.py:141: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:149: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:163: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:180: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:193: [MCP] import manthan.mcp_server as _mcp_mod
+tests/unit/test_mcp_server.py:206: [MCP] server_no_write = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:220: [MCP] server_with_write = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:240: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:245: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:250: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:255: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:291: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:336: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:404: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:454: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:499: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:518: [MCP] import manthan.mcp_server as server_module
+tests/unit/test_mcp_server.py:526: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:533: [MCP] from manthan.mcp_server import manthan_list_tools
+tests/unit/test_mcp_server.py:547: [MCP] from manthan.mcp_server import manthan_list_tools
+tests/unit/test_mcp_server.py:556: [MCP] from manthan.mcp_server import manthan_list_tools
+tests/unit/test_mcp_server.py:573: [hint_d] write_workflow=5, scientific=2, campaign=2. The retired
+tests/unit/test_mcp_server.py:576: [MCP] from manthan.mcp_server import manthan_list_tools
+tests/unit/test_mcp_server.py:582: [MCP] from manthan.mcp_server import manthan_list_tools
+tests/unit/test_mcp_server.py:595: [MCP] from manthan.mcp_server import manthan_list_tools
+tests/unit/test_mcp_server.py:608: [MCP] from manthan.mcp_server import manthan_list_tools
+tests/unit/test_mcp_server.py:615: [MCP] from manthan.mcp_server import manthan_list_tools
+tests/unit/test_mcp_server.py:622: [MCP] from manthan.mcp_server import manthan_list_tools
+tests/unit/test_mcp_server.py:637: [MCP] from manthan.mcp_server import manthan_list_tools
+tests/unit/test_mcp_server.py:654: [hint_b] """Minimal workspace that passes propose_qm_region (via PDB fallback)."""
+tests/unit/test_mcp_server.py:693: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:704: [hint_c] assert result["requires_confirmation"] is True
+tests/unit/test_mcp_server.py:712: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:726: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:745: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:760: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:766: [hint_c] assert result["requires_confirmation"] is True
+tests/unit/test_mcp_server.py:796: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:815: [hint_c] def test_campaign_init_dry_run_preview(
+tests/unit/test_mcp_server.py:818: [hint_c] """dry_run=True must not write anything and must return a manifest preview."""
+tests/unit/test_mcp_server.py:822: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:829: [hint_c] dry_run=True,
+tests/unit/test_mcp_server.py:833: [hint_c] assert result["dry_run"] is True
+tests/unit/test_mcp_server.py:835: [hint_c] assert result["manifest_preview"]["campaign_name"] == "demo"
+tests/unit/test_mcp_server.py:841: [hint_c] """dry_run=False must refuse unless the write gate is enabled."""
+tests/unit/test_mcp_server.py:845: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:848: [hint_c] result = tool(str(tmp_path / "c"), "demo", [str(ws)], dry_run=False)
+tests/unit/test_mcp_server.py:856: [hint_c] """dry_run=False writes both manifest.json and manifest.db."""
+tests/unit/test_mcp_server.py:861: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:864: [hint_c] result = tool(str(campaign_dir), "demo", [str(ws)], dry_run=False)
+tests/unit/test_mcp_server.py:879: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:882: [hint_c] tool(str(campaign_dir), "demo", [str(ws)], dry_run=False)
+tests/unit/test_mcp_server.py:885: [hint_c] second = tool(str(campaign_dir), "demo", [str(ws)], dry_run=False)
+tests/unit/test_mcp_server.py:899: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:902: [hint_c] tool(str(campaign_dir), "demo", [str(ws1)], dry_run=False)
+tests/unit/test_mcp_server.py:903: [hint_c] conflict = tool(str(campaign_dir), "demo", [str(ws2)], dry_run=False)
+tests/unit/test_mcp_server.py:917: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:920: [hint_c] tool(str(campaign_dir), "demo", [str(ws1)], dry_run=False)
+tests/unit/test_mcp_server.py:925: [hint_c] dry_run=False,
+tests/unit/test_mcp_server.py:940: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:943: [hint_c] result = tool(str(tmp_path / "c"), "demo", [str(outside)], dry_run=True)
+tests/unit/test_mcp_server.py:971: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_server.py:975: [hint_c] init(str(campaign_dir), "demo", [str(ws)], dry_run=False)
+tests/unit/test_mcp_server.py:1005: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_write_tools.py:47: [hint_c] def test_submit_workflow_tool_dry_run_returns_resource_summary(tmp_path: Path, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+tests/unit/test_mcp_write_tools.py:48: [slurm_ident] work_dir = _workspace(tmp_path, scheduler_type="slurm")
+tests/unit/test_mcp_write_tools.py:51: [hint_c] raise AssertionError("submit must not be called during dry_run")
+tests/unit/test_mcp_write_tools.py:53: [slurm_ident] monkeypatch.setattr("manthan.backends.scheduler.slurm.SlurmScheduler.submit", _boom)
+tests/unit/test_mcp_write_tools.py:55: [hint_c] result = submit_workflow_tool(work_dir, dry_run=True)
+tests/unit/test_mcp_write_tools.py:63: [hint_c] result = submit_workflow_tool(tmp_path, dry_run=True)
+tests/unit/test_mcp_write_tools.py:69: [hint_c] def test_retry_phase_tool_dry_run_uses_shared_artifact_builder(tmp_path: Path, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+tests/unit/test_mcp_write_tools.py:73: [slurm_ident] scheduler_type: str = "slurm"
+tests/unit/test_mcp_write_tools.py:83: [slurm_ident] scheduler_script_path: Path = tmp_path / "submit_retry.slurm"
+tests/unit/test_mcp_write_tools.py:89: [slurm_ident] (tmp_path / "submit_retry.slurm").write_text(
+tests/unit/test_mcp_write_tools.py:90: [SLURM] "#SBATCH --partition=normal\n#SBATCH --time=01:00:00\n#SBATCH --ntasks=1\n"
+tests/unit/test_mcp_write_tools.py:91: [SLURM] "#SBATCH --cpus-per-task=8\n#SBATCH --mem-per-cpu=4G\n"
+tests/unit/test_mcp_write_tools.py:107: [hint_c] result = retry_phase_tool(tmp_path, "rc-opt", dry_run=True)
+tests/unit/test_mcp_write_tools.py:110: [hint_c] assert result["dry_run"] is True
+tests/unit/test_mcp_write_tools.py:126: [slurm_ident] scheduler_name="slurm",
+tests/unit/test_mcp_write_tools.py:128: [slurm_ident] script_path=str(work_dir / "rc-opt" / "submit_rc_opt.slurm"),
+tests/unit/test_mcp_write_tools.py:150: [slurm_ident] scheduler_name="slurm",
+tests/unit/test_mcp_write_tools.py:152: [slurm_ident] script_path=str(phase_dir / "submit_rc_opt.slurm"),
+tests/unit/test_mcp_write_tools.py:157: [slurm_ident] "manthan.application.write_workflow_tools.SlurmScheduler.cancel",
+tests/unit/test_mcp_write_tools.py:174: [hint_c] def test_advance_workflow_tool_preview_returns_cli_equivalent(tmp_path: Path) -> None:
+tests/unit/test_mcp_write_tools.py:177: [hint_c] result = advance_workflow_tool(work_dir, preview=True)
+tests/unit/test_mcp_write_tools.py:181: [hint_c] assert "--preview" in str(result["cli_equivalent"])
+tests/unit/test_mcp_write_tools.py:245: [slurm_ident] scheduler_name="slurm",
+tests/unit/test_mcp_write_tools.py:247: [slurm_ident] script_path=str(phase_dir / "submit.slurm"),
+tests/unit/test_mcp_write_tools.py:252: [slurm_ident] "manthan.application.write_workflow_tools.SlurmScheduler.cancel",
+tests/unit/test_mcp_write_tools.py:272: [slurm_ident] scheduler_type: str = "slurm"
+tests/unit/test_mcp_write_tools.py:282: [slurm_ident] scheduler_script_path: Path = tmp_path / "submit_retry.slurm"
+tests/unit/test_mcp_write_tools.py:288: [slurm_ident] (tmp_path / "submit_retry.slurm").write_text(
+tests/unit/test_mcp_write_tools.py:289: [SLURM] "#SBATCH --partition=normal\n#SBATCH --time=01:00:00\n#SBATCH --ntasks=1\n"
+tests/unit/test_mcp_write_tools.py:290: [SLURM] "#SBATCH --cpus-per-task=1\n#SBATCH --mem-per-cpu=1G\n"
+tests/unit/test_mcp_write_tools.py:314: [hint_c] result = retry_phase_tool(tmp_path, long_phase, dry_run=True, description="d" * 500)
+tests/unit/test_mcp_write_tools.py:324: [MCP] from manthan.mcp_server import build_mcp_server
+tests/unit/test_mcp_write_tools.py:325: [MCP] from tests.unit.test_mcp_server import FakeFastMCP
+tests/unit/test_mcp_write_tools.py:329: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_write_tools.py:333: [hint_c] result = submit_tool(str(outside), dry_run=True)
+tests/unit/test_mcp_write_tools.py:343: [MCP] from manthan.mcp_server import build_mcp_server
+tests/unit/test_mcp_write_tools.py:344: [MCP] from tests.unit.test_mcp_server import FakeFastMCP
+tests/unit/test_mcp_write_tools.py:349: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_write_tools.py:363: [MCP] from manthan.mcp_server import build_mcp_server
+tests/unit/test_mcp_write_tools.py:364: [MCP] from tests.unit.test_mcp_server import FakeFastMCP
+tests/unit/test_mcp_write_tools.py:369: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_write_tools.py:389: [MCP] from manthan.mcp_server import build_mcp_server
+tests/unit/test_mcp_write_tools.py:390: [MCP] from tests.unit.test_mcp_server import FakeFastMCP
+tests/unit/test_mcp_write_tools.py:394: [MCP] server = build_mcp_server(FakeFastMCP)
+tests/unit/test_mcp_write_tools.py:398: [slurm_ident] raise RuntimeError("pretend SLURM is down with /abs/secret/path")

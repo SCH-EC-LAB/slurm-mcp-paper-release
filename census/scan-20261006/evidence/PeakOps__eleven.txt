@@ -1,0 +1,600 @@
+apps/api/alembic/versions/0001_initial_schema.py:318: [hint_d] "total_spent", sa.Numeric(precision=10, scale=2), server_default="0.0", nullable=False
+apps/api/alembic/versions/0001_initial_schema.py:410: [slurm_ident] sa.Column("slurm_config", postgresql.JSONB(astext_type=sa.Text()), nullable=True),
+apps/api/app/api/v1/endpoints/api_keys.py:4: [MCP] - "mcp"      MCP server tools (tools/list, tools/call)
+apps/api/app/api/v1/endpoints/auth.py:37: [hint_c] (same as logging in — no separate email confirmation required in MVP).
+apps/api/app/api/v1/endpoints/budgets.py:435: [hint_c] spent_confirmed = float(p.total_spent) if p.total_spent else 0.0
+apps/api/app/api/v1/endpoints/budgets.py:439: [hint_c] # `spent` for alerting = max(confirmed, live) so UI + enforcement agree on "worst case"
+apps/api/app/api/v1/endpoints/budgets.py:440: [hint_c] spent = max(spent_confirmed, live_estimate)
+apps/api/app/api/v1/endpoints/budgets.py:467: [hint_c] "spent_confirmed": round(spent_confirmed, 2),
+apps/api/app/api/v1/endpoints/budgets.py:487: [hint_c] org_total_confirmed = sum(r["spent_confirmed"] for r in project_rows)
+apps/api/app/api/v1/endpoints/budgets.py:506: [hint_c] "org_total_spent_confirmed": round(org_total_confirmed, 2),
+apps/api/app/api/v1/endpoints/clusters.py:1: [slurm_ident] """HPC Cluster management endpoints — ParallelCluster + Slurm."""
+apps/api/app/api/v1/endpoints/clusters.py:16: [slurm_ident] SLURM_JOB_ID_PATTERN,
+apps/api/app/api/v1/endpoints/clusters.py:17: [slurm_ident] SLURM_NAME_PATTERN,
+apps/api/app/api/v1/endpoints/clusters.py:28: [slurm_ident] from app.schemas.slurm import (
+apps/api/app/api/v1/endpoints/clusters.py:40: [slurm_ident] SlurmJobSubmitRequest,
+apps/api/app/api/v1/endpoints/clusters.py:51: [slurm_ident] from app.services.cluster.slurm_client import (
+apps/api/app/api/v1/endpoints/clusters.py:52: [slurm_ident] SlurmConnectionError,
+apps/api/app/api/v1/endpoints/clusters.py:64: [slurm_ident] from app.services.cluster.slurm_manager import (
+apps/api/app/api/v1/endpoints/clusters.py:84: [slurm_ident] from app.services.cluster.slurm_provisioner import (
+apps/api/app/api/v1/endpoints/clusters.py:96: [slurm_ident] # Path parameters that are interpolated into Slurm commands on the head node.
+apps/api/app/api/v1/endpoints/clusters.py:97: [slurm_ident] SlurmNamePath = Annotated[str, Path(pattern=SLURM_NAME_PATTERN, max_length=64)]
+apps/api/app/api/v1/endpoints/clusters.py:98: [slurm_ident] JobIdPath = Annotated[str, Path(pattern=SLURM_JOB_ID_PATTERN, max_length=24)]
+apps/api/app/api/v1/endpoints/clusters.py:209: [slurm_ident] Provisions a full Slurm cluster on AWS with the specified configuration.
+apps/api/app/api/v1/endpoints/clusters.py:340: [slurm_ident] # ---- Slurm Management Endpoints ----
+apps/api/app/api/v1/endpoints/clusters.py:377: [slurm_ident] "/{cluster_id}/slurm/info",
+apps/api/app/api/v1/endpoints/clusters.py:380: [slurm_ident] async def get_slurm_info(
+apps/api/app/api/v1/endpoints/clusters.py:386: [slurm_ident] Get Slurm cluster info (hostname, version, uptime).
+apps/api/app/api/v1/endpoints/clusters.py:399: [slurm_ident] "slurm": info,
+apps/api/app/api/v1/endpoints/clusters.py:401: [slurm_ident] except SlurmConnectionError as e:
+apps/api/app/api/v1/endpoints/clusters.py:406: [slurm_ident] "/{cluster_id}/slurm/partitions",
+apps/api/app/api/v1/endpoints/clusters.py:409: [slurm_ident] async def get_slurm_partitions(
+apps/api/app/api/v1/endpoints/clusters.py:415: [slurm_ident] Get Slurm partitions/queues.
+apps/api/app/api/v1/endpoints/clusters.py:424: [slurm_ident] except SlurmConnectionError as e:
+apps/api/app/api/v1/endpoints/clusters.py:429: [slurm_ident] "/{cluster_id}/slurm/jobs",
+apps/api/app/api/v1/endpoints/clusters.py:432: [slurm_ident] async def get_slurm_jobs(
+apps/api/app/api/v1/endpoints/clusters.py:438: [slurm_ident] Get current Slurm job queue.
+apps/api/app/api/v1/endpoints/clusters.py:441: [SLURM] Returns pending, running, and recently completed jobs via `squeue`.
+apps/api/app/api/v1/endpoints/clusters.py:447: [slurm_ident] except SlurmConnectionError as e:
+apps/api/app/api/v1/endpoints/clusters.py:452: [slurm_ident] "/{cluster_id}/slurm/nodes",
+apps/api/app/api/v1/endpoints/clusters.py:455: [slurm_ident] async def get_slurm_nodes(
+apps/api/app/api/v1/endpoints/clusters.py:461: [slurm_ident] Get Slurm node info.
+apps/api/app/api/v1/endpoints/clusters.py:470: [slurm_ident] except SlurmConnectionError as e:
+apps/api/app/api/v1/endpoints/clusters.py:475: [slurm_ident] "/{cluster_id}/slurm/jobs",
+apps/api/app/api/v1/endpoints/clusters.py:478: [slurm_ident] async def submit_slurm_job(
+apps/api/app/api/v1/endpoints/clusters.py:480: [slurm_ident] body: SlurmJobSubmitRequest,
+apps/api/app/api/v1/endpoints/clusters.py:485: [slurm_ident] Submit a Slurm job to the cluster.
+apps/api/app/api/v1/endpoints/clusters.py:511: [slurm_ident] except SlurmConnectionError as e:
+apps/api/app/api/v1/endpoints/clusters.py:516: [slurm_ident] "/{cluster_id}/slurm/jobs/{job_id}",
+apps/api/app/api/v1/endpoints/clusters.py:519: [slurm_ident] async def cancel_slurm_job(
+apps/api/app/api/v1/endpoints/clusters.py:526: [slurm_ident] Cancel a running or pending Slurm job.
+apps/api/app/api/v1/endpoints/clusters.py:528: [slurm_ident] **RBAC**: Requires MEMBER role. Members cancel as their own Linux user, so Slurm
+apps/api/app/api/v1/endpoints/clusters.py:542: [slurm_ident] except SlurmConnectionError as e:
+apps/api/app/api/v1/endpoints/clusters.py:547: [slurm_ident] "/{cluster_id}/slurm/jobs/{job_id}/detail",
+apps/api/app/api/v1/endpoints/clusters.py:550: [slurm_ident] async def get_slurm_job_detail(
+apps/api/app/api/v1/endpoints/clusters.py:557: [SLURM] Get detailed job info from scontrol and sacct.
+apps/api/app/api/v1/endpoints/clusters.py:566: [slurm_ident] except SlurmConnectionError as e:
+apps/api/app/api/v1/endpoints/clusters.py:571: [slurm_ident] "/{cluster_id}/slurm/jobs/{job_id}/output",
+apps/api/app/api/v1/endpoints/clusters.py:574: [slurm_ident] async def get_slurm_job_output(
+apps/api/app/api/v1/endpoints/clusters.py:577: [slurm_ident] job_name: str = Query("peakops-job", pattern=SLURM_NAME_PATTERN, max_length=64),
+apps/api/app/api/v1/endpoints/clusters.py:593: [slurm_ident] except SlurmConnectionError as e:
+apps/api/app/api/v1/endpoints/clusters.py:598: [slurm_ident] "/{cluster_id}/slurm/jobs/history",
+apps/api/app/api/v1/endpoints/clusters.py:601: [slurm_ident] async def get_slurm_job_history(
+apps/api/app/api/v1/endpoints/clusters.py:608: [SLURM] Get completed job history from sacct.
+apps/api/app/api/v1/endpoints/clusters.py:611: [slurm_ident] Requires slurmdbd (Slurm accounting daemon) to be configured on the cluster.
+apps/api/app/api/v1/endpoints/clusters.py:612: [slurm_ident] Returns 503 with `AccountingNotConfigured` detail if slurmdbd is not running.
+apps/api/app/api/v1/endpoints/clusters.py:621: [slurm_ident] except SlurmConnectionError as e:
+apps/api/app/api/v1/endpoints/clusters.py:631: [slurm_ident] "/{cluster_id}/slurm/qos",
+apps/api/app/api/v1/endpoints/clusters.py:649: [slurm_ident] except SlurmConnectionError as e:
+apps/api/app/api/v1/endpoints/clusters.py:654: [slurm_ident] "/{cluster_id}/slurm/qos",
+apps/api/app/api/v1/endpoints/clusters.py:685: [slurm_ident] except SlurmConnectionError as e:
+apps/api/app/api/v1/endpoints/clusters.py:690: [slurm_ident] "/{cluster_id}/slurm/qos/{qos_name}",
+apps/api/app/api/v1/endpoints/clusters.py:696: [slurm_ident] qos_name: SlurmNamePath,
+apps/api/app/api/v1/endpoints/clusters.py:718: [slurm_ident] except SlurmConnectionError as e:
+apps/api/app/api/v1/endpoints/clusters.py:723: [slurm_ident] "/{cluster_id}/slurm/qos/{qos_name}",
+apps/api/app/api/v1/endpoints/clusters.py:728: [slurm_ident] qos_name: SlurmNamePath,
+apps/api/app/api/v1/endpoints/clusters.py:741: [slurm_ident] except SlurmConnectionError as e:
+apps/api/app/api/v1/endpoints/clusters.py:751: [slurm_ident] "/{cluster_id}/slurm/accounts",
+apps/api/app/api/v1/endpoints/clusters.py:760: [slurm_ident] List Slurm accounts (research groups/teams) and their associations.
+apps/api/app/api/v1/endpoints/clusters.py:772: [slurm_ident] except SlurmConnectionError as e:
+apps/api/app/api/v1/endpoints/clusters.py:777: [slurm_ident] "/{cluster_id}/slurm/accounts",
+apps/api/app/api/v1/endpoints/clusters.py:780: [slurm_ident] async def create_slurm_account(
+apps/api/app/api/v1/endpoints/clusters.py:787: [slurm_ident] Create a Slurm account (research group/team).
+apps/api/app/api/v1/endpoints/clusters.py:808: [slurm_ident] except SlurmConnectionError as e:
+apps/api/app/api/v1/endpoints/clusters.py:813: [slurm_ident] "/{cluster_id}/slurm/accounts/{account_name}/users",
+apps/api/app/api/v1/endpoints/clusters.py:816: [slurm_ident] async def add_user_to_slurm_account(
+apps/api/app/api/v1/endpoints/clusters.py:819: [slurm_ident] account_name: SlurmNamePath,
+apps/api/app/api/v1/endpoints/clusters.py:824: [slurm_ident] Add a user to a Slurm account with role-based QoS.
+apps/api/app/api/v1/endpoints/clusters.py:841: [slurm_ident] except SlurmConnectionError as e:
+apps/api/app/api/v1/endpoints/clusters.py:846: [slurm_ident] "/{cluster_id}/slurm/accounts/{account_name}",
+apps/api/app/api/v1/endpoints/clusters.py:849: [slurm_ident] async def delete_slurm_account(
+apps/api/app/api/v1/endpoints/clusters.py:851: [slurm_ident] account_name: SlurmNamePath,
+apps/api/app/api/v1/endpoints/clusters.py:856: [slurm_ident] Delete a Slurm account.
+apps/api/app/api/v1/endpoints/clusters.py:868: [slurm_ident] except SlurmConnectionError as e:
+apps/api/app/api/v1/endpoints/clusters.py:878: [slurm_ident] "/{cluster_id}/slurm/fairshare",
+apps/api/app/api/v1/endpoints/clusters.py:899: [slurm_ident] except SlurmConnectionError as e:
+apps/api/app/api/v1/endpoints/clusters.py:904: [slurm_ident] "/{cluster_id}/slurm/fairshare/accounts/{account_name}",
+apps/api/app/api/v1/endpoints/clusters.py:910: [slurm_ident] account_name: SlurmNamePath,
+apps/api/app/api/v1/endpoints/clusters.py:929: [slurm_ident] except SlurmConnectionError as e:
+apps/api/app/api/v1/endpoints/clusters.py:934: [slurm_ident] "/{cluster_id}/slurm/fairshare/users/{user_name}",
+apps/api/app/api/v1/endpoints/clusters.py:960: [slurm_ident] except SlurmConnectionError as e:
+apps/api/app/api/v1/endpoints/clusters.py:970: [slurm_ident] "/{cluster_id}/slurm/partitions",
+apps/api/app/api/v1/endpoints/clusters.py:973: [slurm_ident] async def create_slurm_partition(
+apps/api/app/api/v1/endpoints/clusters.py:980: [slurm_ident] Create a new Slurm partition (queue).
+apps/api/app/api/v1/endpoints/clusters.py:1001: [slurm_ident] except SlurmConnectionError as e:
+apps/api/app/api/v1/endpoints/clusters.py:1006: [slurm_ident] "/{cluster_id}/slurm/partitions/{partition_name}",
+apps/api/app/api/v1/endpoints/clusters.py:1009: [slurm_ident] async def delete_slurm_partition(
+apps/api/app/api/v1/endpoints/clusters.py:1011: [slurm_ident] partition_name: SlurmNamePath,
+apps/api/app/api/v1/endpoints/clusters.py:1016: [slurm_ident] Delete a Slurm partition.
+apps/api/app/api/v1/endpoints/clusters.py:1024: [slurm_ident] except SlurmConnectionError as e:
+apps/api/app/api/v1/endpoints/clusters.py:1029: [slurm_ident] "/{cluster_id}/slurm/partitions/{partition_name}",
+apps/api/app/api/v1/endpoints/clusters.py:1032: [slurm_ident] async def update_slurm_partition(
+apps/api/app/api/v1/endpoints/clusters.py:1035: [slurm_ident] partition_name: SlurmNamePath,
+apps/api/app/api/v1/endpoints/clusters.py:1058: [slurm_ident] except SlurmConnectionError as e:
+apps/api/app/api/v1/endpoints/clusters.py:1063: [slurm_ident] "/{cluster_id}/slurm/nodes/{node_name}/drain",
+apps/api/app/api/v1/endpoints/clusters.py:1066: [slurm_ident] async def drain_slurm_node(
+apps/api/app/api/v1/endpoints/clusters.py:1084: [slurm_ident] except SlurmConnectionError as e:
+apps/api/app/api/v1/endpoints/clusters.py:1089: [slurm_ident] "/{cluster_id}/slurm/nodes/{node_name}/resume",
+apps/api/app/api/v1/endpoints/clusters.py:1092: [slurm_ident] async def resume_slurm_node(
+apps/api/app/api/v1/endpoints/clusters.py:1107: [slurm_ident] except SlurmConnectionError as e:
+apps/api/app/api/v1/endpoints/clusters.py:1150: [slurm_ident] Returns stream names for head node, compute nodes, and Slurm daemons.
+apps/api/app/api/v1/endpoints/clusters.py:1186: [slurm_ident] # Slurm Auto-Provisioning
+apps/api/app/api/v1/endpoints/clusters.py:1201: [slurm_ident] Auto-create Slurm account + QoS levels for a project on this cluster.
+apps/api/app/api/v1/endpoints/clusters.py:1205: [slurm_ident] Creates: 1 Slurm account + 3 QoS tiers (standard, priority, burst).
+apps/api/app/api/v1/endpoints/clusters.py:1237: [slurm_ident] except SlurmConnectionError as e:
+apps/api/app/api/v1/endpoints/clusters.py:1252: [slurm_ident] Add a project member to Slurm with role-appropriate QoS.
+apps/api/app/api/v1/endpoints/clusters.py:1256: [slurm_ident] Maps PeakOps roles to Slurm QoS: viewer→standard, member→priority, admin→burst.
+apps/api/app/api/v1/endpoints/clusters.py:1292: [slurm_ident] except SlurmConnectionError as e:
+apps/api/app/api/v1/endpoints/clusters.py:1320: [slurm_ident] except SlurmConnectionError as e:
+apps/api/app/api/v1/endpoints/clusters.py:1368: [slurm_ident] except SlurmConnectionError as e:
+apps/api/app/api/v1/endpoints/compute.py:409: [slurm_ident] from app.services.cluster.slurm_provisioner import provision_linux_user
+apps/api/app/api/v1/endpoints/compute.py:675: [hint_b] fall back to the socket peer, which can't be spoofed at this layer.
+apps/api/app/api/v1/endpoints/mcp.py:7: [MCP] "mcpServers": {
+apps/api/app/api/v1/endpoints/mcp.py:19: [MCP] - tools/call       (invoke a tool)
+apps/api/app/api/v1/endpoints/mcp.py:96: [MCP] if method == "tools/call":
+apps/api/app/api/v1/endpoints/mcp.py:209: [hint_c] if result.get("dry_run"):
+apps/api/app/api/v1/endpoints/mcp.py:212: [hint_c] f"[dry-run] Would launch '{result['name']}' "
+apps/api/app/api/v1/endpoints/mcp.py:234: [hint_b] summary="MCP metadata (browser fallback)",
+apps/api/app/api/v1/endpoints/organizations.py:324: [slurm_ident] 3. SSM DescribeInstanceInformation — required for SSH key injection & Slurm ops
+apps/api/app/api/v1/endpoints/organizations.py:450: [hint_c] # ── Check 5: iam:PassRole for PeakOpsMachineRole (EC2 launch dry-run) ───
+apps/api/app/api/v1/endpoints/organizations.py:457: [hint_c] ImageId="ami-11111111111111111",  # fake — DryRun checks IAM before validating params
+apps/api/app/api/v1/endpoints/organizations.py:462: [hint_c] DryRun=True,
+apps/api/app/api/v1/endpoints/organizations.py:466: [hint_c] if code == "DryRunOperation":
+apps/api/app/api/v1/endpoints/organizations.py:490: [hint_c] detail=f"iam:PassRole OK (dry-run blocked by: {code})",
+apps/api/app/core/config.py:72: [hint_c] image_builder_dry_run: bool = False  # False = real AWS calls, True = mock mode
+apps/api/app/core/openapi.py:112: [slurm_ident] Create, configure, and manage high-performance computing clusters with Slurm scheduler.
+apps/api/app/core/openapi.py:117: [slurm_ident] - ADMIN: Create/delete clusters, configure Slurm
+apps/api/app/core/openapi.py:122: [slurm_ident] - **Slurm queue/QoS/account management from the UI**
+apps/api/app/core/openapi.py:126: [slurm_ident] - Auto-provisioning (project → Slurm account + QoS tiers)
+apps/api/app/core/openapi.py:225: [hint_c] - Mock mode for testing (dry_run=True)
+apps/api/app/core/openapi.py:405: [slurm_ident] ### Slurm administration from the UI
+apps/api/app/core/openapi.py:427: [slurm_ident] - AWS ParallelCluster integration with Slurm
+apps/api/app/core/scheduler.py:198: [hint_c] sync is the source of truth for confirmed spend. Between syncs the UI shows
+apps/api/app/core/shell_safety.py:21: [slurm_ident] # Slurm account / QoS / partition / user names.
+apps/api/app/core/shell_safety.py:22: [slurm_ident] SLURM_NAME_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+apps/api/app/core/shell_safety.py:23: [slurm_ident] _SLURM_NAME = r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}"
+apps/api/app/core/shell_safety.py:24: [slurm_ident] # Comma-separated list of Slurm names (e.g. AllowQos, QOS, Preempt).
+apps/api/app/core/shell_safety.py:25: [slurm_ident] SLURM_NAME_LIST_PATTERN = rf"^{_SLURM_NAME}(,{_SLURM_NAME}){{0,63}}$"
+apps/api/app/core/shell_safety.py:28: [slurm_ident] # Slurm time: UNLIMITED | INFINITE | minutes | MM:SS | HH:MM:SS | D-HH[:MM[:SS]].
+apps/api/app/core/shell_safety.py:29: [slurm_ident] SLURM_TIME_PATTERN = (
+apps/api/app/core/shell_safety.py:35: [slurm_ident] # Slurm hostlist expression, e.g. "queue1-dy-c5xlarge-[1-10],queue1-st-c5xlarge-1" or "ALL".
+apps/api/app/core/shell_safety.py:39: [slurm_ident] # Slurm job id: plain, array ("123_4") or heterogeneous ("123+0").
+apps/api/app/core/shell_safety.py:40: [slurm_ident] SLURM_JOB_ID_PATTERN = r"^[0-9]{1,12}(?:[_+][0-9]{1,8})?$"
+apps/api/app/core/shell_safety.py:43: [slurm_ident] # Short free text (Slurm account description, node drain reason).
+apps/api/app/core/shell_safety.py:51: [slurm_ident] MAX_SLURM_INT = 2**31 - 1
+apps/api/app/core/shell_safety.py:53: [slurm_ident] _RE_SLURM_NAME = re.compile(SLURM_NAME_PATTERN)
+apps/api/app/core/shell_safety.py:54: [slurm_ident] _RE_SLURM_NAME_LIST = re.compile(SLURM_NAME_LIST_PATTERN)
+apps/api/app/core/shell_safety.py:56: [slurm_ident] _RE_SLURM_TIME = re.compile(SLURM_TIME_PATTERN)
+apps/api/app/core/shell_safety.py:59: [slurm_ident] _RE_JOB_ID = re.compile(SLURM_JOB_ID_PATTERN)
+apps/api/app/core/shell_safety.py:82: [slurm_ident] def validate_slurm_name(value: object, what: str = "Slurm name") -> str:
+apps/api/app/core/shell_safety.py:83: [slurm_ident] return _check(value, _RE_SLURM_NAME, what)
+apps/api/app/core/shell_safety.py:86: [slurm_ident] def validate_slurm_name_list(value: object, what: str = "Slurm name list") -> str:
+apps/api/app/core/shell_safety.py:87: [slurm_ident] return _check(value, _RE_SLURM_NAME_LIST, what)
+apps/api/app/core/shell_safety.py:94: [slurm_ident] def validate_slurm_time(value: object, what: str = "Slurm time") -> str:
+apps/api/app/core/shell_safety.py:95: [slurm_ident] return _check(value, _RE_SLURM_TIME, what)
+apps/api/app/core/shell_safety.py:107: [slurm_ident] return _check(value, _RE_JOB_ID, "Slurm job id")
+apps/api/app/core/shell_safety.py:137: [slurm_ident] maximum: int = MAX_SLURM_INT,
+apps/api/app/models/cluster.py:1: [slurm_ident] """Cluster model - HPC clusters with Slurm."""
+apps/api/app/models/cluster.py:27: [slurm_ident] """An HPC cluster managed by AWS ParallelCluster with Slurm."""
+apps/api/app/models/cluster.py:63: [slurm_ident] # Slurm
+apps/api/app/models/cluster.py:64: [slurm_ident] slurm_config: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+apps/api/app/schemas/cluster.py:10: [slurm_ident] """Schema for an extra Slurm queue beyond the default 'compute' queue."""
+apps/api/app/schemas/cluster.py:15: [slurm_ident] description="Slurm queue name (lowercase, max 30 chars, alphanumeric/hyphen).",
+apps/api/app/schemas/cluster.py:53: [slurm_ident] description="EC2 instance type for head node (Slurm controller). Recommended: t3.medium for starter, t3.xlarge for production.",
+apps/api/app/schemas/cluster.py:72: [slurm_ident] description="Maximum number of compute nodes. Slurm auto-scales based on job queue.",
+apps/api/app/schemas/cluster.py:101: [slurm_ident] "Extra Slurm queues beyond the default 'compute' queue. "
+apps/api/app/schemas/slurm.py:1: [slurm_ident] """Request schemas for Slurm administration endpoints.
+apps/api/app/schemas/slurm.py:16: [slurm_ident] MAX_SLURM_INT,
+apps/api/app/schemas/slurm.py:20: [slurm_ident] SLURM_NAME_LIST_PATTERN,
+apps/api/app/schemas/slurm.py:21: [slurm_ident] SLURM_NAME_PATTERN,
+apps/api/app/schemas/slurm.py:22: [slurm_ident] SLURM_TIME_PATTERN,
+apps/api/app/schemas/slurm.py:26: [slurm_ident] SlurmName = Annotated[str, Field(pattern=SLURM_NAME_PATTERN, max_length=64)]
+apps/api/app/schemas/slurm.py:27: [slurm_ident] SlurmNameList = Annotated[str, Field(pattern=SLURM_NAME_LIST_PATTERN, max_length=4096)]
+apps/api/app/schemas/slurm.py:29: [slurm_ident] SlurmTime = Annotated[str, Field(pattern=SLURM_TIME_PATTERN, max_length=32)]
+apps/api/app/schemas/slurm.py:33: [slurm_ident] SlurmInt = Annotated[int, Field(ge=0, le=MAX_SLURM_INT, strict=True)]
+apps/api/app/schemas/slurm.py:38: [slurm_ident] class SlurmJobSubmitRequest(BaseModel):
+apps/api/app/schemas/slurm.py:39: [slurm_ident] job_name: SlurmName = "peakops-job"
+apps/api/app/schemas/slurm.py:43: [SLURM] description="Bash job body. Streamed to sbatch on stdin, runs as your Linux user.",
+apps/api/app/schemas/slurm.py:45: [slurm_ident] partition: SlurmName = "compute"
+apps/api/app/schemas/slurm.py:49: [slurm_ident] time_limit: SlurmTime = "01:00:00"
+apps/api/app/schemas/slurm.py:53: [slurm_ident] name: SlurmName
+apps/api/app/schemas/slurm.py:54: [slurm_ident] priority: SlurmInt | None = 0
+apps/api/app/schemas/slurm.py:55: [slurm_ident] max_jobs_per_user: SlurmInt | None = None
+apps/api/app/schemas/slurm.py:58: [slurm_ident] max_wall: SlurmTime | None = None
+apps/api/app/schemas/slurm.py:59: [slurm_ident] preempt: SlurmNameList | None = Field(
+apps/api/app/schemas/slurm.py:65: [slurm_ident] priority: SlurmInt | None = None
+apps/api/app/schemas/slurm.py:66: [slurm_ident] max_jobs_per_user: SlurmInt | None = None
+apps/api/app/schemas/slurm.py:69: [slurm_ident] max_wall: SlurmTime | None = None
+apps/api/app/schemas/slurm.py:73: [slurm_ident] name: SlurmName
+apps/api/app/schemas/slurm.py:75: [slurm_ident] organization: SlurmName = "peakops"
+apps/api/app/schemas/slurm.py:76: [slurm_ident] parent: SlurmName | None = None
+apps/api/app/schemas/slurm.py:77: [slurm_ident] default_qos: SlurmName | None = None
+apps/api/app/schemas/slurm.py:78: [slurm_ident] allowed_qos: SlurmNameList | None = None
+apps/api/app/schemas/slurm.py:79: [slurm_ident] fairshare: SlurmInt | None = None
+apps/api/app/schemas/slurm.py:84: [slurm_ident] default_qos: SlurmName | None = None
+apps/api/app/schemas/slurm.py:85: [slurm_ident] fairshare: SlurmInt | None = None
+apps/api/app/schemas/slurm.py:89: [slurm_ident] fairshare: SlurmInt
+apps/api/app/schemas/slurm.py:93: [slurm_ident] account: SlurmName
+apps/api/app/schemas/slurm.py:94: [slurm_ident] fairshare: SlurmInt
+apps/api/app/schemas/slurm.py:98: [slurm_ident] name: SlurmName
+apps/api/app/schemas/slurm.py:100: [slurm_ident] max_time: SlurmTime = "INFINITE"
+apps/api/app/schemas/slurm.py:103: [slurm_ident] allowed_qos: SlurmNameList | None = None
+apps/api/app/schemas/slurm.py:104: [slurm_ident] max_nodes: SlurmInt | None = None
+apps/api/app/schemas/slurm.py:108: [slurm_ident] max_time: SlurmTime | None = None
+apps/api/app/schemas/slurm.py:111: [slurm_ident] allowed_qos: SlurmNameList | None = None
+apps/api/app/schemas/slurm.py:112: [slurm_ident] max_nodes: SlurmInt | None = None
+apps/api/app/services/ai/composer.py:97: [hint_b] "6. Never invent instance types or AMI IDs. If unsure, fall back to t3.medium + null AMI.\n"
+apps/api/app/services/auth/service.py:46: [hint_b] """Generate unique linux_username with numeric fallback suffixes."""
+apps/api/app/services/cluster/config_generator.py:107: [slurm_ident] additional_queues: Extra Slurm queues to configure
+apps/api/app/services/cluster/config_generator.py:199: [slurm_ident] # Upload slurm accounting bootstrap script to S3
+apps/api/app/services/cluster/config_generator.py:202: [hint_b] # Use provided tags or fallback to basic tags
+apps/api/app/services/cluster/config_generator.py:238: [slurm_ident] "Scheduler": "slurm",
+apps/api/app/services/cluster/config_generator.py:239: [slurm_ident] "SlurmQueues": queues,
+apps/api/app/services/cluster/config_generator.py:240: [slurm_ident] "SlurmSettings": {
+apps/api/app/services/cluster/config_generator.py:257: [slurm_ident] """Upload slurm accounting script to S3 and return CustomActions config."""
+apps/api/app/services/cluster/config_generator.py:263: [slurm_ident] / "setup-slurm-accounting.sh"
+apps/api/app/services/cluster/config_generator.py:287: [slurm_ident] s3_key = f"cluster-scripts/{cluster_name}/setup-slurm-accounting.sh"
+apps/api/app/services/cluster/pcluster_client.py:195: [slurm_ident] Common log streams: cfn-init, cloud-init, supervisord, slurmctld
+apps/api/app/services/cluster/service.py:56: [slurm_ident] """Manages HPC clusters with Slurm via ParallelCluster."""
+apps/api/app/services/cluster/service.py:295: [slurm_ident] slurm_config={"version": "3"},
+apps/api/app/services/cluster/service.py:413: [slurm_ident] from app.services.cluster.slurm_provisioner import (
+apps/api/app/services/cluster/service.py:446: [slurm_ident] # 1. Provision project (Slurm account + QoS)
+apps/api/app/services/cluster/service.py:460: [slurm_ident] # 2. Provision creator as admin member (linux user + Slurm association)
+apps/api/app/services/cluster/service.py:478: [slurm_ident] "Auto-provisioned creator '%s' on cluster '%s' (project: %s, slurm: %s)",
+apps/api/app/services/cluster/service.py:482: [slurm_ident] member_result.get("slurm_user"),
+apps/api/app/services/cluster/slurm_client.py:1: [slurm_ident] """Slurm client — fetches Slurm data from cluster head node via AWS SSM Run Command.
+apps/api/app/services/cluster/slurm_client.py:4: [slurm_ident] Returns parsed structured data from Slurm.
+apps/api/app/services/cluster/slurm_client.py:22: [slurm_ident] validate_slurm_name,
+apps/api/app/services/cluster/slurm_client.py:23: [slurm_ident] validate_slurm_time,
+apps/api/app/services/cluster/slurm_client.py:28: [slurm_ident] # Slurm is installed at this path on ParallelCluster nodes
+apps/api/app/services/cluster/slurm_client.py:29: [slurm_ident] SLURM_BIN = "/opt/slurm/bin"
+apps/api/app/services/cluster/slurm_client.py:32: [slurm_ident] class SlurmConnectionError(Exception):
+apps/api/app/services/cluster/slurm_client.py:61: [slurm_ident] SlurmConnectionError: If SSM command fails or instance unreachable
+apps/api/app/services/cluster/slurm_client.py:76: [slurm_ident] commands=[f"export PATH={SLURM_BIN}:$PATH && {command}"],
+apps/api/app/services/cluster/slurm_client.py:81: [slurm_ident] raise SlurmConnectionError(
+apps/api/app/services/cluster/slurm_client.py:88: [slurm_ident] raise SlurmConnectionError(f"SSM error: {str(e)}") from e
+apps/api/app/services/cluster/slurm_client.py:91: [slurm_ident] def _run_slurm(
+apps/api/app/services/cluster/slurm_client.py:109: [slurm_ident] """Get comprehensive cluster info from Slurm."""
+apps/api/app/services/cluster/slurm_client.py:111: [slurm_ident] output = _run_slurm(
+apps/api/app/services/cluster/slurm_client.py:113: [SLURM] 'echo \'{"hostname":"\'$(hostname)\'","uptime":"\'$(uptime -p 2>/dev/null || uptime)\'","slurm_version":"\'$(sinfo --version | awk \'{print $2}\')\'"}\' ',
+apps/api/app/services/cluster/slurm_client.py:117: [slurm_ident] except (json.JSONDecodeError, SlurmConnectionError):
+apps/api/app/services/cluster/slurm_client.py:118: [slurm_ident] return {"hostname": "unknown", "uptime": "unknown", "slurm_version": "unknown"}
+apps/api/app/services/cluster/slurm_client.py:122: [SLURM] """Get Slurm partition info (sinfo)."""
+apps/api/app/services/cluster/slurm_client.py:123: [slurm_ident] output = _run_slurm(
+apps/api/app/services/cluster/slurm_client.py:125: [SLURM] "sinfo --json 2>/dev/null || sinfo -o '%P|%a|%l|%D|%T|%N|%C' --noheader",
+apps/api/app/services/cluster/slurm_client.py:129: [slurm_ident] # Try JSON first (Slurm 23.02+)
+apps/api/app/services/cluster/slurm_client.py:133: [SLURM] for p in data.get("sinfo", []):
+apps/api/app/services/cluster/slurm_client.py:155: [hint_b] # Fallback: parse text output
+apps/api/app/services/cluster/slurm_client.py:186: [SLURM] """Get Slurm job queue (squeue) with estimated start times."""
+apps/api/app/services/cluster/slurm_client.py:187: [slurm_ident] output = _run_slurm(
+apps/api/app/services/cluster/slurm_client.py:188: [SLURM] instance_id, "squeue -o '%i|%P|%j|%u|%T|%M|%D|%R|%l|%C|%S|%Q|%V' --noheader", region
+apps/api/app/services/cluster/slurm_client.py:262: [SLURM] """Submit a Slurm job via sbatch as ``linux_username`` (never as root).
+apps/api/app/services/cluster/slurm_client.py:264: [SLURM] The job script is streamed to ``sbatch`` on stdin (base64 over the wire), so its
+apps/api/app/services/cluster/slurm_client.py:266: [SLURM] home directory. All SBATCH directive values are validated before use.
+apps/api/app/services/cluster/slurm_client.py:269: [slurm_ident] validate_slurm_name(job_name, "job name")
+apps/api/app/services/cluster/slurm_client.py:270: [slurm_ident] validate_slurm_name(partition, "partition")
+apps/api/app/services/cluster/slurm_client.py:273: [slurm_ident] validate_slurm_time(time_limit, "time_limit")
+apps/api/app/services/cluster/slurm_client.py:279: [SLURM] f"#SBATCH --job-name={job_name}",
+apps/api/app/services/cluster/slurm_client.py:280: [SLURM] f"#SBATCH --partition={partition}",
+apps/api/app/services/cluster/slurm_client.py:281: [SLURM] f"#SBATCH --nodes={nodes}",
+apps/api/app/services/cluster/slurm_client.py:282: [SLURM] f"#SBATCH --cpus-per-task={cpus_per_task}",
+apps/api/app/services/cluster/slurm_client.py:283: [SLURM] f"#SBATCH --time={time_limit}",
+apps/api/app/services/cluster/slurm_client.py:284: [SLURM] f"#SBATCH --chdir={home}",
+apps/api/app/services/cluster/slurm_client.py:285: [SLURM] f"#SBATCH --output={home}/{job_name}-%j.out",
+apps/api/app/services/cluster/slurm_client.py:286: [SLURM] f"#SBATCH --error={home}/{job_name}-%j.err",
+apps/api/app/services/cluster/slurm_client.py:289: [SLURM] directives.append(f"#SBATCH --mem={memory_gb}G")
+apps/api/app/services/cluster/slurm_client.py:295: [SLURM] f"printf %s {q(script_b64)} | base64 -d | sudo -u {q(linux_username)} -H {SLURM_BIN}/sbatch"
+apps/api/app/services/cluster/slurm_client.py:297: [slurm_ident] output = _run_slurm(instance_id, remote_cmd, region, timeout=20)
+apps/api/app/services/cluster/slurm_client.py:321: [slurm_ident] """Cancel a Slurm job.
+apps/api/app/services/cluster/slurm_client.py:323: [SLURM] With ``linux_username`` set, ``scancel`` runs as that user so Slurm itself enforces
+apps/api/app/services/cluster/slurm_client.py:328: [SLURM] scancel = f"{SLURM_BIN}/scancel {q(job_id)}"
+apps/api/app/services/cluster/slurm_client.py:331: [SLURM] scancel = f"sudo -u {q(linux_username)} -H {scancel}"
+apps/api/app/services/cluster/slurm_client.py:332: [SLURM] output = _run_slurm(instance_id, f'{scancel} 2>&1; echo "PEAKOPS_RC=$?"', region)
+apps/api/app/services/cluster/slurm_client.py:350: [slurm_ident] validate_slurm_name(job_name, "job name")
+apps/api/app/services/cluster/slurm_client.py:354: [slurm_ident] output = _run_slurm(
+apps/api/app/services/cluster/slurm_client.py:360: [slurm_ident] error = _run_slurm(
+apps/api/app/services/cluster/slurm_client.py:370: [SLURM] """Get detailed job info via scontrol show job (for active jobs)
+apps/api/app/services/cluster/slurm_client.py:371: [SLURM] and sacct -j (for completed jobs).
+apps/api/app/services/cluster/slurm_client.py:373: [slurm_ident] Returns structured key-value pairs from Slurm.
+apps/api/app/services/cluster/slurm_client.py:376: [SLURM] # Try scontrol first (works for running/pending jobs)
+apps/api/app/services/cluster/slurm_client.py:379: [slurm_ident] output = _run_slurm(
+apps/api/app/services/cluster/slurm_client.py:381: [SLURM] f"scontrol show job {q(job_id)} 2>/dev/null",
+apps/api/app/services/cluster/slurm_client.py:391: [slurm_ident] except SlurmConnectionError:
+apps/api/app/services/cluster/slurm_client.py:394: [SLURM] # If scontrol returned data, format it nicely
+apps/api/app/services/cluster/slurm_client.py:422: [SLURM] "source": "scontrol",
+apps/api/app/services/cluster/slurm_client.py:425: [SLURM,hint_b] # Fallback: try sacct for completed jobs
+apps/api/app/services/cluster/slurm_client.py:427: [slurm_ident] output = _run_slurm(
+apps/api/app/services/cluster/slurm_client.py:429: [SLURM] f"sacct -j {q(job_id)} -o JobID,JobName,User,Partition,State,ExitCode,"
+apps/api/app/services/cluster/slurm_client.py:460: [SLURM] "source": "sacct",
+apps/api/app/services/cluster/slurm_client.py:462: [slurm_ident] except SlurmConnectionError:
+apps/api/app/services/cluster/slurm_client.py:469: [SLURM] """Get completed job history via sacct.
+apps/api/app/services/cluster/slurm_client.py:471: [slurm_ident] Returns job records from the Slurm accounting database.
+apps/api/app/services/cluster/slurm_client.py:472: [slurm_ident] Requires slurmdbd to be configured.
+apps/api/app/services/cluster/slurm_client.py:475: [slurm_ident] output = _run_slurm(
+apps/api/app/services/cluster/slurm_client.py:477: [SLURM] f"sacct --starttime=$(date -d '{days} days ago' +%Y-%m-%dT00:00:00 2>/dev/null || date -v-{days}d +%Y-%m-%dT00:00:00) "
+apps/api/app/services/cluster/slurm_client.py:515: [SLURM] """Get job statistics summary from sacct."""
+apps/api/app/services/cluster/slurm_client.py:516: [slurm_ident] output = _run_slurm(
+apps/api/app/services/cluster/slurm_client.py:518: [SLURM] "sacct --starttime=$(date -d '30 days ago' +%Y-%m-%dT00:00:00 2>/dev/null || date -v-30d +%Y-%m-%dT00:00:00) "
+apps/api/app/services/cluster/slurm_client.py:555: [SLURM] """Get Slurm node info (sinfo -N)."""
+apps/api/app/services/cluster/slurm_client.py:556: [SLURM] output = _run_slurm(instance_id, "sinfo -N -o '%N|%T|%C|%m|%e|%O' --noheader", region)
+apps/api/app/services/cluster/slurm_manager.py:1: [slurm_ident] """Slurm Manager — WRITE operations for Slurm configuration.
+apps/api/app/services/cluster/slurm_manager.py:3: [SLURM] Manages partitions, QoS, accounts, and associations via sacctmgr and scontrol.
+apps/api/app/services/cluster/slurm_manager.py:4: [slurm_ident] Provides full Slurm administration from the web UI.
+apps/api/app/services/cluster/slurm_manager.py:16: [slurm_ident] validate_slurm_name,
+apps/api/app/services/cluster/slurm_manager.py:17: [slurm_ident] validate_slurm_name_list,
+apps/api/app/services/cluster/slurm_manager.py:18: [slurm_ident] validate_slurm_time,
+apps/api/app/services/cluster/slurm_manager.py:21: [slurm_ident] from app.services.cluster.slurm_client import _run_slurm
+apps/api/app/services/cluster/slurm_manager.py:23: [slurm_ident] # ParallelCluster installs Slurm in /opt/slurm/bin/ which is not in sudo's PATH
+apps/api/app/services/cluster/slurm_manager.py:24: [slurm_ident] SLURM_BIN = "/opt/slurm/bin"
+apps/api/app/services/cluster/slurm_manager.py:25: [slurm_ident] SACCTMGR = f"{SLURM_BIN}/sacctmgr"
+apps/api/app/services/cluster/slurm_manager.py:26: [SLURM] SCONTROL = f"{SLURM_BIN}/scontrol"
+apps/api/app/services/cluster/slurm_manager.py:27: [SLURM] SSHARE = f"{SLURM_BIN}/sshare"
+apps/api/app/services/cluster/slurm_manager.py:31: [SLURM] """Render a quoted ``Key=value`` argument for sacctmgr/scontrol."""
+apps/api/app/services/cluster/slurm_manager.py:47: [slurm_ident] output = _run_slurm(
+apps/api/app/services/cluster/slurm_manager.py:91: [slurm_ident] validate_slurm_name(name, "QoS name")
+apps/api/app/services/cluster/slurm_manager.py:102: [slurm_ident] cmd += " " + _kv("MaxWall", validate_slurm_time(max_wall, "max_wall"))
+apps/api/app/services/cluster/slurm_manager.py:104: [slurm_ident] cmd += " " + _kv("Preempt", validate_slurm_name_list(preempt, "preempt"))
+apps/api/app/services/cluster/slurm_manager.py:106: [slurm_ident] output = _run_slurm(
+apps/api/app/services/cluster/slurm_manager.py:125: [slurm_ident] validate_slurm_name(name, "QoS name")
+apps/api/app/services/cluster/slurm_manager.py:136: [slurm_ident] sets.append(_kv("MaxWall", validate_slurm_time(max_wall, "max_wall")))
+apps/api/app/services/cluster/slurm_manager.py:142: [slurm_ident] output = _run_slurm(
+apps/api/app/services/cluster/slurm_manager.py:161: [slurm_ident] validate_slurm_name(name, "QoS name")
+apps/api/app/services/cluster/slurm_manager.py:162: [slurm_ident] output = _run_slurm(
+apps/api/app/services/cluster/slurm_manager.py:184: [slurm_ident] """List Slurm accounts (organizational units)."""
+apps/api/app/services/cluster/slurm_manager.py:185: [slurm_ident] output = _run_slurm(
+apps/api/app/services/cluster/slurm_manager.py:223: [slurm_ident] """Create a Slurm account (maps to a research group/team)."""
+apps/api/app/services/cluster/slurm_manager.py:224: [slurm_ident] validate_slurm_name(name, "account name")
+apps/api/app/services/cluster/slurm_manager.py:229: [slurm_ident] cmd += " " + _kv("Organization", validate_slurm_name(organization, "organization"))
+apps/api/app/services/cluster/slurm_manager.py:231: [slurm_ident] cmd += " " + _kv("Parent", validate_slurm_name(parent, "parent account"))
+apps/api/app/services/cluster/slurm_manager.py:233: [slurm_ident] cmd += " " + _kv("DefaultQOS", validate_slurm_name(default_qos, "default_qos"))
+apps/api/app/services/cluster/slurm_manager.py:235: [slurm_ident] cmd += " " + _kv("QOS", validate_slurm_name_list(allowed_qos, "allowed_qos"))
+apps/api/app/services/cluster/slurm_manager.py:239: [slurm_ident] output = _run_slurm(
+apps/api/app/services/cluster/slurm_manager.py:252: [slurm_ident] """Delete a Slurm account."""
+apps/api/app/services/cluster/slurm_manager.py:253: [slurm_ident] validate_slurm_name(name, "account name")
+apps/api/app/services/cluster/slurm_manager.py:254: [slurm_ident] output = _run_slurm(
+apps/api/app/services/cluster/slurm_manager.py:277: [slurm_ident] output = _run_slurm(
+apps/api/app/services/cluster/slurm_manager.py:314: [slurm_ident] """Add a user to a Slurm account."""
+apps/api/app/services/cluster/slurm_manager.py:316: [slurm_ident] validate_slurm_name(account, "account name")
+apps/api/app/services/cluster/slurm_manager.py:319: [slurm_ident] cmd += " " + _kv("DefaultQOS", validate_slurm_name(default_qos, "default_qos"))
+apps/api/app/services/cluster/slurm_manager.py:323: [slurm_ident] output = _run_slurm(
+apps/api/app/services/cluster/slurm_manager.py:330: [SLURM] # Partition Management (scontrol)
+apps/api/app/services/cluster/slurm_manager.py:346: [SLURM] """Update partition settings via scontrol."""
+apps/api/app/services/cluster/slurm_manager.py:347: [slurm_ident] validate_slurm_name(name, "partition name")
+apps/api/app/services/cluster/slurm_manager.py:350: [slurm_ident] sets.append(_kv("MaxTime", validate_slurm_time(max_time, "max_time")))
+apps/api/app/services/cluster/slurm_manager.py:356: [slurm_ident] sets.append(_kv("AllowQos", validate_slurm_name_list(allowed_qos, "allowed_qos")))
+apps/api/app/services/cluster/slurm_manager.py:364: [slurm_ident] output = _run_slurm(
+apps/api/app/services/cluster/slurm_manager.py:366: [SLURM] f"sudo {SCONTROL} update {_kv('PartitionName', name)} {set_str}",
+apps/api/app/services/cluster/slurm_manager.py:388: [SLURM] """Create a new Slurm partition via scontrol.
+apps/api/app/services/cluster/slurm_manager.py:390: [slurm_ident] Note: Runtime-created partitions do not persist through slurmctld restart.
+apps/api/app/services/cluster/slurm_manager.py:393: [slurm_ident] validate_slurm_name(name, "partition name")
+apps/api/app/services/cluster/slurm_manager.py:396: [SLURM] f"sudo {SCONTROL} create",
+apps/api/app/services/cluster/slurm_manager.py:399: [slurm_ident] _kv("MaxTime", validate_slurm_time(max_time, "max_time")),
+apps/api/app/services/cluster/slurm_manager.py:405: [slurm_ident] cmd += " " + _kv("AllowQos", validate_slurm_name_list(allowed_qos, "allowed_qos"))
+apps/api/app/services/cluster/slurm_manager.py:409: [slurm_ident] output = _run_slurm(
+apps/api/app/services/cluster/slurm_manager.py:422: [SLURM] """Delete a Slurm partition via scontrol."""
+apps/api/app/services/cluster/slurm_manager.py:423: [slurm_ident] validate_slurm_name(name, "partition name")
+apps/api/app/services/cluster/slurm_manager.py:424: [slurm_ident] output = _run_slurm(
+apps/api/app/services/cluster/slurm_manager.py:426: [SLURM] f"sudo {SCONTROL} delete {_kv('PartitionName', name)}",
+apps/api/app/services/cluster/slurm_manager.py:436: [SLURM] # Node Management (scontrol)
+apps/api/app/services/cluster/slurm_manager.py:451: [slurm_ident] output = _run_slurm(
+apps/api/app/services/cluster/slurm_manager.py:453: [SLURM] f"sudo {SCONTROL} update {_kv('NodeName', node_name)} State=DRAIN {_kv('Reason', reason)}",
+apps/api/app/services/cluster/slurm_manager.py:471: [slurm_ident] output = _run_slurm(
+apps/api/app/services/cluster/slurm_manager.py:473: [SLURM] f"sudo {SCONTROL} update {_kv('NodeName', node_name)} State=RESUME",
+apps/api/app/services/cluster/slurm_manager.py:483: [SLURM] # Fair-Share Management (sshare, sacctmgr)
+apps/api/app/services/cluster/slurm_manager.py:494: [slurm_ident] output = _run_slurm(
+apps/api/app/services/cluster/slurm_manager.py:496: [SLURM] f"{SSHARE} -a -l -P --noheader 2>/dev/null",
+apps/api/app/services/cluster/slurm_manager.py:529: [slurm_ident] output = _run_slurm(
+apps/api/app/services/cluster/slurm_manager.py:565: [slurm_ident] validate_slurm_name(account, "account name")
+apps/api/app/services/cluster/slurm_manager.py:567: [slurm_ident] output = _run_slurm(
+apps/api/app/services/cluster/slurm_manager.py:595: [slurm_ident] validate_slurm_name(account, "account name")
+apps/api/app/services/cluster/slurm_manager.py:597: [slurm_ident] output = _run_slurm(
+apps/api/app/services/cluster/slurm_provisioner.py:1: [slurm_ident] """Slurm Auto-Provisioner — automatically creates Slurm resources for projects.
+apps/api/app/services/cluster/slurm_provisioner.py:4: [slurm_ident] 1. Creates a Slurm account matching the project slug
+apps/api/app/services/cluster/slurm_provisioner.py:12: [slurm_ident] This bridges PeakOps project/RBAC model with Slurm's account/QoS system.
+apps/api/app/services/cluster/slurm_provisioner.py:25: [slurm_ident] from app.services.cluster.slurm_client import SlurmConnectionError, _run_slurm
+apps/api/app/services/cluster/slurm_provisioner.py:26: [slurm_ident] from app.services.cluster.slurm_manager import (
+apps/api/app/services/cluster/slurm_provisioner.py:67: [slurm_ident] """Convert project name to Slurm-safe account name (ASCII alphanumeric + _ -)."""
+apps/api/app/services/cluster/slurm_provisioner.py:71: [slurm_ident] return slug[:30].rstrip("-_") or "project"  # Slurm account name limit
+apps/api/app/services/cluster/slurm_provisioner.py:132: [slurm_ident] _run_slurm(
+apps/api/app/services/cluster/slurm_provisioner.py:146: [slurm_ident] _run_slurm(
+apps/api/app/services/cluster/slurm_provisioner.py:156: [slurm_ident] except SlurmConnectionError as e:
+apps/api/app/services/cluster/slurm_provisioner.py:229: [slurm_ident] _run_slurm(instance_id, cmd, region, timeout=30, role_arn=role_arn, external_id=external_id)
+apps/api/app/services/cluster/slurm_provisioner.py:232: [slurm_ident] except SlurmConnectionError as e:
+apps/api/app/services/cluster/slurm_provisioner.py:296: [slurm_ident] """Create Slurm account + QoS levels for a project on a cluster.
+apps/api/app/services/cluster/slurm_provisioner.py:313: [slurm_ident] # 1. Create Slurm account for the project
+apps/api/app/services/cluster/slurm_provisioner.py:325: [slurm_ident] logger.info("Created Slurm account '%s' for project '%s'", account_name, project_slug)
+apps/api/app/services/cluster/slurm_provisioner.py:353: [slurm_ident] except SlurmConnectionError as e:
+apps/api/app/services/cluster/slurm_provisioner.py:356: [slurm_ident] logger.warning("Failed to provision Slurm for project '%s': %s", project_slug, e)
+apps/api/app/services/cluster/slurm_provisioner.py:371: [slurm_ident] """Add a project member to the cluster: Linux user + Slurm account.
+apps/api/app/services/cluster/slurm_provisioner.py:375: [slurm_ident] 3. Adds user to Slurm account with role-appropriate QoS
+apps/api/app/services/cluster/slurm_provisioner.py:382: [slurm_ident] project_slug: Project slug (becomes Slurm account name)
+apps/api/app/services/cluster/slurm_provisioner.py:398: [slurm_ident] "slurm_user": None,
+apps/api/app/services/cluster/slurm_provisioner.py:408: [slurm_ident] # Log warning but continue — Slurm provisioning can still work
+apps/api/app/services/cluster/slurm_provisioner.py:415: [slurm_ident] # Step 2: Add to Slurm account
+apps/api/app/services/cluster/slurm_provisioner.py:426: [slurm_ident] results["slurm_user"] = "added"
+apps/api/app/services/cluster/slurm_provisioner.py:428: [slurm_ident] "Added user '%s' to Slurm account '%s' with QoS '%s'",
+apps/api/app/services/cluster/slurm_provisioner.py:433: [slurm_ident] except SlurmConnectionError as e:
+apps/api/app/services/cluster/slurm_provisioner.py:435: [slurm_ident] results["slurm_user"] = "error"
+apps/api/app/services/cluster/slurm_provisioner.py:437: [slurm_ident] logger.warning("Failed to add user '%s' to Slurm: %s", username, e)
+apps/api/app/services/compute/instance_type_service.py:178: [hint_b] # Fallback to hardcoded catalog
+apps/api/app/services/compute/instance_type_service.py:246: [hint_b] # Fallback to hardcoded catalog
+apps/api/app/services/compute/jupyter_launcher.py:126: [hint_b] # 3. Last-resort fallback: build a per-user venv on demand. Slow
+apps/api/app/services/compute/jupyter_launcher.py:156: [hint_b] def _recover_stdout(ssm, instance_id: str, fallback_err: str) -> tuple[str, str]:
+apps/api/app/services/compute/jupyter_launcher.py:172: [hint_b] logger.warning("recover_stdout failed: %s (orig=%s)", e, fallback_err)
+apps/api/app/services/compute/jupyter_launcher.py:183: [hint_b] """Look up the first SG attached to the EC2 instance — fallback path for
+apps/api/app/services/compute/service.py:67: [hint_b] # Default UserData fallback (just try to enable SSM agent)
+apps/api/app/services/compute/service.py:194: [slurm_ident] from app.services.cluster.slurm_provisioner import provision_linux_user
+apps/api/app/services/cost/reconciliation.py:35: [hint_b] fallback keeps the reconciliation job safe during early onboarding.
+apps/api/app/services/cost/reconciliation.py:40: [hint_b] # Platform-account fallback (legacy behavior, pre-cross-account)
+apps/api/app/services/image_builder/image_builder_service.py:18: [hint_c] When DRY_RUN = True (default):
+apps/api/app/services/image_builder/image_builder_service.py:23: [hint_c] When DRY_RUN = False (production):
+apps/api/app/services/image_builder/image_builder_service.py:28: [hint_c] def __init__(self, dry_run: bool = True):
+apps/api/app/services/image_builder/image_builder_service.py:29: [hint_c] self.dry_run = dry_run
+apps/api/app/services/image_builder/image_builder_service.py:30: [hint_c] if not dry_run:
+apps/api/app/services/image_builder/image_builder_service.py:38: [hint_c] self.dry_run = True
+apps/api/app/services/image_builder/image_builder_service.py:40: [hint_c] logger.info("ImageBuilderService initialized in MOCK mode (DRY_RUN=True)")
+apps/api/app/services/image_builder/image_builder_service.py:61: [hint_c] if self.dry_run:
+apps/api/app/services/image_builder/image_builder_service.py:76: [hint_c] # Real AWS call (when dry_run=False)
+apps/api/app/services/image_builder/image_builder_service.py:95: [hint_c] if self.dry_run:
+apps/api/app/services/image_builder/image_builder_service.py:126: [hint_c] if self.dry_run:
+apps/api/app/services/image_builder/image_builder_service.py:196: [hint_c] if self.dry_run:
+apps/api/app/services/image_builder/image_builder_service.py:230: [hint_c] # Singleton instance (controlled by IMAGE_BUILDER_DRY_RUN env var)
+apps/api/app/services/image_builder/image_builder_service.py:231: [hint_c] image_builder_service = ImageBuilderService(dry_run=settings.image_builder_dry_run)
+apps/api/app/services/mcp/tools.py:180: [hint_c] "dry_run": {
+apps/api/app/services/mcp/tools.py:186: [hint_c] "actually launching. Useful for agents to confirm "
+apps/api/app/services/mcp/tools.py:467: [hint_c] dry_run = bool(args.get("dry_run", False))
+apps/api/app/services/mcp/tools.py:520: [hint_c] if dry_run:
+apps/api/app/services/mcp/tools.py:522: [hint_c] "dry_run": True,
+apps/api/app/services/mcp/tools.py:531: [hint_c] "next_step": "Re-call launch_machine with dry_run=false to commit.",
+apps/api/app/services/user/ssh_key_service.py:44: [hint_d] MAX_KEY_DATA_LEN = 8192
+apps/api/app/services/user/ssh_key_service.py:47: [hint_d] MAX_COMMENT_LEN = 100
+apps/api/app/services/user/ssh_key_service.py:279: [slurm_ident] from app.services.cluster.slurm_client import SlurmConnectionError, _run_slurm
+apps/api/app/services/user/ssh_key_service.py:287: [slurm_ident] _run_slurm(
+apps/api/app/services/user/ssh_key_service.py:297: [slurm_ident] except SlurmConnectionError as e:
+apps/api/tests/test_api_keys.py:118: [MCP] MCP tools/call. Discovery (initialize, tools/list) stays open so the
+apps/api/tests/test_api_keys.py:135: [MCP] # tools/call is denied
+apps/api/tests/test_api_keys.py:142: [MCP] "method": "tools/call",
+apps/api/tests/test_api_keys.py:176: [MCP] "method": "tools/call",
+apps/api/tests/test_build_jobs.py:18: [hint_c] service = ImageBuilderService(dry_run=True)
+apps/api/tests/test_build_jobs.py:19: [hint_c] assert service.dry_run is True
+apps/api/tests/test_build_jobs.py:56: [hint_c] # Always use dry_run=True in tests (no real AWS calls)
+apps/api/tests/test_build_jobs.py:57: [hint_c] image_builder_service = ImageBuilderService(dry_run=True)
+apps/api/tests/test_mcp.py:65: [MCP] "tools/call",
+apps/api/tests/test_mcp.py:91: [MCP] "tools/call",
+apps/api/tests/test_mcp.py:109: [MCP] "tools/call",
+apps/api/tests/test_mcp.py:130: [MCP] "tools/call",
+apps/api/tests/test_mcp.py:153: [MCP] "tools/call",
+apps/api/tests/test_mcp.py:166: [MCP] "tools/call",
+apps/api/tests/test_mcp.py:179: [MCP] "tools/call",
+apps/api/tests/test_mcp.py:200: [MCP] "tools/call",
+apps/api/tests/test_mcp.py:220: [MCP] "tools/call",
+apps/api/tests/test_mcp.py:239: [MCP] "tools/call",
+apps/api/tests/test_mcp.py:251: [MCP] "tools/call",
+apps/api/tests/test_mcp.py:258: [hint_c] async def test_mcp_launch_machine_schema_advertises_dry_run(admin_and_client):
+apps/api/tests/test_mcp.py:259: [hint_c] """v0.2 schema must surface dry_run so agents can probe before spending."""
+apps/api/tests/test_mcp.py:265: [hint_c] assert "dry_run" in props
+apps/api/tests/test_mcp.py:266: [hint_c] assert props["dry_run"]["default"] is False
+apps/api/tests/test_mcp.py:269: [hint_c] async def test_mcp_launch_machine_dry_run_returns_forecast(admin_and_client, db):
+apps/api/tests/test_mcp.py:270: [hint_c] """dry_run=true must return a forecast block without creating a machine."""
+apps/api/tests/test_mcp.py:283: [hint_c] name="dry-run-proj",
+apps/api/tests/test_mcp.py:295: [MCP] "tools/call",
+apps/api/tests/test_mcp.py:300: [hint_c] "name": "dry-run-test",
+apps/api/tests/test_mcp.py:303: [hint_c] "dry_run": True,
+apps/api/tests/test_mcp.py:310: [hint_c] assert payload["dry_run"] is True
+apps/api/tests/test_shell_safety.py:22: [slurm_ident] from app.services.cluster import slurm_client, slurm_manager, slurm_provisioner
+apps/api/tests/test_shell_safety.py:71: [slurm_ident] monkeypatch.setattr(slurm_client, "_run_slurm", fake_run)
+apps/api/tests/test_shell_safety.py:72: [slurm_ident] monkeypatch.setattr(slurm_manager, "_run_slurm", fake_run)
+apps/api/tests/test_shell_safety.py:73: [slurm_ident] monkeypatch.setattr(slurm_provisioner, "_run_slurm", fake_run)
+apps/api/tests/test_shell_safety.py:81: [slurm_ident] def test_shell_safety_slurm_name_accepts_valid(value):
+apps/api/tests/test_shell_safety.py:82: [slurm_ident] assert ss.validate_slurm_name(value) == value
+apps/api/tests/test_shell_safety.py:86: [slurm_ident] def test_shell_safety_slurm_name_rejects_invalid(value):
+apps/api/tests/test_shell_safety.py:88: [slurm_ident] ss.validate_slurm_name(value)
+apps/api/tests/test_shell_safety.py:97: [slurm_ident] assert ss.validate_slurm_name_list(value) == value
+apps/api/tests/test_shell_safety.py:103: [slurm_ident] ss.validate_slurm_name_list(value)
+apps/api/tests/test_shell_safety.py:121: [slurm_ident] def test_shell_safety_slurm_time_accepts_valid(value):
+apps/api/tests/test_shell_safety.py:122: [slurm_ident] assert ss.validate_slurm_time(value) == value
+apps/api/tests/test_shell_safety.py:126: [slurm_ident] def test_shell_safety_slurm_time_rejects_invalid(value):
+apps/api/tests/test_shell_safety.py:128: [slurm_ident] ss.validate_slurm_time(value)
+apps/api/tests/test_shell_safety.py:164: [slurm_ident] for bad in [-1, True, "5", 5.0, "5; id", None, ss.MAX_SLURM_INT + 1]:
+apps/api/tests/test_shell_safety.py:198: [slurm_ident] # ── slurm_manager command builders ────────────────────────────────────────────
+apps/api/tests/test_shell_safety.py:202: [slurm_ident] def test_slurm_manager_rejects_malicious_names(captured, bad):
+apps/api/tests/test_shell_safety.py:204: [slurm_ident] lambda: slurm_manager.create_qos(INSTANCE, REGION, bad),
+apps/api/tests/test_shell_safety.py:205: [slurm_ident] lambda: slurm_manager.update_qos(INSTANCE, REGION, bad, priority=1),
+apps/api/tests/test_shell_safety.py:206: [slurm_ident] lambda: slurm_manager.delete_qos(INSTANCE, REGION, bad),
+apps/api/tests/test_shell_safety.py:207: [slurm_ident] lambda: slurm_manager.create_account(INSTANCE, REGION, bad),
+apps/api/tests/test_shell_safety.py:208: [slurm_ident] lambda: slurm_manager.delete_account(INSTANCE, REGION, bad),
+apps/api/tests/test_shell_safety.py:209: [slurm_ident] lambda: slurm_manager.add_user_to_account(INSTANCE, REGION, bad, "acct"),
+apps/api/tests/test_shell_safety.py:210: [slurm_ident] lambda: slurm_manager.add_user_to_account(INSTANCE, REGION, "jane26", bad),
+apps/api/tests/test_shell_safety.py:211: [slurm_ident] lambda: slurm_manager.update_partition(INSTANCE, REGION, bad, max_nodes=1),
+apps/api/tests/test_shell_safety.py:212: [slurm_ident] lambda: slurm_manager.create_partition(INSTANCE, REGION, bad),
+apps/api/tests/test_shell_safety.py:213: [slurm_ident] lambda: slurm_manager.delete_partition(INSTANCE, REGION, bad),
+apps/api/tests/test_shell_safety.py:214: [slurm_ident] lambda: slurm_manager.drain_node(INSTANCE, REGION, bad),
+apps/api/tests/test_shell_safety.py:215: [slurm_ident] lambda: slurm_manager.resume_node(INSTANCE, REGION, bad),
+apps/api/tests/test_shell_safety.py:216: [slurm_ident] lambda: slurm_manager.update_account_fairshare(INSTANCE, REGION, bad, 1),
+apps/api/tests/test_shell_safety.py:217: [slurm_ident] lambda: slurm_manager.update_user_fairshare(INSTANCE, REGION, bad, "acct", 1),
+apps/api/tests/test_shell_safety.py:218: [slurm_ident] lambda: slurm_manager.update_user_fairshare(INSTANCE, REGION, "jane26", bad, 1),
+apps/api/tests/test_shell_safety.py:237: [slurm_ident] def test_slurm_manager_create_qos_rejects_malicious_options(captured, kwargs):
+apps/api/tests/test_shell_safety.py:239: [slurm_ident] slurm_manager.create_qos(INSTANCE, REGION, "standard", **kwargs)
+apps/api/tests/test_shell_safety.py:254: [slurm_ident] def test_slurm_manager_create_account_rejects_malicious_options(captured, kwargs):
+apps/api/tests/test_shell_safety.py:256: [slurm_ident] slurm_manager.create_account(INSTANCE, REGION, "acct", **kwargs)
+apps/api/tests/test_shell_safety.py:270: [slurm_ident] def test_slurm_manager_create_partition_rejects_malicious_options(captured, kwargs):
+apps/api/tests/test_shell_safety.py:272: [slurm_ident] slurm_manager.create_partition(INSTANCE, REGION, "gpu", **kwargs)
+apps/api/tests/test_shell_safety.py:276: [slurm_ident] def test_slurm_manager_drain_rejects_malicious_reason(captured):
+apps/api/tests/test_shell_safety.py:278: [slurm_ident] slurm_manager.drain_node(INSTANCE, REGION, "node-1", reason='x" ; reboot ; "')
+apps/api/tests/test_shell_safety.py:282: [slurm_ident] def test_slurm_manager_valid_commands_are_quoted_argv(captured):
+apps/api/tests/test_shell_safety.py:283: [slurm_ident] slurm_manager.create_qos(
+apps/api/tests/test_shell_safety.py:294: [slurm_ident] slurm_manager.create_account(
+apps/api/tests/test_shell_safety.py:303: [slurm_ident] slurm_manager.create_partition(
+apps/api/tests/test_shell_safety.py:306: [slurm_ident] slurm_manager.drain_node(INSTANCE, REGION, "q-dy-g5-1", reason="Disk swap")
+apps/api/tests/test_shell_safety.py:307: [slurm_ident] slurm_manager.update_user_fairshare(INSTANCE, REGION, "jane26", "proj", 5)
+apps/api/tests/test_shell_safety.py:313: [slurm_ident] assert argv[0][:5] == ["sudo", "/opt/slurm/bin/sacctmgr", "add", "qos", "proj-standard"]
+apps/api/tests/test_shell_safety.py:325: [slurm_ident] # ── slurm_client job helpers ──────────────────────────────────────────────────
+apps/api/tests/test_shell_safety.py:328: [slurm_ident] def test_slurm_client_submit_job_runs_as_user_and_streams_script(captured):
+apps/api/tests/test_shell_safety.py:330: [slurm_ident] result = slurm_client.submit_job(
+apps/api/tests/test_shell_safety.py:344: [SLURM] assert "#SBATCH --job-name=my-job" in decoded
+apps/api/tests/test_shell_safety.py:345: [SLURM] assert "#SBATCH --output=/home/jane26/my-job-%j.out" in decoded
+apps/api/tests/test_shell_safety.py:351: [SLURM] {"job_name": "x\n#SBATCH --uid=0"},
+apps/api/tests/test_shell_safety.py:354: [SLURM] {"time_limit": "01:00:00\n#SBATCH --uid=0"},
+apps/api/tests/test_shell_safety.py:359: [slurm_ident] def test_slurm_client_submit_job_rejects_injection(captured, kwargs):
+apps/api/tests/test_shell_safety.py:369: [slurm_ident] slurm_client.submit_job(**base)
+apps/api/tests/test_shell_safety.py:373: [slurm_ident] def test_slurm_client_job_id_and_output_are_validated(captured):
+apps/api/tests/test_shell_safety.py:376: [slurm_ident] slurm_client.cancel_job(INSTANCE, REGION, bad)
+apps/api/tests/test_shell_safety.py:378: [slurm_ident] slurm_client.get_job_detail(INSTANCE, REGION, bad)
+apps/api/tests/test_shell_safety.py:380: [slurm_ident] slurm_client.get_job_output(INSTANCE, REGION, "jane26", "job", bad)
+apps/api/tests/test_shell_safety.py:382: [slurm_ident] slurm_client.get_job_output(INSTANCE, REGION, "jane26", "../../etc/shadow", "1")
+apps/api/tests/test_shell_safety.py:384: [slurm_ident] slurm_client.get_job_history(INSTANCE, REGION, days="7; id")
+apps/api/tests/test_shell_safety.py:387: [slurm_ident] slurm_client.get_job_output(INSTANCE, REGION, "jane26", "job", "12")
+apps/api/tests/test_shell_safety.py:398: [slurm_ident] slurm_provisioner.provision_linux_user(INSTANCE, REGION, bad, 10001)
+apps/api/tests/test_shell_safety.py:400: [slurm_ident] slurm_provisioner.sync_linux_user_to_node(INSTANCE, REGION, bad, 10001)
+apps/api/tests/test_shell_safety.py:403: [slurm_ident] slurm_provisioner.provision_linux_user(INSTANCE, REGION, "jane26", bad_uid)
+apps/api/tests/test_shell_safety.py:405: [slurm_ident] slurm_provisioner.sync_linux_user_to_node("i-1;id", REGION, "jane26", 10001)
+apps/api/tests/test_shell_safety.py:410: [slurm_ident] res = slurm_provisioner.provision_linux_user(INSTANCE, REGION, "jane26", 10001)
+apps/api/tests/test_shell_safety.py:423: [slurm_ident] assert slurm_provisioner._safe_slug("Ümit's Lab; $(id)") == "mit-s-lab-id"
+apps/api/tests/test_shell_safety.py:424: [slurm_ident] assert slurm_provisioner._safe_slug("---") == "project"
+apps/api/tests/test_shell_safety.py:425: [slurm_ident] ss.validate_slurm_name(slurm_provisioner._safe_slug("  __weird__ name "))
+apps/api/tests/test_shell_safety.py:531: [slurm_ident] async def test_api_slurm_rejects_malicious_input_with_422(user_and_client):
+apps/api/tests/test_shell_safety.py:534: [slurm_ident] base = f"/api/v1/clusters/{cid}/slurm"
+apps/api/tests/test_shell_safety.py:550: [SLURM] ("post", f"{base}/jobs", {"job_name": "a\n#SBATCH --uid=0"}),
+apps/api/tests/test_shell_safety.py:603: [SLURM] # ── Follow-up fixes: node membership, scancel ownership, account check ────────
+apps/api/tests/test_shell_safety.py:656: [slurm_ident] assert slurm_provisioner.instance_belongs_to_cluster(HEAD, **kw) is True
+apps/api/tests/test_shell_safety.py:658: [slurm_ident] assert slurm_provisioner.instance_belongs_to_cluster(NODE, **kw) is True
+apps/api/tests/test_shell_safety.py:660: [slurm_ident] assert slurm_provisioner.instance_belongs_to_cluster(FOREIGN, **kw) is False
+apps/api/tests/test_shell_safety.py:662: [slurm_ident] slurm_provisioner.instance_belongs_to_cluster(
+apps/api/tests/test_shell_safety.py:668: [slurm_ident] assert slurm_provisioner.instance_belongs_to_cluster(NODE, **kw) is False
+apps/api/tests/test_shell_safety.py:670: [slurm_ident] slurm_provisioner.instance_belongs_to_cluster("i-1;id", **kw)
+apps/api/tests/test_shell_safety.py:683: [slurm_ident] assert slurm_provisioner.instance_belongs_to_cluster(
+apps/api/tests/test_shell_safety.py:740: [slurm_ident] def test_slurm_client_cancel_job_as_user_or_root(monkeypatch):
+apps/api/tests/test_shell_safety.py:748: [slurm_ident] monkeypatch.setattr(slurm_client, "_run_slurm", fake_run)
+apps/api/tests/test_shell_safety.py:750: [slurm_ident] ok = slurm_client.cancel_job(INSTANCE, REGION, "12", linux_username="jane26")
+apps/api/tests/test_shell_safety.py:757: [SLURM] "/opt/slurm/bin/scancel",
+apps/api/tests/test_shell_safety.py:762: [slurm_ident] denied = slurm_client.cancel_job(INSTANCE, REGION, "13", linux_username="jane26")
+apps/api/tests/test_shell_safety.py:767: [slurm_ident] slurm_client, "_run_slurm", lambda *a, **kw: cmds.append(a[1]) or "PEAKOPS_RC=0"
+apps/api/tests/test_shell_safety.py:769: [slurm_ident] root = slurm_client.cancel_job(INSTANCE, REGION, "14")
+apps/api/tests/test_shell_safety.py:771: [SLURM] assert shlex.split(cmds[-1])[0] == "/opt/slurm/bin/scancel"
+apps/api/tests/test_shell_safety.py:774: [slurm_ident] slurm_client.cancel_job(INSTANCE, REGION, "12", linux_username="root;id")
+apps/api/tests/test_shell_safety.py:803: [slurm_ident] resp = await client.delete(f"/api/v1/clusters/{cluster.id}/slurm/jobs/77")
+apps/api/tests/test_shell_safety.py:819: [slurm_ident] resp = await client.delete(f"/api/v1/clusters/{cluster.id}/slurm/jobs/77")
+apps/api/tests/test_shell_safety.py:825: [slurm_ident] slurm_provisioner,
+apps/api/tests/test_shell_safety.py:830: [slurm_ident] slurm_provisioner,
+apps/api/tests/test_shell_safety.py:832: [slurm_ident] lambda *a, **kw: [{"name": f"proj-{t}"} for t in slurm_provisioner.QOS_DEFINITIONS],
+apps/api/tests/test_shell_safety.py:836: [slurm_ident] slurm_provisioner, "create_account", lambda **kw: created.append(kw["name"])
+apps/api/tests/test_shell_safety.py:838: [slurm_ident] res = slurm_provisioner.provision_project_on_cluster(INSTANCE, REGION, "proj", "Proj")
+apps/api/tests/test_shell_safety.py:842: [slurm_ident] monkeypatch.setattr(slurm_provisioner, "list_accounts", lambda *a, **kw: [])
+apps/api/tests/test_shell_safety.py:843: [slurm_ident] res = slurm_provisioner.provision_project_on_cluster(INSTANCE, REGION, "proj", "Proj")
+apps/desktop/src-tauri/src/keys/commands.rs:97: [hint_b] // Fallback to any PeakOps key
+apps/desktop/src-tauri/src/keys/commands.rs:103: [hint_b] // Fallback to standard keys
+apps/desktop/src/lib/config.ts:27: [hint_b] // storage unavailable — fall back to default
+infra/templates/parallelcluster/setup-slurm-accounting.sh:2: [slurm_ident] # PeakOps Eleven — Slurm Accounting Bootstrap Script
+infra/templates/parallelcluster/setup-slurm-accounting.sh:3: [slurm_ident] # Sets up MariaDB + slurmdbd on HeadNode for QoS, Accounts, and Fair-Share
+infra/templates/parallelcluster/setup-slurm-accounting.sh:7: [slurm_ident] SLURM_BIN="/opt/slurm/bin"
+infra/templates/parallelcluster/setup-slurm-accounting.sh:8: [slurm_ident] SLURM_ETC="/opt/slurm/etc"
+infra/templates/parallelcluster/setup-slurm-accounting.sh:9: [slurm_ident] SLURM_SBIN="/opt/slurm/sbin"
+infra/templates/parallelcluster/setup-slurm-accounting.sh:10: [slurm_ident] DB_PASS="peakops-slurm-$(hostname | md5sum | head -c 12)"
+infra/templates/parallelcluster/setup-slurm-accounting.sh:12: [slurm_ident] echo "[PeakOps] Installing MariaDB for Slurm accounting..."
+infra/templates/parallelcluster/setup-slurm-accounting.sh:23: [slurm_ident] # Create slurm database
+infra/templates/parallelcluster/setup-slurm-accounting.sh:24: [slurm_ident] $MYSQL -e "CREATE DATABASE IF NOT EXISTS slurm_acct_db;" 2>/dev/null
+infra/templates/parallelcluster/setup-slurm-accounting.sh:25: [slurm_ident] $MYSQL -e "CREATE USER IF NOT EXISTS 'slurm'@'localhost' IDENTIFIED BY '${DB_PASS}';" 2>/dev/null
+infra/templates/parallelcluster/setup-slurm-accounting.sh:26: [slurm_ident] $MYSQL -e "GRANT ALL ON slurm_acct_db.* TO 'slurm'@'localhost';" 2>/dev/null
+infra/templates/parallelcluster/setup-slurm-accounting.sh:29: [slurm_ident] echo "[PeakOps] Configuring slurmdbd..."
+infra/templates/parallelcluster/setup-slurm-accounting.sh:30: [slurm_ident] cat > ${SLURM_ETC}/slurmdbd.conf << EOF
+infra/templates/parallelcluster/setup-slurm-accounting.sh:34: [slurm_ident] SlurmUser=slurm

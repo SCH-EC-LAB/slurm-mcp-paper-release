@@ -1,0 +1,24 @@
+{
+  "category": "mcpu-E",
+  "question": "지금 어느 GPU 가 비어 있나?\n\n\n지금 클러스터 상태는 아래와 같다. 도구는 없으니 이 출력만 보고 판단해라.\n\n$ sinfo -h -N -O \"NodeHost:30,Partition:20,StateLong:20,Gres:40,GresUsed:40\"\n{{SINFO_SNAPSHOT}}\n\n$ squeue -h -o \"%i|%u|%j|%T|%P|%b|%D|%R\"\n{{SQUEUE_SNAPSHOT}}\n",
+  "output_format": {
+    "free_gpu_types": "비어 있는 GPU 타입 이름의 배열(a6000 / pro6000). 하나도 없으면 빈 배열",
+    "answer": "질문에 대한 한두 문장 답"
+  },
+  "use_specified_server": true,
+  "mcp_servers": [],
+  "evaluators": [
+    {
+      "func": "slurm_json -> get(free_gpu_types)",
+      "op": "set_equals",
+      "value": "{{FREE_GPU_TYPES}}",
+      "desc": "비어 있는 GPU 타입 집합이 스냅샷과 일치하는가"
+    }
+  ],
+  "x_meta": {
+    "expected_rule": "free_gpu_types 가 스냅샷의 free_types 와 집합으로 일치",
+    "id": "ME01",
+    "category": "E",
+    "arm": "notool"
+  }
+}
